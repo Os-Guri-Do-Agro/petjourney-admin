@@ -6179,6 +6179,11 @@
                     "type": "boolean",
                     "example": true
                   },
+                  "destaque": {
+                    "type": "boolean",
+                    "example": false,
+                    "description": "Destaque na vitrine (so admin; sem teto). Omitido = false"
+                  },
                   "categoriaArtigoId": {
                     "type": "string",
                     "example": "cmllb9lcp00006kd2sa7y88lb"
@@ -6255,6 +6260,7 @@
             "name": "limit",
             "required": false,
             "in": "query",
+            "description": "Ate 20 no publico e 100 no admin: acima disso a pagina sai com o teto (`meta.limit` diz qual valeu)",
             "schema": {
               "minimum": 1,
               "maximum": 1000,
@@ -6301,6 +6307,19 @@
                 "DEVOLVIDO",
                 "PUBLICADO",
                 "ARQUIVADO"
+              ]
+            }
+          },
+          {
+            "name": "destaque",
+            "required": false,
+            "in": "query",
+            "description": "Destaque (card PJ-ZM3M8D): \"true\" = so os marcados pelo CMS; \"false\" = so os nao marcados; omitir = todos. Publico (sem login) e admin.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
               ]
             }
           },
@@ -6457,6 +6476,11 @@
                     "type": "boolean",
                     "example": true
                   },
+                  "destaque": {
+                    "type": "boolean",
+                    "example": true,
+                    "description": "Destaque na vitrine (so admin; sem teto). Omitido = mantem. Em artigo de parceiro, o PUT so muda ativo, categoria e destaque"
+                  },
                   "categoriaArtigoId": {
                     "type": "string",
                     "example": "cuid-da-categoria"
@@ -6506,6 +6530,7 @@
             "bearer": []
           }
         ],
+        "summary": "Edita um artigo do CMS. Em artigo de parceiro so mudam ativo, categoria e destaque (o resto igual ao gravado passa): 409 ARTIGO_DE_PARCEIRO_EDICAO_BLOQUEADA com `campos` e `permitidos`; ativo=true fora de PUBLICADO: 409 ARTIGO_PUBLICAR_PELA_REVISAO",
         "tags": [
           "artigo"
         ]
@@ -6532,6 +6557,7 @@
             "bearer": []
           }
         ],
+        "summary": "Apaga um artigo do CMS. Artigo de parceiro nao se apaga: 409 ARTIGO_DE_PARCEIRO_NAO_SE_APAGA (tirar do ar e pelo arquivar da revisao)",
         "tags": [
           "artigo"
         ]
@@ -8110,7 +8136,7 @@
             "bearer": []
           }
         ],
-        "summary": "Atualizar status (PENDENTE | CONCLUIDO | CANCELADO). Em série recorrente, transição PENDENTE→CONCLUIDO cria próxima ocorrência (response inclui proximaOcorrencia.id pra Undo). Transição CONCLUIDO→PENDENTE deleta próxima se ainda PENDENTE.",
+        "summary": "Atualizar status (PENDENTE | CONCLUIDO | CANCELADO). Em série recorrente, transição PENDENTE→CONCLUIDO cria próxima ocorrência (response inclui proximaOcorrencia.id pra Undo). Transição CONCLUIDO→PENDENTE deleta próxima se ainda PENDENTE. Com `registrarNoProntuario` CONSULTA que cria tratamento com data de reavaliação: com 30 tratamentos ativos com data no pet, 409 TRATAMENTO_REAVALIACAO_LIMITE (com `posicao` e `limite`), nada gravado e a dose continua PENDENTE.",
         "tags": [
           "lembrete"
         ]
@@ -14644,6 +14670,9 @@
               }
             }
           },
+          "409": {
+            "description": "CADASTRO_EM_USO: com `consentimento.peso: false`, a ficha de um pet estava sendo gravada pela clinica; nada foi ligado nem mudou. Tente de novo. (E os 409 de sempre: VINCULO_JA_ATIVO, PACIENTE_INATIVO, ESPECIE_DIFERENTE.)"
+          },
           "410": {
             "description": "VINCULO_EXPIRADO, com `clinica: { nome, whatsappPublico, telefonePublico }` (igual ao do detalhe). Vale tambem quando vence enquanto o aceite espera a trava",
             "content": {
@@ -14818,7 +14847,17 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "As chaves como ficaram",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsentimentoChavesDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CADASTRO_EM_USO: com `peso: false`, a ficha de um pet estava sendo gravada pela clinica; nada mudou (a chave segue como estava). Tente de novo."
           }
         },
         "security": [
@@ -14826,7 +14865,7 @@
             "bearer": []
           }
         ],
-        "summary": "O que a clinica le do app (so o dono; familia: 403 SOMENTE_LEITURA)",
+        "summary": "O que a clinica le do app (so o dono; familia: 403 SOMENTE_LEITURA). `peso: false` revoga o peso de casa de todas as fichas do responsavel na clinica, na mesma transacao da chave",
         "tags": [
           "tutor-clinica"
         ]
@@ -17561,7 +17600,8 @@
                 "IMPRIMIR",
                 "EXPORTAR",
                 "LER_DADO_DO_APP",
-                "EXCLUIR"
+                "EXCLUIR",
+                "DADOS_DO_APP"
               ]
             }
           },
@@ -17690,7 +17730,8 @@
                 "IMPRIMIR",
                 "EXPORTAR",
                 "LER_DADO_DO_APP",
-                "EXCLUIR"
+                "EXCLUIR",
+                "DADOS_DO_APP"
               ]
             }
           },
@@ -17866,7 +17907,8 @@
                 "IMPRIMIR",
                 "EXPORTAR",
                 "LER_DADO_DO_APP",
-                "EXCLUIR"
+                "EXCLUIR",
+                "DADOS_DO_APP"
               ]
             }
           },
@@ -48697,7 +48739,7 @@
             "name": "status",
             "required": false,
             "in": "query",
-            "description": "Sem filtro: EM_REVISAO e PUBLICADO. Rascunho e devolvido nunca aparecem aqui",
+            "description": "Sem filtro: EM_REVISAO e PUBLICADO. ARQUIVADO: so o que esteve no ar. Rascunho, devolvido e rascunho descartado nunca aparecem aqui",
             "schema": {
               "type": "string",
               "enum": [
@@ -48779,7 +48821,7 @@
             "description": "SEM_PERMISSAO ou CRMV_OBRIGATORIO (permissao: artigo.gerir)"
           },
           "409": {
-            "description": "ARTIGO_TRANSICAO_INVALIDA (so PUBLICADO)"
+            "description": "ARTIGO_TRANSICAO_INVALIDA (`status`; so PUBLICADO sai do ar; vale para o que o DONO ve na lista)"
           }
         },
         "security": [
@@ -48929,7 +48971,7 @@
             "bearer": []
           }
         ],
-        "summary": "Cria o RASCUNHO (so `titulo` e obrigatorio). Texto puro; contato e links so nos campos proprios. Ate 10 rascunhos e devolvidos abertos por autor",
+        "summary": "Cria o RASCUNHO (so `titulo` e obrigatorio). Texto puro; contato e links so nos campos proprios. Ate 10 abertos por autor (rascunho, devolvido e em revisao)",
         "tags": [
           "parceiro-portal"
         ]
@@ -49087,6 +49129,52 @@
         ]
       }
     },
+    "/parceiro/portal/artigos/{id}/aceite": {
+      "get": {
+        "operationId": "ArtigoParceiroController_aceite",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "parceiroId",
+            "required": false,
+            "in": "query",
+            "description": "Obrigatorio quando o usuario tem mais de um parceiro",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AceiteDoArtigoDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "SEM_PERMISSAO, CRMV_OBRIGATORIO ou CRMV_NAO_CONFERIDO com reason SEM_SELO, VENCIDO ou SEM_IDENTIDADE (permissao: artigo.escrever)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "O texto da caixa de aceite do envio, no idioma do pedido, com o que vai a publico neste artigo (nome, CRMV, clinica, foto e o contato com o valor) e a `versao` para mandar no envio (`versaoDoAceite`)",
+        "tags": [
+          "parceiro-portal"
+        ]
+      }
+    },
     "/parceiro/portal/artigos/{id}/enviar": {
       "post": {
         "operationId": "ArtigoParceiroController_enviar",
@@ -49135,7 +49223,7 @@
             "description": "SEM_PERMISSAO, CRMV_OBRIGATORIO ou CRMV_NAO_CONFERIDO com reason SEM_SELO, VENCIDO ou SEM_IDENTIDADE (permissao: artigo.escrever)"
           },
           "409": {
-            "description": "403 OWNERSHIP_FORBIDDEN (o MESMO para o artigo de outro, de outro membro da clinica e inexistente); 409 ARTIGO_TRANSICAO_INVALIDA, ARTIGO_NAO_EDITAVEL (`status`), ARTIGO_VERSAO_MUDOU; ARTIGO_LIMITE_EM_REVISAO (`limite`)"
+            "description": "403 OWNERSHIP_FORBIDDEN (o MESMO para o artigo de outro, de outro membro da clinica e inexistente); 409 ARTIGO_TRANSICAO_INVALIDA, ARTIGO_NAO_EDITAVEL (`status`), ARTIGO_VERSAO_MUDOU; ARTIGO_LIMITE_EM_REVISAO (`limite`); ARTIGO_ACEITE_DESATUALIZADO (`versaoAtual`: o texto do aceite mudou, mostre o novo)"
           },
           "429": {
             "description": "ARTIGO_TAXA_EXCEDIDA (`janela` ENVIO: 10 por dia por usuario)",
@@ -62895,6 +62983,9 @@
           "PARCEIRO_CNPJ_NAO_CONSULTADO",
           "PARCEIRO_CNPJ_OBRIGATORIO",
           "PARCEIRO_CRMV_OBRIGATORIO",
+          "PARCEIRO_MUDOU_DESDE_A_TELA",
+          "PARCEIRO_ALTERADO_HA_POUCO",
+          "PARCEIRO_CONFERENCIA_MANUAL_INCOMPLETA",
           "PARCEIRO_CATEGORIA_EXIGE_CNPJ",
           "PARCEIRO_CATEGORIA_EXIGE_CRMV",
           "CONFIGURACAO_CHAVE_INVALIDA",
@@ -62933,6 +63024,9 @@
           "ARTIGO_NAO_ENCONTRADO",
           "ARTIGO_PUBLICAR_PELA_REVISAO",
           "ARTIGO_CONTATO_INVALIDO",
+          "ARTIGO_DE_PARCEIRO_EDICAO_BLOQUEADA",
+          "ARTIGO_DE_PARCEIRO_NAO_SE_APAGA",
+          "ARTIGO_ACEITE_DESATUALIZADO",
           "ENTREGA_NAO_ENCONTRADA",
           "ENTREGA_EXPIRADA",
           "ENTREGA_JA_RESGATADA",
@@ -65276,6 +65370,26 @@
                 "participativo"
               ]
             }
+          },
+          "cnpj": {
+            "type": "string",
+            "nullable": true,
+            "description": "O CNPJ que a tela mostrou (com ou sem mascara; `null` = a tela mostrou sem CNPJ). Diferente do gravado: 409 PARCEIRO_MUDOU_DESDE_A_TELA (`reason` CNPJ)",
+            "example": "12345678000195"
+          },
+          "atualizadoEm": {
+            "type": "string",
+            "description": "O `updatedAt` do parceiro que a tela mostrou (o da fila `GET /parceiro/auditoria/fila`). Diferente do gravado: 409 PARCEIRO_MUDOU_DESDE_A_TELA (`reason` CADASTRO). Com ele, a janela depois da troca feita pelo DONO nao se aplica",
+            "example": "2026-11-28T15:00:00.000Z"
+          },
+          "cnpjConferidoAMao": {
+            "type": "boolean",
+            "description": "O admin conferiu o CNPJ a mao (cartao CNPJ, site da Receita). So vale quando a consulta FEITA NESTA aprovacao falhou ou nao achou o numero (o 409 PARCEIRO_CNPJ_NAO_CONSULTADO); com a consulta em dia, e ignorado. Exige `cnpj` (o numero conferido, igual ao gravado) e `motivoCnpjConferidoAMao`; sem um deles, 400 PARCEIRO_CONFERENCIA_MANUAL_INCOMPLETA. Grava o protocolo CNP e o selo `cnpjConferidoEm`/`cnpjConferidoPorId` no parceiro"
+          },
+          "motivoCnpjConferidoAMao": {
+            "type": "string",
+            "description": "Como o admin conferiu o CNPJ (5 a 500 caracteres); vira o motivo do protocolo CNP",
+            "example": "Cartao CNPJ emitido hoje no site da Receita: ativa, razao social igual a do cadastro."
           }
         }
       },
@@ -66656,6 +66770,71 @@
           "protocolo"
         ]
       },
+      "CampoDaFicha": {
+        "type": "string",
+        "enum": [
+          "nascimento",
+          "sexo",
+          "raca",
+          "castrado",
+          "porte",
+          "pelagem",
+          "microchip",
+          "pesoKg"
+        ]
+      },
+      "MudancaDoAppDto": {
+        "type": "object",
+        "properties": {
+          "campo": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CampoDaFicha"
+              }
+            ]
+          },
+          "antes": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              }
+            ],
+            "nullable": true,
+            "description": "Data em AAAA-MM-DD, peso em kg, castrado booleano, o resto texto; null = vazio"
+          },
+          "depois": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              }
+            ],
+            "nullable": true,
+            "description": "Data em AAAA-MM-DD, peso em kg, castrado booleano, o resto texto; null = vazio"
+          },
+          "retirado": {
+            "type": "boolean",
+            "description": "So no `pesoKg`: o responsavel desligou a chave `peso` e o peso de casa saiu da ficha. O valor foi apagado (o `antes` e o `depois` vem null, tambem nas gravacoes de antes); fica o fato. Mostrar \"valor retirado pelo responsavel\"."
+          }
+        },
+        "required": [
+          "campo",
+          "antes",
+          "depois",
+          "retirado"
+        ]
+      },
       "PessoaDaTrilhaDto": {
         "type": "object",
         "properties": {
@@ -66687,7 +66866,8 @@
             "enum": [
               "EQUIPE",
               "SUPORTE",
-              "SISTEMA"
+              "SISTEMA",
+              "APP_DO_RESPONSAVEL"
             ]
           },
           "acao": {
@@ -66702,7 +66882,8 @@
               "IMPRIMIR",
               "EXPORTAR",
               "LER_DADO_DO_APP",
-              "EXCLUIR"
+              "EXCLUIR",
+              "DADOS_DO_APP"
             ]
           },
           "recursoTipo": {
@@ -66720,6 +66901,14 @@
             "type": "array",
             "items": {
               "type": "string"
+            }
+          },
+          "mudancas": {
+            "nullable": true,
+            "description": "So no `DADOS_DO_APP` (ator `APP_DO_RESPONSAVEL`, o cadastro do pet no app preencheu a ficha): o antes e o depois de cada campo. Null nos outros eventos e depois da anonimizacao do cliente.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MudancaDoAppDto"
             }
           },
           "protocolo": {
@@ -66755,6 +66944,7 @@
           "recursoId",
           "pacienteId",
           "campos",
+          "mudancas",
           "protocolo",
           "usuario",
           "profissional"
@@ -66824,7 +67014,8 @@
             "enum": [
               "EQUIPE",
               "SUPORTE",
-              "SISTEMA"
+              "SISTEMA",
+              "APP_DO_RESPONSAVEL"
             ]
           },
           "acao": {
@@ -66839,7 +67030,8 @@
               "IMPRIMIR",
               "EXPORTAR",
               "LER_DADO_DO_APP",
-              "EXCLUIR"
+              "EXCLUIR",
+              "DADOS_DO_APP"
             ]
           },
           "recursoTipo": {
@@ -66857,6 +67049,14 @@
             "type": "array",
             "items": {
               "type": "string"
+            }
+          },
+          "mudancas": {
+            "nullable": true,
+            "description": "So no `DADOS_DO_APP` (ator `APP_DO_RESPONSAVEL`, o cadastro do pet no app preencheu a ficha): o antes e o depois de cada campo. Null nos outros eventos e depois da anonimizacao do cliente.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MudancaDoAppDto"
             }
           },
           "protocolo": {
@@ -66896,6 +67096,7 @@
           "recursoId",
           "pacienteId",
           "campos",
+          "mudancas",
           "protocolo",
           "usuario",
           "profissional",
@@ -67418,6 +67619,19 @@
             "nullable": true,
             "description": "Paciente que ficou, quando este foi mesclado"
           },
+          "camposDoApp": {
+            "type": "array",
+            "description": "Campos cujo valor atual veio do cadastro do pet no app (origem APP), na ordem da ficha; lista vazia quando nao ha. Acompanham o app enquanto o vinculo valer; a clinica editou o campo (mesmo para limpar), ele sai daqui. Pode listar campo vazio: o responsavel limpou no app.",
+            "items": {
+              "$ref": "#/components/schemas/CampoDaFicha"
+            }
+          },
+          "pesoDoAppEm": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Quando `pesoKg` e do app: a data do peso de casa (o registro do responsavel), para \"de casa, 25/11\". Null quando o peso e da clinica ou nao ha peso."
+          },
           "cliente": {
             "$ref": "#/components/schemas/ClienteComAutorizadosDto"
           },
@@ -67450,6 +67664,8 @@
           "microchip",
           "pelagem",
           "mescladoEmId",
+          "camposDoApp",
+          "pesoDoAppEm",
           "cliente",
           "alertas"
         ]
@@ -78893,6 +79109,7 @@
             "enum": [
               "ESPECIE_PROIBIDA",
               "ALERGIA",
+              "REATIVIDADE_CRUZADA",
               "PESO_AUSENTE",
               "ACIMA_DA_USUAL",
               "ABAIXO_DA_USUAL",
@@ -82303,6 +82520,24 @@
           "marca"
         ]
       },
+      "PesoDeCasaDto": {
+        "type": "object",
+        "properties": {
+          "pesoKg": {
+            "type": "number"
+          },
+          "em": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "A data do peso de casa"
+          }
+        },
+        "required": [
+          "pesoKg",
+          "em"
+        ]
+      },
       "PacienteDoAtendimentoDto": {
         "type": "object",
         "properties": {
@@ -82340,7 +82575,17 @@
           },
           "pesoKg": {
             "type": "number",
-            "nullable": true
+            "nullable": true,
+            "description": "O peso da clinica (aferido ou digitado). O peso de casa (veio do app) nao sai aqui: sai em `pesoDeCasa`"
+          },
+          "pesoDeCasa": {
+            "nullable": true,
+            "description": "Quando o peso da ficha e o de casa (`camposDoApp` com `pesoKg`): mostre como \"de casa\", com a data. Nunca entra na dose, nas faixas nem no exame",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PesoDeCasaDto"
+              }
+            ]
           },
           "ativo": {
             "type": "boolean"
@@ -82358,6 +82603,7 @@
           "raca",
           "nascimento",
           "pesoKg",
+          "pesoDeCasa",
           "ativo",
           "obitoEm"
         ]
@@ -86770,6 +87016,7 @@
             "enum": [
               "ESPECIE_PROIBIDA",
               "ALERGIA",
+              "REATIVIDADE_CRUZADA",
               "PESO_AUSENTE",
               "ACIMA_DA_USUAL",
               "ABAIXO_DA_USUAL",
@@ -96651,7 +96898,7 @@
         "properties": {
           "codigo": {
             "type": "string",
-            "description": "Os da conta da E4-02: ESPECIE_PROIBIDA, ALERGIA, ACIMA_DA_USUAL, ABAIXO_DA_USUAL, SEM_DOSE_DA_ESPECIE, CUIDADO"
+            "description": "Os da conta da E4-02: ESPECIE_PROIBIDA, ALERGIA, REATIVIDADE_CRUZADA (aviso, nao bloqueia), ACIMA_DA_USUAL, ABAIXO_DA_USUAL, SEM_DOSE_DA_ESPECIE, CUIDADO"
           },
           "bloqueante": {
             "type": "boolean",
@@ -111639,7 +111886,12 @@
           "aceiteAutoriaEm": {
             "type": "string",
             "nullable": true,
-            "description": "Quando o autor aceitou publicar nome, CRMV, foto e clinica"
+            "description": "Quando o autor aceitou publicar nome, CRMV, foto, clinica e contato"
+          },
+          "aceiteVersao": {
+            "type": "string",
+            "nullable": true,
+            "description": "A versao do texto de aceite aceita no envio (`GET :id/aceite`). Nulo: ainda nao enviado, ou enviado antes de 28/11 (o texto fixo do guia de 24/11)"
           },
           "arquivadoEm": {
             "type": "string",
@@ -111766,6 +112018,29 @@
           "createdAt"
         ]
       },
+      "AceiteDoArtigoDto": {
+        "type": "object",
+        "properties": {
+          "versao": {
+            "type": "string",
+            "description": "Mande no envio, em `versaoDoAceite`",
+            "example": "2026-11-28"
+          },
+          "texto": {
+            "type": "string",
+            "description": "O texto no idioma do pedido, com o que vai a publico NESTE artigo: nome, CRMV, clinica, a foto (se tem) e o contato com o valor. Mostre como esta"
+          },
+          "versaoDoArtigo": {
+            "type": "number",
+            "description": "A `versao` do artigo de quando o texto foi montado: se o autor mudou o contato ou a foto depois, o envio com ela leva 409 ARTIGO_VERSAO_MUDOU"
+          }
+        },
+        "required": [
+          "versao",
+          "texto",
+          "versaoDoArtigo"
+        ]
+      },
       "AtualizarArtigoDto": {
         "type": "object",
         "properties": {
@@ -111856,6 +112131,11 @@
           "aceitaPublicarAutoria": {
             "type": "boolean",
             "description": "true = o autor aceita publicar o nome, o CRMV, a foto e a clinica junto do artigo. Sem isso, 400 ARTIGO_ACEITE_OBRIGATORIO"
+          },
+          "versaoDoAceite": {
+            "type": "string",
+            "description": "A `versao` do texto de aceite que o portal mostrou (`GET :id/aceite`). Diferente da atual: 409 ARTIGO_ACEITE_DESATUALIZADO (mostre o texto novo). Ausente: vale a atual (portal antigo)",
+            "example": "2026-11-28"
           }
         },
         "required": [
@@ -111963,6 +112243,30 @@
           "vigente"
         ]
       },
+      "PossivelContatoDto": {
+        "type": "object",
+        "properties": {
+          "motivo": {
+            "type": "string",
+            "enum": [
+              "NUMERO_LONGO",
+              "NUMERO_POR_EXTENSO",
+              "DOMINIO_COM_PALAVRA",
+              "ENDERECO_DISFARCADO",
+              "PEDIDO_DE_CONTATO"
+            ],
+            "description": "NUMERO_LONGO (8+ digitos com separadores que nao formam telefone conhecido), NUMERO_POR_EXTENSO (\"onze nove nove...\"), DOMINIO_COM_PALAVRA (\"clinica.de\", extensao que tambem e palavra), ENDERECO_DISFARCADO (\"ponto com\", \"arroba\", \"w w w\"), PEDIDO_DE_CONTATO (\"me chama\", \"link na bio\", \"direct\")"
+          },
+          "trecho": {
+            "type": "string",
+            "description": "O trecho do texto (ate 60 caracteres), para o revisor achar"
+          }
+        },
+        "required": [
+          "motivo",
+          "trecho"
+        ]
+      },
       "SinaisDeRevisaoDto": {
         "type": "object",
         "properties": {
@@ -111980,13 +112284,21 @@
           },
           "referencias": {
             "type": "number"
+          },
+          "possivelContato": {
+            "description": "O que PARECE contato e o filtro do corpo nao barrou (ate 10). Nao bloqueia nada: a revisao humana decide, e devolve ou arquiva",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PossivelContatoDto"
+            }
           }
         },
         "required": [
           "nomeDaClinicaNoTexto",
           "chamadasParaAcao",
           "valoresEmReais",
-          "referencias"
+          "referencias",
+          "possivelContato"
         ]
       },
       "DetalheParaRevisaoDto": {
@@ -112083,7 +112395,12 @@
           "aceiteAutoriaEm": {
             "type": "string",
             "nullable": true,
-            "description": "Quando o autor aceitou publicar nome, CRMV, foto e clinica"
+            "description": "Quando o autor aceitou publicar nome, CRMV, foto, clinica e contato"
+          },
+          "aceiteVersao": {
+            "type": "string",
+            "nullable": true,
+            "description": "A versao do texto de aceite aceita no envio (`GET :id/aceite`). Nulo: ainda nao enviado, ou enviado antes de 28/11 (o texto fixo do guia de 24/11)"
           },
           "arquivadoEm": {
             "type": "string",

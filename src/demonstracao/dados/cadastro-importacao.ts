@@ -1119,6 +1119,8 @@ function criarPacienteDoItem(item: ItemDoPlano, clienteId: string): string {
     microchip: a?.microchip || null,
     pelagem: a?.pelagem || null,
     mescladoEmId: null,
+    camposDoApp: [],
+    pesoDoAppEm: null,
     alertas: a?.alergia
       ? [
           {

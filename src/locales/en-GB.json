@@ -3065,7 +3065,7 @@
     },
     "auditoria": {
       "titulo": "Audit log",
-      "resumo": "Who read, wrote, published or exported clinical data, and when. No content, only the action.",
+      "resumo": "Who read, wrote, published or exported clinical data, and when. No clinical content, only the action.",
       "erro": "Couldn't load the audit log.",
       "tentar": "Try again",
       "carregando": "Loading the audit log",
@@ -3081,7 +3081,10 @@
         "todos": "Everyone",
         "periodo": "Period",
         "qualquerData": "Any date",
-        "limpar": "Clear filters"
+        "limpar": "Clear filters",
+        "paciente": "Patient",
+        "estePaciente": "This patient",
+        "todosOsPacientes": "Show the audit log for all patients"
       },
       "vazio": {
         "titulo": "Nothing logged yet",
@@ -3098,8 +3101,10 @@
         "semNome": "Someone who left the team",
         "selo": {
           "SUPORTE": "Support",
-          "SISTEMA": "Automatic"
-        }
+          "SISTEMA": "Automatic",
+          "APP_DO_RESPONSAVEL": "From the app"
+        },
+        "app": "Owner's app"
       },
       "acao": {
         "LER": "Viewing",
@@ -3111,7 +3116,8 @@
         "IMPRIMIR": "Printing",
         "EXPORTAR": "Export",
         "LER_DADO_DO_APP": "Viewing app data",
-        "EXCLUIR": "Deletion"
+        "EXCLUIR": "Deletion",
+        "DADOS_DO_APP": "Data from the app"
       },
       "frase": {
         "LER": "opened {recurso}",
@@ -3123,7 +3129,8 @@
         "PUBLICAR": "published {recurso}",
         "IMPRIMIR": "printed {recurso}",
         "EXPORTAR": "exported {recurso}",
-        "LER_DADO_DO_APP": "opened {recurso}"
+        "LER_DADO_DO_APP": "opened {recurso}",
+        "DADOS_DO_APP": "updated the record"
       },
       "recurso": {
         "atendimento": "a visit",
@@ -3216,6 +3223,11 @@
           "texto": "Filter by action, person and period to find out who touched a record."
         },
         "abrirPacientes": "Open patients"
+      },
+      "dadosDoApp": {
+        "frase": "updated the record: {mudancas}",
+        "mudanca": "{campo} (from {antes} to {depois})",
+        "retirado": "{campo} (value removed by the owner)"
       }
     }
   },
@@ -10483,7 +10495,8 @@
       "semAcessoDica": "The patient is not from this clinic, or the record is locked at the guardian's request.",
       "voltarParaLista": "Back to Patients",
       "dadosDoPaciente": "Patient details",
-      "dadosDica": "What the front desk checks."
+      "dadosDica": "What the front desk checks.",
+      "verNaAuditoria": "View in the audit log"
     },
     "foto": {
       "por": "Add photo",
@@ -10794,6 +10807,13 @@
       "principal": "Main",
       "tornarPrincipal": "Make main",
       "minimo": "Choose at least one category."
+    },
+    "origem": {
+      "doApp": "from the app",
+      "doAppDica": "Came from the pet's profile in the owner's app. It changes when they change it in the app, until someone on the team edits it.",
+      "deCasa": "at home, {data}",
+      "deCasaSemData": "at home",
+      "deCasaDica": "Weight the owner logged in the app, not measured at the clinic. It is not used for doses or prescriptions."
     }
   },
   "agenda": {
@@ -12833,7 +12853,8 @@
       },
       "notaDe": "What is abnormal: {sistema}",
       "notaDica": "What is abnormal",
-      "observacao": "Exam notes"
+      "observacao": "Exam notes",
+      "pesoDaFicha": "On the record: {peso}, {deCasa}. Not used for vitals or doses."
     },
     "diagnostico": {
       "descricao": "The differential stays in the clinic; the rest goes to the app when the summary is released.",

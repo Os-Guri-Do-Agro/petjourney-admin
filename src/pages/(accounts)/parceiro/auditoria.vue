@@ -8,6 +8,10 @@
  * mudaram. Uma linha por evento, agrupada por dia, do mais novo para o mais antigo; os filtros são
  * os que a API oferece e que alguém usa para responder "quem mexeu nisso?": a ação, a pessoa e o
  * período. Evento do suporte vem sem nome de pessoa: é "Suporte PetJourney", com o protocolo.
+ *
+ * O cadastro do pet no app que preenche a ficha (PJ-6FF6S8) entra como `DADOS_DO_APP`, do "App do
+ * responsável", com o antes e o depois de cada campo. Aberta pela ficha ("Ver na auditoria"), a
+ * tela mostra só aquele paciente (`?paciente=`), e o filtro sai como os outros.
  */
 import Button from 'primevue/button'
 import DatePicker from 'primevue/datepicker'
@@ -15,7 +19,9 @@ import Select from 'primevue/select'
 import Skeleton from 'primevue/skeleton'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter } from 'vue-router'
 
+import { mudancasDoApp } from '@/components/cadastro/origem-dos-campos'
 import UiPagina from '@/components/ui/UiPagina.vue'
 import type { PassoDoGuia } from '@/components/ui/UiPassos.vue'
 import UiVazioIlustrado from '@/components/ui/UiVazioIlustrado.vue'
@@ -26,10 +32,12 @@ import { ApiError } from '@/service/api'
 import {
   ACOES_DA_TRILHA,
   listarTrilha,
+  listarTrilhaDoPaciente,
   type AcaoDaTrilha,
   type EventoDaTrilha,
 } from '@/service/parceiro/auditoria-service'
 import { listarEquipe } from '@/service/parceiro/equipe-service'
+import { obterPaciente } from '@/service/parceiro/pacientes-service'
 
 const POR_PAGINA = 50
 
@@ -56,6 +64,7 @@ const ICONE_DA_ACAO: Record<AcaoLida, string> = {
   EXPORTAR: 'ph ph-export',
   LER_DADO_DO_APP: 'ph ph-device-mobile',
   EXCLUIR: 'ph ph-trash',
+  DADOS_DO_APP: 'ph ph-arrow-square-in',
 }
 
 /*
@@ -64,6 +73,8 @@ const ICONE_DA_ACAO: Record<AcaoLida, string> = {
  */
 const { t, te, locale } = useI18n()
 const { store, bootstrapping, ensureContext, parceiroQuery } = useParceiroPortal()
+const route = useRoute()
+const router = useRouter()
 
 const intl = computed(() => INTL_LOCALE[locale.value as Locale])
 
@@ -87,7 +98,34 @@ const acaoOptions = computed(() =>
   ACOES_DA_TRILHA.map((valor) => ({ valor, rotulo: t(`parceiro.auditoria.acao.${valor}`) })),
 )
 
-const comFiltro = computed(() => Boolean(acao.value || pessoa.value || periodo.value?.[0]))
+/** Um paciente só, quando a tela vem da ficha (`?paciente=`). */
+const pacienteId = computed(() => {
+  const valor = route.query.paciente
+  return typeof valor === 'string' && valor ? valor : null
+})
+const nomeDoPaciente = ref('')
+
+/* O nome é só para o filtro: sem ele, o filtro diz "Este paciente" e a trilha continua. */
+async function lerNomeDoPaciente(id: string) {
+  nomeDoPaciente.value = ''
+
+  try {
+    const lido = await obterPaciente(id, parceiroQuery())
+    if (pacienteId.value === id) nomeDoPaciente.value = lido.nome
+  } catch {
+    nomeDoPaciente.value = ''
+  }
+}
+
+function tirarPaciente() {
+  const query = { ...route.query }
+  delete query.paciente
+  void router.replace({ query })
+}
+
+const comFiltro = computed(() =>
+  Boolean(acao.value || pessoa.value || periodo.value?.[0] || pacienteId.value),
+)
 
 /** O período vai como instantes: do começo do primeiro dia ao fim do último, no relógio de quem olha. */
 function intervalo() {
@@ -112,6 +150,17 @@ function limparFiltros() {
   acao.value = null
   pessoa.value = null
   periodo.value = null
+  if (pacienteId.value) tirarPaciente()
+}
+
+/** A página pedida: a do paciente, quando há um, ou a do estabelecimento. */
+function pedirPagina(cursor: string | null) {
+  const corpo = { ...filtros(), cursor, limit: POR_PAGINA }
+  const id = pacienteId.value
+
+  return id
+    ? listarTrilhaDoPaciente(id, corpo, parceiroQuery())
+    : listarTrilha(corpo, parceiroQuery())
 }
 
 /* ------------------------------------------------------------------------------ leitura */
@@ -127,7 +176,7 @@ async function carregar() {
 
   try {
     await ensureContext()
-    const pagina = await listarTrilha({ ...filtros(), limit: POR_PAGINA }, parceiroQuery())
+    const pagina = await pedirPagina(null)
 
     /* Um filtro trocado no meio do caminho já pediu outra página: esta chegou tarde. */
     if (meu !== pedido) return
@@ -153,10 +202,7 @@ async function carregarMais() {
   carregandoMais.value = true
 
   try {
-    const pagina = await listarTrilha(
-      { ...filtros(), cursor: proximoCursor.value, limit: POR_PAGINA },
-      parceiroQuery(),
-    )
+    const pagina = await pedirPagina(proximoCursor.value)
 
     if (meu !== pedido) return
 
@@ -187,6 +233,11 @@ watch([acao, pessoa], () => {
   void carregar()
 })
 
+watch(pacienteId, (id) => {
+  if (id) void lerNomeDoPaciente(id)
+  void carregar()
+})
+
 /* O período pede a lista com as duas pontas escolhidas; com uma só, quando o calendário fecha. */
 watch(periodo, (atual) => {
   if (!atual?.[0] || atual[1]) void carregar()
@@ -199,6 +250,7 @@ function aoFecharPeriodo() {
 onMounted(async () => {
   await ensureContext()
   void carregarPessoas()
+  if (pacienteId.value) void lerNomeDoPaciente(pacienteId.value)
   void carregar()
 })
 
@@ -207,8 +259,25 @@ onMounted(async () => {
 function quem(evento: EventoDaTrilha) {
   if (evento.ator === 'SUPORTE') return t('parceiro.auditoria.ator.suporte')
   if (evento.ator === 'SISTEMA') return t('parceiro.auditoria.ator.sistema')
+  if (evento.ator === 'APP_DO_RESPONSAVEL') return t('parceiro.auditoria.ator.app')
 
   return evento.usuario?.nome || t('parceiro.auditoria.ator.semNome')
+}
+
+/**
+ * O que vem depois do nome. O cadastro do pet no app diz o que mudou, campo a campo: "atualizou o
+ * cadastro: castrado (não informado para sim)"; sem o detalhe (anonimizado), só os nomes.
+ */
+function frase(evento: EventoDaTrilha) {
+  if (evento.acao === 'DADOS_DO_APP') {
+    const mudancas = mudancasDoApp(evento, t, locale.value)
+
+    return mudancas
+      ? t('parceiro.auditoria.dadosDoApp.frase', { mudancas })
+      : t('parceiro.auditoria.frase.DADOS_DO_APP')
+  }
+
+  return t(`parceiro.auditoria.frase.${acaoLida(evento)}`, { recurso: recurso(evento) })
 }
 
 function recurso(evento: EventoDaTrilha) {
@@ -245,7 +314,8 @@ function detalhes(evento: EventoDaTrilha) {
     partes.push(t('parceiro.auditoria.emNomeDe', { nome: profissional.nome }))
   }
 
-  const campos = camposAlterados(evento)
+  /* No `DADOS_DO_APP` os campos já estão na frase, com o antes e o depois. */
+  const campos = evento.acao === 'DADOS_DO_APP' ? [] : camposAlterados(evento)
 
   if (campos.length > 0) {
     partes.push(t('parceiro.auditoria.campos', { campos: campos.join(', ') }))
@@ -360,6 +430,24 @@ const passosDaAuditoria = computed<PassoDoGuia[]>(() =>
         role="search"
         :aria-label="t('parceiro.auditoria.filtros.rotulo')"
       >
+        <!-- Aberta pela ficha: só este paciente. O x volta à trilha de todos. -->
+        <div v-if="pacienteId" class="filtro">
+          <span class="filtro__rotulo">{{ t('parceiro.auditoria.filtros.paciente') }}</span>
+          <Button
+            class="filtro__paciente"
+            :label="nomeDoPaciente || t('parceiro.auditoria.filtros.estePaciente')"
+            icon="ph ph-x"
+            icon-pos="right"
+            severity="secondary"
+            outlined
+            :aria-label="
+              t('parceiro.auditoria.filtros.todosOsPacientes') +
+              (nomeDoPaciente ? ` (${nomeDoPaciente})` : '')
+            "
+            @click="tirarPaciente"
+          />
+        </div>
+
         <div class="filtro">
           <span id="filtro-acao" class="filtro__rotulo">{{
             t('parceiro.auditoria.filtros.acao')
@@ -478,9 +566,7 @@ const passosDaAuditoria = computed<PassoDoGuia[]>(() =>
               <span class="evento__texto">
                 <span class="evento__frase">
                   <strong>{{ quem(evento) }}</strong>
-                  {{
-                    t(`parceiro.auditoria.frase.${acaoLida(evento)}`, { recurso: recurso(evento) })
-                  }}
+                  {{ frase(evento) }}
                 </span>
                 <small v-if="detalhes(evento)" class="evento__detalhe">{{
                   detalhes(evento)
@@ -536,6 +622,10 @@ const passosDaAuditoria = computed<PassoDoGuia[]>(() =>
 
 .filtros__limpar {
   margin-bottom: 2px;
+}
+
+.filtro__paciente {
+  justify-content: space-between;
 }
 
 /* ------------------------------------------------------------------------------ lista */

@@ -3065,7 +3065,7 @@
     },
     "auditoria": {
       "titulo": "Revizija",
-      "resumo": "Ko je čitao, pisao, objavio ili izvezao kliničke podatke, i kada. Bez sadržaja, samo radnja.",
+      "resumo": "Ko je čitao, pisao, objavio ili izvezao kliničke podatke, i kada. Bez kliničkog sadržaja, samo radnja.",
       "erro": "Revizija nije mogla da se učita.",
       "tentar": "Pokušaj ponovo",
       "carregando": "Učitavanje revizije",
@@ -3081,7 +3081,10 @@
         "todos": "Svi",
         "periodo": "Period",
         "qualquerData": "Bilo koji datum",
-        "limpar": "Obriši filtere"
+        "limpar": "Obriši filtere",
+        "paciente": "Pacijent",
+        "estePaciente": "Ovaj pacijent",
+        "todosOsPacientes": "Prikaži reviziju za sve pacijente"
       },
       "vazio": {
         "titulo": "Još ništa nije zabeleženo",
@@ -3098,8 +3101,10 @@
         "semNome": "Neko ko je napustio tim",
         "selo": {
           "SUPORTE": "Podrška",
-          "SISTEMA": "Automatski"
-        }
+          "SISTEMA": "Automatski",
+          "APP_DO_RESPONSAVEL": "Iz aplikacije"
+        },
+        "app": "Aplikacija vlasnika"
       },
       "acao": {
         "LER": "Čitanje",
@@ -3111,7 +3116,8 @@
         "IMPRIMIR": "Štampanje",
         "EXPORTAR": "Izvoz",
         "LER_DADO_DO_APP": "Čitanje podataka iz aplikacije",
-        "EXCLUIR": "Brisanje"
+        "EXCLUIR": "Brisanje",
+        "DADOS_DO_APP": "Podaci iz aplikacije"
       },
       "frase": {
         "LER": "je otvorio/la {recurso}",
@@ -3123,7 +3129,8 @@
         "PUBLICAR": "je objavio/la {recurso}",
         "IMPRIMIR": "je odštampao/la {recurso}",
         "EXPORTAR": "je izvezao/la {recurso}",
-        "LER_DADO_DO_APP": "je otvorio/la {recurso}"
+        "LER_DADO_DO_APP": "je otvorio/la {recurso}",
+        "DADOS_DO_APP": "je ažurirala karton"
       },
       "recurso": {
         "atendimento": "jedan pregled",
@@ -3216,6 +3223,11 @@
           "texto": "Filtrirajte po radnji, osobi i periodu da saznate ko je dirao neki zapis."
         },
         "abrirPacientes": "Otvorite pacijente"
+      },
+      "dadosDoApp": {
+        "frase": "je ažurirala karton: {mudancas}",
+        "mudanca": "{campo} (sa {antes} na {depois})",
+        "retirado": "{campo} (vrednost je uklonio vlasnik)"
       }
     }
   },
@@ -10483,7 +10495,8 @@
       "semAcessoDica": "Pacijent nije iz ove klinike ili je karton zaključan na zahtev vlasnika.",
       "voltarParaLista": "Nazad na Pacijente",
       "dadosDoPaciente": "Podaci o pacijentu",
-      "dadosDica": "Ono što prijem proverava na šalteru."
+      "dadosDica": "Ono što prijem proverava na šalteru.",
+      "verNaAuditoria": "Prikaži u reviziji"
     },
     "foto": {
       "por": "Dodaj fotografiju",
@@ -10794,6 +10807,13 @@
       "principal": "Glavna",
       "tornarPrincipal": "Postavi kao glavnu",
       "minimo": "Izaberite bar jednu kategoriju."
+    },
+    "origem": {
+      "doApp": "iz aplikacije",
+      "doAppDica": "Stiglo je iz profila ljubimca u aplikaciji vlasnika. Menja se kada ga vlasnik promeni u aplikaciji, dok ga neko iz tima ne izmeni.",
+      "deCasa": "kod kuće, {data}",
+      "deCasaSemData": "kod kuće",
+      "deCasaDica": "Težina koju je vlasnik upisao u aplikaciji, nije izmerena u klinici. Ne ulazi u dozu ni u recept."
     }
   },
   "agenda": {
@@ -12833,7 +12853,8 @@
       },
       "notaDe": "Šta je izmenjeno: {sistema}",
       "notaDica": "Šta je izmenjeno",
-      "observacao": "Napomena o pregledu"
+      "observacao": "Napomena o pregledu",
+      "pesoDaFicha": "U kartonu: {peso}, {deCasa}. Ne ulazi u vitalne znake ni u dozu."
     },
     "diagnostico": {
       "descricao": "Diferencijalna dijagnoza ostaje samo u klinici; ostalo ide u aplikaciju kada se rezime objavi.",

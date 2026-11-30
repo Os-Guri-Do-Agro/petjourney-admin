@@ -360,6 +360,8 @@ function registrarPacientes() {
       microchip: corpo.microchip?.trim() || null,
       pelagem: corpo.pelagem?.trim() || null,
       mescladoEmId: null,
+      camposDoApp: [],
+      pesoDoAppEm: null,
       alertas: (corpo.alertas ?? []).map((a, i) => ({
         ...a,
         id: `${id}-alerta-${i + 1}`,

@@ -28,7 +28,9 @@ import { lerErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
 import ExclusaoGaveta from '@/components/cadastro/ExclusaoGaveta.vue'
 import InativarGaveta from '@/components/cadastro/InativarGaveta.vue'
 import MesclarGaveta from '@/components/cadastro/MesclarGaveta.vue'
+import { origemDoCampo, textoDeCasa } from '@/components/cadastro/origem-dos-campos'
 import PacienteGaveta from '@/components/cadastro/PacienteGaveta.vue'
+import SeloDeOrigem from '@/components/cadastro/SeloDeOrigem.vue'
 import {
   alertasPorGravidade,
   ICONE_DO_ALERTA,
@@ -45,6 +47,7 @@ import VacinasDaFicha from '@/components/vacinas/VacinasDaFicha.vue'
 import VinculoCartao from '@/components/cadastro/VinculoCartao.vue'
 import UiPagina from '@/components/ui/UiPagina.vue'
 import UiVazioIlustrado from '@/components/ui/UiVazioIlustrado.vue'
+import { useFusoDaClinica } from '@/composables/useFusoDaClinica'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import PetAvatar from '@/features/hotel/components/base/PetAvatar.vue'
 import { ApiError } from '@/service/api'
@@ -60,17 +63,20 @@ import {
   telefoneNaTela,
   type Alerta,
   type Autorizado,
+  type CampoDaFicha,
   type Paciente,
 } from '@/service/parceiro/pacientes-service'
 import { ESPECIE_DO_AVATAR } from '@/utils/parceiro/acesso-na-lista'
 
 const props = defineProps<{ pacienteId: string }>()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const toast = useToast()
 const router = useRouter()
 const { store, parceiroQuery } = useParceiroPortal()
 const rotulos = useRotulosDoCadastro()
+/* O dia do peso de casa sai no fuso da clínica (a API manda em UTC). */
+const fusoDaClinica = useFusoDaClinica()
 
 const paciente = ref<Paciente | null>(null)
 const carregando = ref(true)
@@ -373,6 +379,18 @@ const itensDoMenu = computed(() => {
           },
         ]
       : []),
+    /* A trilha deste paciente (PJ-6FF6S8, 1.2): o que a equipe e o app do responsável mudaram. */
+    ...(store.temPermissao('auditoria.ler')
+      ? [
+          { separator: true },
+          {
+            label: t('cadastro.ficha.verNaAuditoria'),
+            icon: 'ph ph-list-magnifying-glass',
+            command: () =>
+              void router.push({ path: '/parceiro/auditoria', query: { paciente: atual.id } }),
+          },
+        ]
+      : []),
   ]
 })
 
@@ -411,12 +429,19 @@ const metaDoPaciente = computed(() => {
     .join(' · ')
 })
 
+type DadoDaFicha = { rotulo: string; valor: string; num?: boolean; campo?: CampoDaFicha }
+
+/*
+ * Os dados na ordem da ficha. Sexo e raça têm linha própria desde o PJ-6FF6S8: os dois também
+ * vêm do app, e o selo "do app" precisa de um lugar ao lado do valor (o resumo do topo é uma frase).
+ */
 const dados = computed(() => {
   const atual = paciente.value
   if (!atual) return []
 
-  return [
+  const linhas: DadoDaFicha[] = [
     {
+      campo: 'nascimento',
       rotulo: t('cadastro.campos.nascimento'),
       valor: atual.nascimento
         ? atual.nascimentoEstimado
@@ -425,21 +450,46 @@ const dados = computed(() => {
         : '',
     },
     {
+      campo: 'sexo',
+      rotulo: t('cadastro.campos.sexo'),
+      valor: atual.sexo ? t(`cadastro.sexo.${atual.sexo}`) : '',
+    },
+    { campo: 'raca', rotulo: t('cadastro.campos.raca'), valor: atual.raca ?? '' },
+    {
+      campo: 'castrado',
       rotulo: t('cadastro.campos.castrado'),
       valor: atual.castrado === null ? '' : atual.castrado ? t('cadastro.sim') : t('cadastro.nao'),
     },
     {
+      campo: 'porte',
       rotulo: t('cadastro.campos.porte'),
       valor: atual.porte ? t(`cadastro.porte.${atual.porte}`) : '',
     },
-    { rotulo: t('cadastro.campos.peso'), valor: rotulos.peso(atual.pesoKg) },
-    { rotulo: t('cadastro.campos.microchip'), valor: atual.microchip ?? '', num: true },
-    { rotulo: t('cadastro.campos.pelagem'), valor: atual.pelagem ?? '' },
+    { campo: 'pesoKg', rotulo: t('cadastro.campos.peso'), valor: rotulos.peso(atual.pesoKg) },
+    {
+      campo: 'microchip',
+      rotulo: t('cadastro.campos.microchip'),
+      valor: atual.microchip ?? '',
+      num: true,
+    },
+    { campo: 'pelagem', rotulo: t('cadastro.campos.pelagem'), valor: atual.pelagem ?? '' },
     /* O código do sistema anterior só existe para quem veio pelo migrador. */
     ...(atual.codigoNaOrigem
       ? [{ rotulo: t('cadastro.ficha.codigoNaOrigem'), valor: atual.codigoNaOrigem, num: true }]
       : []),
   ]
+
+  /* A marca de origem: "do app", "de casa, 25/11" no peso, ou nada (campo da clínica ou vazio). */
+  return linhas.map((linha) => {
+    const origem = linha.campo ? origemDoCampo(atual, linha.campo, Boolean(linha.valor)) : null
+
+    return {
+      ...linha,
+      origem,
+      deCasa:
+        origem?.tipo === 'casa' ? textoDeCasa(origem.em, t, locale.value, fusoDaClinica.value) : '',
+    }
+  })
 })
 
 const contatos = computed(() => {
@@ -621,10 +671,32 @@ watch(excluindo, (aberta) => {
             </header>
 
             <dl class="fp__dados">
-              <div v-for="linha in dados" :key="linha.rotulo" class="fp__dado">
+              <div
+                v-for="linha in dados"
+                :key="linha.rotulo"
+                class="fp__dado"
+                :data-campo="linha.campo"
+              >
                 <dt>{{ linha.rotulo }}</dt>
-                <dd :class="{ 'ui-num': linha.num, fp__vazio: !linha.valor }">
-                  {{ linha.valor || t('cadastro.naoInformado') }}
+                <dd>
+                  <span :class="{ 'ui-num': linha.num, fp__vazio: !linha.valor }">{{
+                    linha.valor || t('cadastro.naoInformado')
+                  }}</span>
+                  <!-- De onde veio (PJ-6FF6S8): o app do responsável, ou o peso de casa com a data. -->
+                  <SeloDeOrigem
+                    v-if="linha.origem?.tipo === 'casa'"
+                    class="fp__origem"
+                    icone="ph ph-house"
+                    :rotulo="linha.deCasa"
+                    :dica="t('cadastro.origem.deCasaDica')"
+                  />
+                  <SeloDeOrigem
+                    v-else-if="linha.origem"
+                    class="fp__origem"
+                    icone="ph ph-device-mobile"
+                    :rotulo="t('cadastro.origem.doApp')"
+                    :dica="t('cadastro.origem.doAppDica')"
+                  />
                 </dd>
               </div>
             </dl>
@@ -1085,6 +1157,10 @@ watch(excluindo, (aberta) => {
 }
 
 .fp__dado dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
   margin: 2px 0 0;
   color: var(--tinta);
   font-size: 14px;

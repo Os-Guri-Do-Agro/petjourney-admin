@@ -3065,7 +3065,7 @@
     },
     "auditoria": {
       "titulo": "Auditoria",
-      "resumo": "Quem leu, escreveu, publicou ou exportou dado clínico, e quando. Sem o conteúdo, só a ação.",
+      "resumo": "Quem leu, escreveu, publicou ou exportou dado clínico, e quando. Sem o conteúdo clínico, só a ação.",
       "erro": "Não foi possível carregar a auditoria.",
       "tentar": "Tentar de novo",
       "carregando": "Carregando a auditoria",
@@ -3081,7 +3081,10 @@
         "todos": "Todas",
         "periodo": "Período",
         "qualquerData": "Qualquer data",
-        "limpar": "Limpar filtros"
+        "limpar": "Limpar filtros",
+        "paciente": "Paciente",
+        "estePaciente": "Este paciente",
+        "todosOsPacientes": "Mostrar a auditoria de todos os pacientes"
       },
       "vazio": {
         "titulo": "Nada registrado ainda",
@@ -3098,8 +3101,10 @@
         "semNome": "Alguém que saiu da equipe",
         "selo": {
           "SUPORTE": "Suporte",
-          "SISTEMA": "Automático"
-        }
+          "SISTEMA": "Automático",
+          "APP_DO_RESPONSAVEL": "Do app"
+        },
+        "app": "App do responsável"
       },
       "acao": {
         "LER": "Leitura",
@@ -3111,7 +3116,8 @@
         "IMPRIMIR": "Impressão",
         "EXPORTAR": "Exportação",
         "LER_DADO_DO_APP": "Leitura de dado do app",
-        "EXCLUIR": "Exclusão"
+        "EXCLUIR": "Exclusão",
+        "DADOS_DO_APP": "Dados do app"
       },
       "frase": {
         "LER": "abriu {recurso}",
@@ -3123,7 +3129,8 @@
         "PUBLICAR": "publicou {recurso}",
         "IMPRIMIR": "imprimiu {recurso}",
         "EXPORTAR": "exportou {recurso}",
-        "LER_DADO_DO_APP": "abriu {recurso}"
+        "LER_DADO_DO_APP": "abriu {recurso}",
+        "DADOS_DO_APP": "atualizou o cadastro"
       },
       "recurso": {
         "atendimento": "um atendimento",
@@ -3216,6 +3223,11 @@
           "texto": "Filtre pela ação, pela pessoa e pelo período para descobrir quem mexeu em um registro."
         },
         "abrirPacientes": "Abrir os pacientes"
+      },
+      "dadosDoApp": {
+        "frase": "atualizou o cadastro: {mudancas}",
+        "mudanca": "{campo} ({antes} para {depois})",
+        "retirado": "{campo} (valor retirado pelo responsável)"
       }
     }
   },
@@ -10483,7 +10495,8 @@
       "semAcessoDica": "O paciente não é desta clínica ou o prontuário está bloqueado a pedido do responsável.",
       "voltarParaLista": "Voltar para Pacientes",
       "dadosDoPaciente": "Dados do paciente",
-      "dadosDica": "O que a recepção confere no balcão."
+      "dadosDica": "O que a recepção confere no balcão.",
+      "verNaAuditoria": "Ver na auditoria"
     },
     "foto": {
       "por": "Pôr foto",
@@ -10794,6 +10807,13 @@
       "principal": "Principal",
       "tornarPrincipal": "Tornar principal",
       "minimo": "Escolha pelo menos uma categoria."
+    },
+    "origem": {
+      "doApp": "do app",
+      "doAppDica": "Veio do cadastro do pet no app do responsável. Muda quando ele mudar no app, até alguém da equipe editar.",
+      "deCasa": "de casa, {data}",
+      "deCasaSemData": "de casa",
+      "deCasaDica": "Peso que o responsável registrou no app, não aferido na clínica. Não entra na dose nem na receita."
     }
   },
   "agenda": {
@@ -12833,7 +12853,8 @@
       },
       "notaDe": "O que está alterado: {sistema}",
       "notaDica": "O que está alterado",
-      "observacao": "Observação do exame"
+      "observacao": "Observação do exame",
+      "pesoDaFicha": "Na ficha: {peso}, {deCasa}. Não entra nos vitais nem na dose."
     },
     "diagnostico": {
       "descricao": "O diferencial fica só na clínica; o resto vai ao app quando o resumo for liberado.",

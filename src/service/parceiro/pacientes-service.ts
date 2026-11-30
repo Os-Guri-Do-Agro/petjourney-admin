@@ -20,6 +20,7 @@ import type {
   AtualizarClienteDto,
   AtualizarPacienteDto,
   AutorizadoDto,
+  CampoDaFicha as CampoDaFichaDto,
   ClienteAnonimizadoDto,
   ClienteComAutorizadosDto,
   ClienteDaListaDto,
@@ -62,6 +63,11 @@ export type SeveridadeDoAlerta = AlertaDto['severidade']
 export type MotivoDeInativacao = InativarPacienteDto['motivo']
 export type ContatoPreferido = ClienteComAutorizadosDto['contatoPreferido']
 export type Porte = NonNullable<PacienteDto['porte']>
+/**
+ * Os campos da ficha que o cadastro do pet no app preenche (PJ-6FF6S8). `camposDoApp` lista os que
+ * hoje vieram de lá; a clínica editou, o campo sai da lista e o app não mexe mais nele.
+ */
+export type CampoDaFicha = CampoDaFichaDto
 
 export const ESPECIES: readonly Especie[] = [
   'CACHORRO',

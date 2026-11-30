@@ -1825,6 +1825,7 @@ export function atendimentoDto(
       raca: p.raca,
       nascimento: p.nascimento,
       pesoKg: p.pesoKg,
+      pesoDeCasa: null,
       ativo: p.ativo,
       obitoEm: p.obitoEm,
     },

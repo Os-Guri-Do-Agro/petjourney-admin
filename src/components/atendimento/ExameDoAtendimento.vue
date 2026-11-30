@@ -9,6 +9,8 @@
  * some. "Não aferido" é decisão do profissional: vira `NAO_AFERIDO`, nunca "dentro".
  *
  * O peso de casa da pré-consulta fica ao lado do peso, só para leitura: nunca vira peso aferido.
+ * O mesmo vale para o peso de casa da ficha, que veio do app do responsável (PJ-6FF6S8,
+ * `paciente.pesoDeCasa`): "de casa, 25/11" ao lado do campo, sem preencher o exame.
  */
 import Checkbox from 'primevue/checkbox'
 import InputNumber from 'primevue/inputnumber'
@@ -19,7 +21,9 @@ import Textarea from 'primevue/textarea'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import { semPontoFinal, textoDeCasa } from '@/components/cadastro/origem-dos-campos'
 import { useRotulosDoCadastro } from '@/components/cadastro/useRotulosDoCadastro'
+import { useFusoDaClinica } from '@/composables/useFusoDaClinica'
 import { INTL_LOCALE, type Locale } from '@/i18n/locales'
 import type { Atendimento } from '@/service/parceiro/atendimentos-service'
 
@@ -39,12 +43,29 @@ const props = defineProps<{
   /** O exame como o servidor tem (com o status e a faixa de cada vital). */
   servidor: Atendimento['exameFisico']
   pesoDeCasa: number | null
+  /** O peso de casa que está na ficha, vindo do app (`paciente.pesoDeCasa`); nunca vai ao exame. */
+  pesoDaFicha?: Atendimento['paciente']['pesoDeCasa']
 }>()
 const model = defineModel<ExameNaTela>({ required: true })
 
 const { t, locale } = useI18n()
 const rotulos = useRotulosDoCadastro()
 const intl = computed(() => INTL_LOCALE[locale.value as Locale])
+const fusoDaClinica = useFusoDaClinica()
+
+/**
+ * "Na ficha: 19,2 kg, de casa, 25/11. Não entra nos vitais nem na dose." A data sai no dia da
+ * clínica, e sem o ponto final dela: o modelo já pontua depois.
+ */
+const pesoDaFichaNaTela = computed(() => {
+  const peso = props.pesoDaFicha
+  if (!peso) return ''
+
+  return t('atendimento.exame.pesoDaFicha', {
+    peso: rotulos.peso(peso.pesoKg),
+    deCasa: semPontoFinal(textoDeCasa(peso.em, t, locale.value, fusoDaClinica.value)),
+  })
+})
 
 const MUCOSAS = [
   'NORMOCORADAS',
@@ -185,9 +206,19 @@ const alterados = computed(
               >
               <small v-if="statusDo(chave)?.faixa">{{ statusDo(chave)?.faixa }}</small>
             </p>
-            <p v-if="chave === 'peso' && pesoDeCasa" class="sa__sugestao">
+            <p v-if="chave === 'peso' && pesoDeCasa" class="sa__sugestao ex__de-casa">
               <i class="ph ph-house" aria-hidden="true" />
-              {{ t('atendimento.exame.pesoDeCasa', { peso: rotulos.peso(pesoDeCasa) }) }}
+              <span>{{
+                t('atendimento.exame.pesoDeCasa', { peso: rotulos.peso(pesoDeCasa) })
+              }}</span>
+            </p>
+            <p
+              v-if="chave === 'peso' && pesoDaFichaNaTela"
+              class="sa__sugestao ex__de-casa"
+              data-peso="da-ficha"
+            >
+              <i class="ph ph-house" aria-hidden="true" />
+              <span>{{ pesoDaFichaNaTela }}</span>
             </p>
           </div>
         </div>
@@ -320,6 +351,18 @@ const alterados = computed(
   align-items: center;
   gap: 4px 8px;
   margin: 0;
+}
+
+/* O peso de casa na coluna estreita do vital: o ícone fica ao lado do texto, não numa linha só. */
+.ex__de-casa {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.ex__de-casa i {
+  flex: none;
+  margin-top: 1px;
 }
 
 .ex__status small {

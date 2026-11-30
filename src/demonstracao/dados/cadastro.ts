@@ -471,6 +471,8 @@ function evento(novo: NovoEvento): EventoDaTrilha {
     recursoId: novo.recursoId,
     pacienteId: novo.pacienteId,
     campos: novo.campos ?? [],
+    /* Só o `DADOS_DO_APP` traz o antes e o depois; a demonstração não grava esse evento. */
+    mudancas: null,
     protocolo: novo.protocolo ?? null,
     usuario: pessoa(novo.usuarioId),
     profissional: profissionalDe(novo.profissionalId ?? null),

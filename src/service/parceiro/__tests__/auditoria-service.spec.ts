@@ -55,4 +55,19 @@ describe('auditoria-service', () => {
       'https://api.exemplo.test/parceiro/portal/auditoria?parceiroId=p1&acao=ALTERAR&usuarioId=u1&de=2026-10-15T04%3A00%3A00.000Z&cursor=e5&limit=50',
     )
   })
+
+  it('a trilha de um paciente vai pela rota dele, com os mesmos filtros (PJ-6FF6S8)', async () => {
+    const { listarTrilhaDoPaciente } = await loadService()
+    const fetchMock = mockFetch()
+
+    await listarTrilhaDoPaciente(
+      'pac 1',
+      { acao: 'DADOS_DO_APP', cursor: null, limit: 50 },
+      { parceiroId: 'p1' },
+    )
+
+    expect(String(fetchMock.mock.calls[0]?.[0])).toBe(
+      'https://api.exemplo.test/parceiro/portal/pacientes/pac%201/auditoria?parceiroId=p1&acao=DADOS_DO_APP&limit=50',
+    )
+  })
 })

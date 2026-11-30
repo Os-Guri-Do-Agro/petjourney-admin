@@ -716,6 +716,7 @@ const aguardaSelo = computed(
         :somente-leitura="somenteLeitura"
         :servidor="atendimento.exameFisico"
         :peso-de-casa="atendimento.pesoDeCasa"
+        :peso-da-ficha="atendimento.status === 'RASCUNHO' ? atendimento.paciente.pesoDeCasa : null"
       />
       <DiagnosticoDoAtendimento
         v-else-if="secao === 'DIAGNOSTICO'"

@@ -42,6 +42,34 @@ export function alertasPorGravidade(alertas: readonly Alerta[]): Alerta[] {
     .sort((a, b) => PESO_DA_SEVERIDADE[a.severidade] - PESO_DA_SEVERIDADE[b.severidade])
 }
 
+/** `AAAA-MM-DD` por extenso ("20 de mai. de 2021"), sem passar pelo fuso. */
+export function diaPorExtenso(valor: string | null, intl: string) {
+  if (!valor) return ''
+
+  const [ano, mes, d] = valor.split('-').map(Number)
+  if (!ano || !mes || !d) return valor
+
+  return new Intl.DateTimeFormat(intl, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(Date.UTC(ano, mes - 1, d))
+}
+
+/** "19,2 kg", com o separador do idioma. */
+export function pesoNaTela(
+  kg: number | null | undefined,
+  intl: string,
+  t: (chave: string, params: Record<string, unknown>) => string,
+) {
+  if (kg === null || kg === undefined) return ''
+
+  return t('cadastro.pesoKg', {
+    kg: new Intl.NumberFormat(intl, { maximumFractionDigits: 2 }).format(kg),
+  })
+}
+
 export function iniciais(nome: string) {
   return nome
     .trim()
@@ -83,17 +111,7 @@ export function useRotulosDoCadastro() {
 
   /** `AAAA-MM-DD` por extenso, sem passar pelo fuso. */
   function dia(valor: string | null) {
-    if (!valor) return ''
-
-    const [ano, mes, d] = valor.split('-').map(Number)
-    if (!ano || !mes || !d) return valor
-
-    return new Intl.DateTimeFormat(intl(), {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-      timeZone: 'UTC',
-    }).format(Date.UTC(ano, mes - 1, d))
+    return diaPorExtenso(valor, intl())
   }
 
   /** Instante (`date-time`) em data por extenso, no fuso de quem olha. */
@@ -108,11 +126,7 @@ export function useRotulosDoCadastro() {
   }
 
   function peso(kg: number | null) {
-    if (kg === null || kg === undefined) return ''
-
-    return t('cadastro.pesoKg', {
-      kg: new Intl.NumberFormat(intl(), { maximumFractionDigits: 2 }).format(kg),
-    })
+    return pesoNaTela(kg, intl(), t)
   }
 
   function alerta(tipo: TipoDeAlerta) {

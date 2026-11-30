@@ -1102,6 +1102,9 @@ function montar() {
             : null,
         pelagem: pet.pelagem ?? null,
         mescladoEmId: null,
+        /* A demonstração não liga o cadastro do app à ficha (PJ-6FF6S8): tudo é da clínica. */
+        camposDoApp: [],
+        pesoDoAppEm: null,
         alertas: (pet.alertas ?? []).map((a) => ({
           ...a,
           id: `demo-alerta-${++alerta}`,
@@ -1213,6 +1216,8 @@ function montarGeradas() {
             : null,
         pelagem: null,
         mescladoEmId: null,
+        camposDoApp: [],
+        pesoDoAppEm: null,
         alertas: [],
         clienteId,
         noApp: sorte.chance(0.5),
