@@ -1,0 +1,1787 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Novidades de 14 a 30 de novembro de 2026</title>
+    <link rel="stylesheet" href="phosphor/phosphor.css" />
+    <style>
+      /*
+       * Novidades de 14 a 30/11/2026 no portal do parceiro, no CMS e no app, para a daily de
+       * 30/11. Quem lê é a equipe inteira, sem termos de programação. Cada linha saiu dos commits
+       * do período nos três repositórios (develop e o que já está em main/master) e do quadro de
+       * novembro do Nevo.
+       *
+       * Mesmo molde da folha de 17/11 (Saude-publica-2026-11-17.html): faixa sálvia na capa, tinta
+       * marinho, cor só em pastel com a tinta da família por cima (portal sálvia, app azul, CMS
+       * lavanda; o estado no selo do bloco). Fonte em pesos FIXOS (400 e 600) e nada de sombra
+       * desfocada nem fundo semitransparente: é o que faz o PDF abrir certo no iPhone.
+       *
+       * O PDF é gerado daqui pelo Edge (ver README.md), nunca editado à mão. Cada página é uma
+       * folha de 297 mm que corta o que passar: confira o rodapé de todas.
+       */
+
+      @font-face {
+        font-family: 'Readex Pro';
+        src: url('fontes/readex-pro-latin-400-normal.woff2') format('woff2');
+        font-weight: 400;
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+          U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+          U+FEFF, U+FFFD;
+      }
+
+      @font-face {
+        font-family: 'Readex Pro';
+        src: url('fontes/readex-pro-latin-ext-400-normal.woff2') format('woff2');
+        font-weight: 400;
+        unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+          U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0,
+          U+2113, U+2C60-2C7F, U+A720-A7FF;
+      }
+
+      @font-face {
+        font-family: 'Readex Pro';
+        src: url('fontes/readex-pro-latin-600-normal.woff2') format('woff2');
+        font-weight: 600;
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+          U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+          U+FEFF, U+FFFD;
+      }
+
+      @font-face {
+        font-family: 'Readex Pro';
+        src: url('fontes/readex-pro-latin-ext-600-normal.woff2') format('woff2');
+        font-weight: 600;
+        unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+          U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0,
+          U+2113, U+2C60-2C7F, U+A720-A7FF;
+      }
+
+      @page {
+        size: A4;
+        margin: 0;
+      }
+
+      :root {
+        --tinta: #1d3557;
+        --texto: #2a3446;
+        --suave: #5f6670;
+        --papel: #ffffff;
+        --destaque: #76938d;
+        --salvia-texto: #4f6862;
+        --veu: #f3f7f6;
+        --regua: #dfe8e5;
+
+        /* Cada projeto com o pastel de fundo e a tinta que lê por cima. */
+        --portal-fundo: #c3e3da;
+        --portal-tinta: #21574b;
+        --app-fundo: #cadff1;
+        --app-tinta: #234a6e;
+        --cms-fundo: #dcd6fb;
+        --cms-tinta: #3d3785;
+
+        /* Estado, no selo do bloco. */
+        --ar-fundo: #cfe9df;
+        --ar-tinta: #1f5a4b;
+        --teste-fundo: #fbe3b4;
+        --teste-tinta: #694710;
+        --prototipo-fundo: #eddccf;
+        --prototipo-tinta: #6b4632;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: var(--papel);
+      }
+
+      body {
+        color: var(--texto);
+        font-family: 'Readex Pro', system-ui, sans-serif;
+        font-size: 9.2pt;
+        font-weight: 400;
+        line-height: 1.36;
+      }
+
+      b,
+      strong {
+        color: var(--tinta);
+        font-weight: 600;
+      }
+
+      p,
+      ul,
+      h2,
+      h3 {
+        margin: 0;
+        padding: 0;
+      }
+
+      ul {
+        list-style: none;
+      }
+
+      .folha {
+        display: flex;
+        flex-direction: column;
+        width: 210mm;
+        height: 297mm;
+        overflow: hidden;
+        break-after: page;
+      }
+
+      .folha:last-child {
+        break-after: auto;
+      }
+
+      /* ------------------------------------------------------- faixa da capa */
+
+      .faixa {
+        position: relative;
+        flex: none;
+        height: 55mm;
+        border-radius: 0 0 9mm 9mm;
+        background: var(--destaque) url('../apresentacao/faixa-capa.png') center bottom / cover
+          no-repeat;
+      }
+
+      .abertura {
+        position: absolute;
+        top: 8.6mm;
+        left: 15mm;
+        width: 112mm;
+        color: #fff;
+      }
+
+      .abertura__logo {
+        display: block;
+        width: 28mm;
+        margin-bottom: 3.6mm;
+      }
+
+      .abertura__etiqueta {
+        display: inline-block;
+        padding: 1.2mm 3.2mm;
+        border-radius: 99px;
+        background: #657e79;
+        font-size: 7.4pt;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 2.6mm 0 2mm;
+        color: #fff;
+        font-size: 20pt;
+        font-weight: 600;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+      }
+
+      .abertura__sub {
+        font-size: 9.4pt;
+        line-height: 1.42;
+      }
+
+      /* O índice da folha, em um cartão branco à direita da faixa. */
+      .indice {
+        position: absolute;
+        top: 9mm;
+        right: 15mm;
+        width: 52mm;
+        padding: 3.2mm 3.8mm;
+        border-radius: 3.2mm;
+        background: #fff;
+        /* Contorno sólido, sem desfoque: sombra desfocada vira caixa escura no PDF do iPhone. */
+        box-shadow: 0 0 0 1.2mm #8ba59f;
+        font-size: 8pt;
+      }
+
+      .indice__titulo {
+        margin-bottom: 1.6mm;
+        color: var(--salvia-texto);
+        font-size: 7pt;
+        font-weight: 600;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+      }
+
+      .indice li {
+        display: grid;
+        grid-template-columns: 7mm 1fr;
+        padding: 0.9mm 0;
+        border-top: 0.3mm solid var(--regua);
+      }
+
+      .indice li:first-of-type {
+        border-top: 0;
+      }
+
+      .indice b {
+        color: var(--salvia-texto);
+      }
+
+      /* --------------------------------------------------- faixa das páginas */
+
+      .cabeca {
+        display: grid;
+        flex: none;
+        grid-template-columns: 11mm 1fr auto;
+        align-items: center;
+        column-gap: 3.4mm;
+        padding: 7mm 15mm 6mm;
+        border-radius: 0 0 7mm 7mm;
+      }
+
+      .cabeca--portal {
+        background: var(--portal-fundo);
+        color: var(--portal-tinta);
+      }
+
+      .cabeca--app {
+        background: var(--app-fundo);
+        color: var(--app-tinta);
+      }
+
+      .cabeca--cms {
+        background: var(--cms-fundo);
+        color: var(--cms-tinta);
+      }
+
+      .cabeca__icone {
+        display: grid;
+        width: 11mm;
+        height: 11mm;
+        place-items: center;
+        border-radius: 3mm;
+        background: #fff;
+        font-size: 17pt;
+      }
+
+      .cabeca h2 {
+        color: inherit;
+        font-size: 16pt;
+        font-weight: 600;
+        line-height: 1.1;
+        letter-spacing: -0.015em;
+      }
+
+      .cabeca__sub {
+        margin-top: 0.8mm;
+        font-size: 8.6pt;
+        line-height: 1.3;
+      }
+
+      .cabeca__lado {
+        max-width: 62mm;
+        font-size: 7.8pt;
+        line-height: 1.3;
+        text-align: right;
+      }
+
+      .cabeca__lado b {
+        color: inherit;
+      }
+
+      /* ----------------------------------------------------------- miolo */
+
+      .miolo {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 3.6mm;
+        padding: 5mm 15mm 0;
+      }
+
+      .rotulo {
+        margin-bottom: 1.8mm;
+        color: var(--salvia-texto);
+        font-size: 7.6pt;
+        font-weight: 600;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+      }
+
+      .numeros {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 3mm;
+      }
+
+      .numero {
+        display: flex;
+        align-items: baseline;
+        gap: 2mm;
+        padding: 2.4mm 3.4mm;
+        border-radius: 2.6mm;
+        font-size: 8pt;
+        line-height: 1.25;
+      }
+
+      .numero b {
+        flex: none;
+        color: inherit;
+        font-size: 14pt;
+        line-height: 1;
+      }
+
+      .numero--portal {
+        background: var(--portal-fundo);
+        color: var(--portal-tinta);
+      }
+
+      .numero--app {
+        background: var(--app-fundo);
+        color: var(--app-tinta);
+      }
+
+      .numero--ar {
+        background: var(--ar-fundo);
+        color: var(--ar-tinta);
+      }
+
+      .numero--teste {
+        background: var(--teste-fundo);
+        color: var(--teste-tinta);
+      }
+
+      .colunas {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4mm;
+        align-items: start;
+      }
+
+      .coluna {
+        display: flex;
+        flex-direction: column;
+        gap: 3.4mm;
+      }
+
+      /* Um bloco por assunto: cabeça com o ícone na cor do projeto e o estado no selo. */
+      .bloco {
+        padding: 3mm 3.6mm 3.2mm;
+        border-radius: 3mm;
+        background: var(--veu);
+      }
+
+      .bloco__cabeca {
+        display: flex;
+        align-items: center;
+        gap: 2.2mm;
+        margin-bottom: 2mm;
+      }
+
+      .bloco__cabeca > div {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .bloco__icone {
+        display: grid;
+        flex: none;
+        width: 7mm;
+        height: 7mm;
+        place-items: center;
+        border-radius: 2mm;
+        font-size: 11.5pt;
+      }
+
+      .portal .bloco__icone {
+        background: var(--portal-fundo);
+        color: var(--portal-tinta);
+      }
+
+      .app .bloco__icone {
+        background: var(--app-fundo);
+        color: var(--app-tinta);
+      }
+
+      .cms .bloco__icone {
+        background: var(--cms-fundo);
+        color: var(--cms-tinta);
+      }
+
+      .bloco h3 {
+        color: var(--tinta);
+        font-size: 10.8pt;
+        font-weight: 600;
+        line-height: 1.15;
+      }
+
+      .bloco__dica {
+        color: var(--suave);
+        font-size: 7.6pt;
+        line-height: 1.25;
+      }
+
+      .selo {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        gap: 1mm;
+        padding: 0.8mm 2.2mm 0.8mm 1.6mm;
+        border-radius: 99px;
+        font-size: 7pt;
+        font-weight: 600;
+        line-height: 1.2;
+        white-space: nowrap;
+      }
+
+      .selo .ph {
+        font-size: 8.4pt;
+      }
+
+      .selo--ar {
+        background: var(--ar-fundo);
+        color: var(--ar-tinta);
+      }
+
+      .selo--teste {
+        background: var(--teste-fundo);
+        color: var(--teste-tinta);
+      }
+
+      .selo--prototipo {
+        background: var(--prototipo-fundo);
+        color: var(--prototipo-tinta);
+      }
+
+      .selo--app {
+        background: var(--app-fundo);
+        color: var(--app-tinta);
+      }
+
+      .itens li {
+        display: grid;
+        grid-template-columns: 4.6mm 1fr;
+        column-gap: 1.4mm;
+        padding: 1.1mm 0;
+        border-top: 0.3mm solid var(--regua);
+      }
+
+      .itens li:first-child {
+        padding-top: 0;
+        border-top: 0;
+      }
+
+      .itens li:last-child {
+        padding-bottom: 0;
+      }
+
+      .itens .ph {
+        margin-top: 0.3mm;
+        color: var(--salvia-texto);
+        font-size: 10.6pt;
+      }
+
+      /* Materiais: itens em duas colunas dentro de um bloco da largura da página. */
+      .itens--duas {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        column-gap: 6mm;
+      }
+
+      .itens--duas li:nth-child(2) {
+        padding-top: 0;
+        border-top: 0;
+      }
+
+      /* O código do card no Nevo, para achar a tarefa; discreto, no fim da linha. */
+      .card {
+        color: var(--suave);
+        font-size: 7pt;
+        white-space: nowrap;
+      }
+
+      /* Destaques da capa: ícone grande na cor do projeto e duas linhas de texto. */
+      .destaques {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2.6mm 4mm;
+      }
+
+      .destaque {
+        display: grid;
+        grid-template-columns: 8mm 1fr;
+        column-gap: 2.4mm;
+        align-items: start;
+        padding: 2.6mm 3.2mm;
+        border-radius: 3mm;
+        background: var(--veu);
+      }
+
+      .destaque .bloco__icone {
+        width: 8mm;
+        height: 8mm;
+        font-size: 12.5pt;
+      }
+
+      .destaque--portal .bloco__icone {
+        background: var(--portal-fundo);
+        color: var(--portal-tinta);
+      }
+
+      .destaque--app .bloco__icone {
+        background: var(--app-fundo);
+        color: var(--app-tinta);
+      }
+
+      .destaque--cms .bloco__icone {
+        background: var(--cms-fundo);
+        color: var(--cms-tinta);
+      }
+
+      .destaque--prototipo .bloco__icone {
+        background: var(--prototipo-fundo);
+        color: var(--prototipo-tinta);
+      }
+
+      .destaque h3 {
+        color: var(--tinta);
+        font-size: 9.4pt;
+        font-weight: 600;
+        line-height: 1.2;
+      }
+
+      .destaque p {
+        margin-top: 0.4mm;
+      }
+
+      /* Onde está cada coisa: uma coluna por projeto, com o estado em selo. */
+      .situacao {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 3mm;
+      }
+
+      .projeto {
+        padding: 3mm 3.4mm 3.2mm;
+        border-radius: 3mm;
+        background: var(--veu);
+      }
+
+      .projeto h3 {
+        display: flex;
+        align-items: center;
+        gap: 1.8mm;
+        margin-bottom: 2mm;
+        color: var(--tinta);
+        font-size: 10pt;
+        font-weight: 600;
+      }
+
+      .projeto h3 .ph {
+        display: grid;
+        width: 6.4mm;
+        height: 6.4mm;
+        place-items: center;
+        border-radius: 1.8mm;
+        font-size: 10.5pt;
+      }
+
+      .projeto--portal h3 .ph {
+        background: var(--portal-fundo);
+        color: var(--portal-tinta);
+      }
+
+      .projeto--app h3 .ph {
+        background: var(--app-fundo);
+        color: var(--app-tinta);
+      }
+
+      .projeto--cms h3 .ph {
+        background: var(--cms-fundo);
+        color: var(--cms-tinta);
+      }
+
+      .projeto li {
+        padding: 1.4mm 0;
+        border-top: 0.3mm solid var(--regua);
+      }
+
+      .projeto li:first-child {
+        padding-top: 0;
+        border-top: 0;
+      }
+
+      .projeto li:last-child {
+        padding-bottom: 0;
+      }
+
+      .projeto .selo {
+        margin-bottom: 0.8mm;
+      }
+
+      /* Próximos passos: linha com ícone e quem destrava. */
+      .passos li {
+        display: grid;
+        grid-template-columns: 4.6mm 1fr;
+        column-gap: 1.4mm;
+        padding: 1.5mm 0;
+        border-top: 0.3mm solid var(--regua);
+      }
+
+      .passos li:first-child {
+        padding-top: 0;
+        border-top: 0;
+      }
+
+      .passos .ph {
+        margin-top: 0.3mm;
+        color: var(--salvia-texto);
+        font-size: 10pt;
+      }
+
+      /* ------------------------------------------------------------ rodapé */
+
+      .rodape {
+        display: flex;
+        flex: none;
+        justify-content: space-between;
+        margin-top: auto;
+        padding: 3mm 15mm 5mm;
+        color: var(--suave);
+        font-size: 7.4pt;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ================================================================ PÁGINA 1 -->
+    <main class="folha">
+      <header class="faixa">
+        <div class="abertura">
+          <img class="abertura__logo" src="../apresentacao/logo-branca.png" alt="PetJourney" />
+          <span class="abertura__etiqueta">Daily · segunda-feira, 30/11/2026</span>
+          <h1>Novidades de 14 a 30&nbsp;de&nbsp;novembro</h1>
+          <p class="abertura__sub">
+            O que entrou no portal do parceiro, no app e no CMS, o que já está no ar e o que vem
+            agora.
+          </p>
+        </div>
+
+        <div class="indice">
+          <p class="indice__titulo">Nesta folha</p>
+          <ul>
+            <li><b>1</b><span>Resumo e onde está cada coisa</span></li>
+            <li><b>2–3</b><span>Portal do parceiro</span></li>
+            <li><b>4</b><span>App</span></li>
+            <li><b>5</b><span>CMS, materiais e próximos passos</span></li>
+          </ul>
+        </div>
+      </header>
+
+      <div class="miolo">
+        <div class="numeros">
+          <p class="numero numero--portal"><b>17</b>versões do portal publicadas</p>
+          <p class="numero numero--app"><b>1.3.6</b>versão do app gerada para as lojas</p>
+          <p class="numero numero--ar"><b>28</b>cards de novembro revisados</p>
+          <p class="numero numero--teste"><b>24</b>cards de novembro em teste</p>
+        </div>
+
+        <section>
+          <h2 class="rotulo">Os destaques</h2>
+          <div class="destaques">
+            <div class="destaque destaque--portal">
+              <i class="bloco__icone ph ph-compass"></i>
+              <div>
+                <h3>Portal mais fácil de usar</h3>
+                <p>
+                  Menu organizado pelo trabalho do dia, ações rápidas no Início e telas vazias que
+                  ensinam o próximo passo, com o botão de cada etapa.
+                </p>
+              </div>
+            </div>
+
+            <div class="destaque destaque--portal">
+              <i class="bloco__icone ph ph-bell-ringing"></i>
+              <div>
+                <h3>Clínica e responsável conectados</h3>
+                <p>
+                  Marcar, mudar e cancelar avisam o responsável no app. A clínica liga o lembrete de
+                  vacina, e o remédio contínuo ganhou data de reavaliação.
+                </p>
+              </div>
+            </div>
+
+            <div class="destaque destaque--portal">
+              <i class="bloco__icone ph ph-lightning"></i>
+              <div>
+                <h3>Tudo na hora</h3>
+                <p>
+                  A fila de espera e os checklists da internação e do plantão se atualizam sozinhos
+                  quando outra pessoa mexe, no portal e no app.
+                </p>
+              </div>
+            </div>
+
+            <div class="destaque destaque--app">
+              <i class="bloco__icone ph ph-device-mobile"></i>
+              <div>
+                <h3>A clínica no app igual à do portal</h3>
+                <p>
+                  Seis áreas no lugar de até 19 botões. O dono liga e desliga os módulos sozinho, e
+                  a conta nova ganhou um tutorial guiado.
+                </p>
+              </div>
+            </div>
+
+            <div class="destaque destaque--portal">
+              <i class="bloco__icone ph ph-hand-heart"></i>
+              <div>
+                <h3>ONGs na plataforma</h3>
+                <p>
+                  Cadastro sem custo, módulo próprio no portal, conferência no CMS e adoção pelo
+                  app, com o histórico de saúde do animal.
+                </p>
+              </div>
+            </div>
+
+            <div class="destaque destaque--cms">
+              <i class="bloco__icone ph ph-chart-line-up"></i>
+              <div>
+                <h3>A equipe acompanha o uso</h3>
+                <p>
+                  O CMS mostra quem entrou e quais telas abriu, e o app passou a medir o uso pelo
+                  Google Analytics.
+                </p>
+              </div>
+            </div>
+
+            <div class="destaque destaque--prototipo">
+              <i class="bloco__icone ph ph-presentation-chart"></i>
+              <div>
+                <h3>Três protótipos para apresentar</h3>
+                <p>
+                  Saúde pública para a Câmara de Campo Grande, Financeiro da clínica com nota fiscal
+                  e o modo demonstração com uma clínica de exemplo.
+                </p>
+              </div>
+            </div>
+
+            <div class="destaque destaque--cms">
+              <i class="bloco__icone ph ph-identification-card"></i>
+              <div>
+                <h3>Conferências mais seguras no CMS</h3>
+                <p>
+                  Identidade e CRMV em dois passos, filas no topo com o número de pendências e
+                  aprovação de parceiro que confere se nada mudou.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <h2 class="rotulo">Onde está cada coisa</h2>
+          <div class="situacao">
+            <div class="projeto projeto--portal">
+              <h3><i class="ph ph-browser"></i>Portal</h3>
+              <ul>
+                <li>
+                  <span class="selo selo--ar"><i class="ph ph-check-circle"></i>No ar</span>
+                  <p>Tudo o que entrou até 26/11, em portal.petjourney.health.</p>
+                </li>
+                <li>
+                  <span class="selo selo--teste"><i class="ph ph-test-tube"></i>Em teste</span>
+                  <p>Feito hoje: a ficha mostra o que o responsável preencheu no app.</p>
+                </li>
+                <li>
+                  <span class="selo selo--prototipo"
+                    ><i class="ph ph-pencil-ruler"></i>Protótipo</span
+                  >
+                  <p>Saúde pública, Financeiro e demonstração, só no ambiente de teste.</p>
+                </li>
+              </ul>
+            </div>
+
+            <div class="projeto projeto--app">
+              <h3><i class="ph ph-device-mobile"></i>App</h3>
+              <ul>
+                <li>
+                  <span class="selo selo--app"><i class="ph ph-storefront"></i>Versão 1.3.6</span>
+                  <p>Tudo o que entrou até 28/11. Gerada para as lojas em 29 e 30/11.</p>
+                </li>
+                <li>
+                  <span class="selo selo--teste"
+                    ><i class="ph ph-hourglass-medium"></i>Próxima versão</span
+                  >
+                  <p>Telas de plano com foto e o aviso do cadastro do pet no aceite da clínica.</p>
+                </li>
+              </ul>
+            </div>
+
+            <div class="projeto projeto--cms">
+              <h3><i class="ph ph-sliders-horizontal"></i>CMS</h3>
+              <ul>
+                <li>
+                  <span class="selo selo--ar"><i class="ph ph-check-circle"></i>No ar</span>
+                  <p>Desde 29/11, tudo o que entrou até 19/11.</p>
+                </li>
+                <li>
+                  <span class="selo selo--teste"><i class="ph ph-test-tube"></i>Em teste</span>
+                  <p>
+                    O que entrou em 26/11 e hoje. Sobe depois de conferirmos o endereço do servidor
+                    na configuração de produção.
+                  </p>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <footer class="rodape">
+        <span>PetJourney · Novidades de 14 a 30 de novembro de 2026</span>
+        <span>1 de 5</span>
+      </footer>
+    </main>
+
+    <!-- ================================================================ PÁGINA 2 -->
+    <main class="folha portal">
+      <header class="cabeca cabeca--portal">
+        <i class="cabeca__icone ph ph-browser"></i>
+        <div>
+          <h2>Portal do parceiro</h2>
+          <p class="cabeca__sub">Onde a clínica trabalha, no computador e no tablet</p>
+        </div>
+        <p class="cabeca__lado">
+          <b>17 versões publicadas,</b> da 0.3 à 0.9.1. Tudo até 26/11 já está no ar.
+        </p>
+      </header>
+
+      <div class="miolo">
+        <div class="colunas">
+          <div class="coluna">
+            <section class="bloco">
+              <div class="bloco__cabeca">
+                <i class="bloco__icone ph ph-compass"></i>
+                <div>
+                  <h3>Mais fácil de usar</h3>
+                  <p class="bloco__dica">Revisão de usabilidade da Clínica, 17/11</p>
+                </div>
+                <span class="selo selo--ar"><i class="ph ph-check-circle"></i>No ar</span>
+              </div>
+              <ul class="itens">
+                <li>
+                  <i class="ph ph-list-dashes"></i>
+                  <span
+                    ><b>Menu pelo trabalho do dia,</b> em seções (Dia a dia, Atendimento e Gestão).
+                    Nenhuma tela tem mais de quatro abas.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-lightning"></i>
+                  <span
+                    ><b>Ações rápidas no Início:</b> novo paciente, marcar consulta, atender agora,
+                    aplicar vacina, lista de espera e novo acesso temporário.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-signpost"></i>
+                  <span
+                    ><b>Telas vazias que ensinam:</b> no lugar da lista em branco, as etapas para
+                    começar, cada uma com o botão dela.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-squares-four"></i>
+                  <span
+                    ><b>O Início mostra as áreas da Clínica</b> com o que espera em cada uma, e o dia
+                    sem ninguém diz o que fazer.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-image"></i>
+                  <span
+                    ><b>Foto do pet</b> nas listas de pacientes, nas vacinas e nos cartões da
+                    agenda.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-megaphone"></i>
+                  <span
+                    ><b>Divulgação mais simples:</b> os três jeitos de convidar em cartões e
+                    Indicados como aba. Programas saiu do menu, porque os dois programas já
+                    valem.</span
+                  >
+                </li>
+              </ul>
+            </section>
+
+            <section class="bloco">
+              <div class="bloco__cabeca">
+                <i class="bloco__icone ph ph-address-book"></i>
+                <div>
+                  <h3>Cadastro e clientes</h3>
+                  <p class="bloco__dica">Pacientes, responsáveis e a empresa</p>
+                </div>
+                <span class="selo selo--ar"><i class="ph ph-check-circle"></i>No ar</span>
+              </div>
+              <ul class="itens">
+                <li>
+                  <i class="ph ph-sidebar-simple"></i>
+                  <span
+                    ><b>Cadastro do paciente em passos,</b> em uma gaveta ao lado, sem sair da
+                    tela.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-qr-code"></i>
+                  <span
+                    ><b>Convite do paciente para o app</b> por link, WhatsApp e QR Code.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-buildings"></i>
+                  <span
+                    ><b>Empresa com várias categorias,</b> com a principal na frente. Novas:
+                    Veterinário autônomo, com o CRMV, e ONG.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-users-three"></i>
+                  <span
+                    ><b>Cadastros repetidos:</b> “Juntar com outro responsável” procura pelo nome
+                    ou pelo telefone. No pedido pelo site, a recepção acha o cliente pelo telefone.
+                    <span class="card">PJ-F2SQZM</span></span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-paw-print"></i>
+                  <span
+                    ><b>Espécie “Outro”</b> para pets que não são cão nem gato, e o peso de
+                    referência ao lado de cada porte.</span
+                  >
+                </li>
+              </ul>
+            </section>
+          </div>
+
+          <div class="coluna">
+            <section class="bloco">
+              <div class="bloco__cabeca">
+                <i class="bloco__icone ph ph-calendar-check"></i>
+                <div>
+                  <h3>Agenda e recepção</h3>
+                  <p class="bloco__dica">Marcar, pedidos do site e faltas</p>
+                </div>
+                <span class="selo selo--ar"><i class="ph ph-check-circle"></i>No ar</span>
+              </div>
+              <ul class="itens">
+                <li>
+                  <i class="ph ph-bell-ringing"></i>
+                  <span
+                    ><b>Marcar, mudar e cancelar avisam o responsável no app,</b> com uma mensagem
+                    da clínica.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-arrows-in"></i>
+                  <span
+                    ><b>Encaixe:</b> “Marcar mesmo assim” no horário ocupado ou no dia fechado.
+                    <span class="card">PJ-AH2SFY</span></span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-check-circle"></i>
+                  <span
+                    ><b>Pedido aceito fecha com “Pronto”,</b> o dia, a hora, o profissional e o botão
+                    “Ver na agenda”.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-clock-countdown"></i>
+                  <span
+                    ><b>A agenda avisa</b> quando o horário já passou e quando o computador está em
+                    outro fuso que a clínica.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-user-minus"></i>
+                  <span
+                    ><b>Faltas em uma caixa só,</b> com quem falou com o responsável e o novo horário
+                    depois de reagendar.</span
+                  >
+                </li>
+              </ul>
+            </section>
+
+            <section class="bloco">
+              <div class="bloco__cabeca">
+                <i class="bloco__icone ph ph-stethoscope"></i>
+                <div>
+                  <h3>Atendimento, receitas e documentos</h3>
+                  <p class="bloco__dica">Do consultório ao app do responsável</p>
+                </div>
+                <span class="selo selo--ar"><i class="ph ph-check-circle"></i>No ar</span>
+              </div>
+              <ul class="itens">
+                <li>
+                  <i class="ph ph-flag-checkered"></i>
+                  <span
+                    ><b>Ao concluir o atendimento,</b> uma janela com os próximos passos.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-arrows-clockwise"></i>
+                  <span
+                    ><b>Remédio de uso contínuo com “Reavaliar em N dias”.</b> A clínica vê a resposta
+                    do responsável. <span class="card">PJ-HC2AKL</span></span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-prescription"></i>
+                  <span
+                    ><b>A receita diz quando chega ao app</b> do responsável, e a cancelada oferece
+                    “Repetir”.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-files"></i>
+                  <span
+                    ><b>Prontuários › Documentos:</b> os termos esperando aceite, com o registro do
+                    aceite no balcão. <span class="card">PJ-SILQX8</span></span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-sparkle"></i>
+                  <span
+                    ><b>Resumo dos documentos do pet feito por IA,</b> na ficha, quando o
+                    responsável libera. <span class="card">PJ-87WIZU</span></span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-note-pencil"></i>
+                  <span
+                    ><b>“Só na clínica” virou “Anotação da equipe”,</b> com um exemplo no
+                    campo.</span
+                  >
+                </li>
+              </ul>
+            </section>
+
+            <section class="bloco">
+              <div class="bloco__cabeca">
+                <i class="bloco__icone ph ph-syringe"></i>
+                <div>
+                  <h3>Vacinas e estoque</h3>
+                  <p class="bloco__dica">Lista de chamada e geladeira</p>
+                </div>
+                <span class="selo selo--ar"><i class="ph ph-check-circle"></i>No ar</span>
+              </div>
+              <ul class="itens">
+                <li>
+                  <i class="ph ph-cards"></i>
+                  <span
+                    ><b>Lista de chamada em cartões,</b> do mais atrasado ao menos, ou por
+                    mês.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-bell-simple"></i>
+                  <span
+                    ><b>A clínica liga o lembrete de vacina,</b> e o aviso chega ao app do
+                    responsável.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-package"></i>
+                  <span
+                    ><b>Receber lote</b> cadastra a vacina que não está no catálogo, e o pedido de
+                    compra se refaz quando a meta muda.</span
+                  >
+                </li>
+              </ul>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <footer class="rodape">
+        <span>PetJourney · Novidades de 14 a 30 de novembro de 2026</span>
+        <span>2 de 5</span>
+      </footer>
+    </main>
+
+    <!-- ================================================================ PÁGINA 3 -->
+    <main class="folha portal">
+      <header class="cabeca cabeca--portal">
+        <i class="cabeca__icone ph ph-browser"></i>
+        <div>
+          <h2>Portal do parceiro</h2>
+          <p class="cabeca__sub">Continuação: internação, módulos, correções e protótipos</p>
+        </div>
+        <p class="cabeca__lado"><b>Protótipos</b> abrem só no ambiente de teste.</p>
+      </header>
+
+      <div class="miolo">
+        <div class="colunas">
+          <div class="coluna">
+            <section class="bloco">
+              <div class="bloco__cabeca">
+                <i class="bloco__icone ph ph-device-mobile-speaker"></i>
+                <div>
+                  <h3>Feito hoje: o que vem do app</h3>
+                  <p class="bloco__dica">Ficha do paciente</p>
+                </div>
+                <span class="selo selo--teste"><i class="ph ph-test-tube"></i>Em teste</span>
+              </div>
+              <ul class="itens">
+                <li>
+                  <i class="ph ph-seal-check"></i>
+                  <span
+                    ><b>Selo “do app”</b> no que o responsável preencheu no app: nascimento, sexo,
+                    raça, castração, porte, pelagem e microchip.
+                    <span class="card">PJ-6FF6S8</span></span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-scales"></i>
+                  <span
+                    ><b>Peso de casa</b> com a data. Não entra nos sinais vitais nem na dose.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-clock-counter-clockwise"></i>
+                  <span
+                    ><b>Auditoria:</b> o que o app mudou, de quanto para quanto, aberta pela ficha
+                    do paciente.</span
+                  >
+                </li>
+              </ul>
+            </section>
+
+            <section class="bloco">
+              <div class="bloco__cabeca">
+                <i class="bloco__icone ph ph-bed"></i>
+                <div>
+                  <h3>Internação e plantão</h3>
+                  <p class="bloco__dica">Doses, boletins e passagem</p>
+                </div>
+                <span class="selo selo--ar"><i class="ph ph-check-circle"></i>No ar</span>
+              </div>
+              <ul class="itens">
+                <li>
+                  <i class="ph ph-lightning"></i>
+                  <span
+                    ><b>Checklists e fila de espera se atualizam sozinhos</b> quando outra pessoa
+                    marca ou desfaz. <span class="card">PJ-3SO0WX</span></span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-phone-call"></i>
+                  <span
+                    ><b>Na piora,</b> o boletim que pede a ligação ao responsável aparece na
+                    hora.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-eye"></i>
+                  <span
+                    ><b>Antes de encerrar a internação,</b> a prévia do que fica para trás.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-handshake"></i>
+                  <span
+                    ><b>A passagem do plantão</b> sem ninguém para receber diz por quê.</span
+                  >
+                </li>
+              </ul>
+            </section>
+
+            <section class="bloco">
+              <div class="bloco__cabeca">
+                <i class="bloco__icone ph ph-toggle-right"></i>
+                <div>
+                  <h3>Módulos, ONG e Hotel</h3>
+                  <p class="bloco__dica">O que o dono controla sozinho</p>
+                </div>
+                <span class="selo selo--ar"><i class="ph ph-check-circle"></i>No ar</span>
+              </div>
+              <ul class="itens">
+                <li>
+                  <i class="ph ph-power"></i>
+                  <span
+                    ><b>O dono liga o teste grátis,</b> desliga e religa os módulos no Início, sem
+                    pedir ao suporte.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-hand-heart"></i>
+                  <span
+                    ><b>Módulo ONG:</b> os animais com foto e saúde (vacinas, vermífugos e pesos), o
+                    limite de animais e o convite de adoção.
+                    <span class="card">PJ-TJ07TW</span></span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-house-line"></i>
+                  <span
+                    ><b>Hotel</b> (pausado e escondido): ajustes do boletim e da prancheta, prontos
+                    para quando voltar. <span class="card">PJ-X6RM3Q</span></span
+                  >
+                </li>
+              </ul>
+            </section>
+
+          </div>
+
+          <div class="coluna">
+            <section class="bloco">
+              <div class="bloco__cabeca">
+                <i class="bloco__icone ph ph-pencil-ruler"></i>
+                <div>
+                  <h3>Protótipos</h3>
+                  <p class="bloco__dica">Com dados ilustrativos, para apresentar</p>
+                </div>
+                <span class="selo selo--prototipo"
+                  ><i class="ph ph-pencil-ruler"></i>Protótipo</span
+                >
+              </div>
+              <ul class="itens">
+                <li>
+                  <i class="ph ph-map-trifold"></i>
+                  <span
+                    ><b>Saúde pública (17/11):</b> mapa de Campo Grande por bairro, campanhas,
+                    registro em campo, piloto com a Subea e o relatório para a Câmara.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-cash-register"></i>
+                  <span
+                    ><b>Financeiro da clínica (18/11):</b> caixa, contas, notas fiscais, repasses dos
+                    veterinários e o resultado do mês.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-play-circle"></i>
+                  <span
+                    ><b>Modo demonstração (18/11):</b> as telas de verdade com uma clínica de
+                    exemplo de 100 pets com foto, sem tocar em dados reais.</span
+                  >
+                </li>
+              </ul>
+            </section>
+
+            <section class="bloco">
+              <div class="bloco__cabeca">
+                <i class="bloco__icone ph ph-wrench"></i>
+                <div>
+                  <h3>Correções que fazem diferença</h3>
+                  <p class="bloco__dica">Achadas nos testes de 24 a 26/11</p>
+                </div>
+                <span class="selo selo--ar"><i class="ph ph-check-circle"></i>No ar</span>
+              </div>
+              <ul class="itens">
+                <li>
+                  <i class="ph ph-clock"></i>
+                  <span
+                    ><b>Internação e Hoje</b> mostram a hora da clínica, e não a do
+                    computador.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-notebook"></i>
+                  <span><b>O diário</b> registra no dia certo.</span>
+                </li>
+                <li>
+                  <i class="ph ph-scales"></i>
+                  <span><b>O ponto vira vírgula</b> no peso e nos outros números.</span>
+                </li>
+                <li>
+                  <i class="ph ph-wifi-slash"></i>
+                  <span
+                    ><b>Sem internet,</b> uma frase clara no lugar da mensagem em inglês do
+                    navegador.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-translate"></i>
+                  <span
+                    ><b>Os 6 idiomas revisados,</b> com datas e doses no formato de cada um.</span
+                  >
+                </li>
+              </ul>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <footer class="rodape">
+        <span>PetJourney · Novidades de 14 a 30 de novembro de 2026</span>
+        <span>3 de 5</span>
+      </footer>
+    </main>
+
+    <!-- ================================================================ PÁGINA 4 -->
+    <main class="folha app">
+      <header class="cabeca cabeca--app">
+        <i class="cabeca__icone ph ph-device-mobile"></i>
+        <div>
+          <h2>App</h2>
+          <p class="cabeca__sub">Para o responsável e para o parceiro, no Android e no iPhone</p>
+        </div>
+        <p class="cabeca__lado">
+          <b>Versão 1.3.6</b> com tudo até 28/11, gerada para as lojas em 29 e 30/11.
+        </p>
+      </header>
+
+      <div class="miolo">
+        <div class="colunas">
+          <div class="coluna">
+            <section class="bloco">
+              <div class="bloco__cabeca">
+                <i class="bloco__icone ph ph-hand-waving"></i>
+                <div>
+                  <h3>Primeiro uso</h3>
+                  <p class="bloco__dica">Depois da feira, onde muita gente travou</p>
+                </div>
+                <span class="selo selo--app"><i class="ph ph-storefront"></i>1.3.6</span>
+              </div>
+              <ul class="itens">
+                <li>
+                  <i class="ph ph-user-plus"></i>
+                  <span
+                    ><b>Cadastro em 3 etapas,</b> começando pelo tipo de conta (responsável ou
+                    parceiro), com os termos no “Criar conta”.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-hand-pointing"></i>
+                  <span
+                    ><b>Tutorial guiado na conta nova,</b> uma vez só, pelas telas de verdade até o
+                    primeiro remédio. Os outros tutoriais não abrem mais sozinhos.</span
+                  >
+                </li>
+              </ul>
+            </section>
+
+            <section class="bloco">
+              <div class="bloco__cabeca">
+                <i class="bloco__icone ph ph-heart"></i>
+                <div>
+                  <h3>Responsável e clínica</h3>
+                  <p class="bloco__dica">O que chega da clínica ao celular</p>
+                </div>
+                <span class="selo selo--app"><i class="ph ph-storefront"></i>1.3.6</span>
+              </div>
+              <ul class="itens">
+                <li>
+                  <i class="ph ph-qr-code"></i>
+                  <span
+                    ><b>Convite da clínica</b> por link, WhatsApp e QR Code. O convite vencido
+                    oferece “Falar com a clínica”. <span class="card">PJ-C4KE94</span></span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-bell-ringing"></i>
+                  <span
+                    ><b>Os avisos abrem a tela certa:</b> o lembrete de vacina abre a carteira do
+                    pet; agenda, falta, pedido e pré-consulta abrem o registro.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-arrows-clockwise"></i>
+                  <span
+                    ><b>“O veterinário mandou continuar?”</b> na data da reavaliação do remédio
+                    contínuo. <span class="card">PJ-JYULNK</span></span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-calendar-blank"></i>
+                  <span
+                    ><b>Detalhe do horário redesenhado:</b> quando, onde e com quem em um bloco, e a
+                    pré-consulta em destaque.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-pill"></i>
+                  <span
+                    ><b>A consulta publicada pela clínica</b> mostra os lembretes da receita.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-sparkle"></i>
+                  <span
+                    ><b>Resumo dos documentos do pet por IA,</b> com o aceite do responsável e a
+                    versão para a clínica. <span class="card">PJ-87WIZU</span></span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-hand-heart"></i>
+                  <span
+                    ><b>Adoção:</b> o pet da ONG chega pelo link ou pelo código de adoção.
+                    <span class="card">PJ-TJ07TW</span></span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-image"></i>
+                  <span
+                    ><b>Fotos dos pets</b> no alto de Internações, Termos e Quem viu, e os pedidos
+                    de cópia separados por mês e dia.</span
+                  >
+                </li>
+              </ul>
+            </section>
+          </div>
+
+          <div class="coluna">
+            <section class="bloco">
+              <div class="bloco__cabeca">
+                <i class="bloco__icone ph ph-storefront"></i>
+                <div>
+                  <h3>Parceiro no app</h3>
+                  <p class="bloco__dica">A clínica no celular, como no portal</p>
+                </div>
+                <span class="selo selo--app"><i class="ph ph-storefront"></i>1.3.6</span>
+              </div>
+              <ul class="itens">
+                <li>
+                  <i class="ph ph-squares-four"></i>
+                  <span
+                    ><b>Seis áreas no lugar de até 19 botões:</b> Agenda, Recepção, Pacientes,
+                    Cuidados, Internação e Gestão.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-house"></i>
+                  <span
+                    ><b>Início do parceiro com 3 atalhos</b> e a tela “Minha empresa” com o
+                    resto.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-power"></i>
+                  <span
+                    ><b>O dono liga, desliga e religa a Clínica,</b> com o teste grátis de 30
+                    dias.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-check-square-offset"></i>
+                  <span
+                    ><b>Reteste de 25/11:</b> agenda, faltas, pedidos, internação, plantão,
+                    vacinas, estoque, receitas e documentos funcionando como no portal.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-lightning"></i>
+                  <span
+                    ><b>Fila, pedidos de horário e checklists</b> se atualizam sozinhos.
+                    <span class="card">PJ-3SO0WX</span></span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-printer"></i>
+                  <span
+                    ><b>QR da página pública</b> para compartilhar e imprimir a folha do
+                    balcão.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-buildings"></i>
+                  <span
+                    ><b>Várias categorias</b> e Veterinário autônomo no cadastro, e a auditoria com
+                    o nome de cada registro.</span
+                  >
+                </li>
+              </ul>
+            </section>
+
+            <section class="bloco">
+              <div class="bloco__cabeca">
+                <i class="bloco__icone ph ph-crown-simple"></i>
+                <div>
+                  <h3>Planos, busca e medição</h3>
+                  <p class="bloco__dica">Assinatura e como o app é usado</p>
+                </div>
+                <span class="selo selo--app"><i class="ph ph-storefront"></i>1.3.6</span>
+              </div>
+              <ul class="itens">
+                <li>
+                  <i class="ph ph-tag"></i>
+                  <span
+                    ><b>Premium com desconto</b> para quem chegou pelo QR de um influenciador, nos
+                    dias da campanha. <span class="card">PJ-CY4L31</span></span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-magnifying-glass"></i>
+                  <span
+                    ><b>Busca no alto da tela</b> e filtros em uma folha, com as marcações mais
+                    visíveis.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-chart-line-up"></i>
+                  <span
+                    ><b>Google Analytics:</b> o time vê como o app é usado, sem rastrear para
+                    anúncios. A pessoa desliga em “Compartilhar dados de uso”.
+                    <span class="card">PJ-2K1SAZ</span></span
+                  >
+                </li>
+              </ul>
+            </section>
+
+            <section class="bloco">
+              <div class="bloco__cabeca">
+                <i class="bloco__icone ph ph-hourglass-medium"></i>
+                <div>
+                  <h3>Feito hoje</h3>
+                  <p class="bloco__dica">Entra na próxima versão</p>
+                </div>
+                <span class="selo selo--teste"
+                  ><i class="ph ph-hourglass-medium"></i>Próxima versão</span
+                >
+              </div>
+              <ul class="itens">
+                <li>
+                  <i class="ph ph-info"></i>
+                  <span
+                    ><b>Ao aceitar uma clínica,</b> o app avisa que ela recebe também o cadastro do
+                    pet. <span class="card">PJ-UMOWHV</span></span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-image-square"></i>
+                  <span
+                    ><b>Telas de plano com foto,</b> abas Pro e Premium e os cartões Anual e
+                    Mensal.</span
+                  >
+                </li>
+              </ul>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <footer class="rodape">
+        <span>PetJourney · Novidades de 14 a 30 de novembro de 2026</span>
+        <span>4 de 5</span>
+      </footer>
+    </main>
+
+    <!-- ================================================================ PÁGINA 5 -->
+    <main class="folha cms">
+      <header class="cabeca cabeca--cms">
+        <i class="cabeca__icone ph ph-sliders-horizontal"></i>
+        <div>
+          <h2>CMS</h2>
+          <p class="cabeca__sub">Onde a equipe PetJourney confere e administra</p>
+        </div>
+        <p class="cabeca__lado"><b>No ar desde 29/11</b> tudo o que entrou até 19/11.</p>
+      </header>
+
+      <div class="miolo">
+        <div class="colunas">
+          <div class="coluna">
+            <section class="bloco">
+              <div class="bloco__cabeca">
+                <i class="bloco__icone ph ph-check-circle"></i>
+                <div>
+                  <h3>Já no ar</h3>
+                  <p class="bloco__dica">Publicado em 29/11</p>
+                </div>
+                <span class="selo selo--ar"><i class="ph ph-check-circle"></i>No ar</span>
+              </div>
+              <ul class="itens">
+                <li>
+                  <i class="ph ph-chart-line-up"></i>
+                  <span
+                    ><b>Uso da plataforma:</b> quem entrou, quando, de onde e quais telas do portal
+                    abriu, com filtro por pessoa.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-identification-card"></i>
+                  <span
+                    ><b>Conferência em dois passos:</b> primeiro a identidade, depois o CRMV, um
+                    atrás do outro.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-tray"></i>
+                  <span
+                    ><b>Filas no topo do menu</b> com o número de pendências: identidade e CRMV,
+                    saques, pedidos de participação e de mais pets.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-tag"></i>
+                  <span
+                    ><b>Parceiros com várias categorias,</b> com a principal marcada.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-toggle-right"></i>
+                  <span
+                    ><b>Módulos:</b> selos e histórico do que o parceiro ligou e desligou
+                    sozinho.</span
+                  >
+                </li>
+              </ul>
+            </section>
+          </div>
+
+          <div class="coluna">
+            <section class="bloco">
+              <div class="bloco__cabeca">
+                <i class="bloco__icone ph ph-test-tube"></i>
+                <div>
+                  <h3>No ambiente de teste</h3>
+                  <p class="bloco__dica">26/11 e hoje</p>
+                </div>
+                <span class="selo selo--teste"><i class="ph ph-test-tube"></i>Em teste</span>
+              </div>
+              <ul class="itens">
+                <li>
+                  <i class="ph ph-hand-heart"></i>
+                  <span
+                    ><b>ONGs:</b> natureza jurídica, sinais, módulo, limite de animais e “Sob
+                    cuidado de”. <span class="card">PJ-TJ07TW</span></span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-ticket"></i>
+                  <span
+                    ><b>Campanhas de desconto do Premium</b> pelo QR do influenciador.
+                    <span class="card">PJ-CY4L31</span></span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-books"></i>
+                  <span
+                    ><b>Curadoria:</b> filtros só onde valem, protocolo depois de salvar e o
+                    histórico de cada item. <span class="card">PJ-ZCM2L0</span></span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-lock-key"></i>
+                  <span
+                    ><b>Entrada mais segura:</b> quem erra a senha de propósito não tranca mais a
+                    entrada de todo mundo. <span class="card">PJ-K8UJOR</span></span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-seal-check"></i>
+                  <span
+                    ><b>Feito hoje:</b> aprovar o parceiro confere se nada mudou desde que a fila
+                    abriu, e “Conferi o CNPJ à mão” resolve quando a Receita não responde.
+                    <span class="card">PJ-ZMCMY9</span></span
+                  >
+                </li>
+              </ul>
+            </section>
+          </div>
+        </div>
+
+        <section class="bloco portal">
+          <div class="bloco__cabeca">
+            <i class="bloco__icone ph ph-file-text"></i>
+            <div>
+              <h3>Materiais</h3>
+              <p class="bloco__dica">Para vender, apresentar e testar</p>
+            </div>
+          </div>
+          <ul class="itens itens--duas">
+            <li>
+              <i class="ph ph-storefront"></i>
+              <span
+                ><b>Folha de venda</b> de uma página para apresentar a PetJourney às clínicas.</span
+              >
+            </li>
+            <li>
+              <i class="ph ph-briefcase"></i>
+              <span><b>Folheto de 3 páginas</b> para as empresas piloto.</span>
+            </li>
+            <li>
+              <i class="ph ph-sign-in"></i>
+              <span><b>Guia de uma página</b> para o parceiro entrar no portal.</span>
+            </li>
+            <li>
+              <i class="ph ph-presentation"></i>
+              <span
+                ><b>Guia rápido da Saúde pública,</b> com o roteiro de 8 minutos para a
+                Câmara.</span
+              >
+            </li>
+            <li>
+              <i class="ph ph-list-checks"></i>
+              <span
+                ><b>Guias de teste:</b> o rápido dos cards (9 páginas) e o de 17 fluxos entre a
+                clínica e o app.</span
+              >
+            </li>
+          </ul>
+        </section>
+
+        <section class="bloco portal">
+          <div class="bloco__cabeca">
+            <i class="bloco__icone ph ph-signpost"></i>
+            <div>
+              <h3>Próximos passos</h3>
+              <p class="bloco__dica">E quem destrava cada um</p>
+            </div>
+          </div>
+          <ul class="passos">
+            <li>
+              <i class="ph ph-sliders-horizontal"></i>
+              <span
+                ><b>CMS:</b> publicar o que entrou em 26/11 e hoje, depois de conferirmos o
+                endereço do servidor na configuração de produção.</span
+              >
+            </li>
+            <li>
+              <i class="ph ph-device-mobile"></i>
+              <span
+                ><b>App:</b> a aprovação da 1.3.6 nas lojas. Depois, a versão com o aviso do
+                cadastro do pet. Com ela no ar, o Nicolas libera o cadastro do app na ficha da
+                clínica.</span
+              >
+            </li>
+            <li>
+              <i class="ph ph-cash-register"></i>
+              <span
+                ><b>Financeiro:</b> o protótipo do portal está pronto para ser ligado ao sistema.
+                Conferido hoje, a parte financeira ainda não aparece no servidor de teste: combinar
+                com o backend onde ela está.</span
+              >
+            </li>
+            <li>
+              <i class="ph ph-list-checks"></i>
+              <span
+                ><b>Testes:</b> 24 cards de novembro esperam conferência no Nevo, entre eles os três
+                feitos hoje.</span
+              >
+            </li>
+            <li>
+              <i class="ph ph-calendar-plus"></i>
+              <span
+                ><b>Dezembro:</b> as 10 frentes da Proposta de Evolução e o plano do parceiro com
+                teleconsulta já estão no Nevo. Primeiro, as decisões: valores, regras do CFMV e
+                fornecedores de vídeo e de transcrição.</span
+              >
+            </li>
+          </ul>
+        </section>
+      </div>
+
+      <footer class="rodape">
+        <span>PetJourney · Novidades de 14 a 30 de novembro de 2026</span>
+        <span>5 de 5</span>
+      </footer>
+    </main>
+  </body>
+</html>

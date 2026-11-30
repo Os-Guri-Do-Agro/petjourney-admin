@@ -1,15 +1,17 @@
-# Novidades do dia
+# Novidades
 
-Resumo de uma página A4 do que entrou em um módulo em um dia, para a equipe e para quem acompanha
-o produto. Cada linha sai dos commits do dia, em português escrito por extenso e sem termos de
+Resumos do que entrou no produto, para a equipe e para quem acompanha: uma página A4 para um
+módulo em um dia, ou algumas páginas para um período inteiro (a daily). Cada linha sai dos commits do dia, em português escrito por extenso e sem termos de
 código.
 
 | Arquivo | Para quê |
 |---|---|
+| `Novidades-2026-11-14-a-30.pdf` | Portal, app e CMS de 14 a 30/11/2026, para a daily de 30/11 (5 páginas: resumo, portal, app, CMS e próximos passos) |
+| `Novidades-2026-11-14-a-30.html` | **A fonte** do resumo de 14 a 30/11 |
 | `Saude-publica-2026-11-17.pdf` | O que entrou na Saúde pública em 17/11/2026 (o dia em que o protótipo nasceu), pronto para enviar |
 | `Saude-publica-2026-11-17.html` | **A fonte.** O PDF é gerado dela, nunca editado |
 | `imagens/mapa-saude-publica.png` | Captura do mapa do painel da Saúde pública (protótipo), recortada pelo CSS |
-| `phosphor/` | Só os ícones Phosphor que a folha usa (de `@phosphor-icons/web`) |
+| `phosphor/` | Só os ícones Phosphor que as folhas usam (de `@phosphor-icons/web`); ao usar um ícone novo, acrescente a regra dele no `phosphor.css` |
 | `fontes/` | Readex Pro em pesos **fixos** (400 e 600), de `@fontsource/readex-pro` (OFL) |
 
 Logo e faixa vêm de `../apresentacao/`. O molde é o da folha de venda (`../venda`): fonte em peso
@@ -26,8 +28,8 @@ $dir  = "<caminho>\docs\novidades"
   "file:///$($dir -replace '\\','/')/Saude-publica-2026-11-17.html"
 ```
 
-Precisa sair **uma página só**: a folha corta o que passar de 297 mm, então olhe se o rodapé
-aparece inteiro. Confira também que o PDF não tem `/Type3`:
+Cada folha tem 297 mm e corta o que passar: olhe se o rodapé de todas as páginas aparece inteiro
+(a de Saúde pública sai em uma página só; a de 14 a 30/11, em cinco). Confira também que o PDF não tem `/Type3`:
 
 ```bash
 node -e "const b=require('fs').readFileSync('Saude-publica-2026-11-17.pdf','latin1');console.log((b.match(/\/Subtype\s*\/Type3/g)||[]).length)"
