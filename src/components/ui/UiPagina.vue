@@ -97,7 +97,7 @@ const props = withDefaults(
 
 const emit = defineEmits<{ tentarDeNovo: []; acaoDoVazio: []; tour: [] }>()
 
-const { t } = useI18n()
+const { t, te } = useI18n()
 const { aqui } = useEspacos()
 const parceiroStore = useParceiroStore()
 const { logout } = useLogout()
@@ -236,7 +236,17 @@ const avisoDeConsulta = computed(() => {
 
   const motivo = legiveis[0]?.motivoSomenteLeitura
 
-  return motivo ? t(`inicio.modulos.somenteLeitura.${motivo}`) : ''
+  if (!motivo) {
+    return ''
+  }
+
+  // A ONG tem frase própria para o cadastro em análise (guia do PJ-TJ07TW, seção 0.1): o menu já
+  // aparece e o cadastro de animais libera com a aprovação.
+  const daOng = `inicio.modulos.somenteLeituraDaOng.${motivo}`
+
+  return legiveis[0]?.modulo === 'ONG' && te(daOng)
+    ? t(daOng)
+    : t(`inicio.modulos.somenteLeitura.${motivo}`)
 })
 </script>
 

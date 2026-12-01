@@ -304,17 +304,23 @@ const editando = ref(false)
 const encerrando = ref(false)
 const entregando = ref(false)
 
+// Encerrar é irreversível e, desde 30/11, a API pede `ong.entregar` (DONO e GESTOR), como o convite:
+// o CUIDADOR segue cuidando (foto, saúde, edição), mas não encerra.
 const itensDoMenu = computed(() => [
   {
     label: identidade.value?.fotoUrl ? t('ong.ficha.trocarFoto') : t('ong.ficha.porFoto'),
     icon: 'ph ph-camera',
     command: () => entradaDaFoto.value?.click(),
   },
-  {
-    label: t('ong.ficha.encerrar'),
-    icon: 'ph ph-archive',
-    command: () => (encerrando.value = true),
-  },
+  ...(podeEntregar.value
+    ? [
+        {
+          label: t('ong.ficha.encerrar'),
+          icon: 'ph ph-archive',
+          command: () => (encerrando.value = true),
+        },
+      ]
+    : []),
 ])
 
 function aoSalvar(salvo: AnimalDaOng) {

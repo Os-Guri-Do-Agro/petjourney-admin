@@ -889,7 +889,10 @@
         "PRAZO_VENCIDO": "El período del módulo terminó: puede consultar lo que ya se registró, pero no crear ni modificar.",
         "PARCEIRO_NAO_OPERACIONAL": "El registro de la empresa no está habilitado: puede consultar lo que ya se registró, pero no crear ni modificar.",
         "CNPJ_ENCERRADO": "El CNPJ figura como cerrado en la Receita. Habla con soporte. Puedes consultar lo que ya se registró, y la invitación ya enviada todavía puede aceptarse.",
-        "SEM_CATEGORIA": "El registro está sin la categoría ONG: puedes consultar lo que ya se registró, pero no crear ni modificar."
+        "SEM_CATEGORIA": "La categoría ONG salió de tu registro. Los animales quedan para consulta; vuelve a marcar la categoría ONG para registrar de nuevo."
+      },
+      "somenteLeituraDaOng": {
+        "PARCEIRO_NAO_OPERACIONAL": "Tu registro está en análisis. Ya puedes ver el módulo ONG; el registro de animales se habilita cuando salga la aprobación."
       },
       "pedidoEnviado": "Solicitud enviada",
       "pedidoEnviadoDetalhe": "El equipo PetJourney analizará la solicitud.",
@@ -1290,7 +1293,7 @@
       }
     },
     "ong": {
-      "enviado": "Vamos a revisar el CNPJ. El módulo ONG es gratuito y ya viene activado con la categoría: los animales entran apenas se apruebe el registro.",
+      "enviado": "Vamos a revisar el CNPJ. El módulo ONG es gratuito y ya está en tu menú; el registro de animales se habilita con la aprobación.",
       "cnpjPeloSuporte": "Para cambiar el CNPJ de la ONG, habla con soporte.",
       "cnpjDica": "Con la categoría ONG, el CNPJ es el de la asociación o fundación."
     }

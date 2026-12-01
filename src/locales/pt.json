@@ -889,7 +889,10 @@
         "PRAZO_VENCIDO": "O período do módulo terminou: dá para consultar o que já foi registrado, mas não criar nem alterar.",
         "PARCEIRO_NAO_OPERACIONAL": "O cadastro da empresa não está liberado: dá para consultar o que já foi registrado, mas não criar nem alterar.",
         "CNPJ_ENCERRADO": "O CNPJ consta como encerrado na Receita. Fale com o suporte. Dá para consultar o que já foi registrado, e o convite já enviado ainda pode ser aceito.",
-        "SEM_CATEGORIA": "O cadastro está sem a categoria ONG: dá para consultar o que já foi registrado, mas não criar nem alterar."
+        "SEM_CATEGORIA": "A categoria ONG saiu do seu cadastro. Os animais ficam para consulta; marque a categoria ONG de novo para voltar a cadastrar."
+      },
+      "somenteLeituraDaOng": {
+        "PARCEIRO_NAO_OPERACIONAL": "Seu cadastro está em análise. Você já pode ver o módulo ONG; o cadastro de animais libera quando a aprovação sair."
       },
       "pedidoEnviado": "Pedido enviado",
       "pedidoEnviadoDetalhe": "A equipe PetJourney analisa o pedido.",
@@ -1290,7 +1293,7 @@
       }
     },
     "ong": {
-      "enviado": "Vamos conferir o CNPJ. O módulo ONG é gratuito e já vem ligado com a categoria: os animais entram assim que o cadastro for aprovado.",
+      "enviado": "Vamos conferir o CNPJ. O módulo ONG é gratuito e já está no seu menu; o cadastro de animais libera com a aprovação.",
       "cnpjPeloSuporte": "Para trocar o CNPJ da ONG, fale com o suporte.",
       "cnpjDica": "Com a categoria ONG, o CNPJ é o da associação ou fundação."
     }

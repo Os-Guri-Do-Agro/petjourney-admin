@@ -889,7 +889,10 @@
         "PRAZO_VENCIDO": "Period modula je istekao: možete da pregledate ono što je već zabeleženo, ali ne i da kreirate ili menjate.",
         "PARCEIRO_NAO_OPERACIONAL": "Registracija firme nije odobrena: možete da pregledate ono što je već zabeleženo, ali ne i da kreirate ili menjate.",
         "CNPJ_ENCERRADO": "CNPJ je u poreskoj upravi označen kao ugašen. Obratite se podršci. Možete da pregledate ono što je uneto, a već poslat poziv i dalje može da se prihvati.",
-        "SEM_CATEGORIA": "Registracija je bez kategorije udruženja: možete da pregledate ono što je uneto, ali ne i da pravite ili menjate."
+        "SEM_CATEGORIA": "Kategorija udruženja je uklonjena iz vaše registracije. Životinje ostaju za pregled; ponovo označite kategoriju udruženja da biste opet dodavali životinje."
+      },
+      "somenteLeituraDaOng": {
+        "PARCEIRO_NAO_OPERACIONAL": "Vaša registracija je u proveri. Modul za udruženja već možete da vidite; dodavanje životinja se otključava kada stigne odobrenje."
       },
       "pedidoEnviado": "Zahtev je poslat",
       "pedidoEnviadoDetalhe": "Tim PetJourney će razmotriti zahtev.",
@@ -1290,7 +1293,7 @@
       }
     },
     "ong": {
-      "enviado": "Proverićemo CNPJ. Modul za udruženja je besplatan i već je uključen uz kategoriju: životinje dodajete čim registracija bude odobrena.",
+      "enviado": "Proverićemo CNPJ. Modul za udruženja je besplatan i već je u vašem meniju; dodavanje životinja se otključava uz odobrenje.",
       "cnpjPeloSuporte": "Da biste promenili CNPJ udruženja, obratite se podršci.",
       "cnpjDica": "Uz kategoriju udruženja, CNPJ je onaj od udruženja ili fondacije."
     }

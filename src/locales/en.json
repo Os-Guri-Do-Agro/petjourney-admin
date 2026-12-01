@@ -889,7 +889,10 @@
         "PRAZO_VENCIDO": "The module period has ended: you can view what was already recorded, but not create or change anything.",
         "PARCEIRO_NAO_OPERACIONAL": "The company registration is not cleared: you can view what was already recorded, but not create or change anything.",
         "CNPJ_ENCERRADO": "The CNPJ shows as closed at the tax office. Contact support. You can still view what was recorded, and an invitation already sent can still be accepted.",
-        "SEM_CATEGORIA": "The registration no longer has the charity category: you can view what was recorded, but not create or change anything."
+        "SEM_CATEGORIA": "The charity category was removed from your registration. The animals stay available to view; select the charity category again to add animals."
+      },
+      "somenteLeituraDaOng": {
+        "PARCEIRO_NAO_OPERACIONAL": "Your registration is under review. You can already see the charity module; adding animals unlocks when the approval comes through."
       },
       "pedidoEnviado": "Request sent",
       "pedidoEnviadoDetalhe": "The PetJourney team will review it.",
@@ -1290,7 +1293,7 @@
       }
     },
     "ong": {
-      "enviado": "We will check the CNPJ. The charity module is free and already comes on with the category: you can add animals as soon as the registration is approved.",
+      "enviado": "We will check the CNPJ. The charity module is free and is already in your menu; adding animals unlocks with the approval.",
       "cnpjPeloSuporte": "To change the charity CNPJ, contact support.",
       "cnpjDica": "With the charity category, the CNPJ is the one of the association or foundation."
     }
