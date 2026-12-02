@@ -214,3 +214,27 @@ describe('gaveta da taxa', () => {
     expect(g.emitted('abrir-existente')?.[0]?.[0]).toMatchObject({ id: 'p1t' })
   })
 })
+
+describe('editar taxa', () => {
+  it('montada já aberta, a gaveta vem com a taxa (faixa, taxa e prazo)', async () => {
+    const parcelado = taxa({
+      id: 'p',
+      modalidade: 'CREDITO_PARCELADO',
+      parcelasDe: 2,
+      parcelasAte: 6,
+      taxaBp: 499,
+      prazoDias: 30,
+    })
+    const g = mount(TaxaGaveta, {
+      props: { visible: true, maquininha: maquininha([parcelado]), taxa: parcelado },
+      global,
+    })
+    montados.push(g)
+    await flushPromises()
+
+    expect((g.find('#tg-de').element as HTMLInputElement).value).toContain('2')
+    expect((g.find('#tg-ate').element as HTMLInputElement).value).toContain('6')
+    expect((g.find('#tg-taxa').element as HTMLInputElement).value).toContain('4,99')
+    expect((g.find('#tg-prazo').element as HTMLInputElement).value).toContain('30')
+  })
+})

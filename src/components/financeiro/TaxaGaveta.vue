@@ -92,9 +92,17 @@ function preencher() {
   existente.value = null
 }
 
-watch(aberta, (agora) => {
-  if (agora) preencher()
-})
+/*
+ * `immediate`: a tela monta esta gaveta já aberta na primeira vez (`v-if` + aberta juntos); sem
+ * preencher na montagem, o campo ficava no padrão e o salvar mandava esse valor como mudança.
+ */
+watch(
+  aberta,
+  (agora) => {
+    if (agora) preencher()
+  },
+  { immediate: true },
+)
 
 watch(
   () => props.taxa,
