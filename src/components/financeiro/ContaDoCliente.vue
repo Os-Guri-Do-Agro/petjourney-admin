@@ -22,6 +22,7 @@ import { RouterLink } from 'vue-router'
 import ConfirmActionDialog from '@/components/common/ConfirmActionDialog.vue'
 import ItemDaContaGaveta from '@/components/financeiro/ItemDaContaGaveta.vue'
 import LancarItensGaveta from '@/components/financeiro/LancarItensGaveta.vue'
+import ReceberGaveta from '@/components/financeiro/ReceberGaveta.vue'
 import {
   lerErroDoFinanceiro,
   nomeDoClienteDaConta,
@@ -37,6 +38,7 @@ import {
   tirarItemDaConta,
   type ContaDoCliente,
   type ItemDaConta,
+  type RecebimentoRegistrado,
   type ResumoDaConta,
   type TipoDeItem,
 } from '@/service/parceiro/financeiro-service'
@@ -233,6 +235,25 @@ function editar(item: ItemDaConta) {
   edicaoAberta.value = true
 }
 
+const receberAberta = ref(false)
+
+/** Pode receber enquanto falta dinheiro e a conta não foi cancelada. */
+const podeReceber = computed(
+  () =>
+    Boolean(conta.value) && conta.value!.status !== 'CANCELADA' && conta.value!.saldoCentavos > 0,
+)
+
+/** O pagamento entra na lista na hora; a releitura (ao fechar a gaveta) traz o resto. */
+function aoReceber(registro: RecebimentoRegistrado) {
+  if (registro.comanda) aplicarResumo(registro.comanda)
+  if (conta.value && !conta.value.recebimentos.some((r) => r.id === registro.recebimento.id)) {
+    conta.value = {
+      ...conta.value,
+      recebimentos: [...conta.value.recebimentos, registro.recebimento],
+    }
+  }
+}
+
 function aoMudar(novo: ResumoDaConta) {
   aplicarResumo(novo)
   void carregar()
@@ -415,6 +436,15 @@ function aoMudar(novo: ResumoDaConta) {
             </div>
           </dl>
 
+          <Button
+            v-if="podeReceber"
+            type="button"
+            class="ct__receber"
+            icon="ph ph-hand-coins"
+            :label="t('financeiro.receber.botao', { valor: reais(conta.saldoCentavos) })"
+            @click="receberAberta = true"
+          />
+
           <p v-if="conta.observacao" class="ct__observacao">
             <i class="ph ph-note" aria-hidden="true" />
             <span>{{ conta.observacao }}</span>
@@ -478,6 +508,13 @@ function aoMudar(novo: ResumoDaConta) {
       v-model:visible="lancarAberta"
       :conta="conta"
       @lancados="aoMudar"
+      @mudou="carregar"
+    />
+    <ReceberGaveta
+      v-if="conta"
+      v-model:visible="receberAberta"
+      :conta="conta"
+      @recebido="aoReceber"
       @mudou="carregar"
     />
     <ItemDaContaGaveta
@@ -591,6 +628,11 @@ function aoMudar(novo: ResumoDaConta) {
 .ct__valores--vazia {
   background: var(--superficie-2);
   color: var(--tinta-2);
+}
+
+.ct__receber {
+  width: 100%;
+  margin-top: 0.85rem;
 }
 
 .ct__observacao {

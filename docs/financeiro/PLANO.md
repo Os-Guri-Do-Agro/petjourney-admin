@@ -38,3 +38,4 @@ textos em `financeiro.*` nos 6 idiomas.
 | 3 | PJ-MZFI6G | Maquininhas e taxas na Configuração do financeiro | Feito, em teste |
 | 4 | PJ-2ZCBI8 | Caixa › Meu caixa: abrir e fechar com contagem cega | Feito, em teste |
 | 5 | PJ-R0S6GP | Caixa › Contas: abrir a conta, lançar, mudar quantidade e tirar itens | Feito, em teste |
+| 6 | PJ-EI7W7R | Receber na conta: dinheiro com troco, cartão, Pix, misto, sem cobrar duas vezes | Feito, em teste |

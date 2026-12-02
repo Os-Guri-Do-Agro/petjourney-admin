@@ -18,6 +18,7 @@ import type {
   ComandaDetalheDto,
   ComandaNaListaDto,
   ContaFinanceiraDto,
+  ConvenioDto,
   CriarContaFinanceiraDto,
   CriarItemCobravelDto,
   CriarMaquininhaDto,
@@ -27,6 +28,7 @@ import type {
   EditarMaquininhaDto,
   EditarTaxaDto,
   FecharCaixaDto,
+  HaverDoClienteDto,
   ItemCobravelDto,
   ItemDaComandaDto,
   ItemParaComandaDto,
@@ -35,7 +37,9 @@ import type {
   PaginaDeComandasDto,
   PaginaDePrecosDto,
   ParcelaAReceberDto,
+  ReceberDto,
   RecebimentoDto,
+  RecebimentoRegistradoDto,
   ResumoDaComandaDto,
   ServicoDoHotelNaTabelaDto,
   SessaoDeCaixaDto,
@@ -473,6 +477,65 @@ export function tirarItemDaConta(id: string, itemId: string, params?: ParceiroQu
     apiFetch<ApiEnvelope<ResumoDaConta>>(
       doParceiro(daConta(id, `/itens/${encodeURIComponent(itemId)}`), params),
       { method: 'DELETE' },
+    ),
+  )
+}
+
+/* ------------------------------------------------------------------- receber na conta (pagamento) */
+
+export type NovoRecebimento = ReceberDto
+export type RecebimentoRegistrado = RecebimentoRegistradoDto
+export type HaverDoCliente = HaverDoClienteDto
+export type Convenio = ConvenioDto
+
+/** A ordem das formas no balcão: as do dia a dia primeiro. */
+export const FORMAS_DE_RECEBER: readonly FormaDePagamento[] = [
+  'DINHEIRO',
+  'CARTAO_CREDITO',
+  'CARTAO_DEBITO',
+  'PIX',
+  'TRANSFERENCIA',
+  'CONVENIO',
+  'CREDITO_DO_CLIENTE',
+  'BOLETO',
+  'OUTRO',
+]
+
+/**
+ * `POST /financeiro/comandas/:id/recebimentos` (caixa.operar): um pagamento (o misto são várias
+ * chamadas). A `chaveIdempotencia` nasce a cada pagamento e só se repete no reenvio do MESMO
+ * pedido (queda de rede): aí volta `repetido: true` com o mesmo pagamento. Dinheiro pede caixa
+ * aberto (`CAIXA_NAO_ABERTO`); cartão pede maquininha com taxa (`MAQUININHA_SEM_TAXA`).
+ */
+export function receberNaConta(id: string, corpo: NovoRecebimento, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<RecebimentoRegistrado>>(
+      doParceiro(daConta(id, '/recebimentos'), params),
+      json('POST', corpo),
+    ),
+  )
+}
+
+/** `GET /financeiro/clientes/:clienteId/haver` (caixa.operar): o crédito do cliente e os movimentos. */
+export function obterHaverDoCliente(clienteId: string, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<HaverDoCliente>>(
+      doParceiro(`${FINANCEIRO}/clientes/${encodeURIComponent(clienteId)}/haver`, params),
+    ),
+  )
+}
+
+/** `GET /financeiro/convenios` (caixa.operar): até 100; taxa, documento e contato só com `financeiro.ler`. */
+export function listarConvenios(
+  filtro: { incluirInativos?: boolean } = {},
+  params?: ParceiroQuery,
+) {
+  return dados(
+    apiFetch<ApiEnvelope<Convenio[]>>(
+      comQuery(`${FINANCEIRO}/convenios`, {
+        parceiroId: params?.parceiroId,
+        incluirInativos: filtro.incluirInativos ? true : undefined,
+      }),
     ),
   )
 }

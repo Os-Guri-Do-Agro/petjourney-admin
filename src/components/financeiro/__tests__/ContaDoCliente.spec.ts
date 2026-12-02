@@ -138,6 +138,7 @@ const global = {
     },
     NovaContaGaveta: true,
     LancarItensGaveta: true,
+    ReceberGaveta: true,
     ItemDaContaGaveta: true,
     ConfirmActionDialog: {
       props: ['visible'],
