@@ -17066,6 +17066,24 @@
         "CONVENIO": "Pet plan"
       },
       "vence": "due {dia}"
+    },
+    "desconto": {
+      "botao": "Discount",
+      "titulo": "Discount on the bill",
+      "nosItens": "Discount already on the items",
+      "geral": "Overall discount",
+      "percentual": "Total bill discount: {valor}",
+      "livre": "You can give up to {valor} ({limite} of the total) without asking whoever manages finance.",
+      "motivo": "Reason",
+      "motivoExemplo": "E.g. long-standing client, vaccination campaign",
+      "motivoObrigatorio": "Give the reason for the discount.",
+      "teto": "Free limit: {limite} · this discount: {pedido}",
+      "aplicar": "Apply discount",
+      "tirar": "Remove the discount",
+      "dado": "Discount applied",
+      "tirado": "Discount removed",
+      "erro": "Couldn't apply the discount.",
+      "motivoNaConta": "Discount: {motivo}"
     }
   }
 }

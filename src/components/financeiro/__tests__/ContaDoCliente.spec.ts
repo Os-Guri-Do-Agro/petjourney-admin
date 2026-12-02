@@ -140,6 +140,7 @@ const global = {
     LancarItensGaveta: true,
     ReceberGaveta: true,
     FecharContaGaveta: true,
+    DescontoGaveta: true,
     ItemDaContaGaveta: true,
     ConfirmActionDialog: {
       props: ['visible'],
@@ -288,6 +289,34 @@ describe('lançar itens', () => {
     expect(servico.lancarItens).toHaveBeenCalledWith(
       'c1',
       [{ itemCobravelId: 'v10', quantidade: 2, pacienteId: 'pac1' }],
+      { parceiroId: 'p1' },
+    )
+  })
+})
+
+describe('editar item', () => {
+  it('montada já aberta, a gaveta vem com o item e manda só o desconto', async () => {
+    servico.editarItemDaConta.mockResolvedValue(naLista({}))
+    const { default: ItemDaContaGaveta } = await import('../ItemDaContaGaveta.vue')
+    const g = mount(ItemDaContaGaveta, {
+      props: { visible: true, conta: conta(), item: item({ quantidade: 4, totalCentavos: 64000 }) },
+      global,
+    })
+    montados.push(g)
+    await flushPromises()
+
+    expect((g.find('#ic-quantidade').element as HTMLInputElement).value).toBe('4')
+
+    const desconto = g.find('#ic-desconto')
+    await desconto.setValue('10')
+    await desconto.trigger('blur')
+    await g.find('form').trigger('submit')
+    await flushPromises()
+
+    expect(servico.editarItemDaConta).toHaveBeenCalledWith(
+      'c1',
+      'i1',
+      { descontoCentavos: 1000 },
       { parceiroId: 'p1' },
     )
   })

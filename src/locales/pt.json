@@ -17066,6 +17066,24 @@
         "CONVENIO": "Convênio"
       },
       "vence": "vence em {dia}"
+    },
+    "desconto": {
+      "botao": "Desconto",
+      "titulo": "Desconto na conta",
+      "nosItens": "Desconto já dado nos itens",
+      "geral": "Desconto geral",
+      "percentual": "Desconto total da conta: {valor}",
+      "livre": "Você pode dar até {valor} ({limite} do total) sem pedir a quem cuida do financeiro.",
+      "motivo": "Motivo",
+      "motivoExemplo": "Ex.: cliente antigo, campanha de vacinação",
+      "motivoObrigatorio": "Diga o motivo do desconto.",
+      "teto": "Limite livre: {limite} · este desconto: {pedido}",
+      "aplicar": "Aplicar desconto",
+      "tirar": "Tirar o desconto",
+      "dado": "Desconto aplicado",
+      "tirado": "Desconto tirado",
+      "erro": "Não deu para aplicar o desconto.",
+      "motivoNaConta": "Desconto: {motivo}"
     }
   }
 }

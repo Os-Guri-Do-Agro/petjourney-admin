@@ -25,6 +25,7 @@ import type {
   CriarItemCobravelDto,
   CriarMaquininhaDto,
   CriarTaxaDto,
+  DescontoDaComandaDto,
   EditarItemCobravelDto,
   EditarItemDaComandaDto,
   EditarMaquininhaDto,
@@ -565,6 +566,28 @@ export function fecharConta(id: string, crediario?: Crediario | null, params?: P
     apiFetch<ApiEnvelope<ContaFechada>>(
       doParceiro(daConta(id, '/fechar'), params),
       json('POST', crediario ? { crediario } : {}),
+    ),
+  )
+}
+
+/* ---------------------------------------------------------------------------------- desconto */
+
+export type DescontoDaConta = DescontoDaComandaDto
+
+/** O teto livre da recepção: 10% do total (desconto dos itens + geral, sobre o bruto). */
+export const DESCONTO_LIVRE_BP = 1000
+export const MOTIVO_DO_DESCONTO_MAX = 300
+
+/**
+ * `PUT /financeiro/comandas/:id/desconto` (caixa.operar): o desconto geral, com motivo. Acima do
+ * teto, só `financeiro.gerir` (403 `DESCONTO_ACIMA_DO_LIVRE` com `limiteBp` e `pedidoBp`); a mesma
+ * regra vale ao tirar item ou baixar quantidade e preço.
+ */
+export function darDesconto(id: string, corpo: DescontoDaConta, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<ResumoDaConta>>(
+      doParceiro(daConta(id, '/desconto'), params),
+      json('PUT', corpo),
     ),
   )
 }

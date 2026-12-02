@@ -17066,6 +17066,24 @@
         "CONVENIO": "Osiguranje"
       },
       "vence": "dospeva {dia}"
+    },
+    "desconto": {
+      "botao": "Popust",
+      "titulo": "Popust na računu",
+      "nosItens": "Popust već dat na stavkama",
+      "geral": "Opšti popust",
+      "percentual": "Ukupan popust na računu: {valor}",
+      "livre": "Možete dati do {valor} ({limite} ukupnog iznosa) bez pitanja osobe zadužene za finansije.",
+      "motivo": "Razlog",
+      "motivoExemplo": "Npr.: stari klijent, kampanja vakcinacije",
+      "motivoObrigatorio": "Navedite razlog popusta.",
+      "teto": "Slobodna granica: {limite} · ovaj popust: {pedido}",
+      "aplicar": "Primeni popust",
+      "tirar": "Ukloni popust",
+      "dado": "Popust primenjen",
+      "tirado": "Popust uklonjen",
+      "erro": "Popust nije mogao da se primeni.",
+      "motivoNaConta": "Popust: {motivo}"
     }
   }
 }

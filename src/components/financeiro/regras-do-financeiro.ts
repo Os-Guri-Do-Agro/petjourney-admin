@@ -79,3 +79,28 @@ export function nomeDoClienteDaConta(
   if (!conta.clienteId) return t('financeiro.contasDoCliente.semCliente')
   return conta.clienteNome || t('financeiro.contasDoCliente.clienteRemovido')
 }
+
+/** "10%": pontos-base como percentual escrito, no idioma da sessão. */
+export function percentualEscrito(bp: number, intl: string) {
+  return new Intl.NumberFormat(intl, { style: 'percent', maximumFractionDigits: 2 }).format(
+    bp / 10000,
+  )
+}
+
+/**
+ * O detalhe do `DESCONTO_ACIMA_DO_LIVRE`: o limite livre e o que foi pedido, para a pessoa ver o
+ * quanto passou (a frase da API já diz a quem pedir).
+ */
+export function detalheDoTeto(
+  detalhes: Readonly<Record<string, unknown>>,
+  t: (chave: string, valores: Record<string, unknown>) => string,
+  intl: string,
+) {
+  const limite = detalhes.limiteBp
+  const pedido = detalhes.pedidoBp
+  if (typeof limite !== 'number' || typeof pedido !== 'number') return ''
+  return t('financeiro.desconto.teto', {
+    limite: percentualEscrito(limite, intl),
+    pedido: percentualEscrito(pedido, intl),
+  })
+}

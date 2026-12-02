@@ -20,11 +20,13 @@ import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 
 import ConfirmActionDialog from '@/components/common/ConfirmActionDialog.vue'
+import DescontoGaveta from '@/components/financeiro/DescontoGaveta.vue'
 import FecharContaGaveta from '@/components/financeiro/FecharContaGaveta.vue'
 import ItemDaContaGaveta from '@/components/financeiro/ItemDaContaGaveta.vue'
 import LancarItensGaveta from '@/components/financeiro/LancarItensGaveta.vue'
 import ReceberGaveta from '@/components/financeiro/ReceberGaveta.vue'
 import {
+  detalheDoTeto,
   lerErroDoFinanceiro,
   nomeDoClienteDaConta,
   useDinheiro,
@@ -139,7 +141,10 @@ function aplicarResumo(novo: ResumoDaConta) {
 
 function tratarErro(err: unknown, generico: string) {
   const lido = lerErroDoFinanceiro(err, generico)
-  toast.add({ severity: 'error', summary: lido.mensagem, life: 6000 })
+  /* Tirar item ou baixar quantidade também passa pelo teto do desconto: o toast diz o quanto. */
+  const detail =
+    lido.codigo === 'DESCONTO_ACIMA_DO_LIVRE' ? detalheDoTeto(lido.detalhes, t, intl()) : undefined
+  toast.add({ severity: 'error', summary: lido.mensagem, detail, life: 8000 })
   if (lido.codigo === 'COMANDA_NAO_ABERTA' || lido.codigo === 'FINANCEIRO_ALTERADO') void carregar()
 }
 
@@ -238,6 +243,7 @@ function editar(item: ItemDaConta) {
 
 const receberAberta = ref(false)
 const fecharAberta = ref(false)
+const descontoAberto = ref(false)
 
 function aoFechar() {
   void carregar()
@@ -296,6 +302,15 @@ function aoMudar(novo: ResumoDaConta) {
         severity="secondary"
         outlined
         :label="t('financeiro.contaDoCliente.voltar')"
+      />
+      <Button
+        v-if="aberta && conta?.itens.length"
+        type="button"
+        icon="ph ph-percent"
+        severity="secondary"
+        outlined
+        :label="t('financeiro.desconto.botao')"
+        @click="descontoAberto = true"
       />
       <Button
         v-if="aberta"
@@ -478,6 +493,12 @@ function aoMudar(novo: ResumoDaConta) {
             @click="fecharAberta = true"
           />
 
+          <p v-if="conta.descontoMotivo" class="ct__observacao">
+            <i class="ph ph-percent" aria-hidden="true" />
+            <span>{{
+              t('financeiro.desconto.motivoNaConta', { motivo: conta.descontoMotivo })
+            }}</span>
+          </p>
           <p v-if="conta.observacao" class="ct__observacao">
             <i class="ph ph-note" aria-hidden="true" />
             <span>{{ conta.observacao }}</span>
@@ -585,6 +606,13 @@ function aoMudar(novo: ResumoDaConta) {
       :conta="conta"
       :a-receber="aReceberNaConta"
       @recebido="aoReceber"
+      @mudou="carregar"
+    />
+    <DescontoGaveta
+      v-if="conta"
+      v-model:visible="descontoAberto"
+      :conta="conta"
+      @salvo="aoMudar"
       @mudou="carregar"
     />
     <FecharContaGaveta

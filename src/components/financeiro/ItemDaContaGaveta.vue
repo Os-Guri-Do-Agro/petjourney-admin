@@ -15,6 +15,7 @@ import { useI18n } from 'vue-i18n'
 import CadastroGaveta from '@/components/cadastro/CadastroGaveta.vue'
 import {
   centavosDeReais,
+  detalheDoTeto,
   lerErroDoFinanceiro,
   reaisDeCentavos,
   useDinheiro,
@@ -44,6 +45,7 @@ const pacienteId = ref<string | null>(null)
 const tentou = ref(false)
 const salvando = ref(false)
 const erro = ref('')
+const teto = ref('')
 
 function preencher() {
   quantidade.value = props.item.quantidade
@@ -52,11 +54,20 @@ function preencher() {
   pacienteId.value = props.item.pacienteId
   tentou.value = false
   erro.value = ''
+  teto.value = ''
 }
 
-watch(aberta, (agora) => {
-  if (agora) preencher()
-})
+/*
+ * `immediate`: a tela monta esta gaveta já aberta na primeira vez (`v-if` + aberta juntos); sem
+ * preencher na montagem, o campo ficava no padrão e o salvar mandava esse valor como mudança.
+ */
+watch(
+  aberta,
+  (agora) => {
+    if (agora) preencher()
+  },
+  { immediate: true },
+)
 watch(
   () => props.item,
   () => {
@@ -105,6 +116,8 @@ async function salvar() {
   } catch (err) {
     const lido = lerErroDoFinanceiro(err, t('financeiro.contaDoCliente.erroAoMudar'))
     erro.value = lido.mensagem
+    teto.value =
+      lido.codigo === 'DESCONTO_ACIMA_DO_LIVRE' ? detalheDoTeto(lido.detalhes, t, intl()) : ''
     if (lido.codigo === 'COMANDA_NAO_ABERTA' || lido.codigo === 'FINANCEIRO_ALTERADO') emit('mudou')
   } finally {
     salvando.value = false
@@ -186,6 +199,7 @@ async function salvar() {
         <i class="ph ph-warning-circle" aria-hidden="true" />
         <span>{{ erro }}</span>
       </p>
+      <p v-if="teto" class="eg__dica">{{ teto }}</p>
     </form>
 
     <template #pe>
