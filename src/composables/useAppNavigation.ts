@@ -259,7 +259,10 @@ const CLINICAL_BLOCKS: readonly BlocoDeModulo[] = [
   {
     id: 'caixa',
     key: 'clinico.navegacao.caixa',
-    rotas: [{ key: 'espacos.abas.precos', to: '/clinica/caixa/precos', icon: 'ph ph-tag' }],
+    rotas: [
+      { key: 'espacos.abas.meuCaixa', to: '/clinica/caixa/sessao', icon: 'ph ph-cash-register' },
+      { key: 'espacos.abas.precos', to: '/clinica/caixa/precos', icon: 'ph ph-tag' },
+    ],
   },
   /*
    * A gestão do dinheiro pela API (financeiro de dezembro de 2026): o caixa e o banco, e depois o

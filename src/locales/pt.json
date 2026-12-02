@@ -10301,7 +10301,8 @@
       "resultado": "Resultado",
       "documentos": "Documentos",
       "precos": "Preços",
-      "caixaEBanco": "Caixa e banco"
+      "caixaEBanco": "Caixa e banco",
+      "meuCaixa": "Meu caixa"
     },
     "abasAria": "Telas de {destino}",
     "secoes": {
@@ -16765,6 +16766,96 @@
         "abrirExistente": "Abrir a taxa que já existe ({faixa})",
         "salvar": "Salvar",
         "criar": "Cadastrar taxa"
+      }
+    },
+    "diaEHora": "{dia} às {hora}",
+    "formas": {
+      "DINHEIRO": "Dinheiro",
+      "PIX": "Pix",
+      "CARTAO_CREDITO": "Cartão de crédito",
+      "CARTAO_DEBITO": "Cartão de débito",
+      "BOLETO": "Boleto",
+      "TRANSFERENCIA": "Transferência",
+      "CONVENIO": "Convênio",
+      "CREDITO_DO_CLIENTE": "Crédito do cliente",
+      "OUTRO": "Outro"
+    },
+    "lancamentos": {
+      "RECEBIMENTO": "Recebimento",
+      "LIQUIDACAO_DE_RECEBIVEL": "Recebível que caiu",
+      "PAGAMENTO_DE_CONTA": "Pagamento de conta",
+      "SANGRIA": "Retirada (sangria)",
+      "SUPRIMENTO": "Reforço (suprimento)",
+      "TRANSFERENCIA_SAIDA": "Transferência que saiu",
+      "TRANSFERENCIA_ENTRADA": "Transferência que entrou",
+      "REPASSE_PAGO": "Repasse pago",
+      "DEVOLUCAO_AO_CLIENTE": "Devolução ao cliente",
+      "AJUSTE": "Ajuste",
+      "ESTORNO": "Estorno"
+    },
+    "caixa": {
+      "erro": "Não deu para carregar o seu caixa.",
+      "erroAoAbrir": "Não deu para abrir o caixa.",
+      "erroAoFechar": "Não deu para fechar o caixa.",
+      "resumoCarregando": "O caixa de quem está no balcão",
+      "resumoFechado": "Seu caixa está fechado: abra com o fundo de troco para receber em dinheiro",
+      "resumoAberto": "Seu caixa está aberto desde {hora}, com {fundo} de fundo de troco",
+      "abrir": "Abrir caixa",
+      "fechar": "Fechar caixa",
+      "concluir": "Concluir",
+      "voce": "você",
+      "verMeuCaixa": "Ver o meu caixa",
+      "fechado": {
+        "titulo": "Seu caixa está fechado",
+        "texto": "Dinheiro no balcão só entra com o caixa aberto. Cada pessoa abre o próprio caixa."
+      },
+      "guia": {
+        "titulo": "O caixa do dia",
+        "abrir": {
+          "titulo": "Abra com o fundo de troco",
+          "texto": "Conte o dinheiro que fica na gaveta para dar troco e abra o caixa."
+        },
+        "receber": {
+          "titulo": "Receba as contas",
+          "texto": "Cada pagamento do dia entra no seu caixa, com a forma em que foi pago."
+        },
+        "fechar": {
+          "titulo": "Feche contando",
+          "texto": "No fim do dia, conte o dinheiro da gaveta. O sistema mostra a diferença depois que você digita."
+        }
+      },
+      "formas": {
+        "titulo": "O que entrou no seu caixa",
+        "descricao": "Aberto por {nome} às {hora}. Confira o Pix e o cartão com o extrato e a maquininha.",
+        "quantidade": "{n} lançamento | {n} lançamentos",
+        "dinheiroNoFechamento": "O valor aparece ao fechar",
+        "nada": "Nada entrou ainda."
+      },
+      "livro": {
+        "titulo": "Movimentos do caixa",
+        "descricao": "Cada entrada e saída deste caixa, da mais nova para a mais antiga.",
+        "vazio": "Nenhum movimento desde a abertura."
+      },
+      "fundo": "Fundo de troco",
+      "fundoObrigatorio": "Informe o fundo de troco (pode ser R$ 0,00).",
+      "fundoDica": "O fundo de troco fica fora das receitas: é o dinheiro que já estava na gaveta.",
+      "gaveta": "Gaveta",
+      "abrirTitulo": "Abrir caixa",
+      "abrirDica": "Conte o dinheiro que está na gaveta antes de começar a receber.",
+      "abertoAviso": "Caixa aberto",
+      "fecharTitulo": "Fechar caixa",
+      "contarDica": "Conte todo o dinheiro da gaveta, com o fundo de troco, e digite o total.",
+      "contado": "Dinheiro contado",
+      "contadoObrigatorio": "Digite o dinheiro contado.",
+      "observacao": "Observação",
+      "cegaDica": "Contagem cega: o valor esperado aparece só depois que você fecha com o contado.",
+      "esperado": "Esperado",
+      "diferenca": "Diferença",
+      "resultado": {
+        "bateu": "O caixa bateu",
+        "faltou": "Faltaram {valor} no caixa",
+        "sobrou": "Sobraram {valor} no caixa",
+        "dica": "O caixa está fechado. A diferença entra no livro como quebra de caixa e quem cuida do financeiro confere."
       }
     }
   }

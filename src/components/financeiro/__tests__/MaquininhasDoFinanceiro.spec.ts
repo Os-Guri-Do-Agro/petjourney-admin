@@ -32,6 +32,10 @@ vi.mock('@/service/parceiro/financeiro-service', async (importOriginal) => ({
 vi.mock('@/composables/useParceiroPortal', () => ({
   useParceiroPortal: () => ({ parceiroQuery: () => ({ parceiroId: 'p1' }) }),
 }))
+vi.mock('@/composables/useFusoDaClinica', async () => {
+  const { ref } = await import('vue')
+  return { useFusoDaClinica: () => ref('America/Sao_Paulo') }
+})
 
 i18n.global.locale.value = 'pt'
 

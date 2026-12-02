@@ -10301,7 +10301,8 @@
       "resultado": "النتائج",
       "documentos": "المستندات",
       "precos": "الأسعار",
-      "caixaEBanco": "الصندوق والبنك"
+      "caixaEBanco": "الصندوق والبنك",
+      "meuCaixa": "صندوقي"
     },
     "abasAria": "شاشات {destino}",
     "secoes": {
@@ -16765,6 +16766,96 @@
         "abrirExistente": "افتح الرسوم الموجودة ({faixa})",
         "salvar": "حفظ",
         "criar": "تسجيل الرسوم"
+      }
+    },
+    "diaEHora": "{dia} الساعة {hora}",
+    "formas": {
+      "DINHEIRO": "نقدًا",
+      "PIX": "Pix",
+      "CARTAO_CREDITO": "بطاقة ائتمان",
+      "CARTAO_DEBITO": "بطاقة خصم",
+      "BOLETO": "بوليتو",
+      "TRANSFERENCIA": "تحويل بنكي",
+      "CONVENIO": "تأمين",
+      "CREDITO_DO_CLIENTE": "رصيد العميل",
+      "OUTRO": "أخرى"
+    },
+    "lancamentos": {
+      "RECEBIMENTO": "تحصيل",
+      "LIQUIDACAO_DE_RECEBIVEL": "مستحق وصل",
+      "PAGAMENTO_DE_CONTA": "دفع فاتورة",
+      "SANGRIA": "سحب نقدي",
+      "SUPRIMENTO": "تعزيز نقدي",
+      "TRANSFERENCIA_SAIDA": "تحويل صادر",
+      "TRANSFERENCIA_ENTRADA": "تحويل وارد",
+      "REPASSE_PAGO": "حصة مدفوعة",
+      "DEVOLUCAO_AO_CLIENTE": "إرجاع للعميل",
+      "AJUSTE": "تسوية",
+      "ESTORNO": "عكس"
+    },
+    "caixa": {
+      "erro": "تعذّر تحميل صندوقك.",
+      "erroAoAbrir": "تعذّر فتح الصندوق.",
+      "erroAoFechar": "تعذّر إغلاق الصندوق.",
+      "resumoCarregando": "صندوق من يعمل في الاستقبال",
+      "resumoFechado": "صندوقك مغلق: افتحه بنقود الفكة لتحصّل نقدًا",
+      "resumoAberto": "صندوقك مفتوح منذ {hora}، مع {fundo} نقود فكة",
+      "abrir": "فتح الصندوق",
+      "fechar": "إغلاق الصندوق",
+      "concluir": "تم",
+      "voce": "أنت",
+      "verMeuCaixa": "عرض صندوقي",
+      "fechado": {
+        "titulo": "صندوقك مغلق",
+        "texto": "لا يدخل النقد في الاستقبال إلا والصندوق مفتوح. كل شخص يفتح صندوقه."
+      },
+      "guia": {
+        "titulo": "صندوق اليوم",
+        "abrir": {
+          "titulo": "افتح بنقود الفكة",
+          "texto": "عُدّ النقود الباقية في الدرج للفكة وافتح الصندوق."
+        },
+        "receber": {
+          "titulo": "حصّل الحسابات",
+          "texto": "يدخل كل دفع خلال اليوم صندوقك مع طريقة الدفع."
+        },
+        "fechar": {
+          "titulo": "أغلق بالعدّ",
+          "texto": "في نهاية اليوم عُدّ نقود الدرج. يعرض النظام الفرق بعد أن تكتبه."
+        }
+      },
+      "formas": {
+        "titulo": "ما دخل صندوقك",
+        "descricao": "فتحه {nome} الساعة {hora}. راجع Pix والبطاقات مع كشف الحساب والجهاز.",
+        "quantidade": "لا قيود | قيد واحد | قيدان | {n} قيود | {n} قيدًا | {n} قيد",
+        "dinheiroNoFechamento": "يظهر المبلغ عند الإغلاق",
+        "nada": "لم يدخل شيء بعد."
+      },
+      "livro": {
+        "titulo": "حركات الصندوق",
+        "descricao": "كل دخول وخروج لهذا الصندوق، الأحدث أولًا.",
+        "vazio": "لا حركات منذ الفتح."
+      },
+      "fundo": "نقود الفكة",
+      "fundoObrigatorio": "أدخل نقود الفكة (يمكن أن تكون 0,00 ريال).",
+      "fundoDica": "نقود الفكة ليست إيرادًا: إنها النقود التي كانت في الدرج.",
+      "gaveta": "الدرج",
+      "abrirTitulo": "فتح الصندوق",
+      "abrirDica": "عُدّ النقود في الدرج قبل أن تبدأ التحصيل.",
+      "abertoAviso": "تم فتح الصندوق",
+      "fecharTitulo": "إغلاق الصندوق",
+      "contarDica": "عُدّ كل النقود في الدرج مع نقود الفكة واكتب المجموع.",
+      "contado": "النقد المعدود",
+      "contadoObrigatorio": "اكتب النقد المعدود.",
+      "observacao": "ملاحظة",
+      "cegaDica": "عدّ أعمى: يظهر المبلغ المتوقع فقط بعد أن تغلق بالمعدود.",
+      "esperado": "المتوقع",
+      "diferenca": "الفرق",
+      "resultado": {
+        "bateu": "الصندوق مطابق",
+        "faltou": "ينقص الصندوق {valor}",
+        "sobrou": "يزيد الصندوق {valor}",
+        "dica": "تم إغلاق الصندوق. يدخل الفرق في الدفتر كفرق صندوق وتراجعه المالية."
       }
     }
   }

@@ -10301,7 +10301,8 @@
       "resultado": "Results",
       "documentos": "Documents",
       "precos": "Prices",
-      "caixaEBanco": "Cash and bank"
+      "caixaEBanco": "Cash and bank",
+      "meuCaixa": "My till"
     },
     "abasAria": "{destino} screens",
     "secoes": {
@@ -16765,6 +16766,96 @@
         "abrirExistente": "Open the existing fee ({faixa})",
         "salvar": "Save",
         "criar": "Add fee"
+      }
+    },
+    "diaEHora": "{dia} at {hora}",
+    "formas": {
+      "DINHEIRO": "Cash",
+      "PIX": "Pix",
+      "CARTAO_CREDITO": "Credit card",
+      "CARTAO_DEBITO": "Debit card",
+      "BOLETO": "Boleto",
+      "TRANSFERENCIA": "Bank transfer",
+      "CONVENIO": "Pet plan",
+      "CREDITO_DO_CLIENTE": "Client credit",
+      "OUTRO": "Other"
+    },
+    "lancamentos": {
+      "RECEBIMENTO": "Payment received",
+      "LIQUIDACAO_DE_RECEBIVEL": "Receivable settled",
+      "PAGAMENTO_DE_CONTA": "Bill payment",
+      "SANGRIA": "Cash withdrawal",
+      "SUPRIMENTO": "Cash top-up",
+      "TRANSFERENCIA_SAIDA": "Transfer out",
+      "TRANSFERENCIA_ENTRADA": "Transfer in",
+      "REPASSE_PAGO": "Commission paid",
+      "DEVOLUCAO_AO_CLIENTE": "Refund to client",
+      "AJUSTE": "Adjustment",
+      "ESTORNO": "Reversal"
+    },
+    "caixa": {
+      "erro": "Couldn't load your till.",
+      "erroAoAbrir": "Couldn't open the till.",
+      "erroAoFechar": "Couldn't close the till.",
+      "resumoCarregando": "The till of whoever is at the front desk",
+      "resumoFechado": "Your till is closed: open it with the float to take cash",
+      "resumoAberto": "Your till has been open since {hora}, with a {fundo} float",
+      "abrir": "Open till",
+      "fechar": "Close till",
+      "concluir": "Done",
+      "voce": "you",
+      "verMeuCaixa": "See my till",
+      "fechado": {
+        "titulo": "Your till is closed",
+        "texto": "Cash at the front desk only goes in with the till open. Each person opens their own till."
+      },
+      "guia": {
+        "titulo": "The day's till",
+        "abrir": {
+          "titulo": "Open with the float",
+          "texto": "Count the change kept in the drawer and open the till."
+        },
+        "receber": {
+          "titulo": "Take payments",
+          "texto": "Every payment of the day goes into your till, with how it was paid."
+        },
+        "fechar": {
+          "titulo": "Close by counting",
+          "texto": "At the end of the day, count the cash in the drawer. The system shows the difference after you type it."
+        }
+      },
+      "formas": {
+        "titulo": "What went into your till",
+        "descricao": "Opened by {nome} at {hora}. Check Pix and cards against the statement and the card machine.",
+        "quantidade": "{n} entry | {n} entries",
+        "dinheiroNoFechamento": "Amount shown on closing",
+        "nada": "Nothing has come in yet."
+      },
+      "livro": {
+        "titulo": "Till movements",
+        "descricao": "Every entry and exit of this till, newest first.",
+        "vazio": "No movements since opening."
+      },
+      "fundo": "Float",
+      "fundoObrigatorio": "Enter the float (it can be R$ 0.00).",
+      "fundoDica": "The float is not revenue: it is the cash that was already in the drawer.",
+      "gaveta": "Drawer",
+      "abrirTitulo": "Open till",
+      "abrirDica": "Count the cash in the drawer before you start taking payments.",
+      "abertoAviso": "Till open",
+      "fecharTitulo": "Close till",
+      "contarDica": "Count all the cash in the drawer, including the float, and type the total.",
+      "contado": "Cash counted",
+      "contadoObrigatorio": "Type the cash counted.",
+      "observacao": "Note",
+      "cegaDica": "Blind count: the expected amount only shows after you close with the counted amount.",
+      "esperado": "Expected",
+      "diferenca": "Difference",
+      "resultado": {
+        "bateu": "The till balanced",
+        "faltou": "The till is {valor} short",
+        "sobrou": "The till is {valor} over",
+        "dica": "The till is closed. The difference goes into the ledger as a cash discrepancy for finance to review."
       }
     }
   }

@@ -11,6 +11,8 @@
 import { apiFetch } from '../api'
 import type { ApiEnvelope } from '../api-envelope'
 import type {
+  AbrirCaixaDto,
+  CaixaAtualDto,
   ContaFinanceiraDto,
   CriarContaFinanceiraDto,
   CriarItemCobravelDto,
@@ -19,11 +21,15 @@ import type {
   EditarItemCobravelDto,
   EditarMaquininhaDto,
   EditarTaxaDto,
+  FecharCaixaDto,
   ItemCobravelDto,
+  LancamentoDaSessaoDto,
   MaquininhaDto,
   PaginaDePrecosDto,
   ServicoDoHotelNaTabelaDto,
+  SessaoDeCaixaDto,
   TaxaDto,
+  TotalPorFormaDto,
 } from '../contrato/openapi'
 
 type ParceiroQuery = { parceiroId?: string | null }
@@ -298,5 +304,58 @@ export function removerTaxa(maquininhaId: string, taxaId: string, params?: Parce
   return apiFetch<void>(
     doParceiro(daMaquininha(maquininhaId, `/taxas/${encodeURIComponent(taxaId)}`), params),
     { method: 'DELETE' },
+  )
+}
+
+/* ---------------------------------------------------------------------------- caixa (sessões) */
+
+export type SessaoDeCaixa = SessaoDeCaixaDto
+export type CaixaAtual = CaixaAtualDto
+export type LancamentoDaSessao = LancamentoDaSessaoDto
+export type TotalPorForma = TotalPorFormaDto
+export type FormaDePagamento = TotalPorFormaDto['forma']
+export type TipoDeLancamento = LancamentoDaSessaoDto['tipo']
+
+/** Fundo de troco até R$ 100.000,00; observação do fechamento até 500 letras. */
+export const FUNDO_DE_TROCO_MAX_CENTAVOS = 10_000_000
+export const OBSERVACAO_DO_CAIXA_MAX = 500
+
+function daSessao(id: string, resto = '') {
+  return `${FINANCEIRO}/caixa/${encodeURIComponent(id)}${resto}`
+}
+
+/** `GET /financeiro/caixa/atual` (caixa.operar): o caixa aberto de quem pede, ou `sessao: null`. */
+export function obterCaixaAtual(params?: ParceiroQuery) {
+  return dados(apiFetch<ApiEnvelope<CaixaAtual>>(doParceiro(`${FINANCEIRO}/caixa/atual`, params)))
+}
+
+/** `GET /financeiro/caixa/:id` (caixa.operar): a sessão com o livro dela (`lancamentos`, até 500). */
+export function obterSessaoDeCaixa(id: string, params?: ParceiroQuery) {
+  return dados(apiFetch<ApiEnvelope<SessaoDeCaixa>>(doParceiro(daSessao(id), params)))
+}
+
+/**
+ * `POST /financeiro/caixa/abrir` (caixa.operar): o fundo de troco contado na abertura; a gaveta é a
+ * padrão quando não vem `contaFinanceiraId`. Um caixa aberto por pessoa (`CAIXA_JA_ABERTO`).
+ */
+export function abrirCaixa(corpo: AbrirCaixaDto, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<SessaoDeCaixa>>(
+      doParceiro(`${FINANCEIRO}/caixa/abrir`, params),
+      json('POST', corpo),
+    ),
+  )
+}
+
+/**
+ * `POST /financeiro/caixa/:id/fechar` (caixa.operar): o dinheiro contado na gaveta, com o fundo. A
+ * resposta grava o esperado (fundo + livro da sessão) e a diferença, que vira quebra de caixa.
+ */
+export function fecharCaixa(id: string, corpo: FecharCaixaDto, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<SessaoDeCaixa>>(
+      doParceiro(daSessao(id, '/fechar'), params),
+      json('POST', corpo),
+    ),
   )
 }

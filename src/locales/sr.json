@@ -10301,7 +10301,8 @@
       "resultado": "Rezultat",
       "documentos": "Dokumenti",
       "precos": "Cene",
-      "caixaEBanco": "Kasa i banka"
+      "caixaEBanco": "Kasa i banka",
+      "meuCaixa": "Moja kasa"
     },
     "abasAria": "Ekrani: {destino}",
     "secoes": {
@@ -16765,6 +16766,96 @@
         "abrirExistente": "Otvori postojeću proviziju ({faixa})",
         "salvar": "Sačuvaj",
         "criar": "Dodaj proviziju"
+      }
+    },
+    "diaEHora": "{dia} u {hora}",
+    "formas": {
+      "DINHEIRO": "Gotovina",
+      "PIX": "Pix",
+      "CARTAO_CREDITO": "Kreditna kartica",
+      "CARTAO_DEBITO": "Debitna kartica",
+      "BOLETO": "Boleto",
+      "TRANSFERENCIA": "Prenos",
+      "CONVENIO": "Osiguranje",
+      "CREDITO_DO_CLIENTE": "Kredit klijenta",
+      "OUTRO": "Ostalo"
+    },
+    "lancamentos": {
+      "RECEBIMENTO": "Naplata",
+      "LIQUIDACAO_DE_RECEBIVEL": "Potraživanje naplaćeno",
+      "PAGAMENTO_DE_CONTA": "Plaćanje računa",
+      "SANGRIA": "Podizanje gotovine",
+      "SUPRIMENTO": "Dopuna gotovine",
+      "TRANSFERENCIA_SAIDA": "Odlazni prenos",
+      "TRANSFERENCIA_ENTRADA": "Dolazni prenos",
+      "REPASSE_PAGO": "Isplaćen udeo",
+      "DEVOLUCAO_AO_CLIENTE": "Povraćaj klijentu",
+      "AJUSTE": "Korekcija",
+      "ESTORNO": "Storno"
+    },
+    "caixa": {
+      "erro": "Vaša kasa nije mogla da se učita.",
+      "erroAoAbrir": "Kasa nije mogla da se otvori.",
+      "erroAoFechar": "Kasa nije mogla da se zatvori.",
+      "resumoCarregando": "Kasa osobe na recepciji",
+      "resumoFechado": "Vaša kasa je zatvorena: otvorite je sa sitnim novcem da biste naplaćivali gotovinom",
+      "resumoAberto": "Vaša kasa je otvorena od {hora}, sa {fundo} sitnog novca",
+      "abrir": "Otvori kasu",
+      "fechar": "Zatvori kasu",
+      "concluir": "Gotovo",
+      "voce": "vi",
+      "verMeuCaixa": "Pogledaj moju kasu",
+      "fechado": {
+        "titulo": "Vaša kasa je zatvorena",
+        "texto": "Gotovina na recepciji ulazi samo sa otvorenom kasom. Svaka osoba otvara svoju kasu."
+      },
+      "guia": {
+        "titulo": "Dnevna kasa",
+        "abrir": {
+          "titulo": "Otvorite sa sitnim novcem",
+          "texto": "Prebrojte novac koji ostaje u fioci za kusur i otvorite kasu."
+        },
+        "receber": {
+          "titulo": "Naplaćujte račune",
+          "texto": "Svako plaćanje u toku dana ulazi u vašu kasu, sa načinom plaćanja."
+        },
+        "fechar": {
+          "titulo": "Zatvorite brojeći",
+          "texto": "Na kraju dana prebrojte gotovinu u fioci. Sistem pokazuje razliku tek kada je upišete."
+        }
+      },
+      "formas": {
+        "titulo": "Šta je ušlo u vašu kasu",
+        "descricao": "Otvorio/la {nome} u {hora}. Proverite Pix i kartice sa izvodom i POS terminalom.",
+        "quantidade": "{n} stavka | {n} stavke | {n} stavki",
+        "dinheiroNoFechamento": "Iznos se vidi pri zatvaranju",
+        "nada": "Još ništa nije ušlo."
+      },
+      "livro": {
+        "titulo": "Promet kase",
+        "descricao": "Svaki ulaz i izlaz ove kase, od najnovijeg.",
+        "vazio": "Nema prometa od otvaranja."
+      },
+      "fundo": "Sitan novac",
+      "fundoObrigatorio": "Unesite sitan novac (može biti R$ 0,00).",
+      "fundoDica": "Sitan novac nije prihod: to je novac koji je već bio u fioci.",
+      "gaveta": "Fioka",
+      "abrirTitulo": "Otvori kasu",
+      "abrirDica": "Prebrojte novac u fioci pre nego što počnete da naplaćujete.",
+      "abertoAviso": "Kasa otvorena",
+      "fecharTitulo": "Zatvori kasu",
+      "contarDica": "Prebrojte svu gotovinu u fioci, sa sitnim novcem, i upišite ukupno.",
+      "contado": "Prebrojana gotovina",
+      "contadoObrigatorio": "Upišite prebrojanu gotovinu.",
+      "observacao": "Napomena",
+      "cegaDica": "Slepo brojanje: očekivani iznos se vidi tek kada zatvorite sa prebrojanim.",
+      "esperado": "Očekivano",
+      "diferenca": "Razlika",
+      "resultado": {
+        "bateu": "Kasa se slaže",
+        "faltou": "U kasi nedostaje {valor}",
+        "sobrou": "U kasi je višak od {valor}",
+        "dica": "Kasa je zatvorena. Razlika ulazi u knjigu kao manjak ili višak, a finansije je proveravaju."
       }
     }
   }

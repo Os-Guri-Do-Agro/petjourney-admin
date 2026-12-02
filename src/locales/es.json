@@ -10301,7 +10301,8 @@
       "resultado": "Resultado",
       "documentos": "Documentos",
       "precos": "Precios",
-      "caixaEBanco": "Caja y banco"
+      "caixaEBanco": "Caja y banco",
+      "meuCaixa": "Mi caja"
     },
     "abasAria": "Pantallas de {destino}",
     "secoes": {
@@ -16765,6 +16766,96 @@
         "abrirExistente": "Abrir la tasa que ya existe ({faixa})",
         "salvar": "Guardar",
         "criar": "Registrar tasa"
+      }
+    },
+    "diaEHora": "{dia} a las {hora}",
+    "formas": {
+      "DINHEIRO": "Efectivo",
+      "PIX": "Pix",
+      "CARTAO_CREDITO": "Tarjeta de crédito",
+      "CARTAO_DEBITO": "Tarjeta de débito",
+      "BOLETO": "Boleto",
+      "TRANSFERENCIA": "Transferencia",
+      "CONVENIO": "Convenio",
+      "CREDITO_DO_CLIENTE": "Crédito del cliente",
+      "OUTRO": "Otro"
+    },
+    "lancamentos": {
+      "RECEBIMENTO": "Cobro",
+      "LIQUIDACAO_DE_RECEBIVEL": "Cobro acreditado",
+      "PAGAMENTO_DE_CONTA": "Pago de cuenta",
+      "SANGRIA": "Retiro de efectivo",
+      "SUPRIMENTO": "Refuerzo de efectivo",
+      "TRANSFERENCIA_SAIDA": "Transferencia enviada",
+      "TRANSFERENCIA_ENTRADA": "Transferencia recibida",
+      "REPASSE_PAGO": "Comisión pagada",
+      "DEVOLUCAO_AO_CLIENTE": "Devolución al cliente",
+      "AJUSTE": "Ajuste",
+      "ESTORNO": "Reversión"
+    },
+    "caixa": {
+      "erro": "No se pudo cargar tu caja.",
+      "erroAoAbrir": "No se pudo abrir la caja.",
+      "erroAoFechar": "No se pudo cerrar la caja.",
+      "resumoCarregando": "La caja de quien está en recepción",
+      "resumoFechado": "Tu caja está cerrada: ábrela con el fondo de cambio para cobrar en efectivo",
+      "resumoAberto": "Tu caja está abierta desde las {hora}, con {fundo} de fondo de cambio",
+      "abrir": "Abrir caja",
+      "fechar": "Cerrar caja",
+      "concluir": "Listo",
+      "voce": "ti",
+      "verMeuCaixa": "Ver mi caja",
+      "fechado": {
+        "titulo": "Tu caja está cerrada",
+        "texto": "El efectivo en recepción solo entra con la caja abierta. Cada persona abre su propia caja."
+      },
+      "guia": {
+        "titulo": "La caja del día",
+        "abrir": {
+          "titulo": "Abre con el fondo de cambio",
+          "texto": "Cuenta el dinero que queda en el cajón para dar cambio y abre la caja."
+        },
+        "receber": {
+          "titulo": "Cobra las cuentas",
+          "texto": "Cada pago del día entra en tu caja, con la forma en que se pagó."
+        },
+        "fechar": {
+          "titulo": "Cierra contando",
+          "texto": "Al final del día, cuenta el efectivo del cajón. El sistema muestra la diferencia después de que lo escribes."
+        }
+      },
+      "formas": {
+        "titulo": "Lo que entró en tu caja",
+        "descricao": "Abierta por {nome} a las {hora}. Revisa el Pix y la tarjeta con el extracto y la terminal.",
+        "quantidade": "{n} movimiento | {n} movimientos",
+        "dinheiroNoFechamento": "El valor aparece al cerrar",
+        "nada": "Todavía no entró nada."
+      },
+      "livro": {
+        "titulo": "Movimientos de la caja",
+        "descricao": "Cada entrada y salida de esta caja, de la más nueva a la más antigua.",
+        "vazio": "Ningún movimiento desde la apertura."
+      },
+      "fundo": "Fondo de cambio",
+      "fundoObrigatorio": "Informa el fondo de cambio (puede ser R$ 0,00).",
+      "fundoDica": "El fondo de cambio no es ingreso: es el dinero que ya estaba en el cajón.",
+      "gaveta": "Cajón",
+      "abrirTitulo": "Abrir caja",
+      "abrirDica": "Cuenta el dinero del cajón antes de empezar a cobrar.",
+      "abertoAviso": "Caja abierta",
+      "fecharTitulo": "Cerrar caja",
+      "contarDica": "Cuenta todo el efectivo del cajón, con el fondo de cambio, y escribe el total.",
+      "contado": "Efectivo contado",
+      "contadoObrigatorio": "Escribe el efectivo contado.",
+      "observacao": "Observación",
+      "cegaDica": "Conteo ciego: el valor esperado aparece solo después de que cierras con lo contado.",
+      "esperado": "Esperado",
+      "diferenca": "Diferencia",
+      "resultado": {
+        "bateu": "La caja cuadró",
+        "faltou": "Faltaron {valor} en la caja",
+        "sobrou": "Sobraron {valor} en la caja",
+        "dica": "La caja está cerrada. La diferencia entra en el libro como descuadre de caja y quien cuida las finanzas la revisa."
       }
     }
   }

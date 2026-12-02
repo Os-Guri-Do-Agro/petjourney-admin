@@ -5,7 +5,14 @@
 import { useI18n } from 'vue-i18n'
 
 import { useRotulosDoCadastro } from '@/components/cadastro/useRotulosDoCadastro'
-import type { Adquirente, Bandeira, TaxaDaMaquininha } from '@/service/parceiro/financeiro-service'
+import { useFusoDaClinica } from '@/composables/useFusoDaClinica'
+import type {
+  Adquirente,
+  Bandeira,
+  FormaDePagamento,
+  TaxaDaMaquininha,
+  TipoDeLancamento,
+} from '@/service/parceiro/financeiro-service'
 
 /** Pontos-base para percentual: 199 → 1,99. */
 export function percentualDeBp(bp: number) {
@@ -22,6 +29,7 @@ export function bpDePercentual(percentual: number | null | undefined) {
 export function useRotulosDoFinanceiro() {
   const { t } = useI18n()
   const cadastro = useRotulosDoCadastro()
+  const fuso = useFusoDaClinica()
 
   function adquirente(valor: Adquirente) {
     return t(`financeiro.adquirentes.${valor}`)
@@ -54,5 +62,49 @@ export function useRotulosDoFinanceiro() {
     return dias === 0 ? t('financeiro.maquininhas.prazoMesmoDia') : `D+${dias}`
   }
 
-  return { adquirente, bandeira, faixa, percentual, prazo, intl: cadastro.intl }
+  function forma(valor: FormaDePagamento) {
+    return t(`financeiro.formas.${valor}`)
+  }
+
+  function tipoDeLancamento(valor: TipoDeLancamento) {
+    return t(`financeiro.lancamentos.${valor}`)
+  }
+
+  /** A hora de um instante da API no fuso da clínica (quem olha pode estar em outro). */
+  function hora(instante: string | null | undefined) {
+    if (!instante) return ''
+
+    return new Date(instante).toLocaleTimeString(cadastro.intl(), {
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: fuso.value,
+    })
+  }
+
+  /** "02/12 às 08:12": dia e hora de um instante, no fuso da clínica. */
+  function diaEHora(instante: string | null | undefined) {
+    if (!instante) return ''
+
+    const data = new Date(instante)
+    const dia = data.toLocaleDateString(cadastro.intl(), {
+      day: '2-digit',
+      month: '2-digit',
+      timeZone: fuso.value,
+    })
+
+    return t('financeiro.diaEHora', { dia, hora: hora(instante) })
+  }
+
+  return {
+    adquirente,
+    bandeira,
+    faixa,
+    percentual,
+    prazo,
+    forma,
+    tipoDeLancamento,
+    hora,
+    diaEHora,
+    intl: cadastro.intl,
+  }
 }
