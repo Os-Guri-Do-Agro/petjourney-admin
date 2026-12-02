@@ -11,6 +11,8 @@
 import { apiFetch } from '../api'
 import type { ApiEnvelope } from '../api-envelope'
 import type {
+  ContaFinanceiraDto,
+  CriarContaFinanceiraDto,
   CriarItemCobravelDto,
   EditarItemCobravelDto,
   ItemCobravelDto,
@@ -126,6 +128,39 @@ export function editarItemDePreco(id: string, corpo: EdicaoDoItemDePreco, params
     apiFetch<ApiEnvelope<ItemDePreco>>(
       doParceiro(`${FINANCEIRO}/precos/${encodeURIComponent(id)}`, params),
       json('PATCH', corpo),
+    ),
+  )
+}
+
+/* -------------------------------------------------------------- contas da clínica (cofre e bancos) */
+
+export type ContaFinanceira = ContaFinanceiraDto
+export type NovaContaFinanceira = CriarContaFinanceiraDto
+export type TipoDeContaFinanceira = ContaFinanceiraDto['tipo']
+
+/** A ordem em que a tela mostra e oferece os tipos: banco é o que a clínica mais cadastra. */
+export const TIPOS_DE_CONTA: readonly TipoDeContaFinanceira[] = ['BANCO', 'COFRE', 'CAIXA', 'OUTRA']
+
+/** Nome até 60 letras, agência até 10, número até 20; até 50 contas por clínica. */
+export const NOME_DA_CONTA_MAX = 60
+export const AGENCIA_MAX = 10
+export const NUMERO_DA_CONTA_MAX = 20
+
+/**
+ * `GET /financeiro/contas` (caixa.operar): a gaveta, o cofre e os bancos (as iniciais nascem
+ * sozinhas). É a lista para **escolher** a conta (recebimento, pagamento, transferência); o
+ * `saldoCentavos` só vem para `financeiro.ler`.
+ */
+export function listarContasFinanceiras(params?: ParceiroQuery) {
+  return dados(apiFetch<ApiEnvelope<ContaFinanceira[]>>(doParceiro(`${FINANCEIRO}/contas`, params)))
+}
+
+/** `POST /financeiro/contas` (financeiro.gerir): `padrao` tira a padrão anterior do mesmo tipo. */
+export function criarContaFinanceira(corpo: NovaContaFinanceira, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<ContaFinanceira>>(
+      doParceiro(`${FINANCEIRO}/contas`, params),
+      json('POST', corpo),
     ),
   )
 }

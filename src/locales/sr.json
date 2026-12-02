@@ -10300,7 +10300,8 @@
       "repasses": "Isplate veterinarima",
       "resultado": "Rezultat",
       "documentos": "Dokumenti",
-      "precos": "Cene"
+      "precos": "Cene",
+      "caixaEBanco": "Kasa i banka"
     },
     "abasAria": "Ekrani: {destino}",
     "secoes": {
@@ -16576,6 +16577,52 @@
       "criado": "Stavka dodata u cenovnik",
       "desativado": "Stavka deaktivirana",
       "reativado": "Stavka ponovo aktivirana"
+    },
+    "contas": {
+      "resumo": "Gde se nalazi novac klinike: fioka na recepciji, sef i banke",
+      "titulo": "Računi klinike",
+      "descricao": "Fioka, sef i bankovni račun su već spremni. Dodajte ostale banke klinike.",
+      "erro": "Računi klinike nisu mogli da se učitaju.",
+      "erroAoCriar": "Račun nije mogao da se doda.",
+      "nova": "Novi račun",
+      "criada": "Račun dodat",
+      "padrao": "Podrazumevani",
+      "desativada": "Deaktiviran",
+      "saldo": "Stanje",
+      "dicaGaveta": "Fioka se menja samo preko kase (otvaranje, podizanje, dopuna i zatvaranje). Banka i sef se biraju pri naplati, prenosu i plaćanju računa.",
+      "agenciaCurta": "Filijala {agencia}",
+      "numeroCurto": "Račun {numero}",
+      "tipos": {
+        "CAIXA": "Fioka na recepciji",
+        "BANCO": "Banka",
+        "COFRE": "Sef",
+        "OUTRA": "Ostalo"
+      },
+      "gaveta": {
+        "titulo": "Novi račun",
+        "qualConta": "Koji račun",
+        "tipo": "Vrsta",
+        "dicaDoTipo": {
+          "CAIXA": "Gotovina na recepciji: otvara se i zatvara sa kasom svake osobe.",
+          "BANCO": "Račun u banci, gde stižu Pix, prenos i kartica.",
+          "COFRE": "Novac čuvan u klinici, van fioke.",
+          "OUTRA": "Bilo koje drugo mesto gde klinika čuva novac."
+        },
+        "banco": "Banka",
+        "buscarBanco": "Pretraži banku",
+        "escolhaBanco": "Izaberite banku",
+        "outroBanco": "Druga banka (po šifri)",
+        "codigoDoBanco": "Šifra banke",
+        "codigoInvalido": "Šifra banke ima 3 broja (npr. 341).",
+        "nome": "Naziv računa",
+        "nomeExemplo": "Npr.: Itaú poslovni",
+        "nomeObrigatorio": "Dajte naziv računu.",
+        "agencia": "Filijala",
+        "numero": "Broj računa",
+        "padrao": "Podrazumevani za ovu vrstu",
+        "padraoDica": "Uključeno, ovaj račun se prvi bira za ovu vrstu (prethodni podrazumevani to prestaje da bude).",
+        "criar": "Dodaj račun"
+      }
     }
   }
 }

@@ -10300,7 +10300,8 @@
       "repasses": "Pagos a veterinarios",
       "resultado": "Resultado",
       "documentos": "Documentos",
-      "precos": "Precios"
+      "precos": "Precios",
+      "caixaEBanco": "Caja y banco"
     },
     "abasAria": "Pantallas de {destino}",
     "secoes": {
@@ -16576,6 +16577,52 @@
       "criado": "Ítem registrado en la lista",
       "desativado": "Ítem desactivado",
       "reativado": "Ítem reactivado"
+    },
+    "contas": {
+      "resumo": "Dónde está el dinero de la clínica: el cajón de recepción, la caja fuerte y los bancos",
+      "titulo": "Cuentas de la clínica",
+      "descricao": "El cajón, la caja fuerte y la cuenta bancaria ya vienen listos. Registra los otros bancos de la clínica.",
+      "erro": "No se pudieron cargar las cuentas de la clínica.",
+      "erroAoCriar": "No se pudo registrar la cuenta.",
+      "nova": "Nueva cuenta",
+      "criada": "Cuenta registrada",
+      "padrao": "Predeterminada",
+      "desativada": "Desactivada",
+      "saldo": "Saldo",
+      "dicaGaveta": "El cajón solo cambia por la caja (abrir, retirar, reforzar y cerrar). Banco y caja fuerte aparecen para elegir en el cobro, la transferencia y la cuenta por pagar.",
+      "agenciaCurta": "Suc. {agencia}",
+      "numeroCurto": "Cuenta {numero}",
+      "tipos": {
+        "CAIXA": "Cajón de recepción",
+        "BANCO": "Banco",
+        "COFRE": "Caja fuerte",
+        "OUTRA": "Otra"
+      },
+      "gaveta": {
+        "titulo": "Nueva cuenta",
+        "qualConta": "Qué cuenta",
+        "tipo": "Tipo",
+        "dicaDoTipo": {
+          "CAIXA": "El dinero de recepción: abre y cierra con la caja de cada persona.",
+          "BANCO": "Cuenta en el banco, donde caen el Pix, la transferencia y la tarjeta.",
+          "COFRE": "El dinero guardado en la clínica, fuera del cajón.",
+          "OUTRA": "Cualquier otro lugar donde la clínica guarda dinero."
+        },
+        "banco": "Banco",
+        "buscarBanco": "Buscar banco",
+        "escolhaBanco": "Elige el banco",
+        "outroBanco": "Otro banco (por el código)",
+        "codigoDoBanco": "Código del banco",
+        "codigoInvalido": "El código del banco tiene 3 números (ej.: 341).",
+        "nome": "Nombre de la cuenta",
+        "nomeExemplo": "Ej.: Itaú empresa",
+        "nomeObrigatorio": "Ponle un nombre a la cuenta.",
+        "agencia": "Sucursal",
+        "numero": "Número de cuenta",
+        "padrao": "Predeterminada del tipo",
+        "padraoDica": "Activada, esta cuenta se elige primero para este tipo (la predeterminada anterior deja de serlo).",
+        "criar": "Registrar cuenta"
+      }
     }
   }
 }

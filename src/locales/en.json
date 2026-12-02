@@ -10300,7 +10300,8 @@
       "repasses": "Vet payouts",
       "resultado": "Results",
       "documentos": "Documents",
-      "precos": "Prices"
+      "precos": "Prices",
+      "caixaEBanco": "Cash and bank"
     },
     "abasAria": "{destino} screens",
     "secoes": {
@@ -16576,6 +16577,52 @@
       "criado": "Item added to the price list",
       "desativado": "Item deactivated",
       "reativado": "Item reactivated"
+    },
+    "contas": {
+      "resumo": "Where the clinic's money is kept: the front desk drawer, the safe and the banks",
+      "titulo": "Clinic accounts",
+      "descricao": "The drawer, the safe and the bank account come ready. Add the clinic's other banks.",
+      "erro": "Couldn't load the clinic accounts.",
+      "erroAoCriar": "Couldn't add the account.",
+      "nova": "New account",
+      "criada": "Account added",
+      "padrao": "Default",
+      "desativada": "Deactivated",
+      "saldo": "Balance",
+      "dicaGaveta": "The drawer only changes through the till (open, withdraw, top up and close). Bank and safe show up to choose when taking payment, transferring and paying bills.",
+      "agenciaCurta": "Branch {agencia}",
+      "numeroCurto": "Account {numero}",
+      "tipos": {
+        "CAIXA": "Front desk drawer",
+        "BANCO": "Bank",
+        "COFRE": "Safe",
+        "OUTRA": "Other"
+      },
+      "gaveta": {
+        "titulo": "New account",
+        "qualConta": "Which account",
+        "tipo": "Type",
+        "dicaDoTipo": {
+          "CAIXA": "The front desk cash: it opens and closes with each person's till.",
+          "BANCO": "Bank account, where Pix, transfers and cards land.",
+          "COFRE": "Cash kept at the clinic, outside the drawer.",
+          "OUTRA": "Any other place where the clinic keeps money."
+        },
+        "banco": "Bank",
+        "buscarBanco": "Search bank",
+        "escolhaBanco": "Choose the bank",
+        "outroBanco": "Other bank (by code)",
+        "codigoDoBanco": "Bank code",
+        "codigoInvalido": "The bank code has 3 digits (e.g. 341).",
+        "nome": "Account name",
+        "nomeExemplo": "E.g. Itaú business",
+        "nomeObrigatorio": "Give the account a name.",
+        "agencia": "Branch",
+        "numero": "Account number",
+        "padrao": "Default for this type",
+        "padraoDica": "On, this account is picked first for this type (the previous default stops being one).",
+        "criar": "Add account"
+      }
     }
   }
 }

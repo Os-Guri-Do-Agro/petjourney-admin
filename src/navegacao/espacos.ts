@@ -215,21 +215,15 @@ const RECEITA_DA_CLINICA: ReceitaDeDestino[] = [
   },
   {
     /*
-     * O dinheiro da clínica e o dos veterinários (protótipo de 18/11/2026, `features/financeiro`):
-     * o caixa do balcão, as contas, as notas fiscais, os repasses e o resultado. `exata` no Caixa:
-     * as outras abas moram embaixo do mesmo caminho.
+     * A gestão do dinheiro da clínica pela API (financeiro de dezembro de 2026): o caixa e o banco,
+     * e depois o resumo, as contas a pagar e os relatórios. O balcão é o destino Caixa, no Dia a dia.
      */
     id: 'financeiro',
     chave: 'espacos.clinica.financeiro',
     icone: 'ph ph-coins',
     secao: 'gestao',
-    abas: [
-      { rota: '/clinica/financeiro', chave: 'espacos.abas.caixa', exata: true },
-      { rota: '/clinica/financeiro/contas', chave: 'espacos.abas.contas' },
-      { rota: '/clinica/financeiro/notas', chave: 'espacos.abas.notasFiscais' },
-      { rota: '/clinica/financeiro/repasses', chave: 'espacos.abas.repasses' },
-      { rota: '/clinica/financeiro/resultado', chave: 'espacos.abas.resultado' },
-    ],
+    abas: [{ rota: '/clinica/financeiro/caixa-e-banco', chave: 'espacos.abas.caixaEBanco' }],
+    prefixos: ['/clinica/financeiro/'],
   },
   {
     id: 'relatorios',

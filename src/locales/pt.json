@@ -10300,7 +10300,8 @@
       "repasses": "Repasses",
       "resultado": "Resultado",
       "documentos": "Documentos",
-      "precos": "Preços"
+      "precos": "Preços",
+      "caixaEBanco": "Caixa e banco"
     },
     "abasAria": "Telas de {destino}",
     "secoes": {
@@ -16576,6 +16577,52 @@
       "criado": "Item cadastrado na tabela",
       "desativado": "Item desativado",
       "reativado": "Item reativado"
+    },
+    "contas": {
+      "resumo": "Onde o dinheiro da clínica fica: a gaveta do balcão, o cofre e os bancos",
+      "titulo": "Contas da clínica",
+      "descricao": "A gaveta, o cofre e a conta bancária já vêm prontos. Cadastre os outros bancos da clínica.",
+      "erro": "Não deu para carregar as contas da clínica.",
+      "erroAoCriar": "Não deu para cadastrar a conta.",
+      "nova": "Nova conta",
+      "criada": "Conta cadastrada",
+      "padrao": "Padrão",
+      "desativada": "Desativada",
+      "saldo": "Saldo",
+      "dicaGaveta": "A gaveta só muda pelo caixa (abrir, retirar, reforçar e fechar). Banco e cofre aparecem para escolher no pagamento, na transferência e na conta a pagar.",
+      "agenciaCurta": "Ag. {agencia}",
+      "numeroCurto": "Conta {numero}",
+      "tipos": {
+        "CAIXA": "Gaveta do balcão",
+        "BANCO": "Banco",
+        "COFRE": "Cofre",
+        "OUTRA": "Outra"
+      },
+      "gaveta": {
+        "titulo": "Nova conta",
+        "qualConta": "Qual conta",
+        "tipo": "Tipo",
+        "dicaDoTipo": {
+          "CAIXA": "O dinheiro do balcão: abre e fecha com o caixa de cada pessoa.",
+          "BANCO": "Conta no banco, onde cai o Pix, a transferência e o cartão.",
+          "COFRE": "O dinheiro guardado na clínica, fora da gaveta.",
+          "OUTRA": "Qualquer outro lugar onde a clínica guarda dinheiro."
+        },
+        "banco": "Banco",
+        "buscarBanco": "Buscar banco",
+        "escolhaBanco": "Escolha o banco",
+        "outroBanco": "Outro banco (pelo código)",
+        "codigoDoBanco": "Código do banco",
+        "codigoInvalido": "O código do banco tem 3 números (ex.: 341).",
+        "nome": "Nome da conta",
+        "nomeExemplo": "Ex.: Itaú PJ",
+        "nomeObrigatorio": "Dê um nome à conta.",
+        "agencia": "Agência",
+        "numero": "Número da conta",
+        "padrao": "Padrão do tipo",
+        "padraoDica": "Ligada, esta conta vira a escolhida primeiro para este tipo (a padrão de antes deixa de ser).",
+        "criar": "Cadastrar conta"
+      }
     }
   }
 }

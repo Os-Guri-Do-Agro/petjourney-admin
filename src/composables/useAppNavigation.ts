@@ -262,30 +262,18 @@ const CLINICAL_BLOCKS: readonly BlocoDeModulo[] = [
     rotas: [{ key: 'espacos.abas.precos', to: '/clinica/caixa/precos', icon: 'ph ph-tag' }],
   },
   /*
-   * O financeiro (protótipo de 18/11/2026, `features/financeiro`): o caixa do balcão, as contas a
-   * pagar e a receber, as notas fiscais de serviço, os repasses dos veterinários e o resultado do
-   * mês. Abre fora da produção (`rotas-dos-modulos.ts`).
+   * A gestão do dinheiro pela API (financeiro de dezembro de 2026): o caixa e o banco, e depois o
+   * resumo, as contas a pagar e os relatórios. Com `financeiro.ler` (financeiro e dono). O protótipo
+   * de 18/11/2026 (`features/financeiro`) saiu do menu: abre só por endereço, fora da produção.
    */
   {
     id: 'financeiro',
     key: 'clinico.navegacao.financeiro',
     rotas: [
-      { key: 'espacos.abas.caixa', to: '/clinica/financeiro', icon: 'ph ph-cash-register' },
-      { key: 'espacos.abas.contas', to: '/clinica/financeiro/contas', icon: 'ph ph-receipt' },
       {
-        key: 'espacos.abas.notasFiscais',
-        to: '/clinica/financeiro/notas',
-        icon: 'ph ph-invoice',
-      },
-      {
-        key: 'espacos.abas.repasses',
-        to: '/clinica/financeiro/repasses',
-        icon: 'ph ph-hand-coins',
-      },
-      {
-        key: 'espacos.abas.resultado',
-        to: '/clinica/financeiro/resultado',
-        icon: 'ph ph-chart-line-up',
+        key: 'espacos.abas.caixaEBanco',
+        to: '/clinica/financeiro/caixa-e-banco',
+        icon: 'ph ph-bank',
       },
     ],
   },

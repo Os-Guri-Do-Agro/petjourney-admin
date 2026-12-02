@@ -212,6 +212,13 @@ export const ROTAS_DOS_MODULOS: readonly RotaDeModulo[] = [
     permissao: 'caixa.operar',
     integrada: true,
   },
+  /* A gestão do dinheiro pela API: com `financeiro.ler` (financeiro e dono), Clínica ou Hotel. */
+  {
+    prefixo: '/clinica/financeiro/caixa-e-banco',
+    modulo: 'QUALQUER',
+    permissao: 'financeiro.ler',
+    integrada: true,
+  },
   /*
    * O financeiro da clínica e dos veterinários (protótipo de 18/11/2026, `features/financeiro`):
    * caixa, contas, repasses e resultado sobre dados ilustrativos, com o selo "Protótipo" em toda
