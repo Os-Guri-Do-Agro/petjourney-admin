@@ -202,6 +202,17 @@ export const ROTAS_DOS_MODULOS: readonly RotaDeModulo[] = [
     integrada: false,
   },
   /*
+   * O caixa do balcão pela API (financeiro de dezembro de 2026, guia "financeiro da clínica"):
+   * existe para Clínica ou Hotel, sem ativação, e abre com `caixa.operar` (recepção, financeiro,
+   * gestão e dono). O que é só do financeiro (custo, criar e editar) a tela decide pela permissão.
+   */
+  {
+    prefixo: '/clinica/caixa',
+    modulo: 'QUALQUER',
+    permissao: 'caixa.operar',
+    integrada: true,
+  },
+  /*
    * O financeiro da clínica e dos veterinários (protótipo de 18/11/2026, `features/financeiro`):
    * caixa, contas, repasses e resultado sobre dados ilustrativos, com o selo "Protótipo" em toda
    * tela. Como a Saúde pública, abre fora da produção (na máquina e no portal-dev) para quem tem a

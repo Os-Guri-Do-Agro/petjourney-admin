@@ -3700,7 +3700,8 @@
         "faltas": "{total} paciente con falta sin motivo | {total} pacientes con faltas sin motivo",
         "pedidos": "{total} solicitud de cita esperando respuesta | {total} solicitudes de cita esperando respuesta"
       },
-      "financeiro": "Finanzas"
+      "financeiro": "Finanzas",
+      "caixa": "Caja"
     },
     "busca": {
       "abrir": "Buscar un paciente o una pantalla del módulo clínico",
@@ -10249,7 +10250,8 @@
       "configuracao": "Configuración",
       "prontuarios": "Historias clínicas",
       "vacinas": "Vacunas",
-      "financeiro": "Finanzas"
+      "financeiro": "Finanzas",
+      "caixa": "Caja"
     },
     "hotel": {
       "rotulo": "Hotel",
@@ -10297,7 +10299,8 @@
       "notasFiscais": "Facturas",
       "repasses": "Pagos a veterinarios",
       "resultado": "Resultado",
-      "documentos": "Documentos"
+      "documentos": "Documentos",
+      "precos": "Precios"
     },
     "abasAria": "Pantallas de {destino}",
     "secoes": {
@@ -16471,6 +16474,108 @@
       "naoEncontrado": "No encontramos este animal en esta ONG.",
       "salvar": "No se pudo guardar. Intenta de nuevo.",
       "carregar": "No se pudo cargar. Intenta de nuevo."
+    }
+  },
+  "financeiro": {
+    "opcional": "(opcional)",
+    "precos": {
+      "titulo": "Lista de precios",
+      "resumo": "Lo que cobra la clínica: servicios, procedimientos, vacunas y productos",
+      "erro": "No se pudo cargar la lista de precios.",
+      "erroAoSalvar": "No se pudo guardar el ítem.",
+      "novo": "Nuevo ítem",
+      "buscar": "Buscar por nombre o código",
+      "filtro": {
+        "rotulo": "Tipo de ítem",
+        "todos": "Todos"
+      },
+      "tipos": {
+        "SERVICO": "Servicio",
+        "PROCEDIMENTO": "Procedimiento",
+        "VACINA": "Vacuna",
+        "PRODUTO": "Producto",
+        "DIARIA_HOTEL": "Noche de hotel",
+        "OUTRO": "Otro"
+      },
+      "tiposPlural": {
+        "SERVICO": "Servicios",
+        "PROCEDIMENTO": "Procedimientos",
+        "VACINA": "Vacunas",
+        "PRODUTO": "Productos",
+        "OUTRO": "Otros"
+      },
+      "mostrarInativos": "Mostrar desactivados",
+      "codigoCurto": "Código {codigo}",
+      "porUnidade": "por {unidade}",
+      "colunas": {
+        "item": "Ítem",
+        "custo": "Costo",
+        "preco": "Precio"
+      },
+      "inativo": "Desactivado",
+      "precoLivre": "Precio libre",
+      "precoLivreDica": "Recepción puede cambiar el valor en la cuenta",
+      "editar": "Editar",
+      "editarItem": "Editar {nome}",
+      "carregarMais": "Cargar más",
+      "vazio": {
+        "busca": "Ningún ítem con esta búsqueda",
+        "titulo": "La lista de precios está vacía",
+        "texto": "Registra lo que cobra la clínica para que la cuenta ya nazca con el valor correcto.",
+        "semPermissao": "Quien cuida los precios registra lo que cobra la clínica. Mientras tanto, recepción escribe el valor en la cuenta."
+      },
+      "guia": {
+        "titulo": "Cómo la lista ayuda en recepción",
+        "cadastrar": {
+          "titulo": "Registra lo que cobra la clínica",
+          "texto": "Consulta, vacuna, procedimiento o producto, con el precio y, si quieres, el costo."
+        },
+        "atendimento": {
+          "titulo": "Vincula a la atención y a las vacunas",
+          "texto": "Cada tipo de atención y cada vacuna entra en la cuenta con el precio de la lista."
+        },
+        "conta": {
+          "titulo": "La cuenta nace lista",
+          "texto": "Recepción solo revisa y cobra, sin escribir valores a mano."
+        }
+      },
+      "hotel": {
+        "titulo": "Servicios del hotel",
+        "descricao": "Solo para consulta: su precio se cambia en la configuración del hotel.",
+        "porDiaria": "Por noche",
+        "porEstadia": "Una vez por estadía",
+        "soLeitura": "Solo lectura"
+      },
+      "novoTitulo": "Nuevo ítem",
+      "editarTitulo": "Editar ítem",
+      "gaveta": {
+        "oQueE": "Qué es",
+        "tipo": "Tipo",
+        "nome": "Nombre",
+        "nomeExemplo": "Ej.: Consulta clínica",
+        "nomeObrigatorio": "Ponle un nombre al ítem.",
+        "codigo": "Código",
+        "unidade": "Unidad",
+        "unidadeExemplo": "Ej.: UN, ML, CJ",
+        "valores": "Cuánto cuesta",
+        "preco": "Precio",
+        "precoObrigatorio": "Informa el precio (puede ser R$ 0,00).",
+        "custo": "Costo",
+        "custoDica": "Solo quien cuida los precios y las finanzas ve el costo; recepción no lo ve.",
+        "precoLivre": "Precio libre",
+        "precoLivreDica": "Actívalo para que recepción pueda cambiar el valor en la cuenta. Desactivado, el precio sigue la lista.",
+        "situacao": "Situación",
+        "desativarDica": "Desactivado, el ítem no aparece para cargar en la cuenta. Las cuentas antiguas lo conservan.",
+        "reativarDica": "El ítem está desactivado. Reactívalo para que vuelva a aparecer en la cuenta."
+      },
+      "desativar": "Desactivar ítem",
+      "reativar": "Reactivar ítem",
+      "salvar": "Guardar",
+      "criar": "Registrar ítem",
+      "salvo": "Ítem guardado",
+      "criado": "Ítem registrado en la lista",
+      "desativado": "Ítem desactivado",
+      "reativado": "Ítem reactivado"
     }
   }
 }

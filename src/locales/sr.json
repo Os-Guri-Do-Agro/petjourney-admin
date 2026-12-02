@@ -3700,7 +3700,8 @@
         "faltas": "{total} pacijent ima izostanak bez razloga | {total} pacijenta imaju izostanke bez razloga | {total} pacijenata ima izostanke bez razloga",
         "pedidos": "{total} zahtev za termin čeka odgovor | {total} zahteva za termin čekaju odgovor | {total} zahteva za termin čeka odgovor"
       },
-      "financeiro": "Finansije"
+      "financeiro": "Finansije",
+      "caixa": "Kasa"
     },
     "busca": {
       "abrir": "Pretražite pacijente ili ekrane kliničkog modula",
@@ -10249,7 +10250,8 @@
       "configuracao": "Podešavanja",
       "prontuarios": "Kartoni",
       "vacinas": "Vakcine",
-      "financeiro": "Finansije"
+      "financeiro": "Finansije",
+      "caixa": "Kasa"
     },
     "hotel": {
       "rotulo": "Hotel",
@@ -10297,7 +10299,8 @@
       "notasFiscais": "Fakture",
       "repasses": "Isplate veterinarima",
       "resultado": "Rezultat",
-      "documentos": "Dokumenti"
+      "documentos": "Dokumenti",
+      "precos": "Cene"
     },
     "abasAria": "Ekrani: {destino}",
     "secoes": {
@@ -16471,6 +16474,108 @@
       "naoEncontrado": "Nismo pronašli ovu životinju u ovom udruženju.",
       "salvar": "Čuvanje nije uspelo. Pokušajte ponovo.",
       "carregar": "Učitavanje nije uspelo. Pokušajte ponovo."
+    }
+  },
+  "financeiro": {
+    "opcional": "(opciono)",
+    "precos": {
+      "titulo": "Cenovnik",
+      "resumo": "Šta klinika naplaćuje: usluge, procedure, vakcine i proizvode",
+      "erro": "Cenovnik nije mogao da se učita.",
+      "erroAoSalvar": "Stavka nije mogla da se sačuva.",
+      "novo": "Nova stavka",
+      "buscar": "Pretraga po nazivu ili šifri",
+      "filtro": {
+        "rotulo": "Vrsta stavke",
+        "todos": "Sve"
+      },
+      "tipos": {
+        "SERVICO": "Usluga",
+        "PROCEDIMENTO": "Procedura",
+        "VACINA": "Vakcina",
+        "PRODUTO": "Proizvod",
+        "DIARIA_HOTEL": "Noćenje u hotelu",
+        "OUTRO": "Ostalo"
+      },
+      "tiposPlural": {
+        "SERVICO": "Usluge",
+        "PROCEDIMENTO": "Procedure",
+        "VACINA": "Vakcine",
+        "PRODUTO": "Proizvodi",
+        "OUTRO": "Ostalo"
+      },
+      "mostrarInativos": "Prikaži deaktivirane",
+      "codigoCurto": "Šifra {codigo}",
+      "porUnidade": "po {unidade}",
+      "colunas": {
+        "item": "Stavka",
+        "custo": "Trošak",
+        "preco": "Cena"
+      },
+      "inativo": "Deaktivirano",
+      "precoLivre": "Slobodna cena",
+      "precoLivreDica": "Recepcija može da promeni iznos na računu",
+      "editar": "Izmeni",
+      "editarItem": "Izmeni {nome}",
+      "carregarMais": "Učitaj još",
+      "vazio": {
+        "busca": "Nema stavki za ovu pretragu",
+        "titulo": "Cenovnik je prazan",
+        "texto": "Unesite šta klinika naplaćuje da bi račun odmah imao tačan iznos.",
+        "semPermissao": "Osoba zadužena za cene unosi šta klinika naplaćuje. Do tada recepcija upisuje iznos na računu."
+      },
+      "guia": {
+        "titulo": "Kako cenovnik pomaže recepciji",
+        "cadastrar": {
+          "titulo": "Unesite šta klinika naplaćuje",
+          "texto": "Pregled, vakcinu, proceduru ili proizvod, sa cenom i, ako želite, troškom."
+        },
+        "atendimento": {
+          "titulo": "Povežite sa pregledima i vakcinama",
+          "texto": "Svaka vrsta pregleda i svaka vakcina ulazi u račun sa cenom iz cenovnika."
+        },
+        "conta": {
+          "titulo": "Račun je odmah spreman",
+          "texto": "Recepcija samo proverava i naplaćuje, bez ručnog upisivanja iznosa."
+        }
+      },
+      "hotel": {
+        "titulo": "Usluge hotela",
+        "descricao": "Samo za uvid: njihova cena se menja u podešavanjima hotela.",
+        "porDiaria": "Po noćenju",
+        "porEstadia": "Jednom po boravku",
+        "soLeitura": "Samo za čitanje"
+      },
+      "novoTitulo": "Nova stavka",
+      "editarTitulo": "Izmena stavke",
+      "gaveta": {
+        "oQueE": "Šta je",
+        "tipo": "Vrsta",
+        "nome": "Naziv",
+        "nomeExemplo": "Npr.: Klinički pregled",
+        "nomeObrigatorio": "Dajte naziv stavci.",
+        "codigo": "Šifra",
+        "unidade": "Jedinica",
+        "unidadeExemplo": "Npr.: KOM, ML, KUT",
+        "valores": "Koliko košta",
+        "preco": "Cena",
+        "precoObrigatorio": "Unesite cenu (može biti R$ 0,00).",
+        "custo": "Trošak",
+        "custoDica": "Trošak vide samo oni koji vode cene i finansije; recepcija ga ne vidi.",
+        "precoLivre": "Slobodna cena",
+        "precoLivreDica": "Uključite da bi recepcija mogla da menja iznos na računu. Isključeno, cena prati cenovnik.",
+        "situacao": "Status",
+        "desativarDica": "Kada je deaktivirana, stavka se ne može dodati na račun. Stari računi je zadržavaju.",
+        "reativarDica": "Stavka je deaktivirana. Aktivirajte je ponovo da bi se vratila na račune."
+      },
+      "desativar": "Deaktiviraj stavku",
+      "reativar": "Ponovo aktiviraj stavku",
+      "salvar": "Sačuvaj",
+      "criar": "Dodaj stavku",
+      "salvo": "Stavka sačuvana",
+      "criado": "Stavka dodata u cenovnik",
+      "desativado": "Stavka deaktivirana",
+      "reativado": "Stavka ponovo aktivirana"
     }
   }
 }

@@ -253,6 +253,15 @@ const CLINICAL_BLOCKS: readonly BlocoDeModulo[] = [
     rotas: [{ key: 'clinico.resumo.titulo', to: '/clinica/resumo', icon: 'ph ph-chart-bar' }],
   },
   /*
+   * O caixa do balcão pela API (financeiro de dezembro de 2026): o que a recepção abre todo dia.
+   * Aparece com `caixa.operar` (recepção, financeiro, gestão e dono), na Clínica ou no Hotel.
+   */
+  {
+    id: 'caixa',
+    key: 'clinico.navegacao.caixa',
+    rotas: [{ key: 'espacos.abas.precos', to: '/clinica/caixa/precos', icon: 'ph ph-tag' }],
+  },
+  /*
    * O financeiro (protótipo de 18/11/2026, `features/financeiro`): o caixa do balcão, as contas a
    * pagar e a receber, as notas fiscais de serviço, os repasses dos veterinários e o resultado do
    * mês. Abre fora da produção (`rotas-dos-modulos.ts`).

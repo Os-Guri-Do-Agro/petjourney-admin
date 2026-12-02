@@ -3700,7 +3700,8 @@
         "faltas": "{total} patient with an unexplained no-show | {total} patients with unexplained no-shows",
         "pedidos": "{total} appointment request awaiting a reply | {total} appointment requests awaiting a reply"
       },
-      "financeiro": "Finance"
+      "financeiro": "Finance",
+      "caixa": "Front desk"
     },
     "busca": {
       "abrir": "Search for a patient or a clinical screen",
@@ -10249,7 +10250,8 @@
       "configuracao": "Settings",
       "prontuarios": "Medical records",
       "vacinas": "Vaccines",
-      "financeiro": "Finance"
+      "financeiro": "Finance",
+      "caixa": "Front desk"
     },
     "hotel": {
       "rotulo": "Hotel",
@@ -10297,7 +10299,8 @@
       "notasFiscais": "Invoices",
       "repasses": "Vet payouts",
       "resultado": "Results",
-      "documentos": "Documents"
+      "documentos": "Documents",
+      "precos": "Prices"
     },
     "abasAria": "{destino} screens",
     "secoes": {
@@ -16471,6 +16474,108 @@
       "naoEncontrado": "We could not find this animal at this charity.",
       "salvar": "Could not save. Try again.",
       "carregar": "Could not load. Try again."
+    }
+  },
+  "financeiro": {
+    "opcional": "(optional)",
+    "precos": {
+      "titulo": "Price list",
+      "resumo": "What the clinic charges for: services, procedures, vaccines and products",
+      "erro": "Couldn't load the price list.",
+      "erroAoSalvar": "Couldn't save the item.",
+      "novo": "New item",
+      "buscar": "Search by name or code",
+      "filtro": {
+        "rotulo": "Item type",
+        "todos": "All"
+      },
+      "tipos": {
+        "SERVICO": "Service",
+        "PROCEDIMENTO": "Procedure",
+        "VACINA": "Vaccine",
+        "PRODUTO": "Product",
+        "DIARIA_HOTEL": "Hotel night",
+        "OUTRO": "Other"
+      },
+      "tiposPlural": {
+        "SERVICO": "Services",
+        "PROCEDIMENTO": "Procedures",
+        "VACINA": "Vaccines",
+        "PRODUTO": "Products",
+        "OUTRO": "Other"
+      },
+      "mostrarInativos": "Show deactivated",
+      "codigoCurto": "Code {codigo}",
+      "porUnidade": "per {unidade}",
+      "colunas": {
+        "item": "Item",
+        "custo": "Cost",
+        "preco": "Price"
+      },
+      "inativo": "Deactivated",
+      "precoLivre": "Open price",
+      "precoLivreDica": "The front desk can change the amount on the bill",
+      "editar": "Edit",
+      "editarItem": "Edit {nome}",
+      "carregarMais": "Load more",
+      "vazio": {
+        "busca": "No items match this search",
+        "titulo": "The price list is empty",
+        "texto": "Add what the clinic charges so every bill starts with the right amount.",
+        "semPermissao": "Whoever manages prices adds what the clinic charges. Until then, the front desk types the amount on the bill."
+      },
+      "guia": {
+        "titulo": "How the price list helps the front desk",
+        "cadastrar": {
+          "titulo": "Add what the clinic charges",
+          "texto": "Consultation, vaccine, procedure or product, with the price and, if you like, the cost."
+        },
+        "atendimento": {
+          "titulo": "Link it to appointments and vaccines",
+          "texto": "Each appointment type and each vaccine goes on the bill with the price from the list."
+        },
+        "conta": {
+          "titulo": "The bill is ready",
+          "texto": "The front desk just checks and takes payment, without typing amounts by hand."
+        }
+      },
+      "hotel": {
+        "titulo": "Hotel services",
+        "descricao": "For reference only: their prices are changed in the hotel settings.",
+        "porDiaria": "Per night",
+        "porEstadia": "Once per stay",
+        "soLeitura": "Read only"
+      },
+      "novoTitulo": "New item",
+      "editarTitulo": "Edit item",
+      "gaveta": {
+        "oQueE": "What it is",
+        "tipo": "Type",
+        "nome": "Name",
+        "nomeExemplo": "E.g. General consultation",
+        "nomeObrigatorio": "Give the item a name.",
+        "codigo": "Code",
+        "unidade": "Unit",
+        "unidadeExemplo": "E.g. UN, ML, BOX",
+        "valores": "How much it costs",
+        "preco": "Price",
+        "precoObrigatorio": "Enter the price (it can be R$ 0.00).",
+        "custo": "Cost",
+        "custoDica": "Only people who manage prices and finance see the cost; the front desk doesn't.",
+        "precoLivre": "Open price",
+        "precoLivreDica": "Turn on to let the front desk change the amount on the bill. Off, the price follows the list.",
+        "situacao": "Status",
+        "desativarDica": "Once deactivated, the item can't be added to bills. Older bills keep it.",
+        "reativarDica": "This item is deactivated. Reactivate it to add it to bills again."
+      },
+      "desativar": "Deactivate item",
+      "reativar": "Reactivate item",
+      "salvar": "Save",
+      "criar": "Add item",
+      "salvo": "Item saved",
+      "criado": "Item added to the price list",
+      "desativado": "Item deactivated",
+      "reativado": "Item reactivated"
     }
   }
 }

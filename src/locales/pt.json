@@ -3700,7 +3700,8 @@
         "faltas": "{total} paciente com falta sem motivo | {total} pacientes com falta sem motivo",
         "pedidos": "{total} pedido de horário esperando resposta | {total} pedidos de horário esperando resposta"
       },
-      "financeiro": "Financeiro"
+      "financeiro": "Financeiro",
+      "caixa": "Caixa"
     },
     "busca": {
       "abrir": "Buscar paciente ou tela do módulo clínico",
@@ -10249,7 +10250,8 @@
       "configuracao": "Configuração",
       "prontuarios": "Prontuários",
       "vacinas": "Vacinas",
-      "financeiro": "Financeiro"
+      "financeiro": "Financeiro",
+      "caixa": "Caixa"
     },
     "hotel": {
       "rotulo": "Hotel",
@@ -10297,7 +10299,8 @@
       "notasFiscais": "Notas fiscais",
       "repasses": "Repasses",
       "resultado": "Resultado",
-      "documentos": "Documentos"
+      "documentos": "Documentos",
+      "precos": "Preços"
     },
     "abasAria": "Telas de {destino}",
     "secoes": {
@@ -16471,6 +16474,108 @@
       "naoEncontrado": "Não encontramos este animal nesta ONG.",
       "salvar": "Não deu para salvar. Tente de novo.",
       "carregar": "Não deu para carregar. Tente de novo."
+    }
+  },
+  "financeiro": {
+    "opcional": "(opcional)",
+    "precos": {
+      "titulo": "Tabela de preços",
+      "resumo": "O que a clínica cobra: serviços, procedimentos, vacinas e produtos",
+      "erro": "Não deu para carregar a tabela de preços.",
+      "erroAoSalvar": "Não deu para salvar o item.",
+      "novo": "Novo item",
+      "buscar": "Buscar por nome ou código",
+      "filtro": {
+        "rotulo": "Tipo de item",
+        "todos": "Todos"
+      },
+      "tipos": {
+        "SERVICO": "Serviço",
+        "PROCEDIMENTO": "Procedimento",
+        "VACINA": "Vacina",
+        "PRODUTO": "Produto",
+        "DIARIA_HOTEL": "Diária do hotel",
+        "OUTRO": "Outro"
+      },
+      "tiposPlural": {
+        "SERVICO": "Serviços",
+        "PROCEDIMENTO": "Procedimentos",
+        "VACINA": "Vacinas",
+        "PRODUTO": "Produtos",
+        "OUTRO": "Outros"
+      },
+      "mostrarInativos": "Mostrar desativados",
+      "codigoCurto": "Código {codigo}",
+      "porUnidade": "por {unidade}",
+      "colunas": {
+        "item": "Item",
+        "custo": "Custo",
+        "preco": "Preço"
+      },
+      "inativo": "Desativado",
+      "precoLivre": "Preço livre",
+      "precoLivreDica": "A recepção pode mudar o valor na conta",
+      "editar": "Editar",
+      "editarItem": "Editar {nome}",
+      "carregarMais": "Carregar mais",
+      "vazio": {
+        "busca": "Nenhum item com essa busca",
+        "titulo": "A tabela de preços está vazia",
+        "texto": "Cadastre o que a clínica cobra para a conta já nascer com o valor certo.",
+        "semPermissao": "Quem cuida dos preços cadastra o que a clínica cobra. Enquanto isso, a recepção digita o valor na conta."
+      },
+      "guia": {
+        "titulo": "Como a tabela ajuda o balcão",
+        "cadastrar": {
+          "titulo": "Cadastre o que a clínica cobra",
+          "texto": "Consulta, vacina, procedimento ou produto, com o preço e, se quiser, o custo."
+        },
+        "atendimento": {
+          "titulo": "Ligue ao atendimento e às vacinas",
+          "texto": "Cada tipo de atendimento e cada vacina passa a entrar na conta com o preço da tabela."
+        },
+        "conta": {
+          "titulo": "A conta nasce pronta",
+          "texto": "A recepção só confere e recebe, sem digitar valor na mão."
+        }
+      },
+      "hotel": {
+        "titulo": "Serviços do hotel",
+        "descricao": "Só para consulta: o preço deles muda na casa do hotel.",
+        "porDiaria": "Por diária",
+        "porEstadia": "Uma vez por estadia",
+        "soLeitura": "Só leitura"
+      },
+      "novoTitulo": "Novo item",
+      "editarTitulo": "Editar item",
+      "gaveta": {
+        "oQueE": "O que é",
+        "tipo": "Tipo",
+        "nome": "Nome",
+        "nomeExemplo": "Ex.: Consulta clínica",
+        "nomeObrigatorio": "Dê um nome ao item.",
+        "codigo": "Código",
+        "unidade": "Unidade",
+        "unidadeExemplo": "Ex.: UN, ML, CX",
+        "valores": "Quanto custa",
+        "preco": "Preço",
+        "precoObrigatorio": "Informe o preço (pode ser R$ 0,00).",
+        "custo": "Custo",
+        "custoDica": "O custo só aparece para quem cuida dos preços e do financeiro; a recepção não vê.",
+        "precoLivre": "Preço livre",
+        "precoLivreDica": "Liga para a recepção poder mudar o valor na conta. Desligado, o preço segue a tabela.",
+        "situacao": "Situação",
+        "desativarDica": "Desativado, o item não aparece para lançar na conta. As contas antigas continuam com ele.",
+        "reativarDica": "O item está desativado. Reative para ele voltar a aparecer na conta."
+      },
+      "desativar": "Desativar item",
+      "reativar": "Reativar item",
+      "salvar": "Salvar",
+      "criar": "Cadastrar item",
+      "salvo": "Item salvo",
+      "criado": "Item cadastrado na tabela",
+      "desativado": "Item desativado",
+      "reativado": "Item reativado"
     }
   }
 }

@@ -147,6 +147,19 @@ const RECEITA_DA_CLINICA: ReceitaDeDestino[] = [
     ],
   },
   {
+    /*
+     * O caixa do balcão (financeiro pela API, dezembro de 2026): receber, o caixa de cada um e a
+     * tabela de preços. É trabalho de todo dia da recepção, por isso mora no Dia a dia; a gestão do
+     * dinheiro (resumo, contas a pagar, banco, relatórios) é o destino Financeiro, na Gestão.
+     */
+    id: 'caixa',
+    chave: 'espacos.clinica.caixa',
+    icone: 'ph ph-cash-register',
+    secao: 'dia',
+    abas: [{ rota: '/clinica/caixa/precos', chave: 'espacos.abas.precos' }],
+    prefixos: ['/clinica/caixa/'],
+  },
+  {
     id: 'pacientes',
     chave: 'espacos.clinica.pacientes',
     icone: 'ph ph-paw-print',
