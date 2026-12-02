@@ -16957,7 +16957,8 @@
       "tirar": "Quitar ítem",
       "tirado": "Ítem quitado de la cuenta",
       "erroAoMudar": "No se pudo cambiar el ítem.",
-      "erroAoTirar": "No se pudo quitar el ítem."
+      "erroAoTirar": "No se pudo quitar el ítem.",
+      "noCrediario": "{valor} están en el crédito: las cuotas se cobran en Caja › Por cobrar."
     },
     "lancar": {
       "titulo": "Cargar ítems",
@@ -17027,6 +17028,44 @@
       "contaPaga": "Cuenta pagada",
       "receberResto": "Cobrar el resto",
       "confirmar": "Cobrar {valor}"
+    },
+    "fechar": {
+      "titulo": "Cerrar la cuenta",
+      "botao": "Cerrar la cuenta",
+      "naoReabre": "Cerrada, la cuenta no se reabre: los ítems quedan como están y el ingreso cuenta en el mes de hoy. Para corregir después, revierte, cancela y abre otra.",
+      "paga": "Cuenta pagada por completo ({total}). Solo ciérrala.",
+      "falta": "Todavía falta",
+      "comoFicaSaldo": "Qué pasa con lo que falta",
+      "receberResto": "Cobrar el resto ahora",
+      "semClienteSemCrediario": "La venta de mostrador sin cliente no va al crédito: cobra el resto para cerrar.",
+      "parcelar": "O dividir en el crédito",
+      "parcelas": "Cuotas",
+      "intervalo": "Cada",
+      "diasSufixo": " días",
+      "primeiroVencimento": "Primer vencimiento",
+      "limiteDaRecepcao": "El primer vencimiento va hasta {dias} días y el último hasta {meses} meses. Más que eso, solo quien cuida las finanzas.",
+      "previa": "Vista previa de las cuotas",
+      "parcelaDe": "Cuota {n} de {total}",
+      "ultimoAlemDoLivre": "La última cuota pasa de {meses} meses: reduce las cuotas o el intervalo, o pide a quien cuida las finanzas.",
+      "fecharEParcelar": "Cerrar y dividir",
+      "confirmar": "Cerrar la cuenta",
+      "fechada": "Cuenta cerrada",
+      "erro": "No se pudo cerrar la cuenta.",
+      "crediario": "Crédito"
+    },
+    "parcelas": {
+      "status": {
+        "ABERTA": "Abierta",
+        "LIQUIDADA": "Pagada",
+        "CANCELADA": "Cancelada"
+      },
+      "atrasada": "{n} día de atraso | {n} días de atraso",
+      "tipo": {
+        "CREDIARIO": "Crédito",
+        "CARTAO": "Tarjeta",
+        "CONVENIO": "Convenio"
+      },
+      "vence": "vence el {dia}"
     }
   }
 }

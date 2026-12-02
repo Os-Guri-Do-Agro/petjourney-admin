@@ -57,13 +57,19 @@ import {
   type RecebimentoRegistrado,
 } from '@/service/parceiro/financeiro-service'
 
-const props = defineProps<{ conta: ContaDoCliente }>()
+const props = defineProps<{
+  conta: ContaDoCliente
+  /** O que se recebe na conta: o saldo fora do crediário (padrão: o saldo inteiro). */
+  aReceber?: number
+}>()
 const emit = defineEmits<{ recebido: [registro: RecebimentoRegistrado]; mudou: [] }>()
 const aberta = defineModel<boolean>('visible', { default: false })
 
 const { t } = useI18n()
 const { store, parceiroQuery } = useParceiroPortal()
 const { reais, intl } = useDinheiro()
+
+const saldoAReceber = computed(() => props.aReceber ?? props.conta.saldoCentavos)
 const rotulos = useRotulosDoFinanceiro()
 
 const ICONE_DA_FORMA: Record<FormaDePagamento, string> = {
@@ -133,7 +139,7 @@ function limparErro() {
 
 function prepararFormulario() {
   etapa.value = 'receber'
-  valor.value = reaisDeCentavos(Math.max(props.conta.saldoCentavos, 0))
+  valor.value = reaisDeCentavos(Math.max(saldoAReceber.value, 0))
   forma.value = 'DINHEIRO'
   entregue.value = null
   trocoComoCredito.value = false
@@ -391,7 +397,7 @@ function receberOResto() {
     <form v-if="etapa === 'receber'" id="receber" class="eg" novalidate @submit.prevent="receber">
       <p class="rc__falta">
         <span>{{ t('financeiro.receber.falta') }}</span>
-        <strong class="ui-num">{{ reais(Math.max(conta.saldoCentavos, 0)) }}</strong>
+        <strong class="ui-num">{{ reais(Math.max(saldoAReceber, 0)) }}</strong>
       </p>
 
       <div class="eg__secao">

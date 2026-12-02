@@ -16,9 +16,11 @@ import type {
   CaixaAtualDto,
   ComandaAbertaDto,
   ComandaDetalheDto,
+  ComandaFechadaDto,
   ComandaNaListaDto,
   ContaFinanceiraDto,
   ConvenioDto,
+  CrediarioDto,
   CriarContaFinanceiraDto,
   CriarItemCobravelDto,
   CriarMaquininhaDto,
@@ -536,6 +538,33 @@ export function listarConvenios(
         parceiroId: params?.parceiroId,
         incluirInativos: filtro.incluirInativos ? true : undefined,
       }),
+    ),
+  )
+}
+
+/* ------------------------------------------------------------------- fechar a conta (crediário) */
+
+export type Crediario = CrediarioDto
+export type ContaFechada = ComandaFechadaDto
+
+/** Crediário: de 1 a 60 parcelas, intervalo de 1 a 90 dias (padrão 30). */
+export const PARCELAS_DO_CREDIARIO_MAX = 60
+export const INTERVALO_DO_CREDIARIO_MAX = 90
+/** Sem `financeiro.gerir`: o primeiro vencimento até hoje + 90 dias e o último até hoje + 24 meses. */
+export const PRIMEIRO_VENCIMENTO_LIVRE_DIAS = 90
+export const ULTIMO_VENCIMENTO_LIVRE_MESES = 24
+
+/**
+ * `POST /financeiro/comandas/:id/fechar` (caixa.operar): congela a conta (não reabre) e grava a
+ * competência (hoje na clínica). Com saldo, o `crediario` é obrigatório e o saldo vira parcelas;
+ * sem cliente não há crediário. Além dos tetos da recepção: 403 `SEM_PERMISSAO` com `reason`
+ * `CREDIARIO_ALEM_DO_LIVRE` (`primeiroVencimentoAte`, `ultimoVencimentoAte`).
+ */
+export function fecharConta(id: string, crediario?: Crediario | null, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<ContaFechada>>(
+      doParceiro(daConta(id, '/fechar'), params),
+      json('POST', crediario ? { crediario } : {}),
     ),
   )
 }

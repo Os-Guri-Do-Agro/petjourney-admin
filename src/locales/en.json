@@ -16957,7 +16957,8 @@
       "tirar": "Remove item",
       "tirado": "Item removed from the bill",
       "erroAoMudar": "Couldn't change the item.",
-      "erroAoTirar": "Couldn't remove the item."
+      "erroAoTirar": "Couldn't remove the item.",
+      "noCrediario": "{valor} is on store credit: the instalments are taken in Front desk › Receivables."
     },
     "lancar": {
       "titulo": "Add items",
@@ -17027,6 +17028,44 @@
       "contaPaga": "Bill paid",
       "receberResto": "Take the rest",
       "confirmar": "Take {valor}"
+    },
+    "fechar": {
+      "titulo": "Close the bill",
+      "botao": "Close the bill",
+      "naoReabre": "Once closed, the bill cannot be reopened: items stay as they are and the revenue counts in this month. To fix it later, reverse, cancel and open another.",
+      "paga": "Bill fully paid ({total}). Just close it.",
+      "falta": "Still due",
+      "comoFicaSaldo": "What happens to the balance",
+      "receberResto": "Take the rest now",
+      "semClienteSemCrediario": "A walk-in sale with no client cannot go on store credit: take the rest to close.",
+      "parcelar": "Or split it on store credit",
+      "parcelas": "Instalments",
+      "intervalo": "Every",
+      "diasSufixo": " days",
+      "primeiroVencimento": "First due date",
+      "limiteDaRecepcao": "The first due date can be up to {dias} days away and the last up to {meses} months. Beyond that, only whoever manages finance.",
+      "previa": "Instalment preview",
+      "parcelaDe": "Instalment {n} of {total}",
+      "ultimoAlemDoLivre": "The last instalment is more than {meses} months away: reduce the instalments or the interval, or ask whoever manages finance.",
+      "fecharEParcelar": "Close and split",
+      "confirmar": "Close the bill",
+      "fechada": "Bill closed",
+      "erro": "Couldn't close the bill.",
+      "crediario": "Store credit"
+    },
+    "parcelas": {
+      "status": {
+        "ABERTA": "Open",
+        "LIQUIDADA": "Paid",
+        "CANCELADA": "Cancelled"
+      },
+      "atrasada": "{n} day overdue | {n} days overdue",
+      "tipo": {
+        "CREDIARIO": "Store credit",
+        "CARTAO": "Card",
+        "CONVENIO": "Pet plan"
+      },
+      "vence": "due {dia}"
     }
   }
 }

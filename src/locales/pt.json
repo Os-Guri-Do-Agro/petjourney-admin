@@ -16957,7 +16957,8 @@
       "tirar": "Tirar item",
       "tirado": "Item tirado da conta",
       "erroAoMudar": "Não deu para mudar o item.",
-      "erroAoTirar": "Não deu para tirar o item."
+      "erroAoTirar": "Não deu para tirar o item.",
+      "noCrediario": "{valor} estão no crediário: as parcelas se recebem em Caixa › A receber."
     },
     "lancar": {
       "titulo": "Lançar itens",
@@ -17027,6 +17028,44 @@
       "contaPaga": "Conta paga",
       "receberResto": "Receber o resto",
       "confirmar": "Receber {valor}"
+    },
+    "fechar": {
+      "titulo": "Fechar a conta",
+      "botao": "Fechar a conta",
+      "naoReabre": "Fechada, a conta não reabre: os itens ficam como estão e a receita conta no mês de hoje. Para corrigir depois, estorne, cancele e abra outra.",
+      "paga": "Conta paga por inteiro ({total}). É só fechar.",
+      "falta": "Ainda falta",
+      "comoFicaSaldo": "Como fica o que falta",
+      "receberResto": "Receber o resto agora",
+      "semClienteSemCrediario": "Venda de balcão sem cliente não vai para o crediário: receba o resto para fechar.",
+      "parcelar": "Ou parcelar no crediário",
+      "parcelas": "Parcelas",
+      "intervalo": "A cada",
+      "diasSufixo": " dias",
+      "primeiroVencimento": "Primeiro vencimento",
+      "limiteDaRecepcao": "O primeiro vencimento vai até {dias} dias e o último até {meses} meses. Mais que isso, só quem cuida do financeiro.",
+      "previa": "Prévia das parcelas",
+      "parcelaDe": "Parcela {n} de {total}",
+      "ultimoAlemDoLivre": "A última parcela passa de {meses} meses: diminua as parcelas ou o intervalo, ou peça a quem cuida do financeiro.",
+      "fecharEParcelar": "Fechar e parcelar",
+      "confirmar": "Fechar a conta",
+      "fechada": "Conta fechada",
+      "erro": "Não deu para fechar a conta.",
+      "crediario": "Crediário"
+    },
+    "parcelas": {
+      "status": {
+        "ABERTA": "Aberta",
+        "LIQUIDADA": "Paga",
+        "CANCELADA": "Cancelada"
+      },
+      "atrasada": "{n} dia de atraso | {n} dias de atraso",
+      "tipo": {
+        "CREDIARIO": "Crediário",
+        "CARTAO": "Cartão",
+        "CONVENIO": "Convênio"
+      },
+      "vence": "vence em {dia}"
     }
   }
 }

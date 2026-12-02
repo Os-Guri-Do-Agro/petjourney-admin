@@ -19,6 +19,8 @@ const props = withDefaults(defineProps<{ titulo: string; icone: string; largura?
 })
 
 const visible = defineModel<boolean>('visible', { default: false })
+/** Terminou de fechar (depois da animação): quem abre outra gaveta em seguida espera por isto. */
+const emit = defineEmits<{ fechou: [] }>()
 
 const { locale } = useI18n()
 const telaLarga = useTelaLarga()
@@ -40,6 +42,7 @@ const posicao = computed(() => (isRTLLocale(locale.value as Locale) ? 'left' : '
     :block-scroll="false"
     class="cadastro-gaveta"
     :style="{ width: `min(${largura}, 100vw)` }"
+    @after-hide="emit('fechou')"
   >
     <template #header>
       <h2 class="eg-titulo">

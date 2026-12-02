@@ -5,6 +5,7 @@
 import { useI18n } from 'vue-i18n'
 
 import { useRotulosDoCadastro } from '@/components/cadastro/useRotulosDoCadastro'
+import { dataDoDia } from '@/components/financeiro/regras-do-financeiro'
 import { useFusoDaClinica } from '@/composables/useFusoDaClinica'
 import type {
   Adquirente,
@@ -95,7 +96,18 @@ export function useRotulosDoFinanceiro() {
     return t('financeiro.diaEHora', { dia, hora: hora(instante) })
   }
 
+  /** Um dia da API (`AAAA-MM-DD`) como 02/12/2026, sem o deslocamento de fuso. */
+  function dia(valor: string | null | undefined) {
+    if (!valor) return ''
+    return dataDoDia(valor).toLocaleDateString(cadastro.intl(), {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+    })
+  }
+
   return {
+    dia,
     adquirente,
     bandeira,
     faixa,

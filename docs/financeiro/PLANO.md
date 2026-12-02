@@ -39,10 +39,10 @@ textos em `financeiro.*` nos 6 idiomas.
 | 4 | PJ-2ZCBI8 | Caixa › Meu caixa: abrir e fechar com contagem cega | Feito, em teste |
 | 5 | PJ-R0S6GP | Caixa › Contas: abrir a conta, lançar, mudar quantidade e tirar itens | Feito, em teste |
 | 6 | PJ-EI7W7R | Receber na conta: dinheiro com troco, cartão, Pix, misto, sem cobrar duas vezes | Feito, em teste |
+| 7 | PJ-61OAB0 | Fechar a conta e parcelar o saldo no crediário | Feito, em teste |
 
 ## Fila (na ordem das dependências)
 
-7. PJ-61OAB0 fechar a conta e parcelar o saldo no crediário
 8. PJ-5WR5ZA desconto na conta com teto e pedido ao financeiro
 9. PJ-0FJ03J sangria e suprimento do caixa
 10. PJ-EZCHJX chave Pix da clínica (só o dono)

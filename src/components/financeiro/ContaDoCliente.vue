@@ -20,6 +20,7 @@ import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 
 import ConfirmActionDialog from '@/components/common/ConfirmActionDialog.vue'
+import FecharContaGaveta from '@/components/financeiro/FecharContaGaveta.vue'
 import ItemDaContaGaveta from '@/components/financeiro/ItemDaContaGaveta.vue'
 import LancarItensGaveta from '@/components/financeiro/LancarItensGaveta.vue'
 import ReceberGaveta from '@/components/financeiro/ReceberGaveta.vue'
@@ -236,11 +237,27 @@ function editar(item: ItemDaConta) {
 }
 
 const receberAberta = ref(false)
+const fecharAberta = ref(false)
 
-/** Pode receber enquanto falta dinheiro e a conta não foi cancelada. */
+function aoFechar() {
+  void carregar()
+}
+
+/** O que falta e já está em parcelas do crediário: essas se baixam no "A receber", não aqui. */
+const noCrediario = computed(() =>
+  (conta.value?.parcelas ?? [])
+    .filter((p) => p.tipo === 'CREDIARIO' && p.status === 'ABERTA')
+    .reduce((soma, p) => soma + p.restanteCentavos, 0),
+)
+
+/** O que ainda se recebe na própria conta: o saldo fora do crediário. */
+const aReceberNaConta = computed(() =>
+  Math.max((conta.value?.saldoCentavos ?? 0) - noCrediario.value, 0),
+)
+
+/** Pode receber enquanto falta dinheiro fora do crediário e a conta não foi cancelada. */
 const podeReceber = computed(
-  () =>
-    Boolean(conta.value) && conta.value!.status !== 'CANCELADA' && conta.value!.saldoCentavos > 0,
+  () => Boolean(conta.value) && conta.value!.status !== 'CANCELADA' && aReceberNaConta.value > 0,
 )
 
 /** O pagamento entra na lista na hora; a releitura (ao fechar a gaveta) traz o resto. */
@@ -435,14 +452,30 @@ function aoMudar(novo: ResumoDaConta) {
               <dd class="ui-num">{{ reais(Math.max(conta.saldoCentavos, 0)) }}</dd>
             </div>
           </dl>
+          <p v-if="noCrediario > 0" class="ct__no-crediario">
+            <i class="ph ph-calendar-dots" aria-hidden="true" />
+            <span>{{
+              t('financeiro.contaDoCliente.noCrediario', { valor: reais(noCrediario) })
+            }}</span>
+          </p>
 
           <Button
             v-if="podeReceber"
             type="button"
             class="ct__receber"
             icon="ph ph-hand-coins"
-            :label="t('financeiro.receber.botao', { valor: reais(conta.saldoCentavos) })"
+            :label="t('financeiro.receber.botao', { valor: reais(aReceberNaConta) })"
             @click="receberAberta = true"
+          />
+          <Button
+            v-if="aberta"
+            type="button"
+            class="ct__fechar"
+            icon="ph ph-lock-simple"
+            :severity="podeReceber ? 'secondary' : undefined"
+            :outlined="podeReceber"
+            :label="t('financeiro.fechar.botao')"
+            @click="fecharAberta = true"
           />
 
           <p v-if="conta.observacao" class="ct__observacao">
@@ -484,6 +517,42 @@ function aoMudar(novo: ResumoDaConta) {
             </li>
           </ul>
         </section>
+
+        <!-- Crediário -->
+        <section
+          v-if="conta.parcelas.length"
+          class="ui-folha ui-cartao"
+          aria-labelledby="ct-crediario"
+        >
+          <header class="ui-cartao__cabeca">
+            <span class="ui-ladrilho" aria-hidden="true"><i class="ph ph-calendar-dots" /></span>
+            <span class="ui-cartao__titulos">
+              <h2 id="ct-crediario" class="ui-cartao__titulo">
+                {{ t('financeiro.fechar.crediario') }}
+              </h2>
+            </span>
+          </header>
+          <ul class="ui-lista">
+            <li v-for="p in conta.parcelas" :key="p.id" class="ui-linha ct__pagamento">
+              <span class="ui-linha__texto">
+                <strong class="ui-linha__titulo">
+                  {{ t('financeiro.fechar.parcelaDe', { n: p.numero, total: p.deTotal }) }}
+                  <span v-if="p.status !== 'ABERTA'" class="ui-selo ui-selo--contorno">
+                    {{ t(`financeiro.parcelas.status.${p.status}`) }}
+                  </span>
+                  <span v-else-if="p.diasDeAtraso > 0" class="ui-selo ui-selo--risco">
+                    {{ t('financeiro.parcelas.atrasada', { n: p.diasDeAtraso }, p.diasDeAtraso) }}
+                  </span>
+                </strong>
+                <span class="ui-linha__meta">
+                  {{ t(`financeiro.parcelas.tipo.${p.tipo}`) }} ·
+                  {{ t('financeiro.parcelas.vence', { dia: rotulos.dia(p.vencimento) }) }}
+                </span>
+              </span>
+              <strong class="ui-num">{{ reais(p.valorCentavos) }}</strong>
+            </li>
+          </ul>
+        </section>
       </aside>
     </div>
 
@@ -514,7 +583,16 @@ function aoMudar(novo: ResumoDaConta) {
       v-if="conta"
       v-model:visible="receberAberta"
       :conta="conta"
+      :a-receber="aReceberNaConta"
       @recebido="aoReceber"
+      @mudou="carregar"
+    />
+    <FecharContaGaveta
+      v-if="conta"
+      v-model:visible="fecharAberta"
+      :conta="conta"
+      @fechada="aoFechar"
+      @receber="receberAberta = true"
       @mudou="carregar"
     />
     <ItemDaContaGaveta
@@ -630,9 +708,22 @@ function aoMudar(novo: ResumoDaConta) {
   color: var(--tinta-2);
 }
 
-.ct__receber {
+.ct__no-crediario {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0.6rem 0 0;
+  color: var(--tinta-2);
+  font-size: 0.875rem;
+}
+
+.ct__receber,
+.ct__fechar {
   width: 100%;
   margin-top: 0.85rem;
+}
+
+.ct__receber + .ct__fechar {
+  margin-top: 0.5rem;
 }
 
 .ct__observacao {

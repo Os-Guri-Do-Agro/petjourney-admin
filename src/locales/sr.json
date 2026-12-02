@@ -16957,7 +16957,8 @@
       "tirar": "Ukloni stavku",
       "tirado": "Stavka uklonjena sa računa",
       "erroAoMudar": "Stavka nije mogla da se izmeni.",
-      "erroAoTirar": "Stavka nije mogla da se ukloni."
+      "erroAoTirar": "Stavka nije mogla da se ukloni.",
+      "noCrediario": "{valor} je na odloženom plaćanju: rate se naplaćuju u Kasa › Potraživanja."
     },
     "lancar": {
       "titulo": "Dodaj stavke",
@@ -17027,6 +17028,44 @@
       "contaPaga": "Račun plaćen",
       "receberResto": "Naplati ostatak",
       "confirmar": "Naplati {valor}"
+    },
+    "fechar": {
+      "titulo": "Zatvori račun",
+      "botao": "Zatvori račun",
+      "naoReabre": "Zatvoren račun se ne otvara ponovo: stavke ostaju kakve jesu, a prihod se računa u ovom mesecu. Da biste kasnije ispravili, stornirajte, otkažite i otvorite novi.",
+      "paga": "Račun je u celosti plaćen ({total}). Samo ga zatvorite.",
+      "falta": "Još preostaje",
+      "comoFicaSaldo": "Šta biva sa ostatkom",
+      "receberResto": "Naplati ostatak sada",
+      "semClienteSemCrediario": "Prodaja na šalteru bez klijenta ne ide na odloženo plaćanje: naplatite ostatak da biste zatvorili.",
+      "parcelar": "Ili podelite na odloženo plaćanje",
+      "parcelas": "Rate",
+      "intervalo": "Svakih",
+      "diasSufixo": " dana",
+      "primeiroVencimento": "Prvi rok",
+      "limiteDaRecepcao": "Prvi rok može biti do {dias} dana, a poslednji do {meses} meseci. Više od toga samo osoba zadužena za finansije.",
+      "previa": "Pregled rata",
+      "parcelaDe": "Rata {n} od {total}",
+      "ultimoAlemDoLivre": "Poslednja rata prelazi {meses} meseci: smanjite broj rata ili razmak, ili zamolite osobu zaduženu za finansije.",
+      "fecharEParcelar": "Zatvori i podeli",
+      "confirmar": "Zatvori račun",
+      "fechada": "Račun zatvoren",
+      "erro": "Račun nije mogao da se zatvori.",
+      "crediario": "Odloženo plaćanje"
+    },
+    "parcelas": {
+      "status": {
+        "ABERTA": "Otvorena",
+        "LIQUIDADA": "Plaćena",
+        "CANCELADA": "Otkazana"
+      },
+      "atrasada": "{n} dan kašnjenja | {n} dana kašnjenja | {n} dana kašnjenja",
+      "tipo": {
+        "CREDIARIO": "Odloženo plaćanje",
+        "CARTAO": "Kartica",
+        "CONVENIO": "Osiguranje"
+      },
+      "vence": "dospeva {dia}"
     }
   }
 }
