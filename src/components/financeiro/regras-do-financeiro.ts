@@ -55,3 +55,27 @@ export function useDinheiro() {
 
   return { reais, intl: rotulos.intl }
 }
+
+/* ------------------------------------------------------------------------------------ datas */
+
+/** Um dia do calendário em `AAAA-MM-DD` (a API conta o dia no fuso da clínica). */
+export function diaDaApi(data: Date) {
+  return `${data.getFullYear()}-${String(data.getMonth() + 1).padStart(2, '0')}-${String(
+    data.getDate(),
+  ).padStart(2, '0')}`
+}
+
+/** `AAAA-MM-DD` como data local, sem o deslocamento de um dia que o `new Date('AAAA-MM-DD')` dá. */
+export function dataDoDia(dia: string) {
+  const [ano, mes, d] = dia.split('-').map(Number)
+  return new Date(ano ?? 1970, (mes ?? 1) - 1, d ?? 1)
+}
+
+/** A conta do cliente pelo nome: venda de balcão sem cliente, ou o cliente que pediu a exclusão. */
+export function nomeDoClienteDaConta(
+  conta: { clienteId: string | null; clienteNome?: string | null },
+  t: (chave: string) => string,
+) {
+  if (!conta.clienteId) return t('financeiro.contasDoCliente.semCliente')
+  return conta.clienteNome || t('financeiro.contasDoCliente.clienteRemovido')
+}

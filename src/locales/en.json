@@ -10302,7 +10302,8 @@
       "documentos": "Documents",
       "precos": "Prices",
       "caixaEBanco": "Cash and bank",
-      "meuCaixa": "My till"
+      "meuCaixa": "My till",
+      "contasDoCaixa": "Bills"
     },
     "abasAria": "{destino} screens",
     "secoes": {
@@ -16857,6 +16858,134 @@
         "sobrou": "The till is {valor} over",
         "dica": "The till is closed. The difference goes into the ledger as a cash discrepancy for finance to review."
       }
+    },
+    "carregando": "Loading...",
+    "contasDoCliente": {
+      "resumo": "Everything charged goes through a bill: open it, add what was done and take payment",
+      "nova": "New bill",
+      "aberta": "Bill no. {numero} opened",
+      "erro": "Couldn't load the bills.",
+      "erroAoAbrir": "Couldn't open the bill.",
+      "lista": "Client bills",
+      "titulo": "Bill no. {numero} · {cliente}",
+      "abertaEm": "opened {quando}",
+      "semCliente": "Walk-in sale",
+      "clienteRemovido": "Client removed",
+      "falta": "{valor} due",
+      "paga": "Paid",
+      "carregarMais": "Load more",
+      "filtro": {
+        "rotulo": "Bill status",
+        "ABERTA": "Open",
+        "FECHADA": "Closed",
+        "CANCELADA": "Cancelled",
+        "cliente": "Filter by client",
+        "periodo": "Opening period",
+        "limpar": "Clear filters"
+      },
+      "status": {
+        "ABERTA": "Open",
+        "FECHADA": "Closed",
+        "CANCELADA": "Cancelled"
+      },
+      "origem": {
+        "PDV": "Front desk",
+        "MANUAL": "Manual",
+        "ATENDIMENTO": "Visit",
+        "VACINA": "Vaccine",
+        "HOTEL": "Hotel"
+      },
+      "vazio": {
+        "titulo": "No open bills",
+        "texto": "When someone is about to pay, open their bill and add what was done.",
+        "filtro": "No bills with these filters"
+      },
+      "guia": {
+        "titulo": "How the bill works",
+        "abrir": {
+          "titulo": "Open the bill",
+          "texto": "Pick the client and the animals, or make a walk-in sale with no client."
+        },
+        "lancar": {
+          "titulo": "Add what was done",
+          "texto": "Consultation, vaccine, procedure or product, at the price-list price."
+        },
+        "receber": {
+          "titulo": "Take payment and close",
+          "texto": "Cash, card or Pix, and the balance can go on store credit."
+        }
+      },
+      "gaveta": {
+        "paraQuem": "For whom",
+        "cliente": "Animal or owner",
+        "buscar": "Search by the animal or owner name",
+        "escolhaCliente": "Choose the client or turn on \"Walk-in sale with no client\".",
+        "animais": "{cliente}'s animals on this bill",
+        "semCliente": "Walk-in sale with no client",
+        "semClienteDica": "For a quick sale. With no client, the bill cannot go on store credit.",
+        "observacao": "Note",
+        "abrir": "Open bill"
+      }
+    },
+    "contaDoCliente": {
+      "erro": "Couldn't load the bill.",
+      "carregando": "Bill",
+      "titulo": "Bill no. {numero}",
+      "voltar": "Bills",
+      "lancar": "Add items",
+      "itens": "What's on the bill",
+      "itensDescricao": "Items at the price-list price. Change the quantity right there; the total updates at once.",
+      "soLeitura": "The bill is no longer open: items are for reference only.",
+      "semItens": {
+        "titulo": "Nothing added yet",
+        "texto": "Add what was done: consultation, vaccine, procedure or product."
+      },
+      "cada": "{valor} each",
+      "comDesconto": "{valor} discount",
+      "quantidadeDe": "Quantity of {item}",
+      "editarItem": "Edit {item}",
+      "tirarItem": "Remove {item} from the bill",
+      "resumoTitulo": "Amounts",
+      "subtotal": "Subtotal",
+      "descontos": "Discounts",
+      "total": "Total",
+      "recebido": "Received",
+      "falta": "Still due",
+      "pagamentos": "Payments",
+      "tirarTitulo": "Remove the item from the bill?",
+      "tirarTexto": "\"{item}\" leaves the bill and the total updates. If it was a mistake, just add it again.",
+      "tirar": "Remove item",
+      "tirado": "Item removed from the bill",
+      "erroAoMudar": "Couldn't change the item.",
+      "erroAoTirar": "Couldn't remove the item."
+    },
+    "lancar": {
+      "titulo": "Add items",
+      "daTabela": "From the price list",
+      "buscar": "Search by name or code",
+      "resultados": "Price-list items",
+      "adicionar": "Add {item} to the list",
+      "nadaNaBusca": "No items match this search.",
+      "tabelaVazia": "The price list is empty.",
+      "avulso": "One-off item",
+      "paraLancar": "To add ({n})",
+      "escolha": "Tap a price-list item to put it on the list.",
+      "descricaoAvulso": "Item description",
+      "remover": "Remove {item} from the list",
+      "quantidade": "Quantity",
+      "animal": "Animal",
+      "limite": "At most {n} items at a time.",
+      "previsto": "Total of these items",
+      "confirmar": "Add {n} item | Add {n} items",
+      "lancados": "{n} item added | {n} items added",
+      "erro": "Couldn't add the items."
+    },
+    "itemDaConta": {
+      "titulo": "Edit item",
+      "preco": "Unit price",
+      "precoDica": "The price follows the price list. It changes here when the item has an open price or for whoever manages prices.",
+      "desconto": "Item discount",
+      "semAnimal": "No animal"
     }
   }
 }

@@ -10302,7 +10302,8 @@
       "documentos": "Dokumenti",
       "precos": "Cene",
       "caixaEBanco": "Kasa i banka",
-      "meuCaixa": "Moja kasa"
+      "meuCaixa": "Moja kasa",
+      "contasDoCaixa": "Računi"
     },
     "abasAria": "Ekrani: {destino}",
     "secoes": {
@@ -16857,6 +16858,134 @@
         "sobrou": "U kasi je višak od {valor}",
         "dica": "Kasa je zatvorena. Razlika ulazi u knjigu kao manjak ili višak, a finansije je proveravaju."
       }
+    },
+    "carregando": "Učitavanje...",
+    "contasDoCliente": {
+      "resumo": "Sve što se naplaćuje ide kroz račun: otvorite ga, unesite šta je urađeno i naplatite",
+      "nova": "Novi račun",
+      "aberta": "Račun br. {numero} otvoren",
+      "erro": "Računi nisu mogli da se učitaju.",
+      "erroAoAbrir": "Račun nije mogao da se otvori.",
+      "lista": "Računi klijenata",
+      "titulo": "Račun br. {numero} · {cliente}",
+      "abertaEm": "otvoren {quando}",
+      "semCliente": "Prodaja na šalteru",
+      "clienteRemovido": "Klijent uklonjen",
+      "falta": "Preostalo {valor}",
+      "paga": "Plaćen",
+      "carregarMais": "Učitaj još",
+      "filtro": {
+        "rotulo": "Status računa",
+        "ABERTA": "Otvoreni",
+        "FECHADA": "Zatvoreni",
+        "CANCELADA": "Otkazani",
+        "cliente": "Filtriraj po klijentu",
+        "periodo": "Period otvaranja",
+        "limpar": "Obriši filtere"
+      },
+      "status": {
+        "ABERTA": "Otvoren",
+        "FECHADA": "Zatvoren",
+        "CANCELADA": "Otkazan"
+      },
+      "origem": {
+        "PDV": "Šalter",
+        "MANUAL": "Ručno",
+        "ATENDIMENTO": "Pregled",
+        "VACINA": "Vakcina",
+        "HOTEL": "Hotel"
+      },
+      "vazio": {
+        "titulo": "Nema otvorenih računa",
+        "texto": "Kada neko treba da plati, otvorite njegov račun i unesite šta je urađeno.",
+        "filtro": "Nema računa sa ovim filterima"
+      },
+      "guia": {
+        "titulo": "Kako račun funkcioniše",
+        "abrir": {
+          "titulo": "Otvorite račun",
+          "texto": "Izaberite klijenta i životinje ili napravite prodaju na šalteru bez klijenta."
+        },
+        "lancar": {
+          "titulo": "Unesite šta je urađeno",
+          "texto": "Pregled, vakcinu, proceduru ili proizvod, po ceni iz cenovnika."
+        },
+        "receber": {
+          "titulo": "Naplatite i zatvorite",
+          "texto": "Gotovina, kartica ili Pix, a ostatak može na odloženo plaćanje."
+        }
+      },
+      "gaveta": {
+        "paraQuem": "Za koga",
+        "cliente": "Životinja ili vlasnik",
+        "buscar": "Pretražite po imenu životinje ili vlasnika",
+        "escolhaCliente": "Izaberite klijenta ili uključite \"Prodaja na šalteru bez klijenta\".",
+        "animais": "Životinje klijenta {cliente} na ovom računu",
+        "semCliente": "Prodaja na šalteru bez klijenta",
+        "semClienteDica": "Za brzu prodaju. Bez klijenta račun ne može na odloženo plaćanje.",
+        "observacao": "Napomena",
+        "abrir": "Otvori račun"
+      }
+    },
+    "contaDoCliente": {
+      "erro": "Račun nije mogao da se učita.",
+      "carregando": "Račun",
+      "titulo": "Račun br. {numero}",
+      "voltar": "Računi",
+      "lancar": "Dodaj stavke",
+      "itens": "Šta je na računu",
+      "itensDescricao": "Stavke po ceni iz cenovnika. Promenite količinu odmah tu; ukupno se odmah preračunava.",
+      "soLeitura": "Račun više nije otvoren: stavke su samo za uvid.",
+      "semItens": {
+        "titulo": "Još ništa nije uneto",
+        "texto": "Unesite šta je urađeno: pregled, vakcinu, proceduru ili proizvod."
+      },
+      "cada": "{valor} po komadu",
+      "comDesconto": "popust {valor}",
+      "quantidadeDe": "Količina za {item}",
+      "editarItem": "Izmeni {item}",
+      "tirarItem": "Ukloni {item} sa računa",
+      "resumoTitulo": "Iznosi",
+      "subtotal": "Međuzbir",
+      "descontos": "Popusti",
+      "total": "Ukupno",
+      "recebido": "Naplaćeno",
+      "falta": "Preostalo za naplatu",
+      "pagamentos": "Uplate",
+      "tirarTitulo": "Ukloniti stavku sa računa?",
+      "tirarTexto": "\"{item}\" izlazi sa računa i ukupno se preračunava. Ako je greška, samo je dodajte ponovo.",
+      "tirar": "Ukloni stavku",
+      "tirado": "Stavka uklonjena sa računa",
+      "erroAoMudar": "Stavka nije mogla da se izmeni.",
+      "erroAoTirar": "Stavka nije mogla da se ukloni."
+    },
+    "lancar": {
+      "titulo": "Dodaj stavke",
+      "daTabela": "Iz cenovnika",
+      "buscar": "Pretraga po nazivu ili šifri",
+      "resultados": "Stavke iz cenovnika",
+      "adicionar": "Stavi {item} na spisak",
+      "nadaNaBusca": "Nema stavki za ovu pretragu.",
+      "tabelaVazia": "Cenovnik je prazan.",
+      "avulso": "Pojedinačna stavka",
+      "paraLancar": "Za dodavanje ({n})",
+      "escolha": "Dodirnite stavku iz cenovnika da je stavite na spisak.",
+      "descricaoAvulso": "Opis stavke",
+      "remover": "Ukloni {item} sa spiska",
+      "quantidade": "Količina",
+      "animal": "Životinja",
+      "limite": "Najviše {n} stavki odjednom.",
+      "previsto": "Ukupno za ove stavke",
+      "confirmar": "Dodaj {n} stavku | Dodaj {n} stavke | Dodaj {n} stavki",
+      "lancados": "{n} stavka dodata | {n} stavke dodate | {n} stavki dodato",
+      "erro": "Stavke nisu mogle da se dodaju."
+    },
+    "itemDaConta": {
+      "titulo": "Izmena stavke",
+      "preco": "Jedinična cena",
+      "precoDica": "Cena prati cenovnik. Ovde se menja kada stavka ima slobodnu cenu ili za osobu zaduženu za cene.",
+      "desconto": "Popust na stavku",
+      "semAnimal": "Bez životinje"
     }
   }
 }

@@ -12,20 +12,31 @@ import { apiFetch } from '../api'
 import type { ApiEnvelope } from '../api-envelope'
 import type {
   AbrirCaixaDto,
+  AbrirComandaDto,
   CaixaAtualDto,
+  ComandaAbertaDto,
+  ComandaDetalheDto,
+  ComandaNaListaDto,
   ContaFinanceiraDto,
   CriarContaFinanceiraDto,
   CriarItemCobravelDto,
   CriarMaquininhaDto,
   CriarTaxaDto,
   EditarItemCobravelDto,
+  EditarItemDaComandaDto,
   EditarMaquininhaDto,
   EditarTaxaDto,
   FecharCaixaDto,
   ItemCobravelDto,
+  ItemDaComandaDto,
+  ItemParaComandaDto,
   LancamentoDaSessaoDto,
   MaquininhaDto,
+  PaginaDeComandasDto,
   PaginaDePrecosDto,
+  ParcelaAReceberDto,
+  RecebimentoDto,
+  ResumoDaComandaDto,
   ServicoDoHotelNaTabelaDto,
   SessaoDeCaixaDto,
   TaxaDto,
@@ -356,6 +367,112 @@ export function fecharCaixa(id: string, corpo: FecharCaixaDto, params?: Parceiro
     apiFetch<ApiEnvelope<SessaoDeCaixa>>(
       doParceiro(daSessao(id, '/fechar'), params),
       json('POST', corpo),
+    ),
+  )
+}
+
+/* ------------------------------------------------------------------- contas do cliente (comandas) */
+
+export type ContaNaLista = ComandaNaListaDto
+export type PaginaDeContas = PaginaDeComandasDto
+export type ContaDoCliente = ComandaDetalheDto
+export type ResumoDaConta = ResumoDaComandaDto
+export type ContaAberta = ComandaAbertaDto
+export type ItemDaConta = ItemDaComandaDto
+export type RecebimentoDaConta = RecebimentoDto
+export type ParcelaAReceber = ParcelaAReceberDto
+export type NovaConta = AbrirComandaDto
+export type ItemParaConta = ItemParaComandaDto
+export type EdicaoDoItemDaConta = EditarItemDaComandaDto
+export type StatusDaConta = ComandaNaListaDto['status']
+export type OrigemDaConta = ComandaNaListaDto['origem']
+
+export const STATUS_DA_CONTA: readonly StatusDaConta[] = ['ABERTA', 'FECHADA', 'CANCELADA']
+/** De 1 a 50 itens por lançamento; quantidade com até 3 casas decimais. */
+export const ITENS_POR_LANCAMENTO_MAX = 50
+export const OBSERVACAO_DA_CONTA_MAX = 500
+
+function daConta(id: string, resto = '') {
+  return `${FINANCEIRO}/comandas/${encodeURIComponent(id)}${resto}`
+}
+
+/**
+ * `GET /financeiro/comandas` (caixa.operar): 50 por página, pelo cursor (`proximoCursor`). O período
+ * é da abertura: padrão os 30 dias até hoje, no máximo 366.
+ */
+export function listarContas(
+  filtro: {
+    status?: StatusDaConta | null
+    clienteId?: string | null
+    de?: string | null
+    ate?: string | null
+    cursor?: string | null
+  } = {},
+  params?: ParceiroQuery,
+) {
+  return dados(
+    apiFetch<ApiEnvelope<PaginaDeContas>>(
+      comQuery(`${FINANCEIRO}/comandas`, {
+        parceiroId: params?.parceiroId,
+        status: filtro.status,
+        clienteId: filtro.clienteId,
+        de: filtro.de,
+        ate: filtro.ate,
+        cursor: filtro.cursor,
+      }),
+    ),
+  )
+}
+
+/** `GET /financeiro/comandas/:id` (caixa.operar): itens, animais, pagamentos (com estornos) e parcelas. */
+export function obterConta(id: string, params?: ParceiroQuery) {
+  return dados(apiFetch<ApiEnvelope<ContaDoCliente>>(doParceiro(daConta(id), params)))
+}
+
+/**
+ * `POST /financeiro/comandas` (caixa.operar): balcão (PDV) ou manual sem `origemId`; atendimento,
+ * hotel e vacina com ele. Idempotente pela origem: a que já existia volta com `jaExistia`.
+ */
+export function abrirConta(corpo: NovaConta, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<ContaAberta>>(
+      doParceiro(`${FINANCEIRO}/comandas`, params),
+      json('POST', corpo),
+    ),
+  )
+}
+
+/** `POST /financeiro/comandas/:id/itens` (caixa.operar): de 1 a 50 itens; avulso exige `precos.gerir`. */
+export function lancarItens(id: string, itens: ItemParaConta[], params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<ResumoDaConta>>(
+      doParceiro(daConta(id, '/itens'), params),
+      json('POST', { itens }),
+    ),
+  )
+}
+
+/** `PATCH /financeiro/comandas/:id/itens/:itemId` (caixa.operar), só com a conta ABERTA. */
+export function editarItemDaConta(
+  id: string,
+  itemId: string,
+  corpo: EdicaoDoItemDaConta,
+  params?: ParceiroQuery,
+) {
+  return dados(
+    apiFetch<ApiEnvelope<ResumoDaConta>>(
+      doParceiro(daConta(id, `/itens/${encodeURIComponent(itemId)}`), params),
+      json('PATCH', corpo),
+    ),
+  )
+}
+
+/** `DELETE /financeiro/comandas/:id/itens/:itemId` (caixa.operar), só com a conta ABERTA. */
+export function tirarItemDaConta(id: string, itemId: string, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<ResumoDaConta>>(
+      doParceiro(daConta(id, `/itens/${encodeURIComponent(itemId)}`), params),
+      { method: 'DELETE' },
     ),
   )
 }

@@ -37,3 +37,4 @@ textos em `financeiro.*` nos 6 idiomas.
 | 2 | PJ-4ZN63A | Contas da clínica (gaveta, cofre, bancos) em Financeiro › Caixa e banco | Feito, em teste |
 | 3 | PJ-MZFI6G | Maquininhas e taxas na Configuração do financeiro | Feito, em teste |
 | 4 | PJ-2ZCBI8 | Caixa › Meu caixa: abrir e fechar com contagem cega | Feito, em teste |
+| 5 | PJ-R0S6GP | Caixa › Contas: abrir a conta, lançar, mudar quantidade e tirar itens | Feito, em teste |

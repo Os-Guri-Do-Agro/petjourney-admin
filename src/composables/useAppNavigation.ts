@@ -260,6 +260,7 @@ const CLINICAL_BLOCKS: readonly BlocoDeModulo[] = [
     id: 'caixa',
     key: 'clinico.navegacao.caixa',
     rotas: [
+      { key: 'espacos.abas.contasDoCaixa', to: '/clinica/caixa', icon: 'ph ph-receipt' },
       { key: 'espacos.abas.meuCaixa', to: '/clinica/caixa/sessao', icon: 'ph ph-cash-register' },
       { key: 'espacos.abas.precos', to: '/clinica/caixa/precos', icon: 'ph ph-tag' },
     ],

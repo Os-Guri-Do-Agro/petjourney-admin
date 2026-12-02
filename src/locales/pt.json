@@ -10302,7 +10302,8 @@
       "documentos": "Documentos",
       "precos": "Preços",
       "caixaEBanco": "Caixa e banco",
-      "meuCaixa": "Meu caixa"
+      "meuCaixa": "Meu caixa",
+      "contasDoCaixa": "Contas"
     },
     "abasAria": "Telas de {destino}",
     "secoes": {
@@ -16857,6 +16858,134 @@
         "sobrou": "Sobraram {valor} no caixa",
         "dica": "O caixa está fechado. A diferença entra no livro como quebra de caixa e quem cuida do financeiro confere."
       }
+    },
+    "carregando": "Carregando...",
+    "contasDoCliente": {
+      "resumo": "Tudo o que se cobra passa por uma conta: abra, lance o que foi feito e receba",
+      "nova": "Nova conta",
+      "aberta": "Conta nº {numero} aberta",
+      "erro": "Não deu para carregar as contas.",
+      "erroAoAbrir": "Não deu para abrir a conta.",
+      "lista": "Contas dos clientes",
+      "titulo": "Conta nº {numero} · {cliente}",
+      "abertaEm": "aberta em {quando}",
+      "semCliente": "Venda de balcão",
+      "clienteRemovido": "Cliente removido",
+      "falta": "Falta {valor}",
+      "paga": "Paga",
+      "carregarMais": "Carregar mais",
+      "filtro": {
+        "rotulo": "Situação da conta",
+        "ABERTA": "Abertas",
+        "FECHADA": "Fechadas",
+        "CANCELADA": "Canceladas",
+        "cliente": "Filtrar por cliente",
+        "periodo": "Período da abertura",
+        "limpar": "Limpar filtros"
+      },
+      "status": {
+        "ABERTA": "Aberta",
+        "FECHADA": "Fechada",
+        "CANCELADA": "Cancelada"
+      },
+      "origem": {
+        "PDV": "Balcão",
+        "MANUAL": "Manual",
+        "ATENDIMENTO": "Atendimento",
+        "VACINA": "Vacina",
+        "HOTEL": "Hotel"
+      },
+      "vazio": {
+        "titulo": "Nenhuma conta aberta",
+        "texto": "Quando alguém for pagar, abra a conta dele e lance o que foi feito.",
+        "filtro": "Nenhuma conta com esses filtros"
+      },
+      "guia": {
+        "titulo": "Como a conta funciona",
+        "abrir": {
+          "titulo": "Abra a conta",
+          "texto": "Escolha o cliente e os animais, ou faça uma venda de balcão sem cliente."
+        },
+        "lancar": {
+          "titulo": "Lance o que foi feito",
+          "texto": "Consulta, vacina, procedimento ou produto, com o preço da tabela."
+        },
+        "receber": {
+          "titulo": "Receba e feche",
+          "texto": "Dinheiro, cartão ou Pix, e o saldo pode ir para o crediário."
+        }
+      },
+      "gaveta": {
+        "paraQuem": "Para quem",
+        "cliente": "Animal ou responsável",
+        "buscar": "Busque pelo nome do animal ou do responsável",
+        "escolhaCliente": "Escolha o cliente ou ligue \"Venda de balcão sem cliente\".",
+        "animais": "Animais de {cliente} nesta conta",
+        "semCliente": "Venda de balcão sem cliente",
+        "semClienteDica": "Para uma venda rápida. Sem cliente, a conta não vai para o crediário.",
+        "observacao": "Observação",
+        "abrir": "Abrir conta"
+      }
+    },
+    "contaDoCliente": {
+      "erro": "Não deu para carregar a conta.",
+      "carregando": "Conta",
+      "titulo": "Conta nº {numero}",
+      "voltar": "Contas",
+      "lancar": "Lançar itens",
+      "itens": "O que está na conta",
+      "itensDescricao": "Os itens com o preço da tabela. Mude a quantidade ali mesmo; o total recalcula na hora.",
+      "soLeitura": "A conta não está mais aberta: os itens são só para consulta.",
+      "semItens": {
+        "titulo": "Nada lançado ainda",
+        "texto": "Lance o que foi feito: consulta, vacina, procedimento ou produto."
+      },
+      "cada": "{valor} cada",
+      "comDesconto": "desconto de {valor}",
+      "quantidadeDe": "Quantidade de {item}",
+      "editarItem": "Editar {item}",
+      "tirarItem": "Tirar {item} da conta",
+      "resumoTitulo": "Valores",
+      "subtotal": "Subtotal",
+      "descontos": "Descontos",
+      "total": "Total",
+      "recebido": "Recebido",
+      "falta": "Falta receber",
+      "pagamentos": "Pagamentos",
+      "tirarTitulo": "Tirar o item da conta?",
+      "tirarTexto": "\"{item}\" sai da conta e o total recalcula. Se foi engano, é só lançar de novo.",
+      "tirar": "Tirar item",
+      "tirado": "Item tirado da conta",
+      "erroAoMudar": "Não deu para mudar o item.",
+      "erroAoTirar": "Não deu para tirar o item."
+    },
+    "lancar": {
+      "titulo": "Lançar itens",
+      "daTabela": "Da tabela de preços",
+      "buscar": "Buscar por nome ou código",
+      "resultados": "Itens da tabela de preços",
+      "adicionar": "Pôr {item} na lista",
+      "nadaNaBusca": "Nenhum item com essa busca.",
+      "tabelaVazia": "A tabela de preços está vazia.",
+      "avulso": "Item avulso",
+      "paraLancar": "Para lançar ({n})",
+      "escolha": "Toque num item da tabela para pôr na lista.",
+      "descricaoAvulso": "Descrição do item",
+      "remover": "Tirar {item} da lista",
+      "quantidade": "Quantidade",
+      "animal": "Animal",
+      "limite": "No máximo {n} itens por vez.",
+      "previsto": "Total destes itens",
+      "confirmar": "Lançar {n} item | Lançar {n} itens",
+      "lancados": "{n} item lançado | {n} itens lançados",
+      "erro": "Não deu para lançar os itens."
+    },
+    "itemDaConta": {
+      "titulo": "Editar item",
+      "preco": "Preço unitário",
+      "precoDica": "O preço segue a tabela. Ele muda aqui quando o item é de preço livre ou para quem cuida dos preços.",
+      "desconto": "Desconto do item",
+      "semAnimal": "Sem animal"
     }
   }
 }
