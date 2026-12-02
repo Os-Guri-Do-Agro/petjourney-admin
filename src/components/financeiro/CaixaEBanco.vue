@@ -13,6 +13,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { nomeDoBanco } from '@/components/financeiro/bancos'
+import BotaoDaConfiguracao from '@/components/financeiro/BotaoDaConfiguracao.vue'
 import ContaFinanceiraGaveta from '@/components/financeiro/ContaFinanceiraGaveta.vue'
 import { lerErroDoFinanceiro, useDinheiro } from '@/components/financeiro/regras-do-financeiro'
 import UiPagina from '@/components/ui/UiPagina.vue'
@@ -103,8 +104,10 @@ function aoCriar(conta: ContaFinanceira) {
     :erro="erro && !contas.length ? erro : ''"
     @tentar-de-novo="carregar"
   >
-    <template v-if="podeGerir" #acoes>
+    <template #acoes>
+      <BotaoDaConfiguracao />
       <Button
+        v-if="podeGerir"
         type="button"
         icon="ph ph-plus"
         :label="t('financeiro.contas.nova')"

@@ -16623,6 +16623,149 @@
         "padraoDica": "عند التفعيل يُختار هذا الحساب أولًا لهذا النوع (ويتوقف الافتراضي السابق عن ذلك).",
         "criar": "تسجيل الحساب"
       }
+    },
+    "configuracao": {
+      "titulo": "إعدادات المالية",
+      "resumo": "ما يُضبط مرة واحدة ويستخدمه الاستقبال كل يوم",
+      "botao": "إعدادات المالية",
+      "abas": {
+        "maquininhas": "أجهزة البطاقات"
+      }
+    },
+    "adquirentes": {
+      "STONE": "Stone",
+      "CIELO": "Cielo",
+      "REDE": "Rede",
+      "GETNET": "Getnet",
+      "PAGSEGURO": "PagSeguro",
+      "MERCADO_PAGO": "Mercado Pago",
+      "SUMUP": "SumUp",
+      "SAFRAPAY": "SafraPay",
+      "INFINITEPAY": "InfinitePay",
+      "TON": "Ton",
+      "VERO": "Vero",
+      "OUTRA": "أخرى"
+    },
+    "bandeiras": {
+      "VISA": "Visa",
+      "MASTERCARD": "Mastercard",
+      "ELO": "Elo",
+      "AMEX": "American Express",
+      "HIPERCARD": "Hipercard",
+      "HIPER": "Hiper",
+      "CABAL": "Cabal",
+      "DINERS": "Diners Club",
+      "DISCOVER": "Discover",
+      "JCB": "JCB",
+      "OUTRA": "أخرى"
+    },
+    "modalidades": {
+      "DEBITO": "خصم مباشر",
+      "CREDITO_A_VISTA": "ائتمان دفعة واحدة",
+      "CREDITO_PARCELADO": "بالتقسيط"
+    },
+    "maquininhas": {
+      "erro": "تعذّر تحميل أجهزة البطاقات.",
+      "nova": "جهاز بطاقات جديد",
+      "editar": "تعديل",
+      "novaTaxa": "رسوم جديدة",
+      "desativada": "معطّل",
+      "caiEm": "يصل إلى {conta}",
+      "caiNoPadrao": "يصل إلى الحساب البنكي الافتراضي",
+      "antecipacao": "سداد مسبق تلقائي",
+      "todasBandeiras": "كل أنواع البطاقات",
+      "parceladoEm": "على {n} أقساط",
+      "parceladoDeAte": "من {de} إلى {ate} أقساط",
+      "prazoMesmoDia": "في اليوم نفسه",
+      "colunas": {
+        "modalidade": "كيف يدفع العميل",
+        "bandeira": "نوع البطاقة",
+        "taxa": "الرسوم",
+        "prazo": "يصل",
+        "acoes": "الإجراءات"
+      },
+      "editarTaxa": "تعديل الرسوم: {taxa}",
+      "removerTaxa": {
+        "titulo": "إزالة الرسوم؟",
+        "texto": "تُزال الرسوم \"{taxa}\" من {maquininha}. تحتفظ المبيعات السابقة برسومها؛ والجديدة لن تستخدمها.",
+        "confirmar": "إزالة الرسوم",
+        "rotulo": "إزالة الرسوم: {taxa}"
+      },
+      "taxaRemovida": "تمت إزالة الرسوم",
+      "erroAoRemover": "تعذّرت إزالة الرسوم.",
+      "vazio": {
+        "titulo": "لا توجد أجهزة بطاقات",
+        "texto": "بدون جهاز بطاقات لا يستطيع الاستقبال التحصيل بالبطاقة."
+      },
+      "guia": {
+        "titulo": "للتحصيل بالبطاقة في الاستقبال",
+        "cadastrar": {
+          "titulo": "سجّل الجهاز",
+          "texto": "الاسم الذي يعرفه الاستقبال وشركة الجهاز."
+        },
+        "taxas": {
+          "titulo": "أضف الرسوم",
+          "texto": "الخصم المباشر والائتمان دفعة واحدة وفئات التقسيط، مع موعد وصول المال."
+        },
+        "balcao": {
+          "titulo": "حصّل بالبطاقة",
+          "texto": "يختار الاستقبال الجهاز عند التحصيل ويحسب النظام الرسوم وموعد وصول المال."
+        }
+      },
+      "semTaxa": {
+        "titulo": "لا رسوم بعد",
+        "texto": "بدون رسوم لطريقة الدفع لا يستطيع الاستقبال التحصيل بالبطاقة على هذا الجهاز. استخدم \"رسوم جديدة\"."
+      },
+      "dica": "تغيير الرسوم أو إزالتها يسري على المبيعات الجديدة: كل عملية بيع تحتفظ برسوم وقتها.",
+      "salva": "تم حفظ الجهاز",
+      "criada": "تم تسجيل الجهاز",
+      "erroAoSalvar": "تعذّر حفظ الجهاز.",
+      "taxaSalva": "تم حفظ الرسوم",
+      "taxaCriada": "تم تسجيل الرسوم",
+      "erroAoSalvarTaxa": "تعذّر حفظ الرسوم.",
+      "gaveta": {
+        "novaTitulo": "جهاز بطاقات جديد",
+        "editarTitulo": "تعديل الجهاز",
+        "qual": "أي جهاز",
+        "nome": "الاسم",
+        "nomeExemplo": "مثال: Stone الاستقبال",
+        "nomeObrigatorio": "أعطِ الجهاز اسمًا.",
+        "adquirente": "شركة الجهاز",
+        "escolhaAdquirente": "اختر الشركة",
+        "adquirenteObrigatoria": "اختر شركة الجهاز.",
+        "recebimento": "أين يصل المال",
+        "conta": "الحساب",
+        "contaPadrao": "الحساب البنكي الافتراضي",
+        "contaDica": "تصل قيمة المبيعات بعد خصم الرسوم إلى هذا الحساب.",
+        "antecipacao": "سداد مسبق تلقائي",
+        "antecipacaoDica": "عند التفعيل تصل الأقساط كاملة في موعد القسط الأول. يسري على المبيعات الجديدة.",
+        "ativa": "الجهاز نشط",
+        "ativaDica": "عند الإيقاف يختفي الجهاز من التحصيل في الاستقبال. وما بيع سابقًا يبقى في جدول المستحقات.",
+        "salvar": "حفظ",
+        "criar": "تسجيل الجهاز"
+      },
+      "taxaGaveta": {
+        "novaTitulo": "رسوم جديدة",
+        "editarTitulo": "تعديل الرسوم",
+        "daMaquininha": "الجهاز {nome}",
+        "quando": "متى تسري",
+        "modalidade": "كيف يدفع العميل",
+        "de": "من",
+        "ate": "إلى",
+        "vezesSufixo": " أقساط",
+        "faixaInvalida": "الفئة من 2 إلى 24 قسطًا، و\"من\" أصغر من \"إلى\" أو تساويها.",
+        "bandeira": "نوع البطاقة",
+        "bandeiraDica": "استخدم \"كل أنواع البطاقات\" للرسوم العادية. نوع برسوم مختلفة (مثل Elo أغلى) يصبح استثناءً ويتقدّم على العام.",
+        "quanto": "كم تكلّف",
+        "taxa": "الرسوم",
+        "prazo": "المدة",
+        "taxaEPrazo": "أدخل الرسوم والمدة.",
+        "prazoDica": "D+1 هو اليوم التالي للبيع. في التقسيط يصل القسط الأول في المدة والباقي كل 30 يومًا.",
+        "vendasNovas": "يسري على المبيعات الجديدة.",
+        "abrirExistente": "افتح الرسوم الموجودة ({faixa})",
+        "salvar": "حفظ",
+        "criar": "تسجيل الرسوم"
+      }
     }
   }
 }

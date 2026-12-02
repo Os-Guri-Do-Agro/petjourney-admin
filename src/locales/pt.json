@@ -16623,6 +16623,149 @@
         "padraoDica": "Ligada, esta conta vira a escolhida primeiro para este tipo (a padrão de antes deixa de ser).",
         "criar": "Cadastrar conta"
       }
+    },
+    "configuracao": {
+      "titulo": "Configuração do financeiro",
+      "resumo": "O que se acerta uma vez e o balcão usa todo dia",
+      "botao": "Configurar o financeiro",
+      "abas": {
+        "maquininhas": "Maquininhas"
+      }
+    },
+    "adquirentes": {
+      "STONE": "Stone",
+      "CIELO": "Cielo",
+      "REDE": "Rede",
+      "GETNET": "Getnet",
+      "PAGSEGURO": "PagSeguro",
+      "MERCADO_PAGO": "Mercado Pago",
+      "SUMUP": "SumUp",
+      "SAFRAPAY": "SafraPay",
+      "INFINITEPAY": "InfinitePay",
+      "TON": "Ton",
+      "VERO": "Vero",
+      "OUTRA": "Outra"
+    },
+    "bandeiras": {
+      "VISA": "Visa",
+      "MASTERCARD": "Mastercard",
+      "ELO": "Elo",
+      "AMEX": "American Express",
+      "HIPERCARD": "Hipercard",
+      "HIPER": "Hiper",
+      "CABAL": "Cabal",
+      "DINERS": "Diners Club",
+      "DISCOVER": "Discover",
+      "JCB": "JCB",
+      "OUTRA": "Outra"
+    },
+    "modalidades": {
+      "DEBITO": "Débito",
+      "CREDITO_A_VISTA": "Crédito à vista",
+      "CREDITO_PARCELADO": "Parcelado"
+    },
+    "maquininhas": {
+      "erro": "Não deu para carregar as maquininhas.",
+      "nova": "Nova maquininha",
+      "editar": "Editar",
+      "novaTaxa": "Nova taxa",
+      "desativada": "Desativada",
+      "caiEm": "Cai em {conta}",
+      "caiNoPadrao": "Cai na conta bancária padrão",
+      "antecipacao": "Antecipação automática",
+      "todasBandeiras": "Todas as bandeiras",
+      "parceladoEm": "Parcelado em {n} vezes",
+      "parceladoDeAte": "Parcelado de {de} a {ate} vezes",
+      "prazoMesmoDia": "No mesmo dia",
+      "colunas": {
+        "modalidade": "Como o cliente paga",
+        "bandeira": "Bandeira",
+        "taxa": "Taxa",
+        "prazo": "Cai em",
+        "acoes": "Ações"
+      },
+      "editarTaxa": "Editar a taxa: {taxa}",
+      "removerTaxa": {
+        "titulo": "Remover a taxa?",
+        "texto": "A taxa \"{taxa}\" sai da {maquininha}. As vendas já feitas continuam com a taxa da hora; as novas deixam de usar esta.",
+        "confirmar": "Remover taxa",
+        "rotulo": "Remover a taxa: {taxa}"
+      },
+      "taxaRemovida": "Taxa removida",
+      "erroAoRemover": "Não deu para remover a taxa.",
+      "vazio": {
+        "titulo": "Nenhuma maquininha cadastrada",
+        "texto": "Sem maquininha, o balcão não recebe em cartão."
+      },
+      "guia": {
+        "titulo": "Para receber em cartão no balcão",
+        "cadastrar": {
+          "titulo": "Cadastre a maquininha",
+          "texto": "O nome que a recepção reconhece e a empresa da maquininha."
+        },
+        "taxas": {
+          "titulo": "Ponha as taxas",
+          "texto": "Débito, crédito à vista e as faixas do parcelado, com o prazo em que o dinheiro cai."
+        },
+        "balcao": {
+          "titulo": "Receba em cartão",
+          "texto": "A recepção escolhe a maquininha no pagamento e o sistema já calcula a taxa e quando o dinheiro cai."
+        }
+      },
+      "semTaxa": {
+        "titulo": "Sem taxas ainda",
+        "texto": "Sem taxa para a forma de pagamento, o balcão não recebe em cartão por esta maquininha. Use \"Nova taxa\"."
+      },
+      "dica": "Mudar ou remover uma taxa vale para as vendas novas: cada venda guarda a taxa da hora em que foi feita.",
+      "salva": "Maquininha salva",
+      "criada": "Maquininha cadastrada",
+      "erroAoSalvar": "Não deu para salvar a maquininha.",
+      "taxaSalva": "Taxa salva",
+      "taxaCriada": "Taxa cadastrada",
+      "erroAoSalvarTaxa": "Não deu para salvar a taxa.",
+      "gaveta": {
+        "novaTitulo": "Nova maquininha",
+        "editarTitulo": "Editar maquininha",
+        "qual": "Qual maquininha",
+        "nome": "Nome",
+        "nomeExemplo": "Ex.: Stone balcão",
+        "nomeObrigatorio": "Dê um nome à maquininha.",
+        "adquirente": "Empresa da maquininha",
+        "escolhaAdquirente": "Escolha a empresa",
+        "adquirenteObrigatoria": "Escolha a empresa da maquininha.",
+        "recebimento": "Onde o dinheiro cai",
+        "conta": "Conta",
+        "contaPadrao": "Conta bancária padrão",
+        "contaDica": "O valor das vendas, já sem a taxa, cai nesta conta.",
+        "antecipacao": "Antecipação automática",
+        "antecipacaoDica": "Ligada, o parcelado cai inteiro no prazo da primeira parcela. Vale para as vendas novas.",
+        "ativa": "Maquininha ativa",
+        "ativaDica": "Desligada, a maquininha some do pagamento no balcão. O que já foi vendido continua na agenda de recebíveis.",
+        "salvar": "Salvar",
+        "criar": "Cadastrar maquininha"
+      },
+      "taxaGaveta": {
+        "novaTitulo": "Nova taxa",
+        "editarTitulo": "Editar taxa",
+        "daMaquininha": "Maquininha {nome}",
+        "quando": "Quando vale",
+        "modalidade": "Como o cliente paga",
+        "de": "De",
+        "ate": "Até",
+        "vezesSufixo": " vezes",
+        "faixaInvalida": "A faixa vai de 2 a 24 vezes, com o \"de\" menor ou igual ao \"até\".",
+        "bandeira": "Bandeira",
+        "bandeiraDica": "Use \"Todas as bandeiras\" para a taxa normal. Uma bandeira com taxa diferente (ex.: Elo mais cara) vira exceção e vence a de todas.",
+        "quanto": "Quanto custa",
+        "taxa": "Taxa",
+        "prazo": "Prazo",
+        "taxaEPrazo": "Informe a taxa e o prazo.",
+        "prazoDica": "D+1 é o dia seguinte à venda. No parcelado, a primeira parcela cai no prazo e as seguintes de 30 em 30 dias.",
+        "vendasNovas": "Vale para as vendas novas.",
+        "abrirExistente": "Abrir a taxa que já existe ({faixa})",
+        "salvar": "Salvar",
+        "criar": "Cadastrar taxa"
+      }
     }
   }
 }

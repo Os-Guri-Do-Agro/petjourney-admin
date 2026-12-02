@@ -16623,6 +16623,149 @@
         "padraoDica": "Uključeno, ovaj račun se prvi bira za ovu vrstu (prethodni podrazumevani to prestaje da bude).",
         "criar": "Dodaj račun"
       }
+    },
+    "configuracao": {
+      "titulo": "Podešavanja finansija",
+      "resumo": "Ono što se podesi jednom, a recepcija koristi svaki dan",
+      "botao": "Podešavanja finansija",
+      "abas": {
+        "maquininhas": "POS terminali"
+      }
+    },
+    "adquirentes": {
+      "STONE": "Stone",
+      "CIELO": "Cielo",
+      "REDE": "Rede",
+      "GETNET": "Getnet",
+      "PAGSEGURO": "PagSeguro",
+      "MERCADO_PAGO": "Mercado Pago",
+      "SUMUP": "SumUp",
+      "SAFRAPAY": "SafraPay",
+      "INFINITEPAY": "InfinitePay",
+      "TON": "Ton",
+      "VERO": "Vero",
+      "OUTRA": "Ostalo"
+    },
+    "bandeiras": {
+      "VISA": "Visa",
+      "MASTERCARD": "Mastercard",
+      "ELO": "Elo",
+      "AMEX": "American Express",
+      "HIPERCARD": "Hipercard",
+      "HIPER": "Hiper",
+      "CABAL": "Cabal",
+      "DINERS": "Diners Club",
+      "DISCOVER": "Discover",
+      "JCB": "JCB",
+      "OUTRA": "Ostalo"
+    },
+    "modalidades": {
+      "DEBITO": "Debitna",
+      "CREDITO_A_VISTA": "Kreditna, jednokratno",
+      "CREDITO_PARCELADO": "Na rate"
+    },
+    "maquininhas": {
+      "erro": "POS terminali nisu mogli da se učitaju.",
+      "nova": "Novi POS terminal",
+      "editar": "Izmeni",
+      "novaTaxa": "Nova provizija",
+      "desativada": "Deaktiviran",
+      "caiEm": "Stiže na {conta}",
+      "caiNoPadrao": "Stiže na podrazumevani bankovni račun",
+      "antecipacao": "Automatska isplata unapred",
+      "todasBandeiras": "Sve kartice",
+      "parceladoEm": "U {n} rata",
+      "parceladoDeAte": "Od {de} do {ate} rata",
+      "prazoMesmoDia": "Istog dana",
+      "colunas": {
+        "modalidade": "Kako klijent plaća",
+        "bandeira": "Kartica",
+        "taxa": "Provizija",
+        "prazo": "Stiže",
+        "acoes": "Radnje"
+      },
+      "editarTaxa": "Izmeni proviziju: {taxa}",
+      "removerTaxa": {
+        "titulo": "Ukloniti proviziju?",
+        "texto": "Provizija \"{taxa}\" se uklanja sa {maquininha}. Ranije prodaje zadržavaju tadašnju proviziju; nove je više ne koriste.",
+        "confirmar": "Ukloni proviziju",
+        "rotulo": "Ukloni proviziju: {taxa}"
+      },
+      "taxaRemovida": "Provizija uklonjena",
+      "erroAoRemover": "Provizija nije mogla da se ukloni.",
+      "vazio": {
+        "titulo": "Nema POS terminala",
+        "texto": "Bez POS terminala recepcija ne može da naplati karticom."
+      },
+      "guia": {
+        "titulo": "Za naplatu karticom na recepciji",
+        "cadastrar": {
+          "titulo": "Dodajte POS terminal",
+          "texto": "Naziv koji recepcija prepoznaje i kompaniju terminala."
+        },
+        "taxas": {
+          "titulo": "Unesite provizije",
+          "texto": "Debitna, kreditna jednokratno i rasponi rata, sa rokom kada novac stiže."
+        },
+        "balcao": {
+          "titulo": "Naplaćujte karticom",
+          "texto": "Recepcija bira terminal pri naplati, a sistem računa proviziju i kada novac stiže."
+        }
+      },
+      "semTaxa": {
+        "titulo": "Još nema provizija",
+        "texto": "Bez provizije za način plaćanja, recepcija ne može da naplati karticom na ovom terminalu. Koristite \"Nova provizija\"."
+      },
+      "dica": "Izmena ili uklanjanje provizije važi za nove prodaje: svaka prodaja čuva proviziju iz trenutka kada je obavljena.",
+      "salva": "POS terminal sačuvan",
+      "criada": "POS terminal dodat",
+      "erroAoSalvar": "POS terminal nije mogao da se sačuva.",
+      "taxaSalva": "Provizija sačuvana",
+      "taxaCriada": "Provizija dodata",
+      "erroAoSalvarTaxa": "Provizija nije mogla da se sačuva.",
+      "gaveta": {
+        "novaTitulo": "Novi POS terminal",
+        "editarTitulo": "Izmena POS terminala",
+        "qual": "Koji terminal",
+        "nome": "Naziv",
+        "nomeExemplo": "Npr.: Stone recepcija",
+        "nomeObrigatorio": "Dajte naziv terminalu.",
+        "adquirente": "Kompanija terminala",
+        "escolhaAdquirente": "Izaberite kompaniju",
+        "adquirenteObrigatoria": "Izaberite kompaniju terminala.",
+        "recebimento": "Gde novac stiže",
+        "conta": "Račun",
+        "contaPadrao": "Podrazumevani bankovni račun",
+        "contaDica": "Iznos prodaje, bez provizije, stiže na ovaj račun.",
+        "antecipacao": "Automatska isplata unapred",
+        "antecipacaoDica": "Uključeno, rate stižu u celosti u roku prve rate. Važi za nove prodaje.",
+        "ativa": "Terminal aktivan",
+        "ativaDica": "Isključen, terminal nestaje iz naplate na recepciji. Već prodato ostaje u rasporedu potraživanja.",
+        "salvar": "Sačuvaj",
+        "criar": "Dodaj POS terminal"
+      },
+      "taxaGaveta": {
+        "novaTitulo": "Nova provizija",
+        "editarTitulo": "Izmena provizije",
+        "daMaquininha": "POS terminal {nome}",
+        "quando": "Kada važi",
+        "modalidade": "Kako klijent plaća",
+        "de": "Od",
+        "ate": "Do",
+        "vezesSufixo": " rata",
+        "faixaInvalida": "Raspon ide od 2 do 24 rate, sa \"od\" manjim ili jednakim \"do\".",
+        "bandeira": "Kartica",
+        "bandeiraDica": "Koristite \"Sve kartice\" za uobičajenu proviziju. Kartica sa drugačijom provizijom (npr. skuplja Elo) postaje izuzetak i ima prednost.",
+        "quanto": "Koliko košta",
+        "taxa": "Provizija",
+        "prazo": "Rok",
+        "taxaEPrazo": "Unesite proviziju i rok.",
+        "prazoDica": "D+1 je dan posle prodaje. Na rate, prva rata stiže u roku, a ostale na svakih 30 dana.",
+        "vendasNovas": "Važi za nove prodaje.",
+        "abrirExistente": "Otvori postojeću proviziju ({faixa})",
+        "salvar": "Sačuvaj",
+        "criar": "Dodaj proviziju"
+      }
     }
   }
 }

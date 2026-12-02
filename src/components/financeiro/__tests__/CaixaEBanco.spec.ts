@@ -57,6 +57,7 @@ async function montar() {
       stubs: {
         UiPagina: { template: '<div><slot name="acoes" /><slot /></div>' },
         ContaFinanceiraGaveta: true,
+        BotaoDaConfiguracao: true,
       },
     },
   })

@@ -14,10 +14,16 @@ import type {
   ContaFinanceiraDto,
   CriarContaFinanceiraDto,
   CriarItemCobravelDto,
+  CriarMaquininhaDto,
+  CriarTaxaDto,
   EditarItemCobravelDto,
+  EditarMaquininhaDto,
+  EditarTaxaDto,
   ItemCobravelDto,
+  MaquininhaDto,
   PaginaDePrecosDto,
   ServicoDoHotelNaTabelaDto,
+  TaxaDto,
 } from '../contrato/openapi'
 
 type ParceiroQuery = { parceiroId?: string | null }
@@ -162,5 +168,135 @@ export function criarContaFinanceira(corpo: NovaContaFinanceira, params?: Parcei
       doParceiro(`${FINANCEIRO}/contas`, params),
       json('POST', corpo),
     ),
+  )
+}
+
+/* ---------------------------------------------------------------------- maquininhas e taxas */
+
+export type Maquininha = MaquininhaDto
+export type TaxaDaMaquininha = TaxaDto
+export type NovaMaquininha = CriarMaquininhaDto
+export type EdicaoDaMaquininha = EditarMaquininhaDto
+export type NovaTaxa = CriarTaxaDto
+export type EdicaoDaTaxa = EditarTaxaDto
+export type Adquirente = MaquininhaDto['adquirente']
+export type ModalidadeDeCartao = TaxaDto['modalidade']
+export type Bandeira = NonNullable<CriarTaxaDto['bandeira']>
+
+export const ADQUIRENTES: readonly Adquirente[] = [
+  'STONE',
+  'CIELO',
+  'REDE',
+  'GETNET',
+  'PAGSEGURO',
+  'MERCADO_PAGO',
+  'SUMUP',
+  'SAFRAPAY',
+  'INFINITEPAY',
+  'TON',
+  'VERO',
+  'OUTRA',
+]
+
+export const MODALIDADES: readonly ModalidadeDeCartao[] = [
+  'DEBITO',
+  'CREDITO_A_VISTA',
+  'CREDITO_PARCELADO',
+]
+
+export const BANDEIRAS: readonly Bandeira[] = [
+  'VISA',
+  'MASTERCARD',
+  'ELO',
+  'AMEX',
+  'HIPERCARD',
+  'HIPER',
+  'CABAL',
+  'DINERS',
+  'DISCOVER',
+  'JCB',
+  'OUTRA',
+]
+
+/** Taxa de 0 a 20% (2000 pontos-base); prazo D+0 a D+400; parcelado de 2 a 24 vezes. */
+export const TAXA_MAX_BP = 2000
+export const PRAZO_MAX_DIAS = 400
+export const PARCELAS_MIN = 2
+export const PARCELAS_MAX = 24
+export const NOME_DA_MAQUININHA_MAX = 60
+
+function daMaquininha(id: string, resto = '') {
+  return `${FINANCEIRO}/maquininhas/${encodeURIComponent(id)}${resto}`
+}
+
+/**
+ * `GET /financeiro/maquininhas` (caixa.operar): até 50. As taxas, a conta e a antecipação só vêm
+ * para `financeiro.ler`; a recepção vê nome, adquirente e se está ativa, para escolher no balcão.
+ */
+export function listarMaquininhas(
+  filtro: { incluirInativos?: boolean } = {},
+  params?: ParceiroQuery,
+) {
+  return dados(
+    apiFetch<ApiEnvelope<Maquininha[]>>(
+      comQuery(`${FINANCEIRO}/maquininhas`, {
+        parceiroId: params?.parceiroId,
+        incluirInativos: filtro.incluirInativos ? true : undefined,
+      }),
+    ),
+  )
+}
+
+/** `POST /financeiro/maquininhas` (financeiro.gerir); nome único na clínica. */
+export function criarMaquininha(corpo: NovaMaquininha, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<Maquininha>>(
+      doParceiro(`${FINANCEIRO}/maquininhas`, params),
+      json('POST', corpo),
+    ),
+  )
+}
+
+/** `PATCH /financeiro/maquininhas/:id` (financeiro.gerir): `ativa: false` some do balcão. */
+export function editarMaquininha(id: string, corpo: EdicaoDaMaquininha, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<Maquininha>>(doParceiro(daMaquininha(id), params), json('PATCH', corpo)),
+  )
+}
+
+/**
+ * `POST /financeiro/maquininhas/:id/taxas` (financeiro.gerir). Débito e crédito à vista sem
+ * parcelas; parcelado de 2 a 24. Faixas da mesma modalidade e bandeira não se cruzam
+ * (`MAQUININHA_TAXA_SOBREPOSTA` com o `taxaId` da que já existe). Vale para as vendas novas.
+ */
+export function criarTaxa(maquininhaId: string, corpo: NovaTaxa, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<TaxaDaMaquininha>>(
+      doParceiro(daMaquininha(maquininhaId, '/taxas'), params),
+      json('POST', corpo),
+    ),
+  )
+}
+
+/** `PATCH /financeiro/maquininhas/:id/taxas/:taxaId`: faixa, taxa e prazo (modalidade e bandeira não mudam). */
+export function editarTaxa(
+  maquininhaId: string,
+  taxaId: string,
+  corpo: EdicaoDaTaxa,
+  params?: ParceiroQuery,
+) {
+  return dados(
+    apiFetch<ApiEnvelope<TaxaDaMaquininha>>(
+      doParceiro(daMaquininha(maquininhaId, `/taxas/${encodeURIComponent(taxaId)}`), params),
+      json('PATCH', corpo),
+    ),
+  )
+}
+
+/** `DELETE /financeiro/maquininhas/:id/taxas/:taxaId` (204). */
+export function removerTaxa(maquininhaId: string, taxaId: string, params?: ParceiroQuery) {
+  return apiFetch<void>(
+    doParceiro(daMaquininha(maquininhaId, `/taxas/${encodeURIComponent(taxaId)}`), params),
+    { method: 'DELETE' },
   )
 }

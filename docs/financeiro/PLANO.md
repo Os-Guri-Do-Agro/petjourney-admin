@@ -35,3 +35,4 @@ textos em `financeiro.*` nos 6 idiomas.
 |---|---|---|---|
 | 1 | PJ-XDDWZM | Tabela de preços (criar, editar, desativar) | Feito, em teste |
 | 2 | PJ-4ZN63A | Contas da clínica (gaveta, cofre, bancos) em Financeiro › Caixa e banco | Feito, em teste |
+| 3 | PJ-MZFI6G | Maquininhas e taxas na Configuração do financeiro | Feito, em teste |

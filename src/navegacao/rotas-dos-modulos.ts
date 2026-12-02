@@ -219,6 +219,13 @@ export const ROTAS_DOS_MODULOS: readonly RotaDeModulo[] = [
     permissao: 'financeiro.ler',
     integrada: true,
   },
+  /* A configuração do financeiro (maquininhas e o que vier): ler é `financeiro.ler`. */
+  {
+    prefixo: '/clinica/financeiro/configuracao',
+    modulo: 'QUALQUER',
+    permissao: 'financeiro.ler',
+    integrada: true,
+  },
   /*
    * O financeiro da clínica e dos veterinários (protótipo de 18/11/2026, `features/financeiro`):
    * caixa, contas, repasses e resultado sobre dados ilustrativos, com o selo "Protótipo" em toda

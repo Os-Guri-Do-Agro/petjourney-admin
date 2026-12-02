@@ -1,0 +1,82 @@
+<script setup lang="ts">
+/**
+ * Configuração do financeiro (`/clinica/financeiro/configuracao`): o que se acerta uma vez e o balcão
+ * usa todo dia, em abas (`?aba=`). Abre pelo botão "Configuração" do destino Financeiro.
+ *
+ * - Maquininhas (PJ-MZFI6G): as maquininhas de cartão e a grade de taxas de cada uma.
+ *
+ * Ler é `financeiro.ler`; cadastrar e mudar, `financeiro.gerir` (cada aba decide os botões).
+ */
+import Button from 'primevue/button'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter } from 'vue-router'
+
+import MaquininhasDoFinanceiro from '@/components/financeiro/MaquininhasDoFinanceiro.vue'
+import UiPagina from '@/components/ui/UiPagina.vue'
+import { useParceiroPortal } from '@/composables/useParceiroPortal'
+import type { Aba } from '@/navegacao/espacos'
+
+const ABAS = ['maquininhas'] as const
+type AbaDaTela = (typeof ABAS)[number]
+
+const ICONE: Record<AbaDaTela, string> = {
+  maquininhas: 'ph ph-credit-card',
+}
+
+const CAMINHO = '/clinica/financeiro/configuracao'
+
+const { t } = useI18n()
+const route = useRoute()
+const router = useRouter()
+const { store } = useParceiroPortal()
+
+const podeGerir = computed(() => store.temPermissao('financeiro.gerir'))
+
+const maquininhas = ref<InstanceType<typeof MaquininhasDoFinanceiro> | null>(null)
+
+const abaAtual = computed<AbaDaTela>(() => {
+  const pedida = route.query.aba
+  return typeof pedida === 'string' && (ABAS as readonly string[]).includes(pedida)
+    ? (pedida as AbaDaTela)
+    : 'maquininhas'
+})
+
+function destino(aba: AbaDaTela) {
+  const query = { ...route.query }
+  if (aba === 'maquininhas') delete query.aba
+  else query.aba = aba
+  return router.resolve({ path: CAMINHO, query }).fullPath
+}
+
+const abas = computed<Aba[]>(() =>
+  ABAS.map((id) => ({
+    rotulo: t(`financeiro.configuracao.abas.${id}`),
+    icone: ICONE[id],
+    to: destino(id),
+  })),
+)
+</script>
+
+<template>
+  <UiPagina
+    class="tela-config-financeiro"
+    :titulo="t('financeiro.configuracao.titulo')"
+    :resumo="t('financeiro.configuracao.resumo')"
+    icone="ph ph-gear-six"
+    :abas-da-tela="abas"
+    :aba-atual="destino(abaAtual)"
+  >
+    <template v-if="podeGerir" #acoes>
+      <Button
+        v-if="abaAtual === 'maquininhas'"
+        type="button"
+        icon="ph ph-plus"
+        :label="t('financeiro.maquininhas.nova')"
+        @click="maquininhas?.novaMaquininha()"
+      />
+    </template>
+
+    <MaquininhasDoFinanceiro ref="maquininhas" :pode-gerir="podeGerir" />
+  </UiPagina>
+</template>

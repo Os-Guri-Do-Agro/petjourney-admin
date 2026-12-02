@@ -16623,6 +16623,149 @@
         "padraoDica": "Activada, esta cuenta se elige primero para este tipo (la predeterminada anterior deja de serlo).",
         "criar": "Registrar cuenta"
       }
+    },
+    "configuracao": {
+      "titulo": "Configuración financiera",
+      "resumo": "Lo que se ajusta una vez y recepción usa todos los días",
+      "botao": "Configurar las finanzas",
+      "abas": {
+        "maquininhas": "Terminales"
+      }
+    },
+    "adquirentes": {
+      "STONE": "Stone",
+      "CIELO": "Cielo",
+      "REDE": "Rede",
+      "GETNET": "Getnet",
+      "PAGSEGURO": "PagSeguro",
+      "MERCADO_PAGO": "Mercado Pago",
+      "SUMUP": "SumUp",
+      "SAFRAPAY": "SafraPay",
+      "INFINITEPAY": "InfinitePay",
+      "TON": "Ton",
+      "VERO": "Vero",
+      "OUTRA": "Otra"
+    },
+    "bandeiras": {
+      "VISA": "Visa",
+      "MASTERCARD": "Mastercard",
+      "ELO": "Elo",
+      "AMEX": "American Express",
+      "HIPERCARD": "Hipercard",
+      "HIPER": "Hiper",
+      "CABAL": "Cabal",
+      "DINERS": "Diners Club",
+      "DISCOVER": "Discover",
+      "JCB": "JCB",
+      "OUTRA": "Otra"
+    },
+    "modalidades": {
+      "DEBITO": "Débito",
+      "CREDITO_A_VISTA": "Crédito en un pago",
+      "CREDITO_PARCELADO": "En cuotas"
+    },
+    "maquininhas": {
+      "erro": "No se pudieron cargar las terminales.",
+      "nova": "Nueva terminal",
+      "editar": "Editar",
+      "novaTaxa": "Nueva tasa",
+      "desativada": "Desactivada",
+      "caiEm": "Cae en {conta}",
+      "caiNoPadrao": "Cae en la cuenta bancaria predeterminada",
+      "antecipacao": "Anticipo automático",
+      "todasBandeiras": "Todas las marcas",
+      "parceladoEm": "En {n} cuotas",
+      "parceladoDeAte": "De {de} a {ate} cuotas",
+      "prazoMesmoDia": "El mismo día",
+      "colunas": {
+        "modalidade": "Cómo paga el cliente",
+        "bandeira": "Marca",
+        "taxa": "Tasa",
+        "prazo": "Cae en",
+        "acoes": "Acciones"
+      },
+      "editarTaxa": "Editar la tasa: {taxa}",
+      "removerTaxa": {
+        "titulo": "¿Quitar la tasa?",
+        "texto": "La tasa \"{taxa}\" sale de {maquininha}. Las ventas ya hechas siguen con la tasa de ese momento; las nuevas dejan de usarla.",
+        "confirmar": "Quitar tasa",
+        "rotulo": "Quitar la tasa: {taxa}"
+      },
+      "taxaRemovida": "Tasa quitada",
+      "erroAoRemover": "No se pudo quitar la tasa.",
+      "vazio": {
+        "titulo": "Ninguna terminal registrada",
+        "texto": "Sin terminal, recepción no cobra con tarjeta."
+      },
+      "guia": {
+        "titulo": "Para cobrar con tarjeta en recepción",
+        "cadastrar": {
+          "titulo": "Registra la terminal",
+          "texto": "El nombre que recepción reconoce y la empresa de la terminal."
+        },
+        "taxas": {
+          "titulo": "Pon las tasas",
+          "texto": "Débito, crédito en un pago y los rangos de cuotas, con el plazo en que cae el dinero."
+        },
+        "balcao": {
+          "titulo": "Cobra con tarjeta",
+          "texto": "Recepción elige la terminal en el cobro y el sistema calcula la tasa y cuándo cae el dinero."
+        }
+      },
+      "semTaxa": {
+        "titulo": "Todavía sin tasas",
+        "texto": "Sin tasa para la forma de pago, recepción no cobra con tarjeta en esta terminal. Usa \"Nueva tasa\"."
+      },
+      "dica": "Cambiar o quitar una tasa vale para las ventas nuevas: cada venta guarda la tasa del momento.",
+      "salva": "Terminal guardada",
+      "criada": "Terminal registrada",
+      "erroAoSalvar": "No se pudo guardar la terminal.",
+      "taxaSalva": "Tasa guardada",
+      "taxaCriada": "Tasa registrada",
+      "erroAoSalvarTaxa": "No se pudo guardar la tasa.",
+      "gaveta": {
+        "novaTitulo": "Nueva terminal",
+        "editarTitulo": "Editar terminal",
+        "qual": "Qué terminal",
+        "nome": "Nombre",
+        "nomeExemplo": "Ej.: Stone recepción",
+        "nomeObrigatorio": "Ponle un nombre a la terminal.",
+        "adquirente": "Empresa de la terminal",
+        "escolhaAdquirente": "Elige la empresa",
+        "adquirenteObrigatoria": "Elige la empresa de la terminal.",
+        "recebimento": "Dónde cae el dinero",
+        "conta": "Cuenta",
+        "contaPadrao": "Cuenta bancaria predeterminada",
+        "contaDica": "El valor de las ventas, ya sin la tasa, cae en esta cuenta.",
+        "antecipacao": "Anticipo automático",
+        "antecipacaoDica": "Activado, las cuotas caen completas en el plazo de la primera. Vale para las ventas nuevas.",
+        "ativa": "Terminal activa",
+        "ativaDica": "Desactivada, la terminal desaparece del cobro en recepción. Lo ya vendido sigue en la agenda de cobros.",
+        "salvar": "Guardar",
+        "criar": "Registrar terminal"
+      },
+      "taxaGaveta": {
+        "novaTitulo": "Nueva tasa",
+        "editarTitulo": "Editar tasa",
+        "daMaquininha": "Terminal {nome}",
+        "quando": "Cuándo vale",
+        "modalidade": "Cómo paga el cliente",
+        "de": "De",
+        "ate": "Hasta",
+        "vezesSufixo": " cuotas",
+        "faixaInvalida": "El rango va de 2 a 24 cuotas, con el \"de\" menor o igual que el \"hasta\".",
+        "bandeira": "Marca",
+        "bandeiraDica": "Usa \"Todas las marcas\" para la tasa normal. Una marca con tasa distinta (ej.: Elo más cara) es una excepción y vence a la general.",
+        "quanto": "Cuánto cuesta",
+        "taxa": "Tasa",
+        "prazo": "Plazo",
+        "taxaEPrazo": "Informa la tasa y el plazo.",
+        "prazoDica": "D+1 es el día siguiente a la venta. En cuotas, la primera cae en el plazo y las demás cada 30 días.",
+        "vendasNovas": "Vale para las ventas nuevas.",
+        "abrirExistente": "Abrir la tasa que ya existe ({faixa})",
+        "salvar": "Guardar",
+        "criar": "Registrar tasa"
+      }
     }
   }
 }

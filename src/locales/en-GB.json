@@ -16623,6 +16623,149 @@
         "padraoDica": "On, this account is picked first for this type (the previous default stops being one).",
         "criar": "Add account"
       }
+    },
+    "configuracao": {
+      "titulo": "Finance settings",
+      "resumo": "What you set once and the front desk uses every day",
+      "botao": "Finance settings",
+      "abas": {
+        "maquininhas": "Card machines"
+      }
+    },
+    "adquirentes": {
+      "STONE": "Stone",
+      "CIELO": "Cielo",
+      "REDE": "Rede",
+      "GETNET": "Getnet",
+      "PAGSEGURO": "PagSeguro",
+      "MERCADO_PAGO": "Mercado Pago",
+      "SUMUP": "SumUp",
+      "SAFRAPAY": "SafraPay",
+      "INFINITEPAY": "InfinitePay",
+      "TON": "Ton",
+      "VERO": "Vero",
+      "OUTRA": "Other"
+    },
+    "bandeiras": {
+      "VISA": "Visa",
+      "MASTERCARD": "Mastercard",
+      "ELO": "Elo",
+      "AMEX": "American Express",
+      "HIPERCARD": "Hipercard",
+      "HIPER": "Hiper",
+      "CABAL": "Cabal",
+      "DINERS": "Diners Club",
+      "DISCOVER": "Discover",
+      "JCB": "JCB",
+      "OUTRA": "Other"
+    },
+    "modalidades": {
+      "DEBITO": "Debit",
+      "CREDITO_A_VISTA": "Credit, single payment",
+      "CREDITO_PARCELADO": "Instalments"
+    },
+    "maquininhas": {
+      "erro": "Couldn't load the card machines.",
+      "nova": "New card machine",
+      "editar": "Edit",
+      "novaTaxa": "New fee",
+      "desativada": "Deactivated",
+      "caiEm": "Lands in {conta}",
+      "caiNoPadrao": "Lands in the default bank account",
+      "antecipacao": "Automatic advance",
+      "todasBandeiras": "All card brands",
+      "parceladoEm": "{n} instalments",
+      "parceladoDeAte": "{de} to {ate} instalments",
+      "prazoMesmoDia": "Same day",
+      "colunas": {
+        "modalidade": "How the client pays",
+        "bandeira": "Card brand",
+        "taxa": "Fee",
+        "prazo": "Lands in",
+        "acoes": "Actions"
+      },
+      "editarTaxa": "Edit fee: {taxa}",
+      "removerTaxa": {
+        "titulo": "Remove the fee?",
+        "texto": "The fee \"{taxa}\" is removed from {maquininha}. Past sales keep the fee they had; new ones stop using this one.",
+        "confirmar": "Remove fee",
+        "rotulo": "Remove fee: {taxa}"
+      },
+      "taxaRemovida": "Fee removed",
+      "erroAoRemover": "Couldn't remove the fee.",
+      "vazio": {
+        "titulo": "No card machines yet",
+        "texto": "Without a card machine, the front desk cannot take card payments."
+      },
+      "guia": {
+        "titulo": "To take card payments at the front desk",
+        "cadastrar": {
+          "titulo": "Add the card machine",
+          "texto": "The name the front desk recognises and the machine provider."
+        },
+        "taxas": {
+          "titulo": "Add the fees",
+          "texto": "Debit, single-payment credit and instalment ranges, with when the money lands."
+        },
+        "balcao": {
+          "titulo": "Take card payments",
+          "texto": "The front desk picks the machine when taking payment and the system works out the fee and when the money lands."
+        }
+      },
+      "semTaxa": {
+        "titulo": "No fees yet",
+        "texto": "Without a fee for the payment type, the front desk cannot take cards on this machine. Use \"New fee\"."
+      },
+      "dica": "Changing or removing a fee applies to new sales: each sale keeps the fee from when it was made.",
+      "salva": "Card machine saved",
+      "criada": "Card machine added",
+      "erroAoSalvar": "Couldn't save the card machine.",
+      "taxaSalva": "Fee saved",
+      "taxaCriada": "Fee added",
+      "erroAoSalvarTaxa": "Couldn't save the fee.",
+      "gaveta": {
+        "novaTitulo": "New card machine",
+        "editarTitulo": "Edit card machine",
+        "qual": "Which machine",
+        "nome": "Name",
+        "nomeExemplo": "E.g. Stone front desk",
+        "nomeObrigatorio": "Give the machine a name.",
+        "adquirente": "Machine provider",
+        "escolhaAdquirente": "Choose the provider",
+        "adquirenteObrigatoria": "Choose the machine provider.",
+        "recebimento": "Where the money lands",
+        "conta": "Account",
+        "contaPadrao": "Default bank account",
+        "contaDica": "Sales, minus the fee, land in this account.",
+        "antecipacao": "Automatic advance",
+        "antecipacaoDica": "On, instalments land in full on the first instalment date. Applies to new sales.",
+        "ativa": "Machine active",
+        "ativaDica": "Off, the machine disappears from front desk payments. What was already sold stays in the receivables schedule.",
+        "salvar": "Save",
+        "criar": "Add card machine"
+      },
+      "taxaGaveta": {
+        "novaTitulo": "New fee",
+        "editarTitulo": "Edit fee",
+        "daMaquininha": "Card machine {nome}",
+        "quando": "When it applies",
+        "modalidade": "How the client pays",
+        "de": "From",
+        "ate": "To",
+        "vezesSufixo": " instalments",
+        "faixaInvalida": "The range goes from 2 to 24 instalments, with \"from\" less than or equal to \"to\".",
+        "bandeira": "Card brand",
+        "bandeiraDica": "Use \"All card brands\" for the normal fee. A brand with a different fee (e.g. a pricier Elo) becomes an exception and overrides the general one.",
+        "quanto": "How much it costs",
+        "taxa": "Fee",
+        "prazo": "Settlement",
+        "taxaEPrazo": "Enter the fee and the settlement time.",
+        "prazoDica": "D+1 is the day after the sale. With instalments, the first one lands on that date and the rest every 30 days.",
+        "vendasNovas": "Applies to new sales.",
+        "abrirExistente": "Open the existing fee ({faixa})",
+        "salvar": "Save",
+        "criar": "Add fee"
+      }
     }
   }
 }
