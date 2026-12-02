@@ -12687,7 +12687,8 @@
         "ATO": "Actos",
         "VACINA": "Vacunas",
         "FALTA": "Inasistencias",
-        "INTERNACAO": "Internaciones"
+        "INTERNACAO": "Internaciones",
+        "IMPORTADO": "Historial importado"
       },
       "vazio": "Nada registrado todavía.",
       "verMais": "Ver más",

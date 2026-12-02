@@ -12687,7 +12687,8 @@
         "ATO": "Procedures",
         "VACINA": "Vaccines",
         "FALTA": "No-shows",
-        "INTERNACAO": "Hospital stays"
+        "INTERNACAO": "Hospital stays",
+        "IMPORTADO": "Imported history"
       },
       "vazio": "Nothing recorded yet.",
       "verMais": "Show more",

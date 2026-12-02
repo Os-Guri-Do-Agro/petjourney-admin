@@ -6,7 +6,8 @@
  * base que todas as áreas da demonstração usam — mesma equipe, mesmas salas, mesmos tipos — para
  * uma tela não contradizer a outra.
  */
-import type { Permissao, NomeDoModulo, ModuloDoPortal } from '@/service/parceiro/acesso-service'
+import type { ModuloDoPortalDto as ModuloDoPortal } from '@/service/contrato/openapi'
+import type { Permissao, NomeDoModulo } from '@/service/parceiro/acesso-service'
 import type { Profissional } from '@/service/parceiro/profissionais-service'
 import type { Sala, TipoDeAtendimento } from '@/service/parceiro/agenda-config-service'
 import type { PapelOperacional } from '@/service/parceiro/equipe-service'
@@ -410,7 +411,6 @@ export function modulos(): ModuloDoPortal[] {
     ligarVira: null,
     bloqueioAoLigar: 'MODULO_JA_ATIVO',
     podeDesligar: true,
-    diasDeTesteGratis: 30,
   }
   const hotel: ModuloDoPortal = {
     modulo: 'HOTEL',
@@ -426,7 +426,6 @@ export function modulos(): ModuloDoPortal[] {
     ligarVira: null,
     bloqueioAoLigar: 'MODULO_FORA_DA_CATEGORIA',
     podeDesligar: false,
-    diasDeTesteGratis: 30,
   }
   return [clinica, hotel]
 }

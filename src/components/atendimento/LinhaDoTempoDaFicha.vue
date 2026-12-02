@@ -42,6 +42,8 @@ const ICONE: Record<TipoNaLinhaDoTempo, string> = {
   VACINA: 'ph ph-syringe',
   FALTA: 'ph ph-user-minus',
   INTERNACAO: 'ph ph-bed',
+  /* O histórico que a clínica trouxe de outro sistema (contrato de 01/12; a tela dele é outro card). */
+  IMPORTADO: 'ph ph-clock-counter-clockwise',
 }
 
 /* O SelectButton não marca a opção de valor `null`: "Tudo" tem um valor próprio. */

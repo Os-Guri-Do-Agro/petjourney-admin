@@ -136,7 +136,7 @@ function linhaDe(modulo: ModuloDoPortal): Linha | null {
     sugerido:
       (pedir || ligar === 'TESTE_GRATIS') && (store.eu?.elegiveis.includes(modulo.modulo) ?? false),
     ligar,
-    diasDeTesteGratis: modulo.diasDeTesteGratis,
+    diasDeTesteGratis: modulo.diasDeTesteGratis ?? 0,
     desligar: modulo.podeDesligar,
     pedir,
   }

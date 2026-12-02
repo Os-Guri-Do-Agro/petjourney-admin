@@ -601,6 +601,7 @@ export const CONVITES: ConviteDaDemo[] = CONVITES_PENDENTES.map((c) => {
     papel: 'OPERADOR',
     criadoEm,
     expiraEm: somarMinutos(criadoEm, 7 * 24 * 60),
+    promocaoDe: null,
     nome: c.nome,
   }
 })

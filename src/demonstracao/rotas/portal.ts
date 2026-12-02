@@ -388,6 +388,7 @@ function registrarEquipe() {
       papel: corpo.papel === 'DONO' ? 'DONO' : 'OPERADOR',
       criadoEm,
       expiraEm: somarMinutos(criadoEm, 7 * 24 * 60),
+      promocaoDe: null,
       nome: null,
     }
     CONVITES.push(convite)
@@ -438,6 +439,7 @@ function registrarEquipe() {
       usuarioId: alvo.usuarioId,
       nome: alvo.nome,
       papel: alvo.papel,
+      promocaoPendente: null,
       desde: alvo.desde,
     })
   })
@@ -485,6 +487,7 @@ function registrarEquipe() {
       convidadoPorNome: membro(USUARIO_ID)?.nome ?? null,
       expiraEm: somarMinutos(agoraIso(), 5 * 24 * 60),
       contaConectada: { jaFazParte: true, papelAtual: 'DONO', paraEstaConta: false },
+      promocao: false,
     }),
   )
   rota('POST', `${E}/convites/aceitar-por-link`, () =>

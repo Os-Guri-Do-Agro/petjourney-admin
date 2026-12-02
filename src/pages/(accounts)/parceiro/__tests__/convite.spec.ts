@@ -64,6 +64,7 @@ const PREVIA = {
   convidadoPorNome: 'Helena Prado',
   expiraEm: '2026-11-11T15:00:00.000Z',
   contaConectada: { jaFazParte: false, papelAtual: null, paraEstaConta: null },
+  promocao: false,
 }
 
 async function abrirTela() {
@@ -257,6 +258,7 @@ describe('depois da decisão', () => {
         convidadoPorNome: 'Bia Souza',
         expiraEm: '2026-11-09T15:00:00.000Z',
         aceitaPor: 'LINK',
+        promocao: false,
       },
     ])
 

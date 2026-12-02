@@ -21,10 +21,21 @@ type ParceiroQuery = {
 }
 
 export type EuNoParceiro = EuNoParceiroDto
-export type ModuloDoPortal = ModuloDoPortalDto
+/*
+ * O contrato do develop de 01/12/2026 (`6c77321a`, "sem flags de liga e desliga, modulos pela
+ * categoria") tirou o teste grátis: `ligarVira` e `acao` não trazem mais `TESTE_GRATIS`, e
+ * `diasDeTesteGratis` saiu. A Home continua sabendo mostrar o teste grátis até o card dos módulos
+ * pela categoria (dezembro) mexer nela; aqui só se alarga o tipo para a tela compilar igual.
+ */
+export type ModuloDoPortal = Omit<ModuloDoPortalDto, 'ligarVira'> & {
+  ligarVira: ModuloDoPortalDto['ligarVira'] | 'TESTE_GRATIS'
+  diasDeTesteGratis?: number | null
+}
 export type NomeDoModulo = ModuloDoPortalDto['modulo']
 export type Permissao = EuNoParceiroDto['permissoes'][number]
-export type ModuloLigado = ModuloLigadoDto
+export type ModuloLigado = Omit<ModuloLigadoDto, 'acao'> & {
+  acao: ModuloLigadoDto['acao'] | 'TESTE_GRATIS'
+}
 export type ModuloDesligado = ModuloDesligadoDto
 export type EfeitoDoDesligar = EfeitoDoDesligarDto
 
@@ -61,7 +72,7 @@ function rotaDoModulo(modulo: NomeDoModulo, acao: string, params?: ParceiroQuery
  * com o mesmo prazo (`acao: 'RELIGADO'`). A tela só chama com `podeLigar`.
  */
 export async function ligarModulo(modulo: NomeDoModulo, params?: ParceiroQuery) {
-  const resposta = await apiFetch<ApiEnvelope<ModuloLigadoDto>>(
+  const resposta = await apiFetch<ApiEnvelope<ModuloLigado>>(
     rotaDoModulo(modulo, 'ligar', params),
     { method: 'POST', body: JSON.stringify({}) },
   )

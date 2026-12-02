@@ -36,7 +36,8 @@ import { comIdempotencia } from '../idempotencia'
 export type Atendimento = AtendimentoDto
 export type StatusDoAtendimento = AtendimentoDto['status']
 export type TipoDoAtendimento = AtendimentoDto['tipo']
-export type SecaoDoAtendimento = AtualizarAtendimentoDto['secao']
+/* A evolução (contrato de 01/12) é a nota de outro card: a tela do atendimento edita estas quatro. */
+export type SecaoDoAtendimento = Exclude<AtualizarAtendimentoDto['secao'], 'EVOLUCAO'>
 export type DadosDaAnamnese = AnamneseDadosDto
 export type DadosDoExame = ExameFisicoDadosDto
 export type DadosDoDiagnostico = DiagnosticoDadosDto

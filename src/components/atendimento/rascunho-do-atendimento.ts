@@ -83,7 +83,8 @@ export const CAMPO_DA_MARCA: Record<CampoDaAnamnese, keyof AnamneseNaTela> = {
   VERMIFUGACAO_EM_DIA: 'vermifugacaoEmDia',
 }
 
-export type AnamneseNaTela = Required<Omit<DadosDaAnamnese, 'camposDaPreConsulta'>> & {
+/* `modelos` (as respostas dos modelos da clínica, contrato de 01/12) não é campo da anamnese na tela. */
+export type AnamneseNaTela = Required<Omit<DadosDaAnamnese, 'camposDaPreConsulta' | 'modelos'>> & {
   camposDaPreConsulta: CampoDaAnamnese[]
 }
 

@@ -12687,7 +12687,8 @@
         "ATO": "Intervencije",
         "VACINA": "Vakcine",
         "FALTA": "Izostanci",
-        "INTERNACAO": "Hospitalizacije"
+        "INTERNACAO": "Hospitalizacije",
+        "IMPORTADO": "Uvezena istorija"
       },
       "vazio": "Još ništa nije zabeleženo.",
       "verMais": "Prikaži još",
