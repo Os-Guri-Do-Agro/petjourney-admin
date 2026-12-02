@@ -39,3 +39,65 @@ textos em `financeiro.*` nos 6 idiomas.
 | 4 | PJ-2ZCBI8 | Caixa › Meu caixa: abrir e fechar com contagem cega | Feito, em teste |
 | 5 | PJ-R0S6GP | Caixa › Contas: abrir a conta, lançar, mudar quantidade e tirar itens | Feito, em teste |
 | 6 | PJ-EI7W7R | Receber na conta: dinheiro com troco, cartão, Pix, misto, sem cobrar duas vezes | Feito, em teste |
+
+## Fila (na ordem das dependências)
+
+7. PJ-61OAB0 fechar a conta e parcelar o saldo no crediário
+8. PJ-5WR5ZA desconto na conta com teto e pedido ao financeiro
+9. PJ-0FJ03J sangria e suprimento do caixa
+10. PJ-EZCHJX chave Pix da clínica (só o dono)
+11. PJ-HLUNUW ligar tipos de atendimento e vacinas a um preço
+12. PJ-BGISGY botão Conta no atendimento leva ao caixa
+13. PJ-6KH4AI lista de todas as sessões de caixa
+14. PJ-9NOGHV conferir o fechamento do caixa
+15. PJ-MGEYFI estornar um pagamento da conta
+16. PJ-U19V0Y cancelar a conta do cliente
+17. PJ-QSSABI contas a receber do crediário (baixa e prorrogação)
+18. PJ-316WWE crédito do cliente (haver) e adiantamento
+19. PJ-7Z2UJE resumo do dia do financeiro
+20. PJ-SZUKG4 imprimir o recibo da conta e do pagamento
+21. PJ-BOQJ7I mandar o link do recibo pelo WhatsApp
+22. PJ-PHFQ98 cobrar por Pix na conta e na parcela
+23. PJ-M7ZAML confirmar que o Pix caiu e cancelar a cobrança
+24. PJ-KHXYOS anexar o comprovante do Pix
+25. PJ-CNIY09 painel de Pix aguardando confirmação
+26. PJ-X9AUVP coluna Conta na agenda do dia
+27. PJ-H2SV2Y plano de contas (categorias do DRE)
+28. PJ-687N09 cadastro de fornecedores
+29. PJ-9RZ3XY lançar conta a pagar à vista ou parcelada
+30. PJ-DBB4R0 pagar uma parcela e estornar o pagamento
+31. PJ-KVI0J5 anexar o boleto ou a nota na conta a pagar
+32. PJ-Y3MAIU saldos das contas e extrato do livro
+33. PJ-ENQI1Z regras de repasse por profissional
+34. PJ-1C88SD cadastrar convênios
+35. PJ-DHUX1V configuração fiscal e token do emissor
+36. PJ-45LH65 emitir a nota fiscal de serviço da conta
+37. PJ-E856TT notas fiscais emitidas (lista, detalhe, PDF e XML)
+38. PJ-KTUUW0 cancelar uma nota fiscal
+39. PJ-NPLVYP corrigir e reenviar nota rejeitada
+40. PJ-GSJYRM faixa de situação das notas
+41. PJ-FNZJPP exportar as notas do mês em CSV
+42. PJ-YYRYTI fechar e pagar o repasse do profissional
+43. PJ-OO96QR meu repasse
+44. PJ-6SCBRN agenda de recebíveis do cartão e do convênio
+45. PJ-B5LI85 conciliar o que caiu no banco
+46. PJ-0Y53MY ler o extrato da maquininha e sugerir a conciliação
+47. PJ-2PH1SL contas a pagar que se repetem todo mês
+48. PJ-3BCTOP saldo inicial e ajuste pela diferença do extrato
+49. PJ-C6OJS3 transferir dinheiro entre contas
+50. PJ-8P3WFE fechar o mês para o contador
+51. PJ-FYDX01 DRE mês a mês
+52. PJ-WYK9CU fluxo de caixa realizado e previsto
+53. PJ-SKSSL9 relatório de atraso do a receber e do a pagar
+54. PJ-7TTKDY exportar o livro, as contas e o DRE em CSV
+55. PJ-YBXLGM aviso diário das contas a pagar vencendo
+56. PJ-XD55WI relatório do que ficou sem cobrar
+57. PJ-DHXEQC App: ver as contas do pet na clínica
+58. PJ-7E4J4M App: pagar a conta de casa com o Pix da clínica
+59. PJ-P8YDHZ App: baixar e compartilhar o recibo da conta
+60. PJ-KCC7ZL App: aviso de Pix para pagar abre a conta do pet
+
+Dados de teste no dev (Clínica e Hotel Demo): itens "Consulta clínica" (CONS), "Vacina V10"
+(VAC-V10), "Vacina antirrábica" (VAC-RAIVA), "Teste do caixa (QA)" (QA-CAIXA, R$ 50,00); banco "Itaú
+PJ"; maquininha "Stone balcão" (débito 1,99% D+1, crédito à vista 3,19% D+30, parcelado 2 a 6 vezes
+4,99% D+30); cliente anonimizado "QA Exclusão Financeiro 02/12" com a conta nº 6.
