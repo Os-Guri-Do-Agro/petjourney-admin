@@ -292,6 +292,11 @@ const CLINICAL_BLOCKS: readonly BlocoDeModulo[] = [
         icon: 'ph ph-receipt',
       },
       {
+        key: 'espacos.abas.recorrentes',
+        to: '/clinica/financeiro/recorrentes',
+        icon: 'ph ph-repeat',
+      },
+      {
         key: 'espacos.abas.caixaEBanco',
         to: '/clinica/financeiro/caixa-e-banco',
         icon: 'ph ph-bank',

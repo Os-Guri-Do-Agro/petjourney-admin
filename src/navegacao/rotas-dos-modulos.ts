@@ -281,6 +281,13 @@ export const ROTAS_DOS_MODULOS: readonly RotaDeModulo[] = [
     permissao: 'financeiro.ler',
     integrada: true,
   },
+  /* As contas recorrentes (aluguel, internet): só quem lê o financeiro (a recepção não vê). */
+  {
+    prefixo: '/clinica/financeiro/recorrentes',
+    modulo: 'QUALQUER',
+    permissao: 'financeiro.ler',
+    integrada: true,
+  },
   /* Os fornecedores (quem a clínica paga): só quem lê o financeiro (a recepção não vê). */
   {
     prefixo: '/clinica/financeiro/fornecedores',

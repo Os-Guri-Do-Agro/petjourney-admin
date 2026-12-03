@@ -94,3 +94,38 @@ export function useAvisoDoVencimento() {
       : t('financeiro.aPagar.feriado', { ate, data: diaEMes(proximo) })
   }
 }
+
+/* ----------------------------------------------------------------------- as recorrentes */
+
+/** `AAAA-MM` mais N meses. */
+export function somarMeses(mes: string, n: number) {
+  const [ano, mm] = mes.split('-').map(Number)
+  const total = mm! - 1 + n
+  const novoAno = ano! + Math.floor(total / 12)
+  const novoMes = ((total % 12) + 12) % 12
+  return `${novoAno}-${doisDigitos(novoMes + 1)}`
+}
+
+/** O vencimento da recorrente no mês: o dia dela, ou o último dia do mês curto (31 em fevereiro). */
+export function vencimentoNoMes(mes: string, diaDoVencimento: number) {
+  const [ano, mm] = mes.split('-').map(Number)
+  const dia = Math.min(diaDoVencimento, ultimoDiaDoMes(ano!, mm!))
+  return `${mes}-${doisDigitos(dia)}`
+}
+
+/**
+ * O que a recorrente gera (a regra da API): ao criar, os meses do horizonte (o corrente e o
+ * seguinte) que estão entre o início e o fim já nascem; os outros aparecem um mês antes, um por mês.
+ * Volta os meses de agora e o primeiro dos que vêm depois (se houver).
+ */
+export function mesesDaRecorrencia(inicio: string, fim: string | null, mesAtual: string) {
+  const horizonte = somarMeses(mesAtual, 1)
+  const limite = fim && fim < horizonte ? fim : horizonte
+  const agora: string[] = []
+  for (let mes = inicio; mes <= limite && agora.length < 2; mes = somarMeses(mes, 1)) {
+    agora.push(mes)
+  }
+  const primeiroDepois = agora.length ? somarMeses(agora[agora.length - 1]!, 1) : inicio
+  const depois = fim && primeiroDepois > fim ? null : primeiroDepois
+  return { agora, depois }
+}

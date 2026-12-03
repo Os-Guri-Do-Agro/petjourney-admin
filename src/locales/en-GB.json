@@ -10320,7 +10320,8 @@
       "fechamentosDeRepasse": "Settlements",
       "meuRepasse": "My share",
       "agendaDeRecebiveis": "Schedule",
-      "conciliacao": "Reconciliation"
+      "conciliacao": "Reconciliation",
+      "recorrentes": "Recurring"
     },
     "abasAria": "{destino} screens",
     "secoes": {
@@ -19029,6 +19030,125 @@
           "jaTeveBaixa": "These instalments are already settled. See Reconciled.",
           "periodoFechado": "The finances for this period are closed: you cannot settle on this date."
         }
+      }
+    },
+    "recorrentes": {
+      "resumo": "Rent, internet, accountant: what repeats every month. Each month’s bill shows up by itself in To pay one month before it is due.",
+      "nova": "New recurring bill",
+      "lista": "Recurring bills",
+      "erro": "Could not load the recurring bills.",
+      "porMes": "per month",
+      "encerradaSelo": "Ended",
+      "todoDia": "Every {dia}",
+      "periodoAte": "From {inicio} to {fim}",
+      "periodoSemFim": "From {inicio} onwards, no end",
+      "e": "and",
+      "filtro": {
+        "rotulo": "Status",
+        "ATIVAS": "Active",
+        "ENCERRADAS": "Ended",
+        "TODAS": "All"
+      },
+      "vazio": {
+        "titulo": "No recurring bills",
+        "texto": "Bills that repeat every month show up by themselves one month before they are due.",
+        "filtro": "No recurring bills with this status"
+      },
+      "guia": {
+        "titulo": "How recurring bills work",
+        "criar": {
+          "titulo": "Add the fixed bill",
+          "texto": "Rent, internet or the accountant: the amount, the due day and the first month."
+        },
+        "aparece": {
+          "titulo": "The bill shows up by itself",
+          "texto": "This month’s and next month’s are created right away; after that, each one shows up in To pay one month before it is due."
+        },
+        "pagar": {
+          "titulo": "Pay it in To pay",
+          "texto": "Each month’s bill is paid, edited and cancelled like any other."
+        }
+      },
+      "form": {
+        "titulo": "New recurring bill",
+        "tituloEditar": "Edit {descricao}",
+        "passos": {
+          "rotulo": "Recurring bill steps",
+          "conta": "The bill",
+          "mes": "Every month"
+        },
+        "descricaoExemplo": "Office rent",
+        "valor": "Amount each month",
+        "dia": "Due day",
+        "diaExemplo": "10",
+        "diaObrigatorio": "A day from 1 to {max}.",
+        "diaDica": "In a month without that day (31 in February, for example), it is due on the last day.",
+        "inicio": "First month",
+        "inicioDica": "From {mes} onwards.",
+        "inicioFixo": "The first month does not change.",
+        "fim": "Last month",
+        "semFim": "No end",
+        "comFim": "Until a month",
+        "fimObrigatorio": "Choose the last month.",
+        "previa": {
+          "titulo": "What shows up in To pay",
+          "tituloEditar": "What changes",
+          "vence": "due {dia}",
+          "agora": "This bill shows up in To pay as soon as you create it. | These bills show up in To pay as soon as you create it.",
+          "depois": "After that, the {mes} bill (due {dia}) shows up in {antes}, and so on every month.",
+          "primeira": "The first one, for {mes} (due {dia}), shows up in {antes}; after that, one a month.",
+          "proxima": "The next one, for {mes} (due {dia}), already comes with the change; it shows up in {antes}.",
+          "ultima": "The last one is for {mes}."
+        },
+        "editarAviso": "It applies to the months not yet created. The bills up to {mes} are already in To pay and do not change: edit each one there.",
+        "editarAvisoSemConta": "It applies to the months not yet created.",
+        "salvar": "Save",
+        "criar": "Create recurring bill",
+        "salva": "Recurring bill saved",
+        "salvaTexto": "It applies to the months not yet created.",
+        "criada": "Recurring bill created",
+        "criadaTexto": "The {meses} bill is already in To pay. | The {meses} bills are already in To pay.",
+        "criadaSemConta": "The first bill shows up in To pay one month before it is due.",
+        "erro": "Could not save the recurring bill.",
+        "invalido": {
+          "INICIO_NO_PASSADO": "The first month is {mes} or later.",
+          "FIM_ANTES_DO_INICIO": "The last month cannot come before the first.",
+          "FIM_NO_PASSADO": "The last month is {mes} or later."
+        },
+        "jaEncerrada": "This recurring bill has already ended. The list was refreshed."
+      },
+      "detalhe": {
+        "titulo": "Recurring bill",
+        "erro": "Could not open the recurring bill.",
+        "porMes": "Per month",
+        "vence": "Due",
+        "periodo": "Period",
+        "fornecedor": "Supplier",
+        "encerrada": "Ended: it no longer creates bills. The last one was for {mes}.",
+        "encerradaSemConta": "Ended: it no longer creates bills.",
+        "contas": "Bills created",
+        "contasDica": "Newest first. Each one is paid in To pay.",
+        "semContas": "No bill created yet: the first one shows up in To pay one month before it is due.",
+        "editar": "Edit",
+        "encerrar": "End"
+      },
+      "encerrar": {
+        "titulo": "End {descricao}?",
+        "texto": "It stops creating bills. The ones already in To pay stay; right after, you choose whether to cancel the ones still open.",
+        "sim": "End",
+        "feito": "Recurring bill ended",
+        "feitoComAberto": "{n} bill is still open: choose whether to cancel it. | {n} bills are still open: choose whether to cancel them.",
+        "feitoSemAberto": "No bill was left open.",
+        "erro": "Could not end the recurring bill.",
+        "abertasTitulo": "Bills still open",
+        "abertasTexto": "The recurring bill has ended, but these bills were already in To pay. Cancel the ones you will not pay.",
+        "motivo": "Reason for cancelling",
+        "motivoPadrao": "Recurring bill ended",
+        "cancelar": "Cancel",
+        "cancelarDe": "Cancel the {mes} bill",
+        "naoCancelou": "The {mes} bill cannot be cancelled here (it has a payment or was already cancelled). See it in To pay.",
+        "pronto": "Done",
+        "manter": "Keep the open ones"
       }
     }
   }

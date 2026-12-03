@@ -10320,7 +10320,8 @@
       "fechamentosDeRepasse": "Obračuni",
       "meuRepasse": "Moj udeo",
       "agendaDeRecebiveis": "Raspored",
-      "conciliacao": "Usklađivanje"
+      "conciliacao": "Usklađivanje",
+      "recorrentes": "Ponavljajući"
     },
     "abasAria": "Ekrani: {destino}",
     "secoes": {
@@ -19029,6 +19030,125 @@
           "jaTeveBaixa": "Ove rate su već zatvorene. Pogledajte u Usklađeno.",
           "periodoFechado": "Finansije za ovaj period su zaključane: ne može se zatvoriti na ovaj datum."
         }
+      }
+    },
+    "recorrentes": {
+      "resumo": "Zakup, internet, knjigovođa: ono što se ponavlja svakog meseca. Račun za svaki mesec se sam pojavljuje u Za plaćanje mesec dana pre dospeća.",
+      "nova": "Novi ponavljajući račun",
+      "lista": "Ponavljajući računi",
+      "erro": "Ponavljajući računi nisu mogli da se učitaju.",
+      "porMes": "mesečno",
+      "encerradaSelo": "Završen",
+      "todoDia": "Svakog {dia}.",
+      "periodoAte": "Od {inicio} do {fim}",
+      "periodoSemFim": "Od {inicio} nadalje, bez kraja",
+      "e": "i",
+      "filtro": {
+        "rotulo": "Status",
+        "ATIVAS": "Aktivni",
+        "ENCERRADAS": "Završeni",
+        "TODAS": "Svi"
+      },
+      "vazio": {
+        "titulo": "Nema ponavljajućih računa",
+        "texto": "Računi koji se ponavljaju svakog meseca pojavljuju se sami mesec dana pre dospeća.",
+        "filtro": "Nema ponavljajućih računa sa ovim statusom"
+      },
+      "guia": {
+        "titulo": "Kako rade ponavljajući računi",
+        "criar": {
+          "titulo": "Unesite fiksni račun",
+          "texto": "Zakup, internet ili knjigovođa: iznos, dan dospeća i prvi mesec."
+        },
+        "aparece": {
+          "titulo": "Račun se pojavljuje sam",
+          "texto": "Račun za ovaj i sledeći mesec nastaje odmah; posle toga se svaki pojavljuje u Za plaćanje mesec dana pre dospeća."
+        },
+        "pagar": {
+          "titulo": "Platite u Za plaćanje",
+          "texto": "Račun za svaki mesec se plaća, menja i otkazuje kao svaki drugi."
+        }
+      },
+      "form": {
+        "titulo": "Novi ponavljajući račun",
+        "tituloEditar": "Izmeni {descricao}",
+        "passos": {
+          "rotulo": "Koraci ponavljajućeg računa",
+          "conta": "Račun",
+          "mes": "Svakog meseca"
+        },
+        "descricaoExemplo": "Zakup prostorije",
+        "valor": "Iznos svakog meseca",
+        "dia": "Dan dospeća",
+        "diaExemplo": "10",
+        "diaObrigatorio": "Dan od 1 do {max}.",
+        "diaDica": "U mesecu bez tog dana (31. u februaru, na primer), dospeva poslednjeg dana.",
+        "inicio": "Prvi mesec",
+        "inicioDica": "Od {mes} nadalje.",
+        "inicioFixo": "Prvi mesec se ne menja.",
+        "fim": "Poslednji mesec",
+        "semFim": "Bez kraja",
+        "comFim": "Do meseca",
+        "fimObrigatorio": "Izaberite poslednji mesec.",
+        "previa": {
+          "titulo": "Šta se pojavljuje u Za plaćanje",
+          "tituloEditar": "Šta se menja",
+          "vence": "dospeva {dia}",
+          "agora": "Ovaj račun se pojavljuje u Za plaćanje čim ga napravite. | Ovi računi se pojavljuju u Za plaćanje čim ga napravite. | Ovi računi se pojavljuju u Za plaćanje čim ga napravite.",
+          "depois": "Posle toga, račun za {mes} (dospeva {dia}) pojavljuje se u {antes}, i tako svakog meseca.",
+          "primeira": "Prvi, za {mes} (dospeva {dia}), pojavljuje se u {antes}; posle toga, jedan mesečno.",
+          "proxima": "Sledeći, za {mes} (dospeva {dia}), već dolazi sa izmenom; pojavljuje se u {antes}.",
+          "ultima": "Poslednji je za {mes}."
+        },
+        "editarAviso": "Važi za mesece koji još nisu napravljeni. Računi do {mes} su već u Za plaćanje i ne menjaju se: izmenite svaki tamo.",
+        "editarAvisoSemConta": "Važi za mesece koji još nisu napravljeni.",
+        "salvar": "Sačuvaj",
+        "criar": "Napravi ponavljajući račun",
+        "salva": "Ponavljajući račun sačuvan",
+        "salvaTexto": "Važi za mesece koji još nisu napravljeni.",
+        "criada": "Ponavljajući račun napravljen",
+        "criadaTexto": "Račun za {meses} je već u Za plaćanje. | Računi za {meses} su već u Za plaćanje. | Računi za {meses} su već u Za plaćanje.",
+        "criadaSemConta": "Prvi račun se pojavljuje u Za plaćanje mesec dana pre dospeća.",
+        "erro": "Ponavljajući račun nije mogao da se sačuva.",
+        "invalido": {
+          "INICIO_NO_PASSADO": "Prvi mesec je {mes} ili kasnije.",
+          "FIM_ANTES_DO_INICIO": "Poslednji mesec ne može biti pre prvog.",
+          "FIM_NO_PASSADO": "Poslednji mesec je {mes} ili kasnije."
+        },
+        "jaEncerrada": "Ovaj ponavljajući račun je već završen. Lista je osvežena."
+      },
+      "detalhe": {
+        "titulo": "Ponavljajući račun",
+        "erro": "Ponavljajući račun nije mogao da se otvori.",
+        "porMes": "Mesečno",
+        "vence": "Dospeće",
+        "periodo": "Period",
+        "fornecedor": "Dobavljač",
+        "encerrada": "Završen: više ne pravi račune. Poslednji je bio za {mes}.",
+        "encerradaSemConta": "Završen: više ne pravi račune.",
+        "contas": "Napravljeni računi",
+        "contasDica": "Od najnovijeg ka najstarijem. Svaki se plaća u Za plaćanje.",
+        "semContas": "Još nijedan račun nije napravljen: prvi se pojavljuje u Za plaćanje mesec dana pre dospeća.",
+        "editar": "Izmeni",
+        "encerrar": "Završi"
+      },
+      "encerrar": {
+        "titulo": "Završiti {descricao}?",
+        "texto": "Prestaje da pravi račune. Oni koji su već u Za plaćanje ostaju; odmah zatim birate da li otkazujete one koji su još otvoreni.",
+        "sim": "Završi",
+        "feito": "Ponavljajući račun završen",
+        "feitoComAberto": "Ostao je {n} otvoren račun: izaberite da li ga otkazujete. | Ostala su {n} otvorena računa: izaberite da li ih otkazujete. | Ostalo je {n} otvorenih računa: izaberite da li ih otkazujete.",
+        "feitoSemAberto": "Nijedan račun nije ostao otvoren.",
+        "erro": "Ponavljajući račun nije mogao da se završi.",
+        "abertasTitulo": "Računi koji su još otvoreni",
+        "abertasTexto": "Ponavljajući račun je završen, ali ovi računi su već bili u Za plaćanje. Otkažite one koje nećete platiti.",
+        "motivo": "Razlog otkazivanja",
+        "motivoPadrao": "Ponavljanje završeno",
+        "cancelar": "Otkaži",
+        "cancelarDe": "Otkaži račun za {mes}",
+        "naoCancelou": "Račun za {mes} ne može da se otkaže ovde (ima uplatu ili je već otkazan). Pogledajte u Za plaćanje.",
+        "pronto": "Gotovo",
+        "manter": "Zadrži otvorene"
       }
     }
   }

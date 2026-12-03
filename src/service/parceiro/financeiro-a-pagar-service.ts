@@ -12,15 +12,21 @@ import type {
   AnexoDto,
   CancelarContaAPagarDto,
   ContaAPagarDto,
+  ContaGeradaDto,
   CriarContaAPagarDto,
+  CriarRecorrenciaDto,
   EditarContaAPagarDto,
   EditarParcelaAPagarDto,
+  EditarRecorrenciaDto,
+  EncerramentoDeRecorrenciaDto,
   EstornarLancamentoDto,
   ItemAPagarDto,
   PaginaDeContasAPagarDto,
+  PaginaDeRecorrenciasDto,
   PagarParcelaDto,
   ParcelaAPagarDto,
   ParcelaInformadaDto,
+  RecorrenciaDto,
   TotaisAPagarDto,
   UrlDoAnexoDaContaDto,
 } from '../contrato/openapi'
@@ -275,5 +281,89 @@ export async function removerAnexoDaContaAPagar(
   await apiFetch<unknown>(
     doParceiro(daConta(contaId, `/anexos/${encodeURIComponent(anexoId)}`), params),
     { method: 'DELETE' },
+  )
+}
+
+/* ---------------------------------------------------------------------- as recorrentes */
+
+const RECORRENCIAS = `${FINANCEIRO}/recorrencias`
+
+function daRecorrencia(id: string, resto = '') {
+  return `${RECORRENCIAS}/${encodeURIComponent(id)}${resto}`
+}
+
+export type Recorrencia = RecorrenciaDto
+export type ContaGerada = ContaGeradaDto
+export type NovaRecorrencia = CriarRecorrenciaDto
+export type EdicaoDaRecorrencia = EditarRecorrenciaDto
+export type RecorrenciaEncerrada = EncerramentoDeRecorrenciaDto
+export type PaginaDeRecorrencias = PaginaDeRecorrenciasDto
+
+export type FiltroDeRecorrencias = 'ATIVAS' | 'ENCERRADAS' | 'TODAS'
+export const FILTROS_DE_RECORRENCIAS: readonly FiltroDeRecorrencias[] = [
+  'ATIVAS',
+  'ENCERRADAS',
+  'TODAS',
+]
+
+/** Descrição até 200; o dia do vencimento de 1 a 31 (o mês curto vence no último dia). */
+export const DESCRICAO_DA_RECORRENCIA_MAX = 200
+export const DIA_DA_RECORRENCIA_MAX = 31
+
+/** `GET /recorrencias` (financeiro.ler): as recorrentes, pelo cursor. */
+export function listarRecorrencias(
+  filtro: { situacao?: FiltroDeRecorrencias | null; cursor?: string | null } = {},
+  params?: ParceiroQuery,
+) {
+  return dados(
+    apiFetch<ApiEnvelope<PaginaDeRecorrencias>>(
+      comQuery(RECORRENCIAS, {
+        parceiroId: params?.parceiroId,
+        situacao: filtro.situacao,
+        cursor: filtro.cursor,
+      }),
+    ),
+  )
+}
+
+/** `GET /recorrencias/:id` (financeiro.ler): a recorrente com as 24 contas geradas mais recentes. */
+export function obterRecorrencia(id: string, params?: ParceiroQuery) {
+  return dados(apiFetch<ApiEnvelope<Recorrencia>>(doParceiro(daRecorrencia(id), params)))
+}
+
+/**
+ * `POST /recorrencias` (financeiro.gerir), com `Idempotency-Key`. O início é este mês ou depois
+ * (`RECORRENCIA_INVALIDA` `INICIO_NO_PASSADO`, com o `mesAtual`); o fim, se houver, não vem antes
+ * (`FIM_ANTES_DO_INICIO`). Ao criar, as contas deste mês e do seguinte já nascem.
+ */
+export function criarRecorrencia(corpo: NovaRecorrencia, chave: string, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<Recorrencia>>(
+      doParceiro(RECORRENCIAS, params),
+      comIdempotencia(chave, json('POST', corpo)),
+    ),
+  )
+}
+
+/**
+ * `PATCH /recorrencias/:id` (financeiro.gerir): vale só para os meses ainda não gerados. Encerrada:
+ * `RECORRENCIA_ENCERRADA`; fim no passado ou antes do início: `RECORRENCIA_INVALIDA`.
+ */
+export function editarRecorrencia(id: string, corpo: EdicaoDaRecorrencia, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<Recorrencia>>(doParceiro(daRecorrencia(id), params), json('PATCH', corpo)),
+  )
+}
+
+/**
+ * `POST /recorrencias/:id/encerrar` (financeiro.gerir): para de gerar e devolve as `contasEmAberto`
+ * (deste mês em diante) para a tela oferecer cancelar uma a uma.
+ */
+export function encerrarRecorrencia(id: string, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<RecorrenciaEncerrada>>(
+      doParceiro(daRecorrencia(id, '/encerrar'), params),
+      json('POST', {}),
+    ),
   )
 }

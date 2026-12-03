@@ -10320,7 +10320,8 @@
       "fechamentosDeRepasse": "Fechamentos",
       "meuRepasse": "Meu repasse",
       "agendaDeRecebiveis": "Agenda",
-      "conciliacao": "Conciliação"
+      "conciliacao": "Conciliação",
+      "recorrentes": "Recorrentes"
     },
     "abasAria": "Telas de {destino}",
     "secoes": {
@@ -19029,6 +19030,125 @@
           "jaTeveBaixa": "Estas parcelas já tiveram baixa. Veja em Conciliadas.",
           "periodoFechado": "O financeiro deste período está fechado: não dá para dar baixa nesta data."
         }
+      }
+    },
+    "recorrentes": {
+      "resumo": "Aluguel, internet, contador: o que se repete todo mês. A conta de cada mês aparece sozinha em A pagar um mês antes de vencer.",
+      "nova": "Nova recorrente",
+      "lista": "Contas recorrentes",
+      "erro": "Não deu para carregar as contas recorrentes.",
+      "porMes": "por mês",
+      "encerradaSelo": "Encerrada",
+      "todoDia": "Todo dia {dia}",
+      "periodoAte": "De {inicio} a {fim}",
+      "periodoSemFim": "De {inicio} em diante, sem fim",
+      "e": "e",
+      "filtro": {
+        "rotulo": "Situação",
+        "ATIVAS": "Ativas",
+        "ENCERRADAS": "Encerradas",
+        "TODAS": "Todas"
+      },
+      "vazio": {
+        "titulo": "Nenhuma conta recorrente",
+        "texto": "Contas que se repetem todo mês aparecem sozinhas um mês antes de vencer.",
+        "filtro": "Nenhuma recorrente nesta situação"
+      },
+      "guia": {
+        "titulo": "Como funcionam as recorrentes",
+        "criar": {
+          "titulo": "Cadastre a conta fixa",
+          "texto": "O aluguel, a internet ou o contador: o valor, o dia do vencimento e o primeiro mês."
+        },
+        "aparece": {
+          "titulo": "A conta aparece sozinha",
+          "texto": "A deste mês e a do próximo já nascem; depois, cada uma aparece em A pagar um mês antes de vencer."
+        },
+        "pagar": {
+          "titulo": "Pague em A pagar",
+          "texto": "A conta de cada mês se paga, se edita e se cancela como qualquer outra."
+        }
+      },
+      "form": {
+        "titulo": "Nova conta recorrente",
+        "tituloEditar": "Editar {descricao}",
+        "passos": {
+          "rotulo": "Passos da recorrente",
+          "conta": "A conta",
+          "mes": "Todo mês"
+        },
+        "descricaoExemplo": "Aluguel da sala",
+        "valor": "Valor de cada mês",
+        "dia": "Dia do vencimento",
+        "diaExemplo": "10",
+        "diaObrigatorio": "Um dia de 1 a {max}.",
+        "diaDica": "No mês sem esse dia (31 em fevereiro, por exemplo), vence no último dia.",
+        "inicio": "Primeiro mês",
+        "inicioDica": "De {mes} em diante.",
+        "inicioFixo": "O primeiro mês não muda.",
+        "fim": "Último mês",
+        "semFim": "Sem fim",
+        "comFim": "Até um mês",
+        "fimObrigatorio": "Escolha o último mês.",
+        "previa": {
+          "titulo": "O que aparece em A pagar",
+          "tituloEditar": "O que muda",
+          "vence": "vence {dia}",
+          "agora": "Esta conta já aparece em A pagar ao criar. | Estas contas já aparecem em A pagar ao criar.",
+          "depois": "Depois, a de {mes} (vence {dia}) aparece em {antes}, e assim todo mês.",
+          "primeira": "A primeira, de {mes} (vence {dia}), aparece em {antes}; depois, uma por mês.",
+          "proxima": "A próxima, de {mes} (vence {dia}), já sai com o que mudou; ela aparece em {antes}.",
+          "ultima": "A última é a de {mes}."
+        },
+        "editarAviso": "Vale para os meses ainda não gerados. As contas até {mes} já estão em A pagar e não mudam: mude cada uma lá.",
+        "editarAvisoSemConta": "Vale para os meses ainda não gerados.",
+        "salvar": "Salvar",
+        "criar": "Criar recorrente",
+        "salva": "Recorrente salva",
+        "salvaTexto": "Vale para os meses ainda não gerados.",
+        "criada": "Recorrente criada",
+        "criadaTexto": "A conta de {meses} já está em A pagar. | As contas de {meses} já estão em A pagar.",
+        "criadaSemConta": "A primeira conta aparece em A pagar um mês antes de vencer.",
+        "erro": "Não deu para salvar a recorrente.",
+        "invalido": {
+          "INICIO_NO_PASSADO": "O primeiro mês é {mes} ou depois.",
+          "FIM_ANTES_DO_INICIO": "O último mês não pode vir antes do primeiro.",
+          "FIM_NO_PASSADO": "O último mês é {mes} ou depois."
+        },
+        "jaEncerrada": "Esta recorrente já foi encerrada. A lista foi atualizada."
+      },
+      "detalhe": {
+        "titulo": "Conta recorrente",
+        "erro": "Não deu para abrir a recorrente.",
+        "porMes": "Por mês",
+        "vence": "Vencimento",
+        "periodo": "Período",
+        "fornecedor": "Fornecedor",
+        "encerrada": "Encerrada: não gera mais contas. A última foi a de {mes}.",
+        "encerradaSemConta": "Encerrada: não gera mais contas.",
+        "contas": "Contas geradas",
+        "contasDica": "Da mais recente para a mais antiga. Cada uma se paga em A pagar.",
+        "semContas": "Nenhuma conta gerada ainda: a primeira aparece em A pagar um mês antes de vencer.",
+        "editar": "Editar",
+        "encerrar": "Encerrar"
+      },
+      "encerrar": {
+        "titulo": "Encerrar {descricao}?",
+        "texto": "Ela para de gerar contas. As que já estão em A pagar ficam; logo depois, você escolhe se cancela as que seguem em aberto.",
+        "sim": "Encerrar",
+        "feito": "Recorrente encerrada",
+        "feitoComAberto": "Sobrou {n} conta em aberto: escolha se cancela. | Sobraram {n} contas em aberto: escolha se cancela.",
+        "feitoSemAberto": "Nenhuma conta ficou em aberto.",
+        "erro": "Não deu para encerrar a recorrente.",
+        "abertasTitulo": "Contas que seguem em aberto",
+        "abertasTexto": "A recorrente foi encerrada, mas estas contas já estavam em A pagar. Cancele as que não vai pagar.",
+        "motivo": "Motivo do cancelamento",
+        "motivoPadrao": "Recorrência encerrada",
+        "cancelar": "Cancelar",
+        "cancelarDe": "Cancelar a conta de {mes}",
+        "naoCancelou": "A conta de {mes} não pode ser cancelada aqui (tem pagamento ou já foi cancelada). Veja em A pagar.",
+        "pronto": "Pronto",
+        "manter": "Manter as abertas"
       }
     }
   }

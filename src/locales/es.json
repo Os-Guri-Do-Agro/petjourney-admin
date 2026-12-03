@@ -10320,7 +10320,8 @@
       "fechamentosDeRepasse": "Liquidaciones",
       "meuRepasse": "Mi participación",
       "agendaDeRecebiveis": "Agenda",
-      "conciliacao": "Conciliación"
+      "conciliacao": "Conciliación",
+      "recorrentes": "Recurrentes"
     },
     "abasAria": "Pantallas de {destino}",
     "secoes": {
@@ -19029,6 +19030,125 @@
           "jaTeveBaixa": "Estas cuotas ya se dieron de baja. Míralas en Conciliadas.",
           "periodoFechado": "Las finanzas de este período están cerradas: no se puede dar de baja en esta fecha."
         }
+      }
+    },
+    "recorrentes": {
+      "resumo": "Alquiler, internet, contador: lo que se repite cada mes. La cuenta de cada mes aparece sola en Por pagar un mes antes de vencer.",
+      "nova": "Nueva recurrente",
+      "lista": "Cuentas recurrentes",
+      "erro": "No se pudieron cargar las cuentas recurrentes.",
+      "porMes": "al mes",
+      "encerradaSelo": "Finalizada",
+      "todoDia": "Todos los días {dia}",
+      "periodoAte": "De {inicio} a {fim}",
+      "periodoSemFim": "De {inicio} en adelante, sin fin",
+      "e": "y",
+      "filtro": {
+        "rotulo": "Estado",
+        "ATIVAS": "Activas",
+        "ENCERRADAS": "Finalizadas",
+        "TODAS": "Todas"
+      },
+      "vazio": {
+        "titulo": "Ninguna cuenta recurrente",
+        "texto": "Las cuentas que se repiten cada mes aparecen solas un mes antes de vencer.",
+        "filtro": "Ninguna recurrente en este estado"
+      },
+      "guia": {
+        "titulo": "Cómo funcionan las recurrentes",
+        "criar": {
+          "titulo": "Registra la cuenta fija",
+          "texto": "El alquiler, internet o el contador: el importe, el día de vencimiento y el primer mes."
+        },
+        "aparece": {
+          "titulo": "La cuenta aparece sola",
+          "texto": "La de este mes y la del próximo se crean enseguida; después, cada una aparece en Por pagar un mes antes de vencer."
+        },
+        "pagar": {
+          "titulo": "Págala en Por pagar",
+          "texto": "La cuenta de cada mes se paga, se edita y se cancela como cualquier otra."
+        }
+      },
+      "form": {
+        "titulo": "Nueva cuenta recurrente",
+        "tituloEditar": "Editar {descricao}",
+        "passos": {
+          "rotulo": "Pasos de la recurrente",
+          "conta": "La cuenta",
+          "mes": "Cada mes"
+        },
+        "descricaoExemplo": "Alquiler del local",
+        "valor": "Importe de cada mes",
+        "dia": "Día de vencimiento",
+        "diaExemplo": "10",
+        "diaObrigatorio": "Un día del 1 al {max}.",
+        "diaDica": "En el mes sin ese día (31 en febrero, por ejemplo), vence el último día.",
+        "inicio": "Primer mes",
+        "inicioDica": "De {mes} en adelante.",
+        "inicioFixo": "El primer mes no cambia.",
+        "fim": "Último mes",
+        "semFim": "Sin fin",
+        "comFim": "Hasta un mes",
+        "fimObrigatorio": "Elige el último mes.",
+        "previa": {
+          "titulo": "Lo que aparece en Por pagar",
+          "tituloEditar": "Lo que cambia",
+          "vence": "vence el {dia}",
+          "agora": "Esta cuenta aparece en Por pagar al crearla. | Estas cuentas aparecen en Por pagar al crearla.",
+          "depois": "Después, la de {mes} (vence el {dia}) aparece en {antes}, y así cada mes.",
+          "primeira": "La primera, de {mes} (vence el {dia}), aparece en {antes}; después, una por mes.",
+          "proxima": "La próxima, de {mes} (vence el {dia}), ya sale con el cambio; aparece en {antes}.",
+          "ultima": "La última es la de {mes}."
+        },
+        "editarAviso": "Vale para los meses que aún no se crearon. Las cuentas hasta {mes} ya están en Por pagar y no cambian: edita cada una allí.",
+        "editarAvisoSemConta": "Vale para los meses que aún no se crearon.",
+        "salvar": "Guardar",
+        "criar": "Crear recurrente",
+        "salva": "Recurrente guardada",
+        "salvaTexto": "Vale para los meses que aún no se crearon.",
+        "criada": "Recurrente creada",
+        "criadaTexto": "La cuenta de {meses} ya está en Por pagar. | Las cuentas de {meses} ya están en Por pagar.",
+        "criadaSemConta": "La primera cuenta aparece en Por pagar un mes antes de vencer.",
+        "erro": "No se pudo guardar la recurrente.",
+        "invalido": {
+          "INICIO_NO_PASSADO": "El primer mes es {mes} o después.",
+          "FIM_ANTES_DO_INICIO": "El último mes no puede ser anterior al primero.",
+          "FIM_NO_PASSADO": "El último mes es {mes} o después."
+        },
+        "jaEncerrada": "Esta recurrente ya se finalizó. La lista se actualizó."
+      },
+      "detalhe": {
+        "titulo": "Cuenta recurrente",
+        "erro": "No se pudo abrir la recurrente.",
+        "porMes": "Al mes",
+        "vence": "Vencimiento",
+        "periodo": "Período",
+        "fornecedor": "Proveedor",
+        "encerrada": "Finalizada: ya no crea cuentas. La última fue la de {mes}.",
+        "encerradaSemConta": "Finalizada: ya no crea cuentas.",
+        "contas": "Cuentas creadas",
+        "contasDica": "De la más reciente a la más antigua. Cada una se paga en Por pagar.",
+        "semContas": "Todavía no se creó ninguna cuenta: la primera aparece en Por pagar un mes antes de vencer.",
+        "editar": "Editar",
+        "encerrar": "Finalizar"
+      },
+      "encerrar": {
+        "titulo": "¿Finalizar {descricao}?",
+        "texto": "Deja de crear cuentas. Las que ya están en Por pagar se quedan; enseguida eliges si cancelas las que siguen pendientes.",
+        "sim": "Finalizar",
+        "feito": "Recurrente finalizada",
+        "feitoComAberto": "Quedó {n} cuenta pendiente: elige si la cancelas. | Quedaron {n} cuentas pendientes: elige si las cancelas.",
+        "feitoSemAberto": "No quedó ninguna cuenta pendiente.",
+        "erro": "No se pudo finalizar la recurrente.",
+        "abertasTitulo": "Cuentas que siguen pendientes",
+        "abertasTexto": "La recurrente se finalizó, pero estas cuentas ya estaban en Por pagar. Cancela las que no vas a pagar.",
+        "motivo": "Motivo de la cancelación",
+        "motivoPadrao": "Recurrencia finalizada",
+        "cancelar": "Cancelar",
+        "cancelarDe": "Cancelar la cuenta de {mes}",
+        "naoCancelou": "La cuenta de {mes} no se puede cancelar aquí (tiene un pago o ya se canceló). Mírala en Por pagar.",
+        "pronto": "Listo",
+        "manter": "Mantener las pendientes"
       }
     }
   }
