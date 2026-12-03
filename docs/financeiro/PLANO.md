@@ -20,8 +20,9 @@ durante o teste (e perde no fim). O hotel da conta demo está desligado (só con
 | **Recebíveis** | Gestão | `financeiro.ler` | Agenda e Conciliação (dar baixa, desfazer e ler o extrato OFX ou CSV com `financeiro.gerir`) |
 | **Notas fiscais** | Gestão | `fiscal.emitir` | Notas, Configuração fiscal |
 
-A configuração do financeiro (contas da clínica, maquininhas, convênios, chaves Pix, plano de contas)
-mora numa tela própria, aberta pelo botão "Configurar" do Caixa e do Financeiro.
+A configuração do financeiro (contas da clínica, maquininhas, convênios, chaves Pix, plano de contas,
+fechamento do mês) mora numa tela própria, aberta pelo botão "Configurar" do Caixa e do Financeiro.
+Com algo fechado, o aviso "Fechado até…" fica no alto das abas do Financeiro e leva ao fechamento.
 
 Rotas: o balcão em `/clinica/caixa/*` (a conta em `/clinica/caixa/conta/:id`), a gestão em
 `/clinica/financeiro/*`. O protótipo de 18/11 (`src/features/financeiro`, dados ilustrativos)
@@ -83,13 +84,13 @@ textos em `financeiro.*` nos 6 idiomas.
 | 47 | PJ-2PH1SL | Financeiro › Recorrentes (aba nova): aluguel, internet e contador cadastrados uma vez; a gaveta mostra o que nasce ao criar (o mês corrente e o seguinte, o mês curto no último dia, o aviso de fim de semana) e, na edição, que vale só para os meses não gerados (manda só o que mudou); o detalhe lista as contas geradas e, ao encerrar, oferece cancelar uma a uma as que seguem em aberto | Feito, em teste |
 | 48 | PJ-3BCTOP | Caixa e banco › Ajustar saldo: cada banco e o cofre (nunca a gaveta) abrem o mesmo formulário do saldo inicial, que também lança a diferença do extrato (entrou ou saiu, descrição, categoria opcional; sem categoria fica fora do DRE) e mostra como fica o saldo de hoje; cofre sem saldo diz quanto tem; o estorno com motivo segue no extrato | Feito, em teste |
 | 49 | PJ-C6OJS3 | Caixa e banco › Transferir: do cofre padrão para o banco padrão por padrão, De e Para sem a gaveta e sem repetir a conta, prévia das duas pernas, descrição sugerida; cofre sem saldo diz quanto tem; no extrato, "Estornar" na perna da transferência feita aqui desfaz as duas (a perna da sangria e do suprimento, forma Dinheiro, não) | Feito, em teste |
+| 50 | PJ-8P3WFE | Configuração › Fechamento: fechar até um dia (só até ontem, só para frente, abre no fim do mês passado), reabrir até um dia antes ou tudo com motivo, histórico com quem, quando e o motivo; o aviso fixo "Fechado até…" no alto das abas do Financeiro; FUTURO, PARA_TRAS e NAO_VOLTA no dia | Feito, em teste |
 
 ## Fila (na ordem das dependências)
 
 > Retomado em 03/12/2026, depois da pausa. O dev não tem token da Focus NFe: a emissão real
 > (autorizada, PDF, XML, cancelar) fica com a resposta simulada e "não conferido com token real".
 
-50. PJ-8P3WFE fechar o mês para o contador
 51. PJ-FYDX01 DRE mês a mês
 52. PJ-WYK9CU fluxo de caixa realizado e previsto
 53. PJ-SKSSL9 relatório de atraso do a receber e do a pagar
