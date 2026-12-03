@@ -35,10 +35,12 @@ vi.mock('@/service/parceiro/financeiro-service', async (importOriginal) => ({
   ...(await importOriginal<Servico>()),
   ...servico,
 }))
+const permissoes = vi.hoisted(() => ({ lista: new Set<string>() }))
+
 vi.mock('@/composables/useParceiroPortal', () => ({
   useParceiroPortal: () => ({
     parceiroQuery: () => ({ parceiroId: 'p1' }),
-    store: { temPermissao: () => false },
+    store: { temPermissao: (p: string) => permissoes.lista.has(p) },
   }),
 }))
 vi.mock('@/composables/useFusoDaClinica', async () => {
@@ -141,6 +143,7 @@ const global = {
     ReceberGaveta: true,
     FecharContaGaveta: true,
     DescontoGaveta: true,
+    EstornoGaveta: true,
     ItemDaContaGaveta: true,
     ConfirmActionDialog: {
       props: ['visible'],
@@ -152,6 +155,7 @@ const global = {
 }
 
 beforeEach(() => {
+  permissoes.lista = new Set()
   for (const funcao of Object.values(servico)) funcao.mockReset()
   vi.stubGlobal(
     'fetch',
@@ -319,5 +323,79 @@ describe('editar item', () => {
       { descontoCentavos: 1000 },
       { parceiroId: 'p1' },
     )
+  })
+})
+
+describe('estornar pagamento (PJ-MGEYFI)', () => {
+  const pagamentos = [
+    {
+      id: 'r1',
+      forma: 'PIX',
+      valorCentavos: 3000,
+      trocoCentavos: 0,
+      parcelas: 1,
+      bandeira: null,
+      comandaId: 'c1',
+      parcelaAReceberId: null,
+      estornoDeId: null,
+      estornado: true,
+      competencia: '2026-12-02',
+      registradoEm: '2026-12-02T12:00:00Z',
+    },
+    {
+      id: 'r2',
+      forma: 'PIX',
+      valorCentavos: -3000,
+      trocoCentavos: 0,
+      parcelas: 1,
+      bandeira: null,
+      comandaId: 'c1',
+      parcelaAReceberId: null,
+      estornoDeId: 'r1',
+      estornado: false,
+      competencia: '2026-12-02',
+      registradoEm: '2026-12-02T12:05:00Z',
+    },
+    {
+      id: 'r3',
+      forma: 'PIX',
+      valorCentavos: 2000,
+      trocoCentavos: 0,
+      parcelas: 1,
+      bandeira: null,
+      comandaId: 'c1',
+      parcelaAReceberId: null,
+      estornoDeId: null,
+      estornado: false,
+      competencia: '2026-12-02',
+      registradoEm: '2026-12-02T12:10:00Z',
+    },
+  ] as Conta['recebimentos']
+
+  it('quem gere o financeiro vê "Estornar" só no pagamento que ainda vale', async () => {
+    permissoes.lista = new Set(['financeiro.gerir'])
+    servico.obterConta.mockResolvedValue(conta({ recebimentos: pagamentos }))
+
+    const tela = mount(ContaDoCliente, { props: { id: 'c1' }, global })
+    montados.push(tela)
+    await flushPromises()
+
+    expect(tela.findAll('[data-estornar]')).toHaveLength(1)
+    const linhas = tela.findAll('.ct__pagamento')
+    expect(linhas[0]!.classes()).toContain('ct__pagamento--estornado')
+    expect(linhas[0]!.text()).toContain('Estornado')
+    expect(linhas[1]!.text()).toContain('Estorno (Pix)')
+    expect(linhas[1]!.classes()).not.toContain('ct__pagamento--estornado')
+  })
+
+  it('a recepção (sem financeiro.gerir) não vê "Estornar"', async () => {
+    servico.obterConta.mockResolvedValue(conta({ recebimentos: pagamentos }))
+
+    const tela = mount(ContaDoCliente, { props: { id: 'c1' }, global })
+    montados.push(tela)
+    await flushPromises()
+
+    expect(tela.findAll('[data-estornar]')).toHaveLength(0)
+    expect(tela.text()).toContain('Pagamentos')
   })
 })

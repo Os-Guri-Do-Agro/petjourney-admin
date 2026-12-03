@@ -17344,6 +17344,22 @@
       "observacao": "Observação (opcional)",
       "observacaoExemplo": "Ex.: quebra de troco",
       "conferir": "Conferir"
+    },
+    "estorno": {
+      "titulo": "Estornar pagamento",
+      "acao": "Estornar",
+      "acaoDe": "Estornar o pagamento em {forma} de {valor}",
+      "estornado": "Estornado",
+      "linha": "Estorno ({forma})",
+      "dica": "O pagamento fica na conta, riscado, e a conta volta a dever o valor.",
+      "dicaDinheiro": "O pagamento fica na conta, riscado, e a conta volta a dever o valor. O dinheiro sai do seu caixa aberto.",
+      "motivo": "Motivo do estorno",
+      "motivoExemplo": "Ex.: cobrado em dobro na maquininha",
+      "motivoCurto": "Escreva o motivo com {min} a {max} letras.",
+      "confirmar": "Estornar {valor}",
+      "erro": "Não deu para estornar o pagamento.",
+      "congelado": "Este pagamento já foi conciliado. Desfaça a conciliação antes de estornar.",
+      "feito": "Pagamento estornado"
     }
   }
 }

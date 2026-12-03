@@ -17344,6 +17344,22 @@
       "observacao": "Note (optional)",
       "observacaoExemplo": "E.g. change shortfall",
       "conferir": "Review"
+    },
+    "estorno": {
+      "titulo": "Refund payment",
+      "acao": "Refund",
+      "acaoDe": "Refund the {forma} payment of {valor}",
+      "estornado": "Refunded",
+      "linha": "Refund ({forma})",
+      "dica": "The payment stays on the bill, struck through, and the bill owes the amount again.",
+      "dicaDinheiro": "The payment stays on the bill, struck through, and the bill owes the amount again. The cash comes out of your open till.",
+      "motivo": "Reason for the refund",
+      "motivoExemplo": "E.g. charged twice on the card machine",
+      "motivoCurto": "Write the reason with {min} to {max} characters.",
+      "confirmar": "Refund {valor}",
+      "erro": "Couldn't refund the payment.",
+      "congelado": "This payment has already been reconciled. Undo the reconciliation before refunding.",
+      "feito": "Payment refunded"
     }
   }
 }

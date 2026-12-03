@@ -17344,6 +17344,22 @@
       "observacao": "Napomena (nije obavezno)",
       "observacaoExemplo": "Npr.: manjak kusura",
       "conferir": "Proveri"
+    },
+    "estorno": {
+      "titulo": "Storniraj uplatu",
+      "acao": "Storniraj",
+      "acaoDe": "Storniraj uplatu ({forma}) od {valor}",
+      "estornado": "Stornirano",
+      "linha": "Storno ({forma})",
+      "dica": "Uplata ostaje na računu, precrtana, a račun ponovo duguje iznos.",
+      "dicaDinheiro": "Uplata ostaje na računu, precrtana, a račun ponovo duguje iznos. Gotovina izlazi iz vaše otvorene kase.",
+      "motivo": "Razlog storna",
+      "motivoExemplo": "Npr.: naplaćeno dvaput na terminalu",
+      "motivoCurto": "Napišite razlog sa {min} do {max} znakova.",
+      "confirmar": "Storniraj {valor}",
+      "erro": "Nije moguće stornirati uplatu.",
+      "congelado": "Ova uplata je već usklađena. Poništite usklađivanje pre storna.",
+      "feito": "Uplata stornirana"
     }
   }
 }

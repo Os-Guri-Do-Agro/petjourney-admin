@@ -21,6 +21,7 @@ import { RouterLink } from 'vue-router'
 
 import ConfirmActionDialog from '@/components/common/ConfirmActionDialog.vue'
 import DescontoGaveta from '@/components/financeiro/DescontoGaveta.vue'
+import EstornoGaveta from '@/components/financeiro/EstornoGaveta.vue'
 import FecharContaGaveta from '@/components/financeiro/FecharContaGaveta.vue'
 import ItemDaContaGaveta from '@/components/financeiro/ItemDaContaGaveta.vue'
 import LancarItensGaveta from '@/components/financeiro/LancarItensGaveta.vue'
@@ -41,6 +42,7 @@ import {
   tirarItemDaConta,
   type ContaDoCliente,
   type ItemDaConta,
+  type RecebimentoDaConta,
   type RecebimentoRegistrado,
   type ResumoDaConta,
   type TipoDeItem,
@@ -50,7 +52,7 @@ const props = defineProps<{ id: string }>()
 
 const { t } = useI18n()
 const toast = useToast()
-const { parceiroQuery } = useParceiroPortal()
+const { store, parceiroQuery } = useParceiroPortal()
 const { reais, intl } = useDinheiro()
 const rotulos = useRotulosDoFinanceiro()
 
@@ -244,6 +246,34 @@ function editar(item: ItemDaConta) {
 const receberAberta = ref(false)
 const fecharAberta = ref(false)
 const descontoAberto = ref(false)
+
+/*
+ * Estornar (PJ-MGEYFI): só quem gere o financeiro, em pagamento que ainda não foi estornado e que
+ * não é ele mesmo um estorno. O estornado fica na lista, riscado; a linha do estorno vem negativa.
+ */
+const podeEstornar = computed(() => store.temPermissao('financeiro.gerir'))
+const estornoAberto = ref(false)
+const aEstornar = ref<RecebimentoDaConta | null>(null)
+
+function estornavel(r: RecebimentoDaConta) {
+  return podeEstornar.value && !r.estornado && !r.estornoDeId && r.valorCentavos > 0
+}
+
+function estornar(r: RecebimentoDaConta) {
+  aEstornar.value = r
+  estornoAberto.value = true
+}
+
+function aoEstornar() {
+  toast.add({ severity: 'success', summary: t('financeiro.estorno.feito'), life: 3000 })
+  void carregar()
+}
+
+function tituloDoPagamento(r: RecebimentoDaConta) {
+  return r.estornoDeId
+    ? t('financeiro.estorno.linha', { forma: rotulos.forma(r.forma) })
+    : rotulos.forma(r.forma)
+}
 
 function aoFechar() {
   void carregar()
@@ -528,13 +558,38 @@ function aoMudar(novo: ResumoDaConta) {
               v-for="r in conta.recebimentos"
               :key="r.id"
               class="ui-linha ct__pagamento"
-              :class="{ 'ct__pagamento--estornado': r.estornado || r.estornoDeId }"
+              :class="{
+                'ct__pagamento--estornado': r.estornado,
+                'ct__pagamento--estorno': r.estornoDeId,
+              }"
             >
               <span class="ui-linha__texto">
-                <strong class="ui-linha__titulo">{{ rotulos.forma(r.forma) }}</strong>
+                <strong class="ui-linha__titulo ct__forma">
+                  {{ tituloDoPagamento(r) }}
+                  <span v-if="r.estornado" class="ui-selo ui-selo--contorno">{{
+                    t('financeiro.estorno.estornado')
+                  }}</span>
+                </strong>
                 <span class="ui-linha__meta">{{ rotulos.diaEHora(r.registradoEm) }}</span>
               </span>
               <strong class="ui-num">{{ reais(r.valorCentavos) }}</strong>
+              <Button
+                v-if="estornavel(r)"
+                type="button"
+                size="small"
+                severity="secondary"
+                outlined
+                icon="ph ph-arrow-counter-clockwise"
+                :label="t('financeiro.estorno.acao')"
+                :aria-label="
+                  t('financeiro.estorno.acaoDe', {
+                    forma: rotulos.forma(r.forma),
+                    valor: reais(r.valorCentavos),
+                  })
+                "
+                data-estornar
+                @click="estornar(r)"
+              />
             </li>
           </ul>
         </section>
@@ -607,6 +662,12 @@ function aoMudar(novo: ResumoDaConta) {
       :a-receber="aReceberNaConta"
       @recebido="aoReceber"
       @mudou="carregar"
+    />
+    <EstornoGaveta
+      v-if="podeEstornar"
+      v-model:visible="estornoAberto"
+      :recebimento="aEstornar"
+      @estornado="aoEstornar"
     />
     <DescontoGaveta
       v-if="conta"
@@ -769,9 +830,27 @@ function aoMudar(novo: ResumoDaConta) {
   gap: 0.75rem;
 }
 
+/* O "Estornar" vai embaixo da data: os valores ficam alinhados à direita em toda linha. */
+.ct__pagamento > .p-button {
+  grid-column: 1;
+  justify-self: start;
+}
+
+.ct__forma {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
 .ct__pagamento--estornado .ui-num {
   text-decoration: line-through;
   color: var(--tinta-3);
+}
+
+.ct__pagamento--estorno .ui-linha__titulo,
+.ct__pagamento--estorno .ui-num {
+  color: var(--tinta-2);
 }
 
 @media (max-width: 760px) {

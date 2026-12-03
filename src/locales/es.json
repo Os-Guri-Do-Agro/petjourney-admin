@@ -17344,6 +17344,22 @@
       "observacao": "Observación (opcional)",
       "observacaoExemplo": "Ej.: faltante de cambio",
       "conferir": "Revisar"
+    },
+    "estorno": {
+      "titulo": "Revertir pago",
+      "acao": "Revertir",
+      "acaoDe": "Revertir el pago en {forma} de {valor}",
+      "estornado": "Revertido",
+      "linha": "Reversión ({forma})",
+      "dica": "El pago queda en la cuenta, tachado, y la cuenta vuelve a deber el valor.",
+      "dicaDinheiro": "El pago queda en la cuenta, tachado, y la cuenta vuelve a deber el valor. El efectivo sale de tu caja abierta.",
+      "motivo": "Motivo de la reversión",
+      "motivoExemplo": "Ej.: cobrado dos veces en la terminal",
+      "motivoCurto": "Escribe el motivo con {min} a {max} caracteres.",
+      "confirmar": "Revertir {valor}",
+      "erro": "No se pudo revertir el pago.",
+      "congelado": "Este pago ya fue conciliado. Deshaz la conciliación antes de revertir.",
+      "feito": "Pago revertido"
     }
   }
 }

@@ -559,6 +559,25 @@ export const FORMAS_DE_RECEBER: readonly FormaDePagamento[] = [
   'OUTRO',
 ]
 
+/** O motivo do estorno vai de 10 a 300 letras. */
+export const MOTIVO_DO_ESTORNO_MIN = 10
+export const MOTIVO_DO_ESTORNO_MAX = 300
+
+/**
+ * `POST /financeiro/recebimentos/:id/estornar` (financeiro.gerir): o pagamento não some, ganha uma
+ * linha negativa (`estornoDeId`) e fica `estornado`; a conta volta a dever. Dinheiro sai do caixa
+ * aberto de quem estorna. Repetido: `RECEBIMENTO_JA_ESTORNADO`; cartão ou convênio já liquidado na
+ * conciliação: `FINANCEIRO_CONGELADO` (`reason` PARCELA_LIQUIDADA).
+ */
+export function estornarRecebimento(id: string, motivo: string, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<RecebimentoRegistrado>>(
+      doParceiro(`${FINANCEIRO}/recebimentos/${encodeURIComponent(id)}/estornar`, params),
+      json('POST', { motivo }),
+    ),
+  )
+}
+
 /**
  * `POST /financeiro/comandas/:id/recebimentos` (caixa.operar): um pagamento (o misto são várias
  * chamadas). A `chaveIdempotencia` nasce a cada pagamento e só se repete no reenvio do MESMO
