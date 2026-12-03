@@ -323,6 +323,12 @@ const CLINICAL_BLOCKS: readonly BlocoDeModulo[] = [
         to: '/clinica/repasses/regras',
         icon: 'ph ph-handshake',
       },
+      /* A própria participação (repasse.proprio): quem atende, a gestão e o dono. */
+      {
+        key: 'espacos.abas.meuRepasse',
+        to: '/clinica/repasses/meu',
+        icon: 'ph ph-wallet',
+      },
     ],
   },
   /* A nota fiscal de serviço: as notas emitidas e a configuração fiscal (fiscal.emitir). */

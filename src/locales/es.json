@@ -10316,7 +10316,8 @@
       "regrasDeRepasse": "Reglas",
       "configuracaoFiscal": "Configuración",
       "notasEmitidas": "Facturas emitidas",
-      "fechamentosDeRepasse": "Liquidaciones"
+      "fechamentosDeRepasse": "Liquidaciones",
+      "meuRepasse": "Mi participación"
     },
     "abasAria": "Pantallas de {destino}",
     "secoes": {
@@ -18290,6 +18291,41 @@
           "sim": "Anular la liquidación",
           "botao": "Anular"
         }
+      },
+      "meu": {
+        "resumo": "Tu participación en lo que la clínica recibió por tus atenciones: en revisión, revisado y pagado.",
+        "erro": "No se pudo abrir tu participación.",
+        "semCadastro": {
+          "titulo": "Tu inicio de sesión no está vinculado a un profesional de esta clínica",
+          "texto": "Pide al gestor que vincule tu registro.",
+          "acao": "Abrir el equipo"
+        },
+        "periodo": {
+          "rotulo": "Período",
+          "d30": "30 días",
+          "d90": "90 días",
+          "d180": "180 días",
+          "d365": "12 meses"
+        },
+        "emAberto": "En revisión (puede cambiar)",
+        "aPagar": "Revisado, por cobrar",
+        "ultimoPago": "Último pagado",
+        "pagoNoAno": "Pagado en el año",
+        "pagoEm": "pagado el {dia}",
+        "status": {
+          "ABERTO": "En revisión (puede cambiar)",
+          "FECHADO": "Revisado, por cobrar",
+          "PAGO": "Pagado",
+          "CANCELADO": "Cancelado"
+        },
+        "linhas": {
+          "titulo": "Tus líneas",
+          "descricao": "Cada ítem que hiciste, lo que la clínica recibió por él y tu participación.",
+          "vazio": "Ninguna participación en este período",
+          "vazioDica": "Las líneas aparecen cuando la clínica abre la liquidación del período. Prueba un período más largo."
+        },
+        "estorno": "Devolución de pago del cliente",
+        "sobre": "sobre {valor} recibidos"
       }
     },
     "convenios": {

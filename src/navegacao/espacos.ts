@@ -253,6 +253,8 @@ const RECEITA_DA_CLINICA: ReceitaDeDestino[] = [
     abas: [
       { rota: '/clinica/repasses', chave: 'espacos.abas.fechamentosDeRepasse', exata: true },
       { rota: '/clinica/repasses/regras', chave: 'espacos.abas.regrasDeRepasse' },
+      /* Quem atende (repasse.proprio) vê só esta aba: a própria participação. */
+      { rota: '/clinica/repasses/meu', chave: 'espacos.abas.meuRepasse' },
     ],
     prefixos: ['/clinica/repasses/'],
   },

@@ -10316,7 +10316,8 @@
       "regrasDeRepasse": "Pravila",
       "configuracaoFiscal": "Podešavanja",
       "notasEmitidas": "Izdate fakture",
-      "fechamentosDeRepasse": "Obračuni"
+      "fechamentosDeRepasse": "Obračuni",
+      "meuRepasse": "Moj udeo"
     },
     "abasAria": "Ekrani: {destino}",
     "secoes": {
@@ -18290,6 +18291,41 @@
           "sim": "Poništi obračun",
           "botao": "Poništi"
         }
+      },
+      "meu": {
+        "resumo": "Vaš udeo u onome što je klinika naplatila za vaše usluge: u proveri, provereno i isplaćeno.",
+        "erro": "Nije moguće otvoriti vaš udeo.",
+        "semCadastro": {
+          "titulo": "Vaša prijava nije povezana sa profesionalcem ove klinike",
+          "texto": "Zamolite menadžera da poveže vaš profil.",
+          "acao": "Otvori tim"
+        },
+        "periodo": {
+          "rotulo": "Period",
+          "d30": "30 dana",
+          "d90": "90 dana",
+          "d180": "180 dana",
+          "d365": "12 meseci"
+        },
+        "emAberto": "U proveri (može se promeniti)",
+        "aPagar": "Provereno, za isplatu",
+        "ultimoPago": "Poslednji isplaćen",
+        "pagoNoAno": "Isplaćeno ove godine",
+        "pagoEm": "isplaćeno {dia}",
+        "status": {
+          "ABERTO": "U proveri (može se promeniti)",
+          "FECHADO": "Provereno, za isplatu",
+          "PAGO": "Isplaćeno",
+          "CANCELADO": "Otkazano"
+        },
+        "linhas": {
+          "titulo": "Vaše stavke",
+          "descricao": "Svaka usluga koju ste uradili, šta je klinika za nju naplatila i vaš udeo.",
+          "vazio": "Nema udela u ovom periodu",
+          "vazioDica": "Stavke se pojavljuju kada klinika otvori obračun za period. Probajte duži period."
+        },
+        "estorno": "Povraćaj uplate klijenta",
+        "sobre": "od {valor} naplaćeno"
       }
     },
     "convenios": {

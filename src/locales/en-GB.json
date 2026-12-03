@@ -10316,7 +10316,8 @@
       "regrasDeRepasse": "Rules",
       "configuracaoFiscal": "Settings",
       "notasEmitidas": "Issued invoices",
-      "fechamentosDeRepasse": "Settlements"
+      "fechamentosDeRepasse": "Settlements",
+      "meuRepasse": "My share"
     },
     "abasAria": "{destino} screens",
     "secoes": {
@@ -18290,6 +18291,41 @@
           "sim": "Cancel the settlement",
           "botao": "Cancel"
         }
+      },
+      "meu": {
+        "resumo": "Your share of what the clinic received for your services: being checked, checked and paid.",
+        "erro": "Couldn't open your share.",
+        "semCadastro": {
+          "titulo": "Your login isn't linked to a professional at this clinic",
+          "texto": "Ask your manager to link your profile.",
+          "acao": "Open the team"
+        },
+        "periodo": {
+          "rotulo": "Period",
+          "d30": "30 days",
+          "d90": "90 days",
+          "d180": "180 days",
+          "d365": "12 months"
+        },
+        "emAberto": "Being checked (may change)",
+        "aPagar": "Checked, to receive",
+        "ultimoPago": "Last paid",
+        "pagoNoAno": "Paid this year",
+        "pagoEm": "paid on {dia}",
+        "status": {
+          "ABERTO": "Being checked (may change)",
+          "FECHADO": "Checked, to receive",
+          "PAGO": "Paid",
+          "CANCELADO": "Cancelled"
+        },
+        "linhas": {
+          "titulo": "Your lines",
+          "descricao": "Each item you did, what the clinic received for it and your share.",
+          "vazio": "No share in this period",
+          "vazioDica": "Lines show up when the clinic opens the settlement for the period. Try a longer period."
+        },
+        "estorno": "Customer payment refund",
+        "sobre": "on {valor} received"
       }
     },
     "convenios": {

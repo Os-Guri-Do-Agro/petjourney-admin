@@ -10316,7 +10316,8 @@
       "regrasDeRepasse": "Regras",
       "configuracaoFiscal": "Configuração",
       "notasEmitidas": "Notas emitidas",
-      "fechamentosDeRepasse": "Fechamentos"
+      "fechamentosDeRepasse": "Fechamentos",
+      "meuRepasse": "Meu repasse"
     },
     "abasAria": "Telas de {destino}",
     "secoes": {
@@ -18290,6 +18291,41 @@
           "sim": "Cancelar o fechamento",
           "botao": "Cancelar"
         }
+      },
+      "meu": {
+        "resumo": "A sua participação no que a clínica recebeu dos seus atendimentos: em conferência, conferido e pago.",
+        "erro": "Não deu para abrir o seu repasse.",
+        "semCadastro": {
+          "titulo": "Seu login não está ligado a um profissional desta clínica",
+          "texto": "Peça ao gestor para ligar o seu cadastro.",
+          "acao": "Abrir a equipe"
+        },
+        "periodo": {
+          "rotulo": "Período",
+          "d30": "30 dias",
+          "d90": "90 dias",
+          "d180": "180 dias",
+          "d365": "12 meses"
+        },
+        "emAberto": "Em conferência (pode mudar)",
+        "aPagar": "Conferido, a receber",
+        "ultimoPago": "Último pago",
+        "pagoNoAno": "Pago no ano",
+        "pagoEm": "pago em {dia}",
+        "status": {
+          "ABERTO": "Em conferência (pode mudar)",
+          "FECHADO": "Conferido, a receber",
+          "PAGO": "Pago",
+          "CANCELADO": "Cancelado"
+        },
+        "linhas": {
+          "titulo": "Suas linhas",
+          "descricao": "Cada item que você fez, o que a clínica recebeu dele e a sua participação.",
+          "vazio": "Nenhuma participação neste período",
+          "vazioDica": "As linhas aparecem quando a clínica abre o fechamento do período. Tente um período maior."
+        },
+        "estorno": "Estorno de pagamento do cliente",
+        "sobre": "sobre {valor} recebidos"
       }
     },
     "convenios": {

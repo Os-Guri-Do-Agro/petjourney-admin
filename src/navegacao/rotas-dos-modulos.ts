@@ -250,6 +250,16 @@ export const ROTAS_DOS_MODULOS: readonly RotaDeModulo[] = [
     permissao: 'financeiro.ler',
     integrada: true,
   },
+  /*
+   * Meu repasse (guia "repasse", 1b): a própria participação, com `repasse.proprio` (quem atende,
+   * a recepção, a gestão e o dono). O financeiro, que não atende, vê o de todos pelos fechamentos.
+   */
+  {
+    prefixo: '/clinica/repasses/meu',
+    modulo: 'QUALQUER',
+    permissao: 'repasse.proprio',
+    integrada: true,
+  },
   /* A nota fiscal de serviço: dono, financeiro e gestão (a recepção não vê). */
   {
     prefixo: '/clinica/notas-fiscais',

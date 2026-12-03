@@ -15,7 +15,9 @@ import type {
   EncerramentoDeRegraDto,
   FechamentoDto,
   LinhaDoFechamentoDto,
+  LinhaDoMeuRepasseDto,
   ListaDeRegrasDto,
+  MeuRepasseDto,
   PaginaDeFechamentosDto,
   PaginaDeLinhasDto,
   PagarRepasseDto,
@@ -246,6 +248,38 @@ export function cancelarFechamento(id: string, motivo: string, params?: Parceiro
     apiFetch<ApiEnvelope<Fechamento>>(
       doParceiro(doFechamento(id, '/cancelar'), params),
       json('POST', { motivo }),
+    ),
+  )
+}
+
+/* ------------------------------------------------------------ o meu repasse (seção 1b) */
+
+export type MeuRepasse = MeuRepasseDto
+export type LinhaDoMeuRepasse = LinhaDoMeuRepasseDto
+
+/** Os períodos da tela "Meu repasse", em dias até hoje (a API aceita até 366; o padrão é 90). */
+export const PERIODOS_DO_MEU_REPASSE = [30, 90, 180, 365] as const
+export const PERIODO_PADRAO_DO_MEU_REPASSE = 90
+export const LINHAS_DO_MEU_REPASSE_POR_PAGINA = 50
+
+/**
+ * `GET /repasse/meu?de&ate&cursor&limit` (repasse.proprio): o resumo e as linhas da **própria**
+ * participação. Quem pede é quem aparece: nunca mande `profissionalId` (a API devolve 400). Login
+ * sem ficha de profissional volta 200 com `motivo: SEM_CADASTRO_DE_PROFISSIONAL` e o resto vazio.
+ */
+export function meuRepasse(
+  filtro: { de: string; ate: string; cursor?: string | null },
+  params?: ParceiroQuery,
+) {
+  return dados(
+    apiFetch<ApiEnvelope<MeuRepasse>>(
+      comQuery(`${REPASSE}/meu`, {
+        parceiroId: params?.parceiroId,
+        de: filtro.de,
+        ate: filtro.ate,
+        cursor: filtro.cursor,
+        limit: LINHAS_DO_MEU_REPASSE_POR_PAGINA,
+      }),
     ),
   )
 }
