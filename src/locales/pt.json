@@ -17569,6 +17569,16 @@
       "naoPendente": "Esta cobrança não está mais pendente. Gere outra, se precisar.",
       "erro": "Não deu para confirmar o Pix.",
       "erroAoCancelar": "Não deu para cancelar a cobrança."
+    },
+    "comprovantePix": {
+      "titulo": "Comprovantes ({n} de {max})",
+      "item": "Comprovante {n}",
+      "abrir": "Abrir",
+      "anexar": "Anexar comprovante",
+      "dica": "O print do app do banco (JPG, PNG, WEBP) ou o PDF do extrato, até 10 MB.",
+      "limite": "Esta cobrança já tem os 5 comprovantes possíveis.",
+      "erro": "Não deu para anexar o comprovante.",
+      "erroAoAbrir": "Não deu para abrir o comprovante."
     }
   }
 }

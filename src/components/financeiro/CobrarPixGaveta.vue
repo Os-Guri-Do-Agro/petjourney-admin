@@ -16,6 +16,7 @@
  * segundo clique volta `repetido` com o mesmo pagamento) e oferece "Recibo" e "Mandar recibo";
  * "Cancelar cobrança" tira o QR do ar. Vencida, a confirmação é recusada
  * (`PIX_COBRANCA_NAO_PENDENTE`) e a tela orienta registrar o Pix como pagamento comum.
+ * Na pendente e na confirmada, os comprovantes (PJ-KHXYOS) ficam embaixo.
  */
 import Button from 'primevue/button'
 import InputNumber from 'primevue/inputnumber'
@@ -28,6 +29,7 @@ import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 
 import CadastroGaveta from '@/components/cadastro/CadastroGaveta.vue'
+import ComprovantesDoPix from '@/components/financeiro/ComprovantesDoPix.vue'
 import { useAbrirRecibo } from '@/components/financeiro/useAbrirRecibo'
 import {
   centavosDeReais,
@@ -538,6 +540,8 @@ const titulo = computed(() =>
         </p>
         <p v-if="orientacaoDoQr" class="eg__dica">{{ orientacaoDoQr }}</p>
       </div>
+
+      <ComprovantesDoPix :cobranca-id="cobranca.id" />
     </div>
 
     <!-- Confirmado: o pagamento entrou; o recibo sai daqui. -->
@@ -573,6 +577,8 @@ const titulo = computed(() =>
           @click="mandarRecibo"
         />
       </div>
+
+      <ComprovantesDoPix :cobranca-id="confirmada.id" />
     </div>
 
     <!-- Cancelada: o QR não vale mais. -->

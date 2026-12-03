@@ -10,8 +10,11 @@ import type {
   CobrancaPixConfirmadaDto,
   CobrancaPixDto,
   CobrancaPixGeradaDto,
+  ComprovanteDePixDto,
   ConfirmarCobrancaPixDto,
   GerarCobrancaPixDto,
+  ListaDeComprovantesDePixDto,
+  UrlDoComprovanteDto,
 } from '../contrato/openapi'
 import { dados, doParceiro, FINANCEIRO, json } from './financeiro-service'
 
@@ -86,6 +89,53 @@ export function cancelarCobrancaPix(id: string, params?: ParceiroQuery) {
     apiFetch<ApiEnvelope<CobrancaPix>>(
       doParceiro(`${COBRANCAS}/${encodeURIComponent(id)}/cancelar`, params),
       { method: 'POST' },
+    ),
+  )
+}
+
+/* ------------------------------------------------------------------------------ comprovantes */
+
+export type ComprovanteDePix = ComprovanteDePixDto
+export type UrlDoComprovante = UrlDoComprovanteDto
+
+/** Até 5 comprovantes por cobrança, de até 10 MB: foto (JPG, PNG, WEBP) ou PDF do extrato. */
+export const COMPROVANTES_POR_COBRANCA = 5
+export const TAMANHO_MAX_DO_COMPROVANTE = 10 * 1024 * 1024
+export const TIPOS_DE_COMPROVANTE = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf']
+
+function dosComprovantes(id: string, resto = '') {
+  return `${COBRANCAS}/${encodeURIComponent(id)}/comprovantes${resto}`
+}
+
+/** `GET .../comprovantes`: os comprovantes da cobrança (sem o arquivo; a URL se pede um a um). */
+export function listarComprovantesPix(id: string, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<ListaDeComprovantesDePixDto>>(doParceiro(dosComprovantes(id), params)),
+  )
+}
+
+/**
+ * `POST .../comprovantes` (multipart, só o campo `file`): na cobrança pendente ou confirmada. A API
+ * lê o tipo pelo conteúdo e regrava a foto em JPEG sem metadados. Recusas:
+ * `ANEXO_FINANCEIRO_INVALIDO` (TIPO, TAMANHO, PIXELS, ILEGIVEL, ANEXOS_DEMAIS),
+ * `IMAGEM_GRANDE_DEMAIS` (422) e `PIX_COBRANCA_NAO_PENDENTE`.
+ */
+export function anexarComprovantePix(id: string, arquivo: File, params?: ParceiroQuery) {
+  const form = new FormData()
+  form.append('file', arquivo)
+  return dados(
+    apiFetch<ApiEnvelope<ComprovanteDePix>>(doParceiro(dosComprovantes(id), params), {
+      method: 'POST',
+      body: form,
+    }),
+  )
+}
+
+/** `GET .../comprovantes/:comprovanteId/url`: o link de 15 minutos do arquivo (bucket privado). */
+export function urlDoComprovantePix(id: string, comprovanteId: string, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<UrlDoComprovante>>(
+      doParceiro(dosComprovantes(id, `/${encodeURIComponent(comprovanteId)}/url`), params),
     ),
   )
 }

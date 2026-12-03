@@ -17569,6 +17569,16 @@
       "naoPendente": "Ova naplata više nije na čekanju. Napravite drugu ako treba.",
       "erro": "Nije moguće potvrditi Pix.",
       "erroAoCancelar": "Nije moguće otkazati naplatu."
+    },
+    "comprovantePix": {
+      "titulo": "Dokazi ({n} od {max})",
+      "item": "Dokaz {n}",
+      "abrir": "Otvori",
+      "anexar": "Priloži dokaz",
+      "dica": "Snimak ekrana bankovne aplikacije (JPG, PNG, WEBP) ili PDF izvoda, do 10 MB.",
+      "limite": "Ova naplata već ima 5 dozvoljenih dokaza.",
+      "erro": "Nije moguće priložiti dokaz.",
+      "erroAoAbrir": "Nije moguće otvoriti dokaz."
     }
   }
 }

@@ -17569,6 +17569,16 @@
       "naoPendente": "Este cobro ya no está pendiente. Genera otro si hace falta.",
       "erro": "No se pudo confirmar el Pix.",
       "erroAoCancelar": "No se pudo cancelar el cobro."
+    },
+    "comprovantePix": {
+      "titulo": "Comprobantes ({n} de {max})",
+      "item": "Comprobante {n}",
+      "abrir": "Abrir",
+      "anexar": "Adjuntar comprobante",
+      "dica": "La captura de la app del banco (JPG, PNG, WEBP) o el PDF del extracto, hasta 10 MB.",
+      "limite": "Este cobro ya tiene los 5 comprobantes posibles.",
+      "erro": "No se pudo adjuntar el comprobante.",
+      "erroAoAbrir": "No se pudo abrir el comprobante."
     }
   }
 }

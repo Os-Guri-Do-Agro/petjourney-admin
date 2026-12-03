@@ -17569,6 +17569,16 @@
       "naoPendente": "This charge is no longer pending. Create another if needed.",
       "erro": "Couldn't confirm the Pix.",
       "erroAoCancelar": "Couldn't cancel the charge."
+    },
+    "comprovantePix": {
+      "titulo": "Proofs ({n} of {max})",
+      "item": "Proof {n}",
+      "abrir": "Open",
+      "anexar": "Attach proof",
+      "dica": "A screenshot of the bank app (JPG, PNG, WEBP) or the statement PDF, up to 10 MB.",
+      "limite": "This charge already has the 5 allowed proofs.",
+      "erro": "Couldn't attach the proof.",
+      "erroAoAbrir": "Couldn't open the proof."
     }
   }
 }

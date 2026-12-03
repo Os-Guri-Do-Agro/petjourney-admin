@@ -97,7 +97,11 @@ async function abrir(props: Record<string, unknown> = { conta: CONTA, aReceber: 
     props: { visible: true, ...props },
     global: {
       plugins: [i18n, PrimeVue, ToastService],
-      stubs: { CadastroGaveta: GavetaFalsa, RouterLink: { template: '<a><slot /></a>' } },
+      stubs: {
+        CadastroGaveta: GavetaFalsa,
+        RouterLink: { template: '<a><slot /></a>' },
+        ComprovantesDoPix: true,
+      },
     },
   })
   montados.push(wrapper)
