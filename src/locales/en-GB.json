@@ -18415,6 +18415,107 @@
         "desligadaAviso": "Automatic invoicing off",
         "erro": "Couldn't change automatic invoicing."
       }
+    },
+    "nota": {
+      "daConta": "Invoice",
+      "botao": "Issue invoice",
+      "titulo": "Invoice for bill no. {numero}",
+      "semNota": "This bill doesn't have an invoice yet.",
+      "numero": "Invoice no. {numero}",
+      "semNumero": "Invoice being issued",
+      "emitidaEm": "Issued on {quando}",
+      "canceladaEm": "Cancelled on {quando}",
+      "criadaEm": "Requested on {quando}",
+      "status": {
+        "RASCUNHO": "Draft",
+        "EMITINDO": "Issuing",
+        "AUTORIZADA": "Authorised",
+        "REJEITADA": "Rejected",
+        "CANCELADA": "Cancelled"
+      },
+      "erro": "Couldn't check the invoice.",
+      "erroAoLer": "Couldn't read the bill's invoice.",
+      "paraQuem": "Who the invoice is for",
+      "nome": "Name",
+      "documento": "Document",
+      "email": "Email",
+      "semEmail": "No email",
+      "valores": "Amounts",
+      "servicos": "Services",
+      "desconto": "Discount",
+      "base": "Tax base",
+      "iss": "ISS ({pct})",
+      "retido": "withheld",
+      "texto": "Invoice text ({item})",
+      "adicional": "Add to the text",
+      "adicionalExemplo": "Patient: Thor",
+      "naEmpresa": "Issue to a company's CNPJ",
+      "naEmpresaDica": "When the client asks for the invoice in their company's name.",
+      "cnpj": "Company's CNPJ",
+      "razaoSocial": "Legal name",
+      "empresaInvalida": "Check the CNPJ (14 characters), the legal name and the email.",
+      "atualizar": "Update the preview",
+      "atualizarDica": "The text or the company changed: check the preview before issuing.",
+      "emitir": "Issue",
+      "pronto": "Done",
+      "verNota": "See the invoice",
+      "verNoPortal": "See on the national portal",
+      "irParaConfiguracao": "Open the tax settings",
+      "avisos": {
+        "SEM_CREDENCIAL": "The provider token is missing: connect the invoicing provider in the tax settings.",
+        "TEM_PRODUTO": "Products (food, medicine) don't go on the service invoice.",
+        "ITEM_DA_LISTA_DIFERENTE": "The bill has a service with another code (e.g. grooming). The whole invoice uses the code in the settings.",
+        "SEM_ENDERECO_DO_TOMADOR": "Invoice without the client's address (incomplete profile or another city). You can issue it.",
+        "SEM_EMAIL_DO_TOMADOR": "The client won't get the invoice by email.",
+        "HOMOLOGACAO": "Testing environment: this invoice is not a valid tax document."
+      },
+      "recusa": {
+        "FISCAL_NAO_CONFIGURADO": "The tax settings are incomplete.",
+        "FISCAL_SEM_CREDENCIAL": "Connect the invoicing provider: the token is missing in the tax settings.",
+        "NOTA_FISCAL_JA_EMITIDA": "This bill already has an invoice.",
+        "NOTA_FISCAL_TOMADOR_ANONIMIZADO": "This client's data was erased at their request. You can't issue in their name.",
+        "naoEmitivel": {
+          "COMANDA_NAO_FECHADA": "Close the bill before issuing.",
+          "SEM_SERVICO": "This bill only has products: it doesn't generate a service invoice.",
+          "VALOR_ZERO": "Bill with nothing to invoice (full discount).",
+          "DISCRIMINACAO_LONGA": "The invoice text went over {maximo} characters: shorten the added text."
+        },
+        "semTomador": {
+          "SEM_CLIENTE": "This is a counter sale with no client. To issue, use a company's CNPJ.",
+          "DOCUMENTO": "Register the client's CPF to issue the invoice in their name (or use a company's CNPJ).",
+          "NOME": "Fix the client's name in their profile before issuing."
+        },
+        "cnpjComLetras": {
+          "PRESTADOR": "The provider doesn't accept CNPJs with letters yet. Meanwhile, issue through the city hall portal (or the national issuer).",
+          "TOMADOR": "This company has a CNPJ with letters, which the provider doesn't accept yet."
+        }
+      },
+      "situacao": {
+        "emitindo": {
+          "titulo": "Issuing...",
+          "texto": "The provider is processing the invoice: it takes from seconds to a few minutes."
+        },
+        "demorando": {
+          "titulo": "The invoice is still being issued",
+          "texto": "The provider hasn't answered yet. The invoice finishes on its own and the bill shows it when it's out."
+        },
+        "contingencia": {
+          "titulo": "The invoice is queued",
+          "texto": "The invoicing provider is down. The invoice is queued and goes out on its own when it's back."
+        },
+        "autorizada": {
+          "titulo": "Invoice no. {numero} authorised",
+          "texto": "The city hall authorised the invoice."
+        },
+        "rejeitada": {
+          "titulo": "The invoice was rejected",
+          "texto": "See the reason, fix it and resend from the invoice."
+        },
+        "outra": {
+          "titulo": "Invoice recorded",
+          "texto": "Follow the invoice from the bill."
+        }
+      }
     }
   }
 }

@@ -12,10 +12,16 @@ import type { ApiEnvelope } from '../api-envelope'
 import type {
   ConfiguracaoFiscalDto,
   CredencialResumoDto,
+  EmitirNotaDto,
+  EmpresaTomadoraDto,
+  NotaFiscalDto,
+  PaginaDeNotasDto,
+  PreviaDaNotaDto,
   SalvarConfiguracaoFiscalDto,
   TesteDaCredencialDto,
 } from '../contrato/openapi'
-import { dados, doParceiro, FINANCEIRO, json } from './financeiro-service'
+import { comIdempotencia } from '../idempotencia'
+import { comQuery, dados, doParceiro, FINANCEIRO, json } from './financeiro-service'
 
 type ParceiroQuery = { parceiroId?: string | null }
 
@@ -97,4 +103,68 @@ export function testarCredencialFiscal(params?: ParceiroQuery) {
 /** `DELETE /fiscal/credencial` (204): revoga o token; a emissão para até colar outro. */
 export function removerCredencialFiscal(params?: ParceiroQuery) {
   return apiFetch<void>(doParceiro(`${FISCAL}/credencial`, params), { method: 'DELETE' })
+}
+
+/* ------------------------------------------------------------------------- a nota da conta */
+
+export type NotaFiscal = NotaFiscalDto
+export type StatusDaNota = NotaFiscalDto['status']
+export type EmpresaTomadora = EmpresaTomadoraDto
+export type NovaNota = EmitirNotaDto
+/** O contrato ainda não lista o `SEM_CREDENCIAL`, que a prévia manda quando falta o token. */
+export type AvisoDaPrevia = PreviaDaNotaDto['avisos'][number] | 'SEM_CREDENCIAL'
+export type PreviaDaNota = Omit<PreviaDaNotaDto, 'avisos'> & { avisos: AvisoDaPrevia[] }
+
+/** O texto que se acrescenta à nota vai até 300 letras (a nota inteira, até 1000). */
+export const DISCRIMINACAO_ADICIONAL_MAX = 300
+/** Depois de emitir, a tela consulta a nota a cada 10 s, por até 1 minuto. */
+export const CONSULTA_DA_NOTA_MS = 10_000
+export const CONSULTA_DA_NOTA_MAX_MS = 60_000
+
+/**
+ * `POST /fiscal/notas/previa`: confere a nota da conta fechada sem gravar nada (tomador com o CPF
+ * mascarado, valores, ISS, o texto e os avisos). Recusas: `FISCAL_NAO_CONFIGURADO` (`faltam`),
+ * `NOTA_FISCAL_NAO_EMITIVEL` (reason), `NOTA_FISCAL_SEM_TOMADOR` (reason, `faltam`),
+ * `NOTA_FISCAL_TOMADOR_ANONIMIZADO`, `FISCAL_CNPJ_ALFANUMERICO_NAO_SUPORTADO` (reason).
+ */
+export function previaDaNota(corpo: NovaNota, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<PreviaDaNota>>(
+      doParceiro(`${FISCAL}/notas/previa`, params),
+      json('POST', corpo),
+    ),
+  )
+}
+
+/**
+ * `POST /fiscal/notas` com `Idempotency-Key` (o clique duplo devolve a mesma nota): grava
+ * EMITINDO e manda ao emissor. Volta EMITINDO (`emContingencia` com o emissor fora do ar),
+ * AUTORIZADA ou REJEITADA. Além das recusas da prévia: `FISCAL_SEM_CREDENCIAL` e
+ * `NOTA_FISCAL_JA_EMITIDA` (`notaFiscalId`).
+ */
+export function emitirNota(corpo: NovaNota, chave: string, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<NotaFiscal>>(
+      doParceiro(`${FISCAL}/notas`, params),
+      comIdempotencia(chave, json('POST', corpo)),
+    ),
+  )
+}
+
+/** `GET /fiscal/notas/:id`: a nota, com `podeCancelar` e `podeReprocessar`. */
+export function obterNota(id: string, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<NotaFiscal>>(
+      doParceiro(`${FISCAL}/notas/${encodeURIComponent(id)}`, params),
+    ),
+  )
+}
+
+/** `GET /fiscal/notas?comandaId=`: todas as notas da conta (inclusive as rejeitadas), a mais nova primeiro. */
+export function listarNotasDaConta(comandaId: string, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<PaginaDeNotasDto>>(
+      comQuery(`${FISCAL}/notas`, { parceiroId: params?.parceiroId, comandaId }),
+    ),
+  )
 }

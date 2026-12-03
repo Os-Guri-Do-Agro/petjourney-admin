@@ -29,6 +29,7 @@ import { useAbrirRecibo } from '@/components/financeiro/useAbrirRecibo'
 import FecharContaGaveta from '@/components/financeiro/FecharContaGaveta.vue'
 import ItemDaContaGaveta from '@/components/financeiro/ItemDaContaGaveta.vue'
 import LancarItensGaveta from '@/components/financeiro/LancarItensGaveta.vue'
+import NotaFiscalDaConta from '@/components/financeiro/NotaFiscalDaConta.vue'
 import ReceberGaveta from '@/components/financeiro/ReceberGaveta.vue'
 import {
   detalheDoTeto,
@@ -86,6 +87,10 @@ watch(
 )
 
 const aberta = computed(() => conta.value?.status === 'ABERTA')
+/** A nota fiscal (PJ-45LH65): só na conta fechada e para quem emite (dono, financeiro, gestão). */
+const mostrarNota = computed(
+  () => conta.value?.status === 'FECHADA' && store.temPermissao('fiscal.emitir'),
+)
 
 const animais = computed(
   () => (conta.value?.pacientes ?? []) as unknown as { id: string; nome: string }[],
@@ -656,6 +661,9 @@ function aoMudar(novo: ResumoDaConta) {
             @click="cancelarAberta = true"
           />
         </section>
+
+        <!-- A nota fiscal da conta fechada -->
+        <NotaFiscalDaConta v-if="mostrarNota" :key="conta.id" :conta="conta" />
 
         <!-- Pagamentos -->
         <section

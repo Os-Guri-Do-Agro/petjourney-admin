@@ -18415,6 +18415,107 @@
         "desligadaAviso": "Emisión automática desactivada",
         "erro": "No se pudo cambiar la emisión automática."
       }
+    },
+    "nota": {
+      "daConta": "Factura",
+      "botao": "Emitir factura",
+      "titulo": "Factura de la cuenta n.º {numero}",
+      "semNota": "Esta cuenta aún no tiene factura.",
+      "numero": "Factura n.º {numero}",
+      "semNumero": "Factura en emisión",
+      "emitidaEm": "Emitida el {quando}",
+      "canceladaEm": "Anulada el {quando}",
+      "criadaEm": "Pedida el {quando}",
+      "status": {
+        "RASCUNHO": "Borrador",
+        "EMITINDO": "Emitiendo",
+        "AUTORIZADA": "Autorizada",
+        "REJEITADA": "Rechazada",
+        "CANCELADA": "Anulada"
+      },
+      "erro": "No se pudo revisar la factura.",
+      "erroAoLer": "No se pudo leer la factura de la cuenta.",
+      "paraQuem": "A nombre de quién sale la factura",
+      "nome": "Nombre",
+      "documento": "Documento",
+      "email": "Correo",
+      "semEmail": "Sin correo",
+      "valores": "Valores",
+      "servicos": "Servicios",
+      "desconto": "Descuento",
+      "base": "Base imponible",
+      "iss": "ISS ({pct})",
+      "retido": "retenido",
+      "texto": "Texto de la factura ({item})",
+      "adicional": "Agregar al texto",
+      "adicionalExemplo": "Paciente: Thor",
+      "naEmpresa": "Emitir al CNPJ de una empresa",
+      "naEmpresaDica": "Cuando el cliente pide la factura a nombre de su empresa.",
+      "cnpj": "CNPJ de la empresa",
+      "razaoSocial": "Razón social",
+      "empresaInvalida": "Revisa el CNPJ (14 caracteres), la razón social y el correo.",
+      "atualizar": "Actualizar la vista previa",
+      "atualizarDica": "Cambió el texto o la empresa: revisa la vista previa antes de emitir.",
+      "emitir": "Emitir",
+      "pronto": "Listo",
+      "verNota": "Ver la factura",
+      "verNoPortal": "Ver en el portal nacional",
+      "irParaConfiguracao": "Abrir la configuración fiscal",
+      "avisos": {
+        "SEM_CREDENCIAL": "Falta el token del emisor: conecta el emisor de facturas en la configuración fiscal.",
+        "TEM_PRODUTO": "Los productos (alimento, medicamento) no entran en la factura de servicio.",
+        "ITEM_DA_LISTA_DIFERENTE": "La cuenta tiene un servicio de otro código (ej.: baño y peluquería). Toda la factura sale con el código de la configuración.",
+        "SEM_ENDERECO_DO_TOMADOR": "Factura sin dirección del cliente (registro incompleto o de otra ciudad). Puedes emitirla.",
+        "SEM_EMAIL_DO_TOMADOR": "El cliente no recibe la factura por correo.",
+        "HOMOLOGACAO": "Ambiente de prueba: esta factura no vale como documento fiscal."
+      },
+      "recusa": {
+        "FISCAL_NAO_CONFIGURADO": "La configuración fiscal está incompleta.",
+        "FISCAL_SEM_CREDENCIAL": "Conecta el emisor de facturas: falta el token en la configuración fiscal.",
+        "NOTA_FISCAL_JA_EMITIDA": "Esta cuenta ya tiene una factura.",
+        "NOTA_FISCAL_TOMADOR_ANONIMIZADO": "Los datos de este cliente se borraron a pedido suyo. No se puede emitir a su nombre.",
+        "naoEmitivel": {
+          "COMANDA_NAO_FECHADA": "Cierra la cuenta antes de emitir.",
+          "SEM_SERVICO": "Esta cuenta solo tiene productos: no genera factura de servicio.",
+          "VALOR_ZERO": "Cuenta sin valor a facturar (descuento total).",
+          "DISCRIMINACAO_LONGA": "El texto de la factura pasó de {maximo} caracteres: acorta el texto agregado."
+        },
+        "semTomador": {
+          "SEM_CLIENTE": "Esta cuenta es de mostrador, sin cliente. Para emitir, usa el CNPJ de una empresa.",
+          "DOCUMENTO": "Registra el CPF del cliente para emitir la factura a su nombre (o usa el CNPJ de una empresa).",
+          "NOME": "Corrige el nombre del cliente en el registro antes de emitir."
+        },
+        "cnpjComLetras": {
+          "PRESTADOR": "El emisor aún no acepta CNPJ con letras. Mientras tanto, emite por el portal de la municipalidad (o el Emisor Nacional).",
+          "TOMADOR": "Esta empresa tiene CNPJ con letras, que el emisor aún no acepta."
+        }
+      },
+      "situacao": {
+        "emitindo": {
+          "titulo": "Emitiendo...",
+          "texto": "El emisor está procesando la factura: tarda de segundos a algunos minutos."
+        },
+        "demorando": {
+          "titulo": "La factura sigue en emisión",
+          "texto": "El emisor aún no respondió. La factura termina sola y la cuenta lo muestra cuando salga."
+        },
+        "contingencia": {
+          "titulo": "La factura está en la fila",
+          "texto": "El emisor de facturas está caído. La factura está en la fila y sale sola cuando vuelva."
+        },
+        "autorizada": {
+          "titulo": "Factura n.º {numero} autorizada",
+          "texto": "La municipalidad autorizó la factura."
+        },
+        "rejeitada": {
+          "titulo": "La factura fue rechazada",
+          "texto": "Mira el motivo, corrige y reenvía desde la factura."
+        },
+        "outra": {
+          "titulo": "Factura registrada",
+          "texto": "Sigue la factura desde la cuenta."
+        }
+      }
     }
   }
 }

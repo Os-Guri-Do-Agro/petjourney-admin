@@ -18415,6 +18415,107 @@
         "desligadaAviso": "Emissão automática desligada",
         "erro": "Não deu para mudar a emissão automática."
       }
+    },
+    "nota": {
+      "daConta": "Nota fiscal",
+      "botao": "Emitir nota fiscal",
+      "titulo": "Nota fiscal da conta nº {numero}",
+      "semNota": "Esta conta ainda não tem nota fiscal.",
+      "numero": "Nota nº {numero}",
+      "semNumero": "Nota em emissão",
+      "emitidaEm": "Emitida em {quando}",
+      "canceladaEm": "Cancelada em {quando}",
+      "criadaEm": "Pedida em {quando}",
+      "status": {
+        "RASCUNHO": "Rascunho",
+        "EMITINDO": "Emitindo",
+        "AUTORIZADA": "Autorizada",
+        "REJEITADA": "Rejeitada",
+        "CANCELADA": "Cancelada"
+      },
+      "erro": "Não deu para conferir a nota.",
+      "erroAoLer": "Não deu para ler a nota fiscal da conta.",
+      "paraQuem": "Para quem sai a nota",
+      "nome": "Nome",
+      "documento": "Documento",
+      "email": "E-mail",
+      "semEmail": "Sem e-mail",
+      "valores": "Valores",
+      "servicos": "Serviços",
+      "desconto": "Desconto",
+      "base": "Base de cálculo",
+      "iss": "ISS ({pct})",
+      "retido": "retido",
+      "texto": "Texto da nota ({item})",
+      "adicional": "Acrescentar ao texto",
+      "adicionalExemplo": "Paciente: Thor",
+      "naEmpresa": "Emitir no CNPJ de uma empresa",
+      "naEmpresaDica": "Quando o cliente pede a nota no nome da empresa dele.",
+      "cnpj": "CNPJ da empresa",
+      "razaoSocial": "Razão social",
+      "empresaInvalida": "Confira o CNPJ (14 caracteres), a razão social e o e-mail.",
+      "atualizar": "Atualizar a prévia",
+      "atualizarDica": "Mudou o texto ou a empresa: confira a prévia antes de emitir.",
+      "emitir": "Emitir",
+      "pronto": "Pronto",
+      "verNota": "Ver a nota",
+      "verNoPortal": "Ver no portal nacional",
+      "irParaConfiguracao": "Abrir a configuração fiscal",
+      "avisos": {
+        "SEM_CREDENCIAL": "Falta o token do emissor: conecte o emissor de notas na configuração fiscal.",
+        "TEM_PRODUTO": "Produtos (ração, medicamento) não entram na nota de serviço.",
+        "ITEM_DA_LISTA_DIFERENTE": "A conta tem serviço de outro código (ex.: banho e tosa). A nota sai toda com o código da configuração.",
+        "SEM_ENDERECO_DO_TOMADOR": "Nota sem endereço do cliente (cadastro incompleto ou de outra cidade). Pode emitir.",
+        "SEM_EMAIL_DO_TOMADOR": "O cliente não recebe a nota por e-mail.",
+        "HOMOLOGACAO": "Ambiente de teste: esta nota não vale como documento fiscal."
+      },
+      "recusa": {
+        "FISCAL_NAO_CONFIGURADO": "A configuração fiscal está incompleta.",
+        "FISCAL_SEM_CREDENCIAL": "Conecte o emissor de notas: falta o token na configuração fiscal.",
+        "NOTA_FISCAL_JA_EMITIDA": "Esta conta já tem uma nota fiscal.",
+        "NOTA_FISCAL_TOMADOR_ANONIMIZADO": "Os dados deste cliente foram apagados a pedido dele. Não dá para emitir em nome dele.",
+        "naoEmitivel": {
+          "COMANDA_NAO_FECHADA": "Feche a conta antes de emitir.",
+          "SEM_SERVICO": "Esta conta só tem produtos: não gera nota de serviço.",
+          "VALOR_ZERO": "Conta sem valor a faturar (desconto total).",
+          "DISCRIMINACAO_LONGA": "O texto da nota passou de {maximo} caracteres: encurte o texto acrescentado."
+        },
+        "semTomador": {
+          "SEM_CLIENTE": "Esta conta é de balcão, sem cliente. Para emitir, use o CNPJ de uma empresa.",
+          "DOCUMENTO": "Cadastre o CPF do cliente para emitir a nota no nome dele (ou use o CNPJ de uma empresa).",
+          "NOME": "Corrija o nome do cliente no cadastro antes de emitir."
+        },
+        "cnpjComLetras": {
+          "PRESTADOR": "O emissor ainda não aceita CNPJ com letras. Enquanto isso, emita pelo portal da prefeitura (ou o Emissor Nacional).",
+          "TOMADOR": "Esta empresa tem CNPJ com letras, que o emissor ainda não aceita."
+        }
+      },
+      "situacao": {
+        "emitindo": {
+          "titulo": "Emitindo...",
+          "texto": "O emissor está processando a nota: leva de segundos a alguns minutos."
+        },
+        "demorando": {
+          "titulo": "A nota segue em emissão",
+          "texto": "O emissor ainda não respondeu. A nota termina sozinha e a conta mostra quando sair."
+        },
+        "contingencia": {
+          "titulo": "A nota está na fila",
+          "texto": "O emissor de notas está fora do ar. A nota está na fila e sai sozinha quando ele voltar."
+        },
+        "autorizada": {
+          "titulo": "Nota nº {numero} autorizada",
+          "texto": "A nota foi autorizada pela prefeitura."
+        },
+        "rejeitada": {
+          "titulo": "A nota foi rejeitada",
+          "texto": "Veja o motivo, corrija e reenvie pela nota."
+        },
+        "outra": {
+          "titulo": "Nota registrada",
+          "texto": "Acompanhe a nota pela conta."
+        }
+      }
     }
   }
 }

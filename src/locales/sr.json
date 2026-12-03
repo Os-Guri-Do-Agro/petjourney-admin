@@ -18415,6 +18415,107 @@
         "desligadaAviso": "Automatsko izdavanje isključeno",
         "erro": "Automatsko izdavanje nije bilo moguće promeniti."
       }
+    },
+    "nota": {
+      "daConta": "Faktura",
+      "botao": "Izdaj fakturu",
+      "titulo": "Faktura za račun br. {numero}",
+      "semNota": "Ovaj račun još nema fakturu.",
+      "numero": "Faktura br. {numero}",
+      "semNumero": "Faktura se izdaje",
+      "emitidaEm": "Izdata {quando}",
+      "canceladaEm": "Poništena {quando}",
+      "criadaEm": "Zatražena {quando}",
+      "status": {
+        "RASCUNHO": "Nacrt",
+        "EMITINDO": "Izdaje se",
+        "AUTORIZADA": "Odobrena",
+        "REJEITADA": "Odbijena",
+        "CANCELADA": "Poništena"
+      },
+      "erro": "Fakturu nije bilo moguće proveriti.",
+      "erroAoLer": "Fakturu računa nije bilo moguće pročitati.",
+      "paraQuem": "Na koga glasi faktura",
+      "nome": "Ime",
+      "documento": "Dokument",
+      "email": "E-pošta",
+      "semEmail": "Bez e-pošte",
+      "valores": "Iznosi",
+      "servicos": "Usluge",
+      "desconto": "Popust",
+      "base": "Poreska osnovica",
+      "iss": "ISS ({pct})",
+      "retido": "zadržan",
+      "texto": "Tekst fakture ({item})",
+      "adicional": "Dodaj u tekst",
+      "adicionalExemplo": "Pacijent: Thor",
+      "naEmpresa": "Izdaj na CNPJ firme",
+      "naEmpresaDica": "Kad klijent traži fakturu na ime svoje firme.",
+      "cnpj": "CNPJ firme",
+      "razaoSocial": "Pravni naziv",
+      "empresaInvalida": "Proverite CNPJ (14 znakova), pravni naziv i e-poštu.",
+      "atualizar": "Osveži pregled",
+      "atualizarDica": "Tekst ili firma su se promenili: proverite pregled pre izdavanja.",
+      "emitir": "Izdaj",
+      "pronto": "Gotovo",
+      "verNota": "Pogledaj fakturu",
+      "verNoPortal": "Pogledaj na nacionalnom portalu",
+      "irParaConfiguracao": "Otvori poreska podešavanja",
+      "avisos": {
+        "SEM_CREDENCIAL": "Nedostaje token izdavaoca: povežite izdavaoca faktura u poreskim podešavanjima.",
+        "TEM_PRODUTO": "Proizvodi (hrana, lekovi) ne ulaze u fakturu za usluge.",
+        "ITEM_DA_LISTA_DIFERENTE": "Račun ima uslugu sa drugom šifrom (npr. kupanje i šišanje). Cela faktura ide sa šifrom iz podešavanja.",
+        "SEM_ENDERECO_DO_TOMADOR": "Faktura bez adrese klijenta (nepotpun profil ili drugi grad). Možete je izdati.",
+        "SEM_EMAIL_DO_TOMADOR": "Klijent neće dobiti fakturu e-poštom.",
+        "HOMOLOGACAO": "Probno okruženje: ova faktura ne važi kao poreski dokument."
+      },
+      "recusa": {
+        "FISCAL_NAO_CONFIGURADO": "Poreska podešavanja nisu potpuna.",
+        "FISCAL_SEM_CREDENCIAL": "Povežite izdavaoca faktura: u poreskim podešavanjima nedostaje token.",
+        "NOTA_FISCAL_JA_EMITIDA": "Ovaj račun već ima fakturu.",
+        "NOTA_FISCAL_TOMADOR_ANONIMIZADO": "Podaci ovog klijenta su obrisani na njegov zahtev. Ne može se izdati na njegovo ime.",
+        "naoEmitivel": {
+          "COMANDA_NAO_FECHADA": "Zatvorite račun pre izdavanja.",
+          "SEM_SERVICO": "Ovaj račun ima samo proizvode: ne pravi fakturu za usluge.",
+          "VALOR_ZERO": "Račun bez iznosa za fakturisanje (pun popust).",
+          "DISCRIMINACAO_LONGA": "Tekst fakture je prešao {maximo} znakova: skratite dodati tekst."
+        },
+        "semTomador": {
+          "SEM_CLIENTE": "Ovo je prodaja na pultu, bez klijenta. Za izdavanje koristite CNPJ firme.",
+          "DOCUMENTO": "Upišite CPF klijenta da biste izdali fakturu na njegovo ime (ili koristite CNPJ firme).",
+          "NOME": "Ispravite ime klijenta u profilu pre izdavanja."
+        },
+        "cnpjComLetras": {
+          "PRESTADOR": "Izdavalac još ne prihvata CNPJ sa slovima. U međuvremenu izdajte preko portala opštine (ili Nacionalnog izdavaoca).",
+          "TOMADOR": "Ova firma ima CNPJ sa slovima, koji izdavalac još ne prihvata."
+        }
+      },
+      "situacao": {
+        "emitindo": {
+          "titulo": "Izdaje se...",
+          "texto": "Izdavalac obrađuje fakturu: traje od nekoliko sekundi do nekoliko minuta."
+        },
+        "demorando": {
+          "titulo": "Faktura se i dalje izdaje",
+          "texto": "Izdavalac još nije odgovorio. Faktura se završava sama i račun to pokazuje kad izađe."
+        },
+        "contingencia": {
+          "titulo": "Faktura je u redu čekanja",
+          "texto": "Izdavalac faktura ne radi. Faktura je u redu i izlazi sama kad se vrati."
+        },
+        "autorizada": {
+          "titulo": "Faktura br. {numero} odobrena",
+          "texto": "Opština je odobrila fakturu."
+        },
+        "rejeitada": {
+          "titulo": "Faktura je odbijena",
+          "texto": "Pogledajte razlog, ispravite i pošaljite ponovo iz fakture."
+        },
+        "outra": {
+          "titulo": "Faktura zabeležena",
+          "texto": "Pratite fakturu sa računa."
+        }
+      }
     }
   }
 }
