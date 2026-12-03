@@ -1,6 +1,9 @@
 /**
- * Financeiro › Caixa e banco (PJ-4ZN63A): as contas da clínica com o saldo para quem lê o
- * financeiro; "Nova conta" só para quem gere; a gaveta manda o código COMPE do banco escolhido.
+ * Financeiro › Caixa e banco (PJ-4ZN63A, PJ-Y3MAIU): as contas da clínica com o saldo até o dia
+ * (`/saldos`) e o total; o banco sem lançamento ganha "Informar saldo inicial"; escolher outro dia
+ * relê os saldos; "Nova conta" só para quem gere; a gaveta manda o código COMPE do banco; o extrato
+ * mostra o saldo anterior e o saldo depois de cada linha, e "Estornar" só no ajuste feito aqui; o
+ * saldo inicial vai sem categoria.
  */
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import PrimeVue from 'primevue/config'
@@ -9,15 +12,25 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import i18n from '@/i18n'
 import type { ContaFinanceira } from '@/service/parceiro/financeiro-service'
+import type { LinhaDoExtrato } from '@/service/parceiro/financeiro-tesouraria-service'
 
 import CaixaEBanco from '../CaixaEBanco.vue'
 import ContaFinanceiraGaveta from '../ContaFinanceiraGaveta.vue'
+import ExtratoDoLivro from '../ExtratoDoLivro.vue'
+import SaldoInicialGaveta from '../SaldoInicialGaveta.vue'
 
 type Servico = typeof import('@/service/parceiro/financeiro-service')
+type Tesouraria = typeof import('@/service/parceiro/financeiro-tesouraria-service')
 
 const servico = vi.hoisted(() => ({
   listarContasFinanceiras: vi.fn<Servico['listarContasFinanceiras']>(),
   criarContaFinanceira: vi.fn<Servico['criarContaFinanceira']>(),
+}))
+const tesouraria = vi.hoisted(() => ({
+  obterSaldos: vi.fn<Tesouraria['obterSaldos']>(),
+  listarExtrato: vi.fn<Tesouraria['listarExtrato']>(),
+  lancarAjuste: vi.fn<Tesouraria['lancarAjuste']>(),
+  estornarAjuste: vi.fn<Tesouraria['estornarAjuste']>(),
 }))
 const permissoes = vi.hoisted(() => ({ lista: new Set<string>() }))
 
@@ -25,6 +38,14 @@ vi.mock('@/service/parceiro/financeiro-service', async (importOriginal) => ({
   ...(await importOriginal<Servico>()),
   ...servico,
 }))
+vi.mock('@/service/parceiro/financeiro-tesouraria-service', async (importOriginal) => ({
+  ...(await importOriginal<Tesouraria>()),
+  ...tesouraria,
+}))
+vi.mock('@/composables/useFusoDaClinica', async () => {
+  const { ref } = await import('vue')
+  return { useFusoDaClinica: () => ref('America/Sao_Paulo') }
+})
 vi.mock('@/composables/useParceiroPortal', () => ({
   useParceiroPortal: () => ({
     parceiroQuery: () => ({ parceiroId: 'p1' }),
@@ -58,6 +79,8 @@ async function montar() {
         UiPagina: { template: '<div><slot name="acoes" /><slot /></div>' },
         ContaFinanceiraGaveta: true,
         BotaoDaConfiguracao: true,
+        ExtratoDoLivro: true,
+        SaldoInicialGaveta: true,
       },
     },
   })
@@ -67,7 +90,14 @@ async function montar() {
 }
 
 beforeEach(() => {
-  for (const funcao of Object.values(servico)) funcao.mockReset()
+  for (const funcao of [...Object.values(servico), ...Object.values(tesouraria)]) funcao.mockReset()
+  tesouraria.listarExtrato.mockResolvedValue({
+    de: '2026-11-03',
+    ate: '2026-12-03',
+    saldoAnteriorCentavos: 0,
+    itens: [],
+    proximoCursor: null,
+  })
   permissoes.lista = new Set(['caixa.operar', 'financeiro.ler', 'financeiro.gerir'])
   vi.stubGlobal(
     'fetch',
@@ -80,41 +110,254 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-describe('contas da clínica', () => {
-  it('lista a gaveta, o cofre e o banco, com o saldo e a padrão', async () => {
-    servico.listarContasFinanceiras.mockResolvedValue([
-      conta({ id: 'b', nome: 'Conta bancária', tipo: 'BANCO', saldoCentavos: 0 }),
-      conta({ id: 'a', nome: 'Caixa', tipo: 'CAIXA', saldoCentavos: 10000 }),
-      conta({ id: 'c', nome: 'Cofre', tipo: 'COFRE', saldoCentavos: 0 }),
-      conta({
-        id: 'd',
-        nome: 'Itaú PJ',
-        tipo: 'BANCO',
-        banco: '341',
-        padrao: false,
-        saldoCentavos: -500,
-      }),
-    ])
+function saldos(ate: string, valores: Record<string, number>) {
+  return {
+    ate,
+    contas: Object.entries(valores).map(([contaId, saldoCentavos]) => ({
+      contaId,
+      nome: contaId,
+      tipo: 'BANCO' as const,
+      ativa: true,
+      saldoCentavos,
+    })),
+    totalCentavos: Object.values(valores).reduce((a, b) => a + b, 0),
+  }
+}
+
+const CONTAS = [
+  conta({ id: 'b', nome: 'Conta bancária', tipo: 'BANCO', saldoCentavos: 135000 }),
+  conta({ id: 'a', nome: 'Caixa', tipo: 'CAIXA', saldoCentavos: 0 }),
+  conta({ id: 'c', nome: 'Cofre', tipo: 'COFRE', saldoCentavos: 10000 }),
+  conta({ id: 'd', nome: 'Itaú PJ', tipo: 'BANCO', banco: '341', padrao: false, saldoCentavos: 0 }),
+]
+
+describe('saldos das contas', () => {
+  it('lista a gaveta, o cofre e os bancos com o saldo do dia e o total', async () => {
+    servico.listarContasFinanceiras.mockResolvedValue(CONTAS)
+    tesouraria.obterSaldos.mockResolvedValue(
+      saldos('2026-12-03', { a: 0, b: 135000, c: 10000, d: -500 }),
+    )
 
     const tela = await montar()
     const nomes = tela.findAll('.ui-linha__titulo').map((n) => n.text())
 
+    expect(tesouraria.obterSaldos).toHaveBeenCalledWith(null, { parceiroId: 'p1' })
     expect(nomes[0]).toContain('Caixa')
     expect(nomes[1]).toContain('Cofre')
-    expect(tela.text()).toMatch(/R\$\s100,00/)
+    expect(tela.find('[data-conta="Conta bancária"] [data-saldo]').text()).toMatch(/R\$\s1\.350,00/)
+    expect(tela.find('[data-total]').text()).toMatch(/R\$\s1\.445,00/)
     expect(tela.text()).toContain('341 · Itaú Unibanco')
     expect(tela.find('.cb__saldo--negativo').exists()).toBe(true)
+    expect(tela.text()).toContain('ao fim de 03/12/2026')
     expect(tela.findAll('button').map((b) => b.text())).toContain('Nova conta')
   })
 
-  it('sem o saldo na resposta (quem não lê o financeiro), a linha não mostra saldo', async () => {
-    permissoes.lista = new Set(['caixa.operar'])
-    servico.listarContasFinanceiras.mockResolvedValue([conta({})])
+  it('o banco sem lançamento ganha "Informar saldo inicial"; a gaveta e o que tem saldo, não', async () => {
+    servico.listarContasFinanceiras.mockResolvedValue(CONTAS)
+    tesouraria.obterSaldos.mockResolvedValue(
+      saldos('2026-12-03', { a: 0, b: 135000, c: 10000, d: 0 }),
+    )
 
     const tela = await montar()
 
-    expect(tela.text()).not.toContain('Saldo')
+    expect(tesouraria.listarExtrato).toHaveBeenCalledTimes(1)
+    expect(tesouraria.listarExtrato.mock.calls[0]![0]).toMatchObject({ contaId: 'd', limit: 1 })
+    expect(tela.find('[data-conta="Itaú PJ"] [data-saldo-inicial]').exists()).toBe(true)
+    expect(tela.find('[data-conta="Caixa"] [data-saldo-inicial]').exists()).toBe(false)
+  })
+
+  it('outro dia em "até" relê os saldos daquele dia', async () => {
+    servico.listarContasFinanceiras.mockResolvedValue(CONTAS)
+    tesouraria.obterSaldos
+      .mockResolvedValueOnce(saldos('2026-12-03', { b: 135000 }))
+      .mockResolvedValueOnce(saldos('2026-12-01', { b: 0 }))
+    const tela = await montar()
+
+    ;(tela.vm as unknown as { ate: Date }).ate = new Date(2026, 11, 1)
+    await flushPromises()
+
+    expect(tesouraria.obterSaldos).toHaveBeenLastCalledWith('2026-12-01', { parceiroId: 'p1' })
+    expect(tela.find('[data-total]').text()).toMatch(/R\$\s0,00/)
+    expect(tela.find('[data-voltar-hoje]').exists()).toBe(true)
+  })
+
+  it('sem financeiro.gerir, sem "Nova conta" e sem o atalho do saldo inicial', async () => {
+    permissoes.lista = new Set(['caixa.operar', 'financeiro.ler'])
+    servico.listarContasFinanceiras.mockResolvedValue(CONTAS)
+    tesouraria.obterSaldos.mockResolvedValue(saldos('2026-12-03', { d: 0 }))
+
+    const tela = await montar()
+
     expect(tela.findAll('button').map((b) => b.text())).not.toContain('Nova conta')
+    expect(tela.find('[data-saldo-inicial]').exists()).toBe(false)
+  })
+})
+
+function linha(extra: Partial<LinhaDoExtrato>): LinhaDoExtrato {
+  return {
+    id: 'l1',
+    tipo: 'RECEBIMENTO',
+    valorCentavos: 5000,
+    forma: 'PIX',
+    contaFinanceiraId: 'b',
+    dia: '2026-12-02',
+    categoriaId: null,
+    categoriaNome: null,
+    descricao: null,
+    comandaNumero: 11,
+    parcelaAPagarId: null,
+    parTransferenciaId: null,
+    estornoDeId: null,
+    estornado: false,
+    estornavelNaTesouraria: false,
+    registradoPorId: 'u1',
+    registradoEm: '2026-12-02T12:00:00.000Z',
+    saldoAposCentavos: 5000,
+    ...extra,
+  }
+}
+
+describe('extrato', () => {
+  async function extrato(podeGerir = true) {
+    const wrapper = mount(ExtratoDoLivro, {
+      props: { contas: CONTAS, hoje: '2026-12-03', podeGerir, conta: 'b' },
+      global: { plugins: [i18n, PrimeVue, ToastService], stubs: { EstornarAjusteGaveta: true } },
+    })
+    montados.push(wrapper)
+    await flushPromises()
+    return wrapper
+  }
+
+  it('mostra o saldo anterior e o saldo depois de cada linha', async () => {
+    tesouraria.listarExtrato.mockResolvedValue({
+      de: '2026-11-03',
+      ate: '2026-12-03',
+      saldoAnteriorCentavos: 10000,
+      itens: [
+        linha({ id: 'l1', saldoAposCentavos: 15000 }),
+        linha({
+          id: 'l2',
+          tipo: 'PAGAMENTO_DE_CONTA',
+          valorCentavos: -3000,
+          saldoAposCentavos: 12000,
+          comandaNumero: null,
+        }),
+      ],
+      proximoCursor: null,
+    })
+    const wrapper = await extrato()
+
+    expect(tesouraria.listarExtrato).toHaveBeenCalledWith(
+      { contaId: 'b', de: '2026-11-03', ate: '2026-12-03', cursor: null },
+      { parceiroId: 'p1' },
+    )
+    expect(wrapper.find('[data-saldo-anterior]').text()).toMatch(
+      /Saldo antes de 03\/11\/2026\s*R\$\s100,00/,
+    )
+    const linhas = wrapper.findAll('[data-lancamento]')
+    expect(linhas[0]!.text()).toContain('Recebimento · conta nº 11')
+    expect(linhas[0]!.text()).toMatch(/\+R\$\s50,00/)
+    expect(linhas[1]!.text()).toMatch(/saldo R\$\s120,00/)
+  })
+
+  it('"Estornar" só no ajuste feito aqui, e não no estornado', async () => {
+    tesouraria.listarExtrato.mockResolvedValue({
+      de: '2026-11-03',
+      ate: '2026-12-03',
+      saldoAnteriorCentavos: 0,
+      itens: [
+        linha({ id: 'l1' }),
+        linha({
+          id: 'l2',
+          tipo: 'AJUSTE',
+          descricao: 'Saldo inicial',
+          estornavelNaTesouraria: true,
+        }),
+        linha({
+          id: 'l3',
+          tipo: 'AJUSTE',
+          descricao: 'Tarifa',
+          estornavelNaTesouraria: true,
+          estornado: true,
+        }),
+        linha({ id: 'l4', tipo: 'AJUSTE', descricao: 'Falta no fechamento do caixa' }),
+      ],
+      proximoCursor: null,
+    })
+    const wrapper = await extrato()
+
+    const com = wrapper
+      .findAll('[data-lancamento]')
+      .filter((l) => l.find('[data-estornar-ajuste]').exists())
+    expect(com).toHaveLength(1)
+    expect(com[0]!.text()).toContain('Saldo inicial')
+    expect(wrapper.find('.ext__linha--estornada').text()).toContain('Estornado')
+  })
+
+  it('sem financeiro.gerir, nenhum "Estornar"', async () => {
+    tesouraria.listarExtrato.mockResolvedValue({
+      de: '2026-11-03',
+      ate: '2026-12-03',
+      saldoAnteriorCentavos: 0,
+      itens: [linha({ tipo: 'AJUSTE', estornavelNaTesouraria: true })],
+      proximoCursor: null,
+    })
+    const wrapper = await extrato(false)
+
+    expect(wrapper.find('[data-estornar-ajuste]').exists()).toBe(false)
+  })
+
+  it('"Carregar mais" pede pelo cursor com a mesma conta e o mesmo período', async () => {
+    tesouraria.listarExtrato
+      .mockResolvedValueOnce({
+        de: '2026-11-03',
+        ate: '2026-12-03',
+        saldoAnteriorCentavos: 0,
+        itens: [linha({})],
+        proximoCursor: 'c2',
+      })
+      .mockResolvedValueOnce({
+        de: '2026-11-03',
+        ate: '2026-12-03',
+        saldoAnteriorCentavos: 0,
+        itens: [linha({ id: 'l9' })],
+        proximoCursor: null,
+      })
+    const wrapper = await extrato()
+
+    await wrapper.find('[data-carregar-mais]').trigger('click')
+    await flushPromises()
+
+    expect(tesouraria.listarExtrato).toHaveBeenLastCalledWith(
+      { contaId: 'b', de: '2026-11-03', ate: '2026-12-03', cursor: 'c2' },
+      { parceiroId: 'p1' },
+    )
+    expect(wrapper.findAll('[data-lancamento]')).toHaveLength(2)
+  })
+})
+
+describe('saldo inicial', () => {
+  it('lança o ajuste sem categoria, com a descrição "Saldo inicial"', async () => {
+    tesouraria.lancarAjuste.mockResolvedValue({} as never)
+    const g = mount(SaldoInicialGaveta, {
+      props: { visible: false, conta: CONTAS[3]!, hoje: '2026-12-03' },
+      global: {
+        plugins: [i18n, PrimeVue, ToastService],
+        stubs: { CadastroGaveta: { template: '<div><slot /><slot name="pe" /></div>' } },
+      },
+    })
+    montados.push(g)
+    await g.setProps({ visible: true })
+    ;(g.vm as unknown as { valor: number }).valor = 5000
+    await g.find('form').trigger('submit')
+    await flushPromises()
+
+    expect(tesouraria.lancarAjuste).toHaveBeenCalledWith(
+      'd',
+      { valorCentavos: 500000, dia: '2026-12-03', descricao: 'Saldo inicial' },
+      { parceiroId: 'p1' },
+    )
+    expect(g.emitted('lancado')).toHaveLength(1)
   })
 })
 

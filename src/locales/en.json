@@ -18017,6 +18017,47 @@
           "ANEXOS_DEMAIS": "There can be up to 5 files per bill."
         }
       }
+    },
+    "saldos": {
+      "titulo": "Balances",
+      "descricao": "The balance of each account at the end of {dia}.",
+      "ate": "Balance at the end of the day",
+      "hoje": "Today",
+      "verExtrato": "See statement",
+      "total": "Total",
+      "erro": "Couldn't load the balances."
+    },
+    "extrato": {
+      "titulo": "Statement",
+      "descricao": "The money ledger: every inflow and outflow, with the balance after each one.",
+      "todas": "All accounts",
+      "conta": "Account",
+      "periodo": "Period",
+      "longoDemais": "Choose a period of up to {max} days.",
+      "erro": "Couldn't load the statement.",
+      "saldoAnterior": "Balance before {dia}",
+      "vazio": "No entries in this period.",
+      "estornado": "Reversed",
+      "saldoApos": "balance {valor}",
+      "estornar": "Reverse",
+      "daConta": "bill #{numero}",
+      "estornarTitulo": "Reverse the adjustment",
+      "estornarDica": "The {valor} adjustment in {conta} ({dia}) is undone: the reverse entry goes into the ledger today.",
+      "estornadoAviso": "Adjustment reversed",
+      "erroAoEstornar": "Couldn't reverse the adjustment."
+    },
+    "saldoInicial": {
+      "atalho": "Enter opening balance",
+      "titulo": "Opening balance of {conta}",
+      "dica": "The balance of this account on the day the clinic started using the system. It goes into the ledger but not into the income statement.",
+      "valor": "Balance on the day",
+      "valorObrigatorio": "Enter the balance.",
+      "valorDica": "If the account was overdrawn, use a negative amount.",
+      "dia": "Day",
+      "descricao": "Opening balance",
+      "lancado": "Opening balance entered",
+      "erro": "Couldn't enter the opening balance.",
+      "lancar": "Enter balance"
     }
   }
 }

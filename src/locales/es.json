@@ -18017,6 +18017,47 @@
           "ANEXOS_DEMAIS": "Son como máximo 5 archivos por cuenta."
         }
       }
+    },
+    "saldos": {
+      "titulo": "Saldos",
+      "descricao": "El saldo de cada cuenta al final del {dia}.",
+      "ate": "Saldo al final del día",
+      "hoje": "Hoy",
+      "verExtrato": "Ver extracto",
+      "total": "Total",
+      "erro": "No se pudieron cargar los saldos."
+    },
+    "extrato": {
+      "titulo": "Extracto",
+      "descricao": "El libro del dinero: cada entrada y salida, con el saldo después de cada una.",
+      "todas": "Todas las cuentas",
+      "conta": "Cuenta",
+      "periodo": "Período",
+      "longoDemais": "Elige un período de hasta {max} días.",
+      "erro": "No se pudo cargar el extracto.",
+      "saldoAnterior": "Saldo antes del {dia}",
+      "vazio": "Ningún movimiento en este período.",
+      "estornado": "Revertido",
+      "saldoApos": "saldo {valor}",
+      "estornar": "Revertir",
+      "daConta": "cuenta n.º {numero}",
+      "estornarTitulo": "Revertir el ajuste",
+      "estornarDica": "El ajuste de {valor} en {conta} ({dia}) se deshace: el movimiento inverso entra en el libro hoy.",
+      "estornadoAviso": "Ajuste revertido",
+      "erroAoEstornar": "No se pudo revertir el ajuste."
+    },
+    "saldoInicial": {
+      "atalho": "Informar saldo inicial",
+      "titulo": "Saldo inicial de {conta}",
+      "dica": "El saldo de esta cuenta el día en que la clínica empezó a usar el sistema. Entra en el libro, pero no en el resultado.",
+      "valor": "Saldo del día",
+      "valorObrigatorio": "Escribe el saldo.",
+      "valorDica": "Si la cuenta estaba en rojo, usa el valor negativo.",
+      "dia": "Día",
+      "descricao": "Saldo inicial",
+      "lancado": "Saldo inicial registrado",
+      "erro": "No se pudo registrar el saldo inicial.",
+      "lancar": "Registrar saldo"
     }
   }
 }

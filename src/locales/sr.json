@@ -18017,6 +18017,47 @@
           "ANEXOS_DEMAIS": "Najviše 5 datoteka po računu."
         }
       }
+    },
+    "saldos": {
+      "titulo": "Stanja",
+      "descricao": "Stanje svakog računa na kraju dana {dia}.",
+      "ate": "Stanje na kraju dana",
+      "hoje": "Danas",
+      "verExtrato": "Vidi izvod",
+      "total": "Ukupno",
+      "erro": "Nije moguće učitati stanja."
+    },
+    "extrato": {
+      "titulo": "Izvod",
+      "descricao": "Knjiga novca: svaki priliv i odliv, sa stanjem posle svakog.",
+      "todas": "Svi računi",
+      "conta": "Račun",
+      "periodo": "Period",
+      "longoDemais": "Izaberite period do {max} dana.",
+      "erro": "Nije moguće učitati izvod.",
+      "saldoAnterior": "Stanje pre {dia}",
+      "vazio": "Nema stavki u ovom periodu.",
+      "estornado": "Stornirano",
+      "saldoApos": "stanje {valor}",
+      "estornar": "Storniraj",
+      "daConta": "račun br. {numero}",
+      "estornarTitulo": "Storniranje korekcije",
+      "estornarDica": "Korekcija od {valor} na računu {conta} ({dia}) se poništava: obrnuta stavka ulazi u knjigu danas.",
+      "estornadoAviso": "Korekcija je stornirana",
+      "erroAoEstornar": "Nije moguće stornirati korekciju."
+    },
+    "saldoInicial": {
+      "atalho": "Unesi početno stanje",
+      "titulo": "Početno stanje: {conta}",
+      "dica": "Stanje ovog računa na dan kada je klinika počela da koristi sistem. Ulazi u knjigu, ali ne u bilans uspeha.",
+      "valor": "Stanje na taj dan",
+      "valorObrigatorio": "Upišite stanje.",
+      "valorDica": "Ako je račun bio u minusu, upišite negativan iznos.",
+      "dia": "Dan",
+      "descricao": "Početno stanje",
+      "lancado": "Početno stanje je uneto",
+      "erro": "Nije moguće uneti početno stanje.",
+      "lancar": "Unesi stanje"
     }
   }
 }

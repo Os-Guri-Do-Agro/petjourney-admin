@@ -18017,6 +18017,47 @@
           "ANEXOS_DEMAIS": "São no máximo 5 arquivos por conta."
         }
       }
+    },
+    "saldos": {
+      "titulo": "Saldos",
+      "descricao": "O saldo de cada conta ao fim de {dia}.",
+      "ate": "Saldo ao fim do dia",
+      "hoje": "Hoje",
+      "verExtrato": "Ver extrato",
+      "total": "Total",
+      "erro": "Não deu para carregar os saldos."
+    },
+    "extrato": {
+      "titulo": "Extrato",
+      "descricao": "O livro do dinheiro: cada entrada e saída, com o saldo depois de cada uma.",
+      "todas": "Todas as contas",
+      "conta": "Conta",
+      "periodo": "Período",
+      "longoDemais": "Escolha um período de até {max} dias.",
+      "erro": "Não deu para carregar o extrato.",
+      "saldoAnterior": "Saldo antes de {dia}",
+      "vazio": "Nenhum lançamento neste período.",
+      "estornado": "Estornado",
+      "saldoApos": "saldo {valor}",
+      "estornar": "Estornar",
+      "daConta": "conta nº {numero}",
+      "estornarTitulo": "Estornar o ajuste",
+      "estornarDica": "O ajuste de {valor} em {conta} ({dia}) é desfeito: o lançamento inverso entra no livro hoje.",
+      "estornadoAviso": "Ajuste estornado",
+      "erroAoEstornar": "Não deu para estornar o ajuste."
+    },
+    "saldoInicial": {
+      "atalho": "Informar saldo inicial",
+      "titulo": "Saldo inicial de {conta}",
+      "dica": "O saldo desta conta no dia em que a clínica começou a usar o sistema. Ele entra no livro, mas não no resultado (DRE).",
+      "valor": "Saldo no dia",
+      "valorObrigatorio": "Escreva o saldo.",
+      "valorDica": "Se a conta estava no vermelho, use o valor negativo.",
+      "dia": "Dia",
+      "descricao": "Saldo inicial",
+      "lancado": "Saldo inicial lançado",
+      "erro": "Não deu para lançar o saldo inicial.",
+      "lancar": "Lançar saldo"
     }
   }
 }
