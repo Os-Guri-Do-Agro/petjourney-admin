@@ -23,6 +23,7 @@ import ConfirmActionDialog from '@/components/common/ConfirmActionDialog.vue'
 import CancelarContaGaveta from '@/components/financeiro/CancelarContaGaveta.vue'
 import DescontoGaveta from '@/components/financeiro/DescontoGaveta.vue'
 import EstornoGaveta from '@/components/financeiro/EstornoGaveta.vue'
+import MandarReciboGaveta from '@/components/financeiro/MandarReciboGaveta.vue'
 import { useAbrirRecibo } from '@/components/financeiro/useAbrirRecibo'
 import FecharContaGaveta from '@/components/financeiro/FecharContaGaveta.vue'
 import ItemDaContaGaveta from '@/components/financeiro/ItemDaContaGaveta.vue'
@@ -299,6 +300,15 @@ function reciboDoPagamento(r: RecebimentoDaConta) {
   void abrirRecibo(r.id, () => baixarReciboDoPagamento(r.id, parceiroQuery()))
 }
 
+/* Mandar o recibo ao cliente (PJ-BOQJ7I): o link seguro, da conta ou de um pagamento. */
+const mandarAberta = ref(false)
+const pagamentoAMandar = ref<RecebimentoDaConta | null>(null)
+
+function mandarRecibo(r: RecebimentoDaConta | null = null) {
+  pagamentoAMandar.value = r
+  mandarAberta.value = true
+}
+
 /** A resposta já diz que cancelou: a tela muda na hora; a releitura traz o motivo e a data. */
 function aoCancelar(resumo: ResumoDaConta) {
   toast.add({ severity: 'success', summary: t('financeiro.cancelarConta.feito'), life: 3000 })
@@ -380,6 +390,16 @@ function aoMudar(novo: ResumoDaConta) {
         :loading="abrindoRecibo === `conta-${conta.id}`"
         data-recibo-conta
         @click="reciboDaConta"
+      />
+      <Button
+        v-if="conta && conta.itens.length"
+        type="button"
+        icon="ph ph-share-network"
+        severity="secondary"
+        outlined
+        :label="t('financeiro.mandarRecibo.botao')"
+        data-mandar-recibo-conta
+        @click="mandarRecibo()"
       />
       <Button
         v-if="aberta && conta?.itens.length"
@@ -659,6 +679,22 @@ function aoMudar(novo: ResumoDaConta) {
                   @click="reciboDoPagamento(r)"
                 />
                 <Button
+                  type="button"
+                  size="small"
+                  severity="secondary"
+                  outlined
+                  icon="ph ph-share-network"
+                  :label="t('financeiro.mandarRecibo.botaoCurto')"
+                  :aria-label="
+                    t('financeiro.mandarRecibo.doPagamento', {
+                      forma: rotulos.forma(r.forma),
+                      valor: reais(r.valorCentavos),
+                    })
+                  "
+                  data-mandar-recibo-pagamento
+                  @click="mandarRecibo(r)"
+                />
+                <Button
                   v-if="estornavel(r)"
                   type="button"
                   size="small"
@@ -748,6 +784,12 @@ function aoMudar(novo: ResumoDaConta) {
       :a-receber="aReceberNaConta"
       @recebido="aoReceber"
       @mudou="carregar"
+    />
+    <MandarReciboGaveta
+      v-if="conta"
+      v-model:visible="mandarAberta"
+      :conta="conta"
+      :pagamento="pagamentoAMandar"
     />
     <CancelarContaGaveta
       v-if="conta && podeCancelar"

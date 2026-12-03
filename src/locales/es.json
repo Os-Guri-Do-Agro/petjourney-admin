@@ -17495,6 +17495,33 @@
       "botao": "Recibo",
       "doPagamento": "Recibo del pago en {forma} de {valor}",
       "erro": "No se pudo abrir el recibo."
+    },
+    "mandarRecibo": {
+      "botao": "Enviar recibo",
+      "botaoCurto": "Enviar",
+      "titulo": "Enviar recibo",
+      "daConta": "Recibo de la cuenta n.º {numero}",
+      "doPagamento": "Recibo del pago en {forma} de {valor}",
+      "validade": "Por cuánto tiempo abre el enlace",
+      "validadeDica": "El enlace no se puede deshacer una vez enviado: prefiere el plazo corto.",
+      "validades": {
+        "h24": "24 horas",
+        "h72": "3 días",
+        "h168": "7 días"
+      },
+      "gerar": "Generar enlace",
+      "link": "Enlace del recibo",
+      "aviso": "Quien tenga el enlace ve el recibo hasta {data}.",
+      "copiar": "Copiar enlace",
+      "copiado": "Enlace copiado",
+      "naoCopiou": "No se pudo copiar. Selecciona el enlace y cópialo.",
+      "whatsapp": "Enviar por WhatsApp",
+      "paraOCelular": "WhatsApp abre para el celular del registro ({telefone}).",
+      "semCelular": "Sin celular en el registro: WhatsApp abre para elegir el contacto.",
+      "saudacao": "¡Hola!",
+      "saudacaoComNome": "¡Hola, {nome}!",
+      "frase": "{saudacao} Aquí está el recibo de la cuenta n.º {numero} de {clinica}: {url}",
+      "erro": "No se pudo generar el enlace del recibo."
     }
   }
 }

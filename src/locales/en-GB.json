@@ -17495,6 +17495,33 @@
       "botao": "Receipt",
       "doPagamento": "Receipt for the {forma} payment of {valor}",
       "erro": "Couldn't open the receipt."
+    },
+    "mandarRecibo": {
+      "botao": "Send receipt",
+      "botaoCurto": "Send",
+      "titulo": "Send receipt",
+      "daConta": "Receipt for bill #{numero}",
+      "doPagamento": "Receipt for the {forma} payment of {valor}",
+      "validade": "How long the link opens",
+      "validadeDica": "A sent link can't be undone: prefer the short period.",
+      "validades": {
+        "h24": "24 hours",
+        "h72": "3 days",
+        "h168": "7 days"
+      },
+      "gerar": "Create link",
+      "link": "Receipt link",
+      "aviso": "Anyone with the link can see the receipt until {data}.",
+      "copiar": "Copy link",
+      "copiado": "Link copied",
+      "naoCopiou": "Couldn't copy. Select the link and copy it.",
+      "whatsapp": "Send on WhatsApp",
+      "paraOCelular": "WhatsApp opens for the mobile on file ({telefone}).",
+      "semCelular": "No mobile on file: WhatsApp opens to choose the contact.",
+      "saudacao": "Hello!",
+      "saudacaoComNome": "Hello, {nome}!",
+      "frase": "{saudacao} Here is the receipt for bill #{numero} from {clinica}: {url}",
+      "erro": "Couldn't create the receipt link."
     }
   }
 }

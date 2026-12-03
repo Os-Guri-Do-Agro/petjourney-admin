@@ -92,7 +92,10 @@ function mensagemDoErro(status: number, corpo: Record<string, unknown> | null) {
   }
 
   if (typeof mensagem === 'string' && mensagem) {
-    return status === 429 ? comAEspera(mensagem, corpo?.tenteDeNovoEmSegundos) : mensagem
+    /* O 429 e o 503 de "ocupado" (RECIBO_OCUPADO) dizem quanto esperar: a frase ganha o tempo. */
+    return status === 429 || corpo?.tenteDeNovoEmSegundos !== undefined
+      ? comAEspera(mensagem, corpo?.tenteDeNovoEmSegundos)
+      : mensagem
   }
 
   return String(i18n.global.t('errors.api.genericStatus', { status }))

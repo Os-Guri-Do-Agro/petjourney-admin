@@ -147,6 +147,7 @@ const global = {
     DescontoGaveta: true,
     EstornoGaveta: true,
     CancelarContaGaveta: true,
+    MandarReciboGaveta: true,
     ItemDaContaGaveta: true,
     ConfirmActionDialog: {
       props: ['visible'],

@@ -351,3 +351,26 @@ describe('apiFetchArquivo (o PDF do recibo, PJ-SZUKG4)', () => {
     expect(erro).toMatchObject({ statusCode: 503, codigo: 'RECIBO_OCUPADO' })
   })
 })
+
+describe('o tempo de espera na frase do erro', () => {
+  it('o 503 de "ocupado" com tenteDeNovoEmSegundos ganha o tempo, como o 429', async () => {
+    const { apiFetch } = await loadApi('https://api.exemplo.test')
+    mockFetch(
+      new Response(
+        JSON.stringify({
+          message: 'Muitos recibos sendo gerados agora.',
+          codigo: 'RECIBO_OCUPADO',
+          tenteDeNovoEmSegundos: 20,
+        }),
+        { status: 503, headers: JSON_HEADERS },
+      ),
+    )
+
+    const erro = (await apiFetch('/recibo/link', { method: 'POST', body: '{}' }).catch(
+      (e: unknown) => e,
+    )) as Error
+
+    expect(erro.message).toContain('Muitos recibos sendo gerados agora.')
+    expect(erro.message).toMatch(/^Muitos recibos sendo gerados agora\. .*\b20\b/)
+  })
+})

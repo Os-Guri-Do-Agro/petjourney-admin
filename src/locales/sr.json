@@ -17495,6 +17495,33 @@
       "botao": "Priznanica",
       "doPagamento": "Priznanica za uplatu ({forma}) od {valor}",
       "erro": "Nije moguće otvoriti priznanicu."
+    },
+    "mandarRecibo": {
+      "botao": "Pošalji priznanicu",
+      "botaoCurto": "Pošalji",
+      "titulo": "Pošalji priznanicu",
+      "daConta": "Priznanica za račun br. {numero}",
+      "doPagamento": "Priznanica za uplatu ({forma}) od {valor}",
+      "validade": "Koliko dugo se link otvara",
+      "validadeDica": "Poslat link se ne može poništiti: izaberite kraći rok.",
+      "validades": {
+        "h24": "24 sata",
+        "h72": "3 dana",
+        "h168": "7 dana"
+      },
+      "gerar": "Napravi link",
+      "link": "Link priznanice",
+      "aviso": "Ko ima link vidi priznanicu do {data}.",
+      "copiar": "Kopiraj link",
+      "copiado": "Link kopiran",
+      "naoCopiou": "Nije moguće kopirati. Označite link i kopirajte ga.",
+      "whatsapp": "Pošalji preko WhatsApp-a",
+      "paraOCelular": "WhatsApp se otvara za mobilni iz evidencije ({telefone}).",
+      "semCelular": "Nema mobilnog u evidenciji: WhatsApp se otvara da izaberete kontakt.",
+      "saudacao": "Zdravo!",
+      "saudacaoComNome": "Zdravo, {nome}!",
+      "frase": "{saudacao} Evo priznanice za račun br. {numero} iz {clinica}: {url}",
+      "erro": "Nije moguće napraviti link priznanice."
     }
   }
 }

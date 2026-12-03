@@ -41,6 +41,7 @@ import type {
   ItemDaComandaDto,
   ItemParaComandaDto,
   LancamentoDaSessaoDto,
+  LinkDoReciboRespostaDto,
   ListaDeChavesDoCaixaDto,
   ListaDeChavesDto,
   MaquininhaDto,
@@ -930,5 +931,42 @@ export function baixarReciboDaConta(id: string, params?: ParceiroQuery) {
 export function baixarReciboDoPagamento(id: string, params?: ParceiroQuery) {
   return apiFetchArquivo(
     doParceiro(`${FINANCEIRO}/recebimentos/${encodeURIComponent(id)}/recibo`, params),
+  )
+}
+
+export type LinkDoRecibo = LinkDoReciboRespostaDto
+
+/** O link do recibo vale de 1 a 168 horas (padrão 72): não se desfaz, por isso o prazo curto. */
+export const VALIDADES_DO_LINK = [24, 72, 168] as const
+export const VALIDADE_PADRAO_DO_LINK = 72
+
+/**
+ * `POST /financeiro/comandas/:id/recibo/link` (caixa.operar): o link seguro do recibo da conta,
+ * que abre o PDF sem login até `expiraEm`.
+ */
+export function criarLinkDoReciboDaConta(
+  id: string,
+  validadeHoras: number,
+  params?: ParceiroQuery,
+) {
+  return dados(
+    apiFetch<ApiEnvelope<LinkDoRecibo>>(
+      doParceiro(daConta(id, '/recibo/link'), params),
+      json('POST', { validadeHoras }),
+    ),
+  )
+}
+
+/** `POST /financeiro/recebimentos/:id/recibo/link` (caixa.operar): o link do recibo de um pagamento. */
+export function criarLinkDoReciboDoPagamento(
+  id: string,
+  validadeHoras: number,
+  params?: ParceiroQuery,
+) {
+  return dados(
+    apiFetch<ApiEnvelope<LinkDoRecibo>>(
+      doParceiro(`${FINANCEIRO}/recebimentos/${encodeURIComponent(id)}/recibo/link`, params),
+      json('POST', { validadeHoras }),
+    ),
   )
 }
