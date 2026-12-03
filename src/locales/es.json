@@ -19150,6 +19150,34 @@
         "pronto": "Listo",
         "manter": "Mantener las pendientes"
       }
+    },
+    "ajuste": {
+      "atalho": "Ajustar saldo",
+      "titulo": "Ajustar el saldo de {conta}",
+      "oQueE": "Qué es",
+      "tipos": {
+        "INICIAL": "Saldo inicial",
+        "DIFERENCA": "Diferencia del extracto"
+      },
+      "dica": "Lo que el extracto del banco muestra y el sistema no tiene: comisiones, intereses, rendimientos.",
+      "sentido": "En el extracto, el dinero",
+      "sentidos": {
+        "ENTROU": "Entró",
+        "SAIU": "Salió"
+      },
+      "valor": "Importe de la diferencia",
+      "valorObrigatorio": "Escribe el importe.",
+      "saldoHoje": "Saldo hoy",
+      "descricao": "Descripción",
+      "descricaoExemplo": "Ej.: comisión del extracto",
+      "descricaoObrigatoria": "Escribe qué es (3 letras o más).",
+      "categoria": "Categoría (opcional)",
+      "categoriaNenhuma": "Sin categoría",
+      "categoriaSemDre": "Sin categoría, la diferencia queda fuera del resultado.",
+      "categoriaComDre": "Con la categoría, el ajuste entra en el resultado del mes del día.",
+      "lancado": "Ajuste registrado",
+      "erro": "No se pudo registrar el ajuste.",
+      "lancar": "Registrar ajuste"
     }
   }
 }

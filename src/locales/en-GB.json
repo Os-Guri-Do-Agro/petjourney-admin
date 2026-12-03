@@ -19150,6 +19150,34 @@
         "pronto": "Done",
         "manter": "Keep the open ones"
       }
+    },
+    "ajuste": {
+      "atalho": "Adjust balance",
+      "titulo": "Adjust the balance of {conta}",
+      "oQueE": "What is it",
+      "tipos": {
+        "INICIAL": "Opening balance",
+        "DIFERENCA": "Statement difference"
+      },
+      "dica": "What the bank statement shows and the system doesn't have: fees, interest, earnings.",
+      "sentido": "On the statement, the money",
+      "sentidos": {
+        "ENTROU": "Came in",
+        "SAIU": "Went out"
+      },
+      "valor": "Difference amount",
+      "valorObrigatorio": "Enter the amount.",
+      "saldoHoje": "Balance today",
+      "descricao": "Description",
+      "descricaoExemplo": "E.g. statement fee",
+      "descricaoObrigatoria": "Write what it is (3 letters or more).",
+      "categoria": "Category (optional)",
+      "categoriaNenhuma": "No category",
+      "categoriaSemDre": "Without a category, the difference stays out of the income statement.",
+      "categoriaComDre": "With a category, the adjustment goes into that day's month in the income statement.",
+      "lancado": "Adjustment entered",
+      "erro": "Couldn't enter the adjustment.",
+      "lancar": "Enter adjustment"
     }
   }
 }

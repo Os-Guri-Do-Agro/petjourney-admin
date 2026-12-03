@@ -19150,6 +19150,34 @@
         "pronto": "Pronto",
         "manter": "Manter as abertas"
       }
+    },
+    "ajuste": {
+      "atalho": "Ajustar saldo",
+      "titulo": "Ajustar o saldo de {conta}",
+      "oQueE": "O que é",
+      "tipos": {
+        "INICIAL": "Saldo inicial",
+        "DIFERENCA": "Diferença do extrato"
+      },
+      "dica": "O que o extrato do banco mostra e o sistema não tem: tarifa, juros, rendimento.",
+      "sentido": "No extrato, o dinheiro",
+      "sentidos": {
+        "ENTROU": "Entrou",
+        "SAIU": "Saiu"
+      },
+      "valor": "Valor da diferença",
+      "valorObrigatorio": "Escreva o valor.",
+      "saldoHoje": "Saldo hoje",
+      "descricao": "Descrição",
+      "descricaoExemplo": "Ex.: tarifa do extrato",
+      "descricaoObrigatoria": "Escreva o que é (3 letras ou mais).",
+      "categoria": "Categoria (opcional)",
+      "categoriaNenhuma": "Sem categoria",
+      "categoriaSemDre": "Sem categoria, a diferença fica fora do resultado (DRE).",
+      "categoriaComDre": "Com a categoria, o ajuste entra no resultado (DRE) do mês do dia.",
+      "lancado": "Ajuste lançado",
+      "erro": "Não deu para lançar o ajuste.",
+      "lancar": "Lançar ajuste"
     }
   }
 }

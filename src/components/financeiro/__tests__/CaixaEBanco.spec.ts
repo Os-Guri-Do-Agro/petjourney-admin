@@ -3,21 +3,27 @@
  * (`/saldos`) e o total; o banco sem lançamento ganha "Informar saldo inicial"; escolher outro dia
  * relê os saldos; "Nova conta" só para quem gere; a gaveta manda o código COMPE do banco; o extrato
  * mostra o saldo anterior e o saldo depois de cada linha, e "Estornar" só no ajuste feito aqui; o
- * saldo inicial vai sem categoria.
+ * saldo inicial vai sem categoria. PJ-3BCTOP: "Ajustar saldo" no banco e no cofre (nunca na gaveta),
+ * o mesmo formulário lança a diferença do extrato (entrou ou saiu, categoria opcional) e mostra como
+ * fica o saldo de hoje.
  */
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import PrimeVue from 'primevue/config'
+import InputNumber from 'primevue/inputnumber'
+import Select from 'primevue/select'
+import SelectButton from 'primevue/selectbutton'
 import ToastService from 'primevue/toastservice'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import i18n from '@/i18n'
+import { ApiError } from '@/service/api'
 import type { ContaFinanceira } from '@/service/parceiro/financeiro-service'
 import type { LinhaDoExtrato } from '@/service/parceiro/financeiro-tesouraria-service'
 
 import CaixaEBanco from '../CaixaEBanco.vue'
+import AjusteDeSaldoGaveta from '../AjusteDeSaldoGaveta.vue'
 import ContaFinanceiraGaveta from '../ContaFinanceiraGaveta.vue'
 import ExtratoDoLivro from '../ExtratoDoLivro.vue'
-import SaldoInicialGaveta from '../SaldoInicialGaveta.vue'
 
 type Servico = typeof import('@/service/parceiro/financeiro-service')
 type Tesouraria = typeof import('@/service/parceiro/financeiro-tesouraria-service')
@@ -25,6 +31,7 @@ type Tesouraria = typeof import('@/service/parceiro/financeiro-tesouraria-servic
 const servico = vi.hoisted(() => ({
   listarContasFinanceiras: vi.fn<Servico['listarContasFinanceiras']>(),
   criarContaFinanceira: vi.fn<Servico['criarContaFinanceira']>(),
+  listarCategorias: vi.fn<Servico['listarCategorias']>(),
 }))
 const tesouraria = vi.hoisted(() => ({
   obterSaldos: vi.fn<Tesouraria['obterSaldos']>(),
@@ -80,7 +87,7 @@ async function montar() {
         ContaFinanceiraGaveta: true,
         BotaoDaConfiguracao: true,
         ExtratoDoLivro: true,
-        SaldoInicialGaveta: true,
+        AjusteDeSaldoGaveta: true,
       },
     },
   })
@@ -163,7 +170,38 @@ describe('saldos das contas', () => {
     expect(tesouraria.listarExtrato).toHaveBeenCalledTimes(1)
     expect(tesouraria.listarExtrato.mock.calls[0]![0]).toMatchObject({ contaId: 'd', limit: 1 })
     expect(tela.find('[data-conta="Itaú PJ"] [data-saldo-inicial]').exists()).toBe(true)
+    expect(tela.find('[data-conta="Itaú PJ"] [data-ajustar-saldo]').exists()).toBe(false)
     expect(tela.find('[data-conta="Caixa"] [data-saldo-inicial]').exists()).toBe(false)
+  })
+
+  it('o banco e o cofre com lançamento ganham "Ajustar saldo"; a gaveta e a desativada, não', async () => {
+    servico.listarContasFinanceiras.mockResolvedValue([
+      ...CONTAS,
+      conta({ id: 'e', nome: 'Banco antigo', tipo: 'BANCO', padrao: false, ativa: false }),
+    ])
+    tesouraria.obterSaldos.mockResolvedValue(
+      saldos('2026-12-03', { a: 0, b: 135000, c: 10000, d: 0, e: 0 }),
+    )
+    const tela = await montar()
+
+    expect(tela.find('[data-conta="Conta bancária"] [data-ajustar-saldo]').text()).toBe(
+      'Ajustar saldo',
+    )
+    expect(tela.find('[data-conta="Cofre"] [data-ajustar-saldo]').exists()).toBe(true)
+    expect(tela.find('[data-conta="Caixa"] [data-ajustar-saldo]').exists()).toBe(false)
+    expect(tela.find('[data-conta="Banco antigo"] [data-ajustar-saldo]').exists()).toBe(false)
+
+    await tela.find('[data-conta="Conta bancária"] [data-ajustar-saldo]').trigger('click')
+    const gaveta = tela.findComponent(AjusteDeSaldoGaveta)
+    expect(gaveta.props()).toMatchObject({
+      visible: true,
+      tipoInicial: 'DIFERENCA',
+      saldoDeHoje: 135000,
+      conta: expect.objectContaining({ id: 'b' }),
+    })
+
+    await tela.find('[data-conta="Itaú PJ"] [data-saldo-inicial]').trigger('click')
+    expect(gaveta.props()).toMatchObject({ tipoInicial: 'INICIAL', saldoDeHoje: 0 })
   })
 
   it('outro dia em "até" relê os saldos daquele dia', async () => {
@@ -190,6 +228,7 @@ describe('saldos das contas', () => {
 
     expect(tela.findAll('button').map((b) => b.text())).not.toContain('Nova conta')
     expect(tela.find('[data-saldo-inicial]').exists()).toBe(false)
+    expect(tela.find('[data-ajustar-saldo]').exists()).toBe(false)
   })
 })
 
@@ -336,28 +375,178 @@ describe('extrato', () => {
   })
 })
 
-describe('saldo inicial', () => {
-  it('lança o ajuste sem categoria, com a descrição "Saldo inicial"', async () => {
-    tesouraria.lancarAjuste.mockResolvedValue({} as never)
-    const g = mount(SaldoInicialGaveta, {
-      props: { visible: false, conta: CONTAS[3]!, hoje: '2026-12-03' },
+describe('o ajuste do saldo', () => {
+  const CATEGORIAS = [
+    { id: 'tar', nome: 'Tarifas bancárias', grupo: 'DESPESA_FIXA', ativa: true },
+    { id: 'jur', nome: 'Rendimentos', grupo: 'RECEITA', ativa: true },
+    { id: 'old', nome: 'Antiga', grupo: 'DESPESA_FIXA', ativa: false },
+  ] as never[]
+
+  async function gaveta(tipoInicial: 'INICIAL' | 'DIFERENCA', saldoDeHoje: number | null = 135000) {
+    const g = mount(AjusteDeSaldoGaveta, {
+      props: { visible: false, conta: CONTAS[0]!, hoje: '2026-12-03', tipoInicial, saldoDeHoje },
       global: {
         plugins: [i18n, PrimeVue, ToastService],
-        stubs: { CadastroGaveta: { template: '<div><slot /><slot name="pe" /></div>' } },
+        stubs: {
+          CadastroGaveta: {
+            props: ['titulo'],
+            template: '<div><h2>{{ titulo }}</h2><slot /><slot name="pe" /></div>',
+          },
+        },
       },
     })
     montados.push(g)
     await g.setProps({ visible: true })
-    ;(g.vm as unknown as { valor: number }).valor = 5000
+    await flushPromises()
+    return g
+  }
+
+  async function digitar(g: VueWrapper, reais: number) {
+    g.findComponent(InputNumber).vm.$emit('update:modelValue', reais)
+    await flushPromises()
+  }
+
+  async function lancar(g: VueWrapper) {
     await g.find('form').trigger('submit')
     await flushPromises()
+  }
+
+  beforeEach(() => {
+    tesouraria.lancarAjuste.mockResolvedValue({} as never)
+    servico.listarCategorias.mockResolvedValue(CATEGORIAS)
+  })
+
+  it('o saldo inicial vai sem categoria, com a descrição "Saldo inicial"', async () => {
+    const g = await gaveta('INICIAL', 0)
+    expect(g.find('h2').text()).toBe('Saldo inicial de Conta bancária')
+    expect(g.find('[data-campo-descricao]').exists()).toBe(false)
+    expect(servico.listarCategorias).not.toHaveBeenCalled()
+
+    await digitar(g, 5000)
+    expect(g.find('[data-saldo-depois]').text()).toMatch(/Saldo hoje\s*R\$\s0,00\s*R\$\s5\.000,00/)
+    await lancar(g)
 
     expect(tesouraria.lancarAjuste).toHaveBeenCalledWith(
-      'd',
+      'b',
       { valorCentavos: 500000, dia: '2026-12-03', descricao: 'Saldo inicial' },
       { parceiroId: 'p1' },
     )
     expect(g.emitted('lancado')).toHaveLength(1)
+  })
+
+  it('a diferença que saiu vai negativa, com a descrição e a categoria escolhida', async () => {
+    const g = await gaveta('DIFERENCA')
+    expect(g.find('h2').text()).toBe('Ajustar o saldo de Conta bancária')
+    expect(servico.listarCategorias).toHaveBeenCalledTimes(1)
+    const opcoes = g.findAllComponents(Select)[0]!.props('options') as {
+      rotulo: string
+      itens: { rotulo: string }[]
+    }[]
+    expect(opcoes.map((grupo) => grupo.itens.map((i) => i.rotulo))).toEqual([
+      ['Rendimentos'],
+      ['Tarifas bancárias'],
+    ])
+
+    await digitar(g, 12.5)
+    expect(g.find('[data-saldo-depois]').text()).toMatch(/R\$\s1\.350,00\s*R\$\s1\.337,50/)
+    await g.find('[data-campo-descricao]').setValue('  tarifa do extrato ')
+    g.findComponent(Select).vm.$emit('update:modelValue', 'tar')
+    await flushPromises()
+    expect(g.find('[data-dica-da-categoria]').text()).toBe(
+      'Com a categoria, o ajuste entra no resultado (DRE) do mês do dia.',
+    )
+    await lancar(g)
+
+    expect(tesouraria.lancarAjuste).toHaveBeenCalledWith(
+      'b',
+      {
+        valorCentavos: -1250,
+        dia: '2026-12-03',
+        descricao: 'tarifa do extrato',
+        categoriaId: 'tar',
+      },
+      { parceiroId: 'p1' },
+    )
+  })
+
+  it('a diferença que entrou vai positiva; sem categoria, fica fora do DRE', async () => {
+    const g = await gaveta('DIFERENCA')
+    g.findAllComponents(SelectButton)[1]!.vm.$emit('update:modelValue', 'ENTROU')
+    await digitar(g, 3.2)
+    await g.find('[data-campo-descricao]').setValue('Rendimento da conta')
+    expect(g.find('[data-dica-da-categoria]').text()).toBe(
+      'Sem categoria, a diferença fica fora do resultado (DRE).',
+    )
+    await lancar(g)
+
+    expect(tesouraria.lancarAjuste).toHaveBeenCalledWith(
+      'b',
+      { valorCentavos: 320, dia: '2026-12-03', descricao: 'Rendimento da conta' },
+      { parceiroId: 'p1' },
+    )
+  })
+
+  it('sem valor ou sem descrição, não manda', async () => {
+    const g = await gaveta('DIFERENCA')
+    await lancar(g)
+    expect(g.text()).toContain('Escreva o valor.')
+    await digitar(g, 10)
+    await g.find('[data-campo-descricao]').setValue('ab')
+    await lancar(g)
+
+    expect(g.text()).toContain('Escreva o que é (3 letras ou mais).')
+    expect(tesouraria.lancarAjuste).not.toHaveBeenCalled()
+  })
+
+  it('trocar para saldo inicial esquece a categoria e a descrição', async () => {
+    const g = await gaveta('DIFERENCA')
+    await digitar(g, 100)
+    await g.find('[data-campo-descricao]').setValue('tarifa')
+    g.findComponent(Select).vm.$emit('update:modelValue', 'tar')
+    g.findAllComponents(SelectButton)[0]!.vm.$emit('update:modelValue', 'INICIAL')
+    await flushPromises()
+    await lancar(g)
+
+    expect(tesouraria.lancarAjuste).toHaveBeenCalledWith(
+      'b',
+      { valorCentavos: 10000, dia: '2026-12-03', descricao: 'Saldo inicial' },
+      { parceiroId: 'p1' },
+    )
+  })
+
+  it('o cofre sem saldo marca o valor; o período fechado marca o dia', async () => {
+    tesouraria.lancarAjuste
+      .mockRejectedValueOnce(
+        new ApiError(
+          'A conta escolhida não tem saldo para esta saída.',
+          409,
+          undefined,
+          undefined,
+          { codigo: 'CONTA_FINANCEIRA_SEM_SALDO', detalhes: { saldoCentavos: 10000 } },
+        ),
+      )
+      .mockRejectedValueOnce(
+        new ApiError('Fechado até 30/11/2026.', 409, undefined, undefined, {
+          codigo: 'FINANCEIRO_PERIODO_FECHADO',
+          detalhes: { fechadoAte: '2026-11-30' },
+        }),
+      )
+    const g = await gaveta('DIFERENCA')
+    await digitar(g, 500)
+    await g.find('[data-campo-descricao]').setValue('Diferença do cofre')
+    await lancar(g)
+    expect(g.find('[data-campo-valor] + small').text()).toBe(
+      'A conta escolhida não tem saldo para esta saída.',
+    )
+    expect(g.find('[data-saldo-da-conta]').text()).toMatch(
+      /^Saldo de Conta bancária: R\$\s100,00\.$/,
+    )
+
+    await lancar(g)
+    expect(g.find('[data-saldo-da-conta]').exists()).toBe(false)
+    expect(g.find('[data-erro-dia]').text()).toBe('Fechado até 30/11/2026.')
+    expect(g.find('[data-erro-ajuste]').exists()).toBe(false)
+    expect(g.emitted('lancado')).toBeUndefined()
   })
 })
 

@@ -5,6 +5,9 @@
  * - **Saldos** (PJ-Y3MAIU, `GET /saldos?ate`): o saldo de cada conta (a gaveta do balcão, o cofre e
  *   os bancos) ao fim de um dia, padrão hoje, e o total. O número é o mesmo do saldo da lista de
  *   contas. O banco ou o cofre sem lançamento mostra o atalho "Informar saldo inicial".
+ * - **Ajustar o saldo** (PJ-3BCTOP): cada banco e o cofre têm "Ajustar saldo", o mesmo formulário do
+ *   saldo inicial, que também lança a diferença do extrato (entrou ou saiu, categoria opcional). A
+ *   gaveta do balcão não tem: ela mexe pela sangria e pelo suprimento.
  * - **O extrato** (`GET /extrato`): o livro de uma conta ou de todas, com o saldo corrido.
  * - **As contas** (PJ-4ZN63A): quem gere o financeiro cadastra outros bancos; a API não edita nem
  *   desativa conta.
@@ -17,6 +20,9 @@ import { useI18n } from 'vue-i18n'
 
 import { somarDias } from '@/components/financeiro/a-pagar'
 import { nomeDoBanco } from '@/components/financeiro/bancos'
+import AjusteDeSaldoGaveta, {
+  type TipoDeAjuste,
+} from '@/components/financeiro/AjusteDeSaldoGaveta.vue'
 import BotaoDaConfiguracao from '@/components/financeiro/BotaoDaConfiguracao.vue'
 import ContaFinanceiraGaveta from '@/components/financeiro/ContaFinanceiraGaveta.vue'
 import ExtratoDoLivro from '@/components/financeiro/ExtratoDoLivro.vue'
@@ -26,7 +32,6 @@ import {
   lerErroDoFinanceiro,
   useDinheiro,
 } from '@/components/financeiro/regras-do-financeiro'
-import SaldoInicialGaveta from '@/components/financeiro/SaldoInicialGaveta.vue'
 import { useRotulosDoFinanceiro } from '@/components/financeiro/useRotulosDoFinanceiro'
 import UiPagina from '@/components/ui/UiPagina.vue'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
@@ -51,6 +56,8 @@ const podeGerir = computed(() => store.temPermissao('financeiro.gerir'))
 
 const contas = ref<ContaFinanceira[]>([])
 const saldos = ref<Saldos | null>(null)
+/** Os saldos de hoje (o "até" pode estar noutro dia): a gaveta do ajuste mostra como fica. */
+const saldosDeHoje = ref<Saldos | null>(null)
 /** Hoje na clínica (o "até" que a API devolve sem o dia pedido). */
 const hoje = ref<string | null>(null)
 const ate = ref<Date | null>(null)
@@ -113,6 +120,7 @@ async function carregar() {
     ])
     contas.value = lista
     hoje.value = deHoje.ate
+    saldosDeHoje.value = deHoje
     if (!ate.value || diaDaApi(ate.value) === deHoje.ate) {
       saldos.value = deHoje
       ate.value = dataDoDia(deHoje.ate)
@@ -196,13 +204,24 @@ function aoCriar(conta: ContaFinanceira) {
   void carregar()
 }
 
-const saldoInicialAberto = ref(false)
-const contaDoSaldoInicial = ref<ContaFinanceira | null>(null)
+const ajusteAberto = ref(false)
+const contaDoAjuste = ref<ContaFinanceira | null>(null)
+const tipoDoAjuste = ref<TipoDeAjuste>('DIFERENCA')
 
-function informarSaldoInicial(conta: ContaFinanceira) {
-  contaDoSaldoInicial.value = conta
-  saldoInicialAberto.value = true
+/** O banco e o cofre ativos se ajustam aqui; a gaveta do balcão, não. */
+const ajustavel = (conta: ContaFinanceira) =>
+  podeGerir.value && conta.ativa && conta.tipo !== 'CAIXA'
+
+function ajustar(conta: ContaFinanceira, tipo: TipoDeAjuste) {
+  contaDoAjuste.value = conta
+  tipoDoAjuste.value = tipo
+  ajusteAberto.value = true
 }
+
+const saldoDeHojeDoAjuste = computed(() => {
+  const id = contaDoAjuste.value?.id
+  return saldosDeHoje.value?.contas.find((s) => s.contaId === id)?.saldoCentavos ?? null
+})
 
 function aoMexerNoLivro() {
   void carregar()
@@ -314,13 +333,24 @@ function aoMexerNoLivro() {
                   @click="verExtrato(conta)"
                 />
                 <Button
-                  v-if="podeGerir && semLancamento.has(conta.id)"
+                  v-if="ajustavel(conta) && semLancamento.has(conta.id)"
                   type="button"
                   size="small"
                   icon="ph ph-flag"
                   :label="t('financeiro.saldoInicial.atalho')"
                   data-saldo-inicial
-                  @click="informarSaldoInicial(conta)"
+                  @click="ajustar(conta, 'INICIAL')"
+                />
+                <Button
+                  v-else-if="ajustavel(conta)"
+                  type="button"
+                  size="small"
+                  severity="secondary"
+                  outlined
+                  icon="ph ph-scales"
+                  :label="t('financeiro.ajuste.atalho')"
+                  data-ajustar-saldo
+                  @click="ajustar(conta, 'DIFERENCA')"
                 />
               </span>
             </span>
@@ -361,11 +391,13 @@ function aoMexerNoLivro() {
     </div>
 
     <ContaFinanceiraGaveta v-model:visible="gavetaAberta" @criada="aoCriar" />
-    <SaldoInicialGaveta
+    <AjusteDeSaldoGaveta
       v-if="hoje"
-      v-model:visible="saldoInicialAberto"
-      :conta="contaDoSaldoInicial"
+      v-model:visible="ajusteAberto"
+      :conta="contaDoAjuste"
       :hoje="hoje"
+      :tipo-inicial="tipoDoAjuste"
+      :saldo-de-hoje="saldoDeHojeDoAjuste"
       @lancado="aoMexerNoLivro"
     />
   </UiPagina>

@@ -19150,6 +19150,34 @@
         "pronto": "Gotovo",
         "manter": "Zadrži otvorene"
       }
+    },
+    "ajuste": {
+      "atalho": "Uskladi stanje",
+      "titulo": "Usklađivanje stanja: {conta}",
+      "oQueE": "Šta je ovo",
+      "tipos": {
+        "INICIAL": "Početno stanje",
+        "DIFERENCA": "Razlika iz izvoda"
+      },
+      "dica": "Ono što bankovni izvod prikazuje, a sistem nema: provizija, kamata, prinos.",
+      "sentido": "Na izvodu, novac je",
+      "sentidos": {
+        "ENTROU": "Ušao",
+        "SAIU": "Izašao"
+      },
+      "valor": "Iznos razlike",
+      "valorObrigatorio": "Upišite iznos.",
+      "saldoHoje": "Stanje danas",
+      "descricao": "Opis",
+      "descricaoExemplo": "Npr. provizija sa izvoda",
+      "descricaoObrigatoria": "Upišite šta je (3 slova ili više).",
+      "categoria": "Kategorija (nije obavezno)",
+      "categoriaNenhuma": "Bez kategorije",
+      "categoriaSemDre": "Bez kategorije, razlika ostaje van bilansa uspeha.",
+      "categoriaComDre": "Sa kategorijom, usklađivanje ulazi u bilans uspeha za mesec tog dana.",
+      "lancado": "Usklađivanje je uneto",
+      "erro": "Nije moguće uneti usklađivanje.",
+      "lancar": "Unesi usklađivanje"
     }
   }
 }
