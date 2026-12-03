@@ -74,13 +74,13 @@ textos em `financeiro.*` nos 6 idiomas.
 | 39 | PJ-NPLVYP | Nota rejeitada: mensagem da prefeitura, "Abrir cadastro do cliente" (a gaveta do responsável por cima) e "Reenviar" a mesma nota, acompanhada até sair | Feito, em teste |
 | 40 | PJ-GSJYRM | Faixa no topo de Notas emitidas (só financeiro.ler): rejeitadas em vermelho com o atalho para a lista filtrada, contingência em amarelo, autorizadas e ISS do mês | Feito, em teste |
 | 41 | PJ-FNZJPP | "Exportar para o contador" (só financeiro.ler): mês no calendário, CSV baixado com o token; a API de dev responde 500 no CSV (registrado no card) | Feito, em teste |
+| 42 | PJ-YYRYTI | Repasses › Fechamentos: resumo e "se fechar agora" por profissional, abrir (o primeiro com início), conferir as linhas (estorno em vermelho), fechar só depois do período, pagar (conta padrão ou dinheiro) e cancelar o mais recente | Feito, em teste |
 
 ## Fila (na ordem das dependências)
 
 > Retomado em 03/12/2026, depois da pausa. O dev não tem token da Focus NFe: a emissão real
 > (autorizada, PDF, XML, cancelar) fica com a resposta simulada e "não conferido com token real".
 
-42. PJ-YYRYTI fechar e pagar o repasse do profissional
 43. PJ-OO96QR meu repasse
 44. PJ-6SCBRN agenda de recebíveis do cartão e do convênio
 45. PJ-B5LI85 conciliar o que caiu no banco
