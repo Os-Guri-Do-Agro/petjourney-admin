@@ -15,7 +15,7 @@ durante o teste (e perde no fim). O hotel da conta demo está desligado (só con
 | Destino | Seção | Quem vê | Abas |
 |---|---|---|---|
 | **Caixa** | Dia a dia | `caixa.operar` (recepção, financeiro, gestão, dono) | Contas, Meu caixa, A receber, Preços |
-| **Financeiro** | Gestão | `financeiro.ler` (financeiro e dono) | Resumo, A pagar, Recorrentes, Caixa e banco, Relatórios (Resultado, Fluxo de caixa e Atraso; Arquivos para o contador) |
+| **Financeiro** | Gestão | `financeiro.ler` (financeiro e dono) | Resumo, A pagar, Recorrentes, Caixa e banco, Relatórios (Resultado, Fluxo de caixa, Atraso e Sem cobrar; Arquivos para o contador) |
 | **Repasses** | Gestão | `financeiro.ler`; "Meu repasse" com `repasse.proprio` | Fechamentos, Regras, Meu repasse |
 | **Recebíveis** | Gestão | `financeiro.ler` | Agenda e Conciliação (dar baixa, desfazer e ler o extrato OFX ou CSV com `financeiro.gerir`) |
 | **Notas fiscais** | Gestão | `fiscal.emitir` | Notas, Configuração fiscal |
@@ -90,13 +90,13 @@ textos em `financeiro.*` nos 6 idiomas.
 | 53 | PJ-SKSSL9 | Relatórios › Atraso (`?ver=atraso`): a posição de hoje, uma caixa para o a receber e outra para o a pagar; o vencido em destaque com o selo das parcelas vencidas e o a vencer ao lado; as cinco faixas (a vencer, até 30, 31 a 60, 61 a 90, mais de 90 dias) com parcelas, valor e barra, e o total em aberto; "Ver por tipo" no a receber (crediário, cartão, convênio); cada caixa leva à lista dela e o quadro se lê de novo na volta; ajuda | Feito, em teste |
 | 54 | PJ-7TTKDY | Relatórios › "Arquivos para o contador" (gaveta): período em meses (mês passado, este mês, este ano, outro com dois calendários de meses), livro de caixa (todas as contas ou uma), contas a pagar e DRE, cada um com o seu "Baixar"; fetch com o token e nome da API; "Gerando o arquivo…"; OCUPADA conta o tempo e tenta de novo sozinha até 2 vezes; queda da conexão sem arquivo pela metade; teto de 12 meses (366 dias) e 24 no DRE avisado na linha e explicado na recusa | Feito, em teste |
 | 55 | PJ-YBXLGM | Aviso diário das contas a pagar vencendo (CONTAS_A_PAGAR_VENCENDO, quantidade e soma, sem fornecedor): ícone do recibo no sino e o toque leva ao A pagar em `?situacao=ABERTAS`, aplicado uma vez, com a busca e o período limpos e o parâmetro fora do endereço; conferido com o aviso real do cron. Na API de dev, quem desliga a categoria Parceiro ainda recebe no sino (PARCEIRO só cala o push; registrado no card) | Feito, em teste |
+| 56 | PJ-XD55WI | Relatórios › Sem cobrar (`?ver=sem-cobrar`): abas Atendimentos, Reservas (só com o hotel), Itens tirados e Falhas; período padrão de 30 dias, teto de 92 avisado antes (as falhas sem período); paciente, dia, conta e selo (sem conta, conta aberta, cancelada), aviso do item sem preço, "Ver a conta" no caixa e "Abrir conta" na gaveta da conta do atendimento; "Fulano tirou a consulta da conta nº 1234 em 01/12 às 10:32."; falhas com o porquê, o código e as tentativas; 50 por página até o cursor vir nulo; vazio e ajuda | Feito, em teste |
 
 ## Fila (na ordem das dependências)
 
 > Retomado em 03/12/2026, depois da pausa. O dev não tem token da Focus NFe: a emissão real
 > (autorizada, PDF, XML, cancelar) fica com a resposta simulada e "não conferido com token real".
 
-56. PJ-XD55WI relatório do que ficou sem cobrar
 57. PJ-DHXEQC App: ver as contas do pet na clínica
 58. PJ-7E4J4M App: pagar a conta de casa com o Pix da clínica
 59. PJ-P8YDHZ App: baixar e compartilhar o recibo da conta
