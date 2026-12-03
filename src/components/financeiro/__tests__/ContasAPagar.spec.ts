@@ -167,6 +167,7 @@ const montados: VueWrapper[] = []
 beforeEach(() => {
   for (const f of [...Object.values(servico), ...Object.values(nucleo)]) f.mockReset()
   rota.query = {}
+  rota.replace.mockReset()
   nucleo.listarCategorias.mockResolvedValue(CATEGORIAS)
   nucleo.listarFornecedores.mockResolvedValue({ itens: [], proximoCursor: null })
 })
@@ -416,6 +417,41 @@ describe('A pagar', () => {
     const wrapper = await tela()
 
     expect(wrapper.find('[data-parcela-a-pagar]').text()).toContain('3 dias de atraso')
+  })
+
+  it('o link do aviso abre no filtro dele, uma vez, e o parâmetro sai do endereço', async () => {
+    rota.query = { situacao: 'VENCIDAS', conta: 'c1' }
+    servico.listarContasAPagar.mockResolvedValue({
+      itens: [],
+      proximoCursor: null,
+      totais: { quantidade: 0, emAbertoCentavos: 0, vencidoCentavos: 0, pagoCentavos: 0 },
+      hoje: '2026-12-03',
+    })
+    await tela()
+
+    expect(servico.listarContasAPagar).toHaveBeenCalledTimes(1)
+    expect(servico.listarContasAPagar).toHaveBeenCalledWith(
+      { situacao: 'VENCIDAS', busca: '', de: null, ate: null, cursor: null },
+      { parceiroId: 'p1' },
+    )
+    expect(rota.replace).toHaveBeenCalledWith({ query: { conta: 'c1' } })
+  })
+
+  it('um filtro que não existe no link fica nas abertas', async () => {
+    rota.query = { situacao: 'QUALQUER' }
+    servico.listarContasAPagar.mockResolvedValue({
+      itens: [],
+      proximoCursor: null,
+      totais: { quantidade: 0, emAbertoCentavos: 0, vencidoCentavos: 0, pagoCentavos: 0 },
+      hoje: '2026-12-03',
+    })
+    await tela()
+
+    expect(servico.listarContasAPagar).toHaveBeenCalledWith(
+      expect.objectContaining({ situacao: 'ABERTAS' }),
+      { parceiroId: 'p1' },
+    )
+    expect(rota.replace).toHaveBeenCalledWith({ query: {} })
   })
 
   it('sem conta em aberto: o vazio que ensina', async () => {

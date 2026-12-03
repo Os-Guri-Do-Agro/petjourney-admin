@@ -39,6 +39,11 @@ const ROTA_DO_AVISO: Record<string, string> = {
   PARCEIRO_MODULO_SUSPENSO: '/inicio',
   /* A chave Pix da clínica cadastrada ou trocada (financeiro, PJ-EZCHJX): abre as Chaves Pix. */
   CHAVE_PIX_ALTERADA: '/clinica/financeiro/configuracao?aba=pix',
+  /*
+   * As contas a pagar vencendo hoje e amanhã (financeiro, PJ-YBXLGM; uma vez por dia, a partir das
+   * 8h, para quem gere o financeiro; só quantidade e soma): abre o a pagar nas abertas.
+   */
+  CONTAS_A_PAGAR_VENCENDO: '/clinica/financeiro/a-pagar?situacao=ABERTAS',
 }
 
 /**
@@ -76,6 +81,7 @@ const ICONE_DO_AVISO: Record<string, string> = {
   VINCULO_ENCERRADO_PELO_RESPONSAVEL: 'ph ph-link-break',
   ADESAO_EM_QUEDA: 'ph ph-pill',
   CHAVE_PIX_ALTERADA: 'ph ph-pix-logo',
+  CONTAS_A_PAGAR_VENCENDO: 'ph ph-receipt',
   ...ICONE_DOS_AVISOS_DA_ONG,
 }
 

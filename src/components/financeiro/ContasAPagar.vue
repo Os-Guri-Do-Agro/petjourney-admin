@@ -9,6 +9,9 @@
  * feriado avisa até quando o banco costuma aceitar, sem mudar a data. Cada linha abre a conta na
  * gaveta (`?conta=<id>`); "Lançar conta" abre a gaveta em passos. Ler é `financeiro.ler`; lançar e
  * mudar, `financeiro.gerir`.
+ *
+ * `?situacao=` abre a lista nesse filtro, uma vez: o aviso das contas vencendo (PJ-YBXLGM) leva a
+ * `?situacao=ABERTAS`, com a busca e o período limpos, e o parâmetro sai do endereço.
  */
 import Button from 'primevue/button'
 import DatePicker from 'primevue/datepicker'
@@ -56,7 +59,15 @@ const avisoDoVencimento = useAvisoDoVencimento()
 
 const podeGerir = computed(() => store.temPermissao('financeiro.gerir'))
 
-const situacao = ref<FiltroDeSituacaoAPagar>('ABERTAS')
+function situacaoDoLink(): FiltroDeSituacaoAPagar | null {
+  const valor = route.query.situacao
+  return typeof valor === 'string' &&
+    (FILTROS_DE_SITUACAO_A_PAGAR as readonly string[]).includes(valor)
+    ? (valor as FiltroDeSituacaoAPagar)
+    : null
+}
+
+const situacao = ref<FiltroDeSituacaoAPagar>(situacaoDoLink() ?? 'ABERTAS')
 const busca = ref('')
 const periodo = ref<Date[] | null>(null)
 const parcelas = ref<ParcelaNaLista[]>([])
@@ -144,7 +155,27 @@ onUnmounted(() => {
   if (espera) clearTimeout(espera)
 })
 
+/* O filtro do link vale uma vez: aplicado, sai do endereço (a gaveta da conta continua no link). */
+function tirarSituacaoDoLink() {
+  if (route.query.situacao === undefined) return
+  const query = { ...route.query }
+  delete query.situacao
+  void router.replace({ query })
+}
+
+watch(
+  () => route.query.situacao,
+  () => {
+    const doLink = situacaoDoLink()
+    if (!doLink) return
+    limparFiltros()
+    situacao.value = doLink
+    tirarSituacaoDoLink()
+  },
+)
+
 onMounted(() => {
+  tirarSituacaoDoLink()
   void buscar()
   void listarCategorias(parceiroQuery())
     .then((lista) => (categorias.value = lista))
