@@ -10251,7 +10251,8 @@
       "prontuarios": "Kartoni",
       "vacinas": "Vakcine",
       "financeiro": "Finansije",
-      "caixa": "Kasa"
+      "caixa": "Kasa",
+      "repasses": "Isplate"
     },
     "hotel": {
       "rotulo": "Hotel",
@@ -10310,7 +10311,8 @@
       "resumoDoDia": "Pregled dana",
       "pix": "Pix",
       "fornecedores": "Dobavljači",
-      "aPagar": "Za plaćanje"
+      "aPagar": "Za plaćanje",
+      "regrasDeRepasse": "Pravila"
     },
     "abasAria": "Ekrani: {destino}",
     "secoes": {
@@ -18058,6 +18060,122 @@
       "lancado": "Početno stanje je uneto",
       "erro": "Nije moguće uneti početno stanje.",
       "lancar": "Unesi stanje"
+    },
+    "repasse": {
+      "regras": {
+        "resumo": "Udeo svakog stručnjaka u onome što klinika naplati: opšti, po kategoriji i po stavci cenovnika.",
+        "nova": "Novo pravilo",
+        "profissional": "Stručnjak",
+        "mostrarEncerradas": "Prikaži završena",
+        "como": "Udeo se računa na ono što je klinika zaista naplatila za svaku stavku. Važi pravilo stavke; bez njega, pravilo kategorije; bez njega, opšte. Pravilo se ne menja: „Promeni” pravi novo od određenog dana.",
+        "erro": "Nije moguće učitati pravila isplate.",
+        "semProfissional": {
+          "titulo": "Nema aktivnih stručnjaka",
+          "texto": "Unesite stručnjake klinike da biste dogovorili udeo svakog."
+        },
+        "alvo": {
+          "PADRAO": "Opšte",
+          "CATEGORIA": "Kategorija",
+          "ITEM": "Stavka cenovnika"
+        },
+        "alvoDica": {
+          "PADRAO": "Važi za sve što nema pravilo kategorije ili stavke.",
+          "CATEGORIA": "Važi za stavke kategorije prihoda (i njenih potkategorija).",
+          "ITEM": "Važi samo za ovu stavku cenovnika, umesto ostalih."
+        },
+        "modo": {
+          "PERCENTUAL": "Procenat",
+          "VALOR_FIXO": "Fiksni iznos"
+        },
+        "percentualDoRecebido": "{pct}% od naplaćenog",
+        "valorPorUnidade": "{valor} po jedinici",
+        "deAte": "od {de} do {ate}",
+        "desde": "od {dia}",
+        "comecaEm": "počinje {dia}",
+        "descontaTaxa": "umanjuje proviziju kartice",
+        "mudar": "Promeni",
+        "definirPadrao": "Odredi opšti udeo",
+        "grupos": {
+          "padrao": {
+            "titulo": "Opšti udeo",
+            "descricao": "Ono što važi kada stavka nema svoje pravilo ni pravilo kategorije.",
+            "vazio": "Nema opšteg udela: ono bez pravila kategorije ili stavke ne ulazi u isplatu."
+          },
+          "categoria": {
+            "titulo": "Po kategoriji",
+            "descricao": "Važi umesto opšteg za stavke kategorije.",
+            "vazio": "Nema pravila po kategoriji."
+          },
+          "item": {
+            "titulo": "Po stavci cenovnika",
+            "descricao": "Važi umesto svih ostalih, samo za stavku.",
+            "vazio": "Nema pravila po stavci."
+          },
+          "futuras": {
+            "titulo": "Počinju kasnije",
+            "descricao": "Pravila koja još ne važe: počinju označenog dana."
+          },
+          "encerradas": {
+            "titulo": "Završena",
+            "descricao": "Istorija: pravila koja više ne važe.",
+            "vazio": "Nema završenih pravila."
+          }
+        },
+        "gaveta": {
+          "novaTitulo": "Novo pravilo udela",
+          "mudarTitulo": "Promena udela: {alvo}",
+          "de": "Za {nome}",
+          "sobreOQue": "Na šta se odnosi",
+          "categoria": "Kategorija prihoda",
+          "categoriaEscolha": "Izaberite kategoriju",
+          "item": "Stavka cenovnika",
+          "itemEscolha": "Izaberite stavku",
+          "alvoObrigatorio": "Izaberite na šta se pravilo odnosi.",
+          "participacao": "Udeo",
+          "percentual": "Procenat od onoga što je klinika naplatila",
+          "percentualDica": "Od 0,01% do 100%.",
+          "valorFixo": "Iznos po jedinici",
+          "valorFixoDica": "Po jedinici stavke; ako je stavka plaćena upola, izlazi pola.",
+          "valorObrigatorio": "Upišite udeo.",
+          "descontarTaxa": "Umanji proviziju kartice",
+          "descontarTaxaDica": "Osnovica se umanjuje za proviziju kartice i očekivano odbijanje osiguranja.",
+          "desde": "Važi od",
+          "desdeMudar": "Novo važi od",
+          "mudarDica": "Sadašnje pravilo važi do {dia}.",
+          "jaVigente": "Već postoji pravilo za {alvo}. Zameniti od {dia}?",
+          "substituirAPartir": "Zameni od {dia}",
+          "conferidoAte": "Isplata je već proverena do {dia}. Pravilo može da počne {sugerido}.",
+          "usarDia": "Počni {dia}",
+          "criar": "Napravi pravilo",
+          "substituir": "Zameni",
+          "criada": "Pravilo je napravljeno",
+          "substituida": "Pravilo je zamenjeno",
+          "erro": "Nije moguće sačuvati pravilo.",
+          "motivo": {
+            "MODO": "Izaberite procenat ili fiksni iznos, sa brojem.",
+            "ITEM_E_CATEGORIA": "Pravilo važi za kategoriju ili za stavku, ne za oboje.",
+            "TAXA_SO_NO_PERCENTUAL": "Umanjenje provizije važi samo za procenat.",
+            "CATEGORIA_NAO_E_RECEITA": "Kategorija mora biti kategorija prihoda.",
+            "VIGENCIA": "Dan mora biti do godinu dana unazad ili unapred.",
+            "VIGENCIA_SOBREPOSTA": "Za taj period već postoji zakazano pravilo: izaberite drugi dan.",
+            "JA_ENCERRADA": "Ovo pravilo je već završeno."
+          }
+        },
+        "encerrar": {
+          "botao": "Završi",
+          "titulo": "Završavanje pravila",
+          "apagarTitulo": "Brisanje budućeg pravila",
+          "ate": "Poslednji dan pravila",
+          "dica": "{alvo} prestaje da važi posle {dia}.",
+          "futuraDica": "Pravilo za {alvo} bi počelo {dia}: pošto još ni za šta nije važilo, briše se.",
+          "apagar": "Obriši",
+          "encerrar": "Završi",
+          "encerradaAviso": "Pravilo je završeno",
+          "apagadaAviso": "Pravilo je obrisano",
+          "erro": "Nije moguće završiti pravilo.",
+          "conferidoAte": "Isplata je već proverena do {dia}: pravilo ne može da se završi pre toga."
+        }
+      }
     }
   }
 }

@@ -10251,7 +10251,8 @@
       "prontuarios": "Prontuários",
       "vacinas": "Vacinas",
       "financeiro": "Financeiro",
-      "caixa": "Caixa"
+      "caixa": "Caixa",
+      "repasses": "Repasses"
     },
     "hotel": {
       "rotulo": "Hotel",
@@ -10310,7 +10311,8 @@
       "resumoDoDia": "Resumo do dia",
       "pix": "Pix",
       "fornecedores": "Fornecedores",
-      "aPagar": "A pagar"
+      "aPagar": "A pagar",
+      "regrasDeRepasse": "Regras"
     },
     "abasAria": "Telas de {destino}",
     "secoes": {
@@ -18058,6 +18060,122 @@
       "lancado": "Saldo inicial lançado",
       "erro": "Não deu para lançar o saldo inicial.",
       "lancar": "Lançar saldo"
+    },
+    "repasse": {
+      "regras": {
+        "resumo": "A participação de cada profissional no que a clínica recebe: o padrão, por categoria e por item da tabela.",
+        "nova": "Nova regra",
+        "profissional": "Profissional",
+        "mostrarEncerradas": "Mostrar as encerradas",
+        "como": "A participação é sobre o que a clínica recebeu de cada item. Vale a regra do item; sem ela, a da categoria; sem ela, a padrão. Uma regra não se muda: \"Mudar\" cria outra a partir de um dia.",
+        "erro": "Não deu para carregar as regras de repasse.",
+        "semProfissional": {
+          "titulo": "Nenhum profissional ativo",
+          "texto": "Cadastre os profissionais da clínica para combinar a participação de cada um."
+        },
+        "alvo": {
+          "PADRAO": "Padrão",
+          "CATEGORIA": "Categoria",
+          "ITEM": "Item da tabela"
+        },
+        "alvoDica": {
+          "PADRAO": "Vale para tudo o que não tem regra de categoria ou de item.",
+          "CATEGORIA": "Vale para os itens de uma categoria de receita (e das subcategorias dela).",
+          "ITEM": "Vale só para este item da tabela de preços, no lugar das outras."
+        },
+        "modo": {
+          "PERCENTUAL": "Percentual",
+          "VALOR_FIXO": "Valor fixo"
+        },
+        "percentualDoRecebido": "{pct}% do recebido",
+        "valorPorUnidade": "{valor} por unidade",
+        "deAte": "de {de} até {ate}",
+        "desde": "desde {dia}",
+        "comecaEm": "começa em {dia}",
+        "descontaTaxa": "desconta a taxa do cartão",
+        "mudar": "Mudar",
+        "definirPadrao": "Definir a participação padrão",
+        "grupos": {
+          "padrao": {
+            "titulo": "Participação padrão",
+            "descricao": "O que vale quando o item não tem regra própria nem da categoria.",
+            "vazio": "Sem participação padrão: o que não tiver regra de categoria ou de item não entra no repasse."
+          },
+          "categoria": {
+            "titulo": "Por categoria",
+            "descricao": "Vale no lugar da padrão para os itens da categoria.",
+            "vazio": "Nenhuma regra por categoria."
+          },
+          "item": {
+            "titulo": "Por item da tabela",
+            "descricao": "Vale no lugar de todas as outras, só para o item.",
+            "vazio": "Nenhuma regra por item."
+          },
+          "futuras": {
+            "titulo": "Começam depois",
+            "descricao": "Regras que ainda não valem: começam no dia marcado."
+          },
+          "encerradas": {
+            "titulo": "Encerradas",
+            "descricao": "O histórico: regras que já deixaram de valer.",
+            "vazio": "Nenhuma regra encerrada."
+          }
+        },
+        "gaveta": {
+          "novaTitulo": "Nova regra de participação",
+          "mudarTitulo": "Mudar a participação: {alvo}",
+          "de": "Para {nome}",
+          "sobreOQue": "Sobre o quê",
+          "categoria": "Categoria de receita",
+          "categoriaEscolha": "Escolha a categoria",
+          "item": "Item da tabela",
+          "itemEscolha": "Escolha o item",
+          "alvoObrigatorio": "Escolha sobre o que a regra vale.",
+          "participacao": "Participação",
+          "percentual": "Percentual do que a clínica recebeu",
+          "percentualDica": "De 0,01% a 100%.",
+          "valorFixo": "Valor por unidade",
+          "valorFixoDica": "Por unidade do item; se o item foi pago pela metade, sai a metade.",
+          "valorObrigatorio": "Escreva a participação.",
+          "descontarTaxa": "Descontar a taxa do cartão",
+          "descontarTaxaDica": "A base desconta a taxa do cartão e a glosa prevista do convênio.",
+          "desde": "Vale a partir de",
+          "desdeMudar": "A nova vale a partir de",
+          "mudarDica": "A regra de agora vale até {dia}.",
+          "jaVigente": "Já existe uma regra para {alvo}. Substituir a partir de {dia}?",
+          "substituirAPartir": "Substituir a partir de {dia}",
+          "conferidoAte": "O repasse já foi conferido até {dia}. A regra pode começar em {sugerido}.",
+          "usarDia": "Começar em {dia}",
+          "criar": "Criar regra",
+          "substituir": "Substituir",
+          "criada": "Regra criada",
+          "substituida": "Regra substituída",
+          "erro": "Não deu para salvar a regra.",
+          "motivo": {
+            "MODO": "Escolha o percentual ou o valor fixo, com o número.",
+            "ITEM_E_CATEGORIA": "A regra vale para uma categoria ou para um item, não para os dois.",
+            "TAXA_SO_NO_PERCENTUAL": "Descontar a taxa só vale no percentual.",
+            "CATEGORIA_NAO_E_RECEITA": "A categoria precisa ser de receita.",
+            "VIGENCIA": "O dia precisa estar até um ano para trás ou para a frente.",
+            "VIGENCIA_SOBREPOSTA": "Já há uma regra marcada para esse período: escolha outro dia.",
+            "JA_ENCERRADA": "Esta regra já foi encerrada."
+          }
+        },
+        "encerrar": {
+          "botao": "Encerrar",
+          "titulo": "Encerrar a regra",
+          "apagarTitulo": "Apagar a regra futura",
+          "ate": "Último dia da regra",
+          "dica": "{alvo} deixa de valer depois de {dia}.",
+          "futuraDica": "A regra de {alvo} começaria em {dia}: como ainda não valeu para nada, ela é apagada.",
+          "apagar": "Apagar",
+          "encerrar": "Encerrar",
+          "encerradaAviso": "Regra encerrada",
+          "apagadaAviso": "Regra apagada",
+          "erro": "Não deu para encerrar a regra.",
+          "conferidoAte": "O repasse já foi conferido até {dia}: a regra não pode terminar antes disso."
+        }
+      }
     }
   }
 }

@@ -10251,7 +10251,8 @@
       "prontuarios": "Historias clínicas",
       "vacinas": "Vacunas",
       "financeiro": "Finanzas",
-      "caixa": "Caja"
+      "caixa": "Caja",
+      "repasses": "Repasses"
     },
     "hotel": {
       "rotulo": "Hotel",
@@ -10310,7 +10311,8 @@
       "resumoDoDia": "Resumen del día",
       "pix": "Pix",
       "fornecedores": "Proveedores",
-      "aPagar": "Por pagar"
+      "aPagar": "Por pagar",
+      "regrasDeRepasse": "Reglas"
     },
     "abasAria": "Pantallas de {destino}",
     "secoes": {
@@ -18058,6 +18060,122 @@
       "lancado": "Saldo inicial registrado",
       "erro": "No se pudo registrar el saldo inicial.",
       "lancar": "Registrar saldo"
+    },
+    "repasse": {
+      "regras": {
+        "resumo": "La participación de cada profesional en lo que recibe la clínica: la general, por categoría y por ítem de la tabla.",
+        "nova": "Nueva regla",
+        "profissional": "Profesional",
+        "mostrarEncerradas": "Mostrar las terminadas",
+        "como": "La participación es sobre lo que la clínica recibió de cada ítem. Vale la regla del ítem; sin ella, la de la categoría; sin ella, la general. Una regla no se cambia: \"Cambiar\" crea otra a partir de un día.",
+        "erro": "No se pudieron cargar las reglas de repasse.",
+        "semProfissional": {
+          "titulo": "Ningún profesional activo",
+          "texto": "Registra a los profesionales de la clínica para acordar la participación de cada uno."
+        },
+        "alvo": {
+          "PADRAO": "General",
+          "CATEGORIA": "Categoría",
+          "ITEM": "Ítem de la tabla"
+        },
+        "alvoDica": {
+          "PADRAO": "Vale para todo lo que no tiene regla de categoría ni de ítem.",
+          "CATEGORIA": "Vale para los ítems de una categoría de ingreso (y de sus subcategorías).",
+          "ITEM": "Vale solo para este ítem de la tabla de precios, en lugar de las demás."
+        },
+        "modo": {
+          "PERCENTUAL": "Porcentaje",
+          "VALOR_FIXO": "Valor fijo"
+        },
+        "percentualDoRecebido": "{pct}% de lo recibido",
+        "valorPorUnidade": "{valor} por unidad",
+        "deAte": "del {de} al {ate}",
+        "desde": "desde el {dia}",
+        "comecaEm": "empieza el {dia}",
+        "descontaTaxa": "descuenta la comisión de tarjeta",
+        "mudar": "Cambiar",
+        "definirPadrao": "Definir la participación general",
+        "grupos": {
+          "padrao": {
+            "titulo": "Participación general",
+            "descricao": "Lo que vale cuando el ítem no tiene regla propia ni de la categoría.",
+            "vazio": "Sin participación general: lo que no tenga regla de categoría o de ítem no entra en el repasse."
+          },
+          "categoria": {
+            "titulo": "Por categoría",
+            "descricao": "Vale en lugar de la general para los ítems de la categoría.",
+            "vazio": "Ninguna regla por categoría."
+          },
+          "item": {
+            "titulo": "Por ítem de la tabla",
+            "descricao": "Vale en lugar de todas las demás, solo para el ítem.",
+            "vazio": "Ninguna regla por ítem."
+          },
+          "futuras": {
+            "titulo": "Empiezan después",
+            "descricao": "Reglas que aún no valen: empiezan el día marcado."
+          },
+          "encerradas": {
+            "titulo": "Terminadas",
+            "descricao": "El historial: reglas que ya dejaron de valer.",
+            "vazio": "Ninguna regla terminada."
+          }
+        },
+        "gaveta": {
+          "novaTitulo": "Nueva regla de participación",
+          "mudarTitulo": "Cambiar la participación: {alvo}",
+          "de": "Para {nome}",
+          "sobreOQue": "Sobre qué",
+          "categoria": "Categoría de ingreso",
+          "categoriaEscolha": "Elige la categoría",
+          "item": "Ítem de la tabla",
+          "itemEscolha": "Elige el ítem",
+          "alvoObrigatorio": "Elige sobre qué vale la regla.",
+          "participacao": "Participación",
+          "percentual": "Porcentaje de lo que recibió la clínica",
+          "percentualDica": "Del 0,01% al 100%.",
+          "valorFixo": "Valor por unidad",
+          "valorFixoDica": "Por unidad del ítem; si el ítem se pagó a la mitad, sale la mitad.",
+          "valorObrigatorio": "Escribe la participación.",
+          "descontarTaxa": "Descontar la comisión de tarjeta",
+          "descontarTaxaDica": "La base descuenta la comisión de tarjeta y la glosa prevista del convenio.",
+          "desde": "Vale a partir del",
+          "desdeMudar": "La nueva vale a partir del",
+          "mudarDica": "La regla actual vale hasta el {dia}.",
+          "jaVigente": "Ya existe una regla para {alvo}. ¿Sustituir a partir del {dia}?",
+          "substituirAPartir": "Sustituir a partir del {dia}",
+          "conferidoAte": "El repasse ya fue revisado hasta el {dia}. La regla puede empezar el {sugerido}.",
+          "usarDia": "Empezar el {dia}",
+          "criar": "Crear regla",
+          "substituir": "Sustituir",
+          "criada": "Regla creada",
+          "substituida": "Regla sustituida",
+          "erro": "No se pudo guardar la regla.",
+          "motivo": {
+            "MODO": "Elige el porcentaje o el valor fijo, con el número.",
+            "ITEM_E_CATEGORIA": "La regla vale para una categoría o para un ítem, no para los dos.",
+            "TAXA_SO_NO_PERCENTUAL": "Descontar la comisión solo vale en el porcentaje.",
+            "CATEGORIA_NAO_E_RECEITA": "La categoría tiene que ser de ingreso.",
+            "VIGENCIA": "El día tiene que estar hasta un año atrás o adelante.",
+            "VIGENCIA_SOBREPOSTA": "Ya hay una regla marcada para ese período: elige otro día.",
+            "JA_ENCERRADA": "Esta regla ya terminó."
+          }
+        },
+        "encerrar": {
+          "botao": "Terminar",
+          "titulo": "Terminar la regla",
+          "apagarTitulo": "Eliminar la regla futura",
+          "ate": "Último día de la regla",
+          "dica": "{alvo} deja de valer después del {dia}.",
+          "futuraDica": "La regla de {alvo} empezaría el {dia}: como todavía no valió para nada, se elimina.",
+          "apagar": "Eliminar",
+          "encerrar": "Terminar",
+          "encerradaAviso": "Regla terminada",
+          "apagadaAviso": "Regla eliminada",
+          "erro": "No se pudo terminar la regla.",
+          "conferidoAte": "El repasse ya fue revisado hasta el {dia}: la regla no puede terminar antes."
+        }
+      }
     }
   }
 }

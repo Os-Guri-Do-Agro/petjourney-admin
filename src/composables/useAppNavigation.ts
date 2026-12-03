@@ -308,6 +308,18 @@ const CLINICAL_BLOCKS: readonly BlocoDeModulo[] = [
       },
     ],
   },
+  /* O repasse por profissional pela API: as regras de participação (financeiro.ler). */
+  {
+    id: 'repasses',
+    key: 'espacos.clinica.repasses',
+    rotas: [
+      {
+        key: 'espacos.abas.regrasDeRepasse',
+        to: '/clinica/repasses/regras',
+        icon: 'ph ph-handshake',
+      },
+    ],
+  },
   /* Salas, tipos de atendimento, bloqueios e política da agenda (E3-01). */
   {
     id: 'configuracao',

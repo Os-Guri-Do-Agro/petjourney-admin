@@ -243,6 +243,13 @@ export const ROTAS_DOS_MODULOS: readonly RotaDeModulo[] = [
     permissao: 'financeiro.ler',
     integrada: true,
   },
+  /* O repasse por profissional (regras e fechamentos): só quem lê o financeiro. */
+  {
+    prefixo: '/clinica/repasses',
+    modulo: 'QUALQUER',
+    permissao: 'financeiro.ler',
+    integrada: true,
+  },
   /* As contas a pagar: só quem lê o financeiro (a recepção não vê). */
   {
     prefixo: '/clinica/financeiro/a-pagar',

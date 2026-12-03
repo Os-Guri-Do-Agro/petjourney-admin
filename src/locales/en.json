@@ -10251,7 +10251,8 @@
       "prontuarios": "Medical records",
       "vacinas": "Vaccines",
       "financeiro": "Finance",
-      "caixa": "Front desk"
+      "caixa": "Front desk",
+      "repasses": "Payouts"
     },
     "hotel": {
       "rotulo": "Hotel",
@@ -10310,7 +10311,8 @@
       "resumoDoDia": "Daily summary",
       "pix": "Pix",
       "fornecedores": "Suppliers",
-      "aPagar": "To pay"
+      "aPagar": "To pay",
+      "regrasDeRepasse": "Rules"
     },
     "abasAria": "{destino} screens",
     "secoes": {
@@ -18058,6 +18060,122 @@
       "lancado": "Opening balance entered",
       "erro": "Couldn't enter the opening balance.",
       "lancar": "Enter balance"
+    },
+    "repasse": {
+      "regras": {
+        "resumo": "Each professional's share of what the clinic receives: the default, by category and by price list item.",
+        "nova": "New rule",
+        "profissional": "Professional",
+        "mostrarEncerradas": "Show ended rules",
+        "como": "The share is based on what the clinic actually received for each item. The item rule applies; without it, the category rule; without it, the default. A rule is never edited: \"Change\" creates another one from a date.",
+        "erro": "Couldn't load the payout rules.",
+        "semProfissional": {
+          "titulo": "No active professionals",
+          "texto": "Add the clinic's professionals to set each one's share."
+        },
+        "alvo": {
+          "PADRAO": "Default",
+          "CATEGORIA": "Category",
+          "ITEM": "Price list item"
+        },
+        "alvoDica": {
+          "PADRAO": "Applies to everything without a category or item rule.",
+          "CATEGORIA": "Applies to the items of a revenue category (and its subcategories).",
+          "ITEM": "Applies only to this price list item, instead of the others."
+        },
+        "modo": {
+          "PERCENTUAL": "Percentage",
+          "VALOR_FIXO": "Fixed amount"
+        },
+        "percentualDoRecebido": "{pct}% of what was received",
+        "valorPorUnidade": "{valor} per unit",
+        "deAte": "from {de} to {ate}",
+        "desde": "since {dia}",
+        "comecaEm": "starts on {dia}",
+        "descontaTaxa": "deducts the card fee",
+        "mudar": "Change",
+        "definirPadrao": "Set the default share",
+        "grupos": {
+          "padrao": {
+            "titulo": "Default share",
+            "descricao": "What applies when the item has no rule of its own or of its category.",
+            "vazio": "No default share: anything without a category or item rule is not included in the payout."
+          },
+          "categoria": {
+            "titulo": "By category",
+            "descricao": "Applies instead of the default to the category's items.",
+            "vazio": "No category rules."
+          },
+          "item": {
+            "titulo": "By price list item",
+            "descricao": "Applies instead of all the others, only for the item.",
+            "vazio": "No item rules."
+          },
+          "futuras": {
+            "titulo": "Starting later",
+            "descricao": "Rules not in effect yet: they start on the set date."
+          },
+          "encerradas": {
+            "titulo": "Ended",
+            "descricao": "The history: rules no longer in effect.",
+            "vazio": "No ended rules."
+          }
+        },
+        "gaveta": {
+          "novaTitulo": "New share rule",
+          "mudarTitulo": "Change the share: {alvo}",
+          "de": "For {nome}",
+          "sobreOQue": "Applies to",
+          "categoria": "Revenue category",
+          "categoriaEscolha": "Choose the category",
+          "item": "Price list item",
+          "itemEscolha": "Choose the item",
+          "alvoObrigatorio": "Choose what the rule applies to.",
+          "participacao": "Share",
+          "percentual": "Percentage of what the clinic received",
+          "percentualDica": "From 0.01% to 100%.",
+          "valorFixo": "Amount per unit",
+          "valorFixoDica": "Per unit of the item; if the item was half paid, half goes out.",
+          "valorObrigatorio": "Enter the share.",
+          "descontarTaxa": "Deduct the card fee",
+          "descontarTaxaDica": "The base deducts the card fee and the insurer's expected disallowance.",
+          "desde": "Applies from",
+          "desdeMudar": "The new one applies from",
+          "mudarDica": "The current rule applies until {dia}.",
+          "jaVigente": "There is already a rule for {alvo}. Replace it from {dia}?",
+          "substituirAPartir": "Replace from {dia}",
+          "conferidoAte": "The payout has already been reviewed up to {dia}. The rule can start on {sugerido}.",
+          "usarDia": "Start on {dia}",
+          "criar": "Create rule",
+          "substituir": "Replace",
+          "criada": "Rule created",
+          "substituida": "Rule replaced",
+          "erro": "Couldn't save the rule.",
+          "motivo": {
+            "MODO": "Choose percentage or fixed amount, with the number.",
+            "ITEM_E_CATEGORIA": "A rule applies to a category or to an item, not both.",
+            "TAXA_SO_NO_PERCENTUAL": "Deducting the fee only applies to percentages.",
+            "CATEGORIA_NAO_E_RECEITA": "The category must be a revenue category.",
+            "VIGENCIA": "The date must be within one year back or forward.",
+            "VIGENCIA_SOBREPOSTA": "There is already a rule scheduled for that period: choose another date.",
+            "JA_ENCERRADA": "This rule has already ended."
+          }
+        },
+        "encerrar": {
+          "botao": "End",
+          "titulo": "End the rule",
+          "apagarTitulo": "Delete the future rule",
+          "ate": "Last day of the rule",
+          "dica": "{alvo} stops applying after {dia}.",
+          "futuraDica": "The {alvo} rule would start on {dia}: since it has not applied to anything yet, it is deleted.",
+          "apagar": "Delete",
+          "encerrar": "End",
+          "encerradaAviso": "Rule ended",
+          "apagadaAviso": "Rule deleted",
+          "erro": "Couldn't end the rule.",
+          "conferidoAte": "The payout has already been reviewed up to {dia}: the rule cannot end before that."
+        }
+      }
     }
   }
 }

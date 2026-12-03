@@ -242,6 +242,18 @@ const RECEITA_DA_CLINICA: ReceitaDeDestino[] = [
     prefixos: ['/clinica/financeiro/'],
   },
   {
+    /*
+     * O repasse por profissional pela API (financeiro de dezembro de 2026, guia "repasse"): as
+     * regras de participação e, depois, os fechamentos e o "Meu repasse".
+     */
+    id: 'repasses',
+    chave: 'espacos.clinica.repasses',
+    icone: 'ph ph-handshake',
+    secao: 'gestao',
+    abas: [{ rota: '/clinica/repasses/regras', chave: 'espacos.abas.regrasDeRepasse' }],
+    prefixos: ['/clinica/repasses/'],
+  },
+  {
     id: 'relatorios',
     chave: 'espacos.clinica.relatorios',
     icone: 'ph ph-chart-line-up',
