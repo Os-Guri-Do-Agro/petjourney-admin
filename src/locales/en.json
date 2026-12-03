@@ -10315,7 +10315,8 @@
       "aPagar": "To pay",
       "regrasDeRepasse": "Rules",
       "configuracaoFiscal": "Settings",
-      "notasEmitidas": "Issued invoices"
+      "notasEmitidas": "Issued invoices",
+      "fechamentosDeRepasse": "Settlements"
     },
     "abasAria": "{destino} screens",
     "secoes": {
@@ -18179,6 +18180,115 @@
           "apagadaAviso": "Rule deleted",
           "erro": "Couldn't end the rule.",
           "conferidoAte": "The payout has already been reviewed up to {dia}: the rule cannot end before that."
+        }
+      },
+      "fechamentos": {
+        "resumo": "Each professional's payout: the preview, the checked settlement and the payment.",
+        "erro": "Couldn't do that in the payout.",
+        "periodo": "from {de} to {ate}",
+        "status": {
+          "ABERTO": "Being checked",
+          "FECHADO": "Closed",
+          "PAGO": "Paid",
+          "CANCELADO": "Canceled"
+        },
+        "base": "Base",
+        "total": "Total",
+        "linhas": "{n} line | {n} lines",
+        "semLinhas": "No lines in this period.",
+        "estorno": "refund",
+        "sobre": "on {base}",
+        "pagoEm": "Paid on {quando}",
+        "aPagar": "To pay",
+        "emAberto": "Being checked",
+        "ultimoPago": "Last paid",
+        "pagoNoAno": "Paid this year",
+        "semRegra": {
+          "titulo": "No payout rule",
+          "texto": "Without a rule, nothing this professional attends goes into the payout.",
+          "acao": "Add a rule"
+        },
+        "previa": {
+          "titulo": "Period preview",
+          "agora": "If you close now, {nome} receives",
+          "nada": "Nothing to pay out in this period.",
+          "sobre": "{n} line, on {base} received | {n} lines, on {base} received",
+          "semRegra": "{n} item without a rule was left out ({base}) | {n} items without a rule were left out ({base})"
+        },
+        "titulo": "Settlements",
+        "descricao": "Most recent first. Tap to check, close, pay or cancel.",
+        "vazio": "No settlements yet.",
+        "abrir": {
+          "titulo": "Open settlement",
+          "botao": "Open settlement",
+          "feito": "Settlement opened",
+          "periodo": "Period",
+          "comecaEm": "Starts on {dia}, the day after the last settlement.",
+          "inicio": "Start",
+          "inicioDica": "The first settlement: the day the clinic starts paying out through the system.",
+          "fim": "End",
+          "fimDica": "up to today and at most {max} days",
+          "observacao": "Note",
+          "jaAberto": "There is already a settlement being checked for this professional.",
+          "inicioDiferente": "The next settlement starts on {dia}.",
+          "abrirEsse": "Open that settlement"
+        },
+        "detalhe": {
+          "titulo": "Settlement",
+          "tituloDe": "Payout for {nome}",
+          "erro": "Couldn't open the settlement.",
+          "naoEncontrado": "This settlement wasn't found in this clinic.",
+          "recalculado": "Settlement recalculated",
+          "fechado": "Settlement closed and checked",
+          "alterado": "The total changed to {total}: check the lines again before closing.",
+          "alteradoSemTotal": "The total changed: check the lines again before closing.",
+          "emAndamento": "You can close it from {dia}.",
+          "emAndamentoAmanha": "You can close it from tomorrow.",
+          "negativo": "The total is negative (more refunds than payout): cancel this one and include more days in the next.",
+          "naoAberto": "This settlement is no longer being checked.",
+          "congelado": "This settlement already changed status. The screen was updated.",
+          "confirmarFechar": "Close with a total of {total}? Once closed, the settlement doesn't change.",
+          "simFechar": "Yes, close",
+          "recalcular": "Recalculate",
+          "fechar": "Close"
+        },
+        "pagar": {
+          "forma": {
+            "PIX": "Pix",
+            "TRANSFERENCIA": "Transfer",
+            "DINHEIRO": "Cash",
+            "BOLETO": "Boleto",
+            "OUTRO": "Other"
+          },
+          "contaPadrao": "{nome} (default)",
+          "feito": "Payout paid: the outflow was posted to the ledger.",
+          "caixaFechado": "Open your till to pay in cash.",
+          "semDinheiro": "There isn't enough cash in the drawer.",
+          "naoConferido": "Close the settlement before paying.",
+          "conta": {
+            "INATIVA": "This account is inactive: choose another.",
+            "TIPO_ERRADO": "This account can't be used to pay: choose a bank.",
+            "SEM_CONTA_PADRAO": "Choose the account the payment comes from.",
+            "DINHEIRO_SAI_DO_SEU_CAIXA": "In cash, the payment comes from your open till."
+          },
+          "como": "How it is paid",
+          "dinheiroDica": "In cash, it comes out of your open till today (there must be cash in the drawer).",
+          "deOnde": "From which account",
+          "contaEscolha": "Choose the account",
+          "quando": "Payment date",
+          "botao": "Pay {total}",
+          "abrir": "Pay"
+        },
+        "cancelar": {
+          "feito": "Settlement canceled",
+          "foraDeOrdem": "Only the most recent settlement can be canceled: cancel the most recent first.",
+          "abrirMaisRecente": "Open the most recent",
+          "aviso": "Once canceled, the period is free for a new settlement.",
+          "avisoPago": "This settlement is paid: canceling reverses the payment in the ledger.",
+          "motivo": "Reason for canceling",
+          "motivoCurto": "Write {min} to {max} characters.",
+          "sim": "Cancel the settlement",
+          "botao": "Cancel"
         }
       }
     },

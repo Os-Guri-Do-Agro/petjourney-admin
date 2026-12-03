@@ -9,11 +9,20 @@
 import { apiFetch } from '../api'
 import type { ApiEnvelope } from '../api-envelope'
 import type {
+  CalculoDoFechamentoDto,
+  CriarFechamentoDto,
   CriarRegraDeRepasseDto,
   EncerramentoDeRegraDto,
+  FechamentoDto,
+  LinhaDoFechamentoDto,
   ListaDeRegrasDto,
+  PaginaDeFechamentosDto,
+  PaginaDeLinhasDto,
+  PagarRepasseDto,
+  PreviaDoRepasseDto,
   RegraDeRepasseDto,
   RegrasDoProfissionalDto,
+  ResumoDoProfissionalDto,
 } from '../contrato/openapi'
 import { comQuery, dados, doParceiro, FINANCEIRO, json } from './financeiro-service'
 
@@ -80,6 +89,163 @@ export function encerrarRegraDeRepasse(
     apiFetch<ApiEnvelope<EncerramentoDeRegra>>(
       doParceiro(`${REPASSE}/regras/${encodeURIComponent(id)}/encerrar`, params),
       json('POST', vigenteAte ? { vigenteAte } : {}),
+    ),
+  )
+}
+
+/* ---------------------------------------------------------------------------- fechamentos */
+
+export type Fechamento = FechamentoDto
+export type CalculoDoFechamento = CalculoDoFechamentoDto
+export type StatusDoFechamento = FechamentoDto['status']
+export type LinhaDoFechamento = LinhaDoFechamentoDto
+export type PaginaDeLinhas = PaginaDeLinhasDto
+export type PaginaDeFechamentos = PaginaDeFechamentosDto
+export type PreviaDoRepasse = PreviaDoRepasseDto
+export type ResumoDoProfissional = ResumoDoProfissionalDto
+export type NovoFechamento = CriarFechamentoDto
+export type PagamentoDoRepasse = PagarRepasseDto
+export type FormaDePagarRepasse = NonNullable<PagarRepasseDto['forma']>
+
+export const FORMAS_DE_PAGAR_REPASSE: FormaDePagarRepasse[] = [
+  'PIX',
+  'TRANSFERENCIA',
+  'DINHEIRO',
+  'BOLETO',
+  'OUTRO',
+]
+/** O período do fechamento vai até 92 dias; o motivo do cancelamento, de 10 a 300 letras. */
+export const DIAS_DO_FECHAMENTO_MAX = 92
+export const MOTIVO_DO_CANCELAMENTO_DO_REPASSE_MIN = 10
+export const MOTIVO_DO_CANCELAMENTO_DO_REPASSE_MAX = 300
+export const LINHAS_POR_PAGINA = 200
+
+const FECHAMENTOS = `${REPASSE}/fechamentos`
+const doFechamento = (id: string, sufixo = '') =>
+  `${FECHAMENTOS}/${encodeURIComponent(id)}${sufixo}`
+
+/** `GET /repasse/previa?profissionalId&fim&inicio` (financeiro.ler): quanto ele tem a receber se fechar agora; não grava. */
+export function previaDoRepasse(
+  filtro: { profissionalId: string; fim: string; inicio?: string | null },
+  params?: ParceiroQuery,
+) {
+  return dados(
+    apiFetch<ApiEnvelope<PreviaDoRepasse>>(
+      comQuery(`${REPASSE}/previa`, {
+        parceiroId: params?.parceiroId,
+        profissionalId: filtro.profissionalId,
+        fim: filtro.fim,
+        inicio: filtro.inicio,
+      }),
+    ),
+  )
+}
+
+/** `GET /repasse/profissionais/:id/resumo` (financeiro.ler): a pagar, em aberto, último pago e pago no ano. */
+export function resumoDoProfissional(profissionalId: string, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<ResumoDoProfissional>>(
+      doParceiro(`${REPASSE}/profissionais/${encodeURIComponent(profissionalId)}/resumo`, params),
+    ),
+  )
+}
+
+/** `GET /repasse/fechamentos?profissionalId&status&cursor` (financeiro.ler): o mais recente primeiro. */
+export function listarFechamentos(
+  filtro: { profissionalId?: string | null; cursor?: string | null },
+  params?: ParceiroQuery,
+) {
+  return dados(
+    apiFetch<ApiEnvelope<PaginaDeFechamentos>>(
+      comQuery(FECHAMENTOS, {
+        parceiroId: params?.parceiroId,
+        profissionalId: filtro.profissionalId,
+        cursor: filtro.cursor,
+      }),
+    ),
+  )
+}
+
+/**
+ * `POST /repasse/fechamentos` (financeiro.gerir): abre e calcula (ABERTO). O primeiro do profissional
+ * pede `inicio`; os seguintes começam no dia seguinte ao último. Recusas:
+ * `REPASSE_FECHAMENTO_EM_ABERTO` (`fechamentoId`), `REPASSE_PERIODO_SOBREPOSTO`,
+ * `FINANCEIRO_PERIODO_INVALIDO` (reason; INICIO_DIFERENTE com `inicioEsperado`).
+ */
+export function abrirFechamento(corpo: NovoFechamento, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<CalculoDoFechamento>>(
+      doParceiro(FECHAMENTOS, params),
+      json('POST', corpo),
+    ),
+  )
+}
+
+/** `GET /repasse/fechamentos/:id` (financeiro.ler): cabeçalho e totais (sem `semRegra`). */
+export function obterFechamento(id: string, params?: ParceiroQuery) {
+  return dados(apiFetch<ApiEnvelope<Fechamento>>(doParceiro(doFechamento(id), params)))
+}
+
+/** `GET /repasse/fechamentos/:id/linhas?cursor&limit` (financeiro.ler): até 200 por página. */
+export function linhasDoFechamento(id: string, cursor: string | null, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<PaginaDeLinhas>>(
+      comQuery(doFechamento(id, '/linhas'), {
+        parceiroId: params?.parceiroId,
+        cursor,
+        limit: LINHAS_POR_PAGINA,
+      }),
+    ),
+  )
+}
+
+/** `POST /:id/recalcular` (financeiro.gerir): refaz o ABERTO. */
+export function recalcularFechamento(id: string, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<CalculoDoFechamento>>(
+      doParceiro(doFechamento(id, '/recalcular'), params),
+      json('POST', {}),
+    ),
+  )
+}
+
+/**
+ * `POST /:id/fechar { totalEsperadoCentavos }` (financeiro.gerir): confere e congela (FECHADO), com o
+ * total que a tela mostrou. Recusas: `FINANCEIRO_ALTERADO` (`totalCentavos` novo),
+ * `REPASSE_PERIODO_EM_ANDAMENTO` (fim hoje ou depois), `REPASSE_TOTAL_NEGATIVO`, `REPASSE_NAO_ABERTO`.
+ */
+export function fecharFechamento(
+  id: string,
+  totalEsperadoCentavos: number,
+  params?: ParceiroQuery,
+) {
+  return dados(
+    apiFetch<ApiEnvelope<Fechamento>>(
+      doParceiro(doFechamento(id, '/fechar'), params),
+      json('POST', { totalEsperadoCentavos }),
+    ),
+  )
+}
+
+/**
+ * `POST /:id/pagar` (financeiro.gerir): PAGO, com a saída no livro. PIX, transferência, boleto e outro
+ * saem de uma conta (padrão: a bancária padrão); dinheiro sai do caixa aberto de quem paga, só hoje.
+ */
+export function pagarFechamento(id: string, corpo: PagamentoDoRepasse, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<Fechamento>>(
+      doParceiro(doFechamento(id, '/pagar'), params),
+      json('POST', corpo),
+    ),
+  )
+}
+
+/** `POST /:id/cancelar { motivo }` (financeiro.gerir): só o último do profissional (`REPASSE_FORA_DE_ORDEM`). */
+export function cancelarFechamento(id: string, motivo: string, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<Fechamento>>(
+      doParceiro(doFechamento(id, '/cancelar'), params),
+      json('POST', { motivo }),
     ),
   )
 }

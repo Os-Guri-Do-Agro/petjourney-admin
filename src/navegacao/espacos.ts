@@ -250,7 +250,10 @@ const RECEITA_DA_CLINICA: ReceitaDeDestino[] = [
     chave: 'espacos.clinica.repasses',
     icone: 'ph ph-handshake',
     secao: 'gestao',
-    abas: [{ rota: '/clinica/repasses/regras', chave: 'espacos.abas.regrasDeRepasse' }],
+    abas: [
+      { rota: '/clinica/repasses', chave: 'espacos.abas.fechamentosDeRepasse', exata: true },
+      { rota: '/clinica/repasses/regras', chave: 'espacos.abas.regrasDeRepasse' },
+    ],
     prefixos: ['/clinica/repasses/'],
   },
   {

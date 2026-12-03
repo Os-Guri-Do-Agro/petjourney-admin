@@ -10315,7 +10315,8 @@
       "aPagar": "A pagar",
       "regrasDeRepasse": "Regras",
       "configuracaoFiscal": "Configuração",
-      "notasEmitidas": "Notas emitidas"
+      "notasEmitidas": "Notas emitidas",
+      "fechamentosDeRepasse": "Fechamentos"
     },
     "abasAria": "Telas de {destino}",
     "secoes": {
@@ -18179,6 +18180,115 @@
           "apagadaAviso": "Regra apagada",
           "erro": "Não deu para encerrar a regra.",
           "conferidoAte": "O repasse já foi conferido até {dia}: a regra não pode terminar antes disso."
+        }
+      },
+      "fechamentos": {
+        "resumo": "O repasse de cada profissional: a prévia, o fechamento conferido e o pagamento.",
+        "erro": "Não deu para fazer isso no repasse.",
+        "periodo": "de {de} a {ate}",
+        "status": {
+          "ABERTO": "Em conferência",
+          "FECHADO": "Fechado",
+          "PAGO": "Pago",
+          "CANCELADO": "Cancelado"
+        },
+        "base": "Base",
+        "total": "Total",
+        "linhas": "{n} linha | {n} linhas",
+        "semLinhas": "Nenhuma linha neste período.",
+        "estorno": "estorno",
+        "sobre": "sobre {base}",
+        "pagoEm": "Pago em {quando}",
+        "aPagar": "A pagar",
+        "emAberto": "Em conferência",
+        "ultimoPago": "Último pago",
+        "pagoNoAno": "Pago no ano",
+        "semRegra": {
+          "titulo": "Sem regra de repasse",
+          "texto": "Sem regra, nada do que este profissional atende entra no repasse.",
+          "acao": "Cadastrar regra"
+        },
+        "previa": {
+          "titulo": "Prévia do período",
+          "agora": "Se fechar agora, {nome} recebe",
+          "nada": "Nada a repassar neste período.",
+          "sobre": "{n} linha, sobre {base} recebidos | {n} linhas, sobre {base} recebidos",
+          "semRegra": "{n} item sem regra ficou de fora ({base}) | {n} itens sem regra ficaram de fora ({base})"
+        },
+        "titulo": "Fechamentos",
+        "descricao": "O mais recente primeiro. Toque para conferir, fechar, pagar ou cancelar.",
+        "vazio": "Nenhum fechamento ainda.",
+        "abrir": {
+          "titulo": "Abrir fechamento",
+          "botao": "Abrir fechamento",
+          "feito": "Fechamento aberto",
+          "periodo": "Período",
+          "comecaEm": "Começa em {dia}, no dia seguinte ao último fechamento.",
+          "inicio": "Início",
+          "inicioDica": "O primeiro fechamento: o dia em que a clínica começa a repassar pelo sistema.",
+          "fim": "Fim",
+          "fimDica": "até hoje e no máximo {max} dias",
+          "observacao": "Observação",
+          "jaAberto": "Já há um fechamento em conferência para este profissional.",
+          "inicioDiferente": "O próximo fechamento começa em {dia}.",
+          "abrirEsse": "Abrir esse fechamento"
+        },
+        "detalhe": {
+          "titulo": "Fechamento",
+          "tituloDe": "Repasse de {nome}",
+          "erro": "Não deu para abrir o fechamento.",
+          "naoEncontrado": "Este fechamento não foi encontrado nesta clínica.",
+          "recalculado": "Fechamento recalculado",
+          "fechado": "Fechamento fechado e conferido",
+          "alterado": "O total mudou para {total}: confira as linhas de novo antes de fechar.",
+          "alteradoSemTotal": "O total mudou: confira as linhas de novo antes de fechar.",
+          "emAndamento": "Você poderá fechar a partir de {dia}.",
+          "emAndamentoAmanha": "Você poderá fechar a partir de amanhã.",
+          "negativo": "O total ficou negativo (mais estornos que repasse): cancele este e inclua mais dias no próximo.",
+          "naoAberto": "Este fechamento já não está em conferência.",
+          "congelado": "Este fechamento já mudou de situação. A tela foi atualizada.",
+          "confirmarFechar": "Fechar com o total de {total}? Depois de fechado, o fechamento não muda.",
+          "simFechar": "Sim, fechar",
+          "recalcular": "Recalcular",
+          "fechar": "Fechar"
+        },
+        "pagar": {
+          "forma": {
+            "PIX": "Pix",
+            "TRANSFERENCIA": "Transferência",
+            "DINHEIRO": "Dinheiro",
+            "BOLETO": "Boleto",
+            "OUTRO": "Outro"
+          },
+          "contaPadrao": "{nome} (padrão)",
+          "feito": "Repasse pago: a saída foi lançada no livro.",
+          "caixaFechado": "Abra o seu caixa para pagar em dinheiro.",
+          "semDinheiro": "Não há dinheiro suficiente na gaveta.",
+          "naoConferido": "Feche o fechamento antes de pagar.",
+          "conta": {
+            "INATIVA": "Esta conta está desativada: escolha outra.",
+            "TIPO_ERRADO": "Esta conta não serve para pagar: escolha um banco.",
+            "SEM_CONTA_PADRAO": "Escolha a conta de onde sai o pagamento.",
+            "DINHEIRO_SAI_DO_SEU_CAIXA": "Em dinheiro, o pagamento sai do seu caixa aberto."
+          },
+          "como": "Como paga",
+          "dinheiroDica": "Em dinheiro, sai hoje do seu caixa aberto (precisa haver dinheiro na gaveta).",
+          "deOnde": "Sai de qual conta",
+          "contaEscolha": "Escolha a conta",
+          "quando": "Dia do pagamento",
+          "botao": "Pagar {total}",
+          "abrir": "Pagar"
+        },
+        "cancelar": {
+          "feito": "Fechamento cancelado",
+          "foraDeOrdem": "Só dá para cancelar o fechamento mais recente: cancele primeiro o mais recente.",
+          "abrirMaisRecente": "Abrir o mais recente",
+          "aviso": "Cancelado, o período volta a ficar livre para um novo fechamento.",
+          "avisoPago": "Este fechamento está pago: cancelar estorna o pagamento no livro.",
+          "motivo": "Motivo do cancelamento",
+          "motivoCurto": "Escreva de {min} a {max} letras.",
+          "sim": "Cancelar o fechamento",
+          "botao": "Cancelar"
         }
       }
     },

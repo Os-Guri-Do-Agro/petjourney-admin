@@ -10315,7 +10315,8 @@
       "aPagar": "Por pagar",
       "regrasDeRepasse": "Reglas",
       "configuracaoFiscal": "Configuración",
-      "notasEmitidas": "Facturas emitidas"
+      "notasEmitidas": "Facturas emitidas",
+      "fechamentosDeRepasse": "Liquidaciones"
     },
     "abasAria": "Pantallas de {destino}",
     "secoes": {
@@ -18179,6 +18180,115 @@
           "apagadaAviso": "Regla eliminada",
           "erro": "No se pudo terminar la regla.",
           "conferidoAte": "El repasse ya fue revisado hasta el {dia}: la regla no puede terminar antes."
+        }
+      },
+      "fechamentos": {
+        "resumo": "La participación de cada profesional: la vista previa, la liquidación revisada y el pago.",
+        "erro": "No se pudo hacer eso en la participación.",
+        "periodo": "del {de} al {ate}",
+        "status": {
+          "ABERTO": "En revisión",
+          "FECHADO": "Cerrada",
+          "PAGO": "Pagada",
+          "CANCELADO": "Anulada"
+        },
+        "base": "Base",
+        "total": "Total",
+        "linhas": "{n} línea | {n} líneas",
+        "semLinhas": "Ninguna línea en este período.",
+        "estorno": "reversión",
+        "sobre": "sobre {base}",
+        "pagoEm": "Pagada el {quando}",
+        "aPagar": "A pagar",
+        "emAberto": "En revisión",
+        "ultimoPago": "Último pago",
+        "pagoNoAno": "Pagado en el año",
+        "semRegra": {
+          "titulo": "Sin regla de participación",
+          "texto": "Sin regla, nada de lo que atiende este profesional entra en la participación.",
+          "acao": "Registrar regla"
+        },
+        "previa": {
+          "titulo": "Vista previa del período",
+          "agora": "Si cierras ahora, {nome} recibe",
+          "nada": "Nada que repasar en este período.",
+          "sobre": "{n} línea, sobre {base} recibidos | {n} líneas, sobre {base} recibidos",
+          "semRegra": "{n} ítem sin regla quedó fuera ({base}) | {n} ítems sin regla quedaron fuera ({base})"
+        },
+        "titulo": "Liquidaciones",
+        "descricao": "La más reciente primero. Toca para revisar, cerrar, pagar o anular.",
+        "vazio": "Ninguna liquidación todavía.",
+        "abrir": {
+          "titulo": "Abrir liquidación",
+          "botao": "Abrir liquidación",
+          "feito": "Liquidación abierta",
+          "periodo": "Período",
+          "comecaEm": "Empieza el {dia}, el día siguiente a la última liquidación.",
+          "inicio": "Inicio",
+          "inicioDica": "La primera liquidación: el día en que la clínica empieza a repasar por el sistema.",
+          "fim": "Fin",
+          "fimDica": "hasta hoy y como máximo {max} días",
+          "observacao": "Observación",
+          "jaAberto": "Ya hay una liquidación en revisión para este profesional.",
+          "inicioDiferente": "La próxima liquidación empieza el {dia}.",
+          "abrirEsse": "Abrir esa liquidación"
+        },
+        "detalhe": {
+          "titulo": "Liquidación",
+          "tituloDe": "Participación de {nome}",
+          "erro": "No se pudo abrir la liquidación.",
+          "naoEncontrado": "Esta liquidación no se encontró en esta clínica.",
+          "recalculado": "Liquidación recalculada",
+          "fechado": "Liquidación cerrada y revisada",
+          "alterado": "El total cambió a {total}: revisa las líneas de nuevo antes de cerrar.",
+          "alteradoSemTotal": "El total cambió: revisa las líneas de nuevo antes de cerrar.",
+          "emAndamento": "Podrás cerrar a partir del {dia}.",
+          "emAndamentoAmanha": "Podrás cerrar a partir de mañana.",
+          "negativo": "El total quedó negativo (más reversiones que participación): anula esta e incluye más días en la próxima.",
+          "naoAberto": "Esta liquidación ya no está en revisión.",
+          "congelado": "Esta liquidación ya cambió de situación. La pantalla se actualizó.",
+          "confirmarFechar": "¿Cerrar con el total de {total}? Una vez cerrada, la liquidación no cambia.",
+          "simFechar": "Sí, cerrar",
+          "recalcular": "Recalcular",
+          "fechar": "Cerrar"
+        },
+        "pagar": {
+          "forma": {
+            "PIX": "Pix",
+            "TRANSFERENCIA": "Transferencia",
+            "DINHEIRO": "Efectivo",
+            "BOLETO": "Boleto",
+            "OUTRO": "Otro"
+          },
+          "contaPadrao": "{nome} (predeterminada)",
+          "feito": "Participación pagada: la salida se registró en el libro.",
+          "caixaFechado": "Abre tu caja para pagar en efectivo.",
+          "semDinheiro": "No hay suficiente efectivo en el cajón.",
+          "naoConferido": "Cierra la liquidación antes de pagar.",
+          "conta": {
+            "INATIVA": "Esta cuenta está desactivada: elige otra.",
+            "TIPO_ERRADO": "Esta cuenta no sirve para pagar: elige un banco.",
+            "SEM_CONTA_PADRAO": "Elige la cuenta de donde sale el pago.",
+            "DINHEIRO_SAI_DO_SEU_CAIXA": "En efectivo, el pago sale de tu caja abierta."
+          },
+          "como": "Cómo se paga",
+          "dinheiroDica": "En efectivo, sale hoy de tu caja abierta (debe haber efectivo en el cajón).",
+          "deOnde": "De qué cuenta sale",
+          "contaEscolha": "Elige la cuenta",
+          "quando": "Día del pago",
+          "botao": "Pagar {total}",
+          "abrir": "Pagar"
+        },
+        "cancelar": {
+          "feito": "Liquidación anulada",
+          "foraDeOrdem": "Solo se puede anular la liquidación más reciente: anula primero la más reciente.",
+          "abrirMaisRecente": "Abrir la más reciente",
+          "aviso": "Anulada, el período queda libre para una nueva liquidación.",
+          "avisoPago": "Esta liquidación está pagada: anularla revierte el pago en el libro.",
+          "motivo": "Motivo de la anulación",
+          "motivoCurto": "Escribe de {min} a {max} caracteres.",
+          "sim": "Anular la liquidación",
+          "botao": "Anular"
         }
       }
     },

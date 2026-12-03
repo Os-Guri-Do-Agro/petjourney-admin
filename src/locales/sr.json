@@ -10315,7 +10315,8 @@
       "aPagar": "Za plaćanje",
       "regrasDeRepasse": "Pravila",
       "configuracaoFiscal": "Podešavanja",
-      "notasEmitidas": "Izdate fakture"
+      "notasEmitidas": "Izdate fakture",
+      "fechamentosDeRepasse": "Obračuni"
     },
     "abasAria": "Ekrani: {destino}",
     "secoes": {
@@ -18179,6 +18180,115 @@
           "apagadaAviso": "Pravilo je obrisano",
           "erro": "Nije moguće završiti pravilo.",
           "conferidoAte": "Isplata je već proverena do {dia}: pravilo ne može da se završi pre toga."
+        }
+      },
+      "fechamentos": {
+        "resumo": "Udeo svakog stručnjaka: pregled, provereni obračun i isplata.",
+        "erro": "To nije bilo moguće uraditi u udelu.",
+        "periodo": "od {de} do {ate}",
+        "status": {
+          "ABERTO": "U proveri",
+          "FECHADO": "Zatvoren",
+          "PAGO": "Isplaćen",
+          "CANCELADO": "Poništen"
+        },
+        "base": "Osnovica",
+        "total": "Ukupno",
+        "linhas": "{n} stavka | {n} stavke | {n} stavki",
+        "semLinhas": "Nema stavki u ovom periodu.",
+        "estorno": "storno",
+        "sobre": "na {base}",
+        "pagoEm": "Isplaćen {quando}",
+        "aPagar": "Za isplatu",
+        "emAberto": "U proveri",
+        "ultimoPago": "Poslednji isplaćen",
+        "pagoNoAno": "Isplaćeno ove godine",
+        "semRegra": {
+          "titulo": "Nema pravila udela",
+          "texto": "Bez pravila, ništa što ovaj stručnjak radi ne ulazi u udeo.",
+          "acao": "Dodaj pravilo"
+        },
+        "previa": {
+          "titulo": "Pregled perioda",
+          "agora": "Ako zatvorite sada, {nome} dobija",
+          "nada": "Nema ničeg za isplatu u ovom periodu.",
+          "sobre": "{n} stavka, na {base} naplaćeno | {n} stavke, na {base} naplaćeno | {n} stavki, na {base} naplaćeno",
+          "semRegra": "{n} stavka bez pravila je izostala ({base}) | {n} stavke bez pravila su izostale ({base}) | {n} stavki bez pravila je izostalo ({base})"
+        },
+        "titulo": "Obračuni",
+        "descricao": "Najnoviji prvo. Dodirnite da proverite, zatvorite, isplatite ili poništite.",
+        "vazio": "Još nema obračuna.",
+        "abrir": {
+          "titulo": "Otvori obračun",
+          "botao": "Otvori obračun",
+          "feito": "Obračun otvoren",
+          "periodo": "Period",
+          "comecaEm": "Počinje {dia}, dan posle poslednjeg obračuna.",
+          "inicio": "Početak",
+          "inicioDica": "Prvi obračun: dan kada klinika počinje da isplaćuje udeo kroz sistem.",
+          "fim": "Kraj",
+          "fimDica": "do danas i najviše {max} dana",
+          "observacao": "Napomena",
+          "jaAberto": "Za ovog stručnjaka već postoji obračun u proveri.",
+          "inicioDiferente": "Sledeći obračun počinje {dia}.",
+          "abrirEsse": "Otvori taj obračun"
+        },
+        "detalhe": {
+          "titulo": "Obračun",
+          "tituloDe": "Udeo za {nome}",
+          "erro": "Obračun nije bilo moguće otvoriti.",
+          "naoEncontrado": "Ovaj obračun nije pronađen u ovoj klinici.",
+          "recalculado": "Obračun ponovo izračunat",
+          "fechado": "Obračun zatvoren i proveren",
+          "alterado": "Ukupno se promenilo na {total}: ponovo proverite stavke pre zatvaranja.",
+          "alteradoSemTotal": "Ukupno se promenilo: ponovo proverite stavke pre zatvaranja.",
+          "emAndamento": "Moći ćete da zatvorite od {dia}.",
+          "emAndamentoAmanha": "Moći ćete da zatvorite od sutra.",
+          "negativo": "Ukupno je negativno (više storna nego udela): poništite ovaj i uključite više dana u sledeći.",
+          "naoAberto": "Ovaj obračun više nije u proveri.",
+          "congelado": "Ovaj obračun je već promenio status. Ekran je osvežen.",
+          "confirmarFechar": "Zatvoriti sa ukupno {total}? Posle zatvaranja obračun se ne menja.",
+          "simFechar": "Da, zatvori",
+          "recalcular": "Izračunaj ponovo",
+          "fechar": "Zatvori"
+        },
+        "pagar": {
+          "forma": {
+            "PIX": "Pix",
+            "TRANSFERENCIA": "Prenos",
+            "DINHEIRO": "Gotovina",
+            "BOLETO": "Boleto",
+            "OUTRO": "Drugo"
+          },
+          "contaPadrao": "{nome} (podrazumevani)",
+          "feito": "Udeo isplaćen: izdatak je knjižen.",
+          "caixaFechado": "Otvorite svoju kasu da biste platili gotovinom.",
+          "semDinheiro": "U fioci nema dovoljno gotovine.",
+          "naoConferido": "Zatvorite obračun pre isplate.",
+          "conta": {
+            "INATIVA": "Ovaj račun je deaktiviran: izaberite drugi.",
+            "TIPO_ERRADO": "Ovaj račun ne može da se koristi za plaćanje: izaberite banku.",
+            "SEM_CONTA_PADRAO": "Izaberite račun sa kog ide isplata.",
+            "DINHEIRO_SAI_DO_SEU_CAIXA": "U gotovini, isplata ide iz vaše otvorene kase."
+          },
+          "como": "Kako se plaća",
+          "dinheiroDica": "U gotovini, ide danas iz vaše otvorene kase (mora biti gotovine u fioci).",
+          "deOnde": "Sa kog računa",
+          "contaEscolha": "Izaberite račun",
+          "quando": "Dan isplate",
+          "botao": "Isplati {total}",
+          "abrir": "Isplati"
+        },
+        "cancelar": {
+          "feito": "Obračun poništen",
+          "foraDeOrdem": "Može se poništiti samo najnoviji obračun: prvo poništite najnoviji.",
+          "abrirMaisRecente": "Otvori najnoviji",
+          "aviso": "Kad se poništi, period je slobodan za novi obračun.",
+          "avisoPago": "Ovaj obračun je isplaćen: poništavanje stornira isplatu u knjizi.",
+          "motivo": "Razlog poništavanja",
+          "motivoCurto": "Upišite od {min} do {max} znakova.",
+          "sim": "Poništi obračun",
+          "botao": "Poništi"
         }
       }
     },

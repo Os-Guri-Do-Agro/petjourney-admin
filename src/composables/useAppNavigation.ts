@@ -314,6 +314,11 @@ const CLINICAL_BLOCKS: readonly BlocoDeModulo[] = [
     key: 'espacos.clinica.repasses',
     rotas: [
       {
+        key: 'espacos.abas.fechamentosDeRepasse',
+        to: '/clinica/repasses',
+        icon: 'ph ph-handshake',
+      },
+      {
         key: 'espacos.abas.regrasDeRepasse',
         to: '/clinica/repasses/regras',
         icon: 'ph ph-handshake',
