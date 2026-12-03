@@ -10304,7 +10304,8 @@
       "caixaEBanco": "Caja y banco",
       "meuCaixa": "Mi caja",
       "contasDoCaixa": "Cuentas",
-      "precosDoAtendimento": "Precios de la atención"
+      "precosDoAtendimento": "Precios de la atención",
+      "sessoesDeCaixa": "Sesiones de caja"
     },
     "abasAria": "Pantallas de {destino}",
     "secoes": {
@@ -17269,6 +17270,63 @@
       "outras": "Otras cuentas de esta atención",
       "fechar": "Cerrar",
       "irParaOCaixa": "Ir a la caja"
+    },
+    "sessoes": {
+      "resumo": "Las cajas de todas las personas: quién abrió, el fondo, lo esperado, lo contado y la diferencia.",
+      "lista": "Sesiones de caja",
+      "erro": "No se pudieron cargar las sesiones de caja.",
+      "filtro": {
+        "rotulo": "Situación de la caja",
+        "TODAS": "Todas",
+        "ABERTA": "Abiertas",
+        "FECHADA": "Cerradas",
+        "CONFERIDA": "Revisadas",
+        "periodo": "Período de apertura",
+        "limpar": "Limpiar filtros"
+      },
+      "status": {
+        "ABERTA": "Abierta",
+        "FECHADA": "Cerrada",
+        "CONFERIDA": "Revisada"
+      },
+      "colunas": {
+        "pessoa": "Quién operó",
+        "fundo": "Fondo",
+        "esperado": "Esperado",
+        "contado": "Contado",
+        "diferenca": "Diferencia"
+      },
+      "naGaveta": "en el cajón ahora",
+      "semNome": "Dejó el equipo",
+      "abertoEm": "Abierta el {quando}",
+      "fechadoEm": "cerrada el {quando}",
+      "conferidoEm": "revisada el {quando}",
+      "bateu": "Cuadró",
+      "aMenos": "{valor} de menos",
+      "aMais": "{valor} de más",
+      "emAberto": "Abierta",
+      "carregarMais": "Cargar más",
+      "irParaMeuCaixa": "Ir a Mi caja",
+      "vazio": {
+        "titulo": "Ninguna caja abierta todavía",
+        "texto": "Cuando alguien abra la caja del día, la sesión aparece aquí con el fondo, lo esperado y lo contado.",
+        "filtro": "Ninguna sesión de caja en este filtro."
+      },
+      "guia": {
+        "titulo": "Cómo funciona la caja del día",
+        "abrir": {
+          "titulo": "Abre con el fondo de cambio",
+          "texto": "Cada persona abre su propia caja en Caja › Mi caja."
+        },
+        "receber": {
+          "titulo": "Cobra en el mostrador",
+          "texto": "El efectivo recibido suma a lo que el cajón debe tener."
+        },
+        "fechar": {
+          "titulo": "Cierra con conteo ciego",
+          "texto": "Quien cierra cuenta sin ver lo esperado; la diferencia aparece aquí."
+        }
+      }
     }
   }
 }

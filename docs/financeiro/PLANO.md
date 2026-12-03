@@ -45,10 +45,10 @@ textos em `financeiro.*` nos 6 idiomas.
 | 10 | PJ-EZCHJX | Chaves Pix da clínica na Configuração do financeiro (só o dono cadastra e troca a padrão) | Feito, em teste |
 | 11 | PJ-HLUNUW | Caixa › Preços do atendimento: cada tipo de atendimento e cada vacina ligado a um item da tabela | Feito, em teste |
 | 12 | PJ-BGISGY | Botão "Conta" no atendimento: a conta que nasceu sozinha, com pendências, fila e "Ir para o caixa" | Feito, em teste |
+| 13 | PJ-6KH4AI | Financeiro › Sessões de caixa: os caixas de todas as pessoas, com filtro e diferença | Feito, em teste |
 
 ## Fila (na ordem das dependências)
 
-13. PJ-6KH4AI lista de todas as sessões de caixa
 14. PJ-9NOGHV conferir o fechamento do caixa
 15. PJ-MGEYFI estornar um pagamento da conta
 16. PJ-U19V0Y cancelar a conta do cliente

@@ -10304,7 +10304,8 @@
       "caixaEBanco": "Kasa i banka",
       "meuCaixa": "Moja kasa",
       "contasDoCaixa": "Računi",
-      "precosDoAtendimento": "Cene pregleda"
+      "precosDoAtendimento": "Cene pregleda",
+      "sessoesDeCaixa": "Smene kase"
     },
     "abasAria": "Ekrani: {destino}",
     "secoes": {
@@ -17269,6 +17270,63 @@
       "outras": "Ostali računi ovog pregleda",
       "fechar": "Zatvori",
       "irParaOCaixa": "Idi na kasu"
+    },
+    "sessoes": {
+      "resumo": "Kase svih osoba: ko je otvorio, kusur, očekivano, prebrojano i razlika.",
+      "lista": "Smene kase",
+      "erro": "Nije moguće učitati smene kase.",
+      "filtro": {
+        "rotulo": "Stanje kase",
+        "TODAS": "Sve",
+        "ABERTA": "Otvorene",
+        "FECHADA": "Zatvorene",
+        "CONFERIDA": "Proverene",
+        "periodo": "Period otvaranja",
+        "limpar": "Obriši filtere"
+      },
+      "status": {
+        "ABERTA": "Otvorena",
+        "FECHADA": "Zatvorena",
+        "CONFERIDA": "Proverena"
+      },
+      "colunas": {
+        "pessoa": "Ko je radio",
+        "fundo": "Kusur",
+        "esperado": "Očekivano",
+        "contado": "Prebrojano",
+        "diferenca": "Razlika"
+      },
+      "naGaveta": "sada u fioci",
+      "semNome": "Napustio tim",
+      "abertoEm": "Otvorena {quando}",
+      "fechadoEm": "zatvorena {quando}",
+      "conferidoEm": "proverena {quando}",
+      "bateu": "Slaže se",
+      "aMenos": "{valor} manje",
+      "aMais": "{valor} više",
+      "emAberto": "Otvorena",
+      "carregarMais": "Učitaj još",
+      "irParaMeuCaixa": "Idi na Moju kasu",
+      "vazio": {
+        "titulo": "Još nijedna kasa nije otvorena",
+        "texto": "Kada neko otvori dnevnu kasu, smena se ovde pojavljuje sa kusurom, očekivanim i prebrojanim.",
+        "filtro": "Nema smene kase u ovom filteru."
+      },
+      "guia": {
+        "titulo": "Kako radi dnevna kasa",
+        "abrir": {
+          "titulo": "Otvorite sa kusurom",
+          "texto": "Svaka osoba otvara svoju kasu u Kasa › Moja kasa."
+        },
+        "receber": {
+          "titulo": "Naplatite na pultu",
+          "texto": "Primljena gotovina dodaje se onome što fioka treba da ima."
+        },
+        "fechar": {
+          "titulo": "Zatvorite naslepo",
+          "texto": "Ko zatvara broji bez uvida u očekivano; razlika se pojavljuje ovde."
+        }
+      }
     }
   }
 }

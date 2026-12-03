@@ -10304,7 +10304,8 @@
       "caixaEBanco": "Cash and bank",
       "meuCaixa": "My till",
       "contasDoCaixa": "Bills",
-      "precosDoAtendimento": "Visit prices"
+      "precosDoAtendimento": "Visit prices",
+      "sessoesDeCaixa": "Cash sessions"
     },
     "abasAria": "{destino} screens",
     "secoes": {
@@ -17269,6 +17270,63 @@
       "outras": "Other bills for this visit",
       "fechar": "Close",
       "irParaOCaixa": "Go to the front desk"
+    },
+    "sessoes": {
+      "resumo": "Everyone's cash drawers: who opened, the float, the expected, the counted and the difference.",
+      "lista": "Cash sessions",
+      "erro": "Couldn't load the cash sessions.",
+      "filtro": {
+        "rotulo": "Drawer status",
+        "TODAS": "All",
+        "ABERTA": "Open",
+        "FECHADA": "Closed",
+        "CONFERIDA": "Reviewed",
+        "periodo": "Opening period",
+        "limpar": "Clear filters"
+      },
+      "status": {
+        "ABERTA": "Open",
+        "FECHADA": "Closed",
+        "CONFERIDA": "Reviewed"
+      },
+      "colunas": {
+        "pessoa": "Operated by",
+        "fundo": "Float",
+        "esperado": "Expected",
+        "contado": "Counted",
+        "diferenca": "Difference"
+      },
+      "naGaveta": "in the drawer now",
+      "semNome": "Left the team",
+      "abertoEm": "Opened {quando}",
+      "fechadoEm": "closed {quando}",
+      "conferidoEm": "reviewed {quando}",
+      "bateu": "Balanced",
+      "aMenos": "{valor} short",
+      "aMais": "{valor} over",
+      "emAberto": "Still open",
+      "carregarMais": "Load more",
+      "irParaMeuCaixa": "Go to My till",
+      "vazio": {
+        "titulo": "No drawer opened yet",
+        "texto": "When someone opens the day's drawer, the session shows up here with the float, the expected and the counted.",
+        "filtro": "No cash session matches this filter."
+      },
+      "guia": {
+        "titulo": "How the day's drawer works",
+        "abrir": {
+          "titulo": "Open with the change float",
+          "texto": "Each person opens their own drawer in Front desk › My till."
+        },
+        "receber": {
+          "titulo": "Take payments at the desk",
+          "texto": "Cash received adds to what the drawer should hold."
+        },
+        "fechar": {
+          "titulo": "Close with a blind count",
+          "texto": "Whoever closes counts without seeing the expected; the difference shows up here."
+        }
+      }
     }
   }
 }

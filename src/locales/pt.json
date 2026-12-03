@@ -10304,7 +10304,8 @@
       "caixaEBanco": "Caixa e banco",
       "meuCaixa": "Meu caixa",
       "contasDoCaixa": "Contas",
-      "precosDoAtendimento": "Preços do atendimento"
+      "precosDoAtendimento": "Preços do atendimento",
+      "sessoesDeCaixa": "Sessões de caixa"
     },
     "abasAria": "Telas de {destino}",
     "secoes": {
@@ -17269,6 +17270,63 @@
       "outras": "Outras contas deste atendimento",
       "fechar": "Fechar",
       "irParaOCaixa": "Ir para o caixa"
+    },
+    "sessoes": {
+      "resumo": "Os caixas de todas as pessoas: quem abriu, o fundo, o esperado, o contado e a diferença.",
+      "lista": "Sessões de caixa",
+      "erro": "Não deu para carregar as sessões de caixa.",
+      "filtro": {
+        "rotulo": "Situação do caixa",
+        "TODAS": "Todos",
+        "ABERTA": "Abertos",
+        "FECHADA": "Fechados",
+        "CONFERIDA": "Conferidos",
+        "periodo": "Período da abertura",
+        "limpar": "Limpar filtros"
+      },
+      "status": {
+        "ABERTA": "Aberto",
+        "FECHADA": "Fechado",
+        "CONFERIDA": "Conferido"
+      },
+      "colunas": {
+        "pessoa": "Quem operou",
+        "fundo": "Fundo",
+        "esperado": "Esperado",
+        "contado": "Contado",
+        "diferenca": "Diferença"
+      },
+      "naGaveta": "na gaveta agora",
+      "semNome": "Saiu da equipe",
+      "abertoEm": "Aberto em {quando}",
+      "fechadoEm": "fechado em {quando}",
+      "conferidoEm": "conferido em {quando}",
+      "bateu": "Bateu",
+      "aMenos": "{valor} a menos",
+      "aMais": "{valor} a mais",
+      "emAberto": "Em aberto",
+      "carregarMais": "Carregar mais",
+      "irParaMeuCaixa": "Ir para o Meu caixa",
+      "vazio": {
+        "titulo": "Nenhum caixa aberto ainda",
+        "texto": "Quando alguém abrir o caixa do dia, a sessão aparece aqui com o fundo, o esperado e o contado.",
+        "filtro": "Nenhuma sessão de caixa neste filtro."
+      },
+      "guia": {
+        "titulo": "Como funciona o caixa do dia",
+        "abrir": {
+          "titulo": "Abra com o fundo de troco",
+          "texto": "Cada pessoa abre o próprio caixa em Caixa › Meu caixa."
+        },
+        "receber": {
+          "titulo": "Receba no balcão",
+          "texto": "O dinheiro recebido soma no que a gaveta deve ter."
+        },
+        "fechar": {
+          "titulo": "Feche com contagem cega",
+          "texto": "Quem fecha conta sem ver o esperado; a diferença aparece aqui."
+        }
+      }
     }
   }
 }

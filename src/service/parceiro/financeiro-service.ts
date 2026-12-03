@@ -46,6 +46,7 @@ import type {
   MovimentoDeCaixaDto,
   PaginaDeComandasDto,
   PaginaDePrecosDto,
+  PaginaDeSessoesDto,
   ParcelaAReceberDto,
   ReceberDto,
   RecebimentoDto,
@@ -340,6 +341,10 @@ export type LancamentoDaSessao = LancamentoDaSessaoDto
 export type TotalPorForma = TotalPorFormaDto
 export type FormaDePagamento = TotalPorFormaDto['forma']
 export type TipoDeLancamento = LancamentoDaSessaoDto['tipo']
+export type StatusDaSessao = SessaoDeCaixaDto['status']
+export type PaginaDeSessoes = PaginaDeSessoesDto
+
+export const STATUS_DA_SESSAO: readonly StatusDaSessao[] = ['ABERTA', 'FECHADA', 'CONFERIDA']
 
 /** Fundo de troco até R$ 100.000,00; observação do fechamento até 500 letras. */
 export const FUNDO_DE_TROCO_MAX_CENTAVOS = 10_000_000
@@ -357,6 +362,33 @@ export function obterCaixaAtual(params?: ParceiroQuery) {
 /** `GET /financeiro/caixa/:id` (caixa.operar): a sessão com o livro dela (`lancamentos`, até 500). */
 export function obterSessaoDeCaixa(id: string, params?: ParceiroQuery) {
   return dados(apiFetch<ApiEnvelope<SessaoDeCaixa>>(doParceiro(daSessao(id), params)))
+}
+
+/**
+ * `GET /financeiro/caixa/sessoes` (financeiro.ler): as sessões de todas as pessoas, da mais recente,
+ * pelo dia da abertura (`de`..`ate`, padrão 30 dias, até 366), com `proximoCursor`. O cursor vale
+ * só com os mesmos filtros.
+ */
+export function listarSessoesDeCaixa(
+  filtro: {
+    status?: StatusDaSessao | null
+    de?: string | null
+    ate?: string | null
+    cursor?: string | null
+  },
+  params?: ParceiroQuery,
+) {
+  return dados(
+    apiFetch<ApiEnvelope<PaginaDeSessoes>>(
+      comQuery(`${FINANCEIRO}/caixa/sessoes`, {
+        parceiroId: params?.parceiroId,
+        status: filtro.status,
+        de: filtro.de,
+        ate: filtro.ate,
+        cursor: filtro.cursor,
+      }),
+    ),
+  )
 }
 
 /**

@@ -229,6 +229,13 @@ export const ROTAS_DOS_MODULOS: readonly RotaDeModulo[] = [
     permissao: 'financeiro.ler',
     integrada: true,
   },
+  /* As sessões de caixa de todas as pessoas: só quem lê o financeiro (a recepção não vê). */
+  {
+    prefixo: '/clinica/financeiro/sessoes-de-caixa',
+    modulo: 'QUALQUER',
+    permissao: 'financeiro.ler',
+    integrada: true,
+  },
   /* A configuração do financeiro (maquininhas e o que vier): ler é `financeiro.ler`. */
   {
     prefixo: '/clinica/financeiro/configuracao',
