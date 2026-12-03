@@ -89,13 +89,13 @@ textos em `financeiro.*` nos 6 idiomas.
 | 52 | PJ-WYK9CU | Relatórios › Fluxo de caixa (`?ver=fluxo`, escolha do relatório no alto): 30 dias por dia, 3 meses por semana, 12 meses por mês ou outro período em gaveta (forma de ver e teto de cada uma: 92 dias, 371 dias, 24 meses), todas as contas ou uma; saldo projetado no fim em destaque com "Falta dinheiro" na primeira faixa negativa, atrasado à parte, "Previsão até", "Nada vencendo no período.", gráfico em SVG (saldo; entradas e saídas, realizado e previsto) lido pelas setas, tabela faixa a faixa e ajuda | Feito, em teste |
 | 53 | PJ-SKSSL9 | Relatórios › Atraso (`?ver=atraso`): a posição de hoje, uma caixa para o a receber e outra para o a pagar; o vencido em destaque com o selo das parcelas vencidas e o a vencer ao lado; as cinco faixas (a vencer, até 30, 31 a 60, 61 a 90, mais de 90 dias) com parcelas, valor e barra, e o total em aberto; "Ver por tipo" no a receber (crediário, cartão, convênio); cada caixa leva à lista dela e o quadro se lê de novo na volta; ajuda | Feito, em teste |
 | 54 | PJ-7TTKDY | Relatórios › "Arquivos para o contador" (gaveta): período em meses (mês passado, este mês, este ano, outro com dois calendários de meses), livro de caixa (todas as contas ou uma), contas a pagar e DRE, cada um com o seu "Baixar"; fetch com o token e nome da API; "Gerando o arquivo…"; OCUPADA conta o tempo e tenta de novo sozinha até 2 vezes; queda da conexão sem arquivo pela metade; teto de 12 meses (366 dias) e 24 no DRE avisado na linha e explicado na recusa | Feito, em teste |
+| 55 | PJ-YBXLGM | Aviso diário das contas a pagar vencendo (CONTAS_A_PAGAR_VENCENDO, quantidade e soma, sem fornecedor): ícone do recibo no sino e o toque leva ao A pagar em `?situacao=ABERTAS`, aplicado uma vez, com a busca e o período limpos e o parâmetro fora do endereço; conferido com o aviso real do cron. Na API de dev, quem desliga a categoria Parceiro ainda recebe no sino (PARCEIRO só cala o push; registrado no card) | Feito, em teste |
 
 ## Fila (na ordem das dependências)
 
 > Retomado em 03/12/2026, depois da pausa. O dev não tem token da Focus NFe: a emissão real
 > (autorizada, PDF, XML, cancelar) fica com a resposta simulada e "não conferido com token real".
 
-55. PJ-YBXLGM aviso diário das contas a pagar vencendo
 56. PJ-XD55WI relatório do que ficou sem cobrar
 57. PJ-DHXEQC App: ver as contas do pet na clínica
 58. PJ-7E4J4M App: pagar a conta de casa com o Pix da clínica
