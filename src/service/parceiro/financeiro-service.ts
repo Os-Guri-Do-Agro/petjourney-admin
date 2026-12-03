@@ -686,6 +686,42 @@ export function prorrogarParcela(id: string, vencimento: string, params?: Parcei
   )
 }
 
+/** O que mexe no haver do cliente (o saldo é a soma; nunca fica negativo). */
+export type TipoDeMovimentoDoHaver =
+  | 'ADIANTAMENTO'
+  | 'TROCO_COMO_CREDITO'
+  | 'USO_EM_COMANDA'
+  | 'ESTORNO_COMO_CREDITO'
+  | 'DEVOLUCAO'
+  | 'AJUSTE'
+
+/** Um movimento do haver, como a API manda (os últimos 50, do mais recente). */
+export type MovimentoDoHaver = {
+  id: string
+  tipo: TipoDeMovimentoDoHaver
+  valorCentavos: number
+  registradoEm: string
+  comandaId?: string | null
+  motivo?: string | null
+}
+
+/**
+ * `POST /financeiro/clientes/:clienteId/adiantamentos` (caixa.operar): o adiantamento (sinal, crédito
+ * antecipado) vira haver do cliente. O corpo é o do pagamento, sem CREDITO_DO_CLIENTE nem CONVENIO.
+ */
+export function registrarAdiantamento(
+  clienteId: string,
+  corpo: NovoRecebimento,
+  params?: ParceiroQuery,
+) {
+  return dados(
+    apiFetch<ApiEnvelope<RecebimentoRegistrado>>(
+      doParceiro(`${FINANCEIRO}/clientes/${encodeURIComponent(clienteId)}/adiantamentos`, params),
+      json('POST', corpo),
+    ),
+  )
+}
+
 /** `GET /financeiro/clientes/:clienteId/haver` (caixa.operar): o crédito do cliente e os movimentos. */
 export function obterHaverDoCliente(clienteId: string, params?: ParceiroQuery) {
   return dados(

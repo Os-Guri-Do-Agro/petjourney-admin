@@ -33,6 +33,13 @@ vi.mock('@/composables/useFusoDaClinica', async () => {
   const { ref } = await import('vue')
   return { useFusoDaClinica: () => ref('America/Sao_Paulo') }
 })
+vi.mock('@/service/parceiro/pacientes-service', () => ({
+  listarClientes: vi.fn<() => Promise<{ itens: never[] }>>(async () => ({ itens: [] })),
+  obterCliente: vi.fn<() => Promise<{ id: string; nome: string }>>(async () => ({
+    id: 'cli1',
+    nome: 'Bruno Alves',
+  })),
+}))
 vi.mock('vue-router', () => ({
   RouterLink: { props: ['to'], template: '<a><slot /></a>' },
   useRoute: () => rota,
@@ -98,6 +105,10 @@ async function montar() {
         },
         ReceberGaveta: true,
         ProrrogarParcelaGaveta: true,
+        HaverDoCliente: {
+          props: ['clienteId', 'clienteNome'],
+          template: '<p class="haver">{{ clienteId }} {{ clienteNome }}</p>',
+        },
       },
     },
   })
@@ -148,6 +159,7 @@ describe('A receber', () => {
 
     expect(servico.listarAReceber).not.toHaveBeenCalled()
     expect(wrapper.find('.vazio').text()).toBe('Escolha o cliente')
+    expect(wrapper.find('.haver').exists()).toBe(false)
   })
 
   it('a recepção com o cliente no endereço vê as parcelas dele, sem "Prorrogar"', async () => {
@@ -161,5 +173,6 @@ describe('A receber', () => {
     )
     expect(wrapper.findAll('[data-baixar]').length).toBeGreaterThan(0)
     expect(wrapper.findAll('[data-prorrogar]')).toHaveLength(0)
+    expect(wrapper.find('.haver').text()).toBe('cli1 Bruno Alves')
   })
 })

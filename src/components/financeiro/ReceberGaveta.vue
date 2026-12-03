@@ -20,6 +20,9 @@
  * `parcela` no lugar da `conta`, o mesmo formulário baixa a parcela. Juros e multa entram no valor
  * (vêm com o sugerido de hoje); sem `financeiro.gerir`, o sugerido é o teto do campo e a API
  * recusa o que passar (`ENCARGOS_ACIMA_DO_CALCULADO`).
+ *
+ * **Adiantamento** (PJ-316WWE, `POST /financeiro/clientes/:clienteId/adiantamentos`): com
+ * `adiantamento`, o valor entra como crédito (haver) do cliente. Sem crédito do cliente nem convênio.
  */
 import Button from 'primevue/button'
 import InputNumber from 'primevue/inputnumber'
@@ -45,6 +48,7 @@ import {
   abrirCaixa,
   BANDEIRAS,
   baixarParcela,
+  registrarAdiantamento,
   FORMAS_DE_RECEBER,
   listarContasFinanceiras,
   listarConvenios,
@@ -69,6 +73,8 @@ const props = defineProps<{
   conta?: ContaDoCliente | null
   /** Ou a parcela do crediário que se baixa (no lugar da conta). */
   parcela?: ParcelaAReceber | null
+  /** Ou o adiantamento de um cliente, que vira crédito (haver). */
+  adiantamento?: { clienteId: string; clienteNome: string } | null
   /** O que se recebe na conta: o saldo fora do crediário (padrão: o saldo inteiro). */
   aReceber?: number
 }>()
@@ -80,7 +86,10 @@ const { store, parceiroQuery } = useParceiroPortal()
 const { reais, intl } = useDinheiro()
 
 const ehParcela = computed(() => Boolean(props.parcela))
-const clienteId = computed(() => props.conta?.clienteId ?? props.parcela?.clienteId ?? null)
+const ehAdiantamento = computed(() => Boolean(props.adiantamento))
+const clienteId = computed(
+  () => props.conta?.clienteId ?? props.parcela?.clienteId ?? props.adiantamento?.clienteId ?? null,
+)
 const saldoAReceber = computed(() =>
   props.parcela
     ? props.parcela.restanteCentavos
@@ -190,7 +199,7 @@ function encargosDoPreparo() {
 
 function prepararFormulario() {
   etapa.value = 'receber'
-  valor.value = reaisDeCentavos(Math.max(saldoAReceber.value, 0))
+  valor.value = ehAdiantamento.value ? null : reaisDeCentavos(Math.max(saldoAReceber.value, 0))
   forma.value = 'DINHEIRO'
   entregue.value = null
   trocoComoCredito.value = false
@@ -289,7 +298,9 @@ watch(
 )
 
 const opcoesDeForma = computed(() =>
-  FORMAS_DE_RECEBER.map((valor) => ({
+  FORMAS_DE_RECEBER.filter(
+    (valor) => !ehAdiantamento.value || (valor !== 'CREDITO_DO_CLIENTE' && valor !== 'CONVENIO'),
+  ).map((valor) => ({
     valor,
     rotulo: rotulos.forma(valor),
     icone: ICONE_DA_FORMA[valor],
@@ -430,13 +441,15 @@ async function receber() {
   salvando.value = true
 
   try {
-    resultado.value = props.parcela
-      ? await baixarParcela(
-          props.parcela.id,
-          { ...pedido, jurosCentavos: jurosCentavos.value, multaCentavos: multaCentavos.value },
-          parceiroQuery(),
-        )
-      : await receberNaConta(props.conta!.id, pedido, parceiroQuery())
+    resultado.value = props.adiantamento
+      ? await registrarAdiantamento(props.adiantamento.clienteId, pedido, parceiroQuery())
+      : props.parcela
+        ? await baixarParcela(
+            props.parcela.id,
+            { ...pedido, jurosCentavos: jurosCentavos.value, multaCentavos: multaCentavos.value },
+            parceiroQuery(),
+          )
+        : await receberNaConta(props.conta!.id, pedido, parceiroQuery())
     etapa.value = 'feito'
     emit('recebido', resultado.value)
   } catch (err) {
@@ -483,7 +496,7 @@ function usarOSaldo() {
 
 /** Depois: na conta, o saldo que a API devolve; na parcela, o restante menos o que não era encargo. */
 const saldoDepois = computed(() => {
-  if (!resultado.value) return null
+  if (!resultado.value || props.adiantamento) return null
   if (props.parcela) {
     const principal =
       resultado.value.recebimento.valorCentavos - jurosCentavos.value - multaCentavos.value
@@ -505,16 +518,22 @@ function receberOResto() {
   <CadastroGaveta
     v-model:visible="aberta"
     :titulo="
-      parcela
-        ? t('financeiro.aReceber.baixarTitulo', { n: parcela.numero, total: parcela.deTotal })
-        : t('financeiro.receber.titulo')
+      adiantamento
+        ? t('financeiro.haver.adiantamentoTitulo', { nome: adiantamento.clienteNome })
+        : parcela
+          ? t('financeiro.aReceber.baixarTitulo', { n: parcela.numero, total: parcela.deTotal })
+          : t('financeiro.receber.titulo')
     "
     icone="ph ph-hand-coins"
     largura="34rem"
   >
     <!-- Receber -->
     <form v-if="etapa === 'receber'" id="receber" class="eg" novalidate @submit.prevent="receber">
-      <p class="rc__falta">
+      <p v-if="adiantamento" class="eg__dica rc__dica-adiantamento">
+        <i class="ph ph-info" aria-hidden="true" />
+        <span>{{ t('financeiro.haver.adiantamentoDica') }}</span>
+      </p>
+      <p v-else class="rc__falta">
         <span>{{
           parcela ? t('financeiro.aReceber.restanteDaParcela') : t('financeiro.receber.falta')
         }}</span>
@@ -543,7 +562,13 @@ function receberOResto() {
           t('financeiro.receber.valorObrigatorio')
         }}</small>
         <p class="eg__dica">
-          {{ parcela ? t('financeiro.aReceber.parcialDica') : t('financeiro.receber.mistoDica') }}
+          {{
+            adiantamento
+              ? t('financeiro.haver.valorDica')
+              : parcela
+                ? t('financeiro.aReceber.parcialDica')
+                : t('financeiro.receber.mistoDica')
+          }}
         </p>
       </div>
 
@@ -791,7 +816,7 @@ function receberOResto() {
       <!-- Crédito do cliente -->
       <p v-if="forma === 'CREDITO_DO_CLIENTE'" class="rc__troco">
         <span>{{ t('financeiro.receber.haver') }}</span>
-        <strong class="ui-num">{{ reais(haver ?? 0) }}</strong>
+        <strong class="ui-num">{{ haver === null ? '…' : reais(haver) }}</strong>
       </p>
 
       <div class="eg__secao">
@@ -848,7 +873,11 @@ function receberOResto() {
       <span class="rc__selo" aria-hidden="true"><i class="ph ph-check-circle" /></span>
       <h3 class="rc__titulo">
         {{
-          resultado.repetido ? t('financeiro.receber.repetido') : t('financeiro.receber.registrado')
+          resultado.repetido
+            ? t('financeiro.receber.repetido')
+            : adiantamento
+              ? t('financeiro.haver.registrado')
+              : t('financeiro.receber.registrado')
         }}
       </h3>
       <p class="rc__linha">
@@ -936,6 +965,12 @@ function receberOResto() {
 </template>
 
 <style scoped>
+.rc__dica-adiantamento {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0;
+}
+
 .rc__falta,
 .rc__troco {
   display: flex;

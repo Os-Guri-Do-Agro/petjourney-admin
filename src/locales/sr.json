@@ -17434,6 +17434,29 @@
       "encargosAte": "Kamata do {juros} i kazna do {multa}.",
       "aindaFaltaNaParcela": "Još duguje na rati",
       "parcelaPaga": "Rata plaćena"
+    },
+    "haver": {
+      "titulo": "Kredit klijenta",
+      "descricao": "Šta je {nome} ostavio u klinici: avanse, ostavljen kusur i storna kao kredit.",
+      "oCliente": "klijent",
+      "registrar": "Evidentiraj avans",
+      "saldo": "Stanje kredita",
+      "vazio": "Još nema promena kredita.",
+      "verTodos": "Prikaži sve ({n})",
+      "usarDica": "Da biste iskoristili kredit, platite račun načinom „Kredit klijenta”.",
+      "erro": "Nije moguće učitati kredit klijenta.",
+      "tipos": {
+        "ADIANTAMENTO": "Avans",
+        "TROCO_COMO_CREDITO": "Kusur ostavljen kao kredit",
+        "USO_EM_COMANDA": "Iskorišćeno na računu",
+        "ESTORNO_COMO_CREDITO": "Storno kao kredit",
+        "DEVOLUCAO": "Vraćeno klijentu",
+        "AJUSTE": "Ispravka"
+      },
+      "adiantamentoTitulo": "Avans od: {nome}",
+      "adiantamentoDica": "Iznos postaje kredit klijenta i kasnije može plaćati račune.",
+      "valorDica": "Koliko klijent ostavlja kao avans.",
+      "registrado": "Avans evidentiran"
     }
   }
 }

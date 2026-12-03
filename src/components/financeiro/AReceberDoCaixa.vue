@@ -14,6 +14,8 @@
  *   multa até o sugerido para quem não gere o financeiro.
  *
  * O cliente pode vir no endereço (`?cliente=ID`), para abrir já filtrado a partir de outra tela.
+ * Com o cliente escolhido, a tela vira a ficha financeira dele: o crédito (haver) e os movimentos,
+ * com o adiantamento (PJ-316WWE), em cima das parcelas.
  */
 import AutoComplete from 'primevue/autocomplete'
 import Button from 'primevue/button'
@@ -26,6 +28,7 @@ import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute } from 'vue-router'
 
 import { useListaAoClicar } from '@/components/cadastro/useListaAoClicar'
+import HaverDoCliente from '@/components/financeiro/HaverDoCliente.vue'
 import ProrrogarParcelaGaveta from '@/components/financeiro/ProrrogarParcelaGaveta.vue'
 import ReceberGaveta from '@/components/financeiro/ReceberGaveta.vue'
 import {
@@ -46,7 +49,11 @@ import {
   type SituacaoDaParcela,
   type TipoDeParcela,
 } from '@/service/parceiro/financeiro-service'
-import { listarClientes, type ClienteDaLista } from '@/service/parceiro/pacientes-service'
+import {
+  listarClientes,
+  obterCliente,
+  type ClienteDaLista,
+} from '@/service/parceiro/pacientes-service'
 
 const { t } = useI18n()
 const toast = useToast()
@@ -100,6 +107,14 @@ const clienteId = computed(() => clienteEscolhido.value?.id ?? (clienteDoEnderec
 
 const periodoCompleto = computed(() =>
   periodo.value?.[0] && periodo.value?.[1] ? [periodo.value[0], periodo.value[1]] : null,
+)
+
+/** O nome do cliente escolhido (ou, vindo pelo endereço, o das parcelas dele). */
+const nomeDoCliente = computed(
+  () =>
+    clienteEscolhido.value?.nome ??
+    parcelas.value.find((p) => p.clienteId === clienteId.value)?.clienteNome ??
+    t('financeiro.haver.oCliente'),
 )
 
 /** A recepção sem cliente: a tela pede o cliente em vez de chamar a API. */
@@ -177,13 +192,27 @@ async function carregarMais() {
 watch([situacao, tipo], () => void buscar())
 watch(clienteEscolhido, (agora) => {
   if (agora) clienteDoEndereco.value = ''
-  void buscar()
 })
+watch(clienteId, () => void buscar())
 watch(periodoCompleto, (agora, antes) => {
   if (Boolean(agora) || Boolean(antes)) void buscar()
 })
 
-onMounted(() => void buscar())
+onMounted(() => {
+  void buscar()
+  if (clienteDoEndereco.value) void preencherClienteDoEndereco(clienteDoEndereco.value)
+})
+
+/** O cliente que veio pelo endereço aparece no campo, com o nome (a lista não recarrega). */
+async function preencherClienteDoEndereco(id: string) {
+  try {
+    const lido = await obterCliente(id, parceiroQuery())
+    if (clienteDoEndereco.value === id && !cliente.value)
+      cliente.value = lido as unknown as ClienteDaLista
+  } catch {
+    /* Sem o nome, a ficha segue com "o cliente". */
+  }
+}
 
 /* ------------------------------------------------------------------------- filtro do cliente */
 
@@ -330,6 +359,14 @@ function aoProrrogar(nova: ParcelaAReceber) {
         @click="limparFiltros"
       />
     </div>
+
+    <!-- A ficha financeira do cliente: o crédito dele, em cima das parcelas. -->
+    <HaverDoCliente
+      v-if="clienteId"
+      class="ar__haver"
+      :cliente-id="clienteId"
+      :cliente-nome="nomeDoCliente"
+    />
 
     <section class="ui-folha ar" :aria-label="t('financeiro.aReceber.lista')">
       <!-- A recepção começa pelo cliente. -->
@@ -496,6 +533,10 @@ function aoProrrogar(nova: ParcelaAReceber) {
   display: grid;
   gap: 0.75rem;
   container-type: inline-size;
+}
+
+.ar__haver {
+  margin-bottom: 1.25rem;
 }
 
 .ar__filtros {

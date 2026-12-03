@@ -17434,6 +17434,29 @@
       "encargosAte": "Intereses hasta {juros} y multa hasta {multa}.",
       "aindaFaltaNaParcela": "Aún falta en la cuota",
       "parcelaPaga": "Cuota pagada"
+    },
+    "haver": {
+      "titulo": "Crédito del cliente",
+      "descricao": "Lo que {nome} dejó en la clínica: anticipos, cambio dejado y reversiones como crédito.",
+      "oCliente": "el cliente",
+      "registrar": "Registrar anticipo",
+      "saldo": "Saldo de crédito",
+      "vazio": "Ningún movimiento de crédito todavía.",
+      "verTodos": "Ver todos ({n})",
+      "usarDica": "Para usar el crédito, paga la cuenta con la forma \"Crédito del cliente\".",
+      "erro": "No se pudo cargar el crédito del cliente.",
+      "tipos": {
+        "ADIANTAMENTO": "Anticipo",
+        "TROCO_COMO_CREDITO": "Cambio dejado como crédito",
+        "USO_EM_COMANDA": "Usado en una cuenta",
+        "ESTORNO_COMO_CREDITO": "Reversión como crédito",
+        "DEVOLUCAO": "Devuelto al cliente",
+        "AJUSTE": "Ajuste"
+      },
+      "adiantamentoTitulo": "Anticipo de {nome}",
+      "adiantamentoDica": "El valor se vuelve crédito del cliente y puede pagar cuentas después.",
+      "valorDica": "Cuánto deja el cliente de anticipo.",
+      "registrado": "Anticipo registrado"
     }
   }
 }

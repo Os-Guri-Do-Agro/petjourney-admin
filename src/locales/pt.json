@@ -17434,6 +17434,29 @@
       "encargosAte": "Juros até {juros} e multa até {multa}.",
       "aindaFaltaNaParcela": "Ainda falta na parcela",
       "parcelaPaga": "Parcela paga"
+    },
+    "haver": {
+      "titulo": "Crédito do cliente",
+      "descricao": "O que {nome} deixou na clínica: adiantamentos, troco deixado e estornos como crédito.",
+      "oCliente": "o cliente",
+      "registrar": "Registrar adiantamento",
+      "saldo": "Saldo de crédito",
+      "vazio": "Nenhum movimento de crédito ainda.",
+      "verTodos": "Ver todos ({n})",
+      "usarDica": "Para usar o crédito, pague a conta com a forma \"Crédito do cliente\".",
+      "erro": "Não deu para carregar o crédito do cliente.",
+      "tipos": {
+        "ADIANTAMENTO": "Adiantamento",
+        "TROCO_COMO_CREDITO": "Troco deixado como crédito",
+        "USO_EM_COMANDA": "Usado em uma conta",
+        "ESTORNO_COMO_CREDITO": "Estorno como crédito",
+        "DEVOLUCAO": "Devolvido ao cliente",
+        "AJUSTE": "Ajuste"
+      },
+      "adiantamentoTitulo": "Adiantamento de {nome}",
+      "adiantamentoDica": "O valor vira crédito do cliente e pode pagar contas depois.",
+      "valorDica": "Quanto o cliente deixa de adiantamento.",
+      "registrado": "Adiantamento registrado"
     }
   }
 }

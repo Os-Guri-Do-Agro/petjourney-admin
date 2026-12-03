@@ -30,6 +30,7 @@ const servico = vi.hoisted(() => ({
   obterHaverDoCliente: vi.fn<Servico['obterHaverDoCliente']>(),
   abrirCaixa: vi.fn<Servico['abrirCaixa']>(),
   baixarParcela: vi.fn<Servico['baixarParcela']>(),
+  registrarAdiantamento: vi.fn<Servico['registrarAdiantamento']>(),
 }))
 const permissoes = vi.hoisted(() => ({ lista: new Set<string>() }))
 
@@ -307,5 +308,54 @@ describe('baixa de parcela do crediário (PJ-QSSABI)', () => {
 
     expect(g.text()).toContain('Seu papel não permite.')
     expect(g.text()).toMatch(/Juros até R\$\s1,50 e multa até R\$\s2,00\./)
+  })
+})
+
+describe('adiantamento do cliente (PJ-316WWE)', () => {
+  async function aberta() {
+    const g = mount(ReceberGaveta, {
+      props: { visible: true, adiantamento: { clienteId: 'cli1', clienteNome: 'Gustavo' } },
+      global: {
+        plugins: [i18n, PrimeVue, ToastService],
+        stubs: {
+          CadastroGaveta: {
+            props: ['titulo'],
+            template: '<div><h2>{{ titulo }}</h2><slot /><slot name="pe" /></div>',
+          },
+          RouterLink: { template: '<a><slot /></a>' },
+        },
+      },
+    })
+    montados.push(g)
+    await flushPromises()
+    return g
+  }
+
+  it('abre sem valor, sem crédito do cliente nem convênio, com o nome no título', async () => {
+    const g = await aberta()
+
+    expect(g.find('h2').text()).toBe('Adiantamento de Gustavo')
+    const formas = g.findAll('.rc__formas [role="radio"], .rc__formas button').map((b) => b.text())
+    expect(formas.join(' ')).not.toContain('Crédito do cliente')
+    expect(formas.join(' ')).not.toContain('Convênio')
+    expect(g.find('.rc__falta').exists()).toBe(false)
+  })
+
+  it('registra pela rota do adiantamento e diz que virou crédito', async () => {
+    servico.registrarAdiantamento.mockResolvedValue({
+      ...registro({ forma: 'DINHEIRO', valorCentavos: 10000, trocoCentavos: 0 }),
+      comanda: null,
+    })
+    const g = await aberta()
+
+    await digitar(g, '#rc-valor', '100')
+    await g.find('form').trigger('submit')
+    await flushPromises()
+
+    expect(servico.receberNaConta).not.toHaveBeenCalled()
+    const [clienteId, corpo] = servico.registrarAdiantamento.mock.calls[0]!
+    expect(clienteId).toBe('cli1')
+    expect(corpo).toMatchObject({ forma: 'DINHEIRO', valorCentavos: 10000 })
+    expect(g.text()).toContain('Adiantamento registrado')
   })
 })

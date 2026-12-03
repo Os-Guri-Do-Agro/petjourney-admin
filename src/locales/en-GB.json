@@ -17434,6 +17434,29 @@
       "encargosAte": "Interest up to {juros} and fine up to {multa}.",
       "aindaFaltaNaParcela": "Still owed on the instalment",
       "parcelaPaga": "Instalment paid"
+    },
+    "haver": {
+      "titulo": "Client credit",
+      "descricao": "{nome} left with the clinic: prepayments, change kept and refunds as credit.",
+      "oCliente": "the client",
+      "registrar": "Record prepayment",
+      "saldo": "Credit balance",
+      "vazio": "No credit activity yet.",
+      "verTodos": "See all ({n})",
+      "usarDica": "To use the credit, pay the bill with the \"Client credit\" method.",
+      "erro": "Couldn't load the client's credit.",
+      "tipos": {
+        "ADIANTAMENTO": "Prepayment",
+        "TROCO_COMO_CREDITO": "Change kept as credit",
+        "USO_EM_COMANDA": "Used on a bill",
+        "ESTORNO_COMO_CREDITO": "Refund as credit",
+        "DEVOLUCAO": "Returned to the client",
+        "AJUSTE": "Adjustment"
+      },
+      "adiantamentoTitulo": "Prepayment from {nome}",
+      "adiantamentoDica": "The amount becomes client credit and can pay bills later.",
+      "valorDica": "How much the client leaves as a prepayment.",
+      "registrado": "Prepayment recorded"
     }
   }
 }
