@@ -17084,6 +17084,28 @@
       "tirado": "Popust uklonjen",
       "erro": "Popust nije mogao da se primeni.",
       "motivoNaConta": "Popust: {motivo}"
+    },
+    "movimento": {
+      "sangriaTitulo": "Podigni iz fioke",
+      "suprimentoTitulo": "Dopuni fioku",
+      "sangriaDica": "Prebacuje novac iz fioke u sef (ili na drugi račun). Izlazi samo ono što je ušlo u ovu kasu: sitan novac ostaje.",
+      "suprimentoDica": "Stavlja novac u fioku, iz sefa (ili sa drugog računa), na primer kada nedostaje kusura.",
+      "valor": "Iznos",
+      "valorObrigatorio": "Unesite iznos.",
+      "motivo": "Razlog",
+      "motivoObrigatorio": "Navedite razlog (najmanje 3 slova).",
+      "sangriaExemplo": "Npr.: uplata u banku",
+      "suprimentoExemplo": "Npr.: kusur iz sefa",
+      "paraOnde": "Gde ide",
+      "deOnde": "Odakle dolazi",
+      "cofrePadrao": "Sef (podrazumevano)",
+      "fundoFica": "Sitan novac ({fundo}) ostaje u fioci.",
+      "retirarSaldo": "Podigni {valor}",
+      "retirar": "Podigni iz fioke",
+      "reforcar": "Dopuni fioku",
+      "sangriaFeita": "Novac podignut iz fioke",
+      "suprimentoFeito": "Fioka dopunjena",
+      "erro": "Promet kase nije mogao da se zabeleži."
     }
   }
 }

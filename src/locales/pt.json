@@ -17084,6 +17084,28 @@
       "tirado": "Desconto tirado",
       "erro": "Não deu para aplicar o desconto.",
       "motivoNaConta": "Desconto: {motivo}"
+    },
+    "movimento": {
+      "sangriaTitulo": "Retirar da gaveta",
+      "suprimentoTitulo": "Reforçar a gaveta",
+      "sangriaDica": "Tira dinheiro da gaveta para o cofre (ou outra conta). Só sai o que entrou neste caixa: o fundo de troco fica.",
+      "suprimentoDica": "Põe dinheiro na gaveta, vindo do cofre (ou outra conta), por exemplo quando falta troco.",
+      "valor": "Valor",
+      "valorObrigatorio": "Informe o valor.",
+      "motivo": "Motivo",
+      "motivoObrigatorio": "Diga o motivo (pelo menos 3 letras).",
+      "sangriaExemplo": "Ex.: depósito no banco",
+      "suprimentoExemplo": "Ex.: troco do cofre",
+      "paraOnde": "Para onde vai",
+      "deOnde": "De onde vem",
+      "cofrePadrao": "O cofre (padrão)",
+      "fundoFica": "O fundo de troco ({fundo}) fica na gaveta.",
+      "retirarSaldo": "Retirar {valor}",
+      "retirar": "Retirar da gaveta",
+      "reforcar": "Reforçar a gaveta",
+      "sangriaFeita": "Dinheiro retirado da gaveta",
+      "suprimentoFeito": "Gaveta reforçada",
+      "erro": "Não deu para registrar o movimento do caixa."
     }
   }
 }

@@ -87,6 +87,7 @@ const global = {
     UiVazioIlustrado: { props: ['titulo'], template: '<p class="vazio">{{ titulo }}</p>' },
     AbrirCaixaGaveta: true,
     FecharCaixaGaveta: true,
+    MovimentoDoCaixaGaveta: true,
     CadastroGaveta: { template: '<div><slot /><slot name="pe" /></div>' },
   },
 }

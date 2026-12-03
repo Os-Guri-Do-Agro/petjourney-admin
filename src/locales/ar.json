@@ -17084,6 +17084,28 @@
       "tirado": "تمت إزالة الخصم",
       "erro": "تعذّر تطبيق الخصم.",
       "motivoNaConta": "الخصم: {motivo}"
+    },
+    "movimento": {
+      "sangriaTitulo": "السحب من الدرج",
+      "suprimentoTitulo": "تعزيز الدرج",
+      "sangriaDica": "ينقل النقد من الدرج إلى الخزنة (أو حساب آخر). لا يخرج إلا ما دخل هذا الصندوق: تبقى نقود الفكة.",
+      "suprimentoDica": "يضع نقدًا في الدرج من الخزنة (أو حساب آخر)، مثلًا عند نقص الفكة.",
+      "valor": "المبلغ",
+      "valorObrigatorio": "أدخل المبلغ.",
+      "motivo": "السبب",
+      "motivoObrigatorio": "اذكر السبب (3 أحرف على الأقل).",
+      "sangriaExemplo": "مثال: إيداع في البنك",
+      "suprimentoExemplo": "مثال: فكة من الخزنة",
+      "paraOnde": "إلى أين",
+      "deOnde": "من أين",
+      "cofrePadrao": "الخزنة (افتراضي)",
+      "fundoFica": "تبقى نقود الفكة ({fundo}) في الدرج.",
+      "retirarSaldo": "سحب {valor}",
+      "retirar": "السحب من الدرج",
+      "reforcar": "تعزيز الدرج",
+      "sangriaFeita": "تم سحب النقد من الدرج",
+      "suprimentoFeito": "تم تعزيز الدرج",
+      "erro": "تعذّر تسجيل حركة الصندوق."
     }
   }
 }

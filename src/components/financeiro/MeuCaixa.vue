@@ -20,6 +20,7 @@ import { useI18n } from 'vue-i18n'
 
 import AbrirCaixaGaveta from '@/components/financeiro/AbrirCaixaGaveta.vue'
 import FecharCaixaGaveta from '@/components/financeiro/FecharCaixaGaveta.vue'
+import MovimentoDoCaixaGaveta from '@/components/financeiro/MovimentoDoCaixaGaveta.vue'
 import { lerErroDoFinanceiro, useDinheiro } from '@/components/financeiro/regras-do-financeiro'
 import { useRotulosDoFinanceiro } from '@/components/financeiro/useRotulosDoFinanceiro'
 import UiPagina from '@/components/ui/UiPagina.vue'
@@ -32,6 +33,7 @@ import {
   type LancamentoDaSessao,
   type SessaoDeCaixa,
   type TipoDeLancamento,
+  type TipoDeMovimentoDoCaixa,
 } from '@/service/parceiro/financeiro-service'
 
 const { t } = useI18n()
@@ -110,6 +112,19 @@ function metaDoLancamento(l: LancamentoDaSessao) {
 
 const abrirAberta = ref(false)
 const fecharAberta = ref(false)
+const movimentoAberto = ref(false)
+const tipoDoMovimento = ref<TipoDeMovimentoDoCaixa>('sangria')
+
+function movimentar(tipo: TipoDeMovimentoDoCaixa) {
+  tipoDoMovimento.value = tipo
+  movimentoAberto.value = true
+}
+
+/* A resposta já é a sessão; o livro (com o movimento novo) vem da releitura. */
+function aoMovimentar(nova: SessaoDeCaixa) {
+  sessao.value = { ...nova, lancamentos: sessao.value?.lancamentos }
+  void carregar()
+}
 
 /* A resposta do abrir já é a sessão: a tela não pisca "fechado" enquanto relê o livro. */
 function aoAbrir(aberta: SessaoDeCaixa) {
@@ -158,6 +173,24 @@ const passosDoGuia = computed<PassoDoGuia[]>(() => [
     @tentar-de-novo="carregar"
   >
     <template #acoes>
+      <template v-if="aberto">
+        <Button
+          type="button"
+          icon="ph ph-arrow-down-left"
+          severity="secondary"
+          outlined
+          :label="t('financeiro.movimento.reforcar')"
+          @click="movimentar('suprimento')"
+        />
+        <Button
+          type="button"
+          icon="ph ph-arrow-up-right"
+          severity="secondary"
+          outlined
+          :label="t('financeiro.movimento.retirar')"
+          @click="movimentar('sangria')"
+        />
+      </template>
       <Button
         v-if="aberto"
         type="button"
@@ -274,6 +307,13 @@ const passosDoGuia = computed<PassoDoGuia[]>(() => [
     </div>
 
     <AbrirCaixaGaveta v-model:visible="abrirAberta" @aberto="aoAbrir" @ja-aberto="carregar" />
+    <MovimentoDoCaixaGaveta
+      v-if="sessao"
+      v-model:visible="movimentoAberto"
+      :sessao="sessao"
+      :tipo="tipoDoMovimento"
+      @feito="aoMovimentar"
+    />
     <FecharCaixaGaveta
       v-if="sessao"
       v-model:visible="fecharAberta"

@@ -17084,6 +17084,28 @@
       "tirado": "Discount removed",
       "erro": "Couldn't apply the discount.",
       "motivoNaConta": "Discount: {motivo}"
+    },
+    "movimento": {
+      "sangriaTitulo": "Take cash out",
+      "suprimentoTitulo": "Top up the drawer",
+      "sangriaDica": "Moves cash from the drawer to the safe (or another account). Only what came in during this till leaves: the float stays.",
+      "suprimentoDica": "Puts cash into the drawer, from the safe (or another account), for example when change runs low.",
+      "valor": "Amount",
+      "valorObrigatorio": "Enter the amount.",
+      "motivo": "Reason",
+      "motivoObrigatorio": "Give the reason (at least 3 letters).",
+      "sangriaExemplo": "E.g. bank deposit",
+      "suprimentoExemplo": "E.g. change from the safe",
+      "paraOnde": "Where it goes",
+      "deOnde": "Where it comes from",
+      "cofrePadrao": "The safe (default)",
+      "fundoFica": "The float ({fundo}) stays in the drawer.",
+      "retirarSaldo": "Take out {valor}",
+      "retirar": "Take cash out",
+      "reforcar": "Top up the drawer",
+      "sangriaFeita": "Cash taken out of the drawer",
+      "suprimentoFeito": "Drawer topped up",
+      "erro": "Couldn't record the till movement."
     }
   }
 }

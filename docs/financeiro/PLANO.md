@@ -41,10 +41,10 @@ textos em `financeiro.*` nos 6 idiomas.
 | 6 | PJ-EI7W7R | Receber na conta: dinheiro com troco, cartão, Pix, misto, sem cobrar duas vezes | Feito, em teste |
 | 7 | PJ-61OAB0 | Fechar a conta e parcelar o saldo no crediário | Feito, em teste |
 | 8 | PJ-5WR5ZA | Desconto na conta com teto (10%) e pedido ao financeiro | Feito, em teste |
+| 9 | PJ-0FJ03J | Retirar da gaveta (sangria) e reforçar a gaveta (suprimento) no Meu caixa | Feito, em teste |
 
 ## Fila (na ordem das dependências)
 
-9. PJ-0FJ03J sangria e suprimento do caixa
 10. PJ-EZCHJX chave Pix da clínica (só o dono)
 11. PJ-HLUNUW ligar tipos de atendimento e vacinas a um preço
 12. PJ-BGISGY botão Conta no atendimento leva ao caixa

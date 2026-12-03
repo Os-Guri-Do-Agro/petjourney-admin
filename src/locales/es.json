@@ -17084,6 +17084,28 @@
       "tirado": "Descuento quitado",
       "erro": "No se pudo aplicar el descuento.",
       "motivoNaConta": "Descuento: {motivo}"
+    },
+    "movimento": {
+      "sangriaTitulo": "Retirar del cajón",
+      "suprimentoTitulo": "Reforzar el cajón",
+      "sangriaDica": "Saca dinero del cajón hacia la caja fuerte (u otra cuenta). Solo sale lo que entró en esta caja: el fondo de cambio queda.",
+      "suprimentoDica": "Pone dinero en el cajón, desde la caja fuerte (u otra cuenta), por ejemplo cuando falta cambio.",
+      "valor": "Valor",
+      "valorObrigatorio": "Informa el valor.",
+      "motivo": "Motivo",
+      "motivoObrigatorio": "Indica el motivo (al menos 3 letras).",
+      "sangriaExemplo": "Ej.: depósito en el banco",
+      "suprimentoExemplo": "Ej.: cambio de la caja fuerte",
+      "paraOnde": "A dónde va",
+      "deOnde": "De dónde viene",
+      "cofrePadrao": "La caja fuerte (predeterminada)",
+      "fundoFica": "El fondo de cambio ({fundo}) queda en el cajón.",
+      "retirarSaldo": "Retirar {valor}",
+      "retirar": "Retirar del cajón",
+      "reforcar": "Reforzar el cajón",
+      "sangriaFeita": "Dinero retirado del cajón",
+      "suprimentoFeito": "Cajón reforzado",
+      "erro": "No se pudo registrar el movimiento de la caja."
     }
   }
 }

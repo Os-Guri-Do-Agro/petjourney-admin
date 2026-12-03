@@ -37,6 +37,7 @@ import type {
   ItemParaComandaDto,
   LancamentoDaSessaoDto,
   MaquininhaDto,
+  MovimentoDeCaixaDto,
   PaginaDeComandasDto,
   PaginaDePrecosDto,
   ParcelaAReceberDto,
@@ -588,6 +589,32 @@ export function darDesconto(id: string, corpo: DescontoDaConta, params?: Parceir
     apiFetch<ApiEnvelope<ResumoDaConta>>(
       doParceiro(daConta(id, '/desconto'), params),
       json('PUT', corpo),
+    ),
+  )
+}
+
+/* ------------------------------------------------------------------ sangria e suprimento do caixa */
+
+export type MovimentoDoCaixa = MovimentoDeCaixaDto
+export type TipoDeMovimentoDoCaixa = 'sangria' | 'suprimento'
+export const MOTIVO_DO_MOVIMENTO_MIN = 3
+export const MOTIVO_DO_MOVIMENTO_MAX = 300
+
+/**
+ * `POST /financeiro/caixa/:id/sangria` e `/suprimento` (caixa.operar), sempre com motivo. A
+ * sangria tira da gaveta para o cofre (ou a conta escolhida) e só o que entrou na sessão: o fundo
+ * de troco fica (`SANGRIA_ACIMA_DO_SALDO` com `saldoCentavos`). O suprimento põe na gaveta.
+ */
+export function movimentarCaixa(
+  id: string,
+  tipo: TipoDeMovimentoDoCaixa,
+  corpo: MovimentoDoCaixa,
+  params?: ParceiroQuery,
+) {
+  return dados(
+    apiFetch<ApiEnvelope<SessaoDeCaixa>>(
+      doParceiro(daSessao(id, `/${tipo}`), params),
+      json('POST', corpo),
     ),
   )
 }
