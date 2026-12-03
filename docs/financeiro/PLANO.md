@@ -75,13 +75,13 @@ textos em `financeiro.*` nos 6 idiomas.
 | 40 | PJ-GSJYRM | Faixa no topo de Notas emitidas (só financeiro.ler): rejeitadas em vermelho com o atalho para a lista filtrada, contingência em amarelo, autorizadas e ISS do mês | Feito, em teste |
 | 41 | PJ-FNZJPP | "Exportar para o contador" (só financeiro.ler): mês no calendário, CSV baixado com o token; a API de dev responde 500 no CSV (registrado no card) | Feito, em teste |
 | 42 | PJ-YYRYTI | Repasses › Fechamentos: resumo e "se fechar agora" por profissional, abrir (o primeiro com início), conferir as linhas (estorno em vermelho), fechar só depois do período, pagar (conta padrão ou dinheiro) e cancelar o mais recente | Feito, em teste |
+| 43 | PJ-OO96QR | Repasses › Meu repasse (repasse.proprio): resumo em conferência, conferido, último pago e pago no ano; linhas por fechamento (estorno marcado), período de 30 dias a 12 meses com "carregar mais"; login sem ficha vê o aviso | Feito, em teste |
 
 ## Fila (na ordem das dependências)
 
 > Retomado em 03/12/2026, depois da pausa. O dev não tem token da Focus NFe: a emissão real
 > (autorizada, PDF, XML, cancelar) fica com a resposta simulada e "não conferido com token real".
 
-43. PJ-OO96QR meu repasse
 44. PJ-6SCBRN agenda de recebíveis do cartão e do convênio
 45. PJ-B5LI85 conciliar o que caiu no banco
 46. PJ-0Y53MY ler o extrato da maquininha e sugerir a conciliação
