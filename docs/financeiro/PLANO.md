@@ -60,10 +60,10 @@ textos em `financeiro.*` nos 6 idiomas.
 | 25 | PJ-CNIY09 | Pix aguardando confirmação no Caixa e a aba Pix com a lista (situação, período, cursor) e o detalhe na gaveta | Feito, em teste |
 | 26 | PJ-X9AUVP | A conta de cada atendimento na agenda do dia (selo no cartão e na gaveta), lida em lote no máximo a cada minuto | Feito, em teste |
 | 27 | PJ-H2SV2Y | Plano de contas na Configuração do financeiro: categorias por grupo do DRE, subcategoria, cadeado do sistema e "Criar outra" no EM_USO | Feito, em teste |
+| 28 | PJ-687N09 | Fornecedores: aba do Financeiro com busca, situação e cursor; cadastro com CPF/CNPJ (também com letras), duplicado, em uso | Feito, em teste |
 
 ## Fila (na ordem das dependências)
 
-28. PJ-687N09 cadastro de fornecedores
 29. PJ-9RZ3XY lançar conta a pagar à vista ou parcelada
 30. PJ-DBB4R0 pagar uma parcela e estornar o pagamento
 31. PJ-KVI0J5 anexar o boleto ou a nota na conta a pagar
