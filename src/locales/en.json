@@ -19291,9 +19291,11 @@
         "rotulo": "Report",
         "resultado": "Result",
         "fluxo": "Cash flow",
-        "atraso": "Overdue"
+        "atraso": "Overdue",
+        "semCobrar": "Not charged"
       },
-      "resumoDoAtraso": "How much is overdue? Open receivables and payables, by days past the due date."
+      "resumoDoAtraso": "How much is overdue? Open receivables and payables, by days past the due date.",
+      "resumoDoSemCobrar": "What was left uncharged? Visits and bookings without a closed bill, items removed from the bill and integration failures."
     },
     "dre": {
       "comoLer": "How to read",
@@ -19617,6 +19619,94 @@
         "minutos": "{n} min"
       },
       "longoDemais": "The period is too long for this file."
+    },
+    "semCobrar": {
+      "abas": {
+        "rotulo": "What to see",
+        "atendimentos": "Visits",
+        "reservas": "Bookings",
+        "itensTirados": "Removed items",
+        "falhas": "Failures"
+      },
+      "periodo": "Period",
+      "erro": "Could not load the report.",
+      "tentarDeNovo": "Try again",
+      "longoDemais": "The period goes up to {max} days: choose a shorter one.",
+      "invertido": "The end date comes before the start date: choose the period again.",
+      "vazio": "Nothing was left uncharged in this period.",
+      "semNome": "Unnamed patient",
+      "semPreco": "{n} item without a price: check the amount before charging. | {n} items without a price: check the amount before charging.",
+      "verConta": "View the bill",
+      "abrirConta": "Open bill",
+      "abrirNovaConta": "Open a new bill",
+      "situacao": {
+        "SEM_CONTA": "No bill",
+        "CONTA_ABERTA": "Bill open",
+        "CONTA_CANCELADA": "Bill cancelled"
+      },
+      "conta": {
+        "abertaComSaldo": "Bill no. {numero}: {valor} still to receive",
+        "aberta": "Bill no. {numero} open",
+        "fechada": "Bill no. {numero} closed",
+        "cancelada": "Bill no. {numero} cancelled"
+      },
+      "atendimentos": {
+        "titulo": "Visits without a closed bill",
+        "descricao": "Finished from {de} to {ate}, with the bill still open, cancelled or missing.",
+        "dia": "Finished on {dia}",
+        "vazio": "A finished visit shows up here while its bill is not closed."
+      },
+      "reservas": {
+        "titulo": "Bookings without a closed bill",
+        "descricao": "Ended from {de} to {ate}, with the bill still open, cancelled or missing.",
+        "dia": "Checked out on {dia}",
+        "vazio": "An ended booking shows up here while its bill is not closed."
+      },
+      "itensTirados": {
+        "titulo": "Items removed from the bill",
+        "descricao": "From {de} to {ate}: what entered the bill on its own and someone removed. The item does not come back on its own; if it was a mistake, add it to the bill again.",
+        "vazio": "When someone removes an item that entered the bill on its own (the consultation, a vaccine, a procedure), it shows up here.",
+        "alguem": "Someone on the team",
+        "frase": "{quem} removed {item} from bill no. {numero} on {quando}.",
+        "fraseSemConta": "{quem} removed {item} from a bill on {quando}.",
+        "itens": {
+          "consulta": "the consultation",
+          "procedimento": "a procedure",
+          "vacina": "the vaccine",
+          "diaria": "a daily rate",
+          "servicoDoHotel": "a hotel service",
+          "sinal": "the booking deposit",
+          "item": "an item"
+        }
+      },
+      "falhas": {
+        "titulo": "Integration failures",
+        "descricao": "What the finance module could not settle after 3 attempts. The queue keeps trying on its own.",
+        "vazio": "The finance module settled every bill that entered on its own.",
+        "fontes": {
+          "atendimento": "The visit bill was not updated",
+          "vacina": "The given vaccine did not enter the bill",
+          "reserva": "The booking bill was not updated"
+        },
+        "codigos": {
+          "FINANCEIRO_CLIENTE_INDISPONIVEL": "The client is inactive, anonymised or merged: fix the record.",
+          "TRAVA_OCUPADA": "The bill was in use at the till at that moment.",
+          "outro": "The finance module could not settle the bill."
+        },
+        "tentativas": "{vezes}; the next one on {quando}.",
+        "vezes": "{n} attempt | {n} attempts"
+      },
+      "ajuda": {
+        "titulo": "How to read: what was left uncharged",
+        "atendimentos": "Visits finished in the period whose bill is not closed yet: no bill, an open bill or a cancelled one. \"Open bill\" opens the visit bill; \"View the bill\" takes you to the till.",
+        "reservas": "Hotel bookings ended in the period (by check-out day) whose bill is not closed yet.",
+        "itensTirados": "What entered the bill on its own (the consultation, a vaccine, a procedure, a daily rate) and someone removed, with who removed it and when. The item does not come back on its own: if it was a mistake, add it to the bill again.",
+        "falhas": "What the finance module could not settle after 3 attempts, with the error code. The queue keeps trying; the code tells you what to fix.",
+        "periodo": {
+          "titulo": "The period",
+          "texto": "It starts with the last 30 days up to today and goes up to {max} days. Visits count by the day they were finished, bookings by check-out day and items by the day they left the bill. Failures do not depend on the period."
+        }
+      }
     }
   }
 }

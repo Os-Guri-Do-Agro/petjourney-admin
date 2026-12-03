@@ -7,7 +7,9 @@
  * - Fluxo de caixa (`?ver=fluxo`): realizado, previsto e saldo projetado (PJ-WYK9CU), "vai faltar
  *   dinheiro?";
  * - Atraso (`?ver=atraso`): o a receber e o a pagar em faixas de atraso (PJ-SKSSL9), "quanto está
- *   atrasado?".
+ *   atrasado?";
+ * - Sem cobrar (`?ver=sem-cobrar`): os atendimentos e as reservas sem conta fechada, os itens
+ *   tirados da conta e as falhas da integração (PJ-XD55WI), "o que a clínica esqueceu de cobrar?".
  *
  * "Como ler" (no alto) abre a ajuda do relatório à vista. "Arquivos para o contador" (também no alto)
  * abre a gaveta dos CSV: o livro de caixa, as contas a pagar e o DRE (PJ-7TTKDY). Ler é
@@ -23,9 +25,10 @@ import ArquivosDoContadorGaveta from '@/components/financeiro/ArquivosDoContador
 import AtrasoDoFinanceiro from '@/components/financeiro/AtrasoDoFinanceiro.vue'
 import DreDoFinanceiro from '@/components/financeiro/DreDoFinanceiro.vue'
 import FluxoDeCaixa from '@/components/financeiro/FluxoDeCaixa.vue'
+import SemCobrarDoFinanceiro from '@/components/financeiro/SemCobrarDoFinanceiro.vue'
 import UiPagina from '@/components/ui/UiPagina.vue'
 
-type Relatorio = 'resultado' | 'fluxo' | 'atraso'
+type Relatorio = 'resultado' | 'fluxo' | 'atraso' | 'sem-cobrar'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -33,7 +36,7 @@ const router = useRouter()
 
 function relatorioDoLink(): Relatorio {
   const ver = route.query.ver
-  return ver === 'fluxo' || ver === 'atraso' ? ver : 'resultado'
+  return ver === 'fluxo' || ver === 'atraso' || ver === 'sem-cobrar' ? ver : 'resultado'
 }
 
 const relatorio = ref<Relatorio>(relatorioDoLink())
@@ -49,6 +52,11 @@ const opcoes = computed(() => [
     valor: 'atraso',
     rotulo: t('financeiro.relatorios.vistas.atraso'),
     icone: 'ph ph-clock-countdown',
+  },
+  {
+    valor: 'sem-cobrar',
+    rotulo: t('financeiro.relatorios.vistas.semCobrar'),
+    icone: 'ph ph-hand-coins',
   },
 ])
 
@@ -69,18 +77,21 @@ watch(
 const resumo = computed(() => {
   if (relatorio.value === 'fluxo') return t('financeiro.relatorios.resumoDoFluxo')
   if (relatorio.value === 'atraso') return t('financeiro.relatorios.resumoDoAtraso')
+  if (relatorio.value === 'sem-cobrar') return t('financeiro.relatorios.resumoDoSemCobrar')
   return t('financeiro.relatorios.resumo')
 })
 
 const dre = ref<InstanceType<typeof DreDoFinanceiro> | null>(null)
 const fluxo = ref<InstanceType<typeof FluxoDeCaixa> | null>(null)
 const atraso = ref<InstanceType<typeof AtrasoDoFinanceiro> | null>(null)
+const semCobrar = ref<InstanceType<typeof SemCobrarDoFinanceiro> | null>(null)
 
 const arquivosAbertos = ref(false)
 
 function comoLer() {
   if (relatorio.value === 'fluxo') fluxo.value?.abrirAjuda()
   else if (relatorio.value === 'atraso') atraso.value?.abrirAjuda()
+  else if (relatorio.value === 'sem-cobrar') semCobrar.value?.abrirAjuda()
   else dre.value?.abrirAjuda()
 }
 </script>
@@ -125,6 +136,7 @@ function comoLer() {
 
       <FluxoDeCaixa v-if="relatorio === 'fluxo'" ref="fluxo" />
       <AtrasoDoFinanceiro v-else-if="relatorio === 'atraso'" ref="atraso" />
+      <SemCobrarDoFinanceiro v-else-if="relatorio === 'sem-cobrar'" ref="semCobrar" />
       <DreDoFinanceiro v-else ref="dre" />
     </div>
 

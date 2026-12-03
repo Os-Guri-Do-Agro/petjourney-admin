@@ -14,7 +14,9 @@ import type {
   ContasEmLoteDto,
   FalhaDaCobrancaDto,
   ItemVinculadoDto,
+  PaginaDePendenciasDto,
   PendenciaDaCobrancaDto,
+  PendenciaDoRelatorioDto,
   PrecosDasIntegracoesDto,
   TipoComPrecoDto,
   VacinaComPrecoDto,
@@ -102,6 +104,62 @@ export function listarContasEmLote(
         parceiroId: params?.parceiroId,
         atendimentoIds: ids.atendimentoIds?.length ? ids.atendimentoIds.join(',') : undefined,
         reservaIds: ids.reservaIds?.length ? ids.reservaIds.join(',') : undefined,
+      }),
+    ),
+  )
+}
+
+/* --------------------------------------------------------- o que ficou sem cobrar (relatório) */
+
+export type PendenciaDoRelatorio = PendenciaDoRelatorioDto
+export type PaginaDePendencias = PaginaDePendenciasDto
+export type TipoDePendencia = PendenciaDoRelatorioDto['tipo']
+export type SituacaoDaPendencia = NonNullable<PendenciaDoRelatorioDto['situacao']>
+export type FonteDaPendencia = NonNullable<PendenciaDoRelatorioDto['fonte']>
+
+/** As quatro abas do relatório, na ordem da tela. */
+export const TIPOS_DE_PENDENCIA: readonly TipoDePendencia[] = [
+  'ATENDIMENTOS',
+  'RESERVAS',
+  'ITENS_TIRADOS',
+  'FALHAS',
+]
+
+/** Período padrão: 30 dias até hoje; no máximo 92 (a API recusa com `LONGO_DEMAIS`). */
+export const DIAS_DAS_PENDENCIAS_PADRAO = 30
+export const DIAS_DAS_PENDENCIAS_MAX = 92
+
+/** Até 50 por página; a próxima vem com o `proximoCursor` até ele vir `null`. */
+export const PENDENCIAS_POR_PAGINA = 50
+
+/**
+ * `GET /integracoes/pendencias` (financeiro.ler): o que a clínica esqueceu de cobrar. `ATENDIMENTOS`
+ * (finalizados no período sem conta fechada), `RESERVAS` (encerradas no período sem conta
+ * fechada), `ITENS_TIRADOS` (o item que entrou sozinho e alguém tirou da conta: o que, quando e
+ * quem) e `FALHAS` (o que a fila não conseguiu acertar depois de 3 tentativas; sem período).
+ * Recusas: 400 `FINANCEIRO_PERIODO_INVALIDO` (`INVERTIDO`, `LONGO_DEMAIS` com `maxDias`) e
+ * `CURSOR_INVALIDO` (recomece da primeira página).
+ */
+export function listarPendencias(
+  filtro: {
+    tipo: TipoDePendencia
+    de?: string | null
+    ate?: string | null
+    cursor?: string | null
+  },
+  params?: ParceiroQuery,
+) {
+  const comPeriodo = filtro.tipo !== 'FALHAS'
+
+  return dados(
+    apiFetch<ApiEnvelope<PaginaDePendencias>>(
+      comQuery(`${INTEGRACOES}/pendencias`, {
+        parceiroId: params?.parceiroId,
+        tipo: filtro.tipo,
+        de: comPeriodo ? filtro.de : null,
+        ate: comPeriodo ? filtro.ate : null,
+        cursor: filtro.cursor,
+        limite: PENDENCIAS_POR_PAGINA,
       }),
     ),
   )

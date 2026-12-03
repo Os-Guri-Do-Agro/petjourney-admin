@@ -19291,9 +19291,11 @@
         "rotulo": "Informe",
         "resultado": "Resultado",
         "fluxo": "Flujo de caja",
-        "atraso": "Atraso"
+        "atraso": "Atraso",
+        "semCobrar": "Sin cobrar"
       },
-      "resumoDoAtraso": "¿Cuánto está atrasado? Lo por cobrar y lo por pagar pendiente, por los días después del vencimiento."
+      "resumoDoAtraso": "¿Cuánto está atrasado? Lo por cobrar y lo por pagar pendiente, por los días después del vencimiento.",
+      "resumoDoSemCobrar": "¿Qué quedó sin cobrar? Atenciones y reservas sin cuenta cerrada, ítems quitados de la cuenta y fallas de la integración."
     },
     "dre": {
       "comoLer": "Cómo leer",
@@ -19617,6 +19619,94 @@
         "minutos": "{n} min"
       },
       "longoDemais": "El período es demasiado largo para este archivo."
+    },
+    "semCobrar": {
+      "abas": {
+        "rotulo": "Qué ver",
+        "atendimentos": "Atenciones",
+        "reservas": "Reservas",
+        "itensTirados": "Ítems quitados",
+        "falhas": "Fallas"
+      },
+      "periodo": "Período",
+      "erro": "No se pudo leer el informe.",
+      "tentarDeNovo": "Intentar de nuevo",
+      "longoDemais": "El período llega hasta {max} días: elige uno más corto.",
+      "invertido": "La fecha final es anterior a la inicial: elige el período de nuevo.",
+      "vazio": "Nada quedó sin cobrar en este período.",
+      "semNome": "Paciente sin nombre",
+      "semPreco": "{n} ítem sin precio: revisa el valor antes de cobrar. | {n} ítems sin precio: revisa el valor antes de cobrar.",
+      "verConta": "Ver la cuenta",
+      "abrirConta": "Abrir cuenta",
+      "abrirNovaConta": "Abrir nueva cuenta",
+      "situacao": {
+        "SEM_CONTA": "Sin cuenta",
+        "CONTA_ABERTA": "Cuenta abierta",
+        "CONTA_CANCELADA": "Cuenta cancelada"
+      },
+      "conta": {
+        "abertaComSaldo": "Cuenta n.º {numero}: falta cobrar {valor}",
+        "aberta": "Cuenta n.º {numero} abierta",
+        "fechada": "Cuenta n.º {numero} cerrada",
+        "cancelada": "Cuenta n.º {numero} cancelada"
+      },
+      "atendimentos": {
+        "titulo": "Atenciones sin cuenta cerrada",
+        "descricao": "Finalizadas del {de} al {ate}, con la cuenta todavía abierta, cancelada o sin cuenta.",
+        "dia": "Finalizada el {dia}",
+        "vazio": "La atención finalizada aparece aquí mientras su cuenta no se cierra."
+      },
+      "reservas": {
+        "titulo": "Reservas sin cuenta cerrada",
+        "descricao": "Terminadas del {de} al {ate}, con la cuenta todavía abierta, cancelada o sin cuenta.",
+        "dia": "Salida el {dia}",
+        "vazio": "La reserva terminada aparece aquí mientras su cuenta no se cierra."
+      },
+      "itensTirados": {
+        "titulo": "Ítems quitados de la cuenta",
+        "descricao": "Del {de} al {ate}: lo que entró solo en la cuenta y alguien quitó. El ítem no vuelve solo; si fue un error, agrégalo de nuevo a la cuenta.",
+        "vazio": "Cuando alguien quita de la cuenta un ítem que entró solo (la consulta, una vacuna, un procedimiento), aparece aquí.",
+        "alguem": "Alguien del equipo",
+        "frase": "{quem} quitó {item} de la cuenta n.º {numero} el {quando}.",
+        "fraseSemConta": "{quem} quitó {item} de una cuenta el {quando}.",
+        "itens": {
+          "consulta": "la consulta",
+          "procedimento": "un procedimiento",
+          "vacina": "la vacuna",
+          "diaria": "una noche de hospedaje",
+          "servicoDoHotel": "un servicio del hotel",
+          "sinal": "la seña de la reserva",
+          "item": "un ítem"
+        }
+      },
+      "falhas": {
+        "titulo": "Fallas de la integración",
+        "descricao": "Lo que el financiero no pudo ajustar después de 3 intentos. La cola sigue intentando sola.",
+        "vazio": "El financiero ajustó todas las cuentas que entraron solas.",
+        "fontes": {
+          "atendimento": "La cuenta de la atención no se actualizó",
+          "vacina": "La vacuna aplicada no entró en la cuenta",
+          "reserva": "La cuenta de la reserva no se actualizó"
+        },
+        "codigos": {
+          "FINANCEIRO_CLIENTE_INDISPONIVEL": "El cliente está inactivo, anonimizado o fusionado: corrige el registro.",
+          "TRAVA_OCUPADA": "La cuenta estaba en uso en la caja en ese momento.",
+          "outro": "El financiero no pudo ajustar la cuenta."
+        },
+        "tentativas": "{vezes}; el próximo el {quando}.",
+        "vezes": "{n} intento | {n} intentos"
+      },
+      "ajuda": {
+        "titulo": "Cómo leer: lo que quedó sin cobrar",
+        "atendimentos": "Las atenciones finalizadas en el período cuya cuenta todavía no se cerró: sin cuenta, con la cuenta abierta o cancelada. \"Abrir cuenta\" abre la cuenta de la atención; \"Ver la cuenta\" lleva a la caja.",
+        "reservas": "Las reservas del hotel terminadas en el período (por el día de salida) cuya cuenta todavía no se cerró.",
+        "itensTirados": "Lo que entró solo en la cuenta (la consulta, una vacuna, un procedimiento, una noche) y alguien quitó, con quién lo quitó y cuándo. El ítem no vuelve solo: si fue un error, agrégalo de nuevo a la cuenta.",
+        "falhas": "Lo que el financiero no pudo ajustar después de 3 intentos, con el código del error. La cola sigue intentando; el código dice qué corregir.",
+        "periodo": {
+          "titulo": "El período",
+          "texto": "Empieza con los últimos 30 días hasta hoy y llega hasta {max} días. Las atenciones cuentan por el día en que se finalizaron, las reservas por el día de salida y los ítems por el día en que salieron de la cuenta. Las fallas no dependen del período."
+        }
+      }
     }
   }
 }

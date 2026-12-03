@@ -19291,9 +19291,11 @@
         "rotulo": "Izveštaj",
         "resultado": "Rezultat",
         "fluxo": "Novčani tok",
-        "atraso": "Kašnjenje"
+        "atraso": "Kašnjenje",
+        "semCobrar": "Nenaplaćeno"
       },
-      "resumoDoAtraso": "Koliko kasni? Otvorena potraživanja i dugovanja, po danima posle dospeća."
+      "resumoDoAtraso": "Koliko kasni? Otvorena potraživanja i dugovanja, po danima posle dospeća.",
+      "resumoDoSemCobrar": "Šta je ostalo nenaplaćeno? Pregledi i rezervacije bez zatvorenog računa, stavke skinute sa računa i greške integracije."
     },
     "dre": {
       "comoLer": "Kako čitati",
@@ -19617,6 +19619,94 @@
         "minutos": "{n} min"
       },
       "longoDemais": "Period je predug za ovaj fajl."
+    },
+    "semCobrar": {
+      "abas": {
+        "rotulo": "Šta prikazati",
+        "atendimentos": "Pregledi",
+        "reservas": "Rezervacije",
+        "itensTirados": "Skinute stavke",
+        "falhas": "Greške"
+      },
+      "periodo": "Period",
+      "erro": "Izveštaj nije mogao da se učita.",
+      "tentarDeNovo": "Pokušaj ponovo",
+      "longoDemais": "Period ide do {max} dana: izaberi kraći.",
+      "invertido": "Krajnji datum je pre početnog: izaberi period ponovo.",
+      "vazio": "Ništa nije ostalo nenaplaćeno u ovom periodu.",
+      "semNome": "Pacijent bez imena",
+      "semPreco": "{n} stavka bez cene: proveri iznos pre naplate. | {n} stavke bez cene: proveri iznos pre naplate. | {n} stavki bez cene: proveri iznos pre naplate.",
+      "verConta": "Pogledaj račun",
+      "abrirConta": "Otvori račun",
+      "abrirNovaConta": "Otvori novi račun",
+      "situacao": {
+        "SEM_CONTA": "Bez računa",
+        "CONTA_ABERTA": "Račun otvoren",
+        "CONTA_CANCELADA": "Račun otkazan"
+      },
+      "conta": {
+        "abertaComSaldo": "Račun br. {numero}: ostalo je da se naplati {valor}",
+        "aberta": "Račun br. {numero} otvoren",
+        "fechada": "Račun br. {numero} zatvoren",
+        "cancelada": "Račun br. {numero} otkazan"
+      },
+      "atendimentos": {
+        "titulo": "Pregledi bez zatvorenog računa",
+        "descricao": "Završeni od {de} do {ate}, sa računom koji je još otvoren, otkazan ili ga nema.",
+        "dia": "Završen {dia}",
+        "vazio": "Završen pregled se pojavljuje ovde dok se njegov račun ne zatvori."
+      },
+      "reservas": {
+        "titulo": "Rezervacije bez zatvorenog računa",
+        "descricao": "Završene od {de} do {ate}, sa računom koji je još otvoren, otkazan ili ga nema.",
+        "dia": "Odjava {dia}",
+        "vazio": "Završena rezervacija se pojavljuje ovde dok se njen račun ne zatvori."
+      },
+      "itensTirados": {
+        "titulo": "Stavke skinute sa računa",
+        "descricao": "Od {de} do {ate}: ono što je samo ušlo u račun, a neko je skinuo. Stavka se ne vraća sama; ako je bila greška, dodaj je ponovo na račun.",
+        "vazio": "Kada neko skine sa računa stavku koja je ušla sama (pregled, vakcinu, proceduru), ona se pojavljuje ovde.",
+        "alguem": "Neko iz tima",
+        "frase": "{quem} je skinuo/la {item} sa računa br. {numero}, {quando}.",
+        "fraseSemConta": "{quem} je skinuo/la {item} sa jednog računa, {quando}.",
+        "itens": {
+          "consulta": "pregled",
+          "procedimento": "proceduru",
+          "vacina": "vakcinu",
+          "diaria": "noćenje",
+          "servicoDoHotel": "uslugu hotela",
+          "sinal": "kaparu rezervacije",
+          "item": "stavku"
+        }
+      },
+      "falhas": {
+        "titulo": "Greške integracije",
+        "descricao": "Ono što finansije nisu uspele da usklade posle 3 pokušaja. Red nastavlja da pokušava sam.",
+        "vazio": "Finansije su uskladile sve račune koji su ušli sami.",
+        "fontes": {
+          "atendimento": "Račun pregleda nije ažuriran",
+          "vacina": "Data vakcina nije ušla u račun",
+          "reserva": "Račun rezervacije nije ažuriran"
+        },
+        "codigos": {
+          "FINANCEIRO_CLIENTE_INDISPONIVEL": "Klijent je neaktivan, anonimizovan ili spojen: ispravi podatke.",
+          "TRAVA_OCUPADA": "Račun je u tom trenutku bio u upotrebi na kasi.",
+          "outro": "Finansije nisu uspele da usklade račun."
+        },
+        "tentativas": "{vezes}; sledeći {quando}.",
+        "vezes": "{n} pokušaj | {n} pokušaja | {n} pokušaja"
+      },
+      "ajuda": {
+        "titulo": "Kako čitati: šta je ostalo nenaplaćeno",
+        "atendimentos": "Pregledi završeni u periodu čiji račun još nije zatvoren: bez računa, sa otvorenim ili otkazanim računom. „Otvori račun” otvara račun pregleda; „Pogledaj račun” vodi na kasu.",
+        "reservas": "Hotelske rezervacije završene u periodu (po danu odjave) čiji račun još nije zatvoren.",
+        "itensTirados": "Ono što je samo ušlo u račun (pregled, vakcina, procedura, noćenje), a neko je skinuo, sa time ko je skinuo i kada. Stavka se ne vraća sama: ako je bila greška, dodaj je ponovo na račun.",
+        "falhas": "Ono što finansije nisu uspele da usklade posle 3 pokušaja, sa kodom greške. Red nastavlja da pokušava; kod govori šta treba ispraviti.",
+        "periodo": {
+          "titulo": "Period",
+          "texto": "Počinje od poslednjih 30 dana do danas i ide do {max} dana. Pregledi se računaju po danu završetka, rezervacije po danu odjave, a stavke po danu kada su skinute sa računa. Greške ne zavise od perioda."
+        }
+      }
     }
   }
 }
