@@ -18619,6 +18619,15 @@
         "semCliente": "Ovaj račun nema klijenta: izdajte na CNPJ firme sa računa.",
         "erroDoCliente": "Profil klijenta nije bilo moguće otvoriti.",
         "clienteSalvo": "Profil sačuvan. Sada ponovo pošaljite fakturu."
+      },
+      "faixa": {
+        "autorizadas": "Odobrene ovog meseca",
+        "iss": "ISS ovog meseca",
+        "emitindo": "Izdaju se sada",
+        "rejeitadas": "{n} odbijena faktura za ispravku | {n} odbijene fakture za ispravku | {n} odbijenih faktura za ispravku",
+        "verRejeitadas": "Pogledaj odbijene",
+        "contingencia": "Izdavalac faktura ne radi; {n} faktura u redu izlazi sama | Izdavalac faktura ne radi; {n} fakture u redu izlaze same | Izdavalac faktura ne radi; {n} faktura u redu izlazi samo",
+        "erro": "Status faktura nije bilo moguće pročitati."
       }
     }
   }

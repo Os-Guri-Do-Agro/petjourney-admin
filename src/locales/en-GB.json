@@ -18619,6 +18619,15 @@
         "semCliente": "This bill has no client: issue to a company's CNPJ from the bill.",
         "erroDoCliente": "Couldn't open the client's profile.",
         "clienteSalvo": "Profile saved. Now resend the invoice."
+      },
+      "faixa": {
+        "autorizadas": "Authorised this month",
+        "iss": "ISS this month",
+        "emitindo": "Issuing now",
+        "rejeitadas": "{n} rejected invoice to fix | {n} rejected invoices to fix",
+        "verRejeitadas": "See the rejected",
+        "contingencia": "The invoicing provider is down; {n} queued invoice goes out on its own | The invoicing provider is down; {n} queued invoices go out on their own",
+        "erro": "Couldn't read the invoices status."
       }
     }
   }

@@ -18,6 +18,7 @@ import type {
   NotaFiscalDto,
   PaginaDeNotasDto,
   PreviaDaNotaDto,
+  ResumoFiscalDto,
   SalvarConfiguracaoFiscalDto,
   TesteDaCredencialDto,
 } from '../contrato/openapi'
@@ -267,4 +268,14 @@ export function reprocessarNota(id: string, params?: ParceiroQuery) {
       json('POST', {}),
     ),
   )
+}
+
+export type ResumoFiscal = ResumoFiscalDto
+
+/**
+ * `GET /fiscal/resumo` (só \`financeiro.ler\`; o GESTOR recebe 403): emitindo, em contingência,
+ * rejeitadas nos últimos 30 dias, autorizadas e ISS do mês.
+ */
+export function obterResumoFiscal(params?: ParceiroQuery) {
+  return dados(apiFetch<ApiEnvelope<ResumoFiscal>>(doParceiro(`${FISCAL}/resumo`, params)))
 }

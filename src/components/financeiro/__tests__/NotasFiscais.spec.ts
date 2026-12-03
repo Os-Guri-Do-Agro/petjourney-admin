@@ -188,6 +188,7 @@ async function lista() {
           template: '<p class="vazio" data-vazio>{{ titulo }} {{ passos ? "com guia" : "" }}</p>',
         },
         DetalheDaNota: true,
+        FaixaDasNotas: true,
       },
     },
   })

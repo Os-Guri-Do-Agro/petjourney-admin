@@ -8,6 +8,9 @@
  * no link. Cada situação tem a sua cor: emitindo cinza, autorizada verde, rejeitada vermelha,
  * cancelada riscada. O documento do cliente vem mascarado da API. Cada linha abre o detalhe na
  * gaveta (`?nota=<id>`), com o PDF, o XML e a consulta pública.
+ *
+ * No alto, a faixa de situação (PJ-GSJYRM), só para quem lê o financeiro: "Ver as rejeitadas" filtra
+ * esta lista em rejeitadas dos últimos 30 dias.
  */
 import Button from 'primevue/button'
 import SelectButton from 'primevue/selectbutton'
@@ -18,6 +21,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import { somarDias } from '@/components/financeiro/a-pagar'
 import DetalheDaNota from '@/components/financeiro/DetalheDaNota.vue'
+import FaixaDasNotas from '@/components/financeiro/FaixaDasNotas.vue'
 import {
   ICONE_DA_NOTA,
   LADRILHO_DA_NOTA,
@@ -144,6 +148,17 @@ watch([situacao, dias], ([s, d]) => {
 
 onMounted(() => void buscar())
 
+/* A faixa do alto: o atalho das rejeitadas filtra a lista; mexer numa nota relê os dois. */
+const faixa = ref<InstanceType<typeof FaixaDasNotas> | null>(null)
+function verRejeitadas() {
+  situacao.value = 'REJEITADA'
+  dias.value = 30
+}
+function aoMudarNota() {
+  void buscar()
+  void faixa.value?.carregar()
+}
+
 /* ------------------------------------------------------------------------------- a linha */
 
 function titulo(nota: NotaFiscal) {
@@ -214,6 +229,8 @@ const passosDoGuia = computed<PassoDoGuia[]>(() => [
     :erro="erro && !jaCarregou ? erro : ''"
     @tentar-de-novo="buscar"
   >
+    <FaixaDasNotas ref="faixa" @ver-rejeitadas="verRejeitadas" />
+
     <!-- Os filtros ficam fora da caixa, em cima. -->
     <div class="nfl__filtros" role="search">
       <SelectButton
@@ -316,7 +333,7 @@ const passosDoGuia = computed<PassoDoGuia[]>(() => [
       </div>
     </section>
 
-    <DetalheDaNota @mudou="buscar" />
+    <DetalheDaNota @mudou="aoMudarNota" />
   </UiPagina>
 </template>
 

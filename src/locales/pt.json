@@ -18619,6 +18619,15 @@
         "semCliente": "Esta conta não tem cliente: emita no CNPJ de uma empresa pela conta.",
         "erroDoCliente": "Não deu para abrir o cadastro do cliente.",
         "clienteSalvo": "Cadastro salvo. Agora reenvie a nota."
+      },
+      "faixa": {
+        "autorizadas": "Autorizadas no mês",
+        "iss": "ISS do mês",
+        "emitindo": "Emitindo agora",
+        "rejeitadas": "{n} nota rejeitada para corrigir | {n} notas rejeitadas para corrigir",
+        "verRejeitadas": "Ver as rejeitadas",
+        "contingencia": "O emissor de notas está fora do ar; {n} nota na fila sai sozinha | O emissor de notas está fora do ar; {n} notas na fila saem sozinhas",
+        "erro": "Não deu para ler a situação das notas."
       }
     }
   }

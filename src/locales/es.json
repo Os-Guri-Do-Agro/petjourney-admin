@@ -18619,6 +18619,15 @@
         "semCliente": "Esta cuenta no tiene cliente: emite al CNPJ de una empresa desde la cuenta.",
         "erroDoCliente": "No se pudo abrir el registro del cliente.",
         "clienteSalvo": "Registro guardado. Ahora reenvía la factura."
+      },
+      "faixa": {
+        "autorizadas": "Autorizadas en el mes",
+        "iss": "ISS del mes",
+        "emitindo": "Emitiendo ahora",
+        "rejeitadas": "{n} factura rechazada para corregir | {n} facturas rechazadas para corregir",
+        "verRejeitadas": "Ver las rechazadas",
+        "contingencia": "El emisor de facturas está caído; {n} factura en la fila sale sola | El emisor de facturas está caído; {n} facturas en la fila salen solas",
+        "erro": "No se pudo leer la situación de las facturas."
       }
     }
   }
