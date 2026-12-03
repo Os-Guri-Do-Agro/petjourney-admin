@@ -30,7 +30,14 @@ vi.mock('@/composables/useFusoDaClinica', async () => {
   const { ref } = await import('vue')
   return { useFusoDaClinica: () => ref('America/Sao_Paulo') }
 })
-vi.mock('vue-router', () => ({ useRouter: () => ({ push: vi.fn<(rota: string) => void>() }) }))
+vi.mock('vue-router', () => ({
+  RouterLink: { props: ['to', 'replace'], template: '<a><slot /></a>' },
+  useRoute: () => ({ query: {} }),
+  useRouter: () => ({
+    push: vi.fn<(rota: string) => void>(),
+    replace: vi.fn<(rota: unknown) => void>(),
+  }),
+}))
 
 i18n.global.locale.value = 'pt'
 
@@ -73,6 +80,7 @@ async function montar() {
       stubs: {
         UiPagina: UiPaginaFalsa,
         UiVazioIlustrado: { props: ['titulo'], template: '<p class="vazio">{{ titulo }}</p>' },
+        SessaoDeCaixaGaveta: true,
       },
     },
   })

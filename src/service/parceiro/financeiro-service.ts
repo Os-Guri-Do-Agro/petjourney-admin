@@ -364,6 +364,22 @@ export function obterSessaoDeCaixa(id: string, params?: ParceiroQuery) {
   return dados(apiFetch<ApiEnvelope<SessaoDeCaixa>>(doParceiro(daSessao(id), params)))
 }
 
+/** Observação da conferência até 500 letras. */
+export const OBSERVACAO_DA_CONFERENCIA_MAX = 500
+
+/**
+ * `POST /financeiro/caixa/:id/conferir` (financeiro.gerir): confere a sessão FECHADA, com
+ * observação opcional; ela passa a CONFERIDA com quem e quando. Aberta: `CAIXA_NAO_FECHADO`.
+ */
+export function conferirCaixa(id: string, corpo: { observacao?: string }, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<SessaoDeCaixa>>(
+      doParceiro(daSessao(id, '/conferir'), params),
+      json('POST', corpo),
+    ),
+  )
+}
+
 /**
  * `GET /financeiro/caixa/sessoes` (financeiro.ler): as sessões de todas as pessoas, da mais recente,
  * pelo dia da abertura (`de`..`ate`, padrão 30 dias, até 366), com `proximoCursor`. O cursor vale

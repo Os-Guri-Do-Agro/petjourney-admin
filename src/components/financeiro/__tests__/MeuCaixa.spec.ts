@@ -30,6 +30,10 @@ vi.mock('@/service/parceiro/financeiro-service', async (importOriginal) => ({
 vi.mock('@/composables/useParceiroPortal', () => ({
   useParceiroPortal: () => ({ parceiroQuery: () => ({ parceiroId: 'p1' }) }),
 }))
+vi.mock('vue-router', () => ({
+  useRoute: () => ({ query: {} }),
+  useRouter: () => ({ replace: vi.fn<(rota: unknown) => void>() }),
+}))
 vi.mock('@/composables/useFusoDaClinica', async () => {
   const { ref } = await import('vue')
   return { useFusoDaClinica: () => ref('America/Sao_Paulo') }
@@ -88,6 +92,7 @@ const global = {
     AbrirCaixaGaveta: true,
     FecharCaixaGaveta: true,
     MovimentoDoCaixaGaveta: true,
+    SessaoDeCaixaGaveta: true,
     CadastroGaveta: { template: '<div><slot /><slot name="pe" /></div>' },
   },
 }

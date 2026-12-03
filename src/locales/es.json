@@ -16860,7 +16860,9 @@
         "faltou": "Faltaron {valor} en la caja",
         "sobrou": "Sobraron {valor} en la caja",
         "dica": "La caja está cerrada. La diferencia entra en el libro como descuadre de caja y quien cuida las finanzas la revisa."
-      }
+      },
+      "ultimo": "Caja cerrada a las {hora}",
+      "verSessao": "Ver la sesión"
     },
     "carregando": "Cargando...",
     "contasDoCliente": {
@@ -17327,6 +17329,21 @@
           "texto": "Quien cierra cuenta sin ver lo esperado; la diferencia aparece aquí."
         }
       }
+    },
+    "sessao": {
+      "titulo": "Sesión de caja",
+      "erro": "No se pudo cargar la sesión de caja.",
+      "erroAoConferir": "No se pudo revisar la caja. Inténtalo de nuevo.",
+      "alguem": "alguien del equipo",
+      "observacaoDoFechamento": "Observación del cierre:",
+      "conferidaPor": "Revisada por {nome} el {quando}",
+      "mesmaPessoa": "Revisada por la misma persona que operó la caja.",
+      "porForma": "Lo que entró por forma de pago",
+      "conferirTitulo": "Revisar el cierre",
+      "conferirDica": "Revisa la diferencia con quien operó la caja y anota lo que viste.",
+      "observacao": "Observación (opcional)",
+      "observacaoExemplo": "Ej.: faltante de cambio",
+      "conferir": "Revisar"
     }
   }
 }

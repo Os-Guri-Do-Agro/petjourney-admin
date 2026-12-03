@@ -16860,7 +16860,9 @@
         "faltou": "The till is {valor} short",
         "sobrou": "The till is {valor} over",
         "dica": "The till is closed. The difference goes into the ledger as a cash discrepancy for finance to review."
-      }
+      },
+      "ultimo": "Till closed at {hora}",
+      "verSessao": "View the session"
     },
     "carregando": "Loading...",
     "contasDoCliente": {
@@ -17327,6 +17329,21 @@
           "texto": "Whoever closes counts without seeing the expected; the difference shows up here."
         }
       }
+    },
+    "sessao": {
+      "titulo": "Cash session",
+      "erro": "Couldn't load the cash session.",
+      "erroAoConferir": "Couldn't review the till. Try again.",
+      "alguem": "someone on the team",
+      "observacaoDoFechamento": "Closing note:",
+      "conferidaPor": "Reviewed by {nome} on {quando}",
+      "mesmaPessoa": "Reviewed by the same person who operated the till.",
+      "porForma": "What came in by method",
+      "conferirTitulo": "Review the closing",
+      "conferirDica": "Check the difference with whoever operated the till and note what you found.",
+      "observacao": "Note (optional)",
+      "observacaoExemplo": "E.g. change shortfall",
+      "conferir": "Review"
     }
   }
 }

@@ -16860,7 +16860,9 @@
         "faltou": "U kasi nedostaje {valor}",
         "sobrou": "U kasi je višak od {valor}",
         "dica": "Kasa je zatvorena. Razlika ulazi u knjigu kao manjak ili višak, a finansije je proveravaju."
-      }
+      },
+      "ultimo": "Kasa zatvorena u {hora}",
+      "verSessao": "Pogledaj smenu"
     },
     "carregando": "Učitavanje...",
     "contasDoCliente": {
@@ -17327,6 +17329,21 @@
           "texto": "Ko zatvara broji bez uvida u očekivano; razlika se pojavljuje ovde."
         }
       }
+    },
+    "sessao": {
+      "titulo": "Smena kase",
+      "erro": "Nije moguće učitati smenu kase.",
+      "erroAoConferir": "Nije moguće proveriti kasu. Pokušajte ponovo.",
+      "alguem": "neko iz tima",
+      "observacaoDoFechamento": "Napomena pri zatvaranju:",
+      "conferidaPor": "Proverio/la {nome} {quando}",
+      "mesmaPessoa": "Proverila ista osoba koja je radila na kasi.",
+      "porForma": "Šta je ušlo po načinu plaćanja",
+      "conferirTitulo": "Proveri zatvaranje",
+      "conferirDica": "Proverite razliku sa osobom koja je radila na kasi i zabeležite šta ste videli.",
+      "observacao": "Napomena (nije obavezno)",
+      "observacaoExemplo": "Npr.: manjak kusura",
+      "conferir": "Proveri"
     }
   }
 }

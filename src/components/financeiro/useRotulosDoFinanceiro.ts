@@ -27,6 +27,17 @@ export function bpDePercentual(percentual: number | null | undefined) {
     : null
 }
 
+/** O ícone de cada tipo de lançamento do livro do caixa (entrada desce, saída sobe). */
+export const ICONE_DO_LANCAMENTO: Partial<Record<TipoDeLancamento, string>> = {
+  RECEBIMENTO: 'ph ph-arrow-down-left',
+  SANGRIA: 'ph ph-arrow-up-right',
+  SUPRIMENTO: 'ph ph-arrow-down-left',
+  PAGAMENTO_DE_CONTA: 'ph ph-arrow-up-right',
+  DEVOLUCAO_AO_CLIENTE: 'ph ph-arrow-u-up-left',
+  ESTORNO: 'ph ph-arrow-counter-clockwise',
+  REPASSE_PAGO: 'ph ph-hand-coins',
+}
+
 export function useRotulosDoFinanceiro() {
   const { t } = useI18n()
   const cadastro = useRotulosDoCadastro()

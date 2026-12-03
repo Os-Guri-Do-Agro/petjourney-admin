@@ -5,7 +5,8 @@
  * Os caixas de todas as pessoas num lugar só, para quem lê o financeiro (`financeiro.ler`; a
  * recepção vê só o próprio, em Caixa › Meu caixa). Filtro por situação e pelo período da abertura
  * (a API usa 30 dias quando não vem período); em cada linha, quem operou, o fundo, o esperado, o
- * contado e a diferença. A lista vem por cursor ("Carregar mais" com os mesmos filtros).
+ * contado e a diferença. A lista vem por cursor ("Carregar mais" com os mesmos filtros). A linha
+ * abre a sessão por dentro, com o livro e o "Conferir" (PJ-9NOGHV), pelo `?sessao=` do endereço.
  */
 import Button from 'primevue/button'
 import DatePicker from 'primevue/datepicker'
@@ -13,8 +14,9 @@ import SelectButton from 'primevue/selectbutton'
 import Skeleton from 'primevue/skeleton'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 
+import SessaoDeCaixaGaveta from '@/components/financeiro/SessaoDeCaixaGaveta.vue'
 import {
   diaDaApi,
   lerErroDoFinanceiro,
@@ -34,6 +36,7 @@ import {
 } from '@/service/parceiro/financeiro-service'
 
 const { t } = useI18n()
+const route = useRoute()
 const router = useRouter()
 const { parceiroQuery } = useParceiroPortal()
 const { reais } = useDinheiro()
@@ -124,6 +127,31 @@ onMounted(() => void buscar())
 function limparFiltros() {
   status.value = TODAS
   periodo.value = null
+}
+
+/* ------------------------------------------------------------- a sessão por dentro (gaveta) */
+
+const sessaoNaGaveta = computed(() =>
+  typeof route.query.sessao === 'string' && route.query.sessao ? route.query.sessao : null,
+)
+
+const gavetaAberta = computed({
+  get: () => Boolean(sessaoNaGaveta.value),
+  set: (aberta: boolean) => {
+    if (aberta) return
+    const query = { ...route.query }
+    delete query.sessao
+    void router.replace({ query })
+  },
+})
+
+function linkDaSessao(sessao: SessaoDeCaixa) {
+  return { query: { ...route.query, sessao: sessao.id } }
+}
+
+/** A conferida muda na lista na hora (a situação e o selo). */
+function aoConferir(conferida: SessaoDeCaixa) {
+  sessoes.value = sessoes.value.map((s) => (s.id === conferida.id ? { ...s, ...conferida } : s))
 }
 
 /* -------------------------------------------------------------------------------- a linha */
@@ -294,55 +322,58 @@ const passosDoGuia = computed<PassoDoGuia[]>(() => [
         </div>
 
         <ul class="ui-lista" :class="{ 'sc__lista--velha': carregando }">
-          <li
-            v-for="sessao in sessoes"
-            :key="sessao.id"
-            class="ui-linha sc__linha"
-            :data-sessao="sessao.id"
-          >
-            <span class="ui-ladrilho ui-ladrilho--p" aria-hidden="true">
-              <i class="ph ph-cash-register" />
-            </span>
+          <li v-for="sessao in sessoes" :key="sessao.id" :data-sessao="sessao.id">
+            <RouterLink
+              class="ui-linha ui-linha--clicavel sc__linha"
+              :to="linkDaSessao(sessao)"
+              replace
+            >
+              <span class="ui-ladrilho ui-ladrilho--p" aria-hidden="true">
+                <i class="ph ph-cash-register" />
+              </span>
 
-            <span class="ui-linha__texto">
-              <strong class="ui-linha__titulo sc__nome">
-                {{ nome(sessao) }}
-                <span class="ui-selo" :class="SELO_DO_STATUS[sessao.status]">
-                  {{ t(`financeiro.sessoes.status.${sessao.status}`) }}
-                </span>
-              </strong>
-              <span class="ui-linha__meta">{{ meta(sessao) }}</span>
-            </span>
+              <span class="ui-linha__texto">
+                <strong class="ui-linha__titulo sc__nome">
+                  {{ nome(sessao) }}
+                  <span class="ui-selo" :class="SELO_DO_STATUS[sessao.status]">
+                    {{ t(`financeiro.sessoes.status.${sessao.status}`) }}
+                  </span>
+                </strong>
+                <span class="ui-linha__meta">{{ meta(sessao) }}</span>
+              </span>
 
-            <span class="sc__num sc__valor">
-              <span class="sc__rotulo-movel">{{ t('financeiro.sessoes.colunas.fundo') }}</span>
-              <span class="ui-num">{{ reais(sessao.fundoDeTrocoCentavos) }}</span>
-            </span>
+              <span class="sc__num sc__valor">
+                <span class="sc__rotulo-movel">{{ t('financeiro.sessoes.colunas.fundo') }}</span>
+                <span class="ui-num">{{ reais(sessao.fundoDeTrocoCentavos) }}</span>
+              </span>
 
-            <span class="sc__num sc__valor">
-              <span class="sc__rotulo-movel">{{ t('financeiro.sessoes.colunas.esperado') }}</span>
-              <template v-if="sessao.esperadoCentavos !== null">
-                <span class="ui-num">{{ reais(sessao.esperadoCentavos) }}</span>
-              </template>
-              <template v-else>
-                <span class="ui-num">{{ reais(sessao.dinheiroNaGavetaCentavos) }}</span>
-                <small class="sc__agora">{{ t('financeiro.sessoes.naGaveta') }}</small>
-              </template>
-            </span>
+              <span class="sc__num sc__valor">
+                <span class="sc__rotulo-movel">{{ t('financeiro.sessoes.colunas.esperado') }}</span>
+                <template v-if="sessao.esperadoCentavos !== null">
+                  <span class="ui-num">{{ reais(sessao.esperadoCentavos) }}</span>
+                </template>
+                <template v-else>
+                  <span class="ui-num">{{ reais(sessao.dinheiroNaGavetaCentavos) }}</span>
+                  <small class="sc__agora">{{ t('financeiro.sessoes.naGaveta') }}</small>
+                </template>
+              </span>
 
-            <span class="sc__num sc__valor">
-              <span class="sc__rotulo-movel">{{ t('financeiro.sessoes.colunas.contado') }}</span>
-              <span class="ui-num">{{
-                sessao.contadoCentavos !== null ? reais(sessao.contadoCentavos) : '-'
-              }}</span>
-            </span>
+              <span class="sc__num sc__valor">
+                <span class="sc__rotulo-movel">{{ t('financeiro.sessoes.colunas.contado') }}</span>
+                <span class="ui-num">{{
+                  sessao.contadoCentavos !== null ? reais(sessao.contadoCentavos) : '-'
+                }}</span>
+              </span>
 
-            <span class="sc__num sc__valor">
-              <span class="sc__rotulo-movel">{{ t('financeiro.sessoes.colunas.diferenca') }}</span>
-              <span class="ui-selo" :class="resultado(sessao).classe">{{
-                resultado(sessao).texto
-              }}</span>
-            </span>
+              <span class="sc__num sc__valor">
+                <span class="sc__rotulo-movel">{{
+                  t('financeiro.sessoes.colunas.diferenca')
+                }}</span>
+                <span class="ui-selo" :class="resultado(sessao).classe">{{
+                  resultado(sessao).texto
+                }}</span>
+              </span>
+            </RouterLink>
           </li>
         </ul>
 
@@ -359,13 +390,21 @@ const passosDoGuia = computed<PassoDoGuia[]>(() => [
         </div>
       </template>
     </section>
+
+    <SessaoDeCaixaGaveta
+      v-model:visible="gavetaAberta"
+      :sessao-id="sessaoNaGaveta"
+      @conferida="aoConferir"
+    />
   </UiPagina>
 </template>
 
 <style scoped>
+/* A quebra segue a largura da caixa, não a da janela: com a gaveta aberta a página estreita. */
 .sc {
   display: grid;
   gap: 0.75rem;
+  container-type: inline-size;
 }
 
 .sc__filtros {
@@ -452,7 +491,7 @@ const passosDoGuia = computed<PassoDoGuia[]>(() => [
   justify-content: center;
 }
 
-@media (max-width: 1100px) {
+@container (max-width: 960px) {
   .sc__cabeca {
     display: none;
   }

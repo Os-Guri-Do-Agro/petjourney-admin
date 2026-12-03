@@ -46,10 +46,10 @@ textos em `financeiro.*` nos 6 idiomas.
 | 11 | PJ-HLUNUW | Caixa › Preços do atendimento: cada tipo de atendimento e cada vacina ligado a um item da tabela | Feito, em teste |
 | 12 | PJ-BGISGY | Botão "Conta" no atendimento: a conta que nasceu sozinha, com pendências, fila e "Ir para o caixa" | Feito, em teste |
 | 13 | PJ-6KH4AI | Financeiro › Sessões de caixa: os caixas de todas as pessoas, com filtro e diferença | Feito, em teste |
+| 14 | PJ-9NOGHV | Conferir o fechamento do caixa: a sessão por dentro (livro) e o "Conferir" com observação | Feito, em teste |
 
 ## Fila (na ordem das dependências)
 
-14. PJ-9NOGHV conferir o fechamento do caixa
 15. PJ-MGEYFI estornar um pagamento da conta
 16. PJ-U19V0Y cancelar a conta do cliente
 17. PJ-QSSABI contas a receber do crediário (baixa e prorrogação)
