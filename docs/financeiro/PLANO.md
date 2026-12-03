@@ -85,13 +85,13 @@ textos em `financeiro.*` nos 6 idiomas.
 | 48 | PJ-3BCTOP | Caixa e banco › Ajustar saldo: cada banco e o cofre (nunca a gaveta) abrem o mesmo formulário do saldo inicial, que também lança a diferença do extrato (entrou ou saiu, descrição, categoria opcional; sem categoria fica fora do DRE) e mostra como fica o saldo de hoje; cofre sem saldo diz quanto tem; o estorno com motivo segue no extrato | Feito, em teste |
 | 49 | PJ-C6OJS3 | Caixa e banco › Transferir: do cofre padrão para o banco padrão por padrão, De e Para sem a gaveta e sem repetir a conta, prévia das duas pernas, descrição sugerida; cofre sem saldo diz quanto tem; no extrato, "Estornar" na perna da transferência feita aqui desfaz as duas (a perna da sangria e do suprimento, forma Dinheiro, não) | Feito, em teste |
 | 50 | PJ-8P3WFE | Configuração › Fechamento: fechar até um dia (só até ontem, só para frente, abre no fim do mês passado), reabrir até um dia antes ou tudo com motivo, histórico com quem, quando e o motivo; o aviso fixo "Fechado até…" no alto das abas do Financeiro; FUTURO, PARA_TRAS e NAO_VOLTA no dia | Feito, em teste |
+| 51 | PJ-FYDX01 | Financeiro › Relatórios (aba nova): o resultado pela competência mês a mês (receita bruta, descontos, impostos, receita líquida, custos, margem, despesas variáveis e fixas, resultado; "Fora do resultado" em cinza, à parte), atalhos 3/6/12 meses e este ano, outro período em gaveta com calendário de meses (LONGO_DEMAIS acima de 24), mês em andamento marcado, subcategoria embaixo da pai, linhas sem categoria traduzidas, ajuda do custo e do ISS | Feito, em teste |
 
 ## Fila (na ordem das dependências)
 
 > Retomado em 03/12/2026, depois da pausa. O dev não tem token da Focus NFe: a emissão real
 > (autorizada, PDF, XML, cancelar) fica com a resposta simulada e "não conferido com token real".
 
-51. PJ-FYDX01 DRE mês a mês
 52. PJ-WYK9CU fluxo de caixa realizado e previsto
 53. PJ-SKSSL9 relatório de atraso do a receber e do a pagar
 54. PJ-7TTKDY exportar o livro, as contas e o DRE em CSV
