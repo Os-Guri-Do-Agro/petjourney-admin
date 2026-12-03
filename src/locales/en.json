@@ -17948,7 +17948,52 @@
         "erroAoSalvar": "Couldn't save the bill.",
         "erroAoCancelar": "Couldn't cancel the bill.",
         "comPagamento": "With a paid instalment, the category and the month do not change.",
-        "recarregar": "Reload the bill"
+        "recarregar": "Reload the bill",
+        "motivoDaRecusa": {
+          "TEVE_PAGAMENTO": "This instalment has already been paid once; its amount does not change. Cancel the bill and add it again.",
+          "COM_PAGAMENTO": "Reverse the payment first."
+        }
+      },
+      "pagar": {
+        "botao": "Pay",
+        "qual": "Instalment {n} of {total}, due on {dia}.",
+        "deOnde": "Where the money comes from",
+        "gaveta": "My till drawer",
+        "gavetaDica": "It comes out of your open till drawer, today, in cash.",
+        "cofreDica": "From the safe, only up to its balance.",
+        "abrirCaixa": "Open the till",
+        "dia": "Payment date",
+        "soHoje": "From the drawer, the payment is always dated today.",
+        "forma": "Method",
+        "encargos": "Interest, fine and discount",
+        "juros": "Interest",
+        "multa": "Fine",
+        "desconto": "Discount",
+        "descontoAcima": "The discount cannot exceed the instalment amount.",
+        "sai": "Leaving the account",
+        "maisJuros": "+ {valor} interest",
+        "maisMulta": "+ {valor} fine",
+        "menosDesconto": "− {valor} discount",
+        "semParcial": "The payment settles the instalment: there is no partial payment.",
+        "erro": "Couldn't pay the instalment.",
+        "saldoDaConta": "{conta} balance: {valor}.",
+        "saldoDaGaveta": "The till drawer has {valor} in cash.",
+        "motivo": {
+          "DATA_FUTURA": "The payment cannot be dated in the future.",
+          "DATA_ANTIGA": "The payment can go back up to one year.",
+          "CAIXA_SO_HOJE": "From the till drawer, only payments dated today."
+        },
+        "fechadoAte": "The books are closed until {dia}: only finance managers can reopen them.",
+        "limite": "The maximum here is {valor}.",
+        "confirmar": "Pay {valor}",
+        "paga": "Instalment paid",
+        "estornar": "Reverse payment",
+        "estornarTitulo": "Reverse the payment",
+        "estornarDica": "The payment of instalment {n} ({valor}) goes back to the account it came from, today, and the instalment is open again.",
+        "motivoCurto": "Enter the reason (at least 10 letters).",
+        "confirmarEstorno": "Reverse",
+        "estornado": "Payment reversed",
+        "erroAoEstornar": "Couldn't reverse the payment."
       }
     }
   }

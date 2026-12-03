@@ -17948,7 +17948,52 @@
         "erroAoSalvar": "Nije moguće sačuvati račun.",
         "erroAoCancelar": "Nije moguće otkazati račun.",
         "comPagamento": "Sa plaćenom ratom, kategorija i mesec se ne menjaju.",
-        "recarregar": "Ponovo učitaj račun"
+        "recarregar": "Ponovo učitaj račun",
+        "motivoDaRecusa": {
+          "TEVE_PAGAMENTO": "Ova rata je već imala plaćanje; iznos se ne menja. Otkažite račun i unesite ga ponovo.",
+          "COM_PAGAMENTO": "Prvo stornirajte plaćanje."
+        }
+      },
+      "pagar": {
+        "botao": "Plati",
+        "qual": "Rata {n} od {total}, dospeva {dia}.",
+        "deOnde": "Odakle izlazi novac",
+        "gaveta": "Fioka moje kase",
+        "gavetaDica": "Izlazi iz fioke vaše otvorene kase, danas, u gotovini.",
+        "cofreDica": "Iz sefa, samo do njegovog stanja.",
+        "abrirCaixa": "Otvori kasu",
+        "dia": "Dan plaćanja",
+        "soHoje": "Iz fioke, plaćanje je uvek današnje.",
+        "forma": "Način",
+        "encargos": "Kamata, kazna i popust",
+        "juros": "Kamata",
+        "multa": "Kazna",
+        "desconto": "Popust",
+        "descontoAcima": "Popust ne može biti veći od iznosa rate.",
+        "sai": "Izlazi iz kase",
+        "maisJuros": "+ {valor} kamate",
+        "maisMulta": "+ {valor} kazne",
+        "menosDesconto": "− {valor} popusta",
+        "semParcial": "Plaćanje izmiruje ratu: nema delimičnog plaćanja.",
+        "erro": "Nije moguće platiti ratu.",
+        "saldoDaConta": "Stanje za {conta}: {valor}.",
+        "saldoDaGaveta": "U fioci kase ima {valor} u gotovini.",
+        "motivo": {
+          "DATA_FUTURA": "Plaćanje ne može biti na dan koji još nije došao.",
+          "DATA_ANTIGA": "Plaćanje može ići do godinu dana unazad.",
+          "CAIXA_SO_HOJE": "Iz fioke kase, samo današnje plaćanje."
+        },
+        "fechadoAte": "Finansije su zatvorene do {dia}: samo onaj ko upravlja finansijama može da ih otvori.",
+        "limite": "Ovde je najviše {valor}.",
+        "confirmar": "Plati {valor}",
+        "paga": "Rata je plaćena",
+        "estornar": "Storniraj plaćanje",
+        "estornarTitulo": "Storniranje plaćanja",
+        "estornarDica": "Plaćanje rate {n} ({valor}) vraća se na račun sa kog je izašlo, danas, a rata ponovo postaje otvorena.",
+        "motivoCurto": "Napišite razlog (najmanje 10 slova).",
+        "confirmarEstorno": "Storniraj",
+        "estornado": "Plaćanje je stornirano",
+        "erroAoEstornar": "Nije moguće stornirati plaćanje."
       }
     }
   }

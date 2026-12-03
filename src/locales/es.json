@@ -17948,7 +17948,52 @@
         "erroAoSalvar": "No se pudo guardar la cuenta.",
         "erroAoCancelar": "No se pudo cancelar la cuenta.",
         "comPagamento": "Con una cuota pagada, la categoría y el mes del resultado no cambian.",
-        "recarregar": "Recargar la cuenta"
+        "recarregar": "Recargar la cuenta",
+        "motivoDaRecusa": {
+          "TEVE_PAGAMENTO": "Esta cuota ya tuvo un pago; el valor no cambia. Cancela la cuenta y regístrala de nuevo.",
+          "COM_PAGAMENTO": "Revierte el pago antes."
+        }
+      },
+      "pagar": {
+        "botao": "Pagar",
+        "qual": "Cuota {n} de {total}, vence el {dia}.",
+        "deOnde": "De dónde sale el dinero",
+        "gaveta": "Cajón de mi caja",
+        "gavetaDica": "Sale del cajón de tu caja abierta, hoy, en efectivo.",
+        "cofreDica": "De la caja fuerte, solo hasta su saldo.",
+        "abrirCaixa": "Abrir la caja",
+        "dia": "Día del pago",
+        "soHoje": "Desde el cajón, el pago es siempre de hoy.",
+        "forma": "Forma",
+        "encargos": "Intereses, multa y descuento",
+        "juros": "Intereses",
+        "multa": "Multa",
+        "desconto": "Descuento",
+        "descontoAcima": "El descuento no puede superar el valor de la cuota.",
+        "sai": "Sale de la caja",
+        "maisJuros": "+ {valor} de intereses",
+        "maisMulta": "+ {valor} de multa",
+        "menosDesconto": "− {valor} de descuento",
+        "semParcial": "El pago liquida la cuota: no hay pago parcial.",
+        "erro": "No se pudo pagar la cuota.",
+        "saldoDaConta": "Saldo de {conta}: {valor}.",
+        "saldoDaGaveta": "En el cajón de la caja hay {valor} en efectivo.",
+        "motivo": {
+          "DATA_FUTURA": "El pago no puede ser en un día que aún no llegó.",
+          "DATA_ANTIGA": "El pago puede ir hasta un año atrás.",
+          "CAIXA_SO_HOJE": "Desde el cajón de la caja, solo el pago de hoy."
+        },
+        "fechadoAte": "El financiero está cerrado hasta el {dia}: solo quien gestiona el financiero puede reabrirlo.",
+        "limite": "El máximo aquí es {valor}.",
+        "confirmar": "Pagar {valor}",
+        "paga": "Cuota pagada",
+        "estornar": "Revertir pago",
+        "estornarTitulo": "Revertir el pago",
+        "estornarDica": "El pago de la cuota {n} ({valor}) vuelve a la cuenta de donde salió, hoy, y la cuota vuelve a quedar abierta.",
+        "motivoCurto": "Escribe el motivo (al menos 10 letras).",
+        "confirmarEstorno": "Revertir",
+        "estornado": "Pago revertido",
+        "erroAoEstornar": "No se pudo revertir el pago."
       }
     }
   }

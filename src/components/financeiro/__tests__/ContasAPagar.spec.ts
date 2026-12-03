@@ -436,7 +436,13 @@ describe('A conta a pagar', () => {
   async function gaveta() {
     servico.obterContaAPagar.mockResolvedValue(conta())
     const wrapper = mount(ContaAPagarGaveta, {
-      props: { visible: false, contaId: 'c1', categorias: CATEGORIAS, podeGerir: true },
+      props: {
+        visible: false,
+        contaId: 'c1',
+        categorias: CATEGORIAS,
+        podeGerir: true,
+        hoje: '2026-12-03',
+      },
       global,
     })
     montados.push(wrapper)

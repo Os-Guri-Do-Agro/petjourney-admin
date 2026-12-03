@@ -14,8 +14,10 @@ import type {
   CriarContaAPagarDto,
   EditarContaAPagarDto,
   EditarParcelaAPagarDto,
+  EstornarLancamentoDto,
   ItemAPagarDto,
   PaginaDeContasAPagarDto,
+  PagarParcelaDto,
   ParcelaAPagarDto,
   ParcelaInformadaDto,
   TotaisAPagarDto,
@@ -156,6 +158,72 @@ export function cancelarContaAPagar(id: string, motivo: string, params?: Parceir
   return dados(
     apiFetch<ApiEnvelope<ContaAPagar>>(
       doParceiro(daConta(id, '/cancelar'), params),
+      json('POST', corpo),
+    ),
+  )
+}
+
+/* --------------------------------------------------------------------------------- pagar */
+
+export type PagamentoDaParcela = PagarParcelaDto
+export type FormaDePagar = NonNullable<PagarParcelaDto['forma']>
+
+/** As formas de pagar uma conta (a padrão é a transferência). */
+export const FORMAS_DE_PAGAR: readonly FormaDePagar[] = [
+  'TRANSFERENCIA',
+  'PIX',
+  'BOLETO',
+  'DINHEIRO',
+  'CARTAO_DEBITO',
+  'CARTAO_CREDITO',
+  'OUTRO',
+]
+
+/** O pagamento vai até um ano para trás; nunca no futuro. */
+export const DIAS_PARA_TRAS_NO_PAGAMENTO = 366
+export const MOTIVO_DO_ESTORNO_A_PAGAR_MIN = 10
+export const MOTIVO_DO_ESTORNO_A_PAGAR_MAX = 300
+
+/** O que sai do caixa: o valor da parcela mais juros e multa, menos o desconto. */
+export function totalQueSai(valorCentavos: number, juros: number, multa: number, desconto: number) {
+  return valorCentavos + juros + multa - desconto
+}
+
+/**
+ * `POST /contas-a-pagar/:id/parcelas/:parcelaId/pagar` (financeiro.gerir): quita a parcela (sem
+ * pagamento parcial). `valorPagoCentavos` é a conferência do que a tela calculou. Recusas:
+ * `PAGAMENTO_DE_CONTA_INVALIDO` (`DESCONTO_ACIMA`, `VALOR_NAO_FECHA`, `ENCARGOS_ACIMA`,
+ * `VALOR_PAGO_ACIMA`), `LANCAMENTO_DATA_INVALIDA` (`DATA_FUTURA`, `DATA_ANTIGA`, `CAIXA_SO_HOJE`),
+ * `CONTA_FINANCEIRA_SEM_SALDO` (o cofre), `SANGRIA_ACIMA_DO_SALDO` (a gaveta), `CAIXA_NAO_ABERTO`,
+ * `FINANCEIRO_CONTA_INVALIDA`, `FINANCEIRO_PERIODO_FECHADO`, `PARCELA_A_PAGAR_NAO_ABERTA`.
+ */
+export function pagarParcelaAPagar(
+  contaId: string,
+  parcelaId: string,
+  corpo: PagamentoDaParcela,
+  params?: ParceiroQuery,
+) {
+  return dados(
+    apiFetch<ApiEnvelope<ContaAPagar>>(
+      doParceiro(daConta(contaId, `/parcelas/${encodeURIComponent(parcelaId)}/pagar`), params),
+      json('POST', corpo),
+    ),
+  )
+}
+
+/**
+ * `POST /pagamentos/:id/estornar` (financeiro.gerir; `id` = `pagamento.lancamentoId`): o inverso
+ * entra no livro hoje e a parcela volta a aberta. Motivo de 10 a 300. `LANCAMENTO_JA_ESTORNADO`.
+ */
+export function estornarPagamentoAPagar(
+  lancamentoId: string,
+  motivo: string,
+  params?: ParceiroQuery,
+) {
+  const corpo: EstornarLancamentoDto = { motivo }
+  return dados(
+    apiFetch<ApiEnvelope<ContaAPagar>>(
+      doParceiro(`${FINANCEIRO}/pagamentos/${encodeURIComponent(lancamentoId)}/estornar`, params),
       json('POST', corpo),
     ),
   )

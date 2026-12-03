@@ -9,6 +9,9 @@
  *   `FINANCEIRO_ALTERADO`, e a gaveta oferece recarregar.
  * - **A parcela:** vencimento e código; o valor só sem parcela paga. O número de parcelas não muda.
  * - **Cancelar a conta:** com o motivo (3 a 300 letras).
+ * - **Pagar** (PJ-DBB4R0): na parcela aberta, o formulário de pagar (`PagarParcela`) no lugar da
+ *   conta, com o total que sai no botão. **Estornar** o pagamento pede o motivo (10 a 300) e a
+ *   parcela volta a aberta; o valor dela não muda mais (`TEVE_PAGAMENTO`).
  */
 import AutoComplete from 'primevue/autocomplete'
 import Button from 'primevue/button'
@@ -25,6 +28,7 @@ import { useI18n } from 'vue-i18n'
 import CadastroGaveta from '@/components/cadastro/CadastroGaveta.vue'
 import { useListaAoClicar } from '@/components/cadastro/useListaAoClicar'
 import { useAvisoDoVencimento } from '@/components/financeiro/a-pagar'
+import PagarParcela from '@/components/financeiro/PagarParcela.vue'
 import {
   centavosDeReais,
   dataDoDia,
@@ -42,8 +46,11 @@ import {
   editarContaAPagar,
   editarParcelaAPagar,
   ehPixCopiaECola,
+  estornarPagamentoAPagar,
   MOTIVO_DO_CANCELAMENTO_A_PAGAR_MAX,
   MOTIVO_DO_CANCELAMENTO_A_PAGAR_MIN,
+  MOTIVO_DO_ESTORNO_A_PAGAR_MAX,
+  MOTIVO_DO_ESTORNO_A_PAGAR_MIN,
   OBSERVACAO_DA_CONTA_A_PAGAR_MAX,
   obterContaAPagar,
   type ContaAPagar,
@@ -63,6 +70,8 @@ const props = withDefaults(
     contaId: string | null
     categorias?: Categoria[]
     podeGerir: boolean
+    /** `AAAA-MM-DD` de hoje na clínica (o dia padrão do pagamento). */
+    hoje: string
   }>(),
   { categorias: () => [] },
 )
@@ -79,10 +88,14 @@ const avisoDoVencimento = useAvisoDoVencimento()
 const conta = ref<ContaAPagar | null>(null)
 const carregando = ref(false)
 const erroDaLeitura = ref('')
-const modo = ref<'ver' | 'editar' | 'cancelar'>('ver')
+const modo = ref<'ver' | 'editar' | 'cancelar' | 'pagar' | 'estornar'>('ver')
 const salvando = ref(false)
 const erro = ref('')
 const alterada = ref(false)
+/** O porquê da recusa, quando a frase da API não diz o que fazer. */
+const motivoDoErro = ref('')
+/** O erro do "Editar parcela" aparece no bloco da parcela, perto do campo; o resto, no fim. */
+const erroNaParcela = ref(false)
 
 let pedido = 0
 async function carregar() {
@@ -104,10 +117,13 @@ async function carregar() {
 }
 
 function limpar() {
+  erroNaParcela.value = false
   modo.value = 'ver'
   erro.value = ''
   alterada.value = false
+  motivoDoErro.value = ''
   parcelaEmEdicao.value = null
+  parcelaAlvo.value = null
 }
 
 const cancelada = computed(() => conta.value?.situacao === 'CANCELADA')
@@ -135,15 +151,77 @@ function aposSalvar(salva: ContaAPagar, aviso: string) {
 }
 
 function lerErro(err: unknown, generico: string) {
+  if (modo.value !== 'ver') erroNaParcela.value = false
   const lido = lerErroDoFinanceiro(err, generico)
   erro.value = lido.mensagem
   alterada.value =
-    lido.codigo === 'FINANCEIRO_ALTERADO' || lido.codigo === 'CONTA_A_PAGAR_CANCELADA'
+    lido.codigo === 'FINANCEIRO_ALTERADO' ||
+    lido.codigo === 'CONTA_A_PAGAR_CANCELADA' ||
+    lido.codigo === 'LANCAMENTO_JA_ESTORNADO'
+  const reason = lido.reason || String(lido.detalhes.reason ?? '')
+  motivoDoErro.value =
+    lido.codigo === 'CONTA_A_PAGAR_NAO_EDITAVEL' &&
+    ['TEVE_PAGAMENTO', 'COM_PAGAMENTO'].includes(reason)
+      ? t(`financeiro.aPagar.conta.motivoDaRecusa.${reason}`)
+      : ''
 }
 
 async function recarregar() {
   limpar()
   await carregar()
+}
+
+/* --------------------------------------------------------------------- pagar e estornar */
+
+const parcelaAlvo = ref<ParcelaAPagar | null>(null)
+const formulario = ref<InstanceType<typeof PagarParcela> | null>(null)
+
+function pagar(parcela: ParcelaAPagar) {
+  parcelaAlvo.value = parcela
+  erro.value = ''
+  motivoDoErro.value = ''
+  modo.value = 'pagar'
+}
+
+function aoPagar(paga: ContaAPagar) {
+  aposSalvar(paga, t('financeiro.aPagar.pagar.paga'))
+  parcelaAlvo.value = null
+  modo.value = 'ver'
+}
+
+const motivoDoEstorno = ref('')
+const tentouEstornar = ref(false)
+const estornoCurto = computed(
+  () => motivoDoEstorno.value.trim().length < MOTIVO_DO_ESTORNO_A_PAGAR_MIN,
+)
+
+function pedirEstorno(parcela: ParcelaAPagar) {
+  parcelaAlvo.value = parcela
+  motivoDoEstorno.value = ''
+  tentouEstornar.value = false
+  erro.value = ''
+  motivoDoErro.value = ''
+  modo.value = 'estornar'
+}
+
+async function estornar() {
+  const lancamentoId = parcelaAlvo.value?.pagamento?.lancamentoId
+  tentouEstornar.value = true
+  if (!lancamentoId || estornoCurto.value || salvando.value) return
+  salvando.value = true
+  erro.value = ''
+  try {
+    aposSalvar(
+      await estornarPagamentoAPagar(lancamentoId, motivoDoEstorno.value.trim(), parceiroQuery()),
+      t('financeiro.aPagar.pagar.estornado'),
+    )
+    parcelaAlvo.value = null
+    modo.value = 'ver'
+  } catch (err) {
+    lerErro(err, t('financeiro.aPagar.pagar.erroAoEstornar'))
+  } finally {
+    salvando.value = false
+  }
 }
 
 /* ----------------------------------------------------------------------- copiar o código */
@@ -286,6 +364,7 @@ async function salvarParcela(parcela: ParcelaAPagar) {
   }
   salvando.value = true
   erro.value = ''
+  erroNaParcela.value = true
   try {
     aposSalvar(
       await editarParcelaAPagar(c.id, parcela.id, corpo, parceiroQuery()),
@@ -465,6 +544,47 @@ const titulo = computed(() => conta.value?.descricao ?? t('financeiro.aPagar.con
           </div>
         </section>
       </form>
+
+      <!-- Pagar a parcela -->
+      <PagarParcela
+        v-else-if="modo === 'pagar' && parcelaAlvo"
+        ref="formulario"
+        :conta="conta"
+        :parcela="parcelaAlvo"
+        :hoje="hoje"
+        @paga="aoPagar"
+        @recarregar="recarregar"
+      />
+
+      <!-- Estornar o pagamento -->
+      <section v-else-if="modo === 'estornar' && parcelaAlvo" class="eg__grupo" data-estornar>
+        <h3 class="eg__grupo-titulo">{{ t('financeiro.aPagar.pagar.estornarTitulo') }}</h3>
+        <p class="eg__dica">
+          {{
+            t('financeiro.aPagar.pagar.estornarDica', {
+              n: parcelaAlvo.numero,
+              valor: reais(parcelaAlvo.pagamento?.valorPagoCentavos ?? 0),
+            })
+          }}
+        </p>
+        <div class="eg__secao">
+          <label class="eg__rotulo" for="cap-motivo-estorno">{{
+            t('financeiro.aPagar.conta.motivo')
+          }}</label>
+          <Textarea
+            id="cap-motivo-estorno"
+            v-model="motivoDoEstorno"
+            rows="3"
+            auto-resize
+            :maxlength="MOTIVO_DO_ESTORNO_A_PAGAR_MAX"
+            :invalid="tentouEstornar && estornoCurto"
+            :disabled="salvando"
+          />
+          <small v-if="tentouEstornar && estornoCurto" class="eg__invalido">{{
+            t('financeiro.aPagar.pagar.motivoCurto')
+          }}</small>
+        </div>
+      </section>
 
       <!-- Cancelar a conta -->
       <section v-else-if="modo === 'cancelar'" class="eg__grupo" data-cancelar-conta>
@@ -661,6 +781,13 @@ const titulo = computed(() => conta.value?.descricao ?? t('financeiro.aPagar.con
                     autocomplete="off"
                   />
                 </div>
+                <div v-if="erro && erroNaParcela" class="cap__erro" role="alert" data-erro-conta>
+                  <p class="eg__erro">
+                    <i class="ph ph-warning-circle" aria-hidden="true" />
+                    <span>{{ erro }}</span>
+                  </p>
+                  <p v-if="motivoDoErro" class="eg__dica" data-motivo>{{ motivoDoErro }}</p>
+                </div>
                 <div class="cap__acoes-da-parcela">
                   <Button
                     type="button"
@@ -698,6 +825,29 @@ const titulo = computed(() => conta.value?.descricao ?? t('financeiro.aPagar.con
                   data-editar-a-parcela
                   @click="editarParcela(parcela)"
                 />
+                <Button
+                  type="button"
+                  size="small"
+                  icon="ph ph-hand-coins"
+                  :label="t('financeiro.aPagar.pagar.botao')"
+                  data-pagar-parcela
+                  @click="pagar(parcela)"
+                />
+              </div>
+              <div
+                v-else-if="podeMexer && parcela.situacao === 'PAGA' && parcela.pagamento"
+                class="cap__acoes-da-parcela"
+              >
+                <Button
+                  type="button"
+                  size="small"
+                  severity="danger"
+                  outlined
+                  icon="ph ph-arrow-counter-clockwise"
+                  :label="t('financeiro.aPagar.pagar.estornar')"
+                  data-estornar-pagamento
+                  @click="pedirEstorno(parcela)"
+                />
               </div>
             </li>
           </ul>
@@ -705,11 +855,12 @@ const titulo = computed(() => conta.value?.descricao ?? t('financeiro.aPagar.con
         </section>
       </template>
 
-      <div v-if="erro" class="cap__erro" role="alert" data-erro-conta>
+      <div v-if="erro && !erroNaParcela" class="cap__erro" role="alert" data-erro-conta>
         <p class="eg__erro">
           <i class="ph ph-warning-circle" aria-hidden="true" />
           <span>{{ erro }}</span>
         </p>
+        <p v-if="motivoDoErro" class="eg__dica" data-motivo>{{ motivoDoErro }}</p>
         <Button
           v-if="alterada"
           type="button"
@@ -740,6 +891,44 @@ const titulo = computed(() => conta.value?.descricao ?? t('financeiro.aPagar.con
           :label="t('financeiro.precos.salvar')"
           :loading="salvando"
           data-salvar-edicao
+        />
+      </template>
+      <template v-else-if="modo === 'pagar'">
+        <Button
+          type="button"
+          severity="secondary"
+          outlined
+          :label="t('financeiro.aPagar.conta.voltar')"
+          :disabled="formulario?.salvando"
+          @click="modo = 'ver'"
+        />
+        <Button
+          type="button"
+          icon="ph ph-check"
+          :label="t('financeiro.aPagar.pagar.confirmar', { valor: reais(formulario?.total ?? 0) })"
+          :loading="formulario?.salvando"
+          :disabled="!formulario?.pronto"
+          data-confirmar-pagamento
+          @click="formulario?.confirmar()"
+        />
+      </template>
+      <template v-else-if="modo === 'estornar'">
+        <Button
+          type="button"
+          severity="secondary"
+          outlined
+          :label="t('financeiro.aPagar.conta.voltar')"
+          :disabled="salvando"
+          @click="modo = 'ver'"
+        />
+        <Button
+          type="button"
+          severity="danger"
+          icon="ph ph-arrow-counter-clockwise"
+          :label="t('financeiro.aPagar.pagar.confirmarEstorno')"
+          :loading="salvando"
+          data-confirmar-estorno
+          @click="estornar"
         />
       </template>
       <template v-else-if="modo === 'cancelar'">

@@ -17948,7 +17948,52 @@
         "erroAoSalvar": "Não deu para salvar a conta.",
         "erroAoCancelar": "Não deu para cancelar a conta.",
         "comPagamento": "Com parcela paga, a categoria e o mês do resultado não mudam.",
-        "recarregar": "Recarregar a conta"
+        "recarregar": "Recarregar a conta",
+        "motivoDaRecusa": {
+          "TEVE_PAGAMENTO": "Esta parcela já teve pagamento; o valor não muda. Cancele a conta e lance de novo.",
+          "COM_PAGAMENTO": "Estorne o pagamento antes."
+        }
+      },
+      "pagar": {
+        "botao": "Pagar",
+        "qual": "Parcela {n} de {total}, vence em {dia}.",
+        "deOnde": "De onde sai o dinheiro",
+        "gaveta": "Gaveta do meu caixa",
+        "gavetaDica": "Sai da gaveta do seu caixa aberto, hoje, em dinheiro.",
+        "cofreDica": "Do cofre, só até o saldo que ele tem.",
+        "abrirCaixa": "Abrir o caixa",
+        "dia": "Dia do pagamento",
+        "soHoje": "Pela gaveta, o pagamento é sempre de hoje.",
+        "forma": "Forma",
+        "encargos": "Juros, multa e desconto",
+        "juros": "Juros",
+        "multa": "Multa",
+        "desconto": "Desconto",
+        "descontoAcima": "O desconto não pode passar do valor da parcela.",
+        "sai": "Sai do caixa",
+        "maisJuros": "+ {valor} de juros",
+        "maisMulta": "+ {valor} de multa",
+        "menosDesconto": "− {valor} de desconto",
+        "semParcial": "O pagamento quita a parcela: não há pagamento parcial.",
+        "erro": "Não deu para pagar a parcela.",
+        "saldoDaConta": "Saldo de {conta}: {valor}.",
+        "saldoDaGaveta": "Na gaveta do caixa há {valor} em dinheiro.",
+        "motivo": {
+          "DATA_FUTURA": "O pagamento não pode ser num dia que ainda não chegou.",
+          "DATA_ANTIGA": "O pagamento vai até um ano para trás.",
+          "CAIXA_SO_HOJE": "Pela gaveta do caixa, só o pagamento de hoje."
+        },
+        "fechadoAte": "O financeiro está fechado até {dia}: só quem gere o financeiro pode reabrir.",
+        "limite": "O máximo aqui é {valor}.",
+        "confirmar": "Pagar {valor}",
+        "paga": "Parcela paga",
+        "estornar": "Estornar pagamento",
+        "estornarTitulo": "Estornar o pagamento",
+        "estornarDica": "O pagamento da parcela {n} ({valor}) volta para a conta de onde saiu, hoje, e a parcela volta a ficar aberta.",
+        "motivoCurto": "Escreva o motivo (pelo menos 10 letras).",
+        "confirmarEstorno": "Estornar",
+        "estornado": "Pagamento estornado",
+        "erroAoEstornar": "Não deu para estornar o pagamento."
       }
     }
   }

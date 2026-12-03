@@ -437,6 +437,7 @@ const passosDoGuia = computed<PassoDoGuia[]>(() => [
       :conta-id="contaAberta"
       :categorias="categorias"
       :pode-gerir="podeGerir"
+      :hoje="hoje"
       @mudou="buscar"
     />
   </UiPagina>
