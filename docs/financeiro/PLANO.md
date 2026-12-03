@@ -70,13 +70,13 @@ textos em `financeiro.*` nos 6 idiomas.
 | 35 | PJ-DHUX1V | Notas fiscais › Configuração: o que falta para emitir, dados fiscais em gaveta de 3 passos (município pelo IBGE), token do emissor (só o final), emissão automática | Feito, em teste |
 | 36 | PJ-45LH65 | Nota fiscal na conta fechada: prévia (CPF mascarado, valores, avisos), CNPJ de empresa, emitir com Idempotency-Key e acompanhar (emitindo, fila, autorizada, rejeitada) | Feito, em teste |
 | 37 | PJ-E856TT | Notas fiscais › Notas emitidas: lista por situação e período com cursor, detalhe na gaveta, PDF e XML pelo link, consulta pública, "Consultar agora" | Feito, em teste |
+| 38 | PJ-KTUUW0 | Cancelar a nota na gaveta (justificativa e confirmação antes do pedido), recusa do emissor e fila; a conta com nota viva leva até ela | Feito, em teste |
 
 ## Fila (na ordem das dependências)
 
 > Retomado em 03/12/2026, depois da pausa. O dev não tem token da Focus NFe: a emissão real
 > (autorizada, PDF, XML, cancelar) fica com a resposta simulada e "não conferido com token real".
 
-38. PJ-KTUUW0 cancelar uma nota fiscal
 39. PJ-NPLVYP corrigir e reenviar nota rejeitada
 40. PJ-GSJYRM faixa de situação das notas
 41. PJ-FNZJPP exportar as notas do mês em CSV
