@@ -287,6 +287,11 @@ const CLINICAL_BLOCKS: readonly BlocoDeModulo[] = [
         icon: 'ph ph-chart-line-up',
       },
       {
+        key: 'espacos.abas.aPagar',
+        to: '/clinica/financeiro/a-pagar',
+        icon: 'ph ph-receipt',
+      },
+      {
         key: 'espacos.abas.caixaEBanco',
         to: '/clinica/financeiro/caixa-e-banco',
         icon: 'ph ph-bank',

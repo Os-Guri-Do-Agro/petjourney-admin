@@ -10309,7 +10309,8 @@
       "aReceber": "Receivables",
       "resumoDoDia": "Daily summary",
       "pix": "Pix",
-      "fornecedores": "Suppliers"
+      "fornecedores": "Suppliers",
+      "aPagar": "To pay"
     },
     "abasAria": "{destino} screens",
     "secoes": {
@@ -17783,6 +17784,171 @@
         "reativadoAviso": "Supplier reactivated",
         "apagado": "Supplier deleted",
         "erroAoSalvar": "Couldn't save the supplier."
+      }
+    },
+    "aPagar": {
+      "resumo": "What the clinic has to pay and when, instalment by instalment.",
+      "lancarConta": "Add bill",
+      "busca": "Search the description or document",
+      "periodo": "Due between",
+      "lista": "Instalments to pay",
+      "erro": "Couldn't load the bills to pay.",
+      "filtro": {
+        "rotulo": "Status",
+        "ABERTAS": "Open",
+        "VENCIDAS": "Overdue",
+        "PAGAS": "Paid",
+        "CANCELADAS": "Cancelled",
+        "TODAS": "All"
+      },
+      "totais": {
+        "quantidade": "{n} instalment | {n} instalments",
+        "emAberto": "{valor} open",
+        "vencido": "{valor} overdue",
+        "pago": "{valor} paid"
+      },
+      "situacao": {
+        "ABERTA": "Open",
+        "VENCIDA": "Overdue",
+        "PAGA": "Paid",
+        "CANCELADA": "Cancelled"
+      },
+      "situacaoDaConta": {
+        "ABERTA": "Open",
+        "PARCIAL": "Partly paid",
+        "PAGA": "Paid",
+        "CANCELADA": "Cancelled"
+      },
+      "atraso": "{n} day overdue | {n} days overdue",
+      "venceHoje": "Due today",
+      "venceEm": "Due on {dia}",
+      "tituloDaParcela": "{descricao} ({n} of {total})",
+      "semana": {
+        "0": "Sunday",
+        "1": "Monday",
+        "2": "Tuesday",
+        "3": "Wednesday",
+        "4": "Thursday",
+        "5": "Friday",
+        "6": "Saturday"
+      },
+      "fimDeSemana": "Due on {dia}; banks usually accept it until {ate} ({data}).",
+      "feriado": "Due on a holiday; banks usually accept it until {ate} ({data}).",
+      "vazio": {
+        "titulo": "No open bills",
+        "texto": "Add the first one or create a recurring bill (rent, internet).",
+        "filtro": "No instalments found"
+      },
+      "guia": {
+        "titulo": "How bills to pay work",
+        "lancar": {
+          "titulo": "Add the bill",
+          "texto": "The invoice or boleto that arrived: paid at once, in instalments or boleto by boleto."
+        },
+        "parcelas": {
+          "titulo": "Follow the due dates",
+          "texto": "Each instalment shows here by due date; overdue ones are flagged."
+        },
+        "pagar": {
+          "titulo": "Pay on the day",
+          "texto": "Once paid, the instalment leaves the open list and the money leaves the bank or the till."
+        }
+      },
+      "lancar": {
+        "titulo": "Add a bill to pay",
+        "passos": {
+          "rotulo": "Steps",
+          "conta": "The bill",
+          "valor": "Amount",
+          "conferir": "Review"
+        },
+        "descricao": "Description",
+        "descricaoExemplo": "E.g. Surgical supplies purchase",
+        "descricaoObrigatoria": "Describe this bill.",
+        "fornecedor": "Supplier (optional)",
+        "fornecedorDica": "Choose who you pay",
+        "categoria": "Category",
+        "categoriaEscolha": "Choose the category",
+        "categoriaObrigatoria": "Choose the category.",
+        "competencia": "Month in the income statement",
+        "competenciaDica": "The expense goes into the {mes} income statement.",
+        "documento": "Invoice or boleto number (optional)",
+        "documentoExemplo": "E.g. INV 1234",
+        "observacao": "Note (optional)",
+        "valor": "Total amount",
+        "valorObrigatorio": "Enter the amount.",
+        "jeito": "How it will be paid",
+        "vista": "At once",
+        "parcelado": "Instalments",
+        "boletos": "Boleto by boleto",
+        "jeitoDica": {
+          "vista": "A single instalment with one due date.",
+          "parcelado": "Equal instalments on the same day every month; the leftover cent goes in the last one.",
+          "boletos": "Each instalment with its date, amount and boleto or Pix code."
+        },
+        "vencimento": "Due date",
+        "vencimentoObrigatorio": "Choose the due date.",
+        "vencimentoDa": "Due date of instalment {n}",
+        "valorDa": "Amount of instalment {n}",
+        "codigoDa": "Code of instalment {n}",
+        "tirar": "Remove instalment {n}",
+        "codigo": "Boleto code or Pix copy-and-paste (optional)",
+        "codigoDica": "The supplier's boleto line or Pix copy-and-paste code.",
+        "ehPix": "Pix copy-and-paste",
+        "ehBoleto": "Boleto line",
+        "codigoInvalido": "Check the code: the boleto line or the Pix copy-and-paste (starts with 000201).",
+        "quantidade": "Number of instalments",
+        "primeiroVencimento": "First due date",
+        "parceladoDica": "The others are due on the same day of the following months (or the last day of a shorter month).",
+        "boletosTitulo": "The instalments",
+        "adicionarParcela": "Add instalment",
+        "soma": "Sum: {soma} of {total}",
+        "boletosIncompletos": "Each instalment needs a due date and an amount.",
+        "somaDiferente": "The instalments must add up to the total.",
+        "noResultadoDe": "in the {mes} income statement",
+        "parcelas": "{n} instalment | {n} instalments",
+        "naoMuda": "The number of instalments does not change after the bill is added: for a different split, cancel it and add it again.",
+        "lancar": "Add",
+        "lancada": "Bill added",
+        "erro": "Couldn't add the bill.",
+        "motivo": {
+          "SOMA_DIFERENTE": "The instalments must add up to the total.",
+          "PARCELAS_DEMAIS": "There can be up to 120 instalments.",
+          "VENCIMENTOS_FORA_DE_ORDEM": "Due dates must be in order, from first to last.",
+          "FORMA": "Send the instalments one by one or the split, not both.",
+          "VALOR_POR_PARCELA": "Either every instalment has an amount or none does.",
+          "GRUPO_ERRADO": "A bill to pay uses an expense category, not a revenue one.",
+          "INATIVA": "The category is deactivated: choose another."
+        }
+      },
+      "conta": {
+        "titulo": "Bill to pay",
+        "erro": "Couldn't open the bill.",
+        "total": "Total",
+        "pago": "Paid",
+        "emAberto": "Open",
+        "copiar": "Copy",
+        "copiado": "Code copied",
+        "pagaEm": "Paid on {dia}: {valor}",
+        "editarParcela": "Edit instalment",
+        "valorDaParcela": "Instalment amount",
+        "valorDica": "Changing the amount changes the bill's total.",
+        "parcelaSalva": "Instalment saved",
+        "editar": "Edit",
+        "cancelar": "Cancel bill",
+        "cancelarTitulo": "Cancel this bill",
+        "cancelarDica": "Open instalments leave the list of bills to pay. For a different split, add it again afterwards.",
+        "motivo": "Reason",
+        "motivoCurto": "Enter the reason (at least 3 letters).",
+        "confirmarCancelamento": "Cancel the bill",
+        "voltar": "Back",
+        "canceladaAviso": "Bill cancelled",
+        "canceladaPor": "Cancelled: {motivo}",
+        "salva": "Bill saved",
+        "erroAoSalvar": "Couldn't save the bill.",
+        "erroAoCancelar": "Couldn't cancel the bill.",
+        "comPagamento": "With a paid instalment, the category and the month do not change.",
+        "recarregar": "Reload the bill"
       }
     }
   }

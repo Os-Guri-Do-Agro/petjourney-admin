@@ -117,8 +117,18 @@ export function useRotulosDoFinanceiro() {
     })
   }
 
+  /** O mês de um dia da API (`AAAA-MM-DD`) ou de um mês (`AAAA-MM`): "dezembro de 2026". */
+  function mes(valor: string | null | undefined) {
+    if (!valor) return ''
+    return dataDoDia(`${valor.slice(0, 7)}-01`).toLocaleDateString(cadastro.intl(), {
+      month: 'long',
+      year: 'numeric',
+    })
+  }
+
   return {
     dia,
+    mes,
     adquirente,
     bandeira,
     faixa,

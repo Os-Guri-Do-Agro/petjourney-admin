@@ -10309,7 +10309,8 @@
       "aReceber": "A receber",
       "resumoDoDia": "Resumo do dia",
       "pix": "Pix",
-      "fornecedores": "Fornecedores"
+      "fornecedores": "Fornecedores",
+      "aPagar": "A pagar"
     },
     "abasAria": "Telas de {destino}",
     "secoes": {
@@ -17783,6 +17784,171 @@
         "reativadoAviso": "Fornecedor reativado",
         "apagado": "Fornecedor apagado",
         "erroAoSalvar": "Não deu para salvar o fornecedor."
+      }
+    },
+    "aPagar": {
+      "resumo": "O que a clínica deve pagar e quando, parcela por parcela.",
+      "lancarConta": "Lançar conta",
+      "busca": "Buscar na descrição ou no documento",
+      "periodo": "Vencimento entre",
+      "lista": "Parcelas a pagar",
+      "erro": "Não deu para carregar as contas a pagar.",
+      "filtro": {
+        "rotulo": "Situação",
+        "ABERTAS": "Abertas",
+        "VENCIDAS": "Vencidas",
+        "PAGAS": "Pagas",
+        "CANCELADAS": "Canceladas",
+        "TODAS": "Todas"
+      },
+      "totais": {
+        "quantidade": "{n} parcela | {n} parcelas",
+        "emAberto": "{valor} em aberto",
+        "vencido": "{valor} vencido",
+        "pago": "{valor} pago"
+      },
+      "situacao": {
+        "ABERTA": "Aberta",
+        "VENCIDA": "Vencida",
+        "PAGA": "Paga",
+        "CANCELADA": "Cancelada"
+      },
+      "situacaoDaConta": {
+        "ABERTA": "Em aberto",
+        "PARCIAL": "Paga em parte",
+        "PAGA": "Paga",
+        "CANCELADA": "Cancelada"
+      },
+      "atraso": "{n} dia de atraso | {n} dias de atraso",
+      "venceHoje": "Vence hoje",
+      "venceEm": "Vence em {dia}",
+      "tituloDaParcela": "{descricao} ({n} de {total})",
+      "semana": {
+        "0": "domingo",
+        "1": "segunda",
+        "2": "terça",
+        "3": "quarta",
+        "4": "quinta",
+        "5": "sexta",
+        "6": "sábado"
+      },
+      "fimDeSemana": "Vence no {dia}; o banco costuma aceitar até {ate} ({data}).",
+      "feriado": "Vence num feriado; o banco costuma aceitar até {ate} ({data}).",
+      "vazio": {
+        "titulo": "Nenhuma conta em aberto",
+        "texto": "Lance a primeira ou crie uma conta recorrente (aluguel, internet).",
+        "filtro": "Nenhuma parcela encontrada"
+      },
+      "guia": {
+        "titulo": "Como funcionam as contas a pagar",
+        "lancar": {
+          "titulo": "Lance a conta",
+          "texto": "A nota ou o boleto que chegou: à vista, parcelada ou boleto a boleto."
+        },
+        "parcelas": {
+          "titulo": "Acompanhe os vencimentos",
+          "texto": "Cada parcela aparece aqui pelo vencimento; as vencidas ficam marcadas."
+        },
+        "pagar": {
+          "titulo": "Pague no dia",
+          "texto": "Ao pagar, a parcela sai das abertas e o dinheiro sai do banco ou do caixa."
+        }
+      },
+      "lancar": {
+        "titulo": "Lançar conta a pagar",
+        "passos": {
+          "rotulo": "Passos do lançamento",
+          "conta": "A conta",
+          "valor": "Valor",
+          "conferir": "Conferir"
+        },
+        "descricao": "Descrição",
+        "descricaoExemplo": "Ex.: Compra de material cirúrgico",
+        "descricaoObrigatoria": "Escreva o que é esta conta.",
+        "fornecedor": "Fornecedor (opcional)",
+        "fornecedorDica": "Escolha quem você paga",
+        "categoria": "Categoria",
+        "categoriaEscolha": "Escolha a categoria",
+        "categoriaObrigatoria": "Escolha a categoria.",
+        "competencia": "Mês do resultado",
+        "competenciaDica": "A despesa entra no resultado de {mes}.",
+        "documento": "Número da nota ou do boleto (opcional)",
+        "documentoExemplo": "Ex.: NF 1234",
+        "observacao": "Observação (opcional)",
+        "valor": "Valor total",
+        "valorObrigatorio": "Escreva o valor.",
+        "jeito": "Como vai pagar",
+        "vista": "À vista",
+        "parcelado": "Parcelado",
+        "boletos": "Boleto a boleto",
+        "jeitoDica": {
+          "vista": "Uma parcela só, com um vencimento.",
+          "parcelado": "Parcelas iguais, todo mês no mesmo dia; o centavo que sobra vai na última.",
+          "boletos": "Cada parcela com a data, o valor e o código do boleto ou do Pix."
+        },
+        "vencimento": "Vencimento",
+        "vencimentoObrigatorio": "Escolha o vencimento.",
+        "vencimentoDa": "Vencimento da parcela {n}",
+        "valorDa": "Valor da parcela {n}",
+        "codigoDa": "Código da parcela {n}",
+        "tirar": "Tirar a parcela {n}",
+        "codigo": "Código do boleto ou Pix copia e cola (opcional)",
+        "codigoDica": "A linha digitável do boleto ou o Pix copia e cola do fornecedor.",
+        "ehPix": "Pix copia e cola",
+        "ehBoleto": "Linha digitável do boleto",
+        "codigoInvalido": "Confira o código: a linha digitável do boleto ou o Pix copia e cola (começa com 000201).",
+        "quantidade": "Número de parcelas",
+        "primeiroVencimento": "Primeiro vencimento",
+        "parceladoDica": "As outras vencem no mesmo dia dos meses seguintes (no mês sem esse dia, no último dia).",
+        "boletosTitulo": "As parcelas",
+        "adicionarParcela": "Adicionar parcela",
+        "soma": "Soma: {soma} de {total}",
+        "boletosIncompletos": "Cada parcela precisa de vencimento e valor.",
+        "somaDiferente": "A soma das parcelas precisa dar o valor total.",
+        "noResultadoDe": "no resultado de {mes}",
+        "parcelas": "{n} parcela | {n} parcelas",
+        "naoMuda": "O número de parcelas não muda depois de lançado: para outro parcelamento, cancele e lance de novo.",
+        "lancar": "Lançar",
+        "lancada": "Conta lançada",
+        "erro": "Não deu para lançar a conta.",
+        "motivo": {
+          "SOMA_DIFERENTE": "A soma das parcelas precisa dar o valor total.",
+          "PARCELAS_DEMAIS": "São no máximo 120 parcelas.",
+          "VENCIMENTOS_FORA_DE_ORDEM": "Os vencimentos precisam ir em ordem, do primeiro ao último.",
+          "FORMA": "Mande as parcelas uma a uma ou o parcelamento, não os dois.",
+          "VALOR_POR_PARCELA": "Ou todas as parcelas têm valor, ou nenhuma.",
+          "GRUPO_ERRADO": "A conta a pagar usa uma categoria de saída, não de receita.",
+          "INATIVA": "A categoria está desativada: escolha outra."
+        }
+      },
+      "conta": {
+        "titulo": "Conta a pagar",
+        "erro": "Não deu para abrir a conta.",
+        "total": "Total",
+        "pago": "Pago",
+        "emAberto": "Em aberto",
+        "copiar": "Copiar",
+        "copiado": "Código copiado",
+        "pagaEm": "Paga em {dia}: {valor}",
+        "editarParcela": "Editar parcela",
+        "valorDaParcela": "Valor da parcela",
+        "valorDica": "Mudar o valor muda o total da conta.",
+        "parcelaSalva": "Parcela salva",
+        "editar": "Editar",
+        "cancelar": "Cancelar conta",
+        "cancelarTitulo": "Cancelar esta conta",
+        "cancelarDica": "As parcelas em aberto saem da lista de contas a pagar. Para outro parcelamento, lance de novo depois.",
+        "motivo": "Motivo",
+        "motivoCurto": "Escreva o motivo (pelo menos 3 letras).",
+        "confirmarCancelamento": "Cancelar a conta",
+        "voltar": "Voltar",
+        "canceladaAviso": "Conta cancelada",
+        "canceladaPor": "Cancelada: {motivo}",
+        "salva": "Conta salva",
+        "erroAoSalvar": "Não deu para salvar a conta.",
+        "erroAoCancelar": "Não deu para cancelar a conta.",
+        "comPagamento": "Com parcela paga, a categoria e o mês do resultado não mudam.",
+        "recarregar": "Recarregar a conta"
       }
     }
   }

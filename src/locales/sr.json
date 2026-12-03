@@ -10309,7 +10309,8 @@
       "aReceber": "Potraživanja",
       "resumoDoDia": "Pregled dana",
       "pix": "Pix",
-      "fornecedores": "Dobavljači"
+      "fornecedores": "Dobavljači",
+      "aPagar": "Za plaćanje"
     },
     "abasAria": "Ekrani: {destino}",
     "secoes": {
@@ -17783,6 +17784,171 @@
         "reativadoAviso": "Dobavljač je ponovo aktiviran",
         "apagado": "Dobavljač je obrisan",
         "erroAoSalvar": "Nije moguće sačuvati dobavljača."
+      }
+    },
+    "aPagar": {
+      "resumo": "Šta klinika treba da plati i kada, ratu po ratu.",
+      "lancarConta": "Unesi račun",
+      "busca": "Pretraga opisa ili dokumenta",
+      "periodo": "Dospeće između",
+      "lista": "Rate za plaćanje",
+      "erro": "Nije moguće učitati račune za plaćanje.",
+      "filtro": {
+        "rotulo": "Stanje",
+        "ABERTAS": "Otvorene",
+        "VENCIDAS": "Dospele",
+        "PAGAS": "Plaćene",
+        "CANCELADAS": "Otkazane",
+        "TODAS": "Sve"
+      },
+      "totais": {
+        "quantidade": "{n} rata | {n} rate | {n} rata",
+        "emAberto": "{valor} otvoreno",
+        "vencido": "{valor} dospelo",
+        "pago": "{valor} plaćeno"
+      },
+      "situacao": {
+        "ABERTA": "Otvorena",
+        "VENCIDA": "Dospela",
+        "PAGA": "Plaćena",
+        "CANCELADA": "Otkazana"
+      },
+      "situacaoDaConta": {
+        "ABERTA": "Otvoren",
+        "PARCIAL": "Delimično plaćen",
+        "PAGA": "Plaćen",
+        "CANCELADA": "Otkazan"
+      },
+      "atraso": "{n} dan kašnjenja | {n} dana kašnjenja | {n} dana kašnjenja",
+      "venceHoje": "Dospeva danas",
+      "venceEm": "Dospeva {dia}",
+      "tituloDaParcela": "{descricao} ({n} od {total})",
+      "semana": {
+        "0": "nedelja",
+        "1": "ponedeljak",
+        "2": "utorak",
+        "3": "sreda",
+        "4": "četvrtak",
+        "5": "petak",
+        "6": "subota"
+      },
+      "fimDeSemana": "Dospeva na dan: {dia}; banka obično prihvata do dana: {ate} ({data}).",
+      "feriado": "Dospeva na praznik; banka obično prihvata do dana: {ate} ({data}).",
+      "vazio": {
+        "titulo": "Nema otvorenih računa",
+        "texto": "Unesite prvi ili napravite račun koji se ponavlja (zakup, internet).",
+        "filtro": "Nijedna rata nije pronađena"
+      },
+      "guia": {
+        "titulo": "Kako rade računi za plaćanje",
+        "lancar": {
+          "titulo": "Unesite račun",
+          "texto": "Faktura ili uplatnica koja je stigla: odjednom, na rate ili uplatnicu po uplatnicu."
+        },
+        "parcelas": {
+          "titulo": "Pratite dospeća",
+          "texto": "Svaka rata se ovde prikazuje po dospeću; dospele su označene."
+        },
+        "pagar": {
+          "titulo": "Platite na vreme",
+          "texto": "Kada se plati, rata izlazi iz otvorenih, a novac izlazi iz banke ili kase."
+        }
+      },
+      "lancar": {
+        "titulo": "Unos računa za plaćanje",
+        "passos": {
+          "rotulo": "Koraci unosa",
+          "conta": "Račun",
+          "valor": "Iznos",
+          "conferir": "Provera"
+        },
+        "descricao": "Opis",
+        "descricaoExemplo": "Npr. Kupovina hirurškog materijala",
+        "descricaoObrigatoria": "Napišite šta je ovaj račun.",
+        "fornecedor": "Dobavljač (nije obavezno)",
+        "fornecedorDica": "Izaberite koga plaćate",
+        "categoria": "Kategorija",
+        "categoriaEscolha": "Izaberite kategoriju",
+        "categoriaObrigatoria": "Izaberite kategoriju.",
+        "competencia": "Mesec u bilansu uspeha",
+        "competenciaDica": "Rashod ulazi u bilans uspeha za {mes}.",
+        "documento": "Broj fakture ili uplatnice (nije obavezno)",
+        "documentoExemplo": "Npr. FAK 1234",
+        "observacao": "Napomena (nije obavezno)",
+        "valor": "Ukupan iznos",
+        "valorObrigatorio": "Upišite iznos.",
+        "jeito": "Kako će se platiti",
+        "vista": "Odjednom",
+        "parcelado": "Na rate",
+        "boletos": "Uplatnicu po uplatnicu",
+        "jeitoDica": {
+          "vista": "Jedna rata sa jednim dospećem.",
+          "parcelado": "Jednake rate, svakog meseca istog dana; preostali cent ide u poslednju.",
+          "boletos": "Svaka rata sa datumom, iznosom i kodom uplatnice ili Pix-a."
+        },
+        "vencimento": "Dospeće",
+        "vencimentoObrigatorio": "Izaberite dospeće.",
+        "vencimentoDa": "Dospeće rate {n}",
+        "valorDa": "Iznos rate {n}",
+        "codigoDa": "Kod rate {n}",
+        "tirar": "Ukloni ratu {n}",
+        "codigo": "Kod uplatnice ili Pix za kopiranje (nije obavezno)",
+        "codigoDica": "Kod uplatnice ili Pix za kopiranje od dobavljača.",
+        "ehPix": "Pix za kopiranje",
+        "ehBoleto": "Kod uplatnice",
+        "codigoInvalido": "Proverite kod: kod uplatnice ili Pix za kopiranje (počinje sa 000201).",
+        "quantidade": "Broj rata",
+        "primeiroVencimento": "Prvo dospeće",
+        "parceladoDica": "Ostale dospevaju istog dana narednih meseci (u kraćem mesecu, poslednjeg dana).",
+        "boletosTitulo": "Rate",
+        "adicionarParcela": "Dodaj ratu",
+        "soma": "Zbir: {soma} od {total}",
+        "boletosIncompletos": "Svakoj rati treba dospeće i iznos.",
+        "somaDiferente": "Zbir rata mora biti jednak ukupnom iznosu.",
+        "noResultadoDe": "u bilansu uspeha za {mes}",
+        "parcelas": "{n} rata | {n} rate | {n} rata",
+        "naoMuda": "Broj rata se ne menja posle unosa: za drugačiju podelu, otkažite i unesite ponovo.",
+        "lancar": "Unesi",
+        "lancada": "Račun je unet",
+        "erro": "Nije moguće uneti račun.",
+        "motivo": {
+          "SOMA_DIFERENTE": "Zbir rata mora biti jednak ukupnom iznosu.",
+          "PARCELAS_DEMAIS": "Najviše 120 rata.",
+          "VENCIMENTOS_FORA_DE_ORDEM": "Dospeća moraju ići redom, od prvog do poslednjeg.",
+          "FORMA": "Pošaljite rate jednu po jednu ili podelu, ne oboje.",
+          "VALOR_POR_PARCELA": "Ili sve rate imaju iznos, ili nijedna.",
+          "GRUPO_ERRADO": "Račun za plaćanje koristi kategoriju rashoda, ne prihoda.",
+          "INATIVA": "Kategorija je deaktivirana: izaberite drugu."
+        }
+      },
+      "conta": {
+        "titulo": "Račun za plaćanje",
+        "erro": "Nije moguće otvoriti račun.",
+        "total": "Ukupno",
+        "pago": "Plaćeno",
+        "emAberto": "Otvoreno",
+        "copiar": "Kopiraj",
+        "copiado": "Kod je kopiran",
+        "pagaEm": "Plaćeno {dia}: {valor}",
+        "editarParcela": "Izmeni ratu",
+        "valorDaParcela": "Iznos rate",
+        "valorDica": "Promena iznosa menja ukupan iznos računa.",
+        "parcelaSalva": "Rata je sačuvana",
+        "editar": "Izmeni",
+        "cancelar": "Otkaži račun",
+        "cancelarTitulo": "Otkazivanje ovog računa",
+        "cancelarDica": "Otvorene rate izlaze sa liste računa za plaćanje. Za drugačiju podelu, unesite ga ponovo posle.",
+        "motivo": "Razlog",
+        "motivoCurto": "Napišite razlog (najmanje 3 slova).",
+        "confirmarCancelamento": "Otkaži račun",
+        "voltar": "Nazad",
+        "canceladaAviso": "Račun je otkazan",
+        "canceladaPor": "Otkazan: {motivo}",
+        "salva": "Račun je sačuvan",
+        "erroAoSalvar": "Nije moguće sačuvati račun.",
+        "erroAoCancelar": "Nije moguće otkazati račun.",
+        "comPagamento": "Sa plaćenom ratom, kategorija i mesec se ne menjaju.",
+        "recarregar": "Ponovo učitaj račun"
       }
     }
   }

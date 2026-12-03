@@ -1,0 +1,162 @@
+/**
+ * As contas a pagar da clínica (dezembro de 2026, guia "contas a pagar, caixa e banco, DRE e fluxo",
+ * seção "Contas a pagar"). Rotas em `/parceiro/portal/financeiro/contas-a-pagar`, com `?parceiroId=`.
+ *
+ * Ler é `financeiro.ler`; lançar, mudar e cancelar, `financeiro.gerir`. Valor em centavos; datas
+ * `AAAA-MM-DD` no fuso da clínica. A lista é de **parcelas** (uma linha por parcela), por
+ * vencimento, com os totais do filtro.
+ */
+import { apiFetch } from '../api'
+import type { ApiEnvelope } from '../api-envelope'
+import type {
+  CancelarContaAPagarDto,
+  ContaAPagarDto,
+  CriarContaAPagarDto,
+  EditarContaAPagarDto,
+  EditarParcelaAPagarDto,
+  ItemAPagarDto,
+  PaginaDeContasAPagarDto,
+  ParcelaAPagarDto,
+  ParcelaInformadaDto,
+  TotaisAPagarDto,
+} from '../contrato/openapi'
+import { comIdempotencia } from '../idempotencia'
+import { comQuery, dados, doParceiro, FINANCEIRO, json } from './financeiro-service'
+
+type ParceiroQuery = { parceiroId?: string | null }
+
+const CONTAS = `${FINANCEIRO}/contas-a-pagar`
+
+function daConta(id: string, resto = '') {
+  return `${CONTAS}/${encodeURIComponent(id)}${resto}`
+}
+
+export type ContaAPagar = ContaAPagarDto
+export type ParcelaAPagar = ParcelaAPagarDto
+export type ParcelaNaLista = ItemAPagarDto
+export type TotaisAPagar = TotaisAPagarDto
+export type PaginaDeContasAPagar = PaginaDeContasAPagarDto
+export type NovaContaAPagar = CriarContaAPagarDto
+export type ParcelaInformada = ParcelaInformadaDto
+export type EdicaoDaContaAPagar = EditarContaAPagarDto
+export type EdicaoDaParcelaAPagar = EditarParcelaAPagarDto
+export type SituacaoDaParcelaAPagar = ItemAPagarDto['situacao']
+export type SituacaoDaContaAPagar = ContaAPagarDto['situacao']
+
+/** O filtro da lista: "Abertas" inclui as vencidas. */
+export type FiltroDeSituacaoAPagar = 'ABERTAS' | 'VENCIDAS' | 'PAGAS' | 'CANCELADAS' | 'TODAS'
+export const FILTROS_DE_SITUACAO_A_PAGAR: readonly FiltroDeSituacaoAPagar[] = [
+  'ABERTAS',
+  'VENCIDAS',
+  'PAGAS',
+  'CANCELADAS',
+  'TODAS',
+]
+
+/** Descrição até 200; documento até 60; observação até 500; de 1 a 120 parcelas. */
+export const DESCRICAO_DA_CONTA_A_PAGAR_MAX = 200
+export const DOCUMENTO_DA_CONTA_A_PAGAR_MAX = 60
+export const OBSERVACAO_DA_CONTA_A_PAGAR_MAX = 500
+export const PARCELAS_A_PAGAR_MAX = 120
+export const MOTIVO_DO_CANCELAMENTO_A_PAGAR_MIN = 3
+export const MOTIVO_DO_CANCELAMENTO_A_PAGAR_MAX = 300
+export const BUSCA_A_PAGAR_MAX = 60
+
+/** O Pix copia e cola começa com o indicador de formato "000201"; o resto é linha digitável. */
+export function ehPixCopiaECola(codigo: string) {
+  return codigo.trim().startsWith('000201')
+}
+
+/**
+ * `GET /contas-a-pagar` (financeiro.ler): as parcelas por vencimento, 20 por página pelo cursor
+ * (com os mesmos filtros), os `totais` do filtro inteiro e o `hoje` da clínica.
+ */
+export function listarContasAPagar(
+  filtro: {
+    situacao?: FiltroDeSituacaoAPagar | null
+    de?: string | null
+    ate?: string | null
+    fornecedorId?: string | null
+    categoriaId?: string | null
+    busca?: string | null
+    cursor?: string | null
+  } = {},
+  params?: ParceiroQuery,
+) {
+  return dados(
+    apiFetch<ApiEnvelope<PaginaDeContasAPagar>>(
+      comQuery(CONTAS, {
+        parceiroId: params?.parceiroId,
+        situacao: filtro.situacao,
+        de: filtro.de,
+        ate: filtro.ate,
+        fornecedorId: filtro.fornecedorId,
+        categoriaId: filtro.categoriaId,
+        busca: filtro.busca?.trim() || undefined,
+        cursor: filtro.cursor,
+      }),
+    ),
+  )
+}
+
+/** `GET /contas-a-pagar/:id` (financeiro.ler): a conta com as parcelas, o pagamento e os anexos. */
+export function obterContaAPagar(id: string, params?: ParceiroQuery) {
+  return dados(apiFetch<ApiEnvelope<ContaAPagar>>(doParceiro(daConta(id), params)))
+}
+
+/**
+ * `POST /contas-a-pagar` (financeiro.gerir), com `Idempotency-Key` (o clique duplo lança uma só).
+ * Vai `parcelas` (à vista ou boleto a boleto) **ou** `parcelamento` (N iguais, o centavo que sobra
+ * na última). Recusas: `CONTA_A_PAGAR_PARCELAMENTO_INVALIDO` (`SOMA_DIFERENTE`, `PARCELAS_DEMAIS`,
+ * `VENCIMENTOS_FORA_DE_ORDEM`, `FORMA`, `VALOR_POR_PARCELA`), `CATEGORIA_INVALIDA` (`GRUPO_ERRADO`,
+ * `INATIVA`), `FORNECEDOR_INATIVO`, `FINANCEIRO_LIMITE`.
+ */
+export function lancarContaAPagar(corpo: NovaContaAPagar, chave: string, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<ContaAPagar>>(
+      doParceiro(CONTAS, params),
+      comIdempotencia(chave, json('POST', corpo)),
+    ),
+  )
+}
+
+/**
+ * `PATCH /contas-a-pagar/:id` (financeiro.gerir): descrição, fornecedor, documento e observação;
+ * categoria e competência só sem parcela paga (`CONTA_A_PAGAR_NAO_EDITAVEL`). Com a `versao` lida:
+ * outra pessoa mexeu antes, `FINANCEIRO_ALTERADO`.
+ */
+export function editarContaAPagar(id: string, corpo: EdicaoDaContaAPagar, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<ContaAPagar>>(doParceiro(daConta(id), params), json('PATCH', corpo)),
+  )
+}
+
+/**
+ * `PATCH /contas-a-pagar/:id/parcelas/:parcelaId` (financeiro.gerir): vencimento, linha digitável e
+ * Pix; o valor só com a conta sem parcela paga (o total passa a ser a nova soma). O número de
+ * parcelas não muda.
+ */
+export function editarParcelaAPagar(
+  contaId: string,
+  parcelaId: string,
+  corpo: EdicaoDaParcelaAPagar,
+  params?: ParceiroQuery,
+) {
+  return dados(
+    apiFetch<ApiEnvelope<ContaAPagar>>(
+      doParceiro(daConta(contaId, `/parcelas/${encodeURIComponent(parcelaId)}`), params),
+      json('PATCH', corpo),
+    ),
+  )
+}
+
+/** `POST /contas-a-pagar/:id/cancelar` (financeiro.gerir): `{ motivo }` de 3 a 300 letras. */
+export function cancelarContaAPagar(id: string, motivo: string, params?: ParceiroQuery) {
+  const corpo: CancelarContaAPagarDto = { motivo }
+  return dados(
+    apiFetch<ApiEnvelope<ContaAPagar>>(
+      doParceiro(daConta(id, '/cancelar'), params),
+      json('POST', corpo),
+    ),
+  )
+}
