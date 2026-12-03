@@ -19290,8 +19290,10 @@
       "vistas": {
         "rotulo": "Relatório",
         "resultado": "Resultado",
-        "fluxo": "Fluxo de caixa"
-      }
+        "fluxo": "Fluxo de caixa",
+        "atraso": "Atraso"
+      },
+      "resumoDoAtraso": "Quanto está atrasado? O a receber e o a pagar em aberto, pelos dias depois do vencimento."
     },
     "dre": {
       "comoLer": "Como ler",
@@ -19491,6 +19493,69 @@
         "limites": {
           "titulo": "Até quando",
           "texto": "Por dia, até 92 dias; por semana, até 371 dias; por mês, até 24 meses. A previsão vai até o fim do 24º mês depois deste: depois disso, só o que já aconteceu."
+        }
+      }
+    },
+    "atraso": {
+      "posicao": "Posição de hoje, {dia}: as parcelas em aberto pelos dias depois do vencimento.",
+      "erro": "Não deu para ler o atraso.",
+      "tentarDeNovo": "Tentar de novo",
+      "verPorTipo": "Ver por tipo",
+      "esconderTipos": "Esconder os tipos",
+      "vencido": "Vencido",
+      "parcelasVencidas": "{n} parcela vencida | {n} parcelas vencidas",
+      "nadaVencido": "Nada vencido",
+      "aVencer": "A vencer: {valor}",
+      "parcelas": "{n} parcela | {n} parcelas",
+      "totalEmAberto": "Total em aberto",
+      "colunas": {
+        "faixa": "Faixa",
+        "parcelas": "Parcelas",
+        "valor": "Valor"
+      },
+      "faixas": {
+        "A_VENCER": "A vencer",
+        "ATE_30": "Até 30 dias",
+        "DE_31_A_60": "31 a 60 dias",
+        "DE_61_A_90": "61 a 90 dias",
+        "MAIS_DE_90": "Mais de 90 dias"
+      },
+      "tipos": {
+        "CREDIARIO": "Crediário",
+        "CARTAO": "Cartão",
+        "CONVENIO": "Convênio"
+      },
+      "receber": {
+        "titulo": "A receber",
+        "descricao": "Crediário dos clientes, cartão e convênio: o que falta receber.",
+        "nadaEmAberto": "Nada a receber em aberto.",
+        "dica": "Para prorrogar ou receber uma parcela, abra o a receber.",
+        "ir": "Abrir o a receber"
+      },
+      "pagar": {
+        "titulo": "A pagar",
+        "descricao": "As parcelas das contas a pagar da clínica.",
+        "nadaEmAberto": "Nada a pagar em aberto.",
+        "dica": "Para mudar o vencimento ou pagar uma parcela, abra o a pagar.",
+        "ir": "Abrir o a pagar"
+      },
+      "ajuda": {
+        "titulo": "Como ler o atraso",
+        "faixas": {
+          "titulo": "As faixas",
+          "texto": "Cada parcela em aberto entra em uma faixa pelos dias depois do vencimento: a vencer (vence hoje ou depois), até 30 dias, 31 a 60, 61 a 90 e mais de 90 dias. O total em aberto é a soma das cinco."
+        },
+        "receber": {
+          "titulo": "A receber",
+          "texto": "No crediário, conta o que falta do valor da parcela; no cartão e no convênio, o que falta do valor líquido (já sem a taxa). \"Ver por tipo\" separa crediário, cartão e convênio."
+        },
+        "pagar": {
+          "titulo": "A pagar",
+          "texto": "As parcelas das contas a pagar que seguem em aberto, pelo valor de cada uma."
+        },
+        "resolver": {
+          "titulo": "Para sair do atraso",
+          "texto": "Prorrogar, receber ou pagar uma parcela tira ela da faixa de atraso. Faça isso no a receber ou no a pagar e volte: o quadro se lê de novo."
         }
       }
     }

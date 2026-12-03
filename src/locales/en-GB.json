@@ -19290,8 +19290,10 @@
       "vistas": {
         "rotulo": "Report",
         "resultado": "Result",
-        "fluxo": "Cash flow"
-      }
+        "fluxo": "Cash flow",
+        "atraso": "Overdue"
+      },
+      "resumoDoAtraso": "How much is overdue? Open receivables and payables, by days past the due date."
     },
     "dre": {
       "comoLer": "How to read",
@@ -19491,6 +19493,69 @@
         "limites": {
           "titulo": "How far",
           "texto": "By day, up to 92 days; by week, up to 371 days; by month, up to 24 months. The forecast reaches the end of the 24th month after this one: after that, only what has already happened."
+        }
+      }
+    },
+    "atraso": {
+      "posicao": "Position today, {dia}: open instalments by days past the due date.",
+      "erro": "Could not read the overdue report.",
+      "tentarDeNovo": "Try again",
+      "verPorTipo": "See by type",
+      "esconderTipos": "Hide the types",
+      "vencido": "Overdue",
+      "parcelasVencidas": "{n} overdue instalment | {n} overdue instalments",
+      "nadaVencido": "Nothing overdue",
+      "aVencer": "Not yet due: {valor}",
+      "parcelas": "{n} instalment | {n} instalments",
+      "totalEmAberto": "Total open",
+      "colunas": {
+        "faixa": "Range",
+        "parcelas": "Instalments",
+        "valor": "Amount"
+      },
+      "faixas": {
+        "A_VENCER": "Not yet due",
+        "ATE_30": "Up to 30 days",
+        "DE_31_A_60": "31 to 60 days",
+        "DE_61_A_90": "61 to 90 days",
+        "MAIS_DE_90": "Over 90 days"
+      },
+      "tipos": {
+        "CREDIARIO": "Store credit",
+        "CARTAO": "Card",
+        "CONVENIO": "Pet plan"
+      },
+      "receber": {
+        "titulo": "Receivable",
+        "descricao": "Client store credit, card and pet plans: what is still to be received.",
+        "nadaEmAberto": "Nothing open to receive.",
+        "dica": "To extend or receive an instalment, open the receivables.",
+        "ir": "Open the receivables"
+      },
+      "pagar": {
+        "titulo": "Payable",
+        "descricao": "The instalments of the clinic bills to pay.",
+        "nadaEmAberto": "Nothing open to pay.",
+        "dica": "To change the due date or pay an instalment, open the payables.",
+        "ir": "Open the payables"
+      },
+      "ajuda": {
+        "titulo": "How to read the overdue report",
+        "faixas": {
+          "titulo": "The ranges",
+          "texto": "Each open instalment falls into a range by days past the due date: not yet due (due today or later), up to 30 days, 31 to 60, 61 to 90 and over 90 days. The total open is the sum of the five."
+        },
+        "receber": {
+          "titulo": "Receivable",
+          "texto": "For store credit, it counts what is left of the instalment amount; for card and pet plans, what is left of the net amount (after the fee). \"See by type\" splits store credit, card and pet plans."
+        },
+        "pagar": {
+          "titulo": "Payable",
+          "texto": "The instalments of the bills to pay that are still open, at the amount of each one."
+        },
+        "resolver": {
+          "titulo": "To clear the overdue",
+          "texto": "Extending, receiving or paying an instalment takes it out of the overdue range. Do it in the receivables or payables and come back: the report reads again."
         }
       }
     }

@@ -19290,8 +19290,10 @@
       "vistas": {
         "rotulo": "Informe",
         "resultado": "Resultado",
-        "fluxo": "Flujo de caja"
-      }
+        "fluxo": "Flujo de caja",
+        "atraso": "Atraso"
+      },
+      "resumoDoAtraso": "¿Cuánto está atrasado? Lo por cobrar y lo por pagar pendiente, por los días después del vencimiento."
     },
     "dre": {
       "comoLer": "Cómo leer",
@@ -19491,6 +19493,69 @@
         "limites": {
           "titulo": "Hasta cuándo",
           "texto": "Por día, hasta 92 días; por semana, hasta 371 días; por mes, hasta 24 meses. La previsión llega hasta el final del mes 24 después de este: después, solo lo que ya ocurrió."
+        }
+      }
+    },
+    "atraso": {
+      "posicao": "Posición de hoy, {dia}: las cuotas pendientes por los días después del vencimiento.",
+      "erro": "No se pudo leer el atraso.",
+      "tentarDeNovo": "Intentar de nuevo",
+      "verPorTipo": "Ver por tipo",
+      "esconderTipos": "Ocultar los tipos",
+      "vencido": "Vencido",
+      "parcelasVencidas": "{n} cuota vencida | {n} cuotas vencidas",
+      "nadaVencido": "Nada vencido",
+      "aVencer": "Por vencer: {valor}",
+      "parcelas": "{n} cuota | {n} cuotas",
+      "totalEmAberto": "Total pendiente",
+      "colunas": {
+        "faixa": "Tramo",
+        "parcelas": "Cuotas",
+        "valor": "Valor"
+      },
+      "faixas": {
+        "A_VENCER": "Por vencer",
+        "ATE_30": "Hasta 30 días",
+        "DE_31_A_60": "31 a 60 días",
+        "DE_61_A_90": "61 a 90 días",
+        "MAIS_DE_90": "Más de 90 días"
+      },
+      "tipos": {
+        "CREDIARIO": "Crédito",
+        "CARTAO": "Tarjeta",
+        "CONVENIO": "Convenio"
+      },
+      "receber": {
+        "titulo": "Por cobrar",
+        "descricao": "Crédito de los clientes, tarjeta y convenio: lo que falta cobrar.",
+        "nadaEmAberto": "Nada pendiente por cobrar.",
+        "dica": "Para prorrogar o cobrar una cuota, abra lo por cobrar.",
+        "ir": "Abrir lo por cobrar"
+      },
+      "pagar": {
+        "titulo": "Por pagar",
+        "descricao": "Las cuotas de las cuentas por pagar de la clínica.",
+        "nadaEmAberto": "Nada pendiente por pagar.",
+        "dica": "Para cambiar el vencimiento o pagar una cuota, abra lo por pagar.",
+        "ir": "Abrir lo por pagar"
+      },
+      "ajuda": {
+        "titulo": "Cómo leer el atraso",
+        "faixas": {
+          "titulo": "Los tramos",
+          "texto": "Cada cuota pendiente entra en un tramo por los días después del vencimiento: por vencer (vence hoy o después), hasta 30 días, 31 a 60, 61 a 90 y más de 90 días. El total pendiente es la suma de los cinco."
+        },
+        "receber": {
+          "titulo": "Por cobrar",
+          "texto": "En el crédito, cuenta lo que falta del valor de la cuota; en la tarjeta y el convenio, lo que falta del valor neto (ya sin la comisión). \"Ver por tipo\" separa crédito, tarjeta y convenio."
+        },
+        "pagar": {
+          "titulo": "Por pagar",
+          "texto": "Las cuotas de las cuentas por pagar que siguen pendientes, por el valor de cada una."
+        },
+        "resolver": {
+          "titulo": "Para salir del atraso",
+          "texto": "Prorrogar, cobrar o pagar una cuota la saca del tramo de atraso. Hágalo en lo por cobrar o en lo por pagar y vuelva: el cuadro se lee de nuevo."
         }
       }
     }

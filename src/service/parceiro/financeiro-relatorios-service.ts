@@ -1,12 +1,15 @@
 /**
  * Os relatórios da gestão do financeiro (dezembro de 2026, guia "contas a pagar, caixa e banco, DRE
- * e fluxo", seção "Relatórios e arquivos"): o DRE mês a mês e o fluxo de caixa. Rotas em `/parceiro/portal/financeiro`,
+ * e fluxo", seção "Relatórios e arquivos"): o DRE mês a mês, o fluxo de caixa e o atraso. Rotas em `/parceiro/portal/financeiro`,
  * com `?parceiroId=`; ler é `financeiro.ler`.
  */
 import { apiFetch } from '../api'
 import type { ApiEnvelope } from '../api-envelope'
 import type {
+  AtrasoDto,
   DreDto,
+  FaixaDeAtrasoDto,
+  LadoDoAtrasoDto,
   FaixaDoFluxoDto,
   FluxoDto,
   LinhaDoDreDto,
@@ -89,4 +92,34 @@ export async function obterFluxo(pedido: PedidoDoFluxo, params?: ParceiroQuery):
     ),
   )
   return { ...lido, contaId: lido.contaId ?? null, previstoAte: lido.previstoAte ?? null }
+}
+
+/* -------------------------------------------------------------------------------- atraso */
+
+export type Atraso = AtrasoDto
+export type LadoDoAtraso = LadoDoAtrasoDto
+export type FaixaDeAtraso = FaixaDeAtrasoDto
+export type NomeDaFaixaDeAtraso = FaixaDeAtrasoDto['faixa']
+export type TipoDoAReceber = AtrasoDto['aReceber']['porTipo'][number]['tipo']
+
+/** As faixas na ordem do quadro: a vencer (hoje ou depois) e os dias depois do vencimento. */
+export const FAIXAS_DE_ATRASO: readonly NomeDaFaixaDeAtraso[] = [
+  'A_VENCER',
+  'ATE_30',
+  'DE_31_A_60',
+  'DE_61_A_90',
+  'MAIS_DE_90',
+]
+
+/**
+ * `GET /relatorios/atraso` (financeiro.ler): a posição de hoje das parcelas em aberto, a receber
+ * (também por crediário, cartão e convênio) e a pagar, nas cinco faixas, com quantidade e valor.
+ * O vencido e o a vencer de cada lado vêm somados.
+ */
+export function obterAtraso(params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<Atraso>>(
+      comQuery(`${FINANCEIRO}/relatorios/atraso`, { parceiroId: params?.parceiroId }),
+    ),
+  )
 }

@@ -5,7 +5,9 @@
  *
  * - Resultado (padrão): o DRE mês a mês (PJ-FYDX01), "a clínica deu lucro?";
  * - Fluxo de caixa (`?ver=fluxo`): realizado, previsto e saldo projetado (PJ-WYK9CU), "vai faltar
- *   dinheiro?".
+ *   dinheiro?";
+ * - Atraso (`?ver=atraso`): o a receber e o a pagar em faixas de atraso (PJ-SKSSL9), "quanto está
+ *   atrasado?".
  *
  * "Como ler" (no alto) abre a ajuda do relatório à vista. Ler é `financeiro.ler`.
  */
@@ -15,18 +17,20 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
+import AtrasoDoFinanceiro from '@/components/financeiro/AtrasoDoFinanceiro.vue'
 import DreDoFinanceiro from '@/components/financeiro/DreDoFinanceiro.vue'
 import FluxoDeCaixa from '@/components/financeiro/FluxoDeCaixa.vue'
 import UiPagina from '@/components/ui/UiPagina.vue'
 
-type Relatorio = 'resultado' | 'fluxo'
+type Relatorio = 'resultado' | 'fluxo' | 'atraso'
 
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 
 function relatorioDoLink(): Relatorio {
-  return route.query.ver === 'fluxo' ? 'fluxo' : 'resultado'
+  const ver = route.query.ver
+  return ver === 'fluxo' || ver === 'atraso' ? ver : 'resultado'
 }
 
 const relatorio = ref<Relatorio>(relatorioDoLink())
@@ -38,6 +42,11 @@ const opcoes = computed(() => [
     icone: 'ph ph-scales',
   },
   { valor: 'fluxo', rotulo: t('financeiro.relatorios.vistas.fluxo'), icone: 'ph ph-chart-line-up' },
+  {
+    valor: 'atraso',
+    rotulo: t('financeiro.relatorios.vistas.atraso'),
+    icone: 'ph ph-clock-countdown',
+  },
 ])
 
 watch(relatorio, (agora) => {
@@ -54,17 +63,19 @@ watch(
   },
 )
 
-const resumo = computed(() =>
-  relatorio.value === 'fluxo'
-    ? t('financeiro.relatorios.resumoDoFluxo')
-    : t('financeiro.relatorios.resumo'),
-)
+const resumo = computed(() => {
+  if (relatorio.value === 'fluxo') return t('financeiro.relatorios.resumoDoFluxo')
+  if (relatorio.value === 'atraso') return t('financeiro.relatorios.resumoDoAtraso')
+  return t('financeiro.relatorios.resumo')
+})
 
 const dre = ref<InstanceType<typeof DreDoFinanceiro> | null>(null)
 const fluxo = ref<InstanceType<typeof FluxoDeCaixa> | null>(null)
+const atraso = ref<InstanceType<typeof AtrasoDoFinanceiro> | null>(null)
 
 function comoLer() {
   if (relatorio.value === 'fluxo') fluxo.value?.abrirAjuda()
+  else if (relatorio.value === 'atraso') atraso.value?.abrirAjuda()
   else dre.value?.abrirAjuda()
 }
 </script>
@@ -101,6 +112,7 @@ function comoLer() {
       </SelectButton>
 
       <FluxoDeCaixa v-if="relatorio === 'fluxo'" ref="fluxo" />
+      <AtrasoDoFinanceiro v-else-if="relatorio === 'atraso'" ref="atraso" />
       <DreDoFinanceiro v-else ref="dre" />
     </div>
   </UiPagina>

@@ -19290,8 +19290,10 @@
       "vistas": {
         "rotulo": "Izveštaj",
         "resultado": "Rezultat",
-        "fluxo": "Novčani tok"
-      }
+        "fluxo": "Novčani tok",
+        "atraso": "Kašnjenje"
+      },
+      "resumoDoAtraso": "Koliko kasni? Otvorena potraživanja i dugovanja, po danima posle dospeća."
     },
     "dre": {
       "comoLer": "Kako čitati",
@@ -19491,6 +19493,69 @@
         "limites": {
           "titulo": "Do kada",
           "texto": "Po danu, do 92 dana; po nedelji, do 371 dana; po mesecu, do 24 meseca. Predviđanje ide do kraja 24. meseca posle ovog: posle toga, samo ono što se već dogodilo."
+        }
+      }
+    },
+    "atraso": {
+      "posicao": "Stanje danas, {dia}: otvorene rate po danima posle dospeća.",
+      "erro": "Nije moguće učitati kašnjenje.",
+      "tentarDeNovo": "Pokušaj ponovo",
+      "verPorTipo": "Vidi po vrsti",
+      "esconderTipos": "Sakrij vrste",
+      "vencido": "Dospelo",
+      "parcelasVencidas": "{n} dospela rata | {n} dospele rate | {n} dospelih rata",
+      "nadaVencido": "Ništa nije dospelo",
+      "aVencer": "Tek dospeva: {valor}",
+      "parcelas": "{n} rata | {n} rate | {n} rata",
+      "totalEmAberto": "Ukupno otvoreno",
+      "colunas": {
+        "faixa": "Raspon",
+        "parcelas": "Rate",
+        "valor": "Iznos"
+      },
+      "faixas": {
+        "A_VENCER": "Tek dospeva",
+        "ATE_30": "Do 30 dana",
+        "DE_31_A_60": "31 do 60 dana",
+        "DE_61_A_90": "61 do 90 dana",
+        "MAIS_DE_90": "Više od 90 dana"
+      },
+      "tipos": {
+        "CREDIARIO": "Odloženo plaćanje",
+        "CARTAO": "Kartica",
+        "CONVENIO": "Osiguranje"
+      },
+      "receber": {
+        "titulo": "Za naplatu",
+        "descricao": "Odloženo plaćanje, kartica i osiguranje: ono što još treba naplatiti.",
+        "nadaEmAberto": "Ništa otvoreno za naplatu.",
+        "dica": "Da produžite ili naplatite ratu, otvorite naplatu.",
+        "ir": "Otvori naplatu"
+      },
+      "pagar": {
+        "titulo": "Za plaćanje",
+        "descricao": "Rate računa klinike za plaćanje.",
+        "nadaEmAberto": "Ništa otvoreno za plaćanje.",
+        "dica": "Da promenite dospeće ili platite ratu, otvorite plaćanja.",
+        "ir": "Otvori plaćanja"
+      },
+      "ajuda": {
+        "titulo": "Kako čitati kašnjenje",
+        "faixas": {
+          "titulo": "Rasponi",
+          "texto": "Svaka otvorena rata ulazi u raspon po danima posle dospeća: tek dospeva (danas ili kasnije), do 30 dana, 31 do 60, 61 do 90 i više od 90 dana. Ukupno otvoreno je zbir svih pet."
+        },
+        "receber": {
+          "titulo": "Za naplatu",
+          "texto": "Kod odloženog plaćanja računa se ostatak iznosa rate; kod kartice i osiguranja, ostatak neto iznosa (bez naknade). „Vidi po vrsti” razdvaja odloženo plaćanje, karticu i osiguranje."
+        },
+        "pagar": {
+          "titulo": "Za plaćanje",
+          "texto": "Rate računa za plaćanje koje su i dalje otvorene, po iznosu svake."
+        },
+        "resolver": {
+          "titulo": "Da izađete iz kašnjenja",
+          "texto": "Produženje, naplata ili plaćanje rate izvlači je iz raspona kašnjenja. Uradite to u naplati ili plaćanjima i vratite se: pregled se ponovo učitava."
         }
       }
     }
