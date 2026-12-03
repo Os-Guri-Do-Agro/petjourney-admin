@@ -14,6 +14,8 @@ import type {
   AbrirCaixaDto,
   AbrirComandaDto,
   CaixaAtualDto,
+  ChavePixDoCaixaDto,
+  ChavePixDto,
   ComandaAbertaDto,
   ComandaDetalheDto,
   ComandaFechadaDto,
@@ -21,11 +23,13 @@ import type {
   ContaFinanceiraDto,
   ConvenioDto,
   CrediarioDto,
+  CriarChavePixDto,
   CriarContaFinanceiraDto,
   CriarItemCobravelDto,
   CriarMaquininhaDto,
   CriarTaxaDto,
   DescontoDaComandaDto,
+  EditarChavePixDto,
   EditarItemCobravelDto,
   EditarItemDaComandaDto,
   EditarMaquininhaDto,
@@ -36,6 +40,8 @@ import type {
   ItemDaComandaDto,
   ItemParaComandaDto,
   LancamentoDaSessaoDto,
+  ListaDeChavesDoCaixaDto,
+  ListaDeChavesDto,
   MaquininhaDto,
   MovimentoDeCaixaDto,
   PaginaDeComandasDto,
@@ -617,4 +623,78 @@ export function movimentarCaixa(
       json('POST', corpo),
     ),
   )
+}
+
+/* --------------------------------------------------------------------------------- chaves Pix */
+
+export type ChavePix = ChavePixDto
+export type ChavePixDoCaixa = ChavePixDoCaixaDto
+export type NovaChavePix = CriarChavePixDto
+export type EdicaoDaChavePix = EditarChavePixDto
+export type TipoDeChavePix = ChavePixDto['tipo']
+
+export const TIPOS_DE_CHAVE_PIX: readonly TipoDeChavePix[] = [
+  'TELEFONE',
+  'CNPJ',
+  'EMAIL',
+  'CPF',
+  'ALEATORIA',
+]
+/** O nome vai no QR com até 25 letras e a cidade com até 15, em maiúsculas e sem acento. */
+export const NOME_DO_RECEBEDOR_MAX = 25
+export const CIDADE_DO_RECEBEDOR_MAX = 15
+
+function daChave(id: string) {
+  return `${FINANCEIRO}/pix/chaves/${encodeURIComponent(id)}`
+}
+
+/** `GET /financeiro/pix/chaves` (financeiro.gerir): todas, as ativas primeiro, com a chave inteira. */
+export function listarChavesPix(params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<ListaDeChavesDto>>(doParceiro(`${FINANCEIRO}/pix/chaves`, params)),
+  )
+}
+
+/** `GET /financeiro/pix/chaves/ativas` (caixa.operar): para escolher na cobrança, mascaradas. */
+export function listarChavesPixAtivas(params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<ListaDeChavesDoCaixaDto>>(
+      doParceiro(`${FINANCEIRO}/pix/chaves/ativas`, params),
+    ),
+  )
+}
+
+/**
+ * `POST /financeiro/pix/chaves`: só o DONO (403 `SEM_PERMISSAO`, `reason` `CHAVE_PIX_SO_DO_DONO`).
+ * A chave vai como a pessoa digitou (a API tira a máscara); a primeira ativa nasce padrão.
+ */
+export function criarChavePix(corpo: NovaChavePix, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<ChavePix>>(
+      doParceiro(`${FINANCEIRO}/pix/chaves`, params),
+      json('POST', corpo),
+    ),
+  )
+}
+
+/**
+ * `PATCH /financeiro/pix/chaves/:id`: nome, cidade e conta (quem gere o financeiro, em chave que
+ * não é a padrão); virar padrão, desativar a padrão e reativar quando ela assumiria, só o DONO.
+ * A chave e o tipo não mudam.
+ */
+export function editarChavePix(id: string, corpo: EdicaoDaChavePix, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<ChavePix>>(doParceiro(daChave(id), params), json('PATCH', corpo)),
+  )
+}
+
+/** O nome e a cidade como vão no QR: maiúsculas, sem acento nem símbolo. */
+export function textoDoQr(texto: string) {
+  return texto
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^A-Za-z0-9 ]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toUpperCase()
 }

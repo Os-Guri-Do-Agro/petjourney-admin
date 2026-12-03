@@ -16631,7 +16631,8 @@
       "resumo": "What you set once and the front desk uses every day",
       "botao": "Finance settings",
       "abas": {
-        "maquininhas": "Card machines"
+        "maquininhas": "Card machines",
+        "pix": "Pix keys"
       }
     },
     "adquirentes": {
@@ -17106,6 +17107,86 @@
       "sangriaFeita": "Cash taken out of the drawer",
       "suprimentoFeito": "Drawer topped up",
       "erro": "Couldn't record the till movement."
+    },
+    "pix": {
+      "tipos": {
+        "CPF": "CPF",
+        "CNPJ": "CNPJ",
+        "EMAIL": "Email",
+        "TELEFONE": "Mobile",
+        "ALEATORIA": "Random"
+      },
+      "exemplos": {
+        "CPF": "000.000.000-00",
+        "CNPJ": "00.000.000/0000-00",
+        "EMAIL": "finance{'@'}clinic.com",
+        "TELEFONE": "+55 (11) 98765-4321",
+        "ALEATORIA": "the bank's 32-character key"
+      },
+      "dicas": {
+        "CPF": "You can type it with dots and a dash.",
+        "CNPJ": "You can type it with dots, slash and dash; the new CNPJ with letters works too.",
+        "EMAIL": "The email registered as a key at the bank.",
+        "TELEFONE": "Mobile only, with +55 and the area code.",
+        "ALEATORIA": "Copy it from the bank's app."
+      },
+      "chaves": {
+        "erro": "Couldn't load the Pix keys.",
+        "erroAoSalvar": "Couldn't save the Pix key.",
+        "nova": "New Pix key",
+        "titulo": "Clinic's Pix keys",
+        "descricao": "The key decides where the money from Pix charged at the front desk goes.",
+        "virarPadrao": "Make default",
+        "padraoTrocada": "Default key changed",
+        "dicaDono": "Wrong key? Deactivate it and add another: older charges keep pointing to the key they used.",
+        "dicaOutros": "Only the owner adds keys and changes the default. You change name, city and account of keys that are not the default.",
+        "vazio": {
+          "titulo": "No Pix keys yet",
+          "texto": "Add the clinic's Pix key to charge by Pix at the front desk.",
+          "soDono": "Only the owner adds the clinic's Pix key. Ask them."
+        },
+        "guia": {
+          "titulo": "Pix with no bank or provider",
+          "cadastrar": {
+            "titulo": "Add the key",
+            "texto": "The same key the clinic uses at the bank."
+          },
+          "cobrar": {
+            "titulo": "Charge at the front desk",
+            "texto": "The front desk creates the QR with the bill amount."
+          },
+          "confirmar": {
+            "titulo": "Confirm when it lands",
+            "texto": "Once checked on the statement, the front desk confirms and the bill is settled."
+          }
+        },
+        "novaTitulo": "New Pix key",
+        "editarTitulo": "Edit Pix key",
+        "gaveta": {
+          "chave": "The key",
+          "tipo": "Type",
+          "valor": "Key",
+          "noQr": "How it shows in the QR",
+          "nome": "Recipient name",
+          "cidade": "City",
+          "noQrDica": "The QR carries the name and city in capitals with no accents. The client's bank shows the name registered for the key, not this one.",
+          "conta": "Account where Pix lands",
+          "padrao": "Default key",
+          "padraoDica": "On, this key is used for charges (the previous default stops being one)."
+        },
+        "naoMuda": "The key and type don't change. Wrong one? Deactivate it and add another.",
+        "useCelular": "This is a landline number. A mobile Pix key needs a mobile number with +55 and the area code.",
+        "salva": "Key saved",
+        "criada": "Pix key added",
+        "desativada": "Key deactivated",
+        "reativada": "Key reactivated",
+        "desativarDica": "Once deactivated, the key leaves new charges. If it was the default, the most recent active key takes over.",
+        "reativarDica": "This key is deactivated. Reactivate it to use it in charges.",
+        "desativar": "Deactivate key",
+        "reativar": "Reactivate key",
+        "abrirExistente": "Open the existing key",
+        "cadastrar": "Add key"
+      }
     }
   }
 }

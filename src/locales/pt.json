@@ -16631,7 +16631,8 @@
       "resumo": "O que se acerta uma vez e o balcão usa todo dia",
       "botao": "Configurar o financeiro",
       "abas": {
-        "maquininhas": "Maquininhas"
+        "maquininhas": "Maquininhas",
+        "pix": "Chaves Pix"
       }
     },
     "adquirentes": {
@@ -17106,6 +17107,86 @@
       "sangriaFeita": "Dinheiro retirado da gaveta",
       "suprimentoFeito": "Gaveta reforçada",
       "erro": "Não deu para registrar o movimento do caixa."
+    },
+    "pix": {
+      "tipos": {
+        "CPF": "CPF",
+        "CNPJ": "CNPJ",
+        "EMAIL": "E-mail",
+        "TELEFONE": "Celular",
+        "ALEATORIA": "Aleatória"
+      },
+      "exemplos": {
+        "CPF": "000.000.000-00",
+        "CNPJ": "00.000.000/0000-00",
+        "EMAIL": "financeiro{'@'}clinica.com.br",
+        "TELEFONE": "+55 (11) 98765-4321",
+        "ALEATORIA": "a chave de 32 letras e números do banco"
+      },
+      "dicas": {
+        "CPF": "Pode digitar com pontos e traço.",
+        "CNPJ": "Pode digitar com pontos, barra e traço; o CNPJ novo com letras também vale.",
+        "EMAIL": "O e-mail cadastrado como chave no banco.",
+        "TELEFONE": "Só celular, com +55 e o DDD.",
+        "ALEATORIA": "Copie do app do banco."
+      },
+      "chaves": {
+        "erro": "Não deu para carregar as chaves Pix.",
+        "erroAoSalvar": "Não deu para salvar a chave Pix.",
+        "nova": "Nova chave Pix",
+        "titulo": "Chaves Pix da clínica",
+        "descricao": "A chave decide para onde vai o dinheiro do Pix cobrado no balcão.",
+        "virarPadrao": "Usar como padrão",
+        "padraoTrocada": "Chave padrão trocada",
+        "dicaDono": "Errou a chave? Desative e cadastre outra: as cobranças antigas continuam apontando a chave que usaram.",
+        "dicaOutros": "Cadastrar chave e trocar a padrão é só do dono. Você muda nome, cidade e conta das chaves que não são a padrão.",
+        "vazio": {
+          "titulo": "Nenhuma chave Pix cadastrada",
+          "texto": "Cadastre a chave Pix da clínica para cobrar por Pix no balcão.",
+          "soDono": "Só o dono cadastra a chave Pix da clínica. Peça a ele."
+        },
+        "guia": {
+          "titulo": "Pix sem banco nem provedor",
+          "cadastrar": {
+            "titulo": "Cadastre a chave",
+            "texto": "A mesma chave que a clínica usa no banco."
+          },
+          "cobrar": {
+            "titulo": "Cobre no balcão",
+            "texto": "A recepção gera o QR com o valor da conta."
+          },
+          "confirmar": {
+            "titulo": "Confirme quando cair",
+            "texto": "Conferiu no extrato, a recepção confirma e a conta baixa."
+          }
+        },
+        "novaTitulo": "Nova chave Pix",
+        "editarTitulo": "Editar chave Pix",
+        "gaveta": {
+          "chave": "A chave",
+          "tipo": "Tipo",
+          "valor": "Chave",
+          "noQr": "Como aparece no QR",
+          "nome": "Nome do recebedor",
+          "cidade": "Cidade",
+          "noQrDica": "O QR leva o nome e a cidade em maiúsculas e sem acento. O banco do cliente mostra o nome do cadastro da chave no banco, não este.",
+          "conta": "Conta onde o Pix cai",
+          "padrao": "Chave padrão",
+          "padraoDica": "Ligada, esta chave vira a das cobranças (a padrão de antes deixa de ser)."
+        },
+        "naoMuda": "A chave e o tipo não mudam. Errou? Desative e cadastre outra.",
+        "useCelular": "Este número é de telefone fixo. A chave Pix de celular precisa de um celular com +55 e DDD.",
+        "salva": "Chave salva",
+        "criada": "Chave Pix cadastrada",
+        "desativada": "Chave desativada",
+        "reativada": "Chave reativada",
+        "desativarDica": "Desativada, a chave sai das cobranças novas. Se era a padrão, a ativa mais recente assume.",
+        "reativarDica": "A chave está desativada. Reative para usar nas cobranças.",
+        "desativar": "Desativar chave",
+        "reativar": "Reativar chave",
+        "abrirExistente": "Abrir a chave que já existe",
+        "cadastrar": "Cadastrar chave"
+      }
     }
   }
 }

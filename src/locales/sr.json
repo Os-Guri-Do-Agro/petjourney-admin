@@ -16631,7 +16631,8 @@
       "resumo": "Ono što se podesi jednom, a recepcija koristi svaki dan",
       "botao": "Podešavanja finansija",
       "abas": {
-        "maquininhas": "POS terminali"
+        "maquininhas": "POS terminali",
+        "pix": "Pix ključevi"
       }
     },
     "adquirentes": {
@@ -17106,6 +17107,86 @@
       "sangriaFeita": "Novac podignut iz fioke",
       "suprimentoFeito": "Fioka dopunjena",
       "erro": "Promet kase nije mogao da se zabeleži."
+    },
+    "pix": {
+      "tipos": {
+        "CPF": "CPF",
+        "CNPJ": "CNPJ",
+        "EMAIL": "E-pošta",
+        "TELEFONE": "Mobilni",
+        "ALEATORIA": "Nasumični"
+      },
+      "exemplos": {
+        "CPF": "000.000.000-00",
+        "CNPJ": "00.000.000/0000-00",
+        "EMAIL": "finansije{'@'}klinika.rs",
+        "TELEFONE": "+55 (11) 98765-4321",
+        "ALEATORIA": "ključ banke od 32 slova i broja"
+      },
+      "dicas": {
+        "CPF": "Možete uneti sa tačkama i crticom.",
+        "CNPJ": "Možete uneti sa tačkama, kosom crtom i crticom; važi i novi CNPJ sa slovima.",
+        "EMAIL": "E-pošta registrovana kao ključ u banci.",
+        "TELEFONE": "Samo mobilni, sa +55 i pozivnim brojem.",
+        "ALEATORIA": "Kopirajte iz aplikacije banke."
+      },
+      "chaves": {
+        "erro": "Pix ključevi nisu mogli da se učitaju.",
+        "erroAoSalvar": "Pix ključ nije mogao da se sačuva.",
+        "nova": "Novi Pix ključ",
+        "titulo": "Pix ključevi klinike",
+        "descricao": "Ključ određuje kuda ide novac od Pix naplate na recepciji.",
+        "virarPadrao": "Postavi kao podrazumevani",
+        "padraoTrocada": "Podrazumevani ključ promenjen",
+        "dicaDono": "Pogrešan ključ? Deaktivirajte ga i dodajte drugi: stare naplate i dalje upućuju na ključ koji su koristile.",
+        "dicaOutros": "Dodavanje ključa i promena podrazumevanog je samo za vlasnika. Vi menjate naziv, grad i račun ključeva koji nisu podrazumevani.",
+        "vazio": {
+          "titulo": "Nema Pix ključeva",
+          "texto": "Dodajte Pix ključ klinike da biste naplaćivali Pix-om na recepciji.",
+          "soDono": "Samo vlasnik dodaje Pix ključ klinike. Zamolite ga."
+        },
+        "guia": {
+          "titulo": "Pix bez banke i posrednika",
+          "cadastrar": {
+            "titulo": "Dodajte ključ",
+            "texto": "Isti ključ koji klinika koristi u banci."
+          },
+          "cobrar": {
+            "titulo": "Naplatite na recepciji",
+            "texto": "Recepcija pravi QR sa iznosom računa."
+          },
+          "confirmar": {
+            "titulo": "Potvrdite kada stigne",
+            "texto": "Kada proveri izvod, recepcija potvrđuje i račun se zatvara."
+          }
+        },
+        "novaTitulo": "Novi Pix ključ",
+        "editarTitulo": "Izmena Pix ključa",
+        "gaveta": {
+          "chave": "Ključ",
+          "tipo": "Vrsta",
+          "valor": "Ključ",
+          "noQr": "Kako se vidi u QR kodu",
+          "nome": "Naziv primaoca",
+          "cidade": "Grad",
+          "noQrDica": "QR nosi naziv i grad velikim slovima i bez akcenata. Banka klijenta prikazuje naziv registrovan za ključ, ne ovaj.",
+          "conta": "Račun na koji stiže Pix",
+          "padrao": "Podrazumevani ključ",
+          "padraoDica": "Uključeno, ovaj ključ postaje ključ za naplate (prethodni podrazumevani to prestaje da bude)."
+        },
+        "naoMuda": "Ključ i vrsta se ne menjaju. Pogrešili ste? Deaktivirajte ga i dodajte drugi.",
+        "useCelular": "Ovo je broj fiksnog telefona. Pix ključ za mobilni traži mobilni broj sa +55 i pozivnim brojem.",
+        "salva": "Ključ sačuvan",
+        "criada": "Pix ključ dodat",
+        "desativada": "Ključ deaktiviran",
+        "reativada": "Ključ ponovo aktiviran",
+        "desativarDica": "Deaktiviran ključ izlazi iz novih naplata. Ako je bio podrazumevani, najnoviji aktivni ga zamenjuje.",
+        "reativarDica": "Ključ je deaktiviran. Aktivirajte ga ponovo da biste ga koristili u naplatama.",
+        "desativar": "Deaktiviraj ključ",
+        "reativar": "Ponovo aktiviraj ključ",
+        "abrirExistente": "Otvori postojeći ključ",
+        "cadastrar": "Dodaj ključ"
+      }
     }
   }
 }

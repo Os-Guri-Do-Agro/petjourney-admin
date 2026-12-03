@@ -4,6 +4,7 @@
  * usa todo dia, em abas (`?aba=`). Abre pelo botão "Configuração" do destino Financeiro.
  *
  * - Maquininhas (PJ-MZFI6G): as maquininhas de cartão e a grade de taxas de cada uma.
+ * - Chaves Pix (PJ-EZCHJX): a chave da clínica para o Pix; cadastrar e trocar a padrão é do DONO.
  *
  * Ler é `financeiro.ler`; cadastrar e mudar, `financeiro.gerir` (cada aba decide os botões).
  */
@@ -12,16 +13,18 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
+import ChavesPixDoFinanceiro from '@/components/financeiro/ChavesPixDoFinanceiro.vue'
 import MaquininhasDoFinanceiro from '@/components/financeiro/MaquininhasDoFinanceiro.vue'
 import UiPagina from '@/components/ui/UiPagina.vue'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import type { Aba } from '@/navegacao/espacos'
 
-const ABAS = ['maquininhas'] as const
+const ABAS = ['maquininhas', 'pix'] as const
 type AbaDaTela = (typeof ABAS)[number]
 
 const ICONE: Record<AbaDaTela, string> = {
   maquininhas: 'ph ph-credit-card',
+  pix: 'ph ph-pix-logo',
 }
 
 const CAMINHO = '/clinica/financeiro/configuracao'
@@ -34,6 +37,7 @@ const { store } = useParceiroPortal()
 const podeGerir = computed(() => store.temPermissao('financeiro.gerir'))
 
 const maquininhas = ref<InstanceType<typeof MaquininhasDoFinanceiro> | null>(null)
+const chavesPix = ref<InstanceType<typeof ChavesPixDoFinanceiro> | null>(null)
 
 const abaAtual = computed<AbaDaTela>(() => {
   const pedida = route.query.aba
@@ -75,8 +79,20 @@ const abas = computed<Aba[]>(() =>
         :label="t('financeiro.maquininhas.nova')"
         @click="maquininhas?.novaMaquininha()"
       />
+      <Button
+        v-if="abaAtual === 'pix' && store.isDono"
+        type="button"
+        icon="ph ph-plus"
+        :label="t('financeiro.pix.chaves.nova')"
+        @click="chavesPix?.novaChave()"
+      />
     </template>
 
-    <MaquininhasDoFinanceiro ref="maquininhas" :pode-gerir="podeGerir" />
+    <MaquininhasDoFinanceiro
+      v-if="abaAtual === 'maquininhas'"
+      ref="maquininhas"
+      :pode-gerir="podeGerir"
+    />
+    <ChavesPixDoFinanceiro v-else-if="abaAtual === 'pix'" ref="chavesPix" :pode-gerir="podeGerir" />
   </UiPagina>
 </template>

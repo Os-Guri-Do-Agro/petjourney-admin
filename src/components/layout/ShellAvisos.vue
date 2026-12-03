@@ -37,6 +37,8 @@ const LARGURA = '26.5rem'
 const ROTA_DO_AVISO: Record<string, string> = {
   PARCEIRO_MODULO_VENCENDO: '/inicio',
   PARCEIRO_MODULO_SUSPENSO: '/inicio',
+  /* A chave Pix da clínica cadastrada ou trocada (financeiro, PJ-EZCHJX): abre as Chaves Pix. */
+  CHAVE_PIX_ALTERADA: '/clinica/financeiro/configuracao?aba=pix',
 }
 
 /**
@@ -73,6 +75,7 @@ const ICONE_DO_AVISO: Record<string, string> = {
   VINCULO_RESPONDIDO: 'ph ph-device-mobile',
   VINCULO_ENCERRADO_PELO_RESPONSAVEL: 'ph ph-link-break',
   ADESAO_EM_QUEDA: 'ph ph-pill',
+  CHAVE_PIX_ALTERADA: 'ph ph-pix-logo',
   ...ICONE_DOS_AVISOS_DA_ONG,
 }
 

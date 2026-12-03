@@ -20,6 +20,8 @@ export function centavosDeReais(reais: number | null | undefined) {
 export type ErroDoFinanceiro = {
   codigo: string
   mensagem: string
+  /** O motivo fino do código (`TELEFONE_FIXO`, `CREDIARIO_ALEM_DO_LIVRE`...), quando vem. */
+  reason: string
   /** O resto do corpo do erro: `reason`, `limiteBp`, `saldoCentavos`, `fechadoAte`... */
   detalhes: Readonly<Record<string, unknown>>
   status: number | null
@@ -28,15 +30,17 @@ export type ErroDoFinanceiro = {
 /** A mensagem que a API mandou (no idioma da sessão) ou a frase da tela, se não veio nenhuma. */
 export function lerErroDoFinanceiro(err: unknown, generico: string): ErroDoFinanceiro {
   if (err instanceof ApiError) {
+    /* O `ApiError` guarda o `reason` num campo próprio: ele volta aqui e também nos detalhes. */
     return {
       codigo: err.codigo ?? '',
       mensagem: err.message || generico,
-      detalhes: err.detalhes,
+      reason: err.reason ?? '',
+      detalhes: err.reason ? { ...err.detalhes, reason: err.reason } : err.detalhes,
       status: err.statusCode,
     }
   }
 
-  return { codigo: '', mensagem: generico, detalhes: {}, status: null }
+  return { codigo: '', mensagem: generico, reason: '', detalhes: {}, status: null }
 }
 
 /** O formato do dinheiro na tela: sempre real, no jeito de escrever do idioma da sessão. */

@@ -16631,7 +16631,8 @@
       "resumo": "Lo que se ajusta una vez y recepción usa todos los días",
       "botao": "Configurar las finanzas",
       "abas": {
-        "maquininhas": "Terminales"
+        "maquininhas": "Terminales",
+        "pix": "Claves Pix"
       }
     },
     "adquirentes": {
@@ -17106,6 +17107,86 @@
       "sangriaFeita": "Dinero retirado del cajón",
       "suprimentoFeito": "Cajón reforzado",
       "erro": "No se pudo registrar el movimiento de la caja."
+    },
+    "pix": {
+      "tipos": {
+        "CPF": "CPF",
+        "CNPJ": "CNPJ",
+        "EMAIL": "Correo",
+        "TELEFONE": "Celular",
+        "ALEATORIA": "Aleatoria"
+      },
+      "exemplos": {
+        "CPF": "000.000.000-00",
+        "CNPJ": "00.000.000/0000-00",
+        "EMAIL": "finanzas{'@'}clinica.com",
+        "TELEFONE": "+55 (11) 98765-4321",
+        "ALEATORIA": "la clave de 32 letras y números del banco"
+      },
+      "dicas": {
+        "CPF": "Puedes escribirlo con puntos y guion.",
+        "CNPJ": "Puedes escribirlo con puntos, barra y guion; el CNPJ nuevo con letras también vale.",
+        "EMAIL": "El correo registrado como clave en el banco.",
+        "TELEFONE": "Solo celular, con +55 y el código de área.",
+        "ALEATORIA": "Cópiala de la app del banco."
+      },
+      "chaves": {
+        "erro": "No se pudieron cargar las claves Pix.",
+        "erroAoSalvar": "No se pudo guardar la clave Pix.",
+        "nova": "Nueva clave Pix",
+        "titulo": "Claves Pix de la clínica",
+        "descricao": "La clave decide a dónde va el dinero del Pix cobrado en recepción.",
+        "virarPadrao": "Usar como predeterminada",
+        "padraoTrocada": "Clave predeterminada cambiada",
+        "dicaDono": "¿Te equivocaste de clave? Desactívala y registra otra: los cobros antiguos siguen apuntando a la clave que usaron.",
+        "dicaOutros": "Registrar clave y cambiar la predeterminada es solo del dueño. Tú cambias nombre, ciudad y cuenta de las claves que no son la predeterminada.",
+        "vazio": {
+          "titulo": "Ninguna clave Pix registrada",
+          "texto": "Registra la clave Pix de la clínica para cobrar por Pix en recepción.",
+          "soDono": "Solo el dueño registra la clave Pix de la clínica. Pídeselo."
+        },
+        "guia": {
+          "titulo": "Pix sin banco ni proveedor",
+          "cadastrar": {
+            "titulo": "Registra la clave",
+            "texto": "La misma clave que la clínica usa en el banco."
+          },
+          "cobrar": {
+            "titulo": "Cobra en recepción",
+            "texto": "Recepción genera el QR con el valor de la cuenta."
+          },
+          "confirmar": {
+            "titulo": "Confirma cuando caiga",
+            "texto": "Revisado el extracto, recepción confirma y la cuenta se salda."
+          }
+        },
+        "novaTitulo": "Nueva clave Pix",
+        "editarTitulo": "Editar clave Pix",
+        "gaveta": {
+          "chave": "La clave",
+          "tipo": "Tipo",
+          "valor": "Clave",
+          "noQr": "Cómo aparece en el QR",
+          "nome": "Nombre del receptor",
+          "cidade": "Ciudad",
+          "noQrDica": "El QR lleva el nombre y la ciudad en mayúsculas y sin acentos. El banco del cliente muestra el nombre registrado de la clave, no este.",
+          "conta": "Cuenta donde cae el Pix",
+          "padrao": "Clave predeterminada",
+          "padraoDica": "Activada, esta clave pasa a ser la de los cobros (la predeterminada anterior deja de serlo)."
+        },
+        "naoMuda": "La clave y el tipo no cambian. ¿Te equivocaste? Desactívala y registra otra.",
+        "useCelular": "Este número es de teléfono fijo. La clave Pix de celular necesita un celular con +55 y código de área.",
+        "salva": "Clave guardada",
+        "criada": "Clave Pix registrada",
+        "desativada": "Clave desactivada",
+        "reativada": "Clave reactivada",
+        "desativarDica": "Desactivada, la clave sale de los cobros nuevos. Si era la predeterminada, la activa más reciente la reemplaza.",
+        "reativarDica": "La clave está desactivada. Reactívala para usarla en los cobros.",
+        "desativar": "Desactivar clave",
+        "reativar": "Reactivar clave",
+        "abrirExistente": "Abrir la clave que ya existe",
+        "cadastrar": "Registrar clave"
+      }
     }
   }
 }
