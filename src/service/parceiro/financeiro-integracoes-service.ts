@@ -9,12 +9,17 @@
 import { apiFetch } from '../api'
 import type { ApiEnvelope } from '../api-envelope'
 import type {
+  ContaDaOrigemDto,
+  ContaResumoDto,
+  FalhaDaCobrancaDto,
   ItemVinculadoDto,
+  PendenciaDaCobrancaDto,
   PrecosDasIntegracoesDto,
   TipoComPrecoDto,
   VacinaComPrecoDto,
 } from '../contrato/openapi'
 import {
+  comQuery,
   dados,
   doParceiro,
   FINANCEIRO,
@@ -27,6 +32,49 @@ import {
 type ParceiroQuery = { parceiroId?: string | null }
 
 const INTEGRACOES = `${FINANCEIRO}/integracoes`
+
+/* ------------------------------------------------------------ a conta do atendimento e da reserva */
+
+export type ContaDaOrigem = ContaDaOrigemDto
+export type ContaResumo = ContaResumoDto
+export type PendenciaDaCobranca = PendenciaDaCobrancaDto
+export type CodigoDaPendencia = PendenciaDaCobrancaDto['codigo']
+export type FalhaDaCobranca = FalhaDaCobrancaDto
+
+/**
+ * `GET /integracoes/atendimentos/:id/conta` (caixa.operar): **só lê**. Não acerta, não abre conta
+ * e não liga o financeiro da clínica. A conta viva vem primeiro em `contas`; as canceladas por
+ * último. `naFila`: o atendimento mudou e a conta ainda vai ser acertada (a rodada passa a cada
+ * 30 s). `falha`: o financeiro não conseguiu acertar.
+ */
+export function obterContaDoAtendimento(atendimentoId: string, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<ContaDaOrigem>>(
+      doParceiro(`${INTEGRACOES}/atendimentos/${encodeURIComponent(atendimentoId)}/conta`, params),
+    ),
+  )
+}
+
+/**
+ * `POST /integracoes/atendimentos/:id/conta` (sem corpo): acerta a conta na hora e devolve o mesmo
+ * que o GET. É o "Ir para o caixa", o "Tentar de novo" e o "Abrir conta" (que liga o financeiro da
+ * clínica). `refazer` só para `CONTA_CANCELADA` e `ANTES_DO_FINANCEIRO`. Um por clique, nunca em laço.
+ */
+export function acertarContaDoAtendimento(
+  atendimentoId: string,
+  opcoes: { refazer?: boolean } = {},
+  params?: ParceiroQuery,
+) {
+  return dados(
+    apiFetch<ApiEnvelope<ContaDaOrigem>>(
+      comQuery(`${INTEGRACOES}/atendimentos/${encodeURIComponent(atendimentoId)}/conta`, {
+        parceiroId: params?.parceiroId,
+        refazer: opcoes.refazer ? true : undefined,
+      }),
+      { method: 'POST' },
+    ),
+  )
+}
 
 /* ------------------------------------------------------- preços do atendimento e das vacinas */
 

@@ -17232,6 +17232,43 @@
         "titulo": "Još nema šta da se poveže",
         "texto": "Kada klinika bude imala vrste pregleda i vakcine, svaka ovde dobija stavku iz cenovnika koja je naplaćuje."
       }
+    },
+    "contaDaOrigem": {
+      "botao": "Račun",
+      "titulo": "Račun pregleda",
+      "erro": "Nije moguće učitati račun pregleda.",
+      "erroAoAcertar": "Nije moguće ažurirati račun. Pokušajte ponovo.",
+      "naFila": "Račun se ažurira…",
+      "falha": {
+        "titulo": "Račun još nije ažuriran",
+        "generica": "Kod {codigo}. Pokušajte ponovo za trenutak.",
+        "clienteIndisponivel": "Zapis klijenta je neaktivan, anonimizovan ili spojen. Ispravite zapis i pokušajte ponovo.",
+        "travaOcupada": "Račun je u tom trenutku bio u upotrebi na kasi. Pokušajte ponovo."
+      },
+      "tentarDeNovo": "Pokušaj ponovo",
+      "pendencias": {
+        "CONTA_CANCELADA": "Račun ovog pregleda je otkazan.",
+        "CONTA_FECHADA_COM_MUDANCA": "Pregled se promenio nakon što je račun zatvoren.",
+        "SINAL_A_DECIDIR": "Rezervacija otkazana sa uplaćenih {valor}. Vratiti, zadržati ili ostaviti kao kredit?",
+        "PAGO_ACIMA_DA_CONTA": "Klijent je platio {valor} više nego što račun naplaćuje.",
+        "PAGO_FORA_DA_CONTA": "Na ovoj rezervaciji postoji uplata zabeležena van finansija.",
+        "ESPELHO_INVALIDO": "Plaćeno na rezervaciji i na računu se ne slažu. Obratite se podršci.",
+        "RETIRADA_ABAIXO_DO_PAGO": "Stavka je izašla iz pregleda, ali je račun već plaćen više nego što bi ostalo.",
+        "RETIRADA_COM_DESCONTO": "Stavka je izašla iz pregleda, a račun je imao popust. Proverite popust.",
+        "ANTES_DO_FINANCEIRO": "Ovaj pregled je od pre nego što je klinika počela da koristi finansije."
+      },
+      "abrirNovaConta": "Otvori novi račun",
+      "abrirConta": "Otvori račun",
+      "abrirAConta": "Otvori račun",
+      "abrir": "Otvori",
+      "semConta": "Bez računa",
+      "semContaTexto": "Ovaj pregled još nema račun. Otvorite ga da biste naplatili na kasi.",
+      "numero": "Račun br. {numero}",
+      "itensSemPreco": "{n} stavka bez cene: proverite iznos pre naplate | {n} stavke bez cene: proverite iznos pre naplate | {n} stavki bez cene: proverite iznos pre naplate",
+      "quantidadeVezes": "{quantidade} × {valor}",
+      "outras": "Ostali računi ovog pregleda",
+      "fechar": "Zatvori",
+      "irParaOCaixa": "Idi na kasu"
     }
   }
 }

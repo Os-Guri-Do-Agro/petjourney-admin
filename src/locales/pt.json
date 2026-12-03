@@ -17232,6 +17232,43 @@
         "titulo": "Nada para ligar ainda",
         "texto": "Quando a clínica tiver tipos de atendimento e vacinas, cada um ganha aqui o item da tabela que cobra."
       }
+    },
+    "contaDaOrigem": {
+      "botao": "Conta",
+      "titulo": "Conta do atendimento",
+      "erro": "Não deu para carregar a conta do atendimento.",
+      "erroAoAcertar": "Não deu para atualizar a conta. Tente de novo.",
+      "naFila": "Atualizando a conta…",
+      "falha": {
+        "titulo": "A conta ainda não foi atualizada",
+        "generica": "Código {codigo}. Tente de novo em instantes.",
+        "clienteIndisponivel": "O cadastro do cliente está inativo, anonimizado ou mesclado. Corrija o cadastro e tente de novo.",
+        "travaOcupada": "A conta estava em uso no caixa naquele instante. Tente de novo."
+      },
+      "tentarDeNovo": "Tentar de novo",
+      "pendencias": {
+        "CONTA_CANCELADA": "A conta deste atendimento foi cancelada.",
+        "CONTA_FECHADA_COM_MUDANCA": "O atendimento mudou depois que a conta fechou.",
+        "SINAL_A_DECIDIR": "Reserva cancelada com {valor} pago. Devolver, reter ou deixar como crédito?",
+        "PAGO_ACIMA_DA_CONTA": "O cliente pagou {valor} a mais do que a conta cobra.",
+        "PAGO_FORA_DA_CONTA": "Há pagamento registrado nesta reserva fora do financeiro.",
+        "ESPELHO_INVALIDO": "O pago da reserva e o da conta não batem. Fale com o suporte.",
+        "RETIRADA_ABAIXO_DO_PAGO": "Um item saiu do atendimento, mas a conta já foi paga além do que sobraria.",
+        "RETIRADA_COM_DESCONTO": "Um item saiu do atendimento e a conta tinha desconto. Confira o desconto.",
+        "ANTES_DO_FINANCEIRO": "Este atendimento é de antes de a clínica começar a usar o financeiro."
+      },
+      "abrirNovaConta": "Abrir nova conta",
+      "abrirConta": "Abrir conta",
+      "abrirAConta": "Abrir a conta",
+      "abrir": "Abrir",
+      "semConta": "Sem conta",
+      "semContaTexto": "Este atendimento ainda não tem conta. Abra para cobrar no caixa.",
+      "numero": "Conta nº {numero}",
+      "itensSemPreco": "{n} item sem preço: confira o valor antes de cobrar | {n} itens sem preço: confira o valor antes de cobrar",
+      "quantidadeVezes": "{quantidade} × {valor}",
+      "outras": "Outras contas deste atendimento",
+      "fechar": "Fechar",
+      "irParaOCaixa": "Ir para o caixa"
     }
   }
 }

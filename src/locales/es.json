@@ -17232,6 +17232,43 @@
         "titulo": "Nada para vincular todavía",
         "texto": "Cuando la clínica tenga tipos de atención y vacunas, cada uno recibe aquí el ítem de la tabla que lo cobra."
       }
+    },
+    "contaDaOrigem": {
+      "botao": "Cuenta",
+      "titulo": "Cuenta de la atención",
+      "erro": "No se pudo cargar la cuenta de la atención.",
+      "erroAoAcertar": "No se pudo actualizar la cuenta. Inténtalo de nuevo.",
+      "naFila": "Actualizando la cuenta…",
+      "falha": {
+        "titulo": "La cuenta aún no se actualizó",
+        "generica": "Código {codigo}. Inténtalo de nuevo en unos instantes.",
+        "clienteIndisponivel": "El registro del cliente está inactivo, anonimizado o fusionado. Corrige el registro e inténtalo de nuevo.",
+        "travaOcupada": "La cuenta estaba en uso en la caja en ese instante. Inténtalo de nuevo."
+      },
+      "tentarDeNovo": "Intentar de nuevo",
+      "pendencias": {
+        "CONTA_CANCELADA": "La cuenta de esta atención fue cancelada.",
+        "CONTA_FECHADA_COM_MUDANCA": "La atención cambió después de que la cuenta se cerró.",
+        "SINAL_A_DECIDIR": "Reserva cancelada con {valor} pagado. ¿Devolver, retener o dejar como crédito?",
+        "PAGO_ACIMA_DA_CONTA": "El cliente pagó {valor} más de lo que cobra la cuenta.",
+        "PAGO_FORA_DA_CONTA": "Hay un pago registrado en esta reserva fuera del financiero.",
+        "ESPELHO_INVALIDO": "Lo pagado en la reserva y en la cuenta no coincide. Habla con soporte.",
+        "RETIRADA_ABAIXO_DO_PAGO": "Un ítem salió de la atención, pero la cuenta ya se pagó por encima de lo que quedaría.",
+        "RETIRADA_COM_DESCONTO": "Un ítem salió de la atención y la cuenta tenía descuento. Revisa el descuento.",
+        "ANTES_DO_FINANCEIRO": "Esta atención es de antes de que la clínica empezara a usar el financiero."
+      },
+      "abrirNovaConta": "Abrir nueva cuenta",
+      "abrirConta": "Abrir cuenta",
+      "abrirAConta": "Abrir la cuenta",
+      "abrir": "Abrir",
+      "semConta": "Sin cuenta",
+      "semContaTexto": "Esta atención aún no tiene cuenta. Ábrela para cobrar en la caja.",
+      "numero": "Cuenta n.º {numero}",
+      "itensSemPreco": "{n} ítem sin precio: revisa el valor antes de cobrar | {n} ítems sin precio: revisa el valor antes de cobrar",
+      "quantidadeVezes": "{quantidade} × {valor}",
+      "outras": "Otras cuentas de esta atención",
+      "fechar": "Cerrar",
+      "irParaOCaixa": "Ir a la caja"
     }
   }
 }

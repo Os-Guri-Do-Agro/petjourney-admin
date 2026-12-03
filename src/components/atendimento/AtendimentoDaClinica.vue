@@ -12,7 +12,8 @@
  *   de corrigir) e o resumo para o app (liberar).
  * - **Anulado**: leitura, com o motivo.
  *
- * A recepção não chega aqui (a rota pede `prontuario.ler`); a enfermagem lê.
+ * A recepção não chega aqui (a rota pede `prontuario.ler`); a enfermagem lê. Quem também tem
+ * `caixa.operar` vê o botão "Conta": a conta que nasceu sozinha, levada ao caixa (PJ-BGISGY).
  */
 import Button from 'primevue/button'
 import Menu from 'primevue/menu'
@@ -54,6 +55,7 @@ import FinalizarAtendimentoGaveta from './FinalizarAtendimentoGaveta.vue'
 import PreConsultaNoAtendimento from './PreConsultaNoAtendimento.vue'
 import ReceitaDoAtendimento from './ReceitaDoAtendimento.vue'
 import DocumentosDoPaciente from '@/components/documentos/DocumentosDoPaciente.vue'
+import ContaDoAtendimentoGaveta from '@/components/financeiro/ContaDoAtendimentoGaveta.vue'
 import LaudosDoAtendimento from '@/components/documentos/LaudosDoAtendimento.vue'
 import { ABAS, type AbaDoAtendimento } from './rascunho-do-atendimento'
 import { useEdicaoDoAtendimento } from './useEdicaoDoAtendimento'
@@ -79,6 +81,9 @@ const podeLiberar = computed(() => clinicaEscreve.value && store.temPermissao('r
 const podeMarcarRetorno = computed(
   () => clinicaEscreve.value && store.temPermissao('agenda.escrever'),
 )
+/** A conta do atendimento é do caixa: quem não opera o caixa (o veterinário) não vê o botão. */
+const podeVerConta = computed(() => store.temPermissao('caixa.operar'))
+const contaAberta = ref(false)
 
 const edicao = useEdicaoDoAtendimento(id, { parceiroQuery, podeEscrever })
 const { atendimento, rascunho, gravacao } = edicao
@@ -555,6 +560,16 @@ const aguardaSelo = computed(
         @click="menu?.toggle($event)"
       />
       <Menu ref="menu" :model="itensDoMenu" popup />
+      <Button
+        v-if="podeVerConta"
+        type="button"
+        icon="ph ph-receipt"
+        :label="t('financeiro.contaDaOrigem.botao')"
+        severity="secondary"
+        outlined
+        data-botao-conta
+        @click="contaAberta = true"
+      />
       <template v-if="atendimento.status === 'FINALIZADO'">
         <Button
           v-if="podeFinalizar"
@@ -877,6 +892,11 @@ const aguardaSelo = computed(
           @marcar-retorno="marcar"
           @adendo="pedirAdendo"
           @fechou="concluidoFechou"
+        />
+        <ContaDoAtendimentoGaveta
+          v-if="podeVerConta"
+          v-model:visible="contaAberta"
+          :atendimento-id="atendimento.id"
         />
         <AdendoGaveta
           v-model:visible="adendoAberto"
