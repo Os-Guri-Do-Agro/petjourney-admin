@@ -10252,7 +10252,8 @@
       "vacinas": "Vacunas",
       "financeiro": "Finanzas",
       "caixa": "Caja",
-      "repasses": "Repasses"
+      "repasses": "Repasses",
+      "notasFiscais": "Facturas"
     },
     "hotel": {
       "rotulo": "Hotel",
@@ -10312,7 +10313,8 @@
       "pix": "Pix",
       "fornecedores": "Proveedores",
       "aPagar": "Por pagar",
-      "regrasDeRepasse": "Reglas"
+      "regrasDeRepasse": "Reglas",
+      "configuracaoFiscal": "Configuración"
     },
     "abasAria": "Pantallas de {destino}",
     "secoes": {
@@ -18237,6 +18239,181 @@
         "ativoDica": "Desactivado, sale de la lista del mostrador; lo que ya debe sigue en la agenda de cobros.",
         "salvar": "Guardar",
         "criar": "Registrar convenio"
+      }
+    },
+    "fiscal": {
+      "erro": "No se pudo cargar la configuración fiscal.",
+      "resumoDaTela": "Lo que la clínica configura una vez para emitir la factura de servicio.",
+      "pronta": "Lista para emitir facturas",
+      "naoPronta": "Falta poco para emitir facturas",
+      "editar": "Editar",
+      "editarParte": "Editar: {parte}",
+      "falta": {
+        "rotulo": "Falta: {itens}",
+        "configuracao": "configuración",
+        "itemListaServico": "servicio de la lista",
+        "provedor": "emisor de facturas",
+        "credencial": "token del emisor"
+      },
+      "checklist": {
+        "dados": {
+          "titulo": "Completa los datos fiscales",
+          "texto": "CNPJ, inscripción municipal, régimen, municipio, el servicio y el ISS.",
+          "acao": "Completar los datos fiscales"
+        },
+        "token": {
+          "titulo": "Pega el token del emisor",
+          "texto": "El token de Focus NFe, del mismo ambiente de la configuración.",
+          "acao": "Pegar el token"
+        },
+        "teste": {
+          "titulo": "Emite una factura de prueba",
+          "texto": "En homologación, emite la factura de una cuenta cerrada. Si funciona, pasa a producción."
+        }
+      },
+      "avisos": {
+        "CNPJ_ALFANUMERICO_NAO_SUPORTADO": "El emisor aún no acepta CNPJ con letras. Mientras tanto, emite por el portal de la municipalidad (o el Emisor Nacional)."
+      },
+      "regime": {
+        "MEI": "MEI",
+        "SIMPLES_NACIONAL": "Simples Nacional",
+        "LUCRO_PRESUMIDO": "Lucro presumido",
+        "LUCRO_REAL": "Lucro real"
+      },
+      "item": {
+        "05_01": "Medicina veterinaria",
+        "05_02": "Hospital veterinario",
+        "05_08": "Baño, peluquería, hospedaje y cuidado de animales"
+      },
+      "ambiente": {
+        "HOMOLOGACAO": "Homologación",
+        "PRODUCAO": "Producción"
+      },
+      "ambienteMinusculo": {
+        "HOMOLOGACAO": "homologación",
+        "PRODUCAO": "producción"
+      },
+      "ambienteDica": {
+        "HOMOLOGACAO": "Homologación: las facturas son de prueba, sin valor fiscal.",
+        "PRODUCAO": "Producción: las facturas valen de verdad."
+      },
+      "resumo": {
+        "municipio": "{nome} ({uf})",
+        "codigoIbge": "Código IBGE {codigo} ({uf})",
+        "aliquotaRetido": "{pct}, retenido cuando el cliente es empresa",
+        "semTexto": "Ninguno"
+      },
+      "dados": {
+        "titulo": "Datos fiscales",
+        "descricao": "Los datos de la clínica que van en toda factura. Pregunta al contador lo que no sepas.",
+        "vazio": "Nada guardado aún. Empieza por los datos de la clínica: son tres pasos.",
+        "salvos": "Datos fiscales guardados",
+        "erro": "No se pudieron guardar los datos fiscales.",
+        "salvar": "Guardar los datos fiscales",
+        "passos": {
+          "rotulo": "Pasos de los datos fiscales",
+          "clinica": "La clínica",
+          "servico": "El servicio y el ISS",
+          "numeracao": "Numeración y ambiente"
+        },
+        "cnpj": "CNPJ",
+        "cnpjDica": "El mismo del registro de la clínica. Puede ser el nuevo, con letras.",
+        "cnpjInvalido": "Este CNPJ no coincide. Revisa los 14 caracteres.",
+        "razaoSocial": "Razón social",
+        "obrigatorio": "Completa este campo.",
+        "nomeFantasia": "Nombre comercial",
+        "inscricaoMunicipal": "Inscripción municipal",
+        "regime": "Régimen tributario",
+        "escolha": "Elige",
+        "inscricaoERegime": "Escribe la inscripción municipal (letras, números, punto, barra o guion) y elige el régimen.",
+        "regimeDica": "El régimen y la inscripción están en la tarjeta del CNPJ o con el contador.",
+        "municipio": "Municipio",
+        "uf": "Estado",
+        "cidade": "Ciudad",
+        "cidadeEscolha": "Elige la ciudad",
+        "ufAntes": "Elige el estado antes",
+        "codigoIbge": "Código IBGE del municipio",
+        "codigoIbgeE": "Código IBGE {codigo}",
+        "semIbge": "No se pudieron buscar las ciudades ahora. Escribe el código IBGE del municipio (7 números).",
+        "municipioObrigatorio": "Elige el estado y la ciudad de la clínica.",
+        "item": "Servicio de la lista nacional",
+        "itemDica": "Toda la factura sale con este servicio. Si la cuenta tiene ítems de otro, la vista previa avisa.",
+        "aliquota": "Alícuota del ISS",
+        "cnae": "CNAE",
+        "aliquotaECnae": "La alícuota va de 0 % a 5 %; el CNAE tiene 7 números.",
+        "aliquotaDica": "En el Simples, la del Anexo III que informa el contador; en el MEI, 0 %.",
+        "issRetido": "ISS retenido por el cliente empresa",
+        "issRetidoDica": "Solo vale para factura a CNPJ de empresa; la persona física nunca retiene.",
+        "codigoServicoMunicipal": "Código del servicio en el municipio",
+        "codigoServicoMunicipalDica": "Solo si la municipalidad lo pide.",
+        "textoPadrao": "Texto al final de toda factura",
+        "textoPadraoExemplo": "Responsable técnica: Dra. Ana, CRMV-SP 12345.",
+        "textoPadraoDica": "Hasta 500 caracteres.",
+        "numeracao": "Numeración de la factura",
+        "serie": "Serie",
+        "proximoNumero": "Próximo número",
+        "serieENumero": "La serie va de 1 a {max} y el próximo número empieza en 1.",
+        "numeracaoDica": "Si la clínica ya emitía por otro sistema en la misma serie, informa el último número usado + 1. Si no, deja 1.",
+        "ambiente": "Ambiente",
+        "trocouAmbiente": "Cambiar el ambiente pide el token del nuevo ambiente: Focus da un token para cada uno.",
+        "motivo": {
+          "CNPJ_INVALIDO": "Este CNPJ no coincide. Revisa los 14 caracteres.",
+          "CNPJ_DIFERENTE_DO_CADASTRO": "Usa el CNPJ del registro de la clínica (Perfil).",
+          "SERIE_INVALIDA": "La serie va de 1 a {max}.",
+          "NUMERO_PARA_TRAS": "El próximo número no retrocede: el actual es {atual}."
+        },
+        "etapas": {
+          "clinica": "La clínica",
+          "servico": "Servicio e ISS",
+          "numeracao": "Numeración"
+        }
+      },
+      "token": {
+        "titulo": "Token del emisor",
+        "descricao": "La clínica emite por su propia cuenta en Focus NFe; el certificado digital queda allí.",
+        "terminadoEm": "Token terminado en {final}, guardado el {quando}",
+        "ilegivel": "Hay que pegar el token de nuevo.",
+        "testar": "Probar de nuevo",
+        "remover": "Quitar",
+        "indisponivel": "El emisor de facturas no respondió ahora. El token se guardó sin verificación.",
+        "trocar": "Cambiar el token de {ambiente}",
+        "colar": "Token de {ambiente}",
+        "placeholder": "Pega aquí el token copiado de Focus",
+        "salvar": "Guardar token",
+        "dica": "El token se verifica con el emisor antes de guardarse y nunca vuelve a la pantalla.",
+        "salveOsDados": "Guarda los datos fiscales antes de pegar el token.",
+        "salvo": "Token guardado y verificado",
+        "aceito": "El emisor aceptó el token",
+        "erro": "No se pudo guardar el token.",
+        "erroAoTestar": "No se pudo probar el token.",
+        "recusado": {
+          "HOMOLOGACAO": "El emisor rechazó el token. Revisa que copiaste el token de homologación.",
+          "PRODUCAO": "El emisor rechazó el token. Revisa que copiaste el token de producción."
+        },
+        "colarDeNovo": "Pega el token de nuevo para probarlo.",
+        "removido": "Token quitado",
+        "erroAoRemover": "No se pudo quitar el token.",
+        "removerTitulo": "¿Quitar el token?",
+        "removerTexto": "La emisión de facturas se detiene hasta pegar otro token."
+      },
+      "focus": {
+        "titulo": "Cómo conseguir el token en Focus NFe",
+        "passo1": "Crea la cuenta en Focus NFe (focusnfe.com.br) y contrata el plan de NFS-e.",
+        "passo2": "En el panel de Focus, registra la empresa (el CNPJ de la clínica), envía el certificado digital A1 (el archivo .pfx y la contraseña) y habilita la NFS-e Nacional.",
+        "passo3": "En \"Tokens\", copia el token de homologación, pégalo aquí con el ambiente \"Homologación\" y emite una factura de prueba.",
+        "passo4": "Si funcionó: cambia el ambiente a \"Producción\" y pega el token de producción."
+      },
+      "emissao": {
+        "titulo": "Emisión automática",
+        "descricao": "La factura sale sola cuando la cuenta se cierra.",
+        "emitirAoFechar": "Emitir la factura al cerrar la cuenta",
+        "ligadaDesde": "Emisión automática activada desde {quando}. Vale para las cuentas con cliente que se cierren a partir de entonces.",
+        "ligada": "Emisión automática activada.",
+        "desligada": "Desactivada: la factura de cada cuenta sale con el botón \"Emitir factura\".",
+        "salveAntes": "Guarda los datos fiscales antes.",
+        "ligadaAviso": "Emisión automática activada",
+        "desligadaAviso": "Emisión automática desactivada",
+        "erro": "No se pudo cambiar la emisión automática."
       }
     }
   }

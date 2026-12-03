@@ -10252,7 +10252,8 @@
       "vacinas": "Vaccines",
       "financeiro": "Finance",
       "caixa": "Front desk",
-      "repasses": "Payouts"
+      "repasses": "Payouts",
+      "notasFiscais": "Invoices"
     },
     "hotel": {
       "rotulo": "Hotel",
@@ -10312,7 +10313,8 @@
       "pix": "Pix",
       "fornecedores": "Suppliers",
       "aPagar": "To pay",
-      "regrasDeRepasse": "Rules"
+      "regrasDeRepasse": "Rules",
+      "configuracaoFiscal": "Settings"
     },
     "abasAria": "{destino} screens",
     "secoes": {
@@ -18237,6 +18239,181 @@
         "ativoDica": "When inactive, it leaves the checkout list; what it already owes stays in the receivables schedule.",
         "salvar": "Save",
         "criar": "Add pet plan"
+      }
+    },
+    "fiscal": {
+      "erro": "Couldn't load the tax settings.",
+      "resumoDaTela": "What the clinic sets once to issue service invoices.",
+      "pronta": "Ready to issue invoices",
+      "naoPronta": "Almost ready to issue invoices",
+      "editar": "Edit",
+      "editarParte": "Edit: {parte}",
+      "falta": {
+        "rotulo": "Missing: {itens}",
+        "configuracao": "settings",
+        "itemListaServico": "service code",
+        "provedor": "invoicing provider",
+        "credencial": "provider token"
+      },
+      "checklist": {
+        "dados": {
+          "titulo": "Fill in the tax details",
+          "texto": "CNPJ, municipal registration, tax regime, city, the service and the ISS.",
+          "acao": "Fill in the tax details"
+        },
+        "token": {
+          "titulo": "Paste the provider token",
+          "texto": "The Focus NFe token, for the same environment as the settings.",
+          "acao": "Paste the token"
+        },
+        "teste": {
+          "titulo": "Issue a test invoice",
+          "texto": "In testing, issue the invoice for a closed bill. Once it works, switch to production."
+        }
+      },
+      "avisos": {
+        "CNPJ_ALFANUMERICO_NAO_SUPORTADO": "The provider doesn't accept CNPJs with letters yet. Meanwhile, issue through the city hall portal (or the national issuer)."
+      },
+      "regime": {
+        "MEI": "MEI",
+        "SIMPLES_NACIONAL": "Simples Nacional",
+        "LUCRO_PRESUMIDO": "Presumed profit",
+        "LUCRO_REAL": "Actual profit"
+      },
+      "item": {
+        "05_01": "Veterinary medicine",
+        "05_02": "Veterinary hospital",
+        "05_08": "Bathing, grooming, boarding and pet care"
+      },
+      "ambiente": {
+        "HOMOLOGACAO": "Testing",
+        "PRODUCAO": "Production"
+      },
+      "ambienteMinusculo": {
+        "HOMOLOGACAO": "testing",
+        "PRODUCAO": "production"
+      },
+      "ambienteDica": {
+        "HOMOLOGACAO": "Testing: invoices are tests, with no tax value.",
+        "PRODUCAO": "Production: invoices are real."
+      },
+      "resumo": {
+        "municipio": "{nome} ({uf})",
+        "codigoIbge": "IBGE code {codigo} ({uf})",
+        "aliquotaRetido": "{pct}, withheld when the client is a company",
+        "semTexto": "None"
+      },
+      "dados": {
+        "titulo": "Tax details",
+        "descricao": "The clinic's details that go on every invoice. Ask the accountant about anything you don't know.",
+        "vazio": "Nothing saved yet. Start with the clinic's details: it takes three steps.",
+        "salvos": "Tax details saved",
+        "erro": "Couldn't save the tax details.",
+        "salvar": "Save the tax details",
+        "passos": {
+          "rotulo": "Tax details steps",
+          "clinica": "The clinic",
+          "servico": "Service and ISS",
+          "numeracao": "Numbering and environment"
+        },
+        "cnpj": "CNPJ",
+        "cnpjDica": "The same as in the clinic's profile. It can be the new one, with letters.",
+        "cnpjInvalido": "This CNPJ doesn't check out. Review the 14 characters.",
+        "razaoSocial": "Legal name",
+        "obrigatorio": "Fill in this field.",
+        "nomeFantasia": "Trade name",
+        "inscricaoMunicipal": "Municipal registration",
+        "regime": "Tax regime",
+        "escolha": "Choose",
+        "inscricaoERegime": "Enter the municipal registration (letters, numbers, dot, slash or hyphen) and choose the regime.",
+        "regimeDica": "The regime and the registration are on the CNPJ card or with the accountant.",
+        "municipio": "City",
+        "uf": "State",
+        "cidade": "City",
+        "cidadeEscolha": "Choose the city",
+        "ufAntes": "Choose the state first",
+        "codigoIbge": "City IBGE code",
+        "codigoIbgeE": "IBGE code {codigo}",
+        "semIbge": "Couldn't look up the cities right now. Enter the city's IBGE code (7 digits).",
+        "municipioObrigatorio": "Choose the clinic's state and city.",
+        "item": "National service code",
+        "itemDica": "The whole invoice uses this service. If the bill has items of another one, the preview warns you.",
+        "aliquota": "ISS rate",
+        "cnae": "CNAE",
+        "aliquotaECnae": "The rate goes from 0% to 5%; the CNAE has 7 digits.",
+        "aliquotaDica": "Under Simples, the Annex III rate the accountant gives you; under MEI, 0%.",
+        "issRetido": "ISS withheld by a company client",
+        "issRetidoDica": "Only applies to invoices to a company CNPJ; individuals never withhold.",
+        "codigoServicoMunicipal": "City service code",
+        "codigoServicoMunicipalDica": "Only if the city hall asks for it.",
+        "textoPadrao": "Text at the end of every invoice",
+        "textoPadraoExemplo": "Technical lead: Dr. Ana, CRMV-SP 12345.",
+        "textoPadraoDica": "Up to 500 characters.",
+        "numeracao": "Invoice numbering",
+        "serie": "Series",
+        "proximoNumero": "Next number",
+        "serieENumero": "The series goes from 1 to {max} and the next number starts at 1.",
+        "numeracaoDica": "If the clinic already issued through another system in the same series, enter the last number used + 1. If not, leave 1.",
+        "ambiente": "Environment",
+        "trocouAmbiente": "Changing the environment needs the token for the new one: Focus gives one token per environment.",
+        "motivo": {
+          "CNPJ_INVALIDO": "This CNPJ doesn't check out. Review the 14 characters.",
+          "CNPJ_DIFERENTE_DO_CADASTRO": "Use the CNPJ in the clinic's profile.",
+          "SERIE_INVALIDA": "The series goes from 1 to {max}.",
+          "NUMERO_PARA_TRAS": "The next number can't go back: the current one is {atual}."
+        },
+        "etapas": {
+          "clinica": "Clinic",
+          "servico": "Service and ISS",
+          "numeracao": "Numbering"
+        }
+      },
+      "token": {
+        "titulo": "Provider token",
+        "descricao": "The clinic issues through its own Focus NFe account; the digital certificate stays there.",
+        "terminadoEm": "Token ending in {final}, saved on {quando}",
+        "ilegivel": "The token needs to be pasted again.",
+        "testar": "Test again",
+        "remover": "Remove",
+        "indisponivel": "The invoicing provider didn't respond right now. The token was saved without being checked.",
+        "trocar": "Replace the {ambiente} token",
+        "colar": "{ambiente} token",
+        "placeholder": "Paste the token copied from Focus here",
+        "salvar": "Save token",
+        "dica": "The token is checked with the provider before saving and never comes back to the screen.",
+        "salveOsDados": "Save the tax details before pasting the token.",
+        "salvo": "Token saved and checked",
+        "aceito": "The provider accepted the token",
+        "erro": "Couldn't save the token.",
+        "erroAoTestar": "Couldn't test the token.",
+        "recusado": {
+          "HOMOLOGACAO": "The provider refused the token. Check that you copied the testing token.",
+          "PRODUCAO": "The provider refused the token. Check that you copied the production token."
+        },
+        "colarDeNovo": "Paste the token again to test it.",
+        "removido": "Token removed",
+        "erroAoRemover": "Couldn't remove the token.",
+        "removerTitulo": "Remove the token?",
+        "removerTexto": "Invoicing stops until another token is pasted."
+      },
+      "focus": {
+        "titulo": "How to get the token from Focus NFe",
+        "passo1": "Create an account at Focus NFe (focusnfe.com.br) and subscribe to the NFS-e plan.",
+        "passo2": "In the Focus dashboard, register the company (the clinic's CNPJ), upload the A1 digital certificate (the .pfx file and its password) and enable the national NFS-e.",
+        "passo3": "Under \"Tokens\", copy the testing token, paste it here with the \"Testing\" environment and issue a test invoice.",
+        "passo4": "Once it works: switch the environment to \"Production\" and paste the production token."
+      },
+      "emissao": {
+        "titulo": "Automatic invoicing",
+        "descricao": "The invoice goes out on its own when the bill closes.",
+        "emitirAoFechar": "Issue the invoice when the bill closes",
+        "ligadaDesde": "Automatic invoicing on since {quando}. It applies to bills with a client that close from then on.",
+        "ligada": "Automatic invoicing on.",
+        "desligada": "Off: each bill's invoice is issued with the \"Issue invoice\" button.",
+        "salveAntes": "Save the tax details first.",
+        "ligadaAviso": "Automatic invoicing on",
+        "desligadaAviso": "Automatic invoicing off",
+        "erro": "Couldn't change automatic invoicing."
       }
     }
   }

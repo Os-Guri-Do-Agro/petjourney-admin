@@ -10252,7 +10252,8 @@
       "vacinas": "Vakcine",
       "financeiro": "Finansije",
       "caixa": "Kasa",
-      "repasses": "Isplate"
+      "repasses": "Isplate",
+      "notasFiscais": "Fakture"
     },
     "hotel": {
       "rotulo": "Hotel",
@@ -10312,7 +10313,8 @@
       "pix": "Pix",
       "fornecedores": "Dobavljači",
       "aPagar": "Za plaćanje",
-      "regrasDeRepasse": "Pravila"
+      "regrasDeRepasse": "Pravila",
+      "configuracaoFiscal": "Podešavanja"
     },
     "abasAria": "Ekrani: {destino}",
     "secoes": {
@@ -18237,6 +18239,181 @@
         "ativoDica": "Kad je deaktivirano, nestaje sa liste na pultu; ono što već duguje ostaje u rasporedu potraživanja.",
         "salvar": "Sačuvaj",
         "criar": "Dodaj osiguranje"
+      }
+    },
+    "fiscal": {
+      "erro": "Poreska podešavanja nije bilo moguće učitati.",
+      "resumoDaTela": "Ono što klinika podesi jednom da bi izdavala fakture za usluge.",
+      "pronta": "Spremno za izdavanje faktura",
+      "naoPronta": "Još malo do izdavanja faktura",
+      "editar": "Izmeni",
+      "editarParte": "Izmeni: {parte}",
+      "falta": {
+        "rotulo": "Nedostaje: {itens}",
+        "configuracao": "podešavanja",
+        "itemListaServico": "šifra usluge",
+        "provedor": "izdavalac faktura",
+        "credencial": "token izdavaoca"
+      },
+      "checklist": {
+        "dados": {
+          "titulo": "Popunite poreske podatke",
+          "texto": "CNPJ, opštinski broj, poreski režim, opština, usluga i ISS.",
+          "acao": "Popuni poreske podatke"
+        },
+        "token": {
+          "titulo": "Nalepite token izdavaoca",
+          "texto": "Token iz Focus NFe, za isto okruženje kao u podešavanjima.",
+          "acao": "Nalepi token"
+        },
+        "teste": {
+          "titulo": "Izdajte probnu fakturu",
+          "texto": "U probnom okruženju izdajte fakturu za zatvoren račun. Kad uspe, pređite na produkciju."
+        }
+      },
+      "avisos": {
+        "CNPJ_ALFANUMERICO_NAO_SUPORTADO": "Izdavalac još ne prihvata CNPJ sa slovima. U međuvremenu izdajte preko portala opštine (ili Nacionalnog izdavaoca)."
+      },
+      "regime": {
+        "MEI": "MEI",
+        "SIMPLES_NACIONAL": "Simples Nacional",
+        "LUCRO_PRESUMIDO": "Pretpostavljena dobit",
+        "LUCRO_REAL": "Stvarna dobit"
+      },
+      "item": {
+        "05_01": "Veterinarska medicina",
+        "05_02": "Veterinarska bolnica",
+        "05_08": "Kupanje, šišanje, smeštaj i čuvanje životinja"
+      },
+      "ambiente": {
+        "HOMOLOGACAO": "Probno",
+        "PRODUCAO": "Produkcija"
+      },
+      "ambienteMinusculo": {
+        "HOMOLOGACAO": "probno okruženje",
+        "PRODUCAO": "produkciju"
+      },
+      "ambienteDica": {
+        "HOMOLOGACAO": "Probno: fakture su probne, bez poreske vrednosti.",
+        "PRODUCAO": "Produkcija: fakture važe stvarno."
+      },
+      "resumo": {
+        "municipio": "{nome} ({uf})",
+        "codigoIbge": "IBGE šifra {codigo} ({uf})",
+        "aliquotaRetido": "{pct}, zadržava ga klijent firma",
+        "semTexto": "Nema"
+      },
+      "dados": {
+        "titulo": "Poreski podaci",
+        "descricao": "Podaci klinike koji idu na svaku fakturu. Pitajte knjigovođu ono što ne znate.",
+        "vazio": "Još ništa nije sačuvano. Počnite od podataka klinike: tri koraka.",
+        "salvos": "Poreski podaci sačuvani",
+        "erro": "Poreske podatke nije bilo moguće sačuvati.",
+        "salvar": "Sačuvaj poreske podatke",
+        "passos": {
+          "rotulo": "Koraci poreskih podataka",
+          "clinica": "Klinika",
+          "servico": "Usluga i ISS",
+          "numeracao": "Numeracija i okruženje"
+        },
+        "cnpj": "CNPJ",
+        "cnpjDica": "Isti kao u profilu klinike. Može biti novi, sa slovima.",
+        "cnpjInvalido": "Ovaj CNPJ nije ispravan. Proverite 14 znakova.",
+        "razaoSocial": "Pravni naziv",
+        "obrigatorio": "Popunite ovo polje.",
+        "nomeFantasia": "Trgovački naziv",
+        "inscricaoMunicipal": "Opštinski broj",
+        "regime": "Poreski režim",
+        "escolha": "Izaberite",
+        "inscricaoERegime": "Upišite opštinski broj (slova, brojevi, tačka, kosa crta ili crtica) i izaberite režim.",
+        "regimeDica": "Režim i broj su na kartici CNPJ ili kod knjigovođe.",
+        "municipio": "Opština",
+        "uf": "Država",
+        "cidade": "Grad",
+        "cidadeEscolha": "Izaberite grad",
+        "ufAntes": "Prvo izaberite državu",
+        "codigoIbge": "IBGE šifra opštine",
+        "codigoIbgeE": "IBGE šifra {codigo}",
+        "semIbge": "Gradove trenutno nije moguće pretražiti. Upišite IBGE šifru opštine (7 cifara).",
+        "municipioObrigatorio": "Izaberite državu i grad klinike.",
+        "item": "Usluga sa nacionalne liste",
+        "itemDica": "Cela faktura ide sa ovom uslugom. Ako račun ima stavke druge usluge, pregled upozorava.",
+        "aliquota": "Stopa ISS",
+        "cnae": "CNAE",
+        "aliquotaECnae": "Stopa je od 0% do 5%; CNAE ima 7 cifara.",
+        "aliquotaDica": "U Simples-u, stopa iz Aneksa III koju daje knjigovođa; u MEI, 0%.",
+        "issRetido": "ISS zadržava klijent firma",
+        "issRetidoDica": "Važi samo za fakturu na CNPJ firme; fizičko lice nikad ne zadržava.",
+        "codigoServicoMunicipal": "Šifra usluge u opštini",
+        "codigoServicoMunicipalDica": "Samo ako je opština traži.",
+        "textoPadrao": "Tekst na kraju svake fakture",
+        "textoPadraoExemplo": "Odgovorni veterinar: dr Ana, CRMV-SP 12345.",
+        "textoPadraoDica": "Do 500 znakova.",
+        "numeracao": "Numeracija fakture",
+        "serie": "Serija",
+        "proximoNumero": "Sledeći broj",
+        "serieENumero": "Serija je od 1 do {max}, a sledeći broj počinje od 1.",
+        "numeracaoDica": "Ako je klinika već izdavala preko drugog sistema u istoj seriji, upišite poslednji korišćeni broj + 1. Ako nije, ostavite 1.",
+        "ambiente": "Okruženje",
+        "trocouAmbiente": "Promena okruženja traži token novog okruženja: Focus daje po jedan token za svako.",
+        "motivo": {
+          "CNPJ_INVALIDO": "Ovaj CNPJ nije ispravan. Proverite 14 znakova.",
+          "CNPJ_DIFERENTE_DO_CADASTRO": "Koristite CNPJ iz profila klinike.",
+          "SERIE_INVALIDA": "Serija je od 1 do {max}.",
+          "NUMERO_PARA_TRAS": "Sledeći broj ne može nazad: trenutni je {atual}."
+        },
+        "etapas": {
+          "clinica": "Klinika",
+          "servico": "Usluga i ISS",
+          "numeracao": "Numeracija"
+        }
+      },
+      "token": {
+        "titulo": "Token izdavaoca",
+        "descricao": "Klinika izdaje preko svog naloga u Focus NFe; digitalni sertifikat ostaje tamo.",
+        "terminadoEm": "Token se završava na {final}, sačuvan {quando}",
+        "ilegivel": "Token treba ponovo nalepiti.",
+        "testar": "Testiraj ponovo",
+        "remover": "Ukloni",
+        "indisponivel": "Izdavalac faktura trenutno ne odgovara. Token je sačuvan bez provere.",
+        "trocar": "Zameni token za {ambiente}",
+        "colar": "Token za {ambiente}",
+        "placeholder": "Ovde nalepite token kopiran iz Focus-a",
+        "salvar": "Sačuvaj token",
+        "dica": "Token se proverava kod izdavaoca pre čuvanja i nikad se ne vraća na ekran.",
+        "salveOsDados": "Sačuvajte poreske podatke pre nego što nalepite token.",
+        "salvo": "Token sačuvan i proveren",
+        "aceito": "Izdavalac je prihvatio token",
+        "erro": "Token nije bilo moguće sačuvati.",
+        "erroAoTestar": "Token nije bilo moguće testirati.",
+        "recusado": {
+          "HOMOLOGACAO": "Izdavalac je odbio token. Proverite da ste kopirali probni token.",
+          "PRODUCAO": "Izdavalac je odbio token. Proverite da ste kopirali produkcijski token."
+        },
+        "colarDeNovo": "Ponovo nalepite token da biste ga testirali.",
+        "removido": "Token uklonjen",
+        "erroAoRemover": "Token nije bilo moguće ukloniti.",
+        "removerTitulo": "Ukloniti token?",
+        "removerTexto": "Izdavanje faktura staje dok se ne nalepi drugi token."
+      },
+      "focus": {
+        "titulo": "Kako dobiti token u Focus NFe",
+        "passo1": "Napravite nalog u Focus NFe (focusnfe.com.br) i ugovorite NFS-e paket.",
+        "passo2": "U Focus panelu registrujte firmu (CNPJ klinike), pošaljite digitalni sertifikat A1 (.pfx fajl i lozinku) i uključite nacionalni NFS-e.",
+        "passo3": "U \"Tokens\" kopirajte probni token, nalepite ga ovde sa okruženjem \"Probno\" i izdajte probnu fakturu.",
+        "passo4": "Kad uspe: promenite okruženje na \"Produkcija\" i nalepite produkcijski token."
+      },
+      "emissao": {
+        "titulo": "Automatsko izdavanje",
+        "descricao": "Faktura se izdaje sama kad se račun zatvori.",
+        "emitirAoFechar": "Izdaj fakturu pri zatvaranju računa",
+        "ligadaDesde": "Automatsko izdavanje uključeno od {quando}. Važi za račune sa klijentom koji se zatvore od tada.",
+        "ligada": "Automatsko izdavanje uključeno.",
+        "desligada": "Isključeno: faktura svakog računa izdaje se dugmetom \"Izdaj fakturu\".",
+        "salveAntes": "Prvo sačuvajte poreske podatke.",
+        "ligadaAviso": "Automatsko izdavanje uključeno",
+        "desligadaAviso": "Automatsko izdavanje isključeno",
+        "erro": "Automatsko izdavanje nije bilo moguće promeniti."
       }
     }
   }

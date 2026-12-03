@@ -250,6 +250,13 @@ export const ROTAS_DOS_MODULOS: readonly RotaDeModulo[] = [
     permissao: 'financeiro.ler',
     integrada: true,
   },
+  /* A nota fiscal de serviço: dono, financeiro e gestão (a recepção não vê). */
+  {
+    prefixo: '/clinica/notas-fiscais',
+    modulo: 'QUALQUER',
+    permissao: 'fiscal.emitir',
+    integrada: true,
+  },
   /* As contas a pagar: só quem lê o financeiro (a recepção não vê). */
   {
     prefixo: '/clinica/financeiro/a-pagar',
