@@ -16995,7 +16995,7 @@
       "tabelaVazia": "A tabela de preços está vazia.",
       "avulso": "Item avulso",
       "paraLancar": "Para lançar ({n})",
-      "escolha": "Toque num item da tabela para pôr na lista.",
+      "escolha": "Toque em um item da tabela para pôr na lista.",
       "descricaoAvulso": "Descrição do item",
       "remover": "Tirar {item} da lista",
       "quantidade": "Quantidade",
@@ -17019,14 +17019,14 @@
       "falta": "Falta receber",
       "valor": "Quanto o cliente paga agora",
       "valorObrigatorio": "Informe quanto o cliente está pagando.",
-      "mistoDica": "Para pagar parte numa forma e parte em outra, receba uma de cada vez.",
+      "mistoDica": "Para pagar parte em uma forma e parte em outra, receba uma de cada vez.",
       "forma": "Como",
       "caixaFechado": "Seu caixa está fechado. Abra com o fundo de troco para receber em dinheiro.",
       "entregue": "Valor entregue pelo cliente",
       "entregueCurto": "O valor entregue é menor que o pagamento.",
       "troco": "Troco",
       "trocoComoCredito": "Deixar o troco como crédito do cliente",
-      "trocoComoCreditoDica": "O troco fica guardado e abate numa próxima conta.",
+      "trocoComoCreditoDica": "O troco fica guardado e abate em uma próxima conta.",
       "semMaquininha": "Nenhuma maquininha cadastrada. Peça a quem cuida do financeiro para cadastrar.",
       "semMaquininhaFinanceiro": "Nenhuma maquininha cadastrada.",
       "irParaMaquininhas": "Cadastrar maquininha",
@@ -17848,7 +17848,7 @@
         "6": "sábado"
       },
       "fimDeSemana": "Vence no {dia}; o banco costuma aceitar até {ate} ({data}).",
-      "feriado": "Vence num feriado; o banco costuma aceitar até {ate} ({data}).",
+      "feriado": "Vence em um feriado; o banco costuma aceitar até {ate} ({data}).",
       "vazio": {
         "titulo": "Nenhuma conta em aberto",
         "texto": "Lance a primeira ou crie uma conta recorrente (aluguel, internet).",
@@ -17994,7 +17994,7 @@
         "saldoDaConta": "Saldo de {conta}: {valor}.",
         "saldoDaGaveta": "Na gaveta do caixa há {valor} em dinheiro.",
         "motivo": {
-          "DATA_FUTURA": "O pagamento não pode ser num dia que ainda não chegou.",
+          "DATA_FUTURA": "O pagamento não pode ser em um dia que ainda não chegou.",
           "DATA_ANTIGA": "O pagamento vai até um ano para trás.",
           "CAIXA_SO_HOJE": "Pela gaveta do caixa, só o pagamento de hoje."
         },
@@ -19474,7 +19474,7 @@
         },
         "previsto": {
           "titulo": "Previsto",
-          "texto": "O que vence em aberto de hoje em diante: as parcelas a receber, as contas a pagar e os meses das contas recorrentes que ainda não foram lançados. Aparece num tom mais suave."
+          "texto": "O que vence em aberto de hoje em diante: as parcelas a receber, as contas a pagar e os meses das contas recorrentes que ainda não foram lançados. Aparece em um tom mais suave."
         },
         "saldo": {
           "titulo": "Saldo projetado",
