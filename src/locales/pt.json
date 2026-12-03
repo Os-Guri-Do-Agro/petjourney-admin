@@ -10253,7 +10253,8 @@
       "financeiro": "Financeiro",
       "caixa": "Caixa",
       "repasses": "Repasses",
-      "notasFiscais": "Notas fiscais"
+      "notasFiscais": "Notas fiscais",
+      "recebiveis": "Recebíveis"
     },
     "hotel": {
       "rotulo": "Hotel",
@@ -10317,7 +10318,8 @@
       "configuracaoFiscal": "Configuração",
       "notasEmitidas": "Notas emitidas",
       "fechamentosDeRepasse": "Fechamentos",
-      "meuRepasse": "Meu repasse"
+      "meuRepasse": "Meu repasse",
+      "agendaDeRecebiveis": "Agenda"
     },
     "abasAria": "Telas de {destino}",
     "secoes": {
@@ -18785,6 +18787,68 @@
         "baixar": "Baixar CSV",
         "feito": "CSV de {mes} baixado",
         "erro": "Não deu para exportar as notas."
+      }
+    },
+    "recebiveis": {
+      "resumo": "Quando o dinheiro do cartão e do convênio cai: o líquido de cada dia, por maquininha e convênio.",
+      "erro": "Não deu para abrir a agenda de recebíveis.",
+      "periodo": {
+        "rotulo": "Período",
+        "d30": "30 dias",
+        "d60": "60 dias",
+        "d90": "90 dias",
+        "d180": "6 meses",
+        "d365": "12 meses"
+      },
+      "origem": {
+        "rotulo": "Origem",
+        "todas": "Todas as maquininhas e convênios",
+        "maquininha": "{nome}",
+        "convenio": "{nome} (convênio)"
+      },
+      "cartao": "Cartão",
+      "convenio": "Convênio",
+      "vencidas": {
+        "titulo": "Recebíveis vencidos sem conciliação",
+        "texto": "{n} parcela vencida, {liquido} de líquido, desde {dia}. A adquirente atrasou ou falta conciliar. | {n} parcelas vencidas, {liquido} de líquido, a mais antiga de {dia}. A adquirente atrasou ou falta conciliar.",
+        "ver": "Ver as vencidas"
+      },
+      "vazio": {
+        "titulo": "Nada a receber de cartão ou convênio neste período",
+        "texto": "As vendas no cartão e no convênio aparecem aqui no dia em que o dinheiro cai, já sem a taxa.",
+        "acao": "Configurar maquininhas e convênios"
+      },
+      "totais": {
+        "liquido": "Líquido a receber",
+        "bruto": "Bruto",
+        "taxa": "Taxas e glosas",
+        "parcelas": "Parcelas"
+      },
+      "truncado": "O período tem recebíveis demais para mostrar todos: escolha um período menor.",
+      "dias": {
+        "titulo": "Dia a dia",
+        "descricao": "O líquido que cai em cada dia. Toque no dia para ver as parcelas.",
+        "vazio": "Nenhuma parcela neste período."
+      },
+      "origens": {
+        "titulo": "Por maquininha e convênio",
+        "descricao": "O período inteiro, de cada origem."
+      },
+      "brutoMenosTaxa": "{bruto} menos {taxa}",
+      "parcelas": "{n} parcela | {n} parcelas",
+      "parcela": {
+        "titulo": "Parcelas",
+        "tituloDoDia": "Parcelas de {dia}",
+        "erro": "Não deu para abrir as parcelas.",
+        "vazio": "Nenhuma parcela aberta aqui.",
+        "semConta": "Sem conta",
+        "nome": "{conta} · parcela {numero} de {de}",
+        "nsu": "NSU {nsu}",
+        "autorizacao": "Autorização {autorizacao}",
+        "semNsu": "NSU e autorização não informados no balcão",
+        "venceuEm": "Venceu em {dia}",
+        "brutoMenosTaxa": "{bruto} menos {taxa} de taxa",
+        "brutoMenosGlosa": "{bruto} menos {taxa} de glosa prevista"
       }
     }
   }

@@ -331,6 +331,18 @@ const CLINICAL_BLOCKS: readonly BlocoDeModulo[] = [
       },
     ],
   },
+  /* O dinheiro do cartão e do convênio: a agenda de recebíveis (financeiro.ler). */
+  {
+    id: 'recebiveis',
+    key: 'espacos.clinica.recebiveis',
+    rotas: [
+      {
+        key: 'espacos.abas.agendaDeRecebiveis',
+        to: '/clinica/recebiveis',
+        icon: 'ph ph-credit-card',
+      },
+    ],
+  },
   /* A nota fiscal de serviço: as notas emitidas e a configuração fiscal (fiscal.emitir). */
   {
     id: 'notas-fiscais',

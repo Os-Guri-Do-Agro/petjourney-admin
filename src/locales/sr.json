@@ -10253,7 +10253,8 @@
       "financeiro": "Finansije",
       "caixa": "Kasa",
       "repasses": "Isplate",
-      "notasFiscais": "Fakture"
+      "notasFiscais": "Fakture",
+      "recebiveis": "Potraživanja"
     },
     "hotel": {
       "rotulo": "Hotel",
@@ -10317,7 +10318,8 @@
       "configuracaoFiscal": "Podešavanja",
       "notasEmitidas": "Izdate fakture",
       "fechamentosDeRepasse": "Obračuni",
-      "meuRepasse": "Moj udeo"
+      "meuRepasse": "Moj udeo",
+      "agendaDeRecebiveis": "Raspored"
     },
     "abasAria": "Ekrani: {destino}",
     "secoes": {
@@ -18785,6 +18787,68 @@
         "baixar": "Preuzmi CSV",
         "feito": "CSV za {mes} preuzet",
         "erro": "Fakture nije bilo moguće izvesti."
+      }
+    },
+    "recebiveis": {
+      "resumo": "Kada stiže novac od kartica i osiguranja: neto iznos za svaki dan, po POS terminalu i osiguranju.",
+      "erro": "Nije moguće otvoriti raspored potraživanja.",
+      "periodo": {
+        "rotulo": "Period",
+        "d30": "30 dana",
+        "d60": "60 dana",
+        "d90": "90 dana",
+        "d180": "6 meseci",
+        "d365": "12 meseci"
+      },
+      "origem": {
+        "rotulo": "Izvor",
+        "todas": "Svi POS terminali i osiguranja",
+        "maquininha": "{nome}",
+        "convenio": "{nome} (osiguranje)"
+      },
+      "cartao": "Kartica",
+      "convenio": "Osiguranje",
+      "vencidas": {
+        "titulo": "Dospela potraživanja bez usklađivanja",
+        "texto": "{n} dospela rata, {liquido} neto, od {dia}. Procesor kasni ili treba uskladiti. | {n} dospele rate, {liquido} neto, najstarija od {dia}. Procesor kasni ili treba uskladiti. | {n} dospelih rata, {liquido} neto, najstarija od {dia}. Procesor kasni ili treba uskladiti.",
+        "ver": "Prikaži dospela"
+      },
+      "vazio": {
+        "titulo": "Nema potraživanja od kartica ili osiguranja u ovom periodu",
+        "texto": "Prodaje karticom i preko osiguranja pojavljuju se ovde na dan kada novac stigne, već bez provizije.",
+        "acao": "Podesi POS terminale i osiguranja"
+      },
+      "totais": {
+        "liquido": "Neto za naplatu",
+        "bruto": "Bruto",
+        "taxa": "Provizije i umanjenja",
+        "parcelas": "Rate"
+      },
+      "truncado": "Period ima previše potraživanja da bi se sva prikazala: izaberite kraći period.",
+      "dias": {
+        "titulo": "Dan po dan",
+        "descricao": "Neto iznos koji stiže svakog dana. Dodirnite dan da vidite rate.",
+        "vazio": "Nema rata u ovom periodu."
+      },
+      "origens": {
+        "titulo": "Po POS terminalu i osiguranju",
+        "descricao": "Ceo period, za svaki izvor."
+      },
+      "brutoMenosTaxa": "{bruto} minus {taxa}",
+      "parcelas": "{n} rata | {n} rate | {n} rata",
+      "parcela": {
+        "titulo": "Rate",
+        "tituloDoDia": "Rate za {dia}",
+        "erro": "Nije moguće otvoriti rate.",
+        "vazio": "Ovde nema otvorenih rata.",
+        "semConta": "Bez računa",
+        "nome": "{conta} · rata {numero} od {de}",
+        "nsu": "NSU {nsu}",
+        "autorizacao": "Autorizacija {autorizacao}",
+        "semNsu": "NSU i autorizacija nisu uneti na šalteru",
+        "venceuEm": "Dospelo {dia}",
+        "brutoMenosTaxa": "{bruto} minus {taxa} provizije",
+        "brutoMenosGlosa": "{bruto} minus {taxa} očekivanog umanjenja"
       }
     }
   }

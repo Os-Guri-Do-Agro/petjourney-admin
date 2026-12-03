@@ -260,6 +260,19 @@ const RECEITA_DA_CLINICA: ReceitaDeDestino[] = [
   },
   {
     /*
+     * O dinheiro do cartão e do convênio (financeiro de dezembro de 2026, guia "repasse", seções 4
+     * e 5): a agenda de recebíveis (quando cai e quanto, já sem a taxa) e, depois, a conciliação
+     * com o que caiu no banco. Só `financeiro.ler`.
+     */
+    id: 'recebiveis',
+    chave: 'espacos.clinica.recebiveis',
+    icone: 'ph ph-credit-card',
+    secao: 'gestao',
+    abas: [{ rota: '/clinica/recebiveis', chave: 'espacos.abas.agendaDeRecebiveis', exata: true }],
+    prefixos: ['/clinica/recebiveis/'],
+  },
+  {
+    /*
      * A nota fiscal de serviço (financeiro de dezembro de 2026, guia "nota fiscal de serviço"): a
      * as notas emitidas (lista, detalhe, PDF e XML) e a configuração fiscal com o token do emissor.
      * Só `fiscal.emitir`.

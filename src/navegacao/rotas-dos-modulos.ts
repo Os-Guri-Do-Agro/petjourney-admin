@@ -260,6 +260,13 @@ export const ROTAS_DOS_MODULOS: readonly RotaDeModulo[] = [
     permissao: 'repasse.proprio',
     integrada: true,
   },
+  /* A agenda de recebíveis do cartão e do convênio (e a conciliação): só quem lê o financeiro. */
+  {
+    prefixo: '/clinica/recebiveis',
+    modulo: 'QUALQUER',
+    permissao: 'financeiro.ler',
+    integrada: true,
+  },
   /* A nota fiscal de serviço: dono, financeiro e gestão (a recepção não vê). */
   {
     prefixo: '/clinica/notas-fiscais',

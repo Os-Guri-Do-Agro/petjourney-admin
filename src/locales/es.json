@@ -10253,7 +10253,8 @@
       "financeiro": "Finanzas",
       "caixa": "Caja",
       "repasses": "Repasses",
-      "notasFiscais": "Facturas"
+      "notasFiscais": "Facturas",
+      "recebiveis": "Cobros"
     },
     "hotel": {
       "rotulo": "Hotel",
@@ -10317,7 +10318,8 @@
       "configuracaoFiscal": "Configuración",
       "notasEmitidas": "Facturas emitidas",
       "fechamentosDeRepasse": "Liquidaciones",
-      "meuRepasse": "Mi participación"
+      "meuRepasse": "Mi participación",
+      "agendaDeRecebiveis": "Agenda"
     },
     "abasAria": "Pantallas de {destino}",
     "secoes": {
@@ -18785,6 +18787,68 @@
         "baixar": "Descargar CSV",
         "feito": "CSV de {mes} descargado",
         "erro": "No se pudieron exportar las facturas."
+      }
+    },
+    "recebiveis": {
+      "resumo": "Cuándo entra el dinero de la tarjeta y del convenio: el neto de cada día, por terminal y convenio.",
+      "erro": "No se pudo abrir la agenda de cobros.",
+      "periodo": {
+        "rotulo": "Período",
+        "d30": "30 días",
+        "d60": "60 días",
+        "d90": "90 días",
+        "d180": "6 meses",
+        "d365": "12 meses"
+      },
+      "origem": {
+        "rotulo": "Origen",
+        "todas": "Todos los terminales y convenios",
+        "maquininha": "{nome}",
+        "convenio": "{nome} (convenio)"
+      },
+      "cartao": "Tarjeta",
+      "convenio": "Convenio",
+      "vencidas": {
+        "titulo": "Cobros vencidos sin conciliar",
+        "texto": "{n} cuota vencida, {liquido} neto, desde el {dia}. La adquirente se atrasó o falta conciliar. | {n} cuotas vencidas, {liquido} neto, la más antigua del {dia}. La adquirente se atrasó o falta conciliar.",
+        "ver": "Ver las vencidas"
+      },
+      "vazio": {
+        "titulo": "Nada por cobrar de tarjeta o convenio en este período",
+        "texto": "Las ventas con tarjeta y convenio aparecen aquí el día en que entra el dinero, ya sin la comisión.",
+        "acao": "Configurar terminales y convenios"
+      },
+      "totais": {
+        "liquido": "Neto por cobrar",
+        "bruto": "Bruto",
+        "taxa": "Comisiones y glosas",
+        "parcelas": "Cuotas"
+      },
+      "truncado": "El período tiene demasiados cobros para mostrarlos todos: elige un período más corto.",
+      "dias": {
+        "titulo": "Día a día",
+        "descricao": "El neto que entra cada día. Toca el día para ver las cuotas.",
+        "vazio": "Ninguna cuota en este período."
+      },
+      "origens": {
+        "titulo": "Por terminal y convenio",
+        "descricao": "El período entero, de cada origen."
+      },
+      "brutoMenosTaxa": "{bruto} menos {taxa}",
+      "parcelas": "{n} cuota | {n} cuotas",
+      "parcela": {
+        "titulo": "Cuotas",
+        "tituloDoDia": "Cuotas del {dia}",
+        "erro": "No se pudieron abrir las cuotas.",
+        "vazio": "Ninguna cuota abierta aquí.",
+        "semConta": "Sin cuenta",
+        "nome": "{conta} · cuota {numero} de {de}",
+        "nsu": "NSU {nsu}",
+        "autorizacao": "Autorización {autorizacao}",
+        "semNsu": "NSU y autorización no informados en el mostrador",
+        "venceuEm": "Venció el {dia}",
+        "brutoMenosTaxa": "{bruto} menos {taxa} de comisión",
+        "brutoMenosGlosa": "{bruto} menos {taxa} de glosa prevista"
       }
     }
   }

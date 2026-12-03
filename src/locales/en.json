@@ -10253,7 +10253,8 @@
       "financeiro": "Finance",
       "caixa": "Front desk",
       "repasses": "Payouts",
-      "notasFiscais": "Invoices"
+      "notasFiscais": "Invoices",
+      "recebiveis": "Receivables"
     },
     "hotel": {
       "rotulo": "Hotel",
@@ -10317,7 +10318,8 @@
       "configuracaoFiscal": "Settings",
       "notasEmitidas": "Issued invoices",
       "fechamentosDeRepasse": "Settlements",
-      "meuRepasse": "My share"
+      "meuRepasse": "My share",
+      "agendaDeRecebiveis": "Schedule"
     },
     "abasAria": "{destino} screens",
     "secoes": {
@@ -18785,6 +18787,68 @@
         "baixar": "Download CSV",
         "feito": "CSV for {mes} downloaded",
         "erro": "Couldn't export the invoices."
+      }
+    },
+    "recebiveis": {
+      "resumo": "When card and insurance money arrives: the net amount each day, by card machine and insurer.",
+      "erro": "Couldn't open the receivables schedule.",
+      "periodo": {
+        "rotulo": "Period",
+        "d30": "30 days",
+        "d60": "60 days",
+        "d90": "90 days",
+        "d180": "6 months",
+        "d365": "12 months"
+      },
+      "origem": {
+        "rotulo": "Source",
+        "todas": "All card machines and insurers",
+        "maquininha": "{nome}",
+        "convenio": "{nome} (insurer)"
+      },
+      "cartao": "Card",
+      "convenio": "Insurer",
+      "vencidas": {
+        "titulo": "Overdue receivables not reconciled",
+        "texto": "{n} overdue instalment, {liquido} net, since {dia}. The acquirer is late or it still needs reconciling. | {n} overdue instalments, {liquido} net, the oldest from {dia}. The acquirer is late or they still need reconciling.",
+        "ver": "See overdue"
+      },
+      "vazio": {
+        "titulo": "Nothing to receive from cards or insurers in this period",
+        "texto": "Card and insurance sales show up here on the day the money arrives, already net of fees.",
+        "acao": "Set up card machines and insurers"
+      },
+      "totais": {
+        "liquido": "Net to receive",
+        "bruto": "Gross",
+        "taxa": "Fees and write-offs",
+        "parcelas": "Instalments"
+      },
+      "truncado": "This period has too many receivables to show them all: choose a shorter period.",
+      "dias": {
+        "titulo": "Day by day",
+        "descricao": "The net amount arriving each day. Tap a day to see the instalments.",
+        "vazio": "No instalments in this period."
+      },
+      "origens": {
+        "titulo": "By card machine and insurer",
+        "descricao": "The whole period, for each source."
+      },
+      "brutoMenosTaxa": "{bruto} minus {taxa}",
+      "parcelas": "{n} instalment | {n} instalments",
+      "parcela": {
+        "titulo": "Instalments",
+        "tituloDoDia": "Instalments on {dia}",
+        "erro": "Couldn't open the instalments.",
+        "vazio": "No open instalments here.",
+        "semConta": "No bill",
+        "nome": "{conta} · instalment {numero} of {de}",
+        "nsu": "NSU {nsu}",
+        "autorizacao": "Authorization {autorizacao}",
+        "semNsu": "NSU and authorization not entered at the desk",
+        "venceuEm": "Due on {dia}",
+        "brutoMenosTaxa": "{bruto} minus {taxa} in fees",
+        "brutoMenosGlosa": "{bruto} minus {taxa} expected write-off"
       }
     }
   }
