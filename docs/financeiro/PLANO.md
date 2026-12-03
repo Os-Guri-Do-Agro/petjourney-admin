@@ -66,10 +66,10 @@ textos em `financeiro.*` nos 6 idiomas.
 | 31 | PJ-KVI0J5 | Boleto e nota na conta a pagar: anexar (PDF, JPG, PNG), abrir pelo link curto, remover, e o clipe na lista | Feito, em teste |
 | 32 | PJ-Y3MAIU | Caixa e banco: saldos até o dia com o total, extrato com o saldo corrido, "Estornar" só no ajuste daqui e o atalho do saldo inicial | Feito, em teste |
 | 33 | PJ-ENQI1Z | Repasses › Regras: por profissional, padrão, por categoria, por item, as futuras e as encerradas; "Mudar" substitui a partir de um dia; JA_VIGENTE e período conferido explicados | Feito, em teste |
+| 34 | PJ-1C88SD | Convênios na Configuração do financeiro: lista com prazo, glosa, CNPJ e contato; cadastro e edição na gaveta; a recepção vê só o nome no balcão | Feito, em teste |
 
 ## Fila (na ordem das dependências)
 
-34. PJ-1C88SD cadastrar convênios
 35. PJ-DHUX1V configuração fiscal e token do emissor
 36. PJ-45LH65 emitir a nota fiscal de serviço da conta
 37. PJ-E856TT notas fiscais emitidas (lista, detalhe, PDF e XML)
