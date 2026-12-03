@@ -67,10 +67,10 @@ textos em `financeiro.*` nos 6 idiomas.
 | 32 | PJ-Y3MAIU | Caixa e banco: saldos até o dia com o total, extrato com o saldo corrido, "Estornar" só no ajuste daqui e o atalho do saldo inicial | Feito, em teste |
 | 33 | PJ-ENQI1Z | Repasses › Regras: por profissional, padrão, por categoria, por item, as futuras e as encerradas; "Mudar" substitui a partir de um dia; JA_VIGENTE e período conferido explicados | Feito, em teste |
 | 34 | PJ-1C88SD | Convênios na Configuração do financeiro: lista com prazo, glosa, CNPJ e contato; cadastro e edição na gaveta; a recepção vê só o nome no balcão | Feito, em teste |
+| 35 | PJ-DHUX1V | Notas fiscais › Configuração: o que falta para emitir, dados fiscais em gaveta de 3 passos (município pelo IBGE), token do emissor (só o final), emissão automática | Feito, em teste |
 
 ## Fila (na ordem das dependências)
 
-35. PJ-DHUX1V configuração fiscal e token do emissor
 36. PJ-45LH65 emitir a nota fiscal de serviço da conta
 37. PJ-E856TT notas fiscais emitidas (lista, detalhe, PDF e XML)
 38. PJ-KTUUW0 cancelar uma nota fiscal
