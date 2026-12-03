@@ -17,7 +17,7 @@ durante o teste (e perde no fim). O hotel da conta demo está desligado (só con
 | **Caixa** | Dia a dia | `caixa.operar` (recepção, financeiro, gestão, dono) | Contas, Meu caixa, A receber, Preços |
 | **Financeiro** | Gestão | `financeiro.ler` (financeiro e dono) | Resumo, A pagar, Caixa e banco, Relatórios |
 | **Repasses** | Gestão | `financeiro.ler`; "Meu repasse" com `repasse.proprio` | Fechamentos, Regras, Meu repasse |
-| **Recebíveis** | Gestão | `financeiro.ler` | Agenda (e a conciliação, nos cards seguintes) |
+| **Recebíveis** | Gestão | `financeiro.ler` | Agenda e Conciliação (dar baixa e desfazer com `financeiro.gerir`; o extrato, no card seguinte) |
 | **Notas fiscais** | Gestão | `fiscal.emitir` | Notas, Configuração fiscal |
 
 A configuração do financeiro (contas da clínica, maquininhas, convênios, chaves Pix, plano de contas)
@@ -78,13 +78,13 @@ textos em `financeiro.*` nos 6 idiomas.
 | 42 | PJ-YYRYTI | Repasses › Fechamentos: resumo e "se fechar agora" por profissional, abrir (o primeiro com início), conferir as linhas (estorno em vermelho), fechar só depois do período, pagar (conta padrão ou dinheiro) e cancelar o mais recente | Feito, em teste |
 | 43 | PJ-OO96QR | Repasses › Meu repasse (repasse.proprio): resumo em conferência, conferido, último pago e pago no ano; linhas por fechamento (estorno marcado), período de 30 dias a 12 meses com "carregar mais"; login sem ficha vê o aviso | Feito, em teste |
 | 44 | PJ-6SCBRN | Recebíveis › Agenda (destino novo): período e origem no alto, vencidas sem conciliação em destaque, totais, dia a dia e quadro por maquininha e convênio; parcelas do dia na gaveta com NSU, autorização, bandeira e a conta. O contrato ainda tipa a parcela como a do crediário (tipo local, anotado no card) | Feito, em teste |
+| 45 | PJ-B5LI85 | Recebíveis › Conciliação: lotes a conciliar (vencidos, de hoje e próximos) e conciliadas; a gaveta dá baixa com o previsto da tela (pelo lote, pelas parcelas ou em blocos de 50), confirma a diferença acima de R$ 1,00, relê o lote que mudou; o desfazer pede motivo e vai de 25 em 25 | Feito, em teste |
 
 ## Fila (na ordem das dependências)
 
 > Retomado em 03/12/2026, depois da pausa. O dev não tem token da Focus NFe: a emissão real
 > (autorizada, PDF, XML, cancelar) fica com a resposta simulada e "não conferido com token real".
 
-45. PJ-B5LI85 conciliar o que caiu no banco
 46. PJ-0Y53MY ler o extrato da maquininha e sugerir a conciliação
 47. PJ-2PH1SL contas a pagar que se repetem todo mês
 48. PJ-3BCTOP saldo inicial e ajuste pela diferença do extrato
