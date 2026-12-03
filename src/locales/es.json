@@ -18857,7 +18857,8 @@
         "vista": {
           "rotulo": "Qué ver",
           "aconciliar": "Por conciliar",
-          "conciliadas": "Conciliadas"
+          "conciliadas": "Conciliadas",
+          "extrato": "Por el extracto"
         },
         "horizonte": {
           "rotulo": "Vencimiento",
@@ -18980,6 +18981,53 @@
           "naoLiquidada": "Una de las cuotas ya no está conciliada. La lista se actualizó.",
           "periodoFechado": "Finanzas cerró este período: no se puede deshacer.",
           "parcial": "{n} cuota ya se deshizo; las demás siguen conciliadas. | {n} cuotas ya se deshicieron; las demás siguen conciliadas."
+        },
+        "extrato": {
+          "titulo": "Leer el extracto",
+          "descricao": "Elige el extracto del banco o del datáfono en OFX o CSV. La pantalla muestra lo que coincide con cada línea; nada se da de baja sin tu clic.",
+          "escolher": "Elegir el extracto",
+          "outro": "Elegir otro extracto",
+          "limites": "OFX o CSV, hasta {caracteres} caracteres, {linhas} movimientos y {dias} días.",
+          "lendo": "Leyendo {nome}…",
+          "naoDeu": "No se pudo leer este extracto",
+          "invalido": {
+            "FORMATO": "El archivo no parece un extracto OFX o CSV. Descarga el extracto en el sitio del banco o del datáfono en uno de esos formatos.",
+            "VAZIO": "El archivo está vacío o no tiene ningún movimiento.",
+            "TAMANHO": "El archivo supera los {caracteres} caracteres. Descarga un período más corto.",
+            "LINHAS_DEMAIS": "El extracto tiene más de {linhas} movimientos. Descarga un período más corto.",
+            "PERIODO_LONGO": "El extracto cubre más de {dias} días. Descarga un período más corto."
+          },
+          "erro": "No se pudo leer el extracto ahora. Inténtalo de nuevo.",
+          "arquivo": "Archivo",
+          "lancamentos": "Movimientos",
+          "creditos": "Créditos",
+          "casados": "Con sugerencia",
+          "exatos": "Exactos",
+          "linhas": "Líneas del extracto",
+          "nadaSemClique": "Revisa la sugerencia de cada línea y haz clic en Liquidar en lo que llegó. Las salidas y los créditos sin sugerencia quedan como están.",
+          "filtro": {
+            "rotulo": "Qué líneas",
+            "todas": "Todas ({n})",
+            "comSugestao": "Con sugerencia ({n})"
+          },
+          "semCasamento": "Ninguna línea de este extracto coincide con un cobro pendiente. Comprueba que el período del extracto incluya los vencimientos de la agenda.",
+          "semDescricao": "Movimiento sin descripción",
+          "tipo": {
+            "LOTE": "Lote del día",
+            "PARCELA": "Cuota"
+          },
+          "vence": "vence {dia}",
+          "exata": "Importe exacto",
+          "comDiferenca": "Diferencia de {valor}",
+          "previsto": "Previsto {valor}",
+          "debito": "Salida del banco: no entra en la conciliación.",
+          "semSugestao": "Ningún cobro pendiente coincide con este crédito.",
+          "liquidada": "Liquidada",
+          "liquidar": "Liquidar",
+          "agoraNao": "Ahora no",
+          "alterado": "El lote cambió después de la lectura. Lee el extracto de nuevo para ver el previsto actual.",
+          "jaTeveBaixa": "Estas cuotas ya se dieron de baja. Míralas en Conciliadas.",
+          "periodoFechado": "Las finanzas de este período están cerradas: no se puede dar de baja en esta fecha."
         }
       }
     }

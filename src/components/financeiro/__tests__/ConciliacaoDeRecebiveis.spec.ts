@@ -5,10 +5,14 @@
  * ensina e as conciliadas com o desfazer. A gaveta: o previsto vai sempre junto; todas marcadas
  * vai pelo lote, algumas pelas parcelas; a diferença acima de R$ 1,00 pede confirmação; o lote que
  * mudou relê; mais de 50 vai em blocos. O desfazer: motivo de 10 letras e pedaços de 25.
+ * O extrato (PJ-0Y53MY): lê o arquivo, mostra a sugestão de cada linha, liquida só no clique (com
+ * os `parcelaIds`, o previsto, o valor e o dia da linha) e manda o lote grande para a gaveta.
  */
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import Checkbox from 'primevue/checkbox'
 import PrimeVue from 'primevue/config'
+import DatePicker from 'primevue/datepicker'
+import FileUpload from 'primevue/fileupload'
 import InputNumber from 'primevue/inputnumber'
 import SelectButton from 'primevue/selectbutton'
 import Textarea from 'primevue/textarea'
@@ -20,14 +24,18 @@ import { ApiError } from '@/service/api'
 import {
   blocosDaLiquidacao,
   emPedacos,
+  formatoDoExtrato,
   type AgendaDeRecebiveis as Agenda,
+  type CasamentoDoExtrato,
   type ParcelaDoRecebivel,
+  type ResultadoDoExtrato,
 } from '@/service/parceiro/financeiro-recebiveis-service'
 
 import { lerChaveDoLote, lotesConciliados, type LoteConciliado } from '../conciliacao'
 import ConciliacaoDeRecebiveis from '../ConciliacaoDeRecebiveis.vue'
 import ConciliarLoteGaveta from '../ConciliarLoteGaveta.vue'
 import DesfazerConciliacaoGaveta from '../DesfazerConciliacaoGaveta.vue'
+import ExtratoDaConciliacao from '../ExtratoDaConciliacao.vue'
 
 type Recebiveis = typeof import('@/service/parceiro/financeiro-recebiveis-service')
 type Financeiro = typeof import('@/service/parceiro/financeiro-service')
@@ -38,6 +46,7 @@ const recebiveis = vi.hoisted(() => ({
   todasAsParcelasDosRecebiveis: vi.fn<Recebiveis['todasAsParcelasDosRecebiveis']>(),
   liquidarRecebiveis: vi.fn<Recebiveis['liquidarRecebiveis']>(),
   desfazerConciliacao: vi.fn<Recebiveis['desfazerConciliacao']>(),
+  lerExtrato: vi.fn<Recebiveis['lerExtrato']>(),
 }))
 const financeiro = vi.hoisted(() => ({
   listarMaquininhas: vi.fn<Financeiro['listarMaquininhas']>(),
@@ -324,6 +333,7 @@ async function tela() {
         },
         ConciliarLoteGaveta: true,
         DesfazerConciliacaoGaveta: true,
+        ExtratoDaConciliacao: true,
       },
     },
   })
@@ -422,8 +432,8 @@ describe('Conciliação (a tela)', () => {
 
 /* ------------------------------------------------------------------------------ a gaveta */
 
-async function gavetaDoLote(chave = '2026-12-03~maq:m1') {
-  rota.query = { lote: chave }
+async function gavetaDoLote(chave = '2026-12-03~maq:m1', extra: Record<string, string> = {}) {
+  rota.query = { lote: chave, ...extra }
   const wrapper = mount(ConciliarLoteGaveta, {
     props: {
       hoje: '2026-12-03',
@@ -668,5 +678,257 @@ describe('o desfazer', () => {
     expect(pedidos.every((c) => c.motivo === 'Dei baixa no lote errado')).toBe(true)
     expect(w.emitted('mudou')).toHaveLength(1)
     expect(w.emitted('update:visible')?.[0]).toEqual([false])
+  })
+})
+
+/* ------------------------------------------------------------------------------ o extrato */
+
+function casamento(extra: Partial<CasamentoDoExtrato> = {}): CasamentoDoExtrato {
+  return {
+    tipo: 'LOTE',
+    exato: true,
+    origem: { tipo: 'CARTAO', id: 'm1' },
+    vencimento: '2026-12-04',
+    quantidade: 1,
+    parcelaIds: ['p1'],
+    previstoCentavos: 4901,
+    diferencaCentavos: 0,
+    ...extra,
+  }
+}
+
+function lido(c: CasamentoDoExtrato = casamento()): ResultadoDoExtrato {
+  return {
+    lancamentos: 3,
+    creditos: 2,
+    casados: 1,
+    exatos: c.exato ? 1 : 0,
+    linhas: [
+      {
+        linha: 2,
+        data: '2026-12-03',
+        valorCentavos: c.previstoCentavos + c.diferencaCentavos,
+        descricao: 'STONE PAGAMENTOS',
+        idExterno: null,
+        casamento: c,
+      },
+      { linha: 3, data: '2026-12-03', valorCentavos: -350, descricao: 'Tarifa', casamento: null },
+      { linha: 4, data: '2026-12-02', valorCentavos: 12000, descricao: '', casamento: null },
+    ],
+  }
+}
+
+async function extrato() {
+  const wrapper = mount(ExtratoDaConciliacao, {
+    props: { maquininhas: [{ ...STONE, ativa: true } as never], convenios: [] },
+    global,
+  })
+  montados.push(wrapper)
+  await flushPromises()
+  return wrapper
+}
+
+async function escolher(w: VueWrapper, arquivo: File) {
+  w.findComponent(FileUpload).vm.$emit('uploader', { files: [arquivo] })
+  await flushPromises()
+  /* O FileReader responde fora do ciclo do Vue. */
+  await vi.waitFor(() => expect(w.find('[data-lendo]').exists()).toBe(false))
+  await flushPromises()
+}
+
+const CSV = 'data;descricao;valor\n03/12/2026;STONE PAGAMENTOS;49,01\n'
+
+describe('a conciliação pelo extrato', () => {
+  it('o formato vem do cabeçalho ou da extensão; o resto é CSV', () => {
+    expect(formatoDoExtrato('extrato.txt', 'OFXHEADER:100\nDATA:OFXSGML')).toBe('OFX')
+    expect(formatoDoExtrato('extrato.ofx', '')).toBe('OFX')
+    expect(formatoDoExtrato('extrato.csv', CSV)).toBe('CSV')
+  })
+
+  it('lê o arquivo e mostra a sugestão, as saídas e os créditos sem sugestão', async () => {
+    recebiveis.lerExtrato.mockResolvedValue(lido())
+    const w = await extrato()
+    await escolher(w, new File([CSV], 'extrato.csv', { type: 'text/csv' }))
+
+    expect(recebiveis.lerExtrato).toHaveBeenCalledWith(
+      { formato: 'CSV', conteudo: CSV },
+      { parceiroId: 'p1' },
+    )
+    expect(texto(w.find('[data-resumo-do-extrato]'))).toBe(
+      'Arquivo extrato.csv Lançamentos 3 Créditos 2 Com sugestão 1 Exatos 1',
+    )
+    const linha = w.find('[data-linha="2"]')
+    expect(texto(linha)).toContain('STONE PAGAMENTOS')
+    expect(texto(linha.find('[data-valor]'))).toBe('+R$ 49,01')
+    expect(texto(linha.find('[data-sugestao]'))).toContain(
+      'Lote do dia · Stone balcão · vence sex., 04/12/2026 · 1 parcela',
+    )
+    expect(linha.find('[data-exata]').exists()).toBe(true)
+    expect(texto(w.find('[data-linha="3"] [data-valor]'))).toBe('−R$ 3,50')
+    expect(w.find('[data-linha="3"] [data-debito]').exists()).toBe(true)
+    expect(w.find('[data-linha="3"] [data-liquidar]').exists()).toBe(false)
+    expect(texto(w.find('[data-linha="4"]'))).toContain('Lançamento sem descrição')
+    expect(w.find('[data-linha="4"] [data-sem-sugestao]').exists()).toBe(true)
+    expect(recebiveis.liquidarRecebiveis).not.toHaveBeenCalled()
+
+    w.findComponent(SelectButton).vm.$emit('update:modelValue', 'comSugestao')
+    await flushPromises()
+    expect(w.findAll('[data-linha]').map((l) => l.attributes('data-linha'))).toEqual(['2'])
+  })
+
+  it('Liquidar manda as parcelas da sugestão, o previsto e o valor e o dia da linha', async () => {
+    recebiveis.lerExtrato.mockResolvedValue(lido())
+    recebiveis.liquidarRecebiveis.mockResolvedValue(
+      liquidacao({ parcelas: 1, previstoCentavos: 4901, recebidoCentavos: 4901 }),
+    )
+    const w = await extrato()
+    await escolher(w, new File([CSV], 'extrato.csv'))
+
+    await w.find('[data-linha="2"] [data-liquidar]').trigger('click')
+    await flushPromises()
+
+    expect(recebiveis.liquidarRecebiveis).toHaveBeenCalledWith(
+      {
+        parcelaIds: ['p1'],
+        previstoCentavos: 4901,
+        valorRecebidoCentavos: 4901,
+        dataDoCredito: '2026-12-03',
+        confirmarDiferenca: false,
+      },
+      { parceiroId: 'p1' },
+    )
+    expect(w.find('[data-linha="2"] [data-liquidada]').exists()).toBe(true)
+    expect(w.find('[data-linha="2"] [data-liquidar]').exists()).toBe(false)
+    expect(w.emitted('mudou')).toHaveLength(1)
+  })
+
+  it('a diferença acima de R$ 1,00 pergunta na própria linha e reenvia com a confirmação', async () => {
+    recebiveis.lerExtrato.mockResolvedValue(
+      lido(casamento({ exato: false, diferencaCentavos: -300 })),
+    )
+    recebiveis.liquidarRecebiveis.mockRejectedValueOnce(
+      new ApiError('Diferença acima do limite.', 409, undefined, undefined, {
+        codigo: 'CONCILIACAO_DIVERGENTE',
+        detalhes: { previstoCentavos: 4901, informadoCentavos: 4601, diferencaCentavos: -300 },
+      }),
+    )
+    const w = await extrato()
+    await escolher(w, new File([CSV], 'extrato.csv'))
+
+    expect(texto(w.find('[data-linha="2"] [data-com-diferenca]'))).toBe('Diferença de R$ 3,00')
+    await w.find('[data-linha="2"] [data-liquidar]').trigger('click')
+    await flushPromises()
+    expect(texto(w.find('[data-confirmar-linha]'))).toContain(
+      'Caiu R$ 3,00 a menos que o previsto. Confirmar?',
+    )
+
+    await w.find('[data-confirmar-linha] [data-confirmar]').trigger('click')
+    await flushPromises()
+    expect(recebiveis.liquidarRecebiveis).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        previstoCentavos: 4901,
+        valorRecebidoCentavos: 4601,
+        confirmarDiferenca: true,
+      }),
+      { parceiroId: 'p1' },
+    )
+    expect(w.find('[data-linha="2"] [data-liquidada]').exists()).toBe(true)
+  })
+
+  it('o lote que já teve baixa avisa na linha', async () => {
+    recebiveis.lerExtrato.mockResolvedValue(lido())
+    recebiveis.liquidarRecebiveis.mockRejectedValueOnce(
+      new ApiError('Parcela não aberta.', 409, undefined, undefined, {
+        codigo: 'PARCELA_NAO_ABERTA',
+      }),
+    )
+    const w = await extrato()
+    await escolher(w, new File([CSV], 'extrato.csv'))
+    await w.find('[data-linha="2"] [data-liquidar]').trigger('click')
+    await flushPromises()
+
+    expect(texto(w.find('[data-linha="2"] [data-erro-linha]'))).toBe(
+      'Estas parcelas já tiveram baixa. Veja em Conciliadas.',
+    )
+  })
+
+  it('o lote com mais de 50 parcelas abre a gaveta do lote com o valor e o dia da linha', async () => {
+    rota.query = { ver: 'extrato' }
+    const ids = Array.from({ length: 120 }, (_, i) => `p${i}`)
+    recebiveis.lerExtrato.mockResolvedValue(
+      lido(casamento({ quantidade: 120, parcelaIds: ids, previstoCentavos: 600000 })),
+    )
+    const w = await extrato()
+    await escolher(w, new File([CSV], 'extrato.csv'))
+    await w.find('[data-linha="2"] [data-liquidar]').trigger('click')
+    await flushPromises()
+
+    expect(recebiveis.liquidarRecebiveis).not.toHaveBeenCalled()
+    expect(rota.replace).toHaveBeenCalledWith({
+      query: { ver: 'extrato', lote: '2026-12-04~maq:m1', valor: '600000', credito: '2026-12-03' },
+    })
+  })
+
+  it('o vazio e o grande demais param na tela; o que a API recusa vira texto', async () => {
+    const w = await extrato()
+
+    await escolher(w, new File(['  \n'], 'vazio.csv'))
+    expect(texto(w.find('[data-extrato-invalido]'))).toContain(
+      'O arquivo está vazio ou não tem nenhum lançamento.',
+    )
+
+    const grande = new File(['x'], 'grande.csv')
+    Object.defineProperty(grande, 'size', { value: 1_300_000 })
+    await escolher(w, grande)
+    expect(texto(w.find('[data-extrato-invalido]'))).toContain(
+      'O arquivo passa de 300.000 caracteres. Baixe um período menor.',
+    )
+    expect(recebiveis.lerExtrato).not.toHaveBeenCalled()
+
+    recebiveis.lerExtrato.mockRejectedValueOnce(
+      new ApiError('Formato inválido.', 400, undefined, 'FORMATO', {
+        codigo: 'EXTRATO_INVALIDO',
+        detalhes: { reason: 'FORMATO' },
+      }),
+    )
+    await escolher(w, new File(['\u0089PNG...'], 'foto.png'))
+    expect(texto(w.find('[data-extrato-invalido]'))).toContain(
+      'O arquivo não parece um extrato OFX ou CSV.',
+    )
+  })
+
+  it('a gaveta do lote aberta pelo extrato já vem com o valor e o dia da linha', async () => {
+    const w = await gavetaDoLote('2026-12-03~maq:m1', { valor: '14449', credito: '2026-12-01' })
+
+    expect(w.findComponent(InputNumber).props('modelValue')).toBe(144.49)
+    expect(w.findComponent(DatePicker).props('modelValue')).toEqual(new Date(2026, 11, 1))
+    expect(texto(w.find('[data-diferenca]'))).toContain('Caiu R$ 3,00 a menos que o previsto.')
+
+    await darBaixa(w)
+    expect(recebiveis.liquidarRecebiveis).toHaveBeenCalledWith(
+      expect.objectContaining({
+        previstoCentavos: 14749,
+        valorRecebidoCentavos: 14449,
+        dataDoCredito: '2026-12-01',
+      }),
+      { parceiroId: 'p1' },
+    )
+    expect(rota.replace).toHaveBeenCalledWith({ query: {} })
+  })
+
+  it('a vista do extrato é só de quem gere: sem gerir, o link cai em A conciliar', async () => {
+    rota.query = { ver: 'extrato' }
+    const w = await tela()
+
+    expect(w.findComponent(ExtratoDaConciliacao).exists()).toBe(true)
+    expect(recebiveis.agendaDeRecebiveis).not.toHaveBeenCalled()
+    expect(w.findAllComponents(SelectButton)[0]?.props('options')).toHaveLength(3)
+    w.unmount()
+
+    papel.gerir = false
+    const sem = await tela()
+    expect(sem.findComponent(ExtratoDaConciliacao).exists()).toBe(false)
+    expect(recebiveis.agendaDeRecebiveis).toHaveBeenCalled()
+    expect(sem.findAllComponents(SelectButton)[0]?.props('options')).toHaveLength(2)
   })
 })

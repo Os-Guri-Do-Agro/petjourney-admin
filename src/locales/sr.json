@@ -18857,7 +18857,8 @@
         "vista": {
           "rotulo": "Prikaz",
           "aconciliar": "Za usklađivanje",
-          "conciliadas": "Usklađeno"
+          "conciliadas": "Usklađeno",
+          "extrato": "Iz izvoda"
         },
         "horizonte": {
           "rotulo": "Dospeće",
@@ -18980,6 +18981,53 @@
           "naoLiquidada": "Jedna od rata više nije usklađena. Lista je osvežena.",
           "periodoFechado": "Finansije su zatvorile ovaj period: ne može se poništiti.",
           "parcial": "{n} rata je već poništena; ostale su i dalje usklađene. | {n} rate su već poništene; ostale su i dalje usklađene. | {n} rata je već poništeno; ostale su i dalje usklađene."
+        },
+        "extrato": {
+          "titulo": "Učitaj izvod",
+          "descricao": "Izaberite izvod banke ili POS terminala u OFX ili CSV formatu. Ekran pokazuje šta se poklapa sa svakim redom; ništa se ne zatvara bez vašeg klika.",
+          "escolher": "Izaberi izvod",
+          "outro": "Izaberi drugi izvod",
+          "limites": "OFX ili CSV, do {caracteres} znakova, {linhas} stavki i {dias} dana.",
+          "lendo": "Čita se {nome}…",
+          "naoDeu": "Ovaj izvod nije mogao da se pročita",
+          "invalido": {
+            "FORMATO": "Datoteka ne liči na OFX ili CSV izvod. Preuzmite izvod sa sajta banke ili POS terminala u jednom od tih formata.",
+            "VAZIO": "Datoteka je prazna ili nema nijednu stavku.",
+            "TAMANHO": "Datoteka ima više od {caracteres} znakova. Preuzmite kraći period.",
+            "LINHAS_DEMAIS": "Izvod ima više od {linhas} stavki. Preuzmite kraći period.",
+            "PERIODO_LONGO": "Izvod obuhvata više od {dias} dana. Preuzmite kraći period."
+          },
+          "erro": "Izvod trenutno nije mogao da se pročita. Pokušajte ponovo.",
+          "arquivo": "Datoteka",
+          "lancamentos": "Stavke",
+          "creditos": "Uplate",
+          "casados": "Sa predlogom",
+          "exatos": "Tačni",
+          "linhas": "Redovi izvoda",
+          "nadaSemClique": "Proverite predlog u svakom redu i kliknite Zatvori na ono što je stiglo. Isplate i uplate bez predloga ostaju kakve jesu.",
+          "filtro": {
+            "rotulo": "Koji redovi",
+            "todas": "Svi ({n})",
+            "comSugestao": "Sa predlogom ({n})"
+          },
+          "semCasamento": "Nijedan red ovog izvoda se ne poklapa sa otvorenim potraživanjem. Proverite da li period izvoda obuhvata dospeća iz rasporeda.",
+          "semDescricao": "Stavka bez opisa",
+          "tipo": {
+            "LOTE": "Dnevni paket",
+            "PARCELA": "Rata"
+          },
+          "vence": "dospeva {dia}",
+          "exata": "Tačan iznos",
+          "comDiferenca": "Razlika od {valor}",
+          "previsto": "Očekivano {valor}",
+          "debito": "Isplata iz banke: ne ulazi u usklađivanje.",
+          "semSugestao": "Nijedno otvoreno potraživanje se ne poklapa sa ovom uplatom.",
+          "liquidada": "Zatvoreno",
+          "liquidar": "Zatvori",
+          "agoraNao": "Ne sada",
+          "alterado": "Paket se promenio posle čitanja. Učitajte izvod ponovo da vidite trenutno očekivani iznos.",
+          "jaTeveBaixa": "Ove rate su već zatvorene. Pogledajte u Usklađeno.",
+          "periodoFechado": "Finansije za ovaj period su zaključane: ne može se zatvoriti na ovaj datum."
         }
       }
     }

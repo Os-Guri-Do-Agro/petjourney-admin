@@ -18857,7 +18857,8 @@
         "vista": {
           "rotulo": "Show",
           "aconciliar": "To reconcile",
-          "conciliadas": "Reconciled"
+          "conciliadas": "Reconciled",
+          "extrato": "From the statement"
         },
         "horizonte": {
           "rotulo": "Due date",
@@ -18980,6 +18981,53 @@
           "naoLiquidada": "One of the instalments is no longer reconciled. The list was updated.",
           "periodoFechado": "Finance has closed this period: it cannot be undone.",
           "parcial": "{n} instalment was already undone; the others are still reconciled. | {n} instalments were already undone; the others are still reconciled."
+        },
+        "extrato": {
+          "titulo": "Read the statement",
+          "descricao": "Choose the bank or card machine statement in OFX or CSV. The screen shows what matches each line; nothing is settled without your click.",
+          "escolher": "Choose the statement",
+          "outro": "Choose another statement",
+          "limites": "OFX or CSV, up to {caracteres} characters, {linhas} entries and {dias} days.",
+          "lendo": "Reading {nome}…",
+          "naoDeu": "Could not read this statement",
+          "invalido": {
+            "FORMATO": "The file does not look like an OFX or CSV statement. Download the statement from the bank or card machine website in one of these formats.",
+            "VAZIO": "The file is empty or has no entries.",
+            "TAMANHO": "The file is over {caracteres} characters. Download a shorter period.",
+            "LINHAS_DEMAIS": "The statement has more than {linhas} entries. Download a shorter period.",
+            "PERIODO_LONGO": "The statement covers more than {dias} days. Download a shorter period."
+          },
+          "erro": "Could not read the statement right now. Try again.",
+          "arquivo": "File",
+          "lancamentos": "Entries",
+          "creditos": "Credits",
+          "casados": "With a suggestion",
+          "exatos": "Exact",
+          "linhas": "Statement lines",
+          "nadaSemClique": "Check the suggestion on each line and click Settle on what came in. Money out and credits with no suggestion stay as they are.",
+          "filtro": {
+            "rotulo": "Which lines",
+            "todas": "All ({n})",
+            "comSugestao": "With a suggestion ({n})"
+          },
+          "semCasamento": "No line in this statement matches an open receivable. Check that the statement period covers the due dates in the schedule.",
+          "semDescricao": "Entry with no description",
+          "tipo": {
+            "LOTE": "Day batch",
+            "PARCELA": "Instalment"
+          },
+          "vence": "due {dia}",
+          "exata": "Exact amount",
+          "comDiferenca": "Difference of {valor}",
+          "previsto": "Expected {valor}",
+          "debito": "Money out of the bank: not part of the reconciliation.",
+          "semSugestao": "No open receivable matches this credit.",
+          "liquidada": "Settled",
+          "liquidar": "Settle",
+          "agoraNao": "Not now",
+          "alterado": "The batch changed after the statement was read. Read the statement again to see the current expected amount.",
+          "jaTeveBaixa": "These instalments are already settled. See Reconciled.",
+          "periodoFechado": "The finances for this period are closed: you cannot settle on this date."
         }
       }
     }

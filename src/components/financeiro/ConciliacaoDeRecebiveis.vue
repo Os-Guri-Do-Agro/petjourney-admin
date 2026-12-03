@@ -3,15 +3,17 @@
  * Recebíveis › Conciliação (PJ-B5LI85, guia "repasse, maquininhas, convênios e conciliação",
  * seção 5): dar baixa no que caiu no banco e desfazer a baixa dada por engano.
  *
- * Duas vistas (`?ver=`):
+ * Três vistas (`?ver=`):
  * - A conciliar (padrão): os lotes abertos, o líquido previsto de uma maquininha ou de um convênio
- *   num dia, como a agenda mostra. Os vencidos do último ano entram sempre, em destaque; o resto vai
- *   até o vencimento escolhido (`?ate=0|30|60|90`, até hoje por padrão). "Dar baixa" abre a gaveta
- *   do lote (`?lote=`).
+ *   em um dia, como a agenda mostra. Os vencidos do último ano entram sempre, em destaque; o resto
+ *   vai até o vencimento escolhido (`?ate=0|30|60|90`, até hoje por padrão). "Dar baixa" abre a
+ *   gaveta do lote (`?lote=`).
  * - Conciliadas: as parcelas já liquidadas, juntas pelo lote, da baixa mais recente para a mais
  *   antiga, com "Desfazer".
- * A origem (`?origem=maq:<id>|conv:<id>`) filtra as duas. Ver é `financeiro.ler`; dar baixa e
- * desfazer são `financeiro.gerir` (sem ela, os botões não aparecem).
+ * - Pelo extrato (PJ-0Y53MY, só `financeiro.gerir`): o arquivo OFX ou CSV com a sugestão de cada
+ *   linha e o "Liquidar" de cada uma.
+ * A origem (`?origem=maq:<id>|conv:<id>`) filtra as duas primeiras. Ver é `financeiro.ler`; dar
+ * baixa e desfazer são `financeiro.gerir` (sem ela, os botões não aparecem).
  */
 import Button from 'primevue/button'
 import Select from 'primevue/select'
@@ -34,6 +36,7 @@ import {
 } from '@/components/financeiro/conciliacao'
 import ConciliarLoteGaveta from '@/components/financeiro/ConciliarLoteGaveta.vue'
 import DesfazerConciliacaoGaveta from '@/components/financeiro/DesfazerConciliacaoGaveta.vue'
+import ExtratoDaConciliacao from '@/components/financeiro/ExtratoDaConciliacao.vue'
 import {
   dataDoDia,
   diaDaApi,
@@ -71,10 +74,13 @@ const podeGerir = computed(() => store.temPermissao('financeiro.gerir'))
 
 /* ------------------------------------------------------------------------------ filtros */
 
-type Vista = 'aconciliar' | 'conciliadas'
+type Vista = 'aconciliar' | 'conciliadas' | 'extrato'
 
 function vistaDoLink(): Vista {
-  return route.query.ver === 'conciliadas' ? 'conciliadas' : 'aconciliar'
+  if (route.query.ver === 'conciliadas') return 'conciliadas'
+  /* Ler o extrato é do `financeiro.gerir`: sem ela, a opção nem aparece. */
+  if (route.query.ver === 'extrato' && podeGerir.value) return 'extrato'
+  return 'aconciliar'
 }
 
 function horizonteDoLink() {
@@ -106,6 +112,9 @@ const origem = computed<OrigemDoRecebivel>(() => {
 const opcoesDeVista = computed(() => [
   { valor: 'aconciliar', rotulo: t('financeiro.recebiveis.conciliacao.vista.aconciliar') },
   { valor: 'conciliadas', rotulo: t('financeiro.recebiveis.conciliacao.vista.conciliadas') },
+  ...(podeGerir.value
+    ? [{ valor: 'extrato', rotulo: t('financeiro.recebiveis.conciliacao.vista.extrato') }]
+    : []),
 ])
 
 const opcoesDeHorizonte = computed(() =>
@@ -259,7 +268,15 @@ const lotesJaConciliados = computed<LoteConciliado[]>(() =>
 
 /* ------------------------------------------------------------------------------- buscar */
 
+/** O extrato não busca nada ao abrir: espera o arquivo. A primeira vez monta e fica montado. */
+const extratoAberto = ref(vista.value === 'extrato')
+
 function buscar() {
+  if (vista.value === 'extrato') {
+    extratoAberto.value = true
+    carregando.value = false
+    return Promise.resolve()
+  }
   return vista.value === 'conciliadas' ? buscarConciliadas() : buscarAConciliar()
 }
 
@@ -270,8 +287,8 @@ onMounted(() => {
 
 watch([vista, horizonte, origemEscolhida], ([v, h, o]) => {
   const query: Record<string, string> = { ...(route.query as Record<string, string>) }
-  if (v === 'conciliadas') query.ver = 'conciliadas'
-  else delete query.ver
+  if (v === 'aconciliar') delete query.ver
+  else query.ver = v
   if (h === HORIZONTE_PADRAO_DA_CONCILIACAO) delete query.ate
   else query.ate = String(h)
   if (o && o !== TODAS) query.origem = o
@@ -359,6 +376,7 @@ function mudou() {
         data-filtro-horizonte
       />
       <Select
+        v-if="vista !== 'extrato'"
         v-model="origemEscolhida"
         :options="opcoesDeOrigem"
         option-label="rotulo"
@@ -500,7 +518,7 @@ function mudou() {
     </template>
 
     <!-- Conciliadas -->
-    <template v-else>
+    <template v-else-if="vista === 'conciliadas'">
       <div v-if="lendo && !conciliadas" class="ui-folha ui-cartao" aria-busy="true">
         <Skeleton width="14rem" height="1.1rem" />
         <Skeleton width="100%" height="5rem" />
@@ -610,6 +628,15 @@ function mudou() {
         </section>
       </div>
     </template>
+
+    <!-- Pelo extrato: fica montado ao trocar de vista, para não perder a leitura -->
+    <ExtratoDaConciliacao
+      v-if="podeGerir && extratoAberto"
+      v-show="vista === 'extrato'"
+      :maquininhas="maquininhas"
+      :convenios="convenios"
+      @mudou="mudou"
+    />
 
     <ConciliarLoteGaveta
       v-if="podeGerir"

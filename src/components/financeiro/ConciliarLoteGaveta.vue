@@ -82,9 +82,29 @@ const aberta = computed({
     if (valor) return
     const query = { ...route.query }
     delete query.lote
+    delete query.valor
+    delete query.credito
     void router.replace({ query })
   },
 })
+
+/**
+ * O extrato (PJ-0Y53MY) abre a gaveta com o que caiu (`?valor=` em centavos) e o dia
+ * (`?credito=`) da linha quando o lote passa de 50 parcelas.
+ */
+function valorDoLink(): number | null {
+  const bruto = route.query.valor
+  if (typeof bruto !== 'string' || !/^\d+$/.test(bruto)) return null
+  const centavos = Number(bruto)
+  return centavos > 0 ? centavos : null
+}
+
+function creditoDoLink(): string | null {
+  const bruto = route.query.credito
+  if (typeof bruto !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(bruto)) return null
+  if (bruto > props.hoje || bruto < somarDias(props.hoje, -DIAS_PARA_TRAS_DO_CREDITO)) return null
+  return bruto
+}
 
 const doLote = computed(() => props.lotes.find((l) => l.chave === chaveNoLink.value) ?? null)
 
@@ -462,11 +482,16 @@ watch(
     tentou.value = false
     valorDigitado.value = false
     observacao.value = ''
-    dataDoCredito.value = dataDoDia(props.hoje)
+    dataDoCredito.value = dataDoDia(creditoDoLink() ?? props.hoje)
     parcelas.value = []
     marcadas.value = []
     if (!chave || !doLink.value) return
-    void carregar()
+    const doExtrato = valorDoLink()
+    if (doExtrato !== null) {
+      valor.value = doExtrato / 100
+      valorDigitado.value = true
+    }
+    void carregar(doExtrato !== null)
     void lerContas().then(() => {
       contaId.value = contaPadrao()
     })

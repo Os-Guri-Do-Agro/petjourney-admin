@@ -18857,7 +18857,8 @@
         "vista": {
           "rotulo": "O que ver",
           "aconciliar": "A conciliar",
-          "conciliadas": "Conciliadas"
+          "conciliadas": "Conciliadas",
+          "extrato": "Pelo extrato"
         },
         "horizonte": {
           "rotulo": "Vencimento",
@@ -18980,6 +18981,53 @@
           "naoLiquidada": "Uma das parcelas já não está conciliada. A lista foi atualizada.",
           "periodoFechado": "O financeiro fechou este período: não dá para desfazer.",
           "parcial": "{n} parcela já foi desfeita; as outras continuam conciliadas. | {n} parcelas já foram desfeitas; as outras continuam conciliadas."
+        },
+        "extrato": {
+          "titulo": "Ler o extrato",
+          "descricao": "Escolha o extrato do banco ou da maquininha em OFX ou CSV. A tela mostra o que casa com cada linha; nada tem baixa sem o seu clique.",
+          "escolher": "Escolher o extrato",
+          "outro": "Escolher outro extrato",
+          "limites": "OFX ou CSV, até {caracteres} caracteres, {linhas} lançamentos e {dias} dias.",
+          "lendo": "Lendo {nome}…",
+          "naoDeu": "Não deu para ler este extrato",
+          "invalido": {
+            "FORMATO": "O arquivo não parece um extrato OFX ou CSV. Baixe o extrato no site do banco ou da maquininha em um desses formatos.",
+            "VAZIO": "O arquivo está vazio ou não tem nenhum lançamento.",
+            "TAMANHO": "O arquivo passa de {caracteres} caracteres. Baixe um período menor.",
+            "LINHAS_DEMAIS": "O extrato tem mais de {linhas} lançamentos. Baixe um período menor.",
+            "PERIODO_LONGO": "O extrato cobre mais de {dias} dias. Baixe um período menor."
+          },
+          "erro": "Não deu para ler o extrato agora. Tente de novo.",
+          "arquivo": "Arquivo",
+          "lancamentos": "Lançamentos",
+          "creditos": "Créditos",
+          "casados": "Com sugestão",
+          "exatos": "Exatos",
+          "linhas": "Linhas do extrato",
+          "nadaSemClique": "Confira a sugestão de cada linha e clique em Liquidar no que caiu. Saídas e créditos sem sugestão ficam como estão.",
+          "filtro": {
+            "rotulo": "Quais linhas",
+            "todas": "Todas ({n})",
+            "comSugestao": "Com sugestão ({n})"
+          },
+          "semCasamento": "Nenhuma linha deste extrato casa com um recebível aberto. Confira se o período do extrato pega os vencimentos da agenda.",
+          "semDescricao": "Lançamento sem descrição",
+          "tipo": {
+            "LOTE": "Lote do dia",
+            "PARCELA": "Parcela"
+          },
+          "vence": "vence {dia}",
+          "exata": "Valor exato",
+          "comDiferenca": "Diferença de {valor}",
+          "previsto": "Previsto {valor}",
+          "debito": "Saída do banco: não entra na conciliação.",
+          "semSugestao": "Nenhum recebível aberto casa com este crédito.",
+          "liquidada": "Liquidada",
+          "liquidar": "Liquidar",
+          "agoraNao": "Agora não",
+          "alterado": "O lote mudou depois da leitura. Leia o extrato de novo para ver o previsto de agora.",
+          "jaTeveBaixa": "Estas parcelas já tiveram baixa. Veja em Conciliadas.",
+          "periodoFechado": "O financeiro deste período está fechado: não dá para dar baixa nesta data."
         }
       }
     }

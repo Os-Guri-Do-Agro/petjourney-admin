@@ -2,7 +2,7 @@
  * A agenda de recebíveis do cartão e do convênio e a conciliação com o que caiu no banco (dezembro
  * de 2026, guia "repasse, maquininhas, convênios e conciliação", seções 4 e 5). Rotas em
  * `/parceiro/portal/financeiro/recebiveis` e `/conciliacao`, com `?parceiroId=`. Ler é
- * `financeiro.ler`; liquidar e desfazer são `financeiro.gerir`.
+ * `financeiro.ler`; liquidar, desfazer e ler o extrato são `financeiro.gerir`.
  *
  * A agenda é a previsão do **líquido** (bruto menos a taxa da maquininha ou a glosa prevista do
  * convênio) por dia e por origem; as parcelas trazem NSU, autorização e bandeira da venda para achar
@@ -12,12 +12,16 @@ import { apiFetch } from '../api'
 import type { ApiEnvelope } from '../api-envelope'
 import type {
   AgendaDeRecebiveisDto,
+  CasamentoDoExtratoDto,
   DesfazerConciliacaoDto,
   DesfazerConciliacaoRespostaDto,
   DiaDeRecebiveisDto,
+  ExtratoDaAdquirenteDto,
   GrupoDeRecebiveisDto,
   LiquidacaoDto,
   LiquidarDto,
+  ResultadoDoExtratoDto,
+  SugestaoDoExtratoDto,
 } from '../contrato/openapi'
 import { comQuery, dados, FINANCEIRO, type Bandeira } from './financeiro-service'
 
@@ -241,4 +245,40 @@ export function emPedacos<T>(lista: readonly T[], tamanho: number): T[][] {
   const pedacos: T[][] = []
   for (let i = 0; i < lista.length; i += tamanho) pedacos.push(lista.slice(i, i + tamanho))
   return pedacos
+}
+
+/* ------------------------------------------------------------------------------ o extrato */
+
+export type FormatoDoExtrato = ExtratoDaAdquirenteDto['formato']
+export type ResultadoDoExtrato = ResultadoDoExtratoDto
+export type LinhaDoExtrato = SugestaoDoExtratoDto
+export type CasamentoDoExtrato = CasamentoDoExtratoDto
+
+/** Os limites do extrato: 300 mil caracteres, 3.000 lançamentos e 120 dias. */
+export const EXTRATO_MAX_CARACTERES = 300_000
+export const EXTRATO_MAX_LANCAMENTOS = 3_000
+export const EXTRATO_MAX_DIAS = 120
+
+/** OFX pelo conteúdo (o cabeçalho ou a marca `<OFX>`) ou pela extensão; o resto vai como CSV. */
+export function formatoDoExtrato(nome: string, conteudo: string): FormatoDoExtrato {
+  const inicio = conteudo.slice(0, 2000).toUpperCase()
+  if (inicio.includes('OFXHEADER') || inicio.includes('<OFX>')) return 'OFX'
+  return /\.ofx$/i.test(nome) ? 'OFX' : 'CSV'
+}
+
+/**
+ * `POST /conciliacao/extrato` (financeiro.gerir): lê o texto do extrato (OFX ou CSV) e sugere, para
+ * cada linha, o lote ou a parcela que casa. **Não grava nada**: a baixa é o `/liquidar` de cada
+ * linha, no clique.
+ */
+export function lerExtrato(
+  corpo: { formato: FormatoDoExtrato; conteudo: string },
+  params?: ParceiroQuery,
+) {
+  return dados(
+    apiFetch<ApiEnvelope<ResultadoDoExtrato>>(
+      comQuery(`${CONCILIACAO}/extrato`, { parceiroId: params?.parceiroId }),
+      { method: 'POST', body: JSON.stringify(corpo) },
+    ),
+  )
 }
