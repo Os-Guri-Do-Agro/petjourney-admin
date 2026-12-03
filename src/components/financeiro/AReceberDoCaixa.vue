@@ -30,6 +30,7 @@ import { RouterLink, useRoute } from 'vue-router'
 import { useListaAoClicar } from '@/components/cadastro/useListaAoClicar'
 import CobrarPixGaveta from '@/components/financeiro/CobrarPixGaveta.vue'
 import HaverDoCliente from '@/components/financeiro/HaverDoCliente.vue'
+import MandarReciboGaveta from '@/components/financeiro/MandarReciboGaveta.vue'
 import ProrrogarParcelaGaveta from '@/components/financeiro/ProrrogarParcelaGaveta.vue'
 import ReceberGaveta from '@/components/financeiro/ReceberGaveta.vue'
 import {
@@ -47,6 +48,7 @@ import {
   SITUACOES_DA_PARCELA,
   TIPOS_DE_PARCELA,
   type ParcelaAReceber,
+  type RecebimentoDaConta,
   type SituacaoDaParcela,
   type TipoDeParcela,
 } from '@/service/parceiro/financeiro-service'
@@ -286,6 +288,38 @@ function cobrarPix(parcela: ParcelaAReceber) {
   escolhida.value = parcela
   pixAberto.value = true
 }
+
+/* O Pix da parcela confirmado: a lista relê; o "Mandar recibo" abre depois que a gaveta fecha. */
+const mandarAberta = ref(false)
+const reciboAMandar = ref<RecebimentoDaConta | null>(null)
+let mandarDepois = false
+
+function aoConfirmarPix() {
+  void buscar()
+}
+
+function mandarReciboDoPix(pagamento: { id: string; forma: 'PIX'; valorCentavos: number }) {
+  reciboAMandar.value = pagamento as RecebimentoDaConta
+  mandarDepois = true
+}
+
+function aoFecharPix() {
+  if (!mandarDepois) return
+  mandarDepois = false
+  mandarAberta.value = true
+}
+
+/** A conta da parcela, do jeito que a gaveta de mandar recibo precisa. */
+const contaDaParcela = computed(() =>
+  escolhida.value?.comandaId
+    ? {
+        id: escolhida.value.comandaId,
+        numero: escolhida.value.comandaNumero ?? 0,
+        clienteId: escolhida.value.clienteId,
+        clienteNome: escolhida.value.clienteNome,
+      }
+    : null,
+)
 
 function prorrogar(parcela: ParcelaAReceber) {
   escolhida.value = parcela
@@ -536,7 +570,21 @@ function aoProrrogar(nova: ParcelaAReceber) {
       :parcela="escolhida"
       @mudou="buscar"
     />
-    <CobrarPixGaveta v-if="escolhida" v-model:visible="pixAberto" :parcela="escolhida" />
+    <CobrarPixGaveta
+      v-if="escolhida"
+      v-model:visible="pixAberto"
+      :parcela="escolhida"
+      @confirmada="aoConfirmarPix"
+      @mandar-recibo="mandarReciboDoPix"
+      @fechou="aoFecharPix"
+      @mudou="buscar"
+    />
+    <MandarReciboGaveta
+      v-if="contaDaParcela"
+      v-model:visible="mandarAberta"
+      :conta="contaDaParcela"
+      :pagamento="reciboAMandar"
+    />
     <ProrrogarParcelaGaveta
       v-if="podeProrrogar"
       v-model:visible="prorrogarAberta"

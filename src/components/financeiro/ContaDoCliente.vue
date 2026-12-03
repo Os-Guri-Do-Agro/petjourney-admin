@@ -252,6 +252,23 @@ function editar(item: ItemDaConta) {
 const receberAberta = ref(false)
 /* Cobrar por Pix (PJ-PHFQ98): onde dá para receber, dá para gerar o QR do que falta. */
 const pixAberto = ref(false)
+/* O "Mandar recibo" do Pix confirmado (PJ-M7ZAML) abre depois que a gaveta do Pix fecha. */
+let reciboDoPixAMandar: RecebimentoDaConta | null = null
+
+function aoConfirmarPix() {
+  toast.add({ severity: 'success', summary: t('financeiro.confirmarPix.confirmado'), life: 3000 })
+  void carregar()
+}
+
+function mandarReciboDoPix(pagamento: { id: string; forma: 'PIX'; valorCentavos: number }) {
+  reciboDoPixAMandar = pagamento as RecebimentoDaConta
+}
+
+function aoFecharPix() {
+  if (!reciboDoPixAMandar) return
+  mandarRecibo(reciboDoPixAMandar)
+  reciboDoPixAMandar = null
+}
 const fecharAberta = ref(false)
 const descontoAberto = ref(false)
 
@@ -804,6 +821,10 @@ function aoMudar(novo: ResumoDaConta) {
       v-model:visible="pixAberto"
       :conta="conta"
       :a-receber="aReceberNaConta"
+      @confirmada="aoConfirmarPix"
+      @mandar-recibo="mandarReciboDoPix"
+      @fechou="aoFecharPix"
+      @mudou="carregar"
     />
     <MandarReciboGaveta
       v-if="conta"

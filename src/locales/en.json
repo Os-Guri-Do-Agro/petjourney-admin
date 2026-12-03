@@ -17555,6 +17555,20 @@
       "txid": "Identifier {txid}: check it on the statement.",
       "erro": "Couldn't create the Pix.",
       "usarSaldo": "Charge {valor}"
+    },
+    "confirmarPix": {
+      "confirmar": "It's in, confirm",
+      "cancelar": "Cancel charge",
+      "confirmado": "Pix confirmed",
+      "jaEstava": "This Pix was already confirmed",
+      "entrou": "The Pix payment went into the bill and today's till.",
+      "cancelada": "Charge cancelled",
+      "canceladaDica": "The QR is no longer valid and leaves the client's app.",
+      "gerarOutra": "Create another",
+      "vencida": "A fixed-amount Pix doesn't expire at the client's bank: if the money came in later, record it as a Pix payment in \"Receive\".",
+      "naoPendente": "This charge is no longer pending. Create another if needed.",
+      "erro": "Couldn't confirm the Pix.",
+      "erroAoCancelar": "Couldn't cancel the charge."
     }
   }
 }

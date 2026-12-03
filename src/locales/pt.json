@@ -17555,6 +17555,20 @@
       "txid": "Identificador {txid}: confira no extrato.",
       "erro": "Não deu para gerar o Pix.",
       "usarSaldo": "Cobrar {valor}"
+    },
+    "confirmarPix": {
+      "confirmar": "Já caiu, confirmar",
+      "cancelar": "Cancelar cobrança",
+      "confirmado": "Pix confirmado",
+      "jaEstava": "Este Pix já estava confirmado",
+      "entrou": "O pagamento Pix entrou na conta e no caixa de hoje.",
+      "cancelada": "Cobrança cancelada",
+      "canceladaDica": "O QR não vale mais e sai do app do cliente.",
+      "gerarOutra": "Gerar outra",
+      "vencida": "O Pix com valor fixo não vence no banco do cliente: se o dinheiro caiu depois, registre como pagamento Pix em \"Receber\".",
+      "naoPendente": "Esta cobrança não está mais pendente. Gere outra, se precisar.",
+      "erro": "Não deu para confirmar o Pix.",
+      "erroAoCancelar": "Não deu para cancelar a cobrança."
     }
   }
 }

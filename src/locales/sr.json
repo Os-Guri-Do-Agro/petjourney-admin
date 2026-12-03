@@ -17555,6 +17555,20 @@
       "txid": "Identifikator {txid}: proverite u izvodu.",
       "erro": "Nije moguće napraviti Pix.",
       "usarSaldo": "Naplati {valor}"
+    },
+    "confirmarPix": {
+      "confirmar": "Stiglo je, potvrdi",
+      "cancelar": "Otkaži naplatu",
+      "confirmado": "Pix potvrđen",
+      "jaEstava": "Ovaj Pix je već bio potvrđen",
+      "entrou": "Pix uplata je ušla u račun i u današnju kasu.",
+      "cancelada": "Naplata otkazana",
+      "canceladaDica": "QR više ne važi i nestaje iz aplikacije klijenta.",
+      "gerarOutra": "Napravi drugu",
+      "vencida": "Pix sa fiksnim iznosom ne ističe u banci klijenta: ako je novac stigao kasnije, evidentirajte ga kao Pix uplatu u „Naplati”.",
+      "naoPendente": "Ova naplata više nije na čekanju. Napravite drugu ako treba.",
+      "erro": "Nije moguće potvrditi Pix.",
+      "erroAoCancelar": "Nije moguće otkazati naplatu."
     }
   }
 }

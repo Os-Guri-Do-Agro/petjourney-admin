@@ -19,7 +19,11 @@ import CobrarPixGaveta from '../CobrarPixGaveta.vue'
 type Pix = typeof import('@/service/parceiro/financeiro-pix-service')
 type Nucleo = typeof import('@/service/parceiro/financeiro-service')
 
-const pix = vi.hoisted(() => ({ gerarCobrancaPix: vi.fn<Pix['gerarCobrancaPix']>() }))
+const pix = vi.hoisted(() => ({
+  gerarCobrancaPix: vi.fn<Pix['gerarCobrancaPix']>(),
+  confirmarCobrancaPix: vi.fn<Pix['confirmarCobrancaPix']>(),
+  cancelarCobrancaPix: vi.fn<Pix['cancelarCobrancaPix']>(),
+}))
 const nucleo = vi.hoisted(() => ({
   listarChavesPixAtivas: vi.fn<Nucleo['listarChavesPixAtivas']>(),
 }))
@@ -228,5 +232,77 @@ describe('Cobrar por Pix', () => {
 
     expect(wrapper.text()).toContain('O valor é maior do que falta pagar.')
     expect(wrapper.findAll('button').some((b) => /Cobrar R\$\s150,00/.test(b.text()))).toBe(true)
+  })
+})
+
+describe('confirmar e cancelar (PJ-M7ZAML)', () => {
+  async function comQr() {
+    const wrapper = await abrir()
+    await wrapper.find('[data-gerar-pix]').trigger('click')
+    await flushPromises()
+    return wrapper
+  }
+
+  it('"Já caiu, confirmar" registra uma vez, avisa a conta e oferece os recibos', async () => {
+    pix.confirmarCobrancaPix.mockResolvedValue({
+      ...gerada({ status: 'CONFIRMADA', recebimentoId: 'r1' }),
+      repetido: false,
+    } as never)
+    const wrapper = await comQr()
+
+    const confirmar = wrapper.find('[data-confirmar-pix]')
+    await confirmar.trigger('click')
+    await confirmar.trigger('click')
+    await flushPromises()
+
+    expect(pix.confirmarCobrancaPix).toHaveBeenCalledTimes(1)
+    expect(pix.confirmarCobrancaPix).toHaveBeenCalledWith('cp1', {}, { parceiroId: 'p1' })
+    expect(wrapper.find('[data-confirmada]').text()).toContain('Pix confirmado')
+    expect(wrapper.emitted('confirmada')).toHaveLength(1)
+    expect(wrapper.find('[data-recibo-pix]').exists()).toBe(true)
+
+    await wrapper.find('[data-mandar-recibo-pix]').trigger('click')
+    expect(wrapper.emitted('mandar-recibo')?.[0]?.[0]).toEqual({
+      id: 'r1',
+      forma: 'PIX',
+      valorCentavos: 15000,
+    })
+    const visivel = wrapper.emitted('update:visible') ?? []
+    expect(visivel[visivel.length - 1]).toEqual([false])
+  })
+
+  it('vencida: a frase da API e a orientação de registrar como Pix comum', async () => {
+    pix.confirmarCobrancaPix.mockRejectedValue(
+      new ApiError(
+        'Esta cobrança Pix já foi confirmada, cancelada ou expirou.',
+        409,
+        undefined,
+        undefined,
+        {
+          codigo: 'PIX_COBRANCA_NAO_PENDENTE',
+          detalhes: { status: 'EXPIRADA' },
+        },
+      ),
+    )
+    const wrapper = await comQr()
+
+    await wrapper.find('[data-confirmar-pix]').trigger('click')
+    await flushPromises()
+
+    const erro = wrapper.find('[data-erro-qr]').text()
+    expect(erro).toContain('Esta cobrança Pix já foi confirmada, cancelada ou expirou.')
+    expect(erro).toContain('registre como pagamento Pix em "Receber"')
+  })
+
+  it('"Cancelar cobrança" tira o QR do ar', async () => {
+    pix.cancelarCobrancaPix.mockResolvedValue({ ...gerada({ status: 'CANCELADA' }) } as never)
+    const wrapper = await comQr()
+
+    await wrapper.find('[data-cancelar-cobranca]').trigger('click')
+    await flushPromises()
+
+    expect(pix.cancelarCobrancaPix).toHaveBeenCalledWith('cp1', { parceiroId: 'p1' })
+    expect(wrapper.find('[data-cancelada]').text()).toContain('Cobrança cancelada')
+    expect(wrapper.find('[data-qr]').exists()).toBe(false)
   })
 })

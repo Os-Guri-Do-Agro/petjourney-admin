@@ -6,7 +6,13 @@
  */
 import { apiFetch } from '../api'
 import type { ApiEnvelope } from '../api-envelope'
-import type { CobrancaPixDto, CobrancaPixGeradaDto, GerarCobrancaPixDto } from '../contrato/openapi'
+import type {
+  CobrancaPixConfirmadaDto,
+  CobrancaPixDto,
+  CobrancaPixGeradaDto,
+  ConfirmarCobrancaPixDto,
+  GerarCobrancaPixDto,
+} from '../contrato/openapi'
 import { dados, doParceiro, FINANCEIRO, json } from './financeiro-service'
 
 type ParceiroQuery = { parceiroId?: string | null }
@@ -45,6 +51,41 @@ export function obterCobrancaPix(id: string, params?: ParceiroQuery) {
   return dados(
     apiFetch<ApiEnvelope<CobrancaPix>>(
       doParceiro(`${COBRANCAS}/${encodeURIComponent(id)}`, params),
+    ),
+  )
+}
+
+export type CobrancaPixConfirmada = Omit<CobrancaPixConfirmadaDto, 'qrSvg'> & {
+  qrSvg: string | null
+}
+export type ConfirmacaoDePix = ConfirmarCobrancaPixDto
+
+/**
+ * `POST /financeiro/pix/cobrancas/:id/confirmar` (caixa.operar): a recepção conferiu no extrato que o
+ * Pix caiu; registra o pagamento PIX na conta (ou na parcela) e no livro, hoje. Idempotente: o
+ * segundo clique volta `repetido: true` com o mesmo pagamento. Vencida ou cancelada:
+ * `PIX_COBRANCA_NAO_PENDENTE` (com `status`); o dinheiro que caiu depois se registra como pagamento
+ * PIX comum.
+ */
+export function confirmarCobrancaPix(
+  id: string,
+  corpo: ConfirmacaoDePix = {},
+  params?: ParceiroQuery,
+) {
+  return dados(
+    apiFetch<ApiEnvelope<CobrancaPixConfirmada>>(
+      doParceiro(`${COBRANCAS}/${encodeURIComponent(id)}/confirmar`, params),
+      json('POST', corpo),
+    ),
+  )
+}
+
+/** `POST /financeiro/pix/cobrancas/:id/cancelar`: a cobrança pendente deixa de valer (o QR some do app). */
+export function cancelarCobrancaPix(id: string, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<CobrancaPix>>(
+      doParceiro(`${COBRANCAS}/${encodeURIComponent(id)}/cancelar`, params),
+      { method: 'POST' },
     ),
   )
 }

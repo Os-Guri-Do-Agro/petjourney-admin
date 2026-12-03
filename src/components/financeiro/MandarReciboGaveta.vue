@@ -31,7 +31,8 @@ import {
 import { obterCliente, telefoneNaTela } from '@/service/parceiro/pacientes-service'
 
 const props = defineProps<{
-  conta: ContaDoCliente
+  /** O que a gaveta usa da conta (a parcela do crediário monta o mesmo a partir dela). */
+  conta: Pick<ContaDoCliente, 'id' | 'numero' | 'clienteId' | 'clienteNome'>
   /** O pagamento cujo recibo vai; sem ele, o da conta inteira. */
   pagamento?: RecebimentoDaConta | null
 }>()
