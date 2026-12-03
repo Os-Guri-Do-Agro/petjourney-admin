@@ -10314,7 +10314,8 @@
       "fornecedores": "Dobavljači",
       "aPagar": "Za plaćanje",
       "regrasDeRepasse": "Pravila",
-      "configuracaoFiscal": "Podešavanja"
+      "configuracaoFiscal": "Podešavanja",
+      "notasEmitidas": "Izdate fakture"
     },
     "abasAria": "Ekrani: {destino}",
     "secoes": {
@@ -18516,6 +18517,79 @@
           "texto": "Pratite fakturu sa računa."
         }
       }
+    },
+    "notas": {
+      "resumo": "Fakture za usluge klinike: status svake, PDF i XML.",
+      "lista": "Fakture",
+      "erro": "Fakture nije bilo moguće učitati.",
+      "vazio": "Nema izdatih faktura u ovom periodu.",
+      "carregarMais": "Učitaj još",
+      "contaNumero": "Račun br. {numero}",
+      "clienteApagado": "Klijent obrisan na svoj zahtev",
+      "filtro": {
+        "rotulo": "Status",
+        "TODAS": "Sve",
+        "EMITINDO": "Izdaju se",
+        "AUTORIZADA": "Odobrene",
+        "REJEITADA": "Odbijene",
+        "CANCELADA": "Poništene"
+      },
+      "periodo": {
+        "rotulo": "Period",
+        "d30": "30 dana",
+        "d90": "90 dana",
+        "d365": "12 meseci"
+      },
+      "guia": {
+        "titulo": "Da biste izdali prvu fakturu",
+        "configurar": {
+          "titulo": "Podesite fakturu",
+          "texto": "Poreski podaci klinike i token izdavaoca faktura.",
+          "acao": "Otvori podešavanja"
+        },
+        "emitir": {
+          "titulo": "Izdajte na zatvorenom računu",
+          "texto": "Na računu klijenta, posle zatvaranja, \"Izdaj fakturu\" proverava i šalje fakturu.",
+          "acao": "Idi na Kasu"
+        },
+        "entregar": {
+          "titulo": "Predajte PDF",
+          "texto": "Kad je odobrena, faktura se pojavljuje ovde sa PDF-om, XML-om i linkom javne provere."
+        }
+      },
+      "detalhe": {
+        "titulo": "Faktura",
+        "erro": "Fakturu nije bilo moguće otvoriti.",
+        "emitindo": "Izdavalac obrađuje fakturu: traje od nekoliko sekundi do nekoliko minuta.",
+        "cancelamentoNaFila": "Zahtev za poništavanje je u redu i izlazi sam kad izdavalac odgovori.",
+        "rejeitada": "Faktura je odbijena.",
+        "consultarAgora": "Proveri sada",
+        "semNovidade": "Faktura je i dalje u istom statusu.",
+        "atualizada": "Faktura je sada: {status}",
+        "erroAoConsultar": "Fakturu trenutno nije moguće proveriti.",
+        "anonimizada": "Podaci klijenta obrisani na njegov zahtev.",
+        "texto": "Tekst fakture",
+        "dados": "Podaci fakture",
+        "numero": "Broj",
+        "codigoVerificacao": "Kod za proveru",
+        "dps": "DPS",
+        "serieENumero": "Serija {serie}, br. {numero}",
+        "pedida": "Zatražena",
+        "conta": "Račun",
+        "fechar": "Zatvori",
+        "naoEncontrada": "Ova faktura nije pronađena u ovoj klinici."
+      },
+      "arquivo": {
+        "pdf": "PDF",
+        "xml": "XML",
+        "dica": "Link fajla važi 15 minuta: dodirnite ponovo za novi.",
+        "erro": "Fajl fakture nije bilo moguće otvoriti.",
+        "AINDA_NAO_BAIXADO": "Fajl stiže nekoliko minuta posle odobrenja. U međuvremenu, faktura se otvara preko javne provere.",
+        "NAO_AUTORIZADA": "Faktura nije odobrena: nema fajla.",
+        "ARMAZEM": "Fajl trenutno nije moguće preuzeti. Pokušajte ponovo za trenutak."
+      },
+      "daConta": "Faktura za račun br. {numero}",
+      "semNumero": "Faktura bez broja"
     }
   }
 }

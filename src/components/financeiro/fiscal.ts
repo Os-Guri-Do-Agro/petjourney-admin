@@ -5,7 +5,9 @@
 import {
   O_QUE_FALTA,
   type ConfiguracaoFiscal,
+  type NotaFiscal,
   type NovaConfiguracaoFiscal,
+  type StatusDaNota,
 } from '@/service/parceiro/financeiro-fiscal-service'
 
 /**
@@ -64,4 +66,47 @@ export function oQueFalta(faltam: readonly string[]) {
 /** Os dados fiscais estão completos (o que falta, se faltar, é só o token). */
 export function dadosFiscaisProntos(c: ConfiguracaoFiscal) {
   return c.salva && c.faltam.every((x) => x === 'credencial')
+}
+
+/* ------------------------------------------------------------- a situação da nota na tela */
+
+/**
+ * Cor e ícone de cada situação (guia, seção 4): emitindo cinza, autorizada verde, rejeitada
+ * vermelha, cancelada riscada. Valem na lista, no detalhe e na caixa da conta.
+ */
+export const SELO_DA_NOTA: Record<StatusDaNota, string> = {
+  RASCUNHO: 'ui-selo--contorno',
+  EMITINDO: 'ui-selo--contorno',
+  AUTORIZADA: 'ui-selo--ok',
+  REJEITADA: 'ui-selo--risco',
+  CANCELADA: 'ui-selo--contorno',
+}
+export const LADRILHO_DA_NOTA: Record<StatusDaNota, string> = {
+  RASCUNHO: 'ui-ladrilho--neutro',
+  EMITINDO: 'ui-ladrilho--neutro',
+  AUTORIZADA: 'ui-ladrilho--ok',
+  REJEITADA: 'ui-ladrilho--risco',
+  CANCELADA: 'ui-ladrilho--neutro',
+}
+export const ICONE_DA_NOTA: Record<StatusDaNota, string> = {
+  RASCUNHO: 'ph ph-file-dashed',
+  EMITINDO: 'ph ph-hourglass-medium',
+  AUTORIZADA: 'ph ph-check-circle',
+  REJEITADA: 'ph ph-x-circle',
+  CANCELADA: 'ph ph-file-x',
+}
+
+/**
+ * O nome da nota na tela: com número, "Nota nº 1007"; sem número, só a que está emitindo é "Nota em
+ * emissão" (a rejeitada nunca teve número: vira "Nota da conta nº 88").
+ */
+export function tituloDaNota(
+  nota: Pick<NotaFiscal, 'numero' | 'status' | 'comandaNumero'>,
+  t: (chave: string, valores?: Record<string, unknown>) => string,
+) {
+  if (nota.numero) return t('financeiro.nota.numero', { numero: nota.numero })
+  if (nota.status === 'EMITINDO') return t('financeiro.nota.semNumero')
+  return nota.comandaNumero
+    ? t('financeiro.notas.daConta', { numero: nota.comandaNumero })
+    : t('financeiro.notas.semNumero')
 }

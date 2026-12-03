@@ -9,16 +9,14 @@ import Button from 'primevue/button'
 import Skeleton from 'primevue/skeleton'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { RouterLink } from 'vue-router'
 
 import EmitirNotaGaveta from '@/components/financeiro/EmitirNotaGaveta.vue'
+import { SELO_DA_NOTA, tituloDaNota } from '@/components/financeiro/fiscal'
 import { lerErroDoFinanceiro } from '@/components/financeiro/regras-do-financeiro'
 import { useRotulosDoFinanceiro } from '@/components/financeiro/useRotulosDoFinanceiro'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
-import {
-  listarNotasDaConta,
-  type NotaFiscal,
-  type StatusDaNota,
-} from '@/service/parceiro/financeiro-fiscal-service'
+import { listarNotasDaConta, type NotaFiscal } from '@/service/parceiro/financeiro-fiscal-service'
 
 const props = defineProps<{ conta: { id: string; numero: number } }>()
 
@@ -51,18 +49,8 @@ const temNotaViva = computed(() =>
   notas.value.some((n) => n.status === 'EMITINDO' || n.status === 'AUTORIZADA'),
 )
 
-const SELO: Record<StatusDaNota, string> = {
-  RASCUNHO: 'ui-selo--contorno',
-  EMITINDO: 'ui-selo--contorno',
-  AUTORIZADA: 'ui-selo--ok',
-  REJEITADA: 'ui-selo--risco',
-  CANCELADA: 'ui-selo--contorno',
-}
-
 function titulo(n: NotaFiscal) {
-  return n.numero
-    ? t('financeiro.nota.numero', { numero: n.numero })
-    : t('financeiro.nota.semNumero')
+  return tituloDaNota({ ...n, comandaNumero: null }, t)
 }
 
 function meta(n: NotaFiscal) {
@@ -96,16 +84,23 @@ function meta(n: NotaFiscal) {
     </p>
 
     <ul v-else-if="ultima" class="ui-lista">
-      <li class="ui-linha nfc__linha" :data-nota="ultima.id" :data-status="ultima.status">
-        <span class="ui-linha__texto">
-          <strong class="ui-linha__titulo nfc__titulo">
-            {{ titulo(ultima) }}
-            <span class="ui-selo" :class="SELO[ultima.status]">{{
-              t(`financeiro.nota.status.${ultima.status}`)
-            }}</span>
-          </strong>
-          <span class="ui-linha__meta">{{ meta(ultima) }}</span>
-        </span>
+      <li :data-nota="ultima.id" :data-status="ultima.status">
+        <RouterLink
+          class="ui-linha ui-linha--clicavel nfc__linha"
+          :to="`/clinica/notas-fiscais?nota=${encodeURIComponent(ultima.id)}`"
+          data-abrir-nota
+        >
+          <span class="ui-linha__texto">
+            <strong class="ui-linha__titulo nfc__titulo">
+              {{ titulo(ultima) }}
+              <span class="ui-selo" :class="SELO_DA_NOTA[ultima.status]">{{
+                t(`financeiro.nota.status.${ultima.status}`)
+              }}</span>
+            </strong>
+            <span class="ui-linha__meta">{{ meta(ultima) }}</span>
+          </span>
+          <i class="ph ph-caret-right ui-linha__seta" aria-hidden="true" />
+        </RouterLink>
       </li>
     </ul>
 

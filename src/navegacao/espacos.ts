@@ -256,13 +256,15 @@ const RECEITA_DA_CLINICA: ReceitaDeDestino[] = [
   {
     /*
      * A nota fiscal de serviço (financeiro de dezembro de 2026, guia "nota fiscal de serviço"): a
-     * configuração fiscal e o token do emissor e, depois, as notas emitidas. Só `fiscal.emitir`.
+     * as notas emitidas (lista, detalhe, PDF e XML) e a configuração fiscal com o token do emissor.
+     * Só `fiscal.emitir`.
      */
     id: 'notas-fiscais',
     chave: 'espacos.clinica.notasFiscais',
     icone: 'ph ph-invoice',
     secao: 'gestao',
     abas: [
+      { rota: '/clinica/notas-fiscais', chave: 'espacos.abas.notasEmitidas', exata: true },
       { rota: '/clinica/notas-fiscais/configuracao', chave: 'espacos.abas.configuracaoFiscal' },
     ],
     prefixos: ['/clinica/notas-fiscais/'],

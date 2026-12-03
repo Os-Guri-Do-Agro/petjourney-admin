@@ -10314,7 +10314,8 @@
       "fornecedores": "Proveedores",
       "aPagar": "Por pagar",
       "regrasDeRepasse": "Reglas",
-      "configuracaoFiscal": "Configuración"
+      "configuracaoFiscal": "Configuración",
+      "notasEmitidas": "Facturas emitidas"
     },
     "abasAria": "Pantallas de {destino}",
     "secoes": {
@@ -18516,6 +18517,79 @@
           "texto": "Sigue la factura desde la cuenta."
         }
       }
+    },
+    "notas": {
+      "resumo": "Las facturas de servicio de la clínica: la situación de cada una, el PDF y el XML.",
+      "lista": "Facturas",
+      "erro": "No se pudieron cargar las facturas.",
+      "vazio": "Ninguna factura emitida en este período.",
+      "carregarMais": "Cargar más",
+      "contaNumero": "Cuenta n.º {numero}",
+      "clienteApagado": "Cliente borrado a pedido suyo",
+      "filtro": {
+        "rotulo": "Situación",
+        "TODAS": "Todas",
+        "EMITINDO": "Emitiendo",
+        "AUTORIZADA": "Autorizadas",
+        "REJEITADA": "Rechazadas",
+        "CANCELADA": "Anuladas"
+      },
+      "periodo": {
+        "rotulo": "Período",
+        "d30": "30 días",
+        "d90": "90 días",
+        "d365": "12 meses"
+      },
+      "guia": {
+        "titulo": "Para emitir la primera factura",
+        "configurar": {
+          "titulo": "Configura la factura",
+          "texto": "Los datos fiscales de la clínica y el token del emisor de facturas.",
+          "acao": "Abrir la configuración"
+        },
+        "emitir": {
+          "titulo": "Emite en la cuenta cerrada",
+          "texto": "En la cuenta del cliente, después de cerrarla, \"Emitir factura\" revisa y envía la factura.",
+          "acao": "Ir a la Caja"
+        },
+        "entregar": {
+          "titulo": "Entrega el PDF",
+          "texto": "Autorizada, la factura aparece aquí con el PDF, el XML y el enlace de consulta pública."
+        }
+      },
+      "detalhe": {
+        "titulo": "Factura",
+        "erro": "No se pudo abrir la factura.",
+        "emitindo": "El emisor está procesando la factura: tarda de segundos a algunos minutos.",
+        "cancelamentoNaFila": "El pedido de anulación está en la fila y sale solo cuando el emisor responda.",
+        "rejeitada": "La factura fue rechazada.",
+        "consultarAgora": "Consultar ahora",
+        "semNovidade": "La factura sigue en la misma situación.",
+        "atualizada": "La factura ahora está: {status}",
+        "erroAoConsultar": "No se pudo consultar la factura ahora.",
+        "anonimizada": "Datos del cliente borrados a pedido suyo.",
+        "texto": "Texto de la factura",
+        "dados": "Datos de la factura",
+        "numero": "Número",
+        "codigoVerificacao": "Código de verificación",
+        "dps": "DPS",
+        "serieENumero": "Serie {serie}, n.º {numero}",
+        "pedida": "Pedida el",
+        "conta": "Cuenta",
+        "fechar": "Cerrar",
+        "naoEncontrada": "Esta factura no se encontró en esta clínica."
+      },
+      "arquivo": {
+        "pdf": "PDF",
+        "xml": "XML",
+        "dica": "El enlace del archivo vale 15 minutos: toca de nuevo para otro.",
+        "erro": "No se pudo abrir el archivo de la factura.",
+        "AINDA_NAO_BAIXADO": "El archivo llega algunos minutos después de la autorización. Mientras tanto, la factura se abre por la consulta pública.",
+        "NAO_AUTORIZADA": "La factura no está autorizada: no hay archivo.",
+        "ARMAZEM": "No se pudo buscar el archivo ahora. Intenta de nuevo en un momento."
+      },
+      "daConta": "Factura de la cuenta n.º {numero}",
+      "semNumero": "Factura sin número"
     }
   }
 }

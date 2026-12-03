@@ -10314,7 +10314,8 @@
       "fornecedores": "Fornecedores",
       "aPagar": "A pagar",
       "regrasDeRepasse": "Regras",
-      "configuracaoFiscal": "Configuração"
+      "configuracaoFiscal": "Configuração",
+      "notasEmitidas": "Notas emitidas"
     },
     "abasAria": "Telas de {destino}",
     "secoes": {
@@ -18516,6 +18517,79 @@
           "texto": "Acompanhe a nota pela conta."
         }
       }
+    },
+    "notas": {
+      "resumo": "As notas fiscais de serviço da clínica: a situação de cada uma, o PDF e o XML.",
+      "lista": "Notas fiscais",
+      "erro": "Não deu para carregar as notas fiscais.",
+      "vazio": "Nenhuma nota emitida neste período.",
+      "carregarMais": "Carregar mais",
+      "contaNumero": "Conta nº {numero}",
+      "clienteApagado": "Cliente apagado a pedido dele",
+      "filtro": {
+        "rotulo": "Situação",
+        "TODAS": "Todas",
+        "EMITINDO": "Emitindo",
+        "AUTORIZADA": "Autorizadas",
+        "REJEITADA": "Rejeitadas",
+        "CANCELADA": "Canceladas"
+      },
+      "periodo": {
+        "rotulo": "Período",
+        "d30": "30 dias",
+        "d90": "90 dias",
+        "d365": "12 meses"
+      },
+      "guia": {
+        "titulo": "Para emitir a primeira nota",
+        "configurar": {
+          "titulo": "Configure a nota fiscal",
+          "texto": "Os dados fiscais da clínica e o token do emissor de notas.",
+          "acao": "Abrir a configuração"
+        },
+        "emitir": {
+          "titulo": "Emita na conta fechada",
+          "texto": "Na conta do cliente, depois de fechar, \"Emitir nota fiscal\" confere e manda a nota.",
+          "acao": "Ir para o Caixa"
+        },
+        "entregar": {
+          "titulo": "Entregue o PDF",
+          "texto": "Autorizada, a nota aparece aqui com o PDF, o XML e o link da consulta pública."
+        }
+      },
+      "detalhe": {
+        "titulo": "Nota fiscal",
+        "erro": "Não deu para abrir a nota fiscal.",
+        "emitindo": "O emissor está processando a nota: leva de segundos a alguns minutos.",
+        "cancelamentoNaFila": "O pedido de cancelamento está na fila e sai sozinho quando o emissor responder.",
+        "rejeitada": "A nota foi rejeitada.",
+        "consultarAgora": "Consultar agora",
+        "semNovidade": "A nota segue na mesma situação.",
+        "atualizada": "A nota agora está: {status}",
+        "erroAoConsultar": "Não deu para consultar a nota agora.",
+        "anonimizada": "Dados do cliente apagados a pedido dele.",
+        "texto": "Texto da nota",
+        "dados": "Dados da nota",
+        "numero": "Número",
+        "codigoVerificacao": "Código de verificação",
+        "dps": "DPS",
+        "serieENumero": "Série {serie}, nº {numero}",
+        "pedida": "Pedida em",
+        "conta": "Conta",
+        "fechar": "Fechar",
+        "naoEncontrada": "Esta nota não foi encontrada nesta clínica."
+      },
+      "arquivo": {
+        "pdf": "PDF",
+        "xml": "XML",
+        "dica": "O link do arquivo vale 15 minutos: toque de novo para outro.",
+        "erro": "Não deu para abrir o arquivo da nota.",
+        "AINDA_NAO_BAIXADO": "O arquivo chega alguns minutos depois da autorização. Enquanto isso, a nota abre pela consulta pública.",
+        "NAO_AUTORIZADA": "A nota não está autorizada: não há arquivo.",
+        "ARMAZEM": "Não deu para buscar o arquivo agora. Tente de novo em instantes."
+      },
+      "daConta": "Nota da conta nº {numero}",
+      "semNumero": "Nota sem número"
     }
   }
 }

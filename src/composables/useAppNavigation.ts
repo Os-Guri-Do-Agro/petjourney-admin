@@ -320,11 +320,16 @@ const CLINICAL_BLOCKS: readonly BlocoDeModulo[] = [
       },
     ],
   },
-  /* A nota fiscal de serviço: a configuração fiscal e o token do emissor (fiscal.emitir). */
+  /* A nota fiscal de serviço: as notas emitidas e a configuração fiscal (fiscal.emitir). */
   {
     id: 'notas-fiscais',
     key: 'espacos.clinica.notasFiscais',
     rotas: [
+      {
+        key: 'espacos.abas.notasEmitidas',
+        to: '/clinica/notas-fiscais',
+        icon: 'ph ph-invoice',
+      },
       {
         key: 'espacos.abas.configuracaoFiscal',
         to: '/clinica/notas-fiscais/configuracao',

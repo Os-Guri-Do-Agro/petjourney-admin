@@ -10,6 +10,7 @@
 import { apiFetch } from '../api'
 import type { ApiEnvelope } from '../api-envelope'
 import type {
+  ArquivoDaNotaDto,
   ConfiguracaoFiscalDto,
   CredencialResumoDto,
   EmitirNotaDto,
@@ -165,6 +166,72 @@ export function listarNotasDaConta(comandaId: string, params?: ParceiroQuery) {
   return dados(
     apiFetch<ApiEnvelope<PaginaDeNotasDto>>(
       comQuery(`${FISCAL}/notas`, { parceiroId: params?.parceiroId, comandaId }),
+    ),
+  )
+}
+
+/* ---------------------------------------------------------------------- as notas emitidas */
+
+export type PaginaDeNotas = PaginaDeNotasDto
+export type ArquivoDaNota = ArquivoDaNotaDto
+export type TipoDeArquivoDaNota = 'pdf' | 'xml'
+
+export const STATUS_DAS_NOTAS: StatusDaNota[] = ['EMITINDO', 'AUTORIZADA', 'REJEITADA', 'CANCELADA']
+/** O período da lista: sem datas a API usa 90 dias; no máximo 366. */
+export const PERIODOS_DAS_NOTAS = [30, 90, 365] as const
+export const PERIODO_PADRAO_DAS_NOTAS = 90
+export const NOTAS_POR_PAGINA = 20
+
+/**
+ * `GET /fiscal/notas?status&de&ate&cursor&limit`: as notas da clínica, a mais nova primeiro, em
+ * páginas pelo cursor; período por criação (até 366 dias: `FINANCEIRO_PERIODO_INVALIDO`).
+ */
+export function listarNotas(
+  filtro: {
+    status?: StatusDaNota | null
+    de?: string | null
+    ate?: string | null
+    cursor?: string | null
+    limit?: number
+  },
+  params?: ParceiroQuery,
+) {
+  return dados(
+    apiFetch<ApiEnvelope<PaginaDeNotas>>(
+      comQuery(`${FISCAL}/notas`, {
+        parceiroId: params?.parceiroId,
+        status: filtro.status,
+        de: filtro.de,
+        ate: filtro.ate,
+        cursor: filtro.cursor,
+        limit: filtro.limit ?? NOTAS_POR_PAGINA,
+      }),
+    ),
+  )
+}
+
+/** `POST /fiscal/notas/:id/atualizar` ("Consultar agora"): faz na hora o que estiver pendente e volta a nota. */
+export function atualizarNota(id: string, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<NotaFiscal>>(
+      doParceiro(`${FISCAL}/notas/${encodeURIComponent(id)}/atualizar`, params),
+      json('POST', {}),
+    ),
+  )
+}
+
+/**
+ * `GET /fiscal/notas/:id/arquivo?tipo=pdf|xml`: um link assinado de 15 minutos. Recusas:
+ * `NOTA_FISCAL_ARQUIVO_INDISPONIVEL` (NAO_AUTORIZADA; AINDA_NAO_BAIXADO com `urlConsulta`; 503
+ * ARMAZEM, tente de novo).
+ */
+export function arquivoDaNota(id: string, tipo: TipoDeArquivoDaNota, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<ArquivoDaNota>>(
+      comQuery(`${FISCAL}/notas/${encodeURIComponent(id)}/arquivo`, {
+        parceiroId: params?.parceiroId,
+        tipo,
+      }),
     ),
   )
 }

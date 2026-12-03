@@ -21,7 +21,7 @@ import Textarea from 'primevue/textarea'
 import ToggleSwitch from 'primevue/toggleswitch'
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 
 import CadastroGaveta from '@/components/cadastro/CadastroGaveta.vue'
 import { documentoNaTela } from '@/components/financeiro/fornecedores'
@@ -48,6 +48,7 @@ const aberta = defineModel<boolean>('visible', { default: false })
 
 const { t } = useI18n()
 const { parceiroQuery } = useParceiroPortal()
+const router = useRouter()
 const { reais } = useDinheiro()
 const rotulos = useRotulosDoFinanceiro()
 
@@ -240,9 +241,12 @@ async function emitir() {
   }
 }
 
+/** A nota que já existe abre no detalhe, em Notas fiscais. */
 function verNota() {
+  const id = jaEmitidaId.value
   aberta.value = false
   emit('mudou')
+  if (id) void router?.push({ path: '/clinica/notas-fiscais', query: { nota: id } })
 }
 
 /* --------------------------------------------------------------------------- abrir e fechar */

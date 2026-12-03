@@ -77,6 +77,7 @@ export const TITULOS_DAS_TELAS: Readonly<Record<string, string>> = {
   '/clinica/financeiro/fornecedores': 'Financeiro · Fornecedores',
   '/clinica/financeiro/configuracao': 'Financeiro · Configuração',
   '/clinica/repasses/regras': 'Repasses · Regras',
+  '/clinica/notas-fiscais': 'Notas fiscais · Notas emitidas',
   '/clinica/notas-fiscais/configuracao': 'Notas fiscais · Configuração',
 
   '/hotel/painel': 'Painel do dia',
