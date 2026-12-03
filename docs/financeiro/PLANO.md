@@ -15,7 +15,7 @@ durante o teste (e perde no fim). O hotel da conta demo está desligado (só con
 | Destino | Seção | Quem vê | Abas |
 |---|---|---|---|
 | **Caixa** | Dia a dia | `caixa.operar` (recepção, financeiro, gestão, dono) | Contas, Meu caixa, A receber, Preços |
-| **Financeiro** | Gestão | `financeiro.ler` (financeiro e dono) | Resumo, A pagar, Recorrentes, Caixa e banco, Relatórios (Resultado, Fluxo de caixa e Atraso) |
+| **Financeiro** | Gestão | `financeiro.ler` (financeiro e dono) | Resumo, A pagar, Recorrentes, Caixa e banco, Relatórios (Resultado, Fluxo de caixa e Atraso; Arquivos para o contador) |
 | **Repasses** | Gestão | `financeiro.ler`; "Meu repasse" com `repasse.proprio` | Fechamentos, Regras, Meu repasse |
 | **Recebíveis** | Gestão | `financeiro.ler` | Agenda e Conciliação (dar baixa, desfazer e ler o extrato OFX ou CSV com `financeiro.gerir`) |
 | **Notas fiscais** | Gestão | `fiscal.emitir` | Notas, Configuração fiscal |
@@ -88,13 +88,13 @@ textos em `financeiro.*` nos 6 idiomas.
 | 51 | PJ-FYDX01 | Financeiro › Relatórios (aba nova): o resultado pela competência mês a mês (receita bruta, descontos, impostos, receita líquida, custos, margem, despesas variáveis e fixas, resultado; "Fora do resultado" em cinza, à parte), atalhos 3/6/12 meses e este ano, outro período em gaveta com calendário de meses (LONGO_DEMAIS acima de 24), mês em andamento marcado, subcategoria embaixo da pai, linhas sem categoria traduzidas, ajuda do custo e do ISS | Feito, em teste |
 | 52 | PJ-WYK9CU | Relatórios › Fluxo de caixa (`?ver=fluxo`, escolha do relatório no alto): 30 dias por dia, 3 meses por semana, 12 meses por mês ou outro período em gaveta (forma de ver e teto de cada uma: 92 dias, 371 dias, 24 meses), todas as contas ou uma; saldo projetado no fim em destaque com "Falta dinheiro" na primeira faixa negativa, atrasado à parte, "Previsão até", "Nada vencendo no período.", gráfico em SVG (saldo; entradas e saídas, realizado e previsto) lido pelas setas, tabela faixa a faixa e ajuda | Feito, em teste |
 | 53 | PJ-SKSSL9 | Relatórios › Atraso (`?ver=atraso`): a posição de hoje, uma caixa para o a receber e outra para o a pagar; o vencido em destaque com o selo das parcelas vencidas e o a vencer ao lado; as cinco faixas (a vencer, até 30, 31 a 60, 61 a 90, mais de 90 dias) com parcelas, valor e barra, e o total em aberto; "Ver por tipo" no a receber (crediário, cartão, convênio); cada caixa leva à lista dela e o quadro se lê de novo na volta; ajuda | Feito, em teste |
+| 54 | PJ-7TTKDY | Relatórios › "Arquivos para o contador" (gaveta): período em meses (mês passado, este mês, este ano, outro com dois calendários de meses), livro de caixa (todas as contas ou uma), contas a pagar e DRE, cada um com o seu "Baixar"; fetch com o token e nome da API; "Gerando o arquivo…"; OCUPADA conta o tempo e tenta de novo sozinha até 2 vezes; queda da conexão sem arquivo pela metade; teto de 12 meses (366 dias) e 24 no DRE avisado na linha e explicado na recusa | Feito, em teste |
 
 ## Fila (na ordem das dependências)
 
 > Retomado em 03/12/2026, depois da pausa. O dev não tem token da Focus NFe: a emissão real
 > (autorizada, PDF, XML, cancelar) fica com a resposta simulada e "não conferido com token real".
 
-54. PJ-7TTKDY exportar o livro, as contas e o DRE em CSV
 55. PJ-YBXLGM aviso diário das contas a pagar vencendo
 56. PJ-XD55WI relatório do que ficou sem cobrar
 57. PJ-DHXEQC App: ver as contas do pet na clínica
