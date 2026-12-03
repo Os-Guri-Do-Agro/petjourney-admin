@@ -296,6 +296,11 @@ const CLINICAL_BLOCKS: readonly BlocoDeModulo[] = [
         to: '/clinica/financeiro/sessoes-de-caixa',
         icon: 'ph ph-cash-register',
       },
+      {
+        key: 'espacos.abas.fornecedores',
+        to: '/clinica/financeiro/fornecedores',
+        icon: 'ph ph-truck',
+      },
     ],
   },
   /* Salas, tipos de atendimento, bloqueios e política da agenda (E3-01). */

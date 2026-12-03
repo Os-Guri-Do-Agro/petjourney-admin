@@ -10308,7 +10308,8 @@
       "sessoesDeCaixa": "Sessões de caixa",
       "aReceber": "A receber",
       "resumoDoDia": "Resumo do dia",
-      "pix": "Pix"
+      "pix": "Pix",
+      "fornecedores": "Fornecedores"
     },
     "abasAria": "Telas de {destino}",
     "secoes": {
@@ -17729,6 +17730,59 @@
         "INATIVA": "A categoria principal está desativada: reative-a ou escolha outra.",
         "SISTEMA": "Categoria do sistema: só o nome muda.",
         "TEM_SUBCATEGORIAS": "Tem subcategorias: mude ou desative as subcategorias antes."
+      }
+    },
+    "fornecedores": {
+      "resumo": "Quem a clínica paga: a base das contas a pagar.",
+      "novo": "Novo fornecedor",
+      "busca": "Buscar por nome, CPF ou CNPJ",
+      "lista": "Fornecedores",
+      "erro": "Não deu para carregar os fornecedores.",
+      "carregarMais": "Carregar mais",
+      "desativado": "Desativado",
+      "situacao": {
+        "rotulo": "Situação",
+        "ATIVOS": "Ativos",
+        "INATIVOS": "Desativados",
+        "TODOS": "Todos"
+      },
+      "vazio": {
+        "titulo": "Nenhum fornecedor cadastrado",
+        "texto": "Cadastre quem você paga; o CPF ou CNPJ é opcional.",
+        "filtro": "Nenhum fornecedor encontrado"
+      },
+      "gaveta": {
+        "novoTitulo": "Novo fornecedor",
+        "editarTitulo": "Editar fornecedor",
+        "nome": "Nome",
+        "nomeExemplo": "Ex.: Distribuidora Vet Sul",
+        "nomeObrigatorio": "Escreva o nome.",
+        "documento": "CPF ou CNPJ (opcional)",
+        "documentoDica": "Com ou sem pontuação. Aceita o CNPJ novo, com letras.",
+        "abrirExistente": "Abrir o fornecedor cadastrado",
+        "contato": "Contato",
+        "telefone": "Telefone",
+        "telefoneDica": "Com o DDD.",
+        "telefoneInvalido": "Confira o telefone: de 10 a 15 números, com o DDD.",
+        "email": "E-mail",
+        "emailInvalido": "Confira o e-mail.",
+        "categoria": "Categoria sugerida",
+        "categoriaDica": "A conta a pagar deste fornecedor já começa com ela.",
+        "semCategoria": "Nenhuma",
+        "observacao": "Observação",
+        "cadastrar": "Cadastrar",
+        "criado": "Fornecedor cadastrado",
+        "salvo": "Fornecedor salvo",
+        "desativar": "Desativar",
+        "reativar": "Reativar",
+        "apagar": "Apagar",
+        "desativarDica": "Desativado, some das escolhas nas contas novas; as contas antigas continuam com ele. Sem conta ligada, dá para apagar.",
+        "reativarDica": "Reativado, volta para as escolhas nas contas.",
+        "emUsoDica": "Este fornecedor tem conta lançada e não pode ser apagado. Desative para ele sair das escolhas.",
+        "desativadoAviso": "Fornecedor desativado",
+        "reativadoAviso": "Fornecedor reativado",
+        "apagado": "Fornecedor apagado",
+        "erroAoSalvar": "Não deu para salvar o fornecedor."
       }
     }
   }

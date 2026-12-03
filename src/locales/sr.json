@@ -10308,7 +10308,8 @@
       "sessoesDeCaixa": "Smene kase",
       "aReceber": "Potraživanja",
       "resumoDoDia": "Pregled dana",
-      "pix": "Pix"
+      "pix": "Pix",
+      "fornecedores": "Dobavljači"
     },
     "abasAria": "Ekrani: {destino}",
     "secoes": {
@@ -17729,6 +17730,59 @@
         "INATIVA": "Glavna kategorija je deaktivirana: ponovo je aktivirajte ili izaberite drugu.",
         "SISTEMA": "Sistemska kategorija: menja se samo naziv.",
         "TEM_SUBCATEGORIAS": "Ima potkategorije: prvo ih promenite ili deaktivirajte."
+      }
+    },
+    "fornecedores": {
+      "resumo": "Koga klinika plaća: osnova za račune za plaćanje.",
+      "novo": "Novi dobavljač",
+      "busca": "Pretraga po nazivu, CPF ili CNPJ",
+      "lista": "Dobavljači",
+      "erro": "Nije moguće učitati dobavljače.",
+      "carregarMais": "Učitaj još",
+      "desativado": "Deaktiviran",
+      "situacao": {
+        "rotulo": "Stanje",
+        "ATIVOS": "Aktivni",
+        "INATIVOS": "Deaktivirani",
+        "TODOS": "Svi"
+      },
+      "vazio": {
+        "titulo": "Još nema dobavljača",
+        "texto": "Unesite koga plaćate; CPF ili CNPJ nije obavezan.",
+        "filtro": "Nijedan dobavljač nije pronađen"
+      },
+      "gaveta": {
+        "novoTitulo": "Novi dobavljač",
+        "editarTitulo": "Izmena dobavljača",
+        "nome": "Naziv",
+        "nomeExemplo": "Npr. Distribuidora Vet Sul",
+        "nomeObrigatorio": "Upišite naziv.",
+        "documento": "CPF ili CNPJ (nije obavezno)",
+        "documentoDica": "Sa interpunkcijom ili bez nje. Prihvata novi CNPJ sa slovima.",
+        "abrirExistente": "Otvori uneseni dobavljač",
+        "contato": "Kontakt",
+        "telefone": "Telefon",
+        "telefoneDica": "Sa pozivnim brojem.",
+        "telefoneInvalido": "Proverite telefon: od 10 do 15 cifara, sa pozivnim brojem.",
+        "email": "E-pošta",
+        "emailInvalido": "Proverite e-poštu.",
+        "categoria": "Predložena kategorija",
+        "categoriaDica": "Račun ovog dobavljača počinje s njom.",
+        "semCategoria": "Nijedna",
+        "observacao": "Napomena",
+        "cadastrar": "Unesi",
+        "criado": "Dobavljač je unet",
+        "salvo": "Dobavljač je sačuvan",
+        "desativar": "Deaktiviraj",
+        "reativar": "Ponovo aktiviraj",
+        "apagar": "Obriši",
+        "desativarDica": "Kada se deaktivira, nestaje iz izbora za nove račune; stari računi ga zadržavaju. Bez povezanog računa može se obrisati.",
+        "reativarDica": "Kada se ponovo aktivira, vraća se u izbore za račune.",
+        "emUsoDica": "Ovaj dobavljač ima unete račune i ne može se obrisati. Deaktivirajte ga da nestane iz izbora.",
+        "desativadoAviso": "Dobavljač je deaktiviran",
+        "reativadoAviso": "Dobavljač je ponovo aktiviran",
+        "apagado": "Dobavljač je obrisan",
+        "erroAoSalvar": "Nije moguće sačuvati dobavljača."
       }
     }
   }

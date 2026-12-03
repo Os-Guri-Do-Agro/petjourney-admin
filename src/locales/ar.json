@@ -10308,7 +10308,8 @@
       "sessoesDeCaixa": "جلسات الصندوق",
       "aReceber": "المستحقات",
       "resumoDoDia": "ملخص اليوم",
-      "pix": "Pix"
+      "pix": "Pix",
+      "fornecedores": "الموردون"
     },
     "abasAria": "شاشات {destino}",
     "secoes": {
@@ -17729,6 +17730,59 @@
         "INATIVA": "الفئة الرئيسية موقوفة: أعد تفعيلها أو اختر غيرها.",
         "SISTEMA": "فئة النظام: يتغير الاسم فقط.",
         "TEM_SUBCATEGORIAS": "لها فئات فرعية: غيّرها أو أوقفها أولًا."
+      }
+    },
+    "fornecedores": {
+      "resumo": "من تدفع لهم العيادة: أساس الحسابات المستحقة الدفع.",
+      "novo": "مورد جديد",
+      "busca": "ابحث بالاسم أو CPF أو CNPJ",
+      "lista": "الموردون",
+      "erro": "تعذّر تحميل الموردين.",
+      "carregarMais": "تحميل المزيد",
+      "desativado": "موقوف",
+      "situacao": {
+        "rotulo": "الحالة",
+        "ATIVOS": "النشطون",
+        "INATIVOS": "الموقوفون",
+        "TODOS": "الكل"
+      },
+      "vazio": {
+        "titulo": "لا يوجد موردون بعد",
+        "texto": "سجّل من تدفع لهم؛ رقم CPF أو CNPJ اختياري.",
+        "filtro": "لم يُعثر على أي مورد"
+      },
+      "gaveta": {
+        "novoTitulo": "مورد جديد",
+        "editarTitulo": "تعديل المورد",
+        "nome": "الاسم",
+        "nomeExemplo": "مثال: Distribuidora Vet Sul",
+        "nomeObrigatorio": "اكتب الاسم.",
+        "documento": "CPF أو CNPJ (اختياري)",
+        "documentoDica": "مع علامات الترقيم أو بدونها. يُقبل رقم CNPJ الجديد بالحروف.",
+        "abrirExistente": "فتح المورد المسجّل",
+        "contato": "التواصل",
+        "telefone": "الهاتف",
+        "telefoneDica": "مع رمز المنطقة.",
+        "telefoneInvalido": "راجع الهاتف: من 10 إلى 15 رقمًا، مع رمز المنطقة.",
+        "email": "البريد الإلكتروني",
+        "emailInvalido": "راجع البريد الإلكتروني.",
+        "categoria": "الفئة المقترحة",
+        "categoriaDica": "يبدأ حساب هذا المورد بها.",
+        "semCategoria": "لا شيء",
+        "observacao": "ملاحظة",
+        "cadastrar": "تسجيل",
+        "criado": "سُجّل المورد",
+        "salvo": "حُفظ المورد",
+        "desativar": "إيقاف",
+        "reativar": "إعادة التفعيل",
+        "apagar": "حذف",
+        "desativarDica": "بعد الإيقاف يختفي من خيارات الحسابات الجديدة؛ وتبقى الحسابات القديمة معه. وبلا حساب مرتبط يمكن حذفه.",
+        "reativarDica": "بعد إعادة التفعيل يعود إلى خيارات الحسابات.",
+        "emUsoDica": "لهذا المورد حسابات مسجّلة ولا يمكن حذفه. أوقفه ليختفي من الخيارات.",
+        "desativadoAviso": "أُوقف المورد",
+        "reativadoAviso": "أُعيد تفعيل المورد",
+        "apagado": "حُذف المورد",
+        "erroAoSalvar": "تعذّر حفظ المورد."
       }
     }
   }

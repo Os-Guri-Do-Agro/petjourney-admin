@@ -10308,7 +10308,8 @@
       "sessoesDeCaixa": "Sesiones de caja",
       "aReceber": "Por cobrar",
       "resumoDoDia": "Resumen del día",
-      "pix": "Pix"
+      "pix": "Pix",
+      "fornecedores": "Proveedores"
     },
     "abasAria": "Pantallas de {destino}",
     "secoes": {
@@ -17729,6 +17730,59 @@
         "INATIVA": "La categoría principal está desactivada: reactívala o elige otra.",
         "SISTEMA": "Categoría del sistema: solo cambia el nombre.",
         "TEM_SUBCATEGORIAS": "Tiene subcategorías: cámbialas o desactívalas antes."
+      }
+    },
+    "fornecedores": {
+      "resumo": "A quién paga la clínica: la base de las cuentas por pagar.",
+      "novo": "Nuevo proveedor",
+      "busca": "Buscar por nombre, CPF o CNPJ",
+      "lista": "Proveedores",
+      "erro": "No se pudieron cargar los proveedores.",
+      "carregarMais": "Cargar más",
+      "desativado": "Desactivado",
+      "situacao": {
+        "rotulo": "Situación",
+        "ATIVOS": "Activos",
+        "INATIVOS": "Desactivados",
+        "TODOS": "Todos"
+      },
+      "vazio": {
+        "titulo": "Ningún proveedor registrado",
+        "texto": "Registra a quién pagas; el CPF o CNPJ es opcional.",
+        "filtro": "Ningún proveedor encontrado"
+      },
+      "gaveta": {
+        "novoTitulo": "Nuevo proveedor",
+        "editarTitulo": "Editar proveedor",
+        "nome": "Nombre",
+        "nomeExemplo": "Ej.: Distribuidora Vet Sul",
+        "nomeObrigatorio": "Escribe el nombre.",
+        "documento": "CPF o CNPJ (opcional)",
+        "documentoDica": "Con o sin puntuación. Acepta el CNPJ nuevo, con letras.",
+        "abrirExistente": "Abrir el proveedor registrado",
+        "contato": "Contacto",
+        "telefone": "Teléfono",
+        "telefoneDica": "Con el código de área.",
+        "telefoneInvalido": "Revisa el teléfono: de 10 a 15 números, con el código de área.",
+        "email": "Correo",
+        "emailInvalido": "Revisa el correo.",
+        "categoria": "Categoría sugerida",
+        "categoriaDica": "La cuenta por pagar de este proveedor ya empieza con ella.",
+        "semCategoria": "Ninguna",
+        "observacao": "Observación",
+        "cadastrar": "Registrar",
+        "criado": "Proveedor registrado",
+        "salvo": "Proveedor guardado",
+        "desativar": "Desactivar",
+        "reativar": "Reactivar",
+        "apagar": "Eliminar",
+        "desativarDica": "Desactivado, desaparece de las opciones en las cuentas nuevas; las cuentas antiguas lo conservan. Sin cuenta vinculada, se puede eliminar.",
+        "reativarDica": "Reactivado, vuelve a las opciones de las cuentas.",
+        "emUsoDica": "Este proveedor tiene cuentas registradas y no se puede eliminar. Desactívalo para que salga de las opciones.",
+        "desativadoAviso": "Proveedor desactivado",
+        "reativadoAviso": "Proveedor reactivado",
+        "apagado": "Proveedor eliminado",
+        "erroAoSalvar": "No se pudo guardar el proveedor."
       }
     }
   }

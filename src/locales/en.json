@@ -10308,7 +10308,8 @@
       "sessoesDeCaixa": "Cash sessions",
       "aReceber": "Receivables",
       "resumoDoDia": "Daily summary",
-      "pix": "Pix"
+      "pix": "Pix",
+      "fornecedores": "Suppliers"
     },
     "abasAria": "{destino} screens",
     "secoes": {
@@ -17729,6 +17730,59 @@
         "INATIVA": "The main category is deactivated: reactivate it or choose another.",
         "SISTEMA": "System category: only the name changes.",
         "TEM_SUBCATEGORIAS": "It has subcategories: change or deactivate them first."
+      }
+    },
+    "fornecedores": {
+      "resumo": "Who the clinic pays: the basis for bills to pay.",
+      "novo": "New supplier",
+      "busca": "Search by name or tax ID",
+      "lista": "Suppliers",
+      "erro": "Couldn't load the suppliers.",
+      "carregarMais": "Load more",
+      "desativado": "Deactivated",
+      "situacao": {
+        "rotulo": "Status",
+        "ATIVOS": "Active",
+        "INATIVOS": "Deactivated",
+        "TODOS": "All"
+      },
+      "vazio": {
+        "titulo": "No suppliers yet",
+        "texto": "Add who you pay; the CPF or CNPJ is optional.",
+        "filtro": "No suppliers found"
+      },
+      "gaveta": {
+        "novoTitulo": "New supplier",
+        "editarTitulo": "Edit supplier",
+        "nome": "Name",
+        "nomeExemplo": "E.g. Distribuidora Vet Sul",
+        "nomeObrigatorio": "Enter the name.",
+        "documento": "CPF or CNPJ (optional)",
+        "documentoDica": "With or without punctuation. The new CNPJ with letters is accepted.",
+        "abrirExistente": "Open the registered supplier",
+        "contato": "Contact",
+        "telefone": "Phone",
+        "telefoneDica": "With the area code.",
+        "telefoneInvalido": "Check the phone: 10 to 15 digits, with the area code.",
+        "email": "Email",
+        "emailInvalido": "Check the email.",
+        "categoria": "Suggested category",
+        "categoriaDica": "This supplier's bills start with it.",
+        "semCategoria": "None",
+        "observacao": "Note",
+        "cadastrar": "Add",
+        "criado": "Supplier added",
+        "salvo": "Supplier saved",
+        "desativar": "Deactivate",
+        "reativar": "Reactivate",
+        "apagar": "Delete",
+        "desativarDica": "Once deactivated, it disappears from the choices for new bills; old bills keep it. With no bill linked, it can be deleted.",
+        "reativarDica": "Once reactivated, it is back in the choices for bills.",
+        "emUsoDica": "This supplier has bills recorded and cannot be deleted. Deactivate it to remove it from the choices.",
+        "desativadoAviso": "Supplier deactivated",
+        "reativadoAviso": "Supplier reactivated",
+        "apagado": "Supplier deleted",
+        "erroAoSalvar": "Couldn't save the supplier."
       }
     }
   }

@@ -28,18 +28,21 @@ import type {
   CrediarioDto,
   CriarCategoriaDto,
   CriarChavePixDto,
+  CriarFornecedorDto,
   CriarContaFinanceiraDto,
   CriarItemCobravelDto,
   CriarMaquininhaDto,
   CriarTaxaDto,
   DescontoDaComandaDto,
   EditarCategoriaDto,
+  EditarFornecedorDto,
   EditarChavePixDto,
   EditarItemCobravelDto,
   EditarItemDaComandaDto,
   EditarMaquininhaDto,
   EditarTaxaDto,
   FecharCaixaDto,
+  FornecedorDto,
   HaverDoClienteDto,
   ItemCobravelDto,
   ItemDaComandaDto,
@@ -52,14 +55,15 @@ import type {
   MovimentoDeCaixaDto,
   PaginaAReceberDto,
   PaginaDeComandasDto,
+  PaginaDeFornecedoresDto,
   PaginaDePrecosDto,
   PaginaDeSessoesDto,
   ParcelaAReceberDto,
   ReceberDto,
   RecebimentoDto,
   RecebimentoRegistradoDto,
-  ResumoDoDiaDto,
   ResumoDaComandaDto,
+  ResumoDoDiaDto,
   ServicoDoHotelNaTabelaDto,
   SessaoDeCaixaDto,
   TaxaDto,
@@ -268,6 +272,89 @@ export function editarCategoria(id: string, corpo: EdicaoDaCategoria, params?: P
       json('PATCH', corpo),
     ),
   )
+}
+
+/* ------------------------------------------------------------------------------ fornecedores */
+
+export type Fornecedor = FornecedorDto
+export type PaginaDeFornecedores = PaginaDeFornecedoresDto
+export type NovoFornecedor = CriarFornecedorDto
+/** Só o que mudou; `null` limpa os opcionais; `ativo: false` desativa. */
+export type EdicaoDoFornecedor = EditarFornecedorDto
+export type SituacaoDoFornecedor = 'ATIVOS' | 'INATIVOS' | 'TODOS'
+
+export const SITUACOES_DO_FORNECEDOR: readonly SituacaoDoFornecedor[] = [
+  'ATIVOS',
+  'INATIVOS',
+  'TODOS',
+]
+
+/** Nome até 120; documento até 20 (com pontuação); e-mail até 254; telefone de 10 a 15 dígitos. */
+export const NOME_DO_FORNECEDOR_MAX = 120
+export const DOCUMENTO_DO_FORNECEDOR_MAX = 20
+export const EMAIL_DO_FORNECEDOR_MAX = 254
+export const TELEFONE_DO_FORNECEDOR_MAX = 25
+export const OBSERVACAO_DO_FORNECEDOR_MAX = 500
+/** A busca vai por parte do nome (sem acento e sem caixa) ou do documento, até 60 letras. */
+export const BUSCA_DO_FORNECEDOR_MAX = 60
+
+function doFornecedor(id: string) {
+  return `${FINANCEIRO}/fornecedores/${encodeURIComponent(id)}`
+}
+
+/**
+ * `GET /fornecedores` (financeiro.ler): por nome, 20 por página pelo cursor (`proximoCursor`, com a
+ * mesma busca e situação). Padrão: os ativos.
+ */
+export function listarFornecedores(
+  filtro: {
+    busca?: string | null
+    situacao?: SituacaoDoFornecedor | null
+    cursor?: string | null
+  } = {},
+  params?: ParceiroQuery,
+) {
+  return dados(
+    apiFetch<ApiEnvelope<PaginaDeFornecedores>>(
+      comQuery(`${FINANCEIRO}/fornecedores`, {
+        parceiroId: params?.parceiroId,
+        busca: filtro.busca?.trim() || undefined,
+        situacao: filtro.situacao,
+        cursor: filtro.cursor,
+      }),
+    ),
+  )
+}
+
+/** `GET /fornecedores/:id` (financeiro.ler): um fornecedor (o "abrir o existente" do duplicado). */
+export function obterFornecedor(id: string, params?: ParceiroQuery) {
+  return dados(apiFetch<ApiEnvelope<Fornecedor>>(doParceiro(doFornecedor(id), params)))
+}
+
+/**
+ * `POST /fornecedores` (financeiro.gerir): o documento volta só com dígitos (e letras maiúsculas
+ * no CNPJ novo). Recusas: `FORNECEDOR_DOCUMENTO_INVALIDO` (dígito verificador),
+ * `FORNECEDOR_DUPLICADO` (com `fornecedorId` do que já existe), `FINANCEIRO_LIMITE`.
+ */
+export function criarFornecedor(corpo: NovoFornecedor, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<Fornecedor>>(
+      doParceiro(`${FINANCEIRO}/fornecedores`, params),
+      json('POST', corpo),
+    ),
+  )
+}
+
+/** `PATCH /fornecedores/:id` (financeiro.gerir): as mesmas recusas do cadastro. */
+export function editarFornecedor(id: string, corpo: EdicaoDoFornecedor, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<Fornecedor>>(doParceiro(doFornecedor(id), params), json('PATCH', corpo)),
+  )
+}
+
+/** `DELETE /fornecedores/:id` (financeiro.gerir): só sem conta nem recorrência ligada (`FORNECEDOR_EM_USO`). */
+export async function apagarFornecedor(id: string, params?: ParceiroQuery) {
+  await apiFetch<unknown>(doParceiro(doFornecedor(id), params), { method: 'DELETE' })
 }
 
 /* ---------------------------------------------------------------------- maquininhas e taxas */
