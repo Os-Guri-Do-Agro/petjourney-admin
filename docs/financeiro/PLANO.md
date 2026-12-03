@@ -81,13 +81,13 @@ textos em `financeiro.*` nos 6 idiomas.
 | 45 | PJ-B5LI85 | Recebíveis › Conciliação: lotes a conciliar (vencidos, de hoje e próximos) e conciliadas; a gaveta dá baixa com o previsto da tela (pelo lote, pelas parcelas ou em blocos de 50), confirma a diferença acima de R$ 1,00, relê o lote que mudou; o desfazer pede motivo e vai de 25 em 25 | Feito, em teste |
 | 46 | PJ-0Y53MY | Recebíveis › Conciliação › Pelo extrato: o arquivo OFX ou CSV com a sugestão de cada linha (lote ou parcela, exata ou com diferença); "Liquidar" só no clique, com os `parcelaIds`, o previsto e o valor e o dia da linha; diferença acima de R$ 1,00 pergunta na linha; mais de 50 parcelas abre a gaveta do lote já preenchida | Feito, em teste |
 | 47 | PJ-2PH1SL | Financeiro › Recorrentes (aba nova): aluguel, internet e contador cadastrados uma vez; a gaveta mostra o que nasce ao criar (o mês corrente e o seguinte, o mês curto no último dia, o aviso de fim de semana) e, na edição, que vale só para os meses não gerados (manda só o que mudou); o detalhe lista as contas geradas e, ao encerrar, oferece cancelar uma a uma as que seguem em aberto | Feito, em teste |
+| 48 | PJ-3BCTOP | Caixa e banco › Ajustar saldo: cada banco e o cofre (nunca a gaveta) abrem o mesmo formulário do saldo inicial, que também lança a diferença do extrato (entrou ou saiu, descrição, categoria opcional; sem categoria fica fora do DRE) e mostra como fica o saldo de hoje; cofre sem saldo diz quanto tem; o estorno com motivo segue no extrato | Feito, em teste |
 
 ## Fila (na ordem das dependências)
 
 > Retomado em 03/12/2026, depois da pausa. O dev não tem token da Focus NFe: a emissão real
 > (autorizada, PDF, XML, cancelar) fica com a resposta simulada e "não conferido com token real".
 
-48. PJ-3BCTOP saldo inicial e ajuste pela diferença do extrato
 49. PJ-C6OJS3 transferir dinheiro entre contas
 50. PJ-8P3WFE fechar o mês para o contador
 51. PJ-FYDX01 DRE mês a mês
