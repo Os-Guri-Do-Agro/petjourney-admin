@@ -58,10 +58,10 @@ textos em `financeiro.*` nos 6 idiomas.
 | 23 | PJ-M7ZAML | Confirmar que o Pix caiu (um pagamento só, recibos em seguida) e cancelar a cobrança | Feito, em teste |
 | 24 | PJ-KHXYOS | Anexar o comprovante do Pix (print ou PDF, até 5 por cobrança) e abrir pelo link de 15 minutos | Feito, em teste |
 | 25 | PJ-CNIY09 | Pix aguardando confirmação no Caixa e a aba Pix com a lista (situação, período, cursor) e o detalhe na gaveta | Feito, em teste |
+| 26 | PJ-X9AUVP | A conta de cada atendimento na agenda do dia (selo no cartão e na gaveta), lida em lote no máximo a cada minuto | Feito, em teste |
 
 ## Fila (na ordem das dependências)
 
-26. PJ-X9AUVP coluna Conta na agenda do dia
 27. PJ-H2SV2Y plano de contas (categorias do DRE)
 28. PJ-687N09 cadastro de fornecedores
 29. PJ-9RZ3XY lançar conta a pagar à vista ou parcelada
