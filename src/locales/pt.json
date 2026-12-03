@@ -18628,6 +18628,17 @@
         "verRejeitadas": "Ver as rejeitadas",
         "contingencia": "O emissor de notas está fora do ar; {n} nota na fila sai sozinha | O emissor de notas está fora do ar; {n} notas na fila saem sozinhas",
         "erro": "Não deu para ler a situação das notas."
+      },
+      "exportar": {
+        "botao": "Exportar para o contador",
+        "titulo": "Exportar para o contador",
+        "dica": "O CSV abre direto no Excel, com as notas autorizadas e canceladas emitidas no mês.",
+        "mes": "Mês",
+        "escolhido": "Notas de {mes}",
+        "documentoCompleto": "O arquivo leva o CPF ou CNPJ completo de cada cliente: entregue só ao contador.",
+        "baixar": "Baixar CSV",
+        "feito": "CSV de {mes} baixado",
+        "erro": "Não deu para exportar as notas."
       }
     }
   }

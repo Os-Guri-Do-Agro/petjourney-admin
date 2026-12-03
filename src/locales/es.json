@@ -18628,6 +18628,17 @@
         "verRejeitadas": "Ver las rechazadas",
         "contingencia": "El emisor de facturas está caído; {n} factura en la fila sale sola | El emisor de facturas está caído; {n} facturas en la fila salen solas",
         "erro": "No se pudo leer la situación de las facturas."
+      },
+      "exportar": {
+        "botao": "Exportar para el contador",
+        "titulo": "Exportar para el contador",
+        "dica": "El CSV abre directo en Excel, con las facturas autorizadas y anuladas emitidas en el mes.",
+        "mes": "Mes",
+        "escolhido": "Facturas de {mes}",
+        "documentoCompleto": "El archivo lleva el CPF o CNPJ completo de cada cliente: entrégalo solo al contador.",
+        "baixar": "Descargar CSV",
+        "feito": "CSV de {mes} descargado",
+        "erro": "No se pudieron exportar las facturas."
       }
     }
   }

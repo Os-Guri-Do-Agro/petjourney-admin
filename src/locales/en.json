@@ -18628,6 +18628,17 @@
         "verRejeitadas": "See the rejected",
         "contingencia": "The invoicing provider is down; {n} queued invoice goes out on its own | The invoicing provider is down; {n} queued invoices go out on their own",
         "erro": "Couldn't read the invoices status."
+      },
+      "exportar": {
+        "botao": "Export for the accountant",
+        "titulo": "Export for the accountant",
+        "dica": "The CSV opens straight in Excel, with the authorized and canceled invoices issued in the month.",
+        "mes": "Month",
+        "escolhido": "Invoices from {mes}",
+        "documentoCompleto": "The file carries each client's full CPF or CNPJ: hand it only to the accountant.",
+        "baixar": "Download CSV",
+        "feito": "CSV for {mes} downloaded",
+        "erro": "Couldn't export the invoices."
       }
     }
   }

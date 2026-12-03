@@ -10,7 +10,8 @@
  * gaveta (`?nota=<id>`), com o PDF, o XML e a consulta pública.
  *
  * No alto, a faixa de situação (PJ-GSJYRM), só para quem lê o financeiro: "Ver as rejeitadas" filtra
- * esta lista em rejeitadas dos últimos 30 dias.
+ * esta lista em rejeitadas dos últimos 30 dias. "Exportar para o contador" (PJ-FNZJPP), também só
+ * com `financeiro.ler`, baixa o CSV do mês.
  */
 import Button from 'primevue/button'
 import SelectButton from 'primevue/selectbutton'
@@ -21,6 +22,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import { somarDias } from '@/components/financeiro/a-pagar'
 import DetalheDaNota from '@/components/financeiro/DetalheDaNota.vue'
+import ExportarNotasGaveta from '@/components/financeiro/ExportarNotasGaveta.vue'
 import FaixaDasNotas from '@/components/financeiro/FaixaDasNotas.vue'
 import {
   ICONE_DA_NOTA,
@@ -51,7 +53,11 @@ import {
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
-const { parceiroQuery } = useParceiroPortal()
+const { store, parceiroQuery } = useParceiroPortal()
+
+/* O CSV do contador leva o documento completo: só quem lê o financeiro (o GESTOR não). */
+const podeExportar = computed(() => store.temPermissao('financeiro.ler'))
+const exportarAberta = ref(false)
 const { reais } = useDinheiro()
 const rotulos = useRotulosDoFinanceiro()
 
@@ -229,6 +235,16 @@ const passosDoGuia = computed<PassoDoGuia[]>(() => [
     :erro="erro && !jaCarregou ? erro : ''"
     @tentar-de-novo="buscar"
   >
+    <template v-if="podeExportar" #acoes>
+      <Button
+        type="button"
+        icon="ph ph-file-csv"
+        :label="t('financeiro.notas.exportar.botao')"
+        data-exportar
+        @click="exportarAberta = true"
+      />
+    </template>
+
     <FaixaDasNotas ref="faixa" @ver-rejeitadas="verRejeitadas" />
 
     <!-- Os filtros ficam fora da caixa, em cima. -->
@@ -334,6 +350,7 @@ const passosDoGuia = computed<PassoDoGuia[]>(() => [
     </section>
 
     <DetalheDaNota @mudou="aoMudarNota" />
+    <ExportarNotasGaveta v-if="podeExportar" v-model:visible="exportarAberta" />
   </UiPagina>
 </template>
 

@@ -7,7 +7,7 @@
  * fica no emissor. A alíquota vai em pontos-base (`200` = 2%). O token nunca volta da API: a tela
  * mostra só o final e a data.
  */
-import { apiFetch } from '../api'
+import { apiFetch, apiFetchArquivo } from '../api'
 import type { ApiEnvelope } from '../api-envelope'
 import type {
   ArquivoDaNotaDto,
@@ -278,4 +278,15 @@ export type ResumoFiscal = ResumoFiscalDto
  */
 export function obterResumoFiscal(params?: ParceiroQuery) {
   return dados(apiFetch<ApiEnvelope<ResumoFiscal>>(doParceiro(`${FISCAL}/resumo`, params)))
+}
+
+/**
+ * `GET /fiscal/relatorio.csv?mes=AAAA-MM` (só `financeiro.ler`): o CSV do contador, com as notas
+ * autorizadas e canceladas emitidas no mês e o CPF ou CNPJ completo do tomador. Baixado com o token
+ * (link direto não leva). Mais de 5000 notas: 409 `FINANCEIRO_LIMITE`.
+ */
+export function baixarRelatorioFiscal(mes: string, params?: ParceiroQuery) {
+  return apiFetchArquivo(
+    comQuery(`${FISCAL}/relatorio.csv`, { parceiroId: params?.parceiroId, mes }),
+  )
 }

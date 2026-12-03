@@ -18628,6 +18628,17 @@
         "verRejeitadas": "Pogledaj odbijene",
         "contingencia": "Izdavalac faktura ne radi; {n} faktura u redu izlazi sama | Izdavalac faktura ne radi; {n} fakture u redu izlaze same | Izdavalac faktura ne radi; {n} faktura u redu izlazi samo",
         "erro": "Status faktura nije bilo moguće pročitati."
+      },
+      "exportar": {
+        "botao": "Izvezi za knjigovođu",
+        "titulo": "Izvezi za knjigovođu",
+        "dica": "CSV se otvara direktno u Excel-u, sa odobrenim i poništenim fakturama izdatim u mesecu.",
+        "mes": "Mesec",
+        "escolhido": "Fakture za {mes}",
+        "documentoCompleto": "Fajl sadrži pun CPF ili CNPJ svakog klijenta: predajte ga samo knjigovođi.",
+        "baixar": "Preuzmi CSV",
+        "feito": "CSV za {mes} preuzet",
+        "erro": "Fakture nije bilo moguće izvesti."
       }
     }
   }

@@ -41,6 +41,7 @@ const rota = vi.hoisted(() => ({
   query: {} as Record<string, string>,
   replace: vi.fn<(destino: { query: Record<string, string> }) => void>(),
 }))
+const papel = vi.hoisted(() => ({ ler: true }))
 const aba = vi.hoisted(() => ({
   janela: { location: { href: '' }, close: vi.fn<() => void>() },
 }))
@@ -69,7 +70,10 @@ vi.mock('@/utils/arquivo-assinado', () => ({
   },
 }))
 vi.mock('@/composables/useParceiroPortal', () => ({
-  useParceiroPortal: () => ({ parceiroQuery: () => ({ parceiroId: 'p1' }), store: {} }),
+  useParceiroPortal: () => ({
+    parceiroQuery: () => ({ parceiroId: 'p1' }),
+    store: { temPermissao: (p: string) => p === 'financeiro.ler' && papel.ler },
+  }),
 }))
 vi.mock('@/composables/useFusoDaClinica', async () => {
   const { ref } = await import('vue')
@@ -143,6 +147,7 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date('2026-12-03T15:00:00.000Z'))
   rota.query = {}
+  papel.ler = true
   aba.janela.location.href = ''
   fiscal.listarNotas.mockResolvedValue({
     itens: [
@@ -182,13 +187,17 @@ async function lista() {
       ...global,
       stubs: {
         ...global.stubs,
-        UiPagina: { props: ['carregando', 'erro', 'resumo'], template: '<div><slot /></div>' },
+        UiPagina: {
+          props: ['carregando', 'erro', 'resumo'],
+          template: '<div><slot name="acoes" /><slot /></div>',
+        },
         UiVazioIlustrado: {
           props: ['titulo', 'passos'],
           template: '<p class="vazio" data-vazio>{{ titulo }} {{ passos ? "com guia" : "" }}</p>',
         },
         DetalheDaNota: true,
         FaixaDasNotas: true,
+        ExportarNotasGaveta: true,
       },
     },
   })
@@ -261,6 +270,15 @@ describe('NotasFiscais (a lista)', () => {
     expect(rota.replace).toHaveBeenLastCalledWith({
       query: { situacao: 'AUTORIZADA', dias: '30' },
     })
+  })
+
+  it('"Exportar para o contador" só para quem lê o financeiro (o GESTOR não)', async () => {
+    let w = await lista()
+    expect(w.find('[data-exportar]').exists()).toBe(true)
+
+    papel.ler = false
+    w = await lista()
+    expect(w.find('[data-exportar]').exists()).toBe(false)
   })
 
   it('o vazio do período (com o guia em "Todas")', async () => {
