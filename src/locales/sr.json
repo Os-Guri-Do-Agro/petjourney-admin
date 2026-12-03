@@ -17994,6 +17994,28 @@
         "confirmarEstorno": "Storniraj",
         "estornado": "Plaćanje je stornirano",
         "erroAoEstornar": "Nije moguće stornirati plaćanje."
+      },
+      "anexos": {
+        "titulo": "Uplatnica i faktura ({n} od {max})",
+        "vazio": "Još nema datoteka: priložite uplatnicu ili fakturu da sve bude uz račun.",
+        "anexar": "Priloži datoteku",
+        "dica": "PDF, JPG ili PNG, do 10 MB.",
+        "limite": "Ovaj račun već ima 5 dozvoljenih datoteka: uklonite jednu da biste priložili drugu.",
+        "remover": "Ukloni {nome}",
+        "anexado": "Datoteka je priložena",
+        "removido": "Datoteka je uklonjena",
+        "temAnexo": "Ima priloženu uplatnicu ili fakturu",
+        "grandeDemais": "{nome} prelazi 10 MB.",
+        "erro": "Nije moguće priložiti datoteku.",
+        "erroAoAbrir": "Nije moguće otvoriti datoteku.",
+        "erroAoRemover": "Nije moguće ukloniti datoteku.",
+        "motivo": {
+          "TIPO": "Samo pravi PDF, JPG ili PNG (naziv datoteke nije dovoljan).",
+          "TAMANHO": "Datoteka prelazi 10 MB.",
+          "PIXELS": "Slika je prevelika: smanjite rezoluciju ili pošaljite PDF.",
+          "ILEGIVEL": "Datoteka se ne otvara: proverite da nije oštećena.",
+          "ANEXOS_DEMAIS": "Najviše 5 datoteka po računu."
+        }
       }
     }
   }

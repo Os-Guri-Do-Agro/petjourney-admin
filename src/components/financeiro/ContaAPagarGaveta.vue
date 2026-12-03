@@ -12,6 +12,7 @@
  * - **Pagar** (PJ-DBB4R0): na parcela aberta, o formulário de pagar (`PagarParcela`) no lugar da
  *   conta, com o total que sai no botão. **Estornar** o pagamento pede o motivo (10 a 300) e a
  *   parcela volta a aberta; o valor dela não muda mais (`TEVE_PAGAMENTO`).
+ * - **O boleto e a nota** (PJ-KVI0J5): os anexos embaixo das parcelas.
  */
 import AutoComplete from 'primevue/autocomplete'
 import Button from 'primevue/button'
@@ -28,6 +29,7 @@ import { useI18n } from 'vue-i18n'
 import CadastroGaveta from '@/components/cadastro/CadastroGaveta.vue'
 import { useListaAoClicar } from '@/components/cadastro/useListaAoClicar'
 import { useAvisoDoVencimento } from '@/components/financeiro/a-pagar'
+import AnexosDaContaAPagar from '@/components/financeiro/AnexosDaContaAPagar.vue'
 import PagarParcela from '@/components/financeiro/PagarParcela.vue'
 import {
   centavosDeReais,
@@ -53,6 +55,7 @@ import {
   MOTIVO_DO_ESTORNO_A_PAGAR_MIN,
   OBSERVACAO_DA_CONTA_A_PAGAR_MAX,
   obterContaAPagar,
+  type AnexoDaContaAPagar,
   type ContaAPagar,
   type EdicaoDaContaAPagar,
   type EdicaoDaParcelaAPagar,
@@ -169,6 +172,13 @@ function lerErro(err: unknown, generico: string) {
 async function recarregar() {
   limpar()
   await carregar()
+}
+
+/** Anexou ou removeu: a conta guarda a lista nova e a lista de parcelas relê (o clipe). */
+function aoMudarAnexos(anexos: AnexoDaContaAPagar[]) {
+  if (!conta.value) return
+  conta.value = { ...conta.value, anexos }
+  emit('mudou', conta.value)
 }
 
 /* --------------------------------------------------------------------- pagar e estornar */
@@ -853,6 +863,13 @@ const titulo = computed(() => conta.value?.descricao ?? t('financeiro.aPagar.con
           </ul>
           <p class="eg__dica">{{ t('financeiro.aPagar.lancar.naoMuda') }}</p>
         </section>
+
+        <AnexosDaContaAPagar
+          :conta-id="conta.id"
+          :anexos="conta.anexos"
+          :pode-mexer="podeMexer"
+          @mudou="aoMudarAnexos"
+        />
       </template>
 
       <div v-if="erro && !erroNaParcela" class="cap__erro" role="alert" data-erro-conta>

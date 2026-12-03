@@ -9,6 +9,7 @@
 import { apiFetch } from '../api'
 import type { ApiEnvelope } from '../api-envelope'
 import type {
+  AnexoDto,
   CancelarContaAPagarDto,
   ContaAPagarDto,
   CriarContaAPagarDto,
@@ -21,6 +22,7 @@ import type {
   ParcelaAPagarDto,
   ParcelaInformadaDto,
   TotaisAPagarDto,
+  UrlDoAnexoDaContaDto,
 } from '../contrato/openapi'
 import { comIdempotencia } from '../idempotencia'
 import { comQuery, dados, doParceiro, FINANCEIRO, json } from './financeiro-service'
@@ -226,5 +228,52 @@ export function estornarPagamentoAPagar(
       doParceiro(`${FINANCEIRO}/pagamentos/${encodeURIComponent(lancamentoId)}/estornar`, params),
       json('POST', corpo),
     ),
+  )
+}
+
+/* -------------------------------------------------------------------------------- anexos */
+
+export type AnexoDaContaAPagar = AnexoDto
+export type UrlDoAnexoDaConta = UrlDoAnexoDaContaDto
+
+/** O boleto ou a nota: PDF, JPG ou PNG, até 10 MB e 5 por conta. */
+export const ANEXOS_POR_CONTA_A_PAGAR = 5
+export const TAMANHO_MAX_DO_ANEXO_A_PAGAR = 10 * 1024 * 1024
+export const TIPOS_DE_ANEXO_A_PAGAR = ['application/pdf', 'image/jpeg', 'image/png']
+
+/**
+ * `POST /contas-a-pagar/:id/anexos` (financeiro.gerir; multipart, só o campo `file`). Recusas:
+ * `ANEXO_FINANCEIRO_INVALIDO` (`TIPO`, `TAMANHO`, `ANEXOS_DEMAIS`, `PIXELS`, `ILEGIVEL`),
+ * `IMAGEM_GRANDE_DEMAIS` (422) e `CONTA_A_PAGAR_CANCELADA`.
+ */
+export function anexarNaContaAPagar(contaId: string, arquivo: File, params?: ParceiroQuery) {
+  const form = new FormData()
+  form.append('file', arquivo)
+  return dados(
+    apiFetch<ApiEnvelope<AnexoDaContaAPagar>>(doParceiro(daConta(contaId, '/anexos'), params), {
+      method: 'POST',
+      body: form,
+    }),
+  )
+}
+
+/** `GET .../anexos/:anexoId/url` (financeiro.ler): o link curto do arquivo (bucket privado). */
+export function urlDoAnexoDaContaAPagar(contaId: string, anexoId: string, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<UrlDoAnexoDaConta>>(
+      doParceiro(daConta(contaId, `/anexos/${encodeURIComponent(anexoId)}/url`), params),
+    ),
+  )
+}
+
+/** `DELETE .../anexos/:anexoId` (financeiro.gerir): tira o anexo (204). */
+export async function removerAnexoDaContaAPagar(
+  contaId: string,
+  anexoId: string,
+  params?: ParceiroQuery,
+) {
+  await apiFetch<unknown>(
+    doParceiro(daConta(contaId, `/anexos/${encodeURIComponent(anexoId)}`), params),
+    { method: 'DELETE' },
   )
 }

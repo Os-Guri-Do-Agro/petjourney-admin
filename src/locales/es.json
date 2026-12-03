@@ -17994,6 +17994,28 @@
         "confirmarEstorno": "Revertir",
         "estornado": "Pago revertido",
         "erroAoEstornar": "No se pudo revertir el pago."
+      },
+      "anexos": {
+        "titulo": "Boleto y factura ({n} de {max})",
+        "vazio": "Ningún archivo todavía: adjunta el boleto o la factura para tener todo junto a la cuenta.",
+        "anexar": "Adjuntar archivo",
+        "dica": "PDF, JPG o PNG, hasta 10 MB.",
+        "limite": "Esta cuenta ya tiene los 5 archivos posibles: quita uno para adjuntar otro.",
+        "remover": "Quitar {nome}",
+        "anexado": "Archivo adjuntado",
+        "removido": "Archivo quitado",
+        "temAnexo": "Tiene boleto o factura adjunto",
+        "grandeDemais": "{nome} pasa de 10 MB.",
+        "erro": "No se pudo adjuntar el archivo.",
+        "erroAoAbrir": "No se pudo abrir el archivo.",
+        "erroAoRemover": "No se pudo quitar el archivo.",
+        "motivo": {
+          "TIPO": "Solo PDF, JPG o PNG de verdad (el nombre del archivo no basta).",
+          "TAMANHO": "El archivo pasa de 10 MB.",
+          "PIXELS": "La imagen es demasiado grande: reduce la resolución o envíala en PDF.",
+          "ILEGIVEL": "El archivo no abre: revisa que no esté dañado.",
+          "ANEXOS_DEMAIS": "Son como máximo 5 archivos por cuenta."
+        }
       }
     }
   }

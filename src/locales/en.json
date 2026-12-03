@@ -17994,6 +17994,28 @@
         "confirmarEstorno": "Reverse",
         "estornado": "Payment reversed",
         "erroAoEstornar": "Couldn't reverse the payment."
+      },
+      "anexos": {
+        "titulo": "Boleto and invoice ({n} of {max})",
+        "vazio": "No files yet: attach the boleto or the invoice to keep everything with the bill.",
+        "anexar": "Attach file",
+        "dica": "PDF, JPG or PNG, up to 10 MB.",
+        "limite": "This bill already has the 5 allowed files: remove one to attach another.",
+        "remover": "Remove {nome}",
+        "anexado": "File attached",
+        "removido": "File removed",
+        "temAnexo": "Has a boleto or invoice attached",
+        "grandeDemais": "{nome} is over 10 MB.",
+        "erro": "Couldn't attach the file.",
+        "erroAoAbrir": "Couldn't open the file.",
+        "erroAoRemover": "Couldn't remove the file.",
+        "motivo": {
+          "TIPO": "Only real PDF, JPG or PNG files (the file name is not enough).",
+          "TAMANHO": "The file is over 10 MB.",
+          "PIXELS": "The image is too large: lower the resolution or send a PDF.",
+          "ILEGIVEL": "The file doesn't open: check that it isn't corrupted.",
+          "ANEXOS_DEMAIS": "There can be up to 5 files per bill."
+        }
       }
     }
   }

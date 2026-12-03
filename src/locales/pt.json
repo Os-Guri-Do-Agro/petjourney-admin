@@ -17994,6 +17994,28 @@
         "confirmarEstorno": "Estornar",
         "estornado": "Pagamento estornado",
         "erroAoEstornar": "Não deu para estornar o pagamento."
+      },
+      "anexos": {
+        "titulo": "Boleto e nota ({n} de {max})",
+        "vazio": "Nenhum arquivo ainda: anexe o boleto ou a nota para ter tudo junto da conta.",
+        "anexar": "Anexar arquivo",
+        "dica": "PDF, JPG ou PNG, até 10 MB.",
+        "limite": "Esta conta já tem os 5 arquivos possíveis: remova um para anexar outro.",
+        "remover": "Remover {nome}",
+        "anexado": "Arquivo anexado",
+        "removido": "Arquivo removido",
+        "temAnexo": "Tem boleto ou nota anexado",
+        "grandeDemais": "{nome} passa de 10 MB.",
+        "erro": "Não deu para anexar o arquivo.",
+        "erroAoAbrir": "Não deu para abrir o arquivo.",
+        "erroAoRemover": "Não deu para remover o arquivo.",
+        "motivo": {
+          "TIPO": "Só PDF, JPG ou PNG de verdade (o nome do arquivo não basta).",
+          "TAMANHO": "O arquivo passa de 10 MB.",
+          "PIXELS": "A imagem é grande demais: reduza a resolução ou mande em PDF.",
+          "ILEGIVEL": "O arquivo não abre: confira se ele não está corrompido.",
+          "ANEXOS_DEMAIS": "São no máximo 5 arquivos por conta."
+        }
       }
     }
   }

@@ -23,7 +23,7 @@ import {
   urlDoComprovantePix,
   type ComprovanteDePix,
 } from '@/service/parceiro/financeiro-pix-service'
-import { abrirAbaVazia, levarAoArquivo } from '@/utils/arquivo-assinado'
+import { abrirAbaVazia, levarAoArquivo, paraAbrirNaAba } from '@/utils/arquivo-assinado'
 
 const props = defineProps<{
   cobrancaId: string
@@ -77,20 +77,6 @@ async function aoEscolher(evento: FileUploadUploaderEvent) {
     erro.value = lerErroDoFinanceiro(err, t('financeiro.comprovantePix.erro')).mensagem
   } finally {
     enviando.value = false
-  }
-}
-
-/**
- * O link assinado vem com `?download` (o arquivo baixaria): sem ele, o mesmo link abre a imagem ou
- * o PDF na aba, como o guia pede.
- */
-function paraAbrirNaAba(url: string) {
-  try {
-    const endereco = new URL(url)
-    endereco.searchParams.delete('download')
-    return endereco.toString()
-  } catch {
-    return url
   }
 }
 

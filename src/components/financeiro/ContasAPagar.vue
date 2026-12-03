@@ -392,7 +392,17 @@ const passosDoGuia = computed<PassoDoGuia[]>(() => [
               <i :class="ICONE[parcela.situacao]" />
             </span>
             <span class="ui-linha__texto">
-              <strong class="ui-linha__titulo">{{ titulo(parcela) }}</strong>
+              <strong class="ui-linha__titulo">
+                {{ titulo(parcela) }}
+                <i
+                  v-if="parcela.temAnexo"
+                  class="ph ph-paperclip apg__clipe"
+                  :title="t('financeiro.aPagar.anexos.temAnexo')"
+                  :aria-label="t('financeiro.aPagar.anexos.temAnexo')"
+                  role="img"
+                  data-tem-anexo
+                />
+              </strong>
               <span class="ui-linha__meta">
                 {{ t('financeiro.aPagar.venceEm', { dia: rotulos.dia(parcela.vencimento) }) }}
                 <template v-if="meta(parcela)"> · {{ meta(parcela) }}</template>
@@ -489,6 +499,12 @@ const passosDoGuia = computed<PassoDoGuia[]>(() => [
   grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 0.85rem;
+}
+
+.apg__clipe {
+  margin-inline-start: 0.3rem;
+  color: var(--tinta-2);
+  vertical-align: -0.1em;
 }
 
 .apg__aviso {

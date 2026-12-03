@@ -33,3 +33,17 @@ export function levarAoArquivo(janela: Window | null, url: string) {
   link.click()
   link.remove()
 }
+
+/**
+ * O link assinado do armazenamento que vem com `?download` baixaria o arquivo: sem ele, o mesmo
+ * link abre a imagem ou o PDF na aba (o comprovante do Pix, o anexo da conta a pagar).
+ */
+export function paraAbrirNaAba(url: string) {
+  try {
+    const endereco = new URL(url)
+    endereco.searchParams.delete('download')
+    return endereco.toString()
+  } catch {
+    return url
+  }
+}
