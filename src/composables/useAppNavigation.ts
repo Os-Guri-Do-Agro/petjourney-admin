@@ -331,7 +331,7 @@ const CLINICAL_BLOCKS: readonly BlocoDeModulo[] = [
       },
     ],
   },
-  /* O dinheiro do cartão e do convênio: a agenda de recebíveis (financeiro.ler). */
+  /* O dinheiro do cartão e do convênio: a agenda e a conciliação (financeiro.ler). */
   {
     id: 'recebiveis',
     key: 'espacos.clinica.recebiveis',
@@ -340,6 +340,11 @@ const CLINICAL_BLOCKS: readonly BlocoDeModulo[] = [
         key: 'espacos.abas.agendaDeRecebiveis',
         to: '/clinica/recebiveis',
         icon: 'ph ph-credit-card',
+      },
+      {
+        key: 'espacos.abas.conciliacao',
+        to: '/clinica/recebiveis/conciliacao',
+        icon: 'ph ph-bank',
       },
     ],
   },

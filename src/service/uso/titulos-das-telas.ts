@@ -80,6 +80,7 @@ export const TITULOS_DAS_TELAS: Readonly<Record<string, string>> = {
   '/clinica/repasses/regras': 'Repasses · Regras',
   '/clinica/repasses/meu': 'Repasses · Meu repasse',
   '/clinica/recebiveis': 'Recebíveis · Agenda',
+  '/clinica/recebiveis/conciliacao': 'Recebíveis · Conciliação',
   '/clinica/notas-fiscais': 'Notas fiscais · Notas emitidas',
   '/clinica/notas-fiscais/configuracao': 'Notas fiscais · Configuração',
 

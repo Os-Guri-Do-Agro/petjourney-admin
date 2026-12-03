@@ -261,14 +261,17 @@ const RECEITA_DA_CLINICA: ReceitaDeDestino[] = [
   {
     /*
      * O dinheiro do cartão e do convênio (financeiro de dezembro de 2026, guia "repasse", seções 4
-     * e 5): a agenda de recebíveis (quando cai e quanto, já sem a taxa) e, depois, a conciliação
-     * com o que caiu no banco. Só `financeiro.ler`.
+     * e 5): a agenda de recebíveis (quando cai e quanto, já sem a taxa) e a conciliação com o que
+     * caiu no banco. Só `financeiro.ler` (dar baixa e desfazer pedem `financeiro.gerir`).
      */
     id: 'recebiveis',
     chave: 'espacos.clinica.recebiveis',
     icone: 'ph ph-credit-card',
     secao: 'gestao',
-    abas: [{ rota: '/clinica/recebiveis', chave: 'espacos.abas.agendaDeRecebiveis', exata: true }],
+    abas: [
+      { rota: '/clinica/recebiveis', chave: 'espacos.abas.agendaDeRecebiveis', exata: true },
+      { rota: '/clinica/recebiveis/conciliacao', chave: 'espacos.abas.conciliacao' },
+    ],
     prefixos: ['/clinica/recebiveis/'],
   },
   {

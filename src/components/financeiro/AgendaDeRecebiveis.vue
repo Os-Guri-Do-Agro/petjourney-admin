@@ -275,6 +275,15 @@ function verVencidas() {
           data-ver-vencidas
           @click="verVencidas"
         />
+        <Button
+          v-if="podeGerir"
+          :as="RouterLink"
+          to="/clinica/recebiveis/conciliacao"
+          severity="danger"
+          icon="ph ph-bank"
+          :label="t('financeiro.recebiveis.vencidas.conciliar')"
+          data-conciliar-vencidas
+        />
       </section>
 
       <UiVazioIlustrado

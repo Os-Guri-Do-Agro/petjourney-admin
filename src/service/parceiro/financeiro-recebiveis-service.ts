@@ -1,7 +1,8 @@
 /**
- * A agenda de recebíveis do cartão e do convênio (dezembro de 2026, guia "repasse, maquininhas,
- * convênios e conciliação", seção 4). Rotas em `/parceiro/portal/financeiro/recebiveis`, com
- * `?parceiroId=`. Ler é `financeiro.ler`.
+ * A agenda de recebíveis do cartão e do convênio e a conciliação com o que caiu no banco (dezembro
+ * de 2026, guia "repasse, maquininhas, convênios e conciliação", seções 4 e 5). Rotas em
+ * `/parceiro/portal/financeiro/recebiveis` e `/conciliacao`, com `?parceiroId=`. Ler é
+ * `financeiro.ler`; liquidar e desfazer são `financeiro.gerir`.
  *
  * A agenda é a previsão do **líquido** (bruto menos a taxa da maquininha ou a glosa prevista do
  * convênio) por dia e por origem; as parcelas trazem NSU, autorização e bandeira da venda para achar
@@ -11,8 +12,12 @@ import { apiFetch } from '../api'
 import type { ApiEnvelope } from '../api-envelope'
 import type {
   AgendaDeRecebiveisDto,
+  DesfazerConciliacaoDto,
+  DesfazerConciliacaoRespostaDto,
   DiaDeRecebiveisDto,
   GrupoDeRecebiveisDto,
+  LiquidacaoDto,
+  LiquidarDto,
 } from '../contrato/openapi'
 import { comQuery, dados, FINANCEIRO, type Bandeira } from './financeiro-service'
 
@@ -123,4 +128,117 @@ export function parcelasDosRecebiveis(
       }),
     ),
   )
+}
+
+/** Lê todas as páginas das parcelas do filtro (o lote de um dia cabe em poucas páginas). */
+export async function todasAsParcelasDosRecebiveis(
+  filtro: {
+    de: string
+    ate: string
+    origem: OrigemDoRecebivel
+    status?: ParcelaDoRecebivel['status']
+  },
+  params?: ParceiroQuery,
+) {
+  const itens: ParcelaDoRecebivel[] = []
+  let cursor: string | null = null
+  /* Um teto alto contra um cursor que nunca acaba: 50 páginas de 100 parcelas. */
+  for (let pagina = 0; pagina < 50; pagina += 1) {
+    const lida: PaginaDeParcelasDoRecebivel = await parcelasDosRecebiveis(
+      { ...filtro, cursor },
+      params,
+    )
+    itens.push(...lida.itens)
+    cursor = lida.proximoCursor ?? null
+    if (!cursor) break
+  }
+  return itens
+}
+
+/* ------------------------------------------------------------------------ a conciliação */
+
+const CONCILIACAO = `${FINANCEIRO}/conciliacao`
+
+export type Liquidar = LiquidarDto
+export type Liquidacao = LiquidacaoDto
+export type DesfazerConciliacao = DesfazerConciliacaoDto
+export type ConciliacaoDesfeita = DesfazerConciliacaoRespostaDto
+
+/** Parcelas por liquidação (acima, `FINANCEIRO_LIMITE`: a tela divide em blocos). */
+export const PARCELAS_POR_LIQUIDACAO = 50
+/** Parcelas por vez ao desfazer (mais que isso, em blocos). */
+export const PARCELAS_POR_DESFAZER = 25
+/** Diferença que passa sem confirmar: até R$ 1,00. Acima, `CONCILIACAO_DIVERGENTE`. */
+export const DIFERENCA_SEM_CONFIRMAR_CENTAVOS = 100
+export const MOTIVO_DO_DESFAZER_MIN = 10
+export const MOTIVO_DO_DESFAZER_MAX = 300
+/** A data do crédito vai até 366 dias para trás. */
+export const DIAS_PARA_TRAS_DO_CREDITO = 366
+
+/**
+ * `POST /conciliacao/liquidar` (financeiro.gerir): dá baixa no que caiu no banco, pelas parcelas
+ * escolhidas (1 a 50) ou pelo lote do dia de uma maquininha ou de um convênio. O previsto que a
+ * tela mostrou vai sempre junto: se o lote mudou, 409 `FINANCEIRO_ALTERADO` com o previsto atual.
+ */
+export function liquidarRecebiveis(corpo: Liquidar, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<Liquidacao>>(
+      comQuery(`${CONCILIACAO}/liquidar`, { parceiroId: params?.parceiroId }),
+      { method: 'POST', body: JSON.stringify(corpo) },
+    ),
+  )
+}
+
+/**
+ * `POST /conciliacao/desfazer` (financeiro.gerir): estorna hoje os lançamentos da liquidação (nunca
+ * apaga) e as parcelas voltam a ABERTA. Até 25 parcelas por vez; motivo de 10 a 300 letras.
+ */
+export function desfazerConciliacao(corpo: DesfazerConciliacao, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<ConciliacaoDesfeita>>(
+      comQuery(`${CONCILIACAO}/desfazer`, { parceiroId: params?.parceiroId }),
+      { method: 'POST', body: JSON.stringify(corpo) },
+    ),
+  )
+}
+
+/** Um pedaço da liquidação por parcelas: até 50 parcelas, com o previsto e o recebido dele. */
+export type BlocoDaLiquidacao = {
+  parcelaIds: string[]
+  previstoCentavos: number
+  valorRecebidoCentavos: number
+}
+
+/**
+ * Divide a liquidação em blocos de até 50 parcelas (guia, seção 5): os primeiros blocos vão com o
+ * previsto exato e a diferença entre o que caiu e o previsto inteiro vai no último.
+ */
+export function blocosDaLiquidacao(
+  parcelas: Pick<ParcelaDoRecebivel, 'id' | 'liquidoCentavos'>[],
+  recebidoCentavos: number,
+  tamanho: number = PARCELAS_POR_LIQUIDACAO,
+): BlocoDaLiquidacao[] {
+  const blocos: BlocoDaLiquidacao[] = []
+  for (let i = 0; i < parcelas.length; i += tamanho) {
+    const pedaco = parcelas.slice(i, i + tamanho)
+    const previsto = pedaco.reduce((soma, p) => soma + p.liquidoCentavos, 0)
+    blocos.push({
+      parcelaIds: pedaco.map((p) => p.id),
+      previstoCentavos: previsto,
+      valorRecebidoCentavos: previsto,
+    })
+  }
+  const ultimo = blocos[blocos.length - 1]
+  if (ultimo) {
+    const antes = blocos.slice(0, -1).reduce((soma, b) => soma + b.previstoCentavos, 0)
+    ultimo.valorRecebidoCentavos = recebidoCentavos - antes
+  }
+  return blocos
+}
+
+/** Divide uma lista em pedaços de um tamanho (o desfazer vai de 25 em 25). */
+export function emPedacos<T>(lista: readonly T[], tamanho: number): T[][] {
+  const pedacos: T[][] = []
+  for (let i = 0; i < lista.length; i += tamanho) pedacos.push(lista.slice(i, i + tamanho))
+  return pedacos
 }

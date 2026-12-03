@@ -10319,7 +10319,8 @@
       "notasEmitidas": "Izdate fakture",
       "fechamentosDeRepasse": "Obračuni",
       "meuRepasse": "Moj udeo",
-      "agendaDeRecebiveis": "Raspored"
+      "agendaDeRecebiveis": "Raspored",
+      "conciliacao": "Usklađivanje"
     },
     "abasAria": "Ekrani: {destino}",
     "secoes": {
@@ -18811,7 +18812,8 @@
       "vencidas": {
         "titulo": "Dospela potraživanja bez usklađivanja",
         "texto": "{n} dospela rata, {liquido} neto, od {dia}. Procesor kasni ili treba uskladiti. | {n} dospele rate, {liquido} neto, najstarija od {dia}. Procesor kasni ili treba uskladiti. | {n} dospelih rata, {liquido} neto, najstarija od {dia}. Procesor kasni ili treba uskladiti.",
-        "ver": "Prikaži dospela"
+        "ver": "Prikaži dospela",
+        "conciliar": "Uskladi"
       },
       "vazio": {
         "titulo": "Nema potraživanja od kartica ili osiguranja u ovom periodu",
@@ -18849,6 +18851,136 @@
         "venceuEm": "Dospelo {dia}",
         "brutoMenosTaxa": "{bruto} minus {taxa} provizije",
         "brutoMenosGlosa": "{bruto} minus {taxa} očekivanog umanjenja"
+      },
+      "conciliacao": {
+        "resumo": "Zatvorite ono što je stiglo na banku: izaberite paket, unesite koliko je stiglo i ekran to poredi sa očekivanim.",
+        "vista": {
+          "rotulo": "Prikaz",
+          "aconciliar": "Za usklađivanje",
+          "conciliadas": "Usklađeno"
+        },
+        "horizonte": {
+          "rotulo": "Dospeće",
+          "d0": "Do danas",
+          "d30": "Do 30 dana",
+          "d60": "Do 60 dana",
+          "d90": "Do 90 dana"
+        },
+        "soVer": "Vidite usklađivanje; zatvaranje i poništavanje su za onoga ko vodi finansije.",
+        "vazio": {
+          "titulo": "Nema ničeg za usklađivanje {ate}",
+          "ateHoje": "do danas",
+          "ateDia": "do {dia}",
+          "texto": "Kada novac od kartice ili osiguranja dospe, paket tog dana se pojavljuje ovde da biste ga zatvorili čim stigne na banku.",
+          "proximos": "Prikaži narednih 30 dana",
+          "agenda": "Otvori raspored"
+        },
+        "lotes": {
+          "titulo": "Paketi za usklađivanje",
+          "total": "{n} paket, {previsto} očekivanog neto iznosa. Svaki paket je ono što jedan POS terminal ili osiguranje plati u jednom danu. | {n} paketa, {previsto} očekivanog neto iznosa. Svaki paket je ono što jedan POS terminal ili osiguranje plati u jednom danu. | {n} paketa, {previsto} očekivanog neto iznosa. Svaki paket je ono što jedan POS terminal ili osiguranje plati u jednom danu.",
+          "vencidos": "Dospeli i neusklađeni",
+          "hoje": "Dospevaju danas",
+          "proximos": "Tek će dospeti"
+        },
+        "truncado": "Previše je paketa da bi se svi prikazali: izaberite bliže dospeće ili izvor.",
+        "previstoCurto": "očekivano",
+        "darBaixa": "Zatvori",
+        "darBaixaDe": "Zatvori {valor}",
+        "conciliadas": {
+          "titulo": "Usklađeno",
+          "descricao": "Ono što je već zatvoreno, od najnovijeg ka najstarijem. Poništite ako je greška.",
+          "vazioTitulo": "Još nema zatvaranja",
+          "vazioTexto": "Zatvoreni paketi se pojavljuju ovde, sa onim što je stiglo i kada.",
+          "verAConciliar": "Prikaži šta treba uskladiti"
+        },
+        "baixaEm": "zatvoreno {quando}",
+        "recebido": "primljeno",
+        "gaveta": {
+          "titulo": "Zatvori",
+          "tituloDe": "{nome} · {dia}",
+          "tituloDoDia": "Paket za {dia}",
+          "semAbertas": "Ovaj paket više nema otvorenih rata: već je zatvoren ili otkazan."
+        },
+        "naoEncontrado": "Paket nije pronađen. Vratite se na listu.",
+        "previsto": "Očekivani neto",
+        "marcadasDe": "{n} od {total}",
+        "brutoETaxa": "Bruto i provizija",
+        "quantoCaiu": "Koliko je stiglo na banku",
+        "quantoCaiuDica": "Ukupan iznos koji se pojavio na izvodu banke za ovaj paket.",
+        "valorInvalido": "Unesite iznos koji je stigao.",
+        "diferenca": {
+          "bate": "Poklapa se sa očekivanim.",
+          "menosPassa": "Stiglo je {valor} manje od očekivanog: do R$ 1,00 prolazi odmah.",
+          "maisPassa": "Stiglo je {valor} više od očekivanog: do R$ 1,00 prolazi odmah.",
+          "menosConfirmar": "Stiglo je {valor} manje od očekivanog. Pri zatvaranju ekran traži potvrdu, a razlika ulazi kao provizija za kartice i osiguranje u bilans uspeha.",
+          "maisConfirmar": "Stiglo je {valor} više od očekivanog. Pri zatvaranju ekran traži potvrdu, a razlika ulazi u provizije za kartice i osiguranje u bilansu uspeha."
+        },
+        "observacao": "Zašto je stiglo drugačije (neobavezno)",
+        "observacaoExemplo": "Umanjenje, zakup POS terminala",
+        "conta": {
+          "rotulo": "Račun na koji je stiglo",
+          "INATIVA": "Ovaj račun je deaktiviran. Izaberite drugi.",
+          "TIPO_ERRADO": "Kartica i osiguranje ne stižu u fioku kase. Izaberite bankovni račun.",
+          "SEM_CONTA_PADRAO": "Nema podrazumevanog bankovnog računa. Izaberite račun na koji je stiglo."
+        },
+        "contaPadrao": "Račun POS terminala ili podrazumevani bankovni račun",
+        "contaBancariaPadrao": "{nome} (podrazumevani)",
+        "quando": "Dan kada je stiglo",
+        "blocos": {
+          "aviso": "Ima {n} rata: zatvaranje ide u {blocos} bloka do {max}, sa razlikom u poslednjem.",
+          "progresso": "Blok {bloco} od {de}…",
+          "valorBaixo": "Iznos koji je stigao manji je od očekivanog za prve blokove. Proverite iznos.",
+          "parcial": "{feitas} od {total} rata je zatvorena; ostale su i dalje otvorene, sa iznosom koji nedostaje. | {feitas} od {total} rata su zatvorene; ostale su i dalje otvorene, sa iznosom koji nedostaje. | {feitas} od {total} rata je zatvoreno; ostale su i dalje otvorene, sa iznosom koji nedostaje."
+        },
+        "parcelasDoLote": "Rate u paketu",
+        "desmarque": "Odčekirajte one koje nisu stigle: zatvaraju se samo označene.",
+        "confirmar": {
+          "menos": "Stiglo je {valor} manje od očekivanog. Potvrditi?",
+          "mais": "Stiglo je {valor} više od očekivanog. Potvrditi?",
+          "explica": "Očekivano {previsto}, stiglo {informado}. Razlika ulazi u knjigu kao provizija za kartice i osiguranje i vidi se u bilansu uspeha.",
+          "corrigir": "Ispravi iznos",
+          "sim": "Potvrdi i zatvori"
+        },
+        "feito": {
+          "titulo": "Zatvoreno",
+          "texto": "{n} rata, {valor} dana {dia}. | {n} rate, {valor} dana {dia}. | {n} rata, {valor} dana {dia}.",
+          "conta": "Na račun {conta}.",
+          "diferenca": "Razlika od {valor} otišla je u provizije za kartice i osiguranje."
+        },
+        "erro": "Zatvaranje nije uspelo. Pokušajte ponovo.",
+        "alterado": "Paket se promenio otkako ste ga otvorili (nova prodaja ili već zatvorena rata): očekivano je sada {previsto}. Proverite i zatvorite ponovo.",
+        "alteradoSemValor": "Paket se promenio otkako ste ga otvorili. Lista je osvežena: proverite i zatvorite ponovo.",
+        "naoAberta": "Jedna od rata je već zatvorena ili otkazana. Lista je osvežena: proverite i zatvorite ponovo.",
+        "invalida": {
+          "SELECAO": "Izaberite rate ili paket tog dana.",
+          "CREDIARIO": "Rate kredita prodavnice ne ulaze u usklađivanje: naplaćuju se na kasi.",
+          "MISTURA": "Izaberite rate sa istog POS terminala ili od istog osiguranja.",
+          "NENHUMA_ABERTA": "Ovaj paket više nema otvorenih rata. Lista je osvežena.",
+          "NAO_LIQUIDADA": "Jedna od rata nije usklađena."
+        },
+        "demorou": "Trajalo je predugo i ništa nije sačuvano. Pokušajte ponovo sa manje rata: odčekirajte neke i radite u delovima.",
+        "periodoFechado": "Ovaj dan je u periodu koji su finansije zatvorile. Koristite današnji datum.",
+        "esperar": "Previše radnji zaredom. Sačekajte {segundos} sekundu i pokušajte ponovo. | Previše radnji zaredom. Sačekajte {segundos} sekunde i pokušajte ponovo. | Previše radnji zaredom. Sačekajte {segundos} sekundi i pokušajte ponovo.",
+        "desfazer": {
+          "botao": "Poništi",
+          "titulo": "Poništi usklađivanje",
+          "tituloDe": "Poništi {nome} · {dia}",
+          "aviso": "Knjiženja zatvaranja se danas storniraju (nikad se ne brišu) i rate se vraćaju na usklađivanje. Storno se vidi na izvodu.",
+          "verNoExtrato": "Prikaži u Kasa i banka",
+          "motivo": "Zašto poništiti",
+          "motivoExemplo": "Zatvoren je pogrešan paket",
+          "motivoCurto": "Napišite razlog, od {min} do {max} znakova.",
+          "blocos": "Ima {n} rata: ide u blokovima do {max}.",
+          "parcelas": "Zatvorene rate",
+          "sim": "Poništi {n} ratu ({valor}) | Poništi {n} rate ({valor}) | Poništi {n} rata ({valor})",
+          "feito": {
+            "titulo": "Usklađivanje poništeno",
+            "texto": "{n} rata se vratila na usklađivanje. Izvod prikazuje storno. | {n} rate su se vratile na usklađivanje. Izvod prikazuje storno. | {n} rata se vratilo na usklađivanje. Izvod prikazuje storno."
+          },
+          "naoLiquidada": "Jedna od rata više nije usklađena. Lista je osvežena.",
+          "periodoFechado": "Finansije su zatvorile ovaj period: ne može se poništiti.",
+          "parcial": "{n} rata je već poništena; ostale su i dalje usklađene. | {n} rate su već poništene; ostale su i dalje usklađene. | {n} rata je već poništeno; ostale su i dalje usklađene."
+        }
       }
     }
   }

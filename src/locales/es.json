@@ -10319,7 +10319,8 @@
       "notasEmitidas": "Facturas emitidas",
       "fechamentosDeRepasse": "Liquidaciones",
       "meuRepasse": "Mi participación",
-      "agendaDeRecebiveis": "Agenda"
+      "agendaDeRecebiveis": "Agenda",
+      "conciliacao": "Conciliación"
     },
     "abasAria": "Pantallas de {destino}",
     "secoes": {
@@ -18811,7 +18812,8 @@
       "vencidas": {
         "titulo": "Cobros vencidos sin conciliar",
         "texto": "{n} cuota vencida, {liquido} neto, desde el {dia}. La adquirente se atrasó o falta conciliar. | {n} cuotas vencidas, {liquido} neto, la más antigua del {dia}. La adquirente se atrasó o falta conciliar.",
-        "ver": "Ver las vencidas"
+        "ver": "Ver las vencidas",
+        "conciliar": "Conciliar"
       },
       "vazio": {
         "titulo": "Nada por cobrar de tarjeta o convenio en este período",
@@ -18849,6 +18851,136 @@
         "venceuEm": "Venció el {dia}",
         "brutoMenosTaxa": "{bruto} menos {taxa} de comisión",
         "brutoMenosGlosa": "{bruto} menos {taxa} de glosa prevista"
+      },
+      "conciliacao": {
+        "resumo": "Da de baja lo que llegó al banco: elige el lote, indica cuánto llegó y la pantalla lo compara con lo previsto.",
+        "vista": {
+          "rotulo": "Qué ver",
+          "aconciliar": "Por conciliar",
+          "conciliadas": "Conciliadas"
+        },
+        "horizonte": {
+          "rotulo": "Vencimiento",
+          "d0": "Hasta hoy",
+          "d30": "Hasta 30 días",
+          "d60": "Hasta 60 días",
+          "d90": "Hasta 90 días"
+        },
+        "soVer": "Ves la conciliación; dar de baja y deshacer quedan para quien gestiona las finanzas.",
+        "vazio": {
+          "titulo": "Nada por conciliar {ate}",
+          "ateHoje": "hasta hoy",
+          "ateDia": "hasta el {dia}",
+          "texto": "Cuando vence el dinero de la tarjeta o del convenio, el lote del día aparece aquí para que le des de baja en cuanto llegue al banco.",
+          "proximos": "Ver los próximos 30 días",
+          "agenda": "Abrir el calendario"
+        },
+        "lotes": {
+          "titulo": "Lotes por conciliar",
+          "total": "{n} lote, {previsto} neto previsto. Cada lote es lo que un terminal o un convenio paga en un día. | {n} lotes, {previsto} neto previsto. Cada lote es lo que un terminal o un convenio paga en un día.",
+          "vencidos": "Vencidos y sin conciliar",
+          "hoje": "Vencen hoy",
+          "proximos": "Aún por vencer"
+        },
+        "truncado": "Hay demasiados lotes para mostrarlos todos: elige un vencimiento más cercano o un origen.",
+        "previstoCurto": "previsto",
+        "darBaixa": "Dar de baja",
+        "darBaixaDe": "Dar de baja {valor}",
+        "conciliadas": {
+          "titulo": "Conciliadas",
+          "descricao": "Lo que ya tuvo baja, de la más reciente a la más antigua. Deshazlo si fue un error.",
+          "vazioTitulo": "Aún no hay bajas",
+          "vazioTexto": "Los lotes dados de baja aparecen aquí, con lo que llegó y cuándo.",
+          "verAConciliar": "Ver lo que falta conciliar"
+        },
+        "baixaEm": "baja el {quando}",
+        "recebido": "recibido",
+        "gaveta": {
+          "titulo": "Dar de baja",
+          "tituloDe": "{nome} · {dia}",
+          "tituloDoDia": "Lote del {dia}",
+          "semAbertas": "Este lote ya no tiene cuotas abiertas: ya tuvo baja o se canceló."
+        },
+        "naoEncontrado": "Lote no encontrado. Vuelve a la lista.",
+        "previsto": "Neto previsto",
+        "marcadasDe": "{n} de {total}",
+        "brutoETaxa": "Bruto y comisión",
+        "quantoCaiu": "Cuánto llegó al banco",
+        "quantoCaiuDica": "El total que apareció en el extracto del banco por este lote.",
+        "valorInvalido": "Indica el valor que llegó.",
+        "diferenca": {
+          "bate": "Coincide con lo previsto.",
+          "menosPassa": "Llegó {valor} menos de lo previsto: hasta R$ 1,00 pasa directo.",
+          "maisPassa": "Llegó {valor} más de lo previsto: hasta R$ 1,00 pasa directo.",
+          "menosConfirmar": "Llegó {valor} menos de lo previsto. Al dar de baja, la pantalla pide confirmar, y la diferencia entra como comisión de tarjeta y convenio en el estado de resultados.",
+          "maisConfirmar": "Llegó {valor} más de lo previsto. Al dar de baja, la pantalla pide confirmar, y la diferencia entra en comisiones de tarjeta y convenio en el estado de resultados."
+        },
+        "observacao": "Por qué llegó distinto (opcional)",
+        "observacaoExemplo": "Glosa, alquiler del terminal",
+        "conta": {
+          "rotulo": "Cuenta donde llegó",
+          "INATIVA": "Esta cuenta está desactivada. Elige otra.",
+          "TIPO_ERRADO": "La tarjeta y el convenio no llegan al cajón de la caja. Elige una cuenta bancaria.",
+          "SEM_CONTA_PADRAO": "No hay cuenta bancaria predeterminada. Elige la cuenta donde llegó."
+        },
+        "contaPadrao": "La del terminal o la cuenta bancaria predeterminada",
+        "contaBancariaPadrao": "{nome} (predeterminada)",
+        "quando": "Día en que llegó",
+        "blocos": {
+          "aviso": "Son {n} cuotas: la baja va en {blocos} bloques de hasta {max}, con la diferencia en el último.",
+          "progresso": "Bloque {bloco} de {de}…",
+          "valorBaixo": "El valor que llegó es menor que lo previsto de los primeros bloques. Revisa el valor.",
+          "parcial": "{feitas} de {total} cuotas ya tuvo baja; las demás siguen abiertas, con el valor que falta. | {feitas} de {total} cuotas ya tuvieron baja; las demás siguen abiertas, con el valor que falta."
+        },
+        "parcelasDoLote": "Cuotas del lote",
+        "desmarque": "Desmarca las que no llegaron: la baja va solo en las marcadas.",
+        "confirmar": {
+          "menos": "Llegó {valor} menos de lo previsto. ¿Confirmar?",
+          "mais": "Llegó {valor} más de lo previsto. ¿Confirmar?",
+          "explica": "Previsto {previsto}, llegó {informado}. La diferencia entra en el libro como comisión de tarjeta y convenio y aparece en el estado de resultados.",
+          "corrigir": "Corregir el valor",
+          "sim": "Confirmar y dar de baja"
+        },
+        "feito": {
+          "titulo": "Baja hecha",
+          "texto": "{n} cuota, {valor} el {dia}. | {n} cuotas, {valor} el {dia}.",
+          "conta": "En la cuenta {conta}.",
+          "diferenca": "La diferencia de {valor} fue a comisiones de tarjeta y convenio."
+        },
+        "erro": "No se pudo dar de baja. Inténtalo de nuevo.",
+        "alterado": "El lote cambió desde que lo abriste (una venta nueva o una cuota ya dada de baja): lo previsto ahora es {previsto}. Revisa y da de baja de nuevo.",
+        "alteradoSemValor": "El lote cambió desde que lo abriste. La lista se actualizó: revisa y da de baja de nuevo.",
+        "naoAberta": "Una de las cuotas ya tuvo baja o se canceló. La lista se actualizó: revisa y da de baja de nuevo.",
+        "invalida": {
+          "SELECAO": "Elige las cuotas o el lote del día.",
+          "CREDIARIO": "Las cuotas del crédito de la tienda no entran en la conciliación: se cobran en la caja.",
+          "MISTURA": "Elige cuotas del mismo terminal o del mismo convenio.",
+          "NENHUMA_ABERTA": "Este lote ya no tiene cuotas abiertas. La lista se actualizó.",
+          "NAO_LIQUIDADA": "Una de las cuotas no está conciliada."
+        },
+        "demorou": "Tardó demasiado y no se guardó nada. Inténtalo de nuevo con menos cuotas: desmarca algunas y hazlo por partes.",
+        "periodoFechado": "Este día está en un período que finanzas cerró. Usa la fecha de hoy.",
+        "esperar": "Demasiadas acciones seguidas. Espera {segundos} segundo e inténtalo de nuevo. | Demasiadas acciones seguidas. Espera {segundos} segundos e inténtalo de nuevo.",
+        "desfazer": {
+          "botao": "Deshacer",
+          "titulo": "Deshacer la conciliación",
+          "tituloDe": "Deshacer {nome} · {dia}",
+          "aviso": "Los asientos de la baja se revierten hoy (nunca se borran) y las cuotas vuelven a estar por conciliar. La reversión aparece en el extracto.",
+          "verNoExtrato": "Ver en Caja y banco",
+          "motivo": "Por qué deshacer",
+          "motivoExemplo": "Di de baja el lote equivocado",
+          "motivoCurto": "Escribe el motivo, de {min} a {max} caracteres.",
+          "blocos": "Son {n} cuotas: va en bloques de hasta {max}.",
+          "parcelas": "Cuotas con baja",
+          "sim": "Deshacer {n} cuota ({valor}) | Deshacer {n} cuotas ({valor})",
+          "feito": {
+            "titulo": "Conciliación deshecha",
+            "texto": "{n} cuota volvió a estar por conciliar. El extracto muestra la reversión. | {n} cuotas volvieron a estar por conciliar. El extracto muestra la reversión."
+          },
+          "naoLiquidada": "Una de las cuotas ya no está conciliada. La lista se actualizó.",
+          "periodoFechado": "Finanzas cerró este período: no se puede deshacer.",
+          "parcial": "{n} cuota ya se deshizo; las demás siguen conciliadas. | {n} cuotas ya se deshicieron; las demás siguen conciliadas."
+        }
       }
     }
   }

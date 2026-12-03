@@ -18,6 +18,7 @@ import {
   lerErroDoFinanceiro,
   useDinheiro,
 } from '@/components/financeiro/regras-do-financeiro'
+import { useRotulosDaParcela } from '@/components/financeiro/useRotulosDaParcela'
 import { useRotulosDoFinanceiro } from '@/components/financeiro/useRotulosDoFinanceiro'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import { ApiError } from '@/service/api'
@@ -43,6 +44,7 @@ const router = useRouter()
 const { parceiroQuery } = useParceiroPortal()
 const { reais } = useDinheiro()
 const rotulos = useRotulosDoFinanceiro()
+const daParcela = useRotulosDaParcela()
 
 const diaNoLink = computed(() =>
   typeof route.query.dia === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(route.query.dia)
@@ -146,49 +148,6 @@ const titulo = computed(() => {
   })
   return t('financeiro.recebiveis.parcela.tituloDoDia', { dia })
 })
-
-function nomeDaParcela(p: ParcelaDoRecebivel) {
-  const conta = p.comanda
-    ? t('financeiro.notas.contaNumero', { numero: p.comanda.numero })
-    : t('financeiro.recebiveis.parcela.semConta')
-  return p.deTotal > 1
-    ? t('financeiro.recebiveis.parcela.nome', { conta, numero: p.numero, de: p.deTotal })
-    : conta
-}
-
-function origemDaParcela(p: ParcelaDoRecebivel) {
-  if (p.tipo === 'CONVENIO') {
-    return t('financeiro.recebiveis.origem.convenio', {
-      nome: p.convenio?.nome ?? t('financeiro.recebiveis.convenio'),
-    })
-  }
-  const partes = [p.maquininha?.nome ?? t('financeiro.recebiveis.cartao')]
-  if (p.bandeira) partes.push(rotulos.bandeira(p.bandeira))
-  return partes.join(' · ')
-}
-
-/** NSU e autorização para achar no extrato da adquirente (só no cartão). */
-function rastroDaParcela(p: ParcelaDoRecebivel) {
-  if (p.tipo !== 'CARTAO') return ''
-  if (!p.nsu && !p.autorizacao) return t('financeiro.recebiveis.parcela.semNsu')
-  return [
-    p.nsu ? t('financeiro.recebiveis.parcela.nsu', { nsu: p.nsu }) : '',
-    p.autorizacao
-      ? t('financeiro.recebiveis.parcela.autorizacao', { autorizacao: p.autorizacao })
-      : '',
-  ]
-    .filter(Boolean)
-    .join(' · ')
-}
-
-function descontoDaParcela(p: ParcelaDoRecebivel) {
-  return t(
-    p.tipo === 'CONVENIO'
-      ? 'financeiro.recebiveis.parcela.brutoMenosGlosa'
-      : 'financeiro.recebiveis.parcela.brutoMenosTaxa',
-    { bruto: reais(p.valorCentavos), taxa: reais(p.taxaCentavos) },
-  )
-}
 </script>
 
 <template>
@@ -257,13 +216,13 @@ function descontoDaParcela(p: ParcelaDoRecebivel) {
                 :to="`/clinica/caixa/conta/${encodeURIComponent(p.comanda.id)}`"
                 class="pr__conta"
                 data-conta
-                >{{ nomeDaParcela(p) }}</RouterLink
+                >{{ daParcela.nome(p) }}</RouterLink
               >
-              <template v-else>{{ nomeDaParcela(p) }}</template>
+              <template v-else>{{ daParcela.nome(p) }}</template>
             </strong>
-            <span class="ui-linha__meta" data-origem>{{ origemDaParcela(p) }}</span>
-            <span v-if="rastroDaParcela(p)" class="ui-linha__meta" data-rastro>{{
-              rastroDaParcela(p)
+            <span class="ui-linha__meta" data-origem>{{ daParcela.origem(p) }}</span>
+            <span v-if="daParcela.rastro(p)" class="ui-linha__meta" data-rastro>{{
+              daParcela.rastro(p)
             }}</span>
             <span v-if="vencidasNoLink" class="ui-linha__meta pr__venceu" data-venceu>{{
               t('financeiro.recebiveis.parcela.venceuEm', { dia: rotulos.dia(p.vencimento) })
@@ -271,7 +230,7 @@ function descontoDaParcela(p: ParcelaDoRecebivel) {
           </span>
           <span class="pr__valores">
             <strong class="ui-num" data-liquido>{{ reais(p.liquidoCentavos) }}</strong>
-            <small class="ui-num">{{ descontoDaParcela(p) }}</small>
+            <small class="ui-num">{{ daParcela.desconto(p) }}</small>
           </span>
         </li>
       </ul>

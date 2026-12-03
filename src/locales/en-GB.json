@@ -10319,7 +10319,8 @@
       "notasEmitidas": "Issued invoices",
       "fechamentosDeRepasse": "Settlements",
       "meuRepasse": "My share",
-      "agendaDeRecebiveis": "Schedule"
+      "agendaDeRecebiveis": "Schedule",
+      "conciliacao": "Reconciliation"
     },
     "abasAria": "{destino} screens",
     "secoes": {
@@ -18811,7 +18812,8 @@
       "vencidas": {
         "titulo": "Overdue receivables not reconciled",
         "texto": "{n} overdue instalment, {liquido} net, since {dia}. The acquirer is late or it still needs reconciling. | {n} overdue instalments, {liquido} net, the oldest from {dia}. The acquirer is late or they still need reconciling.",
-        "ver": "See overdue"
+        "ver": "See overdue",
+        "conciliar": "Reconcile"
       },
       "vazio": {
         "titulo": "Nothing to receive from cards or insurers in this period",
@@ -18849,6 +18851,136 @@
         "venceuEm": "Due on {dia}",
         "brutoMenosTaxa": "{bruto} minus {taxa} in fees",
         "brutoMenosGlosa": "{bruto} minus {taxa} expected write-off"
+      },
+      "conciliacao": {
+        "resumo": "Settle what reached the bank: pick the batch, enter how much came in and the screen checks it against the forecast.",
+        "vista": {
+          "rotulo": "Show",
+          "aconciliar": "To reconcile",
+          "conciliadas": "Reconciled"
+        },
+        "horizonte": {
+          "rotulo": "Due date",
+          "d0": "Up to today",
+          "d30": "Up to 30 days",
+          "d60": "Up to 60 days",
+          "d90": "Up to 90 days"
+        },
+        "soVer": "You can see the reconciliation; settling and undoing are for whoever manages finance.",
+        "vazio": {
+          "titulo": "Nothing to reconcile {ate}",
+          "ateHoje": "up to today",
+          "ateDia": "up to {dia}",
+          "texto": "When card or insurance money falls due, the day’s batch shows up here so you can settle it as soon as it reaches the bank.",
+          "proximos": "See the next 30 days",
+          "agenda": "Open the schedule"
+        },
+        "lotes": {
+          "titulo": "Batches to reconcile",
+          "total": "{n} batch, {previsto} net expected. Each batch is what one card machine or insurer pays on one day. | {n} batches, {previsto} net expected. Each batch is what one card machine or insurer pays on one day.",
+          "vencidos": "Past due and not reconciled",
+          "hoje": "Due today",
+          "proximos": "Still to come"
+        },
+        "truncado": "There are too many batches to show them all: pick a closer due date or a source.",
+        "previstoCurto": "expected",
+        "darBaixa": "Settle",
+        "darBaixaDe": "Settle {valor}",
+        "conciliadas": {
+          "titulo": "Reconciled",
+          "descricao": "What has been settled, most recent first. Undo it if it was a mistake.",
+          "vazioTitulo": "Nothing settled yet",
+          "vazioTexto": "Settled batches show up here, with what came in and when.",
+          "verAConciliar": "See what is left to reconcile"
+        },
+        "baixaEm": "settled on {quando}",
+        "recebido": "received",
+        "gaveta": {
+          "titulo": "Settle",
+          "tituloDe": "{nome} · {dia}",
+          "tituloDoDia": "Batch of {dia}",
+          "semAbertas": "This batch has no open instalments left: it was settled or cancelled."
+        },
+        "naoEncontrado": "Batch not found. Go back to the list.",
+        "previsto": "Net expected",
+        "marcadasDe": "{n} of {total}",
+        "brutoETaxa": "Gross and fee",
+        "quantoCaiu": "How much reached the bank",
+        "quantoCaiuDica": "The total that showed up on the bank statement for this batch.",
+        "valorInvalido": "Enter the amount that came in.",
+        "diferenca": {
+          "bate": "Matches the forecast.",
+          "menosPassa": "{valor} less than expected came in: up to R$1.00 goes straight through.",
+          "maisPassa": "{valor} more than expected came in: up to R$1.00 goes straight through.",
+          "menosConfirmar": "{valor} less than expected came in. When you settle, the screen asks you to confirm, and the difference goes into the P&L as card and insurance fees.",
+          "maisConfirmar": "{valor} more than expected came in. When you settle, the screen asks you to confirm, and the difference goes into card and insurance fees in the P&L."
+        },
+        "observacao": "Why it came in different (optional)",
+        "observacaoExemplo": "Write-off, card machine rental",
+        "conta": {
+          "rotulo": "Account it went into",
+          "INATIVA": "This account is deactivated. Choose another one.",
+          "TIPO_ERRADO": "Card and insurance money does not go into the till drawer. Choose a bank account.",
+          "SEM_CONTA_PADRAO": "There is no default bank account. Choose the account it went into."
+        },
+        "contaPadrao": "The card machine’s account or the default bank account",
+        "contaBancariaPadrao": "{nome} (default)",
+        "quando": "Day it came in",
+        "blocos": {
+          "aviso": "There are {n} instalments: settling goes in {blocos} blocks of up to {max}, with the difference in the last one.",
+          "progresso": "Block {bloco} of {de}…",
+          "valorBaixo": "The amount that came in is lower than the forecast of the first blocks. Check the amount.",
+          "parcial": "{feitas} of {total} instalments has been settled; the others are still open, with the amount left. | {feitas} of {total} instalments have been settled; the others are still open, with the amount left."
+        },
+        "parcelasDoLote": "Instalments in the batch",
+        "desmarque": "Untick the ones that did not come in: only the ticked ones are settled.",
+        "confirmar": {
+          "menos": "{valor} less than expected came in. Confirm?",
+          "mais": "{valor} more than expected came in. Confirm?",
+          "explica": "Expected {previsto}, came in {informado}. The difference goes into the ledger as card and insurance fees and shows up in the P&L.",
+          "corrigir": "Fix the amount",
+          "sim": "Confirm and settle"
+        },
+        "feito": {
+          "titulo": "Settled",
+          "texto": "{n} instalment, {valor} on {dia}. | {n} instalments, {valor} on {dia}.",
+          "conta": "Into {conta}.",
+          "diferenca": "The {valor} difference went to card and insurance fees."
+        },
+        "erro": "Could not settle. Try again.",
+        "alterado": "The batch changed since you opened it (a new sale or an instalment already settled): the forecast is now {previsto}. Check and settle again.",
+        "alteradoSemValor": "The batch changed since you opened it. The list was updated: check and settle again.",
+        "naoAberta": "One of the instalments was already settled or cancelled. The list was updated: check and settle again.",
+        "invalida": {
+          "SELECAO": "Choose the instalments or the day’s batch.",
+          "CREDIARIO": "Store credit instalments are not reconciled here: they are received at the till.",
+          "MISTURA": "Choose instalments from the same card machine or the same insurer.",
+          "NENHUMA_ABERTA": "This batch has no open instalments left. The list was updated.",
+          "NAO_LIQUIDADA": "One of the instalments is not reconciled."
+        },
+        "demorou": "It took too long and nothing was saved. Try again with fewer instalments: untick some and do it in parts.",
+        "periodoFechado": "This day is in a period finance has closed. Use today’s date.",
+        "esperar": "Too many actions in a row. Wait {segundos} second and try again. | Too many actions in a row. Wait {segundos} seconds and try again.",
+        "desfazer": {
+          "botao": "Undo",
+          "titulo": "Undo the reconciliation",
+          "tituloDe": "Undo {nome} · {dia}",
+          "aviso": "The settlement entries are reversed today (never deleted) and the instalments go back to be reconciled. The reversal shows up on the statement.",
+          "verNoExtrato": "See in Cash and bank",
+          "motivo": "Why undo",
+          "motivoExemplo": "I settled the wrong batch",
+          "motivoCurto": "Write the reason, {min} to {max} characters.",
+          "blocos": "There are {n} instalments: it goes in blocks of up to {max}.",
+          "parcelas": "Settled instalments",
+          "sim": "Undo {n} instalment ({valor}) | Undo {n} instalments ({valor})",
+          "feito": {
+            "titulo": "Reconciliation undone",
+            "texto": "{n} instalment went back to be reconciled. The statement shows the reversal. | {n} instalments went back to be reconciled. The statement shows the reversal."
+          },
+          "naoLiquidada": "One of the instalments is no longer reconciled. The list was updated.",
+          "periodoFechado": "Finance has closed this period: it cannot be undone.",
+          "parcial": "{n} instalment was already undone; the others are still reconciled. | {n} instalments were already undone; the others are still reconciled."
+        }
       }
     }
   }
