@@ -23,7 +23,9 @@ import type { LinhaDoExtrato } from '@/service/parceiro/financeiro-tesouraria-se
 import CaixaEBanco from '../CaixaEBanco.vue'
 import AjusteDeSaldoGaveta from '../AjusteDeSaldoGaveta.vue'
 import ContaFinanceiraGaveta from '../ContaFinanceiraGaveta.vue'
+import EstornarAjusteGaveta from '../EstornarAjusteGaveta.vue'
 import ExtratoDoLivro from '../ExtratoDoLivro.vue'
+import TransferenciaGaveta from '../TransferenciaGaveta.vue'
 
 type Servico = typeof import('@/service/parceiro/financeiro-service')
 type Tesouraria = typeof import('@/service/parceiro/financeiro-tesouraria-service')
@@ -38,6 +40,8 @@ const tesouraria = vi.hoisted(() => ({
   listarExtrato: vi.fn<Tesouraria['listarExtrato']>(),
   lancarAjuste: vi.fn<Tesouraria['lancarAjuste']>(),
   estornarAjuste: vi.fn<Tesouraria['estornarAjuste']>(),
+  transferir: vi.fn<Tesouraria['transferir']>(),
+  estornarTransferencia: vi.fn<Tesouraria['estornarTransferencia']>(),
 }))
 const permissoes = vi.hoisted(() => ({ lista: new Set<string>() }))
 
@@ -88,6 +92,7 @@ async function montar() {
         BotaoDaConfiguracao: true,
         ExtratoDoLivro: true,
         AjusteDeSaldoGaveta: true,
+        TransferenciaGaveta: true,
       },
     },
   })
@@ -547,6 +552,265 @@ describe('o ajuste do saldo', () => {
     expect(g.find('[data-erro-dia]').text()).toBe('Fechado até 30/11/2026.')
     expect(g.find('[data-erro-ajuste]').exists()).toBe(false)
     expect(g.emitted('lancado')).toBeUndefined()
+  })
+})
+
+describe('transferir entre contas', () => {
+  const HOJE = saldos('2026-12-03', { a: 74000, b: 135000, c: 10000, d: 0 })
+  const COM_INATIVA = [
+    ...CONTAS,
+    conta({ id: 'e', nome: 'Banco antigo', tipo: 'BANCO', padrao: false, ativa: false }),
+  ]
+
+  async function gaveta() {
+    const g = mount(TransferenciaGaveta, {
+      props: { visible: false, contas: COM_INATIVA, hoje: '2026-12-03', saldosDeHoje: HOJE },
+      global: {
+        plugins: [i18n, PrimeVue, ToastService],
+        stubs: {
+          CadastroGaveta: {
+            props: ['titulo'],
+            template: '<div><h2>{{ titulo }}</h2><slot /><slot name="pe" /></div>',
+          },
+        },
+      },
+    })
+    montados.push(g)
+    await g.setProps({ visible: true })
+    await flushPromises()
+    return g
+  }
+
+  const selects = (g: VueWrapper) => g.findAllComponents(Select)
+  const nomes = (g: VueWrapper, i: number) =>
+    (selects(g)[i]!.props('options') as { rotulo: string }[]).map((o) => o.rotulo)
+
+  async function digitar(g: VueWrapper, reais: number) {
+    g.findComponent(InputNumber).vm.$emit('update:modelValue', reais)
+    await flushPromises()
+  }
+
+  async function transferirAgora(g: VueWrapper) {
+    await g.find('form').trigger('submit')
+    await flushPromises()
+  }
+
+  beforeEach(() => {
+    tesouraria.transferir.mockResolvedValue({} as never)
+  })
+
+  it('"Transferir" no alto da tela só para quem gere, e abre com os saldos de hoje', async () => {
+    servico.listarContasFinanceiras.mockResolvedValue(CONTAS)
+    tesouraria.obterSaldos.mockResolvedValue(HOJE)
+    const tela = await montar()
+
+    await tela.find('[data-transferir-entre-contas]').trigger('click')
+    expect(tela.findComponent(TransferenciaGaveta).props()).toMatchObject({
+      visible: true,
+      hoje: '2026-12-03',
+      saldosDeHoje: HOJE,
+    })
+
+    permissoes.lista = new Set(['caixa.operar', 'financeiro.ler'])
+    const leitor = await montar()
+    expect(leitor.find('[data-transferir-entre-contas]').exists()).toBe(false)
+  })
+
+  it('abre do cofre para o banco padrão; a gaveta e a desativada não entram; o Para não repete o De', async () => {
+    const g = await gaveta()
+
+    expect(g.find('h2').text()).toBe('Transferir entre contas')
+    expect(nomes(g, 0)).toEqual(['Conta bancária', 'Cofre', 'Itaú PJ'])
+    expect(selects(g)[0]!.props('modelValue')).toBe('c')
+    expect(selects(g)[1]!.props('modelValue')).toBe('b')
+    expect(nomes(g, 1)).toEqual(['Conta bancária', 'Itaú PJ'])
+    expect((g.find('[data-campo-descricao]').element as HTMLInputElement).value).toBe(
+      'De Cofre para Conta bancária',
+    )
+
+    selects(g)[0]!.vm.$emit('update:modelValue', 'b')
+    await flushPromises()
+    expect(selects(g)[1]!.props('modelValue')).toBeNull()
+    expect(nomes(g, 1)).toEqual(['Cofre', 'Itaú PJ'])
+  })
+
+  it('mostra as duas pernas e manda o corpo da transferência', async () => {
+    const g = await gaveta()
+    await digitar(g, 50)
+
+    const pernas = g.findAll('[data-perna]').map((p) => p.text().replace(/\s+/g, ' '))
+    expect(pernas[0]).toMatch(/^Cofre\s*R\$\s100,00\s*R\$\s50,00$/)
+    expect(pernas[1]).toMatch(/^Conta bancária\s*R\$\s1\.350,00\s*R\$\s1\.400,00$/)
+    await transferirAgora(g)
+
+    expect(tesouraria.transferir).toHaveBeenCalledWith(
+      {
+        origemId: 'c',
+        destinoId: 'b',
+        valorCentavos: 5000,
+        dia: '2026-12-03',
+        descricao: 'De Cofre para Conta bancária',
+      },
+      { parceiroId: 'p1' },
+    )
+    expect(g.emitted('transferida')).toHaveLength(1)
+  })
+
+  it('a descrição escrita pela pessoa não muda ao trocar de conta', async () => {
+    const g = await gaveta()
+    await g.find('[data-campo-descricao]').setValue('Depósito da semana')
+    selects(g)[1]!.vm.$emit('update:modelValue', 'd')
+    await digitar(g, 20)
+    await transferirAgora(g)
+
+    expect(tesouraria.transferir.mock.calls[0]![0]).toMatchObject({
+      destinoId: 'd',
+      descricao: 'Depósito da semana',
+    })
+  })
+
+  it('sem valor ou sem Para, não manda', async () => {
+    const g = await gaveta()
+    selects(g)[1]!.vm.$emit('update:modelValue', null)
+    await transferirAgora(g)
+
+    expect(g.text()).toContain('Escolha para onde vai.')
+    expect(g.text()).toContain('Escreva o valor.')
+    expect(tesouraria.transferir).not.toHaveBeenCalled()
+  })
+
+  it('o cofre sem saldo diz quanto tem; a mesma conta marca o Para', async () => {
+    tesouraria.transferir
+      .mockRejectedValueOnce(
+        new ApiError(
+          'A conta escolhida não tem saldo para esta saída.',
+          409,
+          undefined,
+          undefined,
+          {
+            codigo: 'CONTA_FINANCEIRA_SEM_SALDO',
+            detalhes: { saldoCentavos: 10000 },
+          },
+        ),
+      )
+      .mockRejectedValueOnce(
+        new ApiError('Escolha contas diferentes.', 409, undefined, 'MESMA_CONTA', {
+          codigo: 'FINANCEIRO_CONTA_INVALIDA',
+        }),
+      )
+    const g = await gaveta()
+    await digitar(g, 500)
+    expect(g.find('[data-perna="Cofre"] strong').classes()).toContain('trf__previa--negativo')
+    await transferirAgora(g)
+    expect(g.find('[data-campo-valor] + small').text()).toBe(
+      'A conta escolhida não tem saldo para esta saída.',
+    )
+    expect(g.find('[data-saldo-da-conta]').text()).toMatch(/^Saldo de Cofre: R\$\s100,00\.$/)
+
+    await transferirAgora(g)
+    expect(g.find('[data-campo-destino] + small').text()).toBe('Escolha contas diferentes.')
+    expect(g.emitted('transferida')).toBeUndefined()
+  })
+
+  it('no extrato, "Estornar" só na transferência feita aqui (não na perna da sangria)', async () => {
+    tesouraria.listarExtrato.mockResolvedValue({
+      de: '2026-11-03',
+      ate: '2026-12-03',
+      saldoAnteriorCentavos: 0,
+      itens: [
+        linha({
+          id: 't1',
+          tipo: 'TRANSFERENCIA_SAIDA',
+          forma: 'TRANSFERENCIA',
+          valorCentavos: -5000,
+          descricao: 'De Cofre para Conta bancária',
+          comandaNumero: null,
+          parTransferenciaId: 't2',
+          contaFinanceiraId: 'c',
+        }),
+        linha({
+          id: 's1',
+          tipo: 'TRANSFERENCIA_ENTRADA',
+          forma: 'DINHEIRO',
+          descricao: 'Sangria',
+          comandaNumero: null,
+          parTransferenciaId: 's0',
+          contaFinanceiraId: 'c',
+        }),
+        linha({
+          id: 't3',
+          tipo: 'TRANSFERENCIA_ENTRADA',
+          forma: 'TRANSFERENCIA',
+          descricao: 'Já desfeita',
+          comandaNumero: null,
+          parTransferenciaId: 't4',
+          estornado: true,
+        }),
+      ],
+      proximoCursor: null,
+    })
+    const wrapper = mount(ExtratoDoLivro, {
+      props: { contas: CONTAS, hoje: '2026-12-03', podeGerir: true, conta: null },
+      global: { plugins: [i18n, PrimeVue, ToastService], stubs: { EstornarAjusteGaveta: true } },
+    })
+    montados.push(wrapper)
+    await flushPromises()
+
+    const com = wrapper
+      .findAll('[data-lancamento]')
+      .filter((l) => l.find('[data-estornar-transferencia]').exists())
+    expect(com).toHaveLength(1)
+    expect(com[0]!.text()).toContain('Transferência que saiu: De Cofre para Conta bancária')
+
+    await com[0]!.find('[data-estornar-transferencia]').trigger('click')
+    expect(wrapper.findComponent(EstornarAjusteGaveta).props()).toMatchObject({
+      visible: true,
+      lancamento: expect.objectContaining({ id: 't1' }),
+      nomeDaConta: 'Cofre',
+    })
+  })
+
+  it('estornar a transferência desfaz as duas pernas pelo id da linha', async () => {
+    tesouraria.estornarTransferencia.mockResolvedValue({} as never)
+    const g = mount(EstornarAjusteGaveta, {
+      props: {
+        visible: false,
+        nomeDaConta: 'Cofre',
+        lancamento: linha({
+          id: 't1',
+          tipo: 'TRANSFERENCIA_SAIDA',
+          forma: 'TRANSFERENCIA',
+          valorCentavos: -5000,
+          parTransferenciaId: 't2',
+          dia: '2026-12-03',
+        }),
+      },
+      global: {
+        plugins: [i18n, PrimeVue, ToastService],
+        stubs: {
+          CadastroGaveta: {
+            props: ['titulo'],
+            template: '<div><h2>{{ titulo }}</h2><slot /><slot name="pe" /></div>',
+          },
+        },
+      },
+    })
+    montados.push(g)
+    await g.setProps({ visible: true })
+
+    expect(g.find('h2').text()).toBe('Estornar a transferência')
+    expect(g.text()).toMatch(/A transferência de R\$\s50,00 \(03\/12\/2026\) é desfeita inteira/)
+    await g.find('textarea').setValue('Depositado no banco errado')
+    await g.find('form').trigger('submit')
+    await flushPromises()
+
+    expect(tesouraria.estornarTransferencia).toHaveBeenCalledWith(
+      't1',
+      'Depositado no banco errado',
+      { parceiroId: 'p1' },
+    )
+    expect(tesouraria.estornarAjuste).not.toHaveBeenCalled()
+    expect(g.emitted('estornado')).toHaveLength(1)
   })
 })
 

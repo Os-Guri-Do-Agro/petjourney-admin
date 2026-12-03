@@ -4,9 +4,10 @@
  * lançamentos de uma conta ou de todas num período (padrão os 30 dias até hoje, no máximo 366), com
  * o saldo de antes do período e o saldo depois de cada linha, 50 por vez pelo cursor.
  *
- * "Estornar" só aparece no ajuste feito em Caixa e banco (`estornavelNaTesouraria`); o lançamento de
- * outra tela (a conta do cliente, o recebimento, o repasse, o caixa) se desfaz lá. O estornado fica
- * riscado.
+ * "Estornar" só aparece no ajuste feito em Caixa e banco (`estornavelNaTesouraria`) e na transferência
+ * feita aqui (PJ-C6OJS3: a perna com a forma TRANSFERENCIA; o estorno desfaz as duas). O lançamento de
+ * outra tela (a conta do cliente, o recebimento, o repasse, a sangria e o suprimento do caixa) se
+ * desfaz lá. O estornado fica riscado.
  */
 import Button from 'primevue/button'
 import DatePicker from 'primevue/datepicker'
@@ -34,6 +35,7 @@ import {
   DIAS_DO_EXTRATO_MAX,
   DIAS_DO_EXTRATO_PADRAO,
   listarExtrato,
+  transferenciaDaTesouraria,
   type LinhaDoExtrato,
 } from '@/service/parceiro/financeiro-tesouraria-service'
 
@@ -295,6 +297,17 @@ defineExpose({ recarregar: buscar })
             icon="ph ph-arrow-counter-clockwise"
             :label="t('financeiro.extrato.estornar')"
             data-estornar-ajuste
+            @click="estornar(linha)"
+          />
+          <Button
+            v-else-if="podeGerir && !linha.estornado && transferenciaDaTesouraria(linha)"
+            type="button"
+            size="small"
+            severity="danger"
+            outlined
+            icon="ph ph-arrow-counter-clockwise"
+            :label="t('financeiro.extrato.estornar')"
+            data-estornar-transferencia
             @click="estornar(linha)"
           />
         </li>

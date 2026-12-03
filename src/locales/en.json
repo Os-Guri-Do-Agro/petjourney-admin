@@ -19178,6 +19178,28 @@
       "lancado": "Adjustment entered",
       "erro": "Couldn't enter the adjustment.",
       "lancar": "Enter adjustment"
+    },
+    "transferencia": {
+      "atalho": "Transfer",
+      "titulo": "Transfer between accounts",
+      "dica": "Moves money from one account to another, like depositing the safe into the bank. The front desk drawer is not included: it uses the cash register withdrawal and top-up.",
+      "de": "From",
+      "para": "To",
+      "escolha": "Choose the account",
+      "escolhaDe": "Choose where it comes from.",
+      "escolhaPara": "Choose where it goes.",
+      "valor": "Amount",
+      "valorObrigatorio": "Enter the amount.",
+      "descricao": "Description",
+      "descricaoSugerida": "From {de} to {para}",
+      "transferir": "Transfer",
+      "feita": "Transfer done",
+      "feitaTexto": "{valor} from {de} to {para}.",
+      "erro": "Couldn't make the transfer.",
+      "estornarTitulo": "Reverse the transfer",
+      "estornarDica": "The {valor} transfer ({dia}) is fully undone: the outgoing and incoming entries go back, with reverse entries today.",
+      "estornada": "Transfer reversed",
+      "erroAoEstornar": "Couldn't reverse the transfer."
     }
   }
 }

@@ -8,6 +8,8 @@
  * - **Ajustar o saldo** (PJ-3BCTOP): cada banco e o cofre têm "Ajustar saldo", o mesmo formulário do
  *   saldo inicial, que também lança a diferença do extrato (entrou ou saiu, categoria opcional). A
  *   gaveta do balcão não tem: ela mexe pela sangria e pelo suprimento.
+ * - **Transferir** (PJ-C6OJS3): leva dinheiro de uma conta para outra (o depósito do cofre no banco);
+ *   o extrato mostra as duas pernas e o "Estornar" de uma desfaz as duas.
  * - **O extrato** (`GET /extrato`): o livro de uma conta ou de todas, com o saldo corrido.
  * - **As contas** (PJ-4ZN63A): quem gere o financeiro cadastra outros bancos; a API não edita nem
  *   desativa conta.
@@ -32,6 +34,7 @@ import {
   lerErroDoFinanceiro,
   useDinheiro,
 } from '@/components/financeiro/regras-do-financeiro'
+import TransferenciaGaveta from '@/components/financeiro/TransferenciaGaveta.vue'
 import { useRotulosDoFinanceiro } from '@/components/financeiro/useRotulosDoFinanceiro'
 import UiPagina from '@/components/ui/UiPagina.vue'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
@@ -218,6 +221,12 @@ function ajustar(conta: ContaFinanceira, tipo: TipoDeAjuste) {
   ajusteAberto.value = true
 }
 
+/** Transferir pede duas contas que se movem (o banco, o cofre, as outras; a gaveta não). */
+const transferenciaAberta = ref(false)
+const podeTransferir = computed(
+  () => podeGerir.value && contas.value.filter((c) => c.ativa && c.tipo !== 'CAIXA').length >= 2,
+)
+
 const saldoDeHojeDoAjuste = computed(() => {
   const id = contaDoAjuste.value?.id
   return saldosDeHoje.value?.contas.find((s) => s.contaId === id)?.saldoCentavos ?? null
@@ -239,6 +248,14 @@ function aoMexerNoLivro() {
   >
     <template #acoes>
       <BotaoDaConfiguracao />
+      <Button
+        v-if="podeTransferir"
+        type="button"
+        icon="ph ph-arrows-left-right"
+        :label="t('financeiro.transferencia.atalho')"
+        data-transferir-entre-contas
+        @click="transferenciaAberta = true"
+      />
       <Button
         v-if="podeGerir"
         type="button"
@@ -399,6 +416,14 @@ function aoMexerNoLivro() {
       :tipo-inicial="tipoDoAjuste"
       :saldo-de-hoje="saldoDeHojeDoAjuste"
       @lancado="aoMexerNoLivro"
+    />
+    <TransferenciaGaveta
+      v-if="hoje"
+      v-model:visible="transferenciaAberta"
+      :contas="ordenadas"
+      :hoje="hoje"
+      :saldos-de-hoje="saldosDeHoje"
+      @transferida="aoMexerNoLivro"
     />
   </UiPagina>
 </template>

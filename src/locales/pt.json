@@ -19178,6 +19178,28 @@
       "lancado": "Ajuste lançado",
       "erro": "Não deu para lançar o ajuste.",
       "lancar": "Lançar ajuste"
+    },
+    "transferencia": {
+      "atalho": "Transferir",
+      "titulo": "Transferir entre contas",
+      "dica": "Leva o dinheiro de uma conta para outra, como o depósito do cofre no banco. A gaveta do balcão não entra: ela usa a retirada e o reforço do caixa.",
+      "de": "De",
+      "para": "Para",
+      "escolha": "Escolha a conta",
+      "escolhaDe": "Escolha de onde sai.",
+      "escolhaPara": "Escolha para onde vai.",
+      "valor": "Valor",
+      "valorObrigatorio": "Escreva o valor.",
+      "descricao": "Descrição",
+      "descricaoSugerida": "De {de} para {para}",
+      "transferir": "Transferir",
+      "feita": "Transferência feita",
+      "feitaTexto": "{valor} de {de} para {para}.",
+      "erro": "Não deu para transferir.",
+      "estornarTitulo": "Estornar a transferência",
+      "estornarDica": "A transferência de {valor} ({dia}) é desfeita inteira: a saída e a entrada voltam, com lançamentos inversos hoje.",
+      "estornada": "Transferência estornada",
+      "erroAoEstornar": "Não deu para estornar a transferência."
     }
   }
 }

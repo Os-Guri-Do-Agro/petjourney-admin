@@ -19178,6 +19178,28 @@
       "lancado": "Usklađivanje je uneto",
       "erro": "Nije moguće uneti usklađivanje.",
       "lancar": "Unesi usklađivanje"
+    },
+    "transferencia": {
+      "atalho": "Prenesi",
+      "titulo": "Prenos između računa",
+      "dica": "Prenosi novac sa jednog računa na drugi, kao uplatu iz sefa u banku. Fioka na pultu nije uključena: ona koristi podizanje i dopunu kase.",
+      "de": "Sa",
+      "para": "Na",
+      "escolha": "Izaberite račun",
+      "escolhaDe": "Izaberite odakle izlazi.",
+      "escolhaPara": "Izaberite gde ide.",
+      "valor": "Iznos",
+      "valorObrigatorio": "Upišite iznos.",
+      "descricao": "Opis",
+      "descricaoSugerida": "Sa {de} na {para}",
+      "transferir": "Prenesi",
+      "feita": "Prenos je obavljen",
+      "feitaTexto": "{valor} sa {de} na {para}.",
+      "erro": "Nije moguće obaviti prenos.",
+      "estornarTitulo": "Storniraj prenos",
+      "estornarDica": "Prenos od {valor} ({dia}) se poništava u celini: izlaz i ulaz se vraćaju, sa suprotnim knjiženjima danas.",
+      "estornada": "Prenos je storniran",
+      "erroAoEstornar": "Nije moguće stornirati prenos."
     }
   }
 }

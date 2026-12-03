@@ -1,7 +1,9 @@
 <script setup lang="ts">
 /**
- * Estornar um ajuste feito em Caixa e banco (PJ-Y3MAIU): o lançamento inverso entra no livro e o
- * saldo volta. Pede o motivo (10 a 300 letras). `LANCAMENTO_JA_ESTORNADO`: alguém já desfez.
+ * Estornar no extrato o que foi feito em Caixa e banco: o ajuste (PJ-Y3MAIU) ou a transferência
+ * (PJ-C6OJS3, `POST /transferencias/:id/estornar` pelo id de qualquer perna: as duas voltam). O
+ * lançamento inverso entra no livro e o saldo volta. Pede o motivo (10 a 300 letras).
+ * `LANCAMENTO_JA_ESTORNADO`: alguém já desfez.
  */
 import Button from 'primevue/button'
 import Textarea from 'primevue/textarea'
@@ -15,8 +17,10 @@ import { useRotulosDoFinanceiro } from '@/components/financeiro/useRotulosDoFina
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import {
   estornarAjuste,
+  estornarTransferencia,
   MOTIVO_DO_ESTORNO_DO_AJUSTE_MAX,
   MOTIVO_DO_ESTORNO_DO_AJUSTE_MIN,
+  transferenciaDaTesouraria,
   type LinhaDoExtrato,
 } from '@/service/parceiro/financeiro-tesouraria-service'
 
@@ -46,6 +50,10 @@ watch(
   { immediate: true },
 )
 
+const ehTransferencia = computed(() =>
+  Boolean(props.lancamento && transferenciaDaTesouraria(props.lancamento)),
+)
+
 const curto = computed(() => motivo.value.trim().length < MOTIVO_DO_ESTORNO_DO_AJUSTE_MIN)
 
 async function confirmar() {
@@ -55,12 +63,27 @@ async function confirmar() {
   salvando.value = true
   erro.value = ''
   try {
-    await estornarAjuste(linha.id, motivo.value.trim(), parceiroQuery())
-    toast.add({ severity: 'success', summary: t('financeiro.extrato.estornadoAviso'), life: 3000 })
+    if (ehTransferencia.value) {
+      await estornarTransferencia(linha.id, motivo.value.trim(), parceiroQuery())
+    } else {
+      await estornarAjuste(linha.id, motivo.value.trim(), parceiroQuery())
+    }
+    toast.add({
+      severity: 'success',
+      summary: ehTransferencia.value
+        ? t('financeiro.transferencia.estornada')
+        : t('financeiro.extrato.estornadoAviso'),
+      life: 3000,
+    })
     emit('estornado')
     aberta.value = false
   } catch (err) {
-    erro.value = lerErroDoFinanceiro(err, t('financeiro.extrato.erroAoEstornar')).mensagem
+    erro.value = lerErroDoFinanceiro(
+      err,
+      ehTransferencia.value
+        ? t('financeiro.transferencia.erroAoEstornar')
+        : t('financeiro.extrato.erroAoEstornar'),
+    ).mensagem
   } finally {
     salvando.value = false
   }
@@ -70,18 +93,29 @@ async function confirmar() {
 <template>
   <CadastroGaveta
     v-model:visible="aberta"
-    :titulo="t('financeiro.extrato.estornarTitulo')"
+    :titulo="
+      ehTransferencia
+        ? t('financeiro.transferencia.estornarTitulo')
+        : t('financeiro.extrato.estornarTitulo')
+    "
     icone="ph ph-arrow-counter-clockwise"
     largura="30rem"
   >
     <form id="estornar-ajuste" class="eg" novalidate @submit.prevent="confirmar">
       <p v-if="lancamento" class="eg__dica">
         {{
-          t('financeiro.extrato.estornarDica', {
-            valor: reais(lancamento.valorCentavos),
-            conta: nomeDaConta,
-            dia: rotulos.dia(lancamento.dia),
-          })
+          t(
+            ehTransferencia
+              ? 'financeiro.transferencia.estornarDica'
+              : 'financeiro.extrato.estornarDica',
+            {
+              valor: reais(
+                ehTransferencia ? Math.abs(lancamento.valorCentavos) : lancamento.valorCentavos,
+              ),
+              conta: nomeDaConta,
+              dia: rotulos.dia(lancamento.dia),
+            },
+          )
         }}
       </p>
       <div class="eg__secao">
