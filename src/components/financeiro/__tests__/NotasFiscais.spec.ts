@@ -4,6 +4,8 @@
  * "Nenhuma nota emitida neste período". O detalhe (`?nota=`) mostra o tomador mascarado (ou "Dados
  * do cliente apagados a pedido dele"), abre o PDF e o XML pelo link de 15 minutos, oferece a
  * consulta pública quando o arquivo ainda não chegou e "Consultar agora" na nota emitindo.
+ * Cancelar (PJ-KTUUW0): justificativa de 15 a 255 letras e a confirmação antes do pedido; a recusa
+ * do emissor tem a mensagem dele; fora do ar, o pedido fica na fila.
  */
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import PrimeVue from 'primevue/config'
@@ -26,6 +28,7 @@ const fiscal = vi.hoisted(() => ({
   obterNota: vi.fn<Fiscal['obterNota']>(),
   atualizarNota: vi.fn<Fiscal['atualizarNota']>(),
   arquivoDaNota: vi.fn<Fiscal['arquivoDaNota']>(),
+  cancelarNota: vi.fn<Fiscal['cancelarNota']>(),
 }))
 const rota = vi.hoisted(() => ({
   query: {} as Record<string, string>,
@@ -359,5 +362,87 @@ describe('DetalheDaNota', () => {
     const w = await detalhe('nao-existe')
 
     expect(texto(w)).toContain('Esta nota não foi encontrada nesta clínica.')
+  })
+})
+
+describe('DetalheDaNota › cancelar', () => {
+  async function irAoCancelamento(justificativa: string) {
+    fiscal.obterNota.mockResolvedValue(nota())
+    const w = await detalhe('n1')
+    await w.find('[data-cancelar]').trigger('click')
+    await w.find('#dn-justificativa').setValue(justificativa)
+    return w
+  }
+  async function seguir(w: VueWrapper) {
+    await w.find('form').trigger('submit')
+    await flushPromises()
+  }
+
+  it('só na nota que a API deixa cancelar', async () => {
+    fiscal.obterNota.mockResolvedValue(nota({ podeCancelar: false }))
+    const w = await detalhe('n1')
+
+    expect(w.find('[data-cancelar]').exists()).toBe(false)
+  })
+
+  it('justificativa curta não anda; a confirmação vem antes do pedido', async () => {
+    const w = await irAoCancelamento('Erro')
+    await seguir(w)
+    expect(texto(w)).toContain('Escreva de 15 a 255 letras.')
+    expect(fiscal.cancelarNota).not.toHaveBeenCalled()
+
+    await w.find('#dn-justificativa').setValue('Emitida em duplicidade pela recepção')
+    await seguir(w)
+    expect(w.find('[data-confirmar-cancelamento]').text()).toBe(
+      'Cancelar a nota nº 1007? Isto não pode ser desfeito.',
+    )
+    expect(fiscal.cancelarNota).not.toHaveBeenCalled()
+
+    fiscal.cancelarNota.mockResolvedValue(
+      nota({
+        status: 'CANCELADA',
+        podeCancelar: false,
+        motivoCancelamento: 'Emitida em duplicidade pela recepção',
+      }),
+    )
+    await seguir(w)
+    expect(fiscal.cancelarNota).toHaveBeenCalledWith('n1', 'Emitida em duplicidade pela recepção', {
+      parceiroId: 'p1',
+    })
+    expect(w.find('[data-selo]').text()).toBe('Cancelada')
+    expect(w.emitted('mudou')).toHaveLength(1)
+  })
+
+  it('o emissor que recusa (fora do prazo) tem a mensagem dele', async () => {
+    fiscal.cancelarNota.mockRejectedValue(
+      new ApiError('Recusado.', 409, undefined, 'RECUSADO_PELO_EMISSOR', {
+        codigo: 'NOTA_FISCAL_NAO_CANCELAVEL',
+        detalhes: { mensagem: 'V999: NFSe fora do prazo de cancelamento permitido' },
+      }),
+    )
+    const w = await irAoCancelamento('Valor errado lançado na conta')
+    await seguir(w)
+    await seguir(w)
+
+    const erro = texto(w.find('[data-erro-cancelamento]'))
+    expect(erro).toContain('V999: NFSe fora do prazo de cancelamento permitido')
+    expect(erro).toContain('o cancelamento é feito no portal da prefeitura')
+    expect(w.find('[data-confirmar-cancelamento]').exists()).toBe(false)
+  })
+
+  it('emissor fora do ar: o pedido fica na fila e a nota é relida', async () => {
+    fiscal.cancelarNota.mockRejectedValue(
+      new ApiError('Fora do ar.', 503, undefined, undefined, {
+        codigo: 'NOTA_FISCAL_PROVEDOR_INDISPONIVEL',
+      }),
+    )
+    const w = await irAoCancelamento('Emitida em duplicidade pela recepção')
+    fiscal.obterNota.mockResolvedValue(nota({ cancelamentoPedidoEm: '2026-12-03T15:00:00Z' }))
+    await seguir(w)
+    await seguir(w)
+
+    expect(w.find('[data-situacao]').text()).toContain('O pedido de cancelamento está na fila')
+    expect(w.find('[data-consultar-agora]').exists()).toBe(true)
+    expect(w.emitted('mudou')).toHaveLength(1)
   })
 })

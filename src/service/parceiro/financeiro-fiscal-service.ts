@@ -235,3 +235,21 @@ export function arquivoDaNota(id: string, tipo: TipoDeArquivoDaNota, params?: Pa
     ),
   )
 }
+
+/** A justificativa do cancelamento vai à prefeitura: de 15 a 255 letras. */
+export const JUSTIFICATIVA_MIN = 15
+export const JUSTIFICATIVA_MAX = 255
+
+/**
+ * `POST /fiscal/notas/:id/cancelar { justificativa }`: volta a nota CANCELADA. Recusas:
+ * `NOTA_FISCAL_NAO_CANCELAVEL` (RECUSADO_PELO_EMISSOR com `mensagem`, NAO_AUTORIZADA), 422
+ * `FISCAL_CREDENCIAL_RECUSADA` e 503 `NOTA_FISCAL_PROVEDOR_INDISPONIVEL` (o pedido ficou na fila).
+ */
+export function cancelarNota(id: string, justificativa: string, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<NotaFiscal>>(
+      doParceiro(`${FISCAL}/notas/${encodeURIComponent(id)}/cancelar`, params),
+      json('POST', { justificativa }),
+    ),
+  )
+}

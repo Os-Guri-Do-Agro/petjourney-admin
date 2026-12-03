@@ -13,6 +13,7 @@ import Button from 'primevue/button'
 import Textarea from 'primevue/textarea'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { RouterLink } from 'vue-router'
 
 import CadastroGaveta from '@/components/cadastro/CadastroGaveta.vue'
 import { lerErroDoFinanceiro, useDinheiro } from '@/components/financeiro/regras-do-financeiro'
@@ -38,6 +39,8 @@ const tentou = ref(false)
 const salvando = ref(false)
 const erro = ref('')
 const dica = ref('')
+/** A nota fiscal viva que segura a conta (`COMANDA_COM_NOTA_FISCAL`), para abrir e cancelar. */
+const notaQueSegura = ref<string | null>(null)
 
 watch(
   aberta,
@@ -62,6 +65,7 @@ async function cancelar() {
   tentou.value = true
   erro.value = ''
   dica.value = ''
+  notaQueSegura.value = null
   if (tamanho.value < MOTIVO_DO_CANCELAMENTO_MIN) return
 
   salvando.value = true
@@ -73,6 +77,10 @@ async function cancelar() {
   } catch (err) {
     const lido = lerErroDoFinanceiro(err, t('financeiro.cancelarConta.erro'))
     erro.value = lido.mensagem
+    notaQueSegura.value =
+      lido.codigo === 'COMANDA_COM_NOTA_FISCAL' && typeof lido.detalhes.notaFiscalId === 'string'
+        ? lido.detalhes.notaFiscalId
+        : null
     /* Com pagamento, a frase da API já manda estornar antes: sem dica repetida. */
     if (lido.codigo === 'COMANDA_COM_NOTA_FISCAL') {
       const status = lido.detalhes.statusDaNota
@@ -150,6 +158,19 @@ async function cancelar() {
           <span>{{ erro }}</span>
         </p>
         <p v-if="dica" class="eg__dica">{{ dica }}</p>
+        <!-- A nota viva segura a conta: o link leva até ela (PJ-KTUUW0). -->
+        <Button
+          v-if="notaQueSegura"
+          :as="RouterLink"
+          :to="`/clinica/notas-fiscais?nota=${encodeURIComponent(notaQueSegura)}`"
+          size="small"
+          severity="secondary"
+          outlined
+          icon="ph ph-invoice"
+          :label="t('financeiro.cancelarConta.abrirNota')"
+          class="cn__abrir-nota"
+          data-abrir-nota
+        />
       </div>
     </form>
 
@@ -206,6 +227,10 @@ async function cancelar() {
 
 .cn__contador {
   justify-self: end;
+}
+
+.cn__abrir-nota {
+  justify-self: start;
 }
 
 .cn__erro {

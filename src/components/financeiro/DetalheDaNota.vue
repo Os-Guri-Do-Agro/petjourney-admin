@@ -9,9 +9,14 @@
  * pop-up não barrar). Logo depois de autorizar o arquivo ainda não chegou (`AINDA_NAO_BAIXADO`): a
  * tela oferece a consulta pública. Na nota emitindo, "Consultar agora" faz na hora o que estiver
  * pendente.
+ *
+ * Cancelar (PJ-KTUUW0, seção 5), na autorizada que a API deixa (`podeCancelar`): a justificativa
+ * (15 a 255 letras, vai à prefeitura) e a confirmação "Isto não pode ser desfeito", na própria gaveta.
+ * O emissor que recusa (fora do prazo) tem a mensagem dele; fora do ar, o pedido fica na fila.
  */
 import Button from 'primevue/button'
 import Skeleton from 'primevue/skeleton'
+import Textarea from 'primevue/textarea'
 import { useToast } from 'primevue/usetoast'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -30,6 +35,9 @@ import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import {
   arquivoDaNota,
   atualizarNota,
+  cancelarNota,
+  JUSTIFICATIVA_MAX,
+  JUSTIFICATIVA_MIN,
   obterNota,
   type NotaFiscal,
   type TipoDeArquivoDaNota,
@@ -175,12 +183,105 @@ async function abrirArquivo(tipo: TipoDeArquivoDaNota) {
   }
 }
 
+/* ------------------------------------------------------------------------------ cancelar */
+
+const modo = ref<'ver' | 'cancelar'>('ver')
+const justificativa = ref('')
+const tentouCancelar = ref(false)
+const confirmando = ref(false)
+const cancelando = ref(false)
+const erroDoCancelamento = ref('')
+const dicaDoCancelamento = ref('')
+const levarAConfiguracao = ref(false)
+
+const tamanho = computed(() => justificativa.value.trim().length)
+const justificativaCurta = computed(() => tentouCancelar.value && tamanho.value < JUSTIFICATIVA_MIN)
+
+function comecarCancelamento() {
+  modo.value = 'cancelar'
+  justificativa.value = ''
+  tentouCancelar.value = false
+  confirmando.value = false
+  limparErroDoCancelamento()
+}
+
+function limparErroDoCancelamento() {
+  erroDoCancelamento.value = ''
+  dicaDoCancelamento.value = ''
+  levarAConfiguracao.value = false
+}
+
+function voltarAoDetalhe() {
+  if (cancelando.value) return
+  if (confirmando.value) {
+    confirmando.value = false
+    return
+  }
+  modo.value = 'ver'
+}
+
+/** Primeiro a justificativa; depois a confirmação; só então o pedido. */
+async function seguirCancelamento() {
+  tentouCancelar.value = true
+  limparErroDoCancelamento()
+  if (tamanho.value < JUSTIFICATIVA_MIN || cancelando.value) return
+  if (!confirmando.value) {
+    confirmando.value = true
+    return
+  }
+  const n = nota.value
+  if (!n) return
+  cancelando.value = true
+  try {
+    nota.value = await cancelarNota(n.id, justificativa.value.trim(), parceiroQuery())
+    toast.add({ severity: 'success', summary: t('financeiro.notas.cancelar.feito'), life: 3500 })
+    modo.value = 'ver'
+    emit('mudou')
+  } catch (err) {
+    confirmando.value = false
+    const lido = lerErroDoFinanceiro(err, t('financeiro.notas.cancelar.erro'))
+    const reason = lido.reason || String(lido.detalhes.reason ?? '')
+    if (lido.codigo === 'NOTA_FISCAL_PROVEDOR_INDISPONIVEL') {
+      /* O pedido ficou na fila: a nota mostra o cancelamento pedido. */
+      toast.add({ severity: 'warn', summary: t('financeiro.notas.cancelar.naFila'), life: 6000 })
+      modo.value = 'ver'
+      await carregar(n.id)
+      emit('mudou')
+      return
+    }
+    if (lido.codigo === 'NOTA_FISCAL_NAO_CANCELAVEL' && reason === 'RECUSADO_PELO_EMISSOR') {
+      erroDoCancelamento.value =
+        typeof lido.detalhes.mensagem === 'string' && lido.detalhes.mensagem
+          ? lido.detalhes.mensagem
+          : lido.mensagem
+      dicaDoCancelamento.value = t('financeiro.notas.cancelar.foraDoPrazo')
+    } else if (lido.codigo === 'NOTA_FISCAL_NAO_CANCELAVEL' && reason === 'NAO_AUTORIZADA') {
+      erroDoCancelamento.value = t('financeiro.notas.cancelar.naoAutorizada')
+    } else if (lido.codigo === 'FISCAL_CREDENCIAL_RECUSADA') {
+      erroDoCancelamento.value = t('financeiro.notas.cancelar.tokenRecusado')
+      levarAConfiguracao.value = true
+    } else {
+      erroDoCancelamento.value = lido.mensagem
+    }
+  } finally {
+    cancelando.value = false
+  }
+}
+
+/* Outra nota ou a gaveta fechada: volta ao detalhe. */
+watch(idNoLink, () => {
+  modo.value = 'ver'
+  confirmando.value = false
+})
+
 /* -------------------------------------------------------------------------------- a tela */
 
 const titulo = computed(() => {
   const n = nota.value
   if (!n) return t('financeiro.notas.detalhe.titulo')
-  return tituloDaNota(n, t)
+  return modo.value === 'cancelar'
+    ? t('financeiro.notas.cancelar.titulo', { nota: tituloDaNota(n, t) })
+    : tituloDaNota(n, t)
 })
 
 const situacao = computed(() => {
@@ -227,7 +328,12 @@ const situacao = computed(() => {
       <span>{{ erro }}</span>
     </p>
 
-    <div v-else-if="nota" class="dn" :data-nota="nota.id" :data-status="nota.status">
+    <div
+      v-else-if="nota && modo === 'ver'"
+      class="dn"
+      :data-nota="nota.id"
+      :data-status="nota.status"
+    >
       <!-- A situação -->
       <section class="dn__situacao">
         <span class="ui-ladrilho" :class="LADRILHO_DA_NOTA[nota.status]" aria-hidden="true">
@@ -411,14 +517,132 @@ const situacao = computed(() => {
       </section>
     </div>
 
+    <!-- Cancelar: a justificativa e, depois, a confirmação -->
+    <form
+      v-else-if="nota && modo === 'cancelar'"
+      id="cancelar-nota"
+      class="eg dn"
+      novalidate
+      data-cancelar-nota
+      @submit.prevent="seguirCancelamento"
+    >
+      <div class="dn__situacao">
+        <span class="ui-ladrilho" :class="LADRILHO_DA_NOTA[nota.status]" aria-hidden="true">
+          <i :class="ICONE_DA_NOTA[nota.status]" />
+        </span>
+        <span class="dn__situacao-texto">
+          <strong>{{ tituloDaNota(nota, t) }}</strong>
+          <span class="dn__situacao-meta">{{
+            [
+              nota.anonimizada ? t('financeiro.notas.clienteApagado') : nota.tomador?.nome,
+              reais(nota.valorServicosCentavos),
+            ]
+              .filter(Boolean)
+              .join(' · ')
+          }}</span>
+        </span>
+      </div>
+
+      <p class="dn__aviso">
+        <i class="ph ph-warning" aria-hidden="true" />
+        <span>{{ t('financeiro.notas.cancelar.aviso') }}</span>
+      </p>
+
+      <div class="eg__secao">
+        <label class="eg__rotulo" for="dn-justificativa">{{
+          t('financeiro.notas.cancelar.justificativa')
+        }}</label>
+        <Textarea
+          id="dn-justificativa"
+          v-model="justificativa"
+          rows="3"
+          auto-resize
+          :maxlength="JUSTIFICATIVA_MAX"
+          :invalid="justificativaCurta"
+          :placeholder="t('financeiro.notas.cancelar.justificativaExemplo')"
+          :disabled="cancelando || confirmando"
+          aria-describedby="dn-justificativa-ajuda"
+        />
+        <small v-if="justificativaCurta" id="dn-justificativa-ajuda" class="eg__invalido">{{
+          t('financeiro.notas.cancelar.justificativaCurta', {
+            min: JUSTIFICATIVA_MIN,
+            max: JUSTIFICATIVA_MAX,
+          })
+        }}</small>
+        <small v-else id="dn-justificativa-ajuda" class="eg__dica">
+          {{ t('financeiro.notas.cancelar.vaiAPrefeitura') }} · {{ tamanho }}/{{
+            JUSTIFICATIVA_MAX
+          }}
+        </small>
+      </div>
+
+      <div v-if="confirmando" class="dn__confirmar" role="alertdialog" data-confirmar-cancelamento>
+        <i class="ph ph-warning-octagon" aria-hidden="true" />
+        <span>{{ t('financeiro.notas.cancelar.confirmar', { numero: nota.numero ?? '' }) }}</span>
+      </div>
+
+      <div v-if="erroDoCancelamento" class="dn__erro" role="alert" data-erro-cancelamento>
+        <p class="eg__erro">
+          <i class="ph ph-warning-circle" aria-hidden="true" />
+          <span>{{ erroDoCancelamento }}</span>
+        </p>
+        <p v-if="dicaDoCancelamento" class="eg__dica">{{ dicaDoCancelamento }}</p>
+        <Button
+          v-if="levarAConfiguracao"
+          :as="RouterLink"
+          to="/clinica/notas-fiscais/configuracao"
+          size="small"
+          severity="secondary"
+          outlined
+          icon="ph ph-gear-six"
+          :label="t('financeiro.nota.irParaConfiguracao')"
+          class="dn__ir"
+        />
+      </div>
+    </form>
+
     <template #pe>
-      <Button
-        type="button"
-        severity="secondary"
-        outlined
-        :label="t('financeiro.notas.detalhe.fechar')"
-        @click="aberta = false"
-      />
+      <template v-if="modo === 'cancelar'">
+        <Button
+          type="button"
+          severity="secondary"
+          outlined
+          icon="ph ph-arrow-left"
+          :label="t('cadastro.novo.voltar')"
+          :disabled="cancelando"
+          data-voltar
+          @click="voltarAoDetalhe"
+        />
+        <Button
+          type="submit"
+          form="cancelar-nota"
+          severity="danger"
+          :icon="confirmando ? 'ph ph-prohibit' : 'ph ph-arrow-right'"
+          :icon-pos="confirmando ? 'left' : 'right'"
+          :label="confirmando ? t('financeiro.notas.cancelar.sim') : t('cadastro.novo.continuar')"
+          :loading="cancelando"
+          data-seguir-cancelamento
+        />
+      </template>
+      <template v-else>
+        <Button
+          v-if="nota?.podeCancelar"
+          type="button"
+          severity="danger"
+          outlined
+          icon="ph ph-prohibit"
+          :label="t('financeiro.notas.cancelar.botao')"
+          data-cancelar
+          @click="comecarCancelamento"
+        />
+        <Button
+          type="button"
+          severity="secondary"
+          outlined
+          :label="t('financeiro.notas.detalhe.fechar')"
+          @click="aberta = false"
+        />
+      </template>
     </template>
   </CadastroGaveta>
 </template>
@@ -482,6 +706,33 @@ const situacao = computed(() => {
 .dn__erro {
   display: grid;
   gap: 0.4rem;
+}
+
+.dn__aviso,
+.dn__confirmar {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.65rem 0.85rem;
+  border-radius: 0.8rem;
+  background: var(--atencao-fundo);
+  color: var(--atencao-tinta);
+  font-size: 0.9rem;
+}
+
+.dn__confirmar {
+  background: var(--risco-fundo);
+  color: var(--risco-tinta);
+  font-weight: 600;
+}
+
+.dn__aviso i,
+.dn__confirmar i {
+  margin-top: 2px;
+}
+
+.dn__ir {
+  justify-self: start;
 }
 
 .dn__apagado {

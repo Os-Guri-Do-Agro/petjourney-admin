@@ -17387,7 +17387,8 @@
       "notaRascunho": "Descarte o rascunho da nota fiscal antes de cancelar a conta.",
       "notaViva": "Cancele a nota fiscal antes.",
       "feito": "Conta cancelada",
-      "canceladaEm": "cancelada em {quando}"
+      "canceladaEm": "cancelada em {quando}",
+      "abrirNota": "Abrir a nota fiscal"
     },
     "aReceber": {
       "resumo": "O crediário da clínica: o que cada cliente ainda deve, com atraso e encargos de hoje.",
@@ -18589,7 +18590,24 @@
         "ARMAZEM": "Não deu para buscar o arquivo agora. Tente de novo em instantes."
       },
       "daConta": "Nota da conta nº {numero}",
-      "semNumero": "Nota sem número"
+      "semNumero": "Nota sem número",
+      "cancelar": {
+        "botao": "Cancelar a nota",
+        "titulo": "Cancelar: {nota}",
+        "aviso": "O cancelamento vai para a prefeitura e não pode ser desfeito. A nota cancelada continua guardada, com o PDF e o XML.",
+        "justificativa": "Por que cancelar",
+        "justificativaExemplo": "Emitida em duplicidade pela recepção",
+        "justificativaCurta": "Escreva de {min} a {max} letras.",
+        "vaiAPrefeitura": "Vai junto com o pedido à prefeitura",
+        "confirmar": "Cancelar a nota nº {numero}? Isto não pode ser desfeito.",
+        "sim": "Sim, cancelar a nota",
+        "feito": "Nota cancelada",
+        "erro": "Não deu para cancelar a nota.",
+        "naFila": "O emissor está fora do ar. O pedido de cancelamento ficou na fila e sai sozinho.",
+        "foraDoPrazo": "A nota segue autorizada. Fora do prazo, o cancelamento é feito no portal da prefeitura.",
+        "naoAutorizada": "A nota não está autorizada: não há o que cancelar.",
+        "tokenRecusado": "O emissor recusou o token. Confira o token na configuração fiscal."
+      }
     }
   }
 }

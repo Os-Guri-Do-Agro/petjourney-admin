@@ -17387,7 +17387,8 @@
       "notaRascunho": "Odbacite nacrt fakture pre otkazivanja računa.",
       "notaViva": "Prvo otkažite fakturu.",
       "feito": "Račun otkazan",
-      "canceladaEm": "otkazan {quando}"
+      "canceladaEm": "otkazan {quando}",
+      "abrirNota": "Otvori fakturu"
     },
     "aReceber": {
       "resumo": "Kredit klinike: koliko svaki klijent još duguje, sa današnjim kašnjenjem i troškovima.",
@@ -18589,7 +18590,24 @@
         "ARMAZEM": "Fajl trenutno nije moguće preuzeti. Pokušajte ponovo za trenutak."
       },
       "daConta": "Faktura za račun br. {numero}",
-      "semNumero": "Faktura bez broja"
+      "semNumero": "Faktura bez broja",
+      "cancelar": {
+        "botao": "Poništi fakturu",
+        "titulo": "Poništi: {nota}",
+        "aviso": "Poništavanje ide opštini i ne može se opozvati. Poništena faktura ostaje sačuvana, sa PDF-om i XML-om.",
+        "justificativa": "Zašto poništiti",
+        "justificativaExemplo": "Recepcija je izdala dva puta",
+        "justificativaCurta": "Upišite od {min} do {max} znakova.",
+        "vaiAPrefeitura": "Šalje se opštini uz zahtev",
+        "confirmar": "Poništiti fakturu br. {numero}? Ovo se ne može opozvati.",
+        "sim": "Da, poništi fakturu",
+        "feito": "Faktura poništena",
+        "erro": "Fakturu nije bilo moguće poništiti.",
+        "naFila": "Izdavalac ne radi. Zahtev za poništavanje je u redu i izlazi sam.",
+        "foraDoPrazo": "Faktura ostaje odobrena. Posle roka, poništavanje se radi na portalu opštine.",
+        "naoAutorizada": "Faktura nije odobrena: nema šta da se poništi.",
+        "tokenRecusado": "Izdavalac je odbio token. Proverite token u poreskim podešavanjima."
+      }
     }
   }
 }

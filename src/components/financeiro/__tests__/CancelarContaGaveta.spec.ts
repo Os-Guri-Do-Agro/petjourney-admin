@@ -50,7 +50,13 @@ const montados: VueWrapper[] = []
 async function abrir(c: ContaDoCliente = conta()) {
   const wrapper = mount(CancelarContaGaveta, {
     props: { conta: c, visible: true },
-    global: { plugins: [i18n, PrimeVue], stubs: { CadastroGaveta: GavetaFalsa } },
+    global: {
+      plugins: [i18n, PrimeVue],
+      stubs: {
+        CadastroGaveta: GavetaFalsa,
+        RouterLink: { props: ['to'], template: '<a :href="to"><slot /></a>' },
+      },
+    },
   })
   montados.push(wrapper)
   await flushPromises()

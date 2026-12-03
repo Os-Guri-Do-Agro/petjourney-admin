@@ -17387,7 +17387,8 @@
       "notaRascunho": "Discard the invoice draft before cancelling the bill.",
       "notaViva": "Cancel the invoice first.",
       "feito": "Bill cancelled",
-      "canceladaEm": "cancelled {quando}"
+      "canceladaEm": "cancelled {quando}",
+      "abrirNota": "Open the invoice"
     },
     "aReceber": {
       "resumo": "The clinic's store credit: what each client still owes, with today's late fees.",
@@ -18589,7 +18590,24 @@
         "ARMAZEM": "Couldn't fetch the file right now. Try again in a moment."
       },
       "daConta": "Invoice for bill no. {numero}",
-      "semNumero": "Invoice without a number"
+      "semNumero": "Invoice without a number",
+      "cancelar": {
+        "botao": "Cancel the invoice",
+        "titulo": "Cancel: {nota}",
+        "aviso": "The cancellation goes to the city hall and can't be undone. The canceled invoice stays stored, with the PDF and the XML.",
+        "justificativa": "Why cancel",
+        "justificativaExemplo": "Issued twice by reception",
+        "justificativaCurta": "Write {min} to {max} characters.",
+        "vaiAPrefeitura": "Sent to the city hall with the request",
+        "confirmar": "Cancel invoice no. {numero}? This can't be undone.",
+        "sim": "Yes, cancel the invoice",
+        "feito": "Invoice canceled",
+        "erro": "Couldn't cancel the invoice.",
+        "naFila": "The provider is down. The cancellation request is queued and goes out on its own.",
+        "foraDoPrazo": "The invoice stays authorized. Past the deadline, cancellation is done on the city hall portal.",
+        "naoAutorizada": "The invoice isn't authorized: there is nothing to cancel.",
+        "tokenRecusado": "The provider refused the token. Check the token in the tax settings."
+      }
     }
   }
 }

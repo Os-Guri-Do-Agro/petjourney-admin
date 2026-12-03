@@ -17387,7 +17387,8 @@
       "notaRascunho": "Descarta el borrador de la factura antes de cancelar la cuenta.",
       "notaViva": "Cancela primero la factura.",
       "feito": "Cuenta cancelada",
-      "canceladaEm": "cancelada el {quando}"
+      "canceladaEm": "cancelada el {quando}",
+      "abrirNota": "Abrir la factura"
     },
     "aReceber": {
       "resumo": "El crédito de la clínica: lo que cada cliente aún debe, con atraso y recargos de hoy.",
@@ -18589,7 +18590,24 @@
         "ARMAZEM": "No se pudo buscar el archivo ahora. Intenta de nuevo en un momento."
       },
       "daConta": "Factura de la cuenta n.º {numero}",
-      "semNumero": "Factura sin número"
+      "semNumero": "Factura sin número",
+      "cancelar": {
+        "botao": "Anular la factura",
+        "titulo": "Anular: {nota}",
+        "aviso": "La anulación va a la municipalidad y no se puede deshacer. La factura anulada queda guardada, con el PDF y el XML.",
+        "justificativa": "Por qué anular",
+        "justificativaExemplo": "Emitida dos veces por recepción",
+        "justificativaCurta": "Escribe de {min} a {max} caracteres.",
+        "vaiAPrefeitura": "Va junto con el pedido a la municipalidad",
+        "confirmar": "¿Anular la factura n.º {numero}? Esto no se puede deshacer.",
+        "sim": "Sí, anular la factura",
+        "feito": "Factura anulada",
+        "erro": "No se pudo anular la factura.",
+        "naFila": "El emisor está caído. El pedido de anulación quedó en la fila y sale solo.",
+        "foraDoPrazo": "La factura sigue autorizada. Fuera de plazo, la anulación se hace en el portal de la municipalidad.",
+        "naoAutorizada": "La factura no está autorizada: no hay nada que anular.",
+        "tokenRecusado": "El emisor rechazó el token. Revisa el token en la configuración fiscal."
+      }
     }
   }
 }
