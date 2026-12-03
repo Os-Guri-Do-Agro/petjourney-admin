@@ -1,11 +1,18 @@
 /**
  * Os relatórios da gestão do financeiro (dezembro de 2026, guia "contas a pagar, caixa e banco, DRE
- * e fluxo", seção "Relatórios e arquivos"): o DRE mês a mês. Rotas em `/parceiro/portal/financeiro`,
+ * e fluxo", seção "Relatórios e arquivos"): o DRE mês a mês e o fluxo de caixa. Rotas em `/parceiro/portal/financeiro`,
  * com `?parceiroId=`; ler é `financeiro.ler`.
  */
 import { apiFetch } from '../api'
 import type { ApiEnvelope } from '../api-envelope'
-import type { DreDto, LinhaDoDreDto, TotaisDoDreDto } from '../contrato/openapi'
+import type {
+  DreDto,
+  FaixaDoFluxoDto,
+  FluxoDto,
+  LinhaDoDreDto,
+  MovimentoDaFaixaDto,
+  TotaisDoDreDto,
+} from '../contrato/openapi'
 import { comQuery, dados, FINANCEIRO } from './financeiro-service'
 
 type ParceiroQuery = { parceiroId?: string | null }
@@ -37,4 +44,49 @@ export function obterDre(de: string, ate: string, params?: ParceiroQuery) {
       comQuery(`${FINANCEIRO}/relatorios/dre`, { parceiroId: params?.parceiroId, de, ate }),
     ),
   )
+}
+
+/* ------------------------------------------------------------------------- fluxo de caixa */
+
+export type GranularidadeDoFluxo = FluxoDto['granularidade']
+export type MovimentoDaFaixa = MovimentoDaFaixaDto
+export type FaixaDoFluxo = FaixaDoFluxoDto
+export type Fluxo = Omit<FluxoDto, 'previstoAte' | 'contaId'> & {
+  contaId: string | null
+  previstoAte: string | null
+}
+
+/** Os tetos do fluxo: por dia até 92 dias, por semana até 371 dias, por mês até 24 meses. */
+export const TETO_DO_FLUXO = { DIA: 92, SEMANA: 371, MES: 24 } as const
+
+export type PedidoDoFluxo = {
+  /** `AAAA-MM-DD`. */
+  de: string
+  ate: string
+  granularidade: GranularidadeDoFluxo
+  /** Só uma conta: só o realizado dela (o previsto ainda não tem conta). */
+  contaId?: string | null
+}
+
+/**
+ * `GET /relatorios/fluxo?de&ate&granularidade&contaId` (financeiro.ler): faixas com o realizado (o
+ * livro), o previsto (o que vence em aberto de hoje em diante, mais as recorrências ainda não
+ * geradas) e o saldo projetado; o vencido em aberto vem à parte. Sem conta é o consolidado, sem as
+ * transferências entre contas. `previstoAte`: o último dia que o previsto cobre (`null` sem
+ * previsto). Recusa: `FINANCEIRO_PERIODO_INVALIDO` (`INVERTIDO`, `LONGO_DEMAIS` com `maxDias` ou
+ * `maxMeses`).
+ */
+export async function obterFluxo(pedido: PedidoDoFluxo, params?: ParceiroQuery): Promise<Fluxo> {
+  const lido = await dados(
+    apiFetch<ApiEnvelope<FluxoDto>>(
+      comQuery(`${FINANCEIRO}/relatorios/fluxo`, {
+        parceiroId: params?.parceiroId,
+        de: pedido.de,
+        ate: pedido.ate,
+        granularidade: pedido.granularidade,
+        contaId: pedido.contaId ?? undefined,
+      }),
+    ),
+  )
+  return { ...lido, contaId: lido.contaId ?? null, previstoAte: lido.previstoAte ?? null }
 }

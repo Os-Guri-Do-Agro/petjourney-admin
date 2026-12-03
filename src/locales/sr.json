@@ -19285,7 +19285,13 @@
       }
     },
     "relatorios": {
-      "resumo": "Da li je klinika imala dobit? Rezultat mesec po mesec, po obračunskom principu."
+      "resumo": "Da li je klinika imala dobit? Rezultat mesec po mesec, po obračunskom principu.",
+      "resumoDoFluxo": "Da li će nedostajati novca? Šta je ušlo i izašlo, šta dospeva i projektovano stanje.",
+      "vistas": {
+        "rotulo": "Izveštaj",
+        "resultado": "Rezultat",
+        "fluxo": "Novčani tok"
+      }
     },
     "dre": {
       "comoLer": "Kako čitati",
@@ -19373,6 +19379,118 @@
         "parcial": {
           "titulo": "Mesec u toku",
           "texto": "Tekući mesec je označen kao delimičan: brojevi se menjaju dok se ne završi."
+        }
+      }
+    },
+    "fluxo": {
+      "periodoRotulo": "Period novčanog toka",
+      "contaRotulo": "Račun novčanog toka",
+      "todasAsContas": "Svi računi",
+      "atalhos": {
+        "30D": "30 dana",
+        "3M": "3 meseca",
+        "12M": "12 meseci",
+        "outro": "Drugi period"
+      },
+      "titulo": "Novčani tok od {de} do {ate}",
+      "descricao": {
+        "DIA": "Po danu. Ostvareno je ono što je prošlo kroz račune; predviđeno je ono što dospeva neplaćeno od danas nadalje, sa ponavljajućim računima.",
+        "SEMANA": "Po nedelji, od ponedeljka do nedelje. Ostvareno je ono što je prošlo kroz račune; predviđeno je ono što dospeva neplaćeno od danas nadalje, sa ponavljajućim računima.",
+        "MES": "Po mesecu. Ostvareno je ono što je prošlo kroz račune; predviđeno je ono što dospeva neplaćeno od danas nadalje, sa ponavljajućim računima."
+      },
+      "saldoEm": "Projektovano stanje na dan {dia}",
+      "falta": "Nedostaje novca: {quando}",
+      "naoFalta": "Nema manjka u periodu",
+      "comecaCom": "Počinje sa {valor}, stanjem računa pre {dia}.",
+      "soRealizado": "Samo račun {conta}: ono što je prošlo kroz njega. Predviđeno još nema račun, pa ostaje van.",
+      "nadaVencendo": "Ništa ne dospeva u periodu.",
+      "previsaoAte": "Predviđanje do {dia}: posle toga grafikon prikazuje samo ono što se već dogodilo.",
+      "semanaDe": "nedelja od {de} do {ate}",
+      "erro": "Nije moguće učitati novčani tok.",
+      "tentarDeNovo": "Pokušaj ponovo",
+      "atrasado": {
+        "titulo": "Kasni",
+        "aReceber": "Dospela potraživanja",
+        "aPagar": "Dospela dugovanja",
+        "nada": "Ništa ne kasni: nema dospelih potraživanja ni dugovanja."
+      },
+      "legenda": {
+        "saldo": "Projektovano stanje",
+        "entrou": "Prilivi",
+        "saiu": "Odlivi",
+        "previsto": "Predviđeno (blaži ton)"
+      },
+      "grafico": {
+        "rotulo": "Grafikon novčanog toka: koristite strelice da vidite svaki odsek",
+        "saldo": "Projektovano stanje",
+        "movimento": "Prilivi (nagore) i odlivi (nadole)",
+        "hoje": "Danas",
+        "previsaoAte": "Predviđanje do {dia}",
+        "saldoAoFim": "Stanje na kraju"
+      },
+      "abrirTabela": "Vidi odsek po odsek",
+      "fecharTabela": "Zatvori tabelu",
+      "tabela": "Novčani tok odsek po odsek",
+      "colunas": {
+        "faixa": "Odsek",
+        "entrou": "Ušlo",
+        "saiu": "Izašlo",
+        "aEntrar": "Treba da uđe",
+        "aSair": "Treba da izađe",
+        "saldo": "Projektovano stanje"
+      },
+      "granularidade": {
+        "DIA": "Po danu",
+        "SEMANA": "Po nedelji",
+        "MES": "Po mesecu"
+      },
+      "periodo": {
+        "titulo": "Drugi period",
+        "forma": "Kako prikazati",
+        "teto": {
+          "DIA": "Po danu, do {max} dana.",
+          "SEMANA": "Po nedelji, do {max} dana.",
+          "MES": "Po mesecu, do {max} meseci."
+        },
+        "dias": {
+          "rotulo": "Od prvog do poslednjeg dana",
+          "dica": "Dodirnite prvi dan, pa poslednji."
+        },
+        "de": "Od meseca",
+        "ate": "Do meseca",
+        "deAte": "{de} do {ate}",
+        "quantosDias": "{n} dan | {n} dana | {n} dana",
+        "quantosMeses": "{n} mesec | {n} meseca | {n} meseci",
+        "ver": "Vidi novčani tok",
+        "longoDemaisTitulo": "Period je predugačak za ovaj prikaz.",
+        "invertidoTitulo": "Period je obrnut.",
+        "invertido": "Prvi dan mora biti pre poslednjeg."
+      },
+      "ajuda": {
+        "titulo": "Kako čitati novčani tok",
+        "realizado": {
+          "titulo": "Ostvareno",
+          "texto": "Ono što je već prošlo kroz račune klinike (kasa, sef i banke), na dan kada je novac ušao ili izašao."
+        },
+        "previsto": {
+          "titulo": "Predviđeno",
+          "texto": "Ono što dospeva neplaćeno od danas nadalje: rate za naplatu, računi za plaćanje i meseci ponavljajućih računa koji još nisu napravljeni. Prikazuje se blažim tonom."
+        },
+        "saldo": {
+          "titulo": "Projektovano stanje",
+          "texto": "Stanje računa pre perioda, plus ono što je ušlo i izašlo do danas i predviđeno odatle nadalje. Kada padne ispod nule, oznaka kaže od kada će nedostajati novca."
+        },
+        "atrasado": {
+          "titulo": "Kasni",
+          "texto": "Ono što je već dospelo i i dalje je otvoreno, za naplatu i za plaćanje, ne ulazi u grafikon: stoji u polju „Kasni”, jer se ne zna kada će biti plaćeno."
+        },
+        "contas": {
+          "titulo": "Svi računi ili jedan",
+          "texto": "Sa svim računima, prenos između računa se ne računa ni kao priliv ni kao odliv: novac je samo promenio mesto. Sa jednim računom, prikazuje se samo ono što je prošlo kroz njega; predviđeno još nema račun."
+        },
+        "limites": {
+          "titulo": "Do kada",
+          "texto": "Po danu, do 92 dana; po nedelji, do 371 dana; po mesecu, do 24 meseca. Predviđanje ide do kraja 24. meseca posle ovog: posle toga, samo ono što se već dogodilo."
         }
       }
     }

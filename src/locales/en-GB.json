@@ -19285,7 +19285,13 @@
       }
     },
     "relatorios": {
-      "resumo": "Did the clinic make a profit? The month-by-month result, on an accrual basis."
+      "resumo": "Did the clinic make a profit? The month-by-month result, on an accrual basis.",
+      "resumoDoFluxo": "Will you run short of cash? What came in and went out, what is due and the projected balance.",
+      "vistas": {
+        "rotulo": "Report",
+        "resultado": "Result",
+        "fluxo": "Cash flow"
+      }
     },
     "dre": {
       "comoLer": "How to read",
@@ -19373,6 +19379,118 @@
         "parcial": {
           "titulo": "Month in progress",
           "texto": "The current month is marked as partial: the numbers change until it ends."
+        }
+      }
+    },
+    "fluxo": {
+      "periodoRotulo": "Cash flow period",
+      "contaRotulo": "Cash flow account",
+      "todasAsContas": "All accounts",
+      "atalhos": {
+        "30D": "30 days",
+        "3M": "3 months",
+        "12M": "12 months",
+        "outro": "Other period"
+      },
+      "titulo": "Cash flow from {de} to {ate}",
+      "descricao": {
+        "DIA": "By day. Actual is what went through the accounts; forecast is what is open and due from today on, plus recurring bills.",
+        "SEMANA": "By week, Monday to Sunday. Actual is what went through the accounts; forecast is what is open and due from today on, plus recurring bills.",
+        "MES": "By month. Actual is what went through the accounts; forecast is what is open and due from today on, plus recurring bills."
+      },
+      "saldoEm": "Projected balance on {dia}",
+      "falta": "Short of cash: {quando}",
+      "naoFalta": "No shortfall in the period",
+      "comecaCom": "Starts with {valor}, the account balance before {dia}.",
+      "soRealizado": "Only the {conta} account: what went through it. The forecast has no account yet, so it is left out.",
+      "nadaVencendo": "Nothing due in the period.",
+      "previsaoAte": "Forecast until {dia}: after that, the chart shows only what has already happened.",
+      "semanaDe": "week of {de} to {ate}",
+      "erro": "Could not read the cash flow.",
+      "tentarDeNovo": "Try again",
+      "atrasado": {
+        "titulo": "Overdue",
+        "aReceber": "Overdue receivables",
+        "aPagar": "Overdue payables",
+        "nada": "Nothing overdue: no receivables or payables past due."
+      },
+      "legenda": {
+        "saldo": "Projected balance",
+        "entrou": "Money in",
+        "saiu": "Money out",
+        "previsto": "Forecast (softer shade)"
+      },
+      "grafico": {
+        "rotulo": "Cash flow chart: use the arrow keys to see each period",
+        "saldo": "Projected balance",
+        "movimento": "Money in (up) and money out (down)",
+        "hoje": "Today",
+        "previsaoAte": "Forecast until {dia}",
+        "saldoAoFim": "Balance at the end"
+      },
+      "abrirTabela": "See period by period",
+      "fecharTabela": "Close the table",
+      "tabela": "Cash flow period by period",
+      "colunas": {
+        "faixa": "Period",
+        "entrou": "In",
+        "saiu": "Out",
+        "aEntrar": "To come in",
+        "aSair": "To go out",
+        "saldo": "Projected balance"
+      },
+      "granularidade": {
+        "DIA": "By day",
+        "SEMANA": "By week",
+        "MES": "By month"
+      },
+      "periodo": {
+        "titulo": "Other period",
+        "forma": "How to view",
+        "teto": {
+          "DIA": "By day, up to {max} days.",
+          "SEMANA": "By week, up to {max} days.",
+          "MES": "By month, up to {max} months."
+        },
+        "dias": {
+          "rotulo": "From the first to the last day",
+          "dica": "Tap the first day and then the last one."
+        },
+        "de": "From month",
+        "ate": "To month",
+        "deAte": "{de} to {ate}",
+        "quantosDias": "{n} day | {n} days",
+        "quantosMeses": "{n} month | {n} months",
+        "ver": "See the cash flow",
+        "longoDemaisTitulo": "The period is too long for this view.",
+        "invertidoTitulo": "The period is the wrong way round.",
+        "invertido": "The first day must come before the last one."
+      },
+      "ajuda": {
+        "titulo": "How to read the cash flow",
+        "realizado": {
+          "titulo": "Actual",
+          "texto": "What has already gone through the clinic accounts (till, safe and banks), on the day the money came in or went out."
+        },
+        "previsto": {
+          "titulo": "Forecast",
+          "texto": "What is open and due from today on: receivable instalments, bills to pay and the months of recurring bills not yet created. It shows in a softer shade."
+        },
+        "saldo": {
+          "titulo": "Projected balance",
+          "texto": "The account balance before the period, plus what came in and went out until today and the forecast from then on. When it drops below zero, the badge says from when you will be short of cash."
+        },
+        "atrasado": {
+          "titulo": "Overdue",
+          "texto": "What is past due and still open, receivable and payable, is not in the chart: it sits in the \"Overdue\" box, because there is no telling when it will be paid."
+        },
+        "contas": {
+          "titulo": "All accounts or just one",
+          "texto": "With all accounts, a transfer between accounts counts as neither money in nor money out: the money only changed place. With one account, only what went through it shows; the forecast has no account yet."
+        },
+        "limites": {
+          "titulo": "How far",
+          "texto": "By day, up to 92 days; by week, up to 371 days; by month, up to 24 months. The forecast reaches the end of the 24th month after this one: after that, only what has already happened."
         }
       }
     }

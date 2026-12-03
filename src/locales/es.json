@@ -19285,7 +19285,13 @@
       }
     },
     "relatorios": {
-      "resumo": "¿La clínica tuvo ganancia? El resultado mes a mes, por competencia."
+      "resumo": "¿La clínica tuvo ganancia? El resultado mes a mes, por competencia.",
+      "resumoDoFluxo": "¿Va a faltar dinero? Lo que entró y salió, lo que vence y el saldo proyectado.",
+      "vistas": {
+        "rotulo": "Informe",
+        "resultado": "Resultado",
+        "fluxo": "Flujo de caja"
+      }
     },
     "dre": {
       "comoLer": "Cómo leer",
@@ -19373,6 +19379,118 @@
         "parcial": {
           "titulo": "Mes en curso",
           "texto": "El mes actual viene marcado como parcial: los números cambian hasta que termine."
+        }
+      }
+    },
+    "fluxo": {
+      "periodoRotulo": "Período del flujo",
+      "contaRotulo": "Cuenta del flujo",
+      "todasAsContas": "Todas las cuentas",
+      "atalhos": {
+        "30D": "30 días",
+        "3M": "3 meses",
+        "12M": "12 meses",
+        "outro": "Otro período"
+      },
+      "titulo": "Flujo de caja del {de} al {ate}",
+      "descricao": {
+        "DIA": "Por día. Lo realizado es lo que pasó por las cuentas; lo previsto, lo que vence pendiente de hoy en adelante, con las cuentas recurrentes.",
+        "SEMANA": "Por semana, de lunes a domingo. Lo realizado es lo que pasó por las cuentas; lo previsto, lo que vence pendiente de hoy en adelante, con las cuentas recurrentes.",
+        "MES": "Por mes. Lo realizado es lo que pasó por las cuentas; lo previsto, lo que vence pendiente de hoy en adelante, con las cuentas recurrentes."
+      },
+      "saldoEm": "Saldo proyectado el {dia}",
+      "falta": "Falta dinero: {quando}",
+      "naoFalta": "No falta en el período",
+      "comecaCom": "Empieza con {valor}, el saldo de las cuentas antes del {dia}.",
+      "soRealizado": "Solo la cuenta {conta}: lo que pasó por ella. Lo previsto aún no tiene cuenta, así que queda fuera.",
+      "nadaVencendo": "Nada vence en el período.",
+      "previsaoAte": "Previsión hasta el {dia}: después, el gráfico muestra solo lo que ya ocurrió.",
+      "semanaDe": "semana del {de} al {ate}",
+      "erro": "No se pudo leer el flujo de caja.",
+      "tentarDeNovo": "Intentar de nuevo",
+      "atrasado": {
+        "titulo": "Atrasado",
+        "aReceber": "Por cobrar vencido",
+        "aPagar": "Por pagar vencido",
+        "nada": "Nada atrasado: nada por cobrar ni por pagar vencido."
+      },
+      "legenda": {
+        "saldo": "Saldo proyectado",
+        "entrou": "Entradas",
+        "saiu": "Salidas",
+        "previsto": "Previsto (tono más suave)"
+      },
+      "grafico": {
+        "rotulo": "Gráfico del flujo de caja: use las flechas para ver cada tramo",
+        "saldo": "Saldo proyectado",
+        "movimento": "Entradas (hacia arriba) y salidas (hacia abajo)",
+        "hoje": "Hoy",
+        "previsaoAte": "Previsión hasta el {dia}",
+        "saldoAoFim": "Saldo al final"
+      },
+      "abrirTabela": "Ver tramo a tramo",
+      "fecharTabela": "Cerrar la tabla",
+      "tabela": "Flujo de caja tramo a tramo",
+      "colunas": {
+        "faixa": "Tramo",
+        "entrou": "Entró",
+        "saiu": "Salió",
+        "aEntrar": "Por entrar",
+        "aSair": "Por salir",
+        "saldo": "Saldo proyectado"
+      },
+      "granularidade": {
+        "DIA": "Por día",
+        "SEMANA": "Por semana",
+        "MES": "Por mes"
+      },
+      "periodo": {
+        "titulo": "Otro período",
+        "forma": "Cómo ver",
+        "teto": {
+          "DIA": "Por día, hasta {max} días.",
+          "SEMANA": "Por semana, hasta {max} días.",
+          "MES": "Por mes, hasta {max} meses."
+        },
+        "dias": {
+          "rotulo": "Del primer al último día",
+          "dica": "Toque el primer día y después el último."
+        },
+        "de": "Desde el mes",
+        "ate": "Hasta el mes",
+        "deAte": "{de} a {ate}",
+        "quantosDias": "{n} día | {n} días",
+        "quantosMeses": "{n} mes | {n} meses",
+        "ver": "Ver el flujo",
+        "longoDemaisTitulo": "El período es demasiado largo para esta forma de ver.",
+        "invertidoTitulo": "El período está al revés.",
+        "invertido": "El primer día debe ir antes del último."
+      },
+      "ajuda": {
+        "titulo": "Cómo leer el flujo de caja",
+        "realizado": {
+          "titulo": "Realizado",
+          "texto": "Lo que ya pasó por las cuentas de la clínica (caja, caja fuerte y bancos), el día en que el dinero entró o salió."
+        },
+        "previsto": {
+          "titulo": "Previsto",
+          "texto": "Lo que vence pendiente de hoy en adelante: las cuotas por cobrar, las cuentas por pagar y los meses de las cuentas recurrentes que aún no se generaron. Aparece en un tono más suave."
+        },
+        "saldo": {
+          "titulo": "Saldo proyectado",
+          "texto": "El saldo de las cuentas antes del período, más lo que entró y salió hasta hoy y lo previsto desde entonces. Cuando queda por debajo de cero, la etiqueta dice desde cuándo faltará dinero."
+        },
+        "atrasado": {
+          "titulo": "Atrasado",
+          "texto": "Lo que ya venció y sigue pendiente, por cobrar y por pagar, no entra en el gráfico: queda en el cuadro \"Atrasado\", porque no se sabe cuándo se pagará."
+        },
+        "contas": {
+          "titulo": "Todas las cuentas o una sola",
+          "texto": "Con todas las cuentas, la transferencia entre cuentas no cuenta como entrada ni como salida: el dinero solo cambió de lugar. Con una sola cuenta, aparece solo lo que pasó por ella; lo previsto aún no tiene cuenta."
+        },
+        "limites": {
+          "titulo": "Hasta cuándo",
+          "texto": "Por día, hasta 92 días; por semana, hasta 371 días; por mes, hasta 24 meses. La previsión llega hasta el final del mes 24 después de este: después, solo lo que ya ocurrió."
         }
       }
     }
