@@ -18607,6 +18607,18 @@
         "foraDoPrazo": "Faktura ostaje odobrena. Posle roka, poništavanje se radi na portalu opštine.",
         "naoAutorizada": "Faktura nije odobrena: nema šta da se poništi.",
         "tokenRecusado": "Izdavalac je odbio token. Proverite token u poreskim podešavanjima."
+      },
+      "reenviar": {
+        "dica": "Ispravite ono što je opština navela i pošaljite ponovo: ista faktura se pravi iznova sa trenutnim profilom klijenta i podešavanjima.",
+        "abrirCadastro": "Otvori profil klijenta",
+        "botao": "Pošalji ponovo",
+        "feito": "Faktura poslata ponovo",
+        "erro": "Fakturu nije bilo moguće ponovo poslati.",
+        "naoRejeitada": "Ova faktura više nije odbijena: nema šta da se šalje.",
+        "jaEmitida": "Za ovaj račun je već izdata druga faktura.",
+        "semCliente": "Ovaj račun nema klijenta: izdajte na CNPJ firme sa računa.",
+        "erroDoCliente": "Profil klijenta nije bilo moguće otvoriti.",
+        "clienteSalvo": "Profil sačuvan. Sada ponovo pošaljite fakturu."
       }
     }
   }

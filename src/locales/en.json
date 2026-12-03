@@ -18607,6 +18607,18 @@
         "foraDoPrazo": "The invoice stays authorized. Past the deadline, cancellation is done on the city hall portal.",
         "naoAutorizada": "The invoice isn't authorized: there is nothing to cancel.",
         "tokenRecusado": "The provider refused the token. Check the token in the tax settings."
+      },
+      "reenviar": {
+        "dica": "Fix what the city hall pointed out and resend: the same invoice is redone with the client's current profile and settings.",
+        "abrirCadastro": "Open the client's profile",
+        "botao": "Resend",
+        "feito": "Invoice resent",
+        "erro": "Couldn't resend the invoice.",
+        "naoRejeitada": "This invoice isn't rejected anymore: there is nothing to resend.",
+        "jaEmitida": "Another invoice was already issued for this bill.",
+        "semCliente": "This bill has no client: issue to a company's CNPJ from the bill.",
+        "erroDoCliente": "Couldn't open the client's profile.",
+        "clienteSalvo": "Profile saved. Now resend the invoice."
       }
     }
   }

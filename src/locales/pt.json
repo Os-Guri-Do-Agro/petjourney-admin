@@ -18607,6 +18607,18 @@
         "foraDoPrazo": "A nota segue autorizada. Fora do prazo, o cancelamento é feito no portal da prefeitura.",
         "naoAutorizada": "A nota não está autorizada: não há o que cancelar.",
         "tokenRecusado": "O emissor recusou o token. Confira o token na configuração fiscal."
+      },
+      "reenviar": {
+        "dica": "Corrija o que a prefeitura apontou e reenvie: a mesma nota é refeita com o cadastro do cliente e a configuração de agora.",
+        "abrirCadastro": "Abrir cadastro do cliente",
+        "botao": "Reenviar",
+        "feito": "Nota reenviada",
+        "erro": "Não deu para reenviar a nota.",
+        "naoRejeitada": "Esta nota não está mais rejeitada: não há o que reenviar.",
+        "jaEmitida": "Já saiu outra nota para esta conta.",
+        "semCliente": "Esta conta não tem cliente: emita no CNPJ de uma empresa pela conta.",
+        "erroDoCliente": "Não deu para abrir o cadastro do cliente.",
+        "clienteSalvo": "Cadastro salvo. Agora reenvie a nota."
       }
     }
   }

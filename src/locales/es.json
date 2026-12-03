@@ -18607,6 +18607,18 @@
         "foraDoPrazo": "La factura sigue autorizada. Fuera de plazo, la anulación se hace en el portal de la municipalidad.",
         "naoAutorizada": "La factura no está autorizada: no hay nada que anular.",
         "tokenRecusado": "El emisor rechazó el token. Revisa el token en la configuración fiscal."
+      },
+      "reenviar": {
+        "dica": "Corrige lo que señaló la municipalidad y reenvía: la misma factura se rehace con el registro del cliente y la configuración actuales.",
+        "abrirCadastro": "Abrir el registro del cliente",
+        "botao": "Reenviar",
+        "feito": "Factura reenviada",
+        "erro": "No se pudo reenviar la factura.",
+        "naoRejeitada": "Esta factura ya no está rechazada: no hay nada que reenviar.",
+        "jaEmitida": "Ya salió otra factura para esta cuenta.",
+        "semCliente": "Esta cuenta no tiene cliente: emite al CNPJ de una empresa desde la cuenta.",
+        "erroDoCliente": "No se pudo abrir el registro del cliente.",
+        "clienteSalvo": "Registro guardado. Ahora reenvía la factura."
       }
     }
   }

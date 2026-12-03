@@ -5,7 +5,9 @@
  * do cliente apagados a pedido dele"), abre o PDF e o XML pelo link de 15 minutos, oferece a
  * consulta pública quando o arquivo ainda não chegou e "Consultar agora" na nota emitindo.
  * Cancelar (PJ-KTUUW0): justificativa de 15 a 255 letras e a confirmação antes do pedido; a recusa
- * do emissor tem a mensagem dele; fora do ar, o pedido fica na fila.
+ * do emissor tem a mensagem dele; fora do ar, o pedido fica na fila. Corrigir e reenviar
+ * (PJ-NPLVYP): `podeReprocessar` decide o botão; "Abrir cadastro do cliente" abre a gaveta do
+ * responsável da conta; o reenvio é a mesma nota, acompanhada até sair.
  */
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import PrimeVue from 'primevue/config'
@@ -29,6 +31,11 @@ const fiscal = vi.hoisted(() => ({
   atualizarNota: vi.fn<Fiscal['atualizarNota']>(),
   arquivoDaNota: vi.fn<Fiscal['arquivoDaNota']>(),
   cancelarNota: vi.fn<Fiscal['cancelarNota']>(),
+  reprocessarNota: vi.fn<Fiscal['reprocessarNota']>(),
+}))
+const cadastro = vi.hoisted(() => ({
+  obterConta: vi.fn<(id: string) => Promise<{ clienteId: string | null }>>(),
+  obterCliente: vi.fn<(id: string) => Promise<{ id: string; nome: string }>>(),
 }))
 const rota = vi.hoisted(() => ({
   query: {} as Record<string, string>,
@@ -41,6 +48,14 @@ const aba = vi.hoisted(() => ({
 vi.mock('@/service/parceiro/financeiro-fiscal-service', async (importOriginal) => ({
   ...(await importOriginal<Fiscal>()),
   ...fiscal,
+}))
+vi.mock('@/service/parceiro/financeiro-service', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  obterConta: cadastro.obterConta,
+}))
+vi.mock('@/service/parceiro/pacientes-service', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  obterCliente: cadastro.obterCliente,
 }))
 vi.mock('vue-router', () => ({
   RouterLink: { props: ['to'], template: '<a :data-para="JSON.stringify(to)"><slot /></a>' },
@@ -444,5 +459,81 @@ describe('DetalheDaNota › cancelar', () => {
     expect(w.find('[data-situacao]').text()).toContain('O pedido de cancelamento está na fila')
     expect(w.find('[data-consultar-agora]').exists()).toBe(true)
     expect(w.emitted('mudou')).toHaveLength(1)
+  })
+})
+
+describe('DetalheDaNota › corrigir e reenviar', () => {
+  const rejeitada = (extra: Partial<NotaFiscal> = {}) =>
+    nota({
+      status: 'REJEITADA',
+      numero: null,
+      emitidaEm: null,
+      mensagemDoProvedor: 'E0034: CPF do tomador ***.966.995-** inválido',
+      podeReprocessar: true,
+      podeCancelar: false,
+      ...extra,
+    })
+
+  it('a mensagem da prefeitura, o cadastro e "Reenviar" (só com podeReprocessar)', async () => {
+    fiscal.obterNota.mockResolvedValue(rejeitada())
+    let w = await detalhe('n1')
+    expect(w.find('[data-situacao]').text()).toBe('E0034: CPF do tomador ***.966.995-** inválido')
+    expect(w.find('[data-abrir-cadastro]').exists()).toBe(true)
+    expect(w.find('[data-reenviar]').exists()).toBe(true)
+
+    fiscal.obterNota.mockResolvedValue(rejeitada({ podeReprocessar: false }))
+    w = await detalhe('n2')
+    expect(w.find('[data-reenviar]').exists()).toBe(false)
+  })
+
+  it('"Abrir cadastro do cliente" abre a gaveta do responsável da conta', async () => {
+    fiscal.obterNota.mockResolvedValue(rejeitada())
+    cadastro.obterConta.mockResolvedValue({ clienteId: 'cli1' })
+    cadastro.obterCliente.mockResolvedValue({ id: 'cli1', nome: 'Gustavo' })
+    const w = await detalhe('n1')
+    await w.find('[data-abrir-cadastro]').trigger('click')
+    await flushPromises()
+
+    expect(cadastro.obterConta).toHaveBeenCalledWith('c88', { parceiroId: 'p1' })
+    expect(cadastro.obterCliente).toHaveBeenCalledWith('cli1', { parceiroId: 'p1' })
+    const gaveta = w.findComponent({ name: 'ClienteGaveta' })
+    expect(gaveta.props('cliente')).toMatchObject({ id: 'cli1' })
+    expect(gaveta.props('visible')).toBe(true)
+  })
+
+  it('reenviar refaz a mesma nota e acompanha até autorizar', async () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] })
+    vi.setSystemTime(new Date('2026-12-03T15:00:00.000Z'))
+    fiscal.obterNota.mockResolvedValue(rejeitada())
+    fiscal.reprocessarNota.mockResolvedValue(
+      rejeitada({ status: 'EMITINDO', podeReprocessar: false }),
+    )
+    const w = await detalhe('n1')
+    await w.find('[data-reenviar]').trigger('click')
+    await flushPromises()
+
+    expect(fiscal.reprocessarNota).toHaveBeenCalledWith('n1', { parceiroId: 'p1' })
+    expect(w.find('[data-selo]').text()).toBe('Emitindo')
+
+    fiscal.obterNota.mockResolvedValue(nota({ numero: '1009' }))
+    await vi.advanceTimersByTimeAsync(10_000)
+    await flushPromises()
+    expect(w.find('[data-selo]').text()).toBe('Autorizada')
+    expect(w.emitted('mudou')).toHaveLength(2)
+  })
+
+  it('a que não está mais rejeitada (STATUS) avisa e é relida', async () => {
+    fiscal.obterNota.mockResolvedValue(rejeitada())
+    fiscal.reprocessarNota.mockRejectedValue(
+      new ApiError('Não rejeitada.', 409, undefined, 'STATUS', {
+        codigo: 'NOTA_FISCAL_NAO_EMITIVEL',
+      }),
+    )
+    const w = await detalhe('n1')
+    await w.find('[data-reenviar]').trigger('click')
+    await flushPromises()
+
+    expect(w.find('[data-erro-reenvio]').text()).toContain('Esta nota não está mais rejeitada')
+    expect(fiscal.obterNota).toHaveBeenCalledTimes(2)
   })
 })

@@ -253,3 +253,18 @@ export function cancelarNota(id: string, justificativa: string, params?: Parceir
     ),
   )
 }
+
+/**
+ * `POST /fiscal/notas/:id/reprocessar` (seção 3): refaz a nota rejeitada com o cadastro do cliente e
+ * a configuração de agora e manda de novo (a mesma nota, não uma segunda). Recusas:
+ * `NOTA_FISCAL_NAO_EMITIVEL` (STATUS: a nota não está rejeitada), `NOTA_FISCAL_TOMADOR_ANONIMIZADO`,
+ * `NOTA_FISCAL_JA_EMITIDA` (já saiu outra nota para a conta) e as mesmas da emissão.
+ */
+export function reprocessarNota(id: string, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<NotaFiscal>>(
+      doParceiro(`${FISCAL}/notas/${encodeURIComponent(id)}/reprocessar`, params),
+      json('POST', {}),
+    ),
+  )
+}

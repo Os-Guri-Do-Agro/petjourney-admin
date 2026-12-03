@@ -13,16 +13,22 @@
  * Cancelar (PJ-KTUUW0, seção 5), na autorizada que a API deixa (`podeCancelar`): a justificativa
  * (15 a 255 letras, vai à prefeitura) e a confirmação "Isto não pode ser desfeito", na própria gaveta.
  * O emissor que recusa (fora do prazo) tem a mensagem dele; fora do ar, o pedido fica na fila.
+ *
+ * Corrigir e reenviar (PJ-NPLVYP, seção 3), na rejeitada que a API deixa (`podeReprocessar`): a
+ * mensagem da prefeitura, "Abrir cadastro do cliente" (a gaveta do responsável abre por cima, para
+ * corrigir o CPF sem sair daqui) e "Reenviar", que refaz a mesma nota com o cadastro e a
+ * configuração de agora; emitindo de novo, a tela consulta a cada 10 s por até 1 minuto.
  */
 import Button from 'primevue/button'
 import Skeleton from 'primevue/skeleton'
 import Textarea from 'primevue/textarea'
 import { useToast } from 'primevue/usetoast'
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import CadastroGaveta from '@/components/cadastro/CadastroGaveta.vue'
+import ClienteGaveta from '@/components/cadastro/ClienteGaveta.vue'
 import {
   ICONE_DA_NOTA,
   LADRILHO_DA_NOTA,
@@ -36,12 +42,17 @@ import {
   arquivoDaNota,
   atualizarNota,
   cancelarNota,
+  CONSULTA_DA_NOTA_MAX_MS,
+  CONSULTA_DA_NOTA_MS,
   JUSTIFICATIVA_MAX,
   JUSTIFICATIVA_MIN,
   obterNota,
+  reprocessarNota,
   type NotaFiscal,
   type TipoDeArquivoDaNota,
 } from '@/service/parceiro/financeiro-fiscal-service'
+import { obterConta } from '@/service/parceiro/financeiro-service'
+import { obterCliente, type Cliente } from '@/service/parceiro/pacientes-service'
 import { abrirAbaVazia, levarAoArquivo } from '@/utils/arquivo-assinado'
 
 const emit = defineEmits<{ mudou: [] }>()
@@ -268,10 +279,132 @@ async function seguirCancelamento() {
   }
 }
 
+/* --------------------------------------------------------------- corrigir e reenviar */
+
+const reenviando = ref(false)
+const erroDoReenvio = ref('')
+/** Já saiu outra nota para a conta (`NOTA_FISCAL_JA_EMITIDA`): o link leva até ela. */
+const outraNotaId = ref<string | null>(null)
+const reenvioLevaAConfiguracao = ref(false)
+const abrindoCliente = ref(false)
+const clienteDaNota = ref<Cliente | null>(null)
+const clienteAberto = ref(false)
+
+/** O cadastro do responsável da conta, na gaveta dele, por cima da nota. */
+async function abrirCadastroDoCliente() {
+  const n = nota.value
+  if (!n || abrindoCliente.value) return
+  abrindoCliente.value = true
+  try {
+    const conta = await obterConta(n.comandaId, parceiroQuery())
+    if (!conta.clienteId) {
+      toast.add({
+        severity: 'warn',
+        summary: t('financeiro.notas.reenviar.semCliente'),
+        life: 5000,
+      })
+      return
+    }
+    clienteDaNota.value = await obterCliente(conta.clienteId, parceiroQuery())
+    /* A gaveta do responsável se preenche ao abrir: monta fechada e abre no tique seguinte. */
+    await nextTick()
+    clienteAberto.value = true
+  } catch (err) {
+    toast.add({
+      severity: 'error',
+      summary: lerErroDoFinanceiro(err, t('financeiro.notas.reenviar.erroDoCliente')).mensagem,
+      life: 6000,
+    })
+  } finally {
+    abrindoCliente.value = false
+  }
+}
+
+function aoSalvarCliente() {
+  toast.add({
+    severity: 'success',
+    summary: t('financeiro.notas.reenviar.clienteSalvo'),
+    life: 4000,
+  })
+}
+
+let consulta: ReturnType<typeof setTimeout> | null = null
+let comecouEm = 0
+
+function pararConsulta() {
+  if (consulta) clearTimeout(consulta)
+  consulta = null
+}
+
+/** Emitindo de novo: consulta a cada 10 s por até 1 minuto (o servidor segue sozinho depois). */
+function acompanhar() {
+  pararConsulta()
+  const n = nota.value
+  if (!n || n.status !== 'EMITINDO' || n.emContingencia) return
+  if (Date.now() - comecouEm >= CONSULTA_DA_NOTA_MAX_MS) return
+  consulta = setTimeout(async () => {
+    try {
+      const lida = await obterNota(n.id, parceiroQuery())
+      if (nota.value?.id !== n.id) return
+      nota.value = lida
+      if (lida.status !== 'EMITINDO') emit('mudou')
+    } catch {
+      /* A consulta seguinte tenta de novo. */
+    }
+    acompanhar()
+  }, CONSULTA_DA_NOTA_MS)
+}
+
+async function reenviar() {
+  const n = nota.value
+  if (!n || reenviando.value) return
+  reenviando.value = true
+  erroDoReenvio.value = ''
+  outraNotaId.value = null
+  reenvioLevaAConfiguracao.value = false
+  try {
+    nota.value = await reprocessarNota(n.id, parceiroQuery())
+    toast.add({ severity: 'success', summary: t('financeiro.notas.reenviar.feito'), life: 3500 })
+    emit('mudou')
+    comecouEm = Date.now()
+    acompanhar()
+  } catch (err) {
+    const lido = lerErroDoFinanceiro(err, t('financeiro.notas.reenviar.erro'))
+    const reason = lido.reason || String(lido.detalhes.reason ?? '')
+    if (lido.codigo === 'NOTA_FISCAL_NAO_EMITIVEL' && reason === 'STATUS') {
+      erroDoReenvio.value = t('financeiro.notas.reenviar.naoRejeitada')
+      void carregar(n.id)
+    } else if (lido.codigo === 'NOTA_FISCAL_JA_EMITIDA') {
+      erroDoReenvio.value = t('financeiro.notas.reenviar.jaEmitida')
+      outraNotaId.value =
+        typeof lido.detalhes.notaFiscalId === 'string' ? lido.detalhes.notaFiscalId : null
+    } else if (lido.codigo === 'NOTA_FISCAL_TOMADOR_ANONIMIZADO') {
+      erroDoReenvio.value = t('financeiro.nota.recusa.NOTA_FISCAL_TOMADOR_ANONIMIZADO')
+    } else if (lido.codigo === 'NOTA_FISCAL_SEM_TOMADOR') {
+      erroDoReenvio.value = t('financeiro.nota.recusa.semTomador.DOCUMENTO')
+    } else if (
+      lido.codigo === 'FISCAL_SEM_CREDENCIAL' ||
+      lido.codigo === 'FISCAL_NAO_CONFIGURADO'
+    ) {
+      erroDoReenvio.value = t(`financeiro.nota.recusa.${lido.codigo}`)
+      reenvioLevaAConfiguracao.value = true
+    } else {
+      erroDoReenvio.value = lido.mensagem
+    }
+  } finally {
+    reenviando.value = false
+  }
+}
+
+onUnmounted(pararConsulta)
+
 /* Outra nota ou a gaveta fechada: volta ao detalhe. */
 watch(idNoLink, () => {
   modo.value = 'ver'
   confirmando.value = false
+  erroDoReenvio.value = ''
+  outraNotaId.value = null
+  pararConsulta()
 })
 
 /* -------------------------------------------------------------------------------- a tela */
@@ -362,6 +495,60 @@ const situacao = computed(() => {
           data-consultar-agora
           @click="consultarAgora"
         />
+      </section>
+
+      <!-- A rejeitada: corrigir o cadastro e reenviar a mesma nota -->
+      <section
+        v-if="nota.status === 'REJEITADA' && (nota.podeReprocessar || !nota.anonimizada)"
+        class="eg__grupo dn__rejeitada"
+        data-rejeitada
+      >
+        <p class="eg__dica">{{ t('financeiro.notas.reenviar.dica') }}</p>
+        <div class="dn__arquivos">
+          <Button
+            v-if="!nota.anonimizada"
+            type="button"
+            severity="secondary"
+            outlined
+            icon="ph ph-user-gear"
+            :label="t('financeiro.notas.reenviar.abrirCadastro')"
+            :loading="abrindoCliente"
+            data-abrir-cadastro
+            @click="abrirCadastroDoCliente"
+          />
+          <Button
+            v-if="nota.podeReprocessar"
+            type="button"
+            icon="ph ph-paper-plane-tilt"
+            :label="t('financeiro.notas.reenviar.botao')"
+            :loading="reenviando"
+            data-reenviar
+            @click="reenviar"
+          />
+        </div>
+        <div v-if="erroDoReenvio" class="dn__erro" role="alert" data-erro-reenvio>
+          <p class="eg__erro">
+            <i class="ph ph-warning-circle" aria-hidden="true" />
+            <span>{{ erroDoReenvio }}</span>
+          </p>
+          <RouterLink
+            v-if="outraNotaId"
+            :to="{ query: { ...route.query, nota: outraNotaId } }"
+            class="dn__link"
+            data-outra-nota
+          >
+            <i class="ph ph-invoice" aria-hidden="true" />
+            {{ t('financeiro.nota.verNota') }}
+          </RouterLink>
+          <RouterLink
+            v-if="reenvioLevaAConfiguracao"
+            to="/clinica/notas-fiscais/configuracao"
+            class="dn__link"
+          >
+            <i class="ph ph-gear-six" aria-hidden="true" />
+            {{ t('financeiro.nota.irParaConfiguracao') }}
+          </RouterLink>
+        </div>
       </section>
 
       <!-- PDF, XML e a consulta pública -->
@@ -645,6 +832,14 @@ const situacao = computed(() => {
       </template>
     </template>
   </CadastroGaveta>
+
+  <!-- O cadastro do responsável, por cima da nota, para corrigir o CPF antes de reenviar -->
+  <ClienteGaveta
+    v-if="clienteDaNota"
+    v-model:visible="clienteAberto"
+    :cliente="clienteDaNota"
+    @salvo="aoSalvarCliente"
+  />
 </template>
 
 <style scoped>
