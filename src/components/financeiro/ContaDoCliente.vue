@@ -20,6 +20,7 @@ import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 
 import ConfirmActionDialog from '@/components/common/ConfirmActionDialog.vue'
+import CancelarContaGaveta from '@/components/financeiro/CancelarContaGaveta.vue'
 import DescontoGaveta from '@/components/financeiro/DescontoGaveta.vue'
 import EstornoGaveta from '@/components/financeiro/EstornoGaveta.vue'
 import FecharContaGaveta from '@/components/financeiro/FecharContaGaveta.vue'
@@ -269,6 +270,22 @@ function aoEstornar() {
   void carregar()
 }
 
+/*
+ * Cancelar a conta (PJ-U19V0Y): a aberta, quem opera o caixa; a fechada, só quem gere o
+ * financeiro. A cancelada não tem mais o botão. Pago e nota viva a API recusa com a frase.
+ */
+const podeCancelar = computed(
+  () => aberta.value || (conta.value?.status === 'FECHADA' && podeEstornar.value),
+)
+const cancelarAberta = ref(false)
+
+/** A resposta já diz que cancelou: a tela muda na hora; a releitura traz o motivo e a data. */
+function aoCancelar(resumo: ResumoDaConta) {
+  toast.add({ severity: 'success', summary: t('financeiro.cancelarConta.feito'), life: 3000 })
+  aplicarResumo(resumo)
+  void carregar()
+}
+
 function tituloDoPagamento(r: RecebimentoDaConta) {
   return r.estornoDeId
     ? t('financeiro.estorno.linha', { forma: rotulos.forma(r.forma) })
@@ -461,9 +478,13 @@ function aoMudar(novo: ResumoDaConta) {
               </h2>
               <p class="ui-cartao__descricao">
                 {{
-                  t('financeiro.contasDoCliente.abertaEm', {
-                    quando: rotulos.diaEHora(conta.abertaEm),
-                  })
+                  conta.status === 'CANCELADA' && conta.canceladaEm
+                    ? t('financeiro.cancelarConta.canceladaEm', {
+                        quando: rotulos.diaEHora(conta.canceladaEm),
+                      })
+                    : t('financeiro.contasDoCliente.abertaEm', {
+                        quando: rotulos.diaEHora(conta.abertaEm),
+                      })
                 }}
               </p>
             </span>
@@ -486,7 +507,9 @@ function aoMudar(novo: ResumoDaConta) {
               <dt>{{ t('financeiro.contaDoCliente.recebido') }}</dt>
               <dd class="ui-num">{{ reais(conta.recebidoCentavos) }}</dd>
             </div>
+            <!-- A cancelada não deve nada: o "falta receber" sai. -->
             <div
+              v-if="conta.status !== 'CANCELADA'"
               class="ct__valores--falta"
               :class="{
                 'ct__valores--quitada': conta.totalCentavos > 0 && conta.saldoCentavos <= 0,
@@ -537,6 +560,19 @@ function aoMudar(novo: ResumoDaConta) {
             <i class="ph ph-prohibit" aria-hidden="true" />
             <span>{{ conta.motivoCancelamento }}</span>
           </p>
+
+          <Button
+            v-if="podeCancelar"
+            type="button"
+            size="small"
+            severity="danger"
+            outlined
+            class="ct__cancelar"
+            icon="ph ph-prohibit"
+            :label="t('financeiro.cancelarConta.botao')"
+            data-cancelar-conta
+            @click="cancelarAberta = true"
+          />
         </section>
 
         <!-- Pagamentos -->
@@ -662,6 +698,12 @@ function aoMudar(novo: ResumoDaConta) {
       :a-receber="aReceberNaConta"
       @recebido="aoReceber"
       @mudou="carregar"
+    />
+    <CancelarContaGaveta
+      v-if="conta && podeCancelar"
+      v-model:visible="cancelarAberta"
+      :conta="conta"
+      @cancelada="aoCancelar"
     />
     <EstornoGaveta
       v-if="podeEstornar"
@@ -834,6 +876,11 @@ function aoMudar(novo: ResumoDaConta) {
 .ct__pagamento > .p-button {
   grid-column: 1;
   justify-self: start;
+}
+
+.ct__cancelar {
+  justify-self: start;
+  margin-top: 0.25rem;
 }
 
 .ct__forma {

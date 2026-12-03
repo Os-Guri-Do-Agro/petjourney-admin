@@ -17360,6 +17360,22 @@
       "erro": "Nije moguće stornirati uplatu.",
       "congelado": "Ova uplata je već usklađena. Poništite usklađivanje pre storna.",
       "feito": "Uplata stornirana"
+    },
+    "cancelarConta": {
+      "botao": "Otkaži račun",
+      "titulo": "Otkaži račun br. {numero}",
+      "dica": "Otkazan račun izlazi iz otvorenih i ne računa se kao prihod. Pix na čekanju za njegove rate se takođe otkazuje.",
+      "comPagamento": "Ovaj račun ima {valor} plaćeno. Stornirajte uplate pre otkazivanja.",
+      "motivo": "Razlog otkazivanja",
+      "motivoExemplo": "Npr.: račun otvoren greškom",
+      "confirmar": "Otkaži račun",
+      "voltar": "Nazad",
+      "erro": "Nije moguće otkazati račun.",
+      "notaEmitindo": "Sačekajte da se faktura izda pa je otkažite.",
+      "notaRascunho": "Odbacite nacrt fakture pre otkazivanja računa.",
+      "notaViva": "Prvo otkažite fakturu.",
+      "feito": "Račun otkazan",
+      "canceladaEm": "otkazan {quando}"
     }
   }
 }

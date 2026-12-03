@@ -17360,6 +17360,22 @@
       "erro": "Couldn't refund the payment.",
       "congelado": "This payment has already been reconciled. Undo the reconciliation before refunding.",
       "feito": "Payment refunded"
+    },
+    "cancelarConta": {
+      "botao": "Cancel the bill",
+      "titulo": "Cancel bill #{numero}",
+      "dica": "Once cancelled, the bill leaves the open list and does not count as revenue. Pending Pix for its instalments is cancelled too.",
+      "comPagamento": "This bill has {valor} paid. Refund the payments before cancelling.",
+      "motivo": "Reason for cancelling",
+      "motivoExemplo": "E.g. bill opened by mistake",
+      "confirmar": "Cancel the bill",
+      "voltar": "Back",
+      "erro": "Couldn't cancel the bill.",
+      "notaEmitindo": "Wait for the invoice to finish issuing and cancel it.",
+      "notaRascunho": "Discard the invoice draft before cancelling the bill.",
+      "notaViva": "Cancel the invoice first.",
+      "feito": "Bill cancelled",
+      "canceladaEm": "cancelled {quando}"
     }
   }
 }

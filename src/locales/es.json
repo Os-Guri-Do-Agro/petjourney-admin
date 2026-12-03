@@ -17360,6 +17360,22 @@
       "erro": "No se pudo revertir el pago.",
       "congelado": "Este pago ya fue conciliado. Deshaz la conciliación antes de revertir.",
       "feito": "Pago revertido"
+    },
+    "cancelarConta": {
+      "botao": "Cancelar la cuenta",
+      "titulo": "Cancelar la cuenta n.º {numero}",
+      "dica": "Cancelada, la cuenta sale de las abiertas y no cuenta como ingreso. El Pix pendiente de sus cuotas también se cancela.",
+      "comPagamento": "Esta cuenta tiene {valor} pagados. Revierte los pagos antes de cancelar.",
+      "motivo": "Motivo de la cancelación",
+      "motivoExemplo": "Ej.: cuenta abierta por error",
+      "confirmar": "Cancelar la cuenta",
+      "voltar": "Volver",
+      "erro": "No se pudo cancelar la cuenta.",
+      "notaEmitindo": "Espera a que la factura termine de emitirse y cancélala.",
+      "notaRascunho": "Descarta el borrador de la factura antes de cancelar la cuenta.",
+      "notaViva": "Cancela primero la factura.",
+      "feito": "Cuenta cancelada",
+      "canceladaEm": "cancelada el {quando}"
     }
   }
 }

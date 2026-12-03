@@ -17360,6 +17360,22 @@
       "erro": "Não deu para estornar o pagamento.",
       "congelado": "Este pagamento já foi conciliado. Desfaça a conciliação antes de estornar.",
       "feito": "Pagamento estornado"
+    },
+    "cancelarConta": {
+      "botao": "Cancelar a conta",
+      "titulo": "Cancelar a conta nº {numero}",
+      "dica": "Cancelada, a conta sai das abertas e não vira receita. O Pix pendente das parcelas dela também é cancelado.",
+      "comPagamento": "Esta conta tem {valor} pagos. Estorne os pagamentos antes de cancelar.",
+      "motivo": "Motivo do cancelamento",
+      "motivoExemplo": "Ex.: conta aberta por engano",
+      "confirmar": "Cancelar a conta",
+      "voltar": "Voltar",
+      "erro": "Não deu para cancelar a conta.",
+      "notaEmitindo": "Espere a nota terminar de emitir e cancele-a.",
+      "notaRascunho": "Descarte o rascunho da nota fiscal antes de cancelar a conta.",
+      "notaViva": "Cancele a nota fiscal antes.",
+      "feito": "Conta cancelada",
+      "canceladaEm": "cancelada em {quando}"
     }
   }
 }

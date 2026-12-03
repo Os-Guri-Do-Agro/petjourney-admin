@@ -48,10 +48,10 @@ textos em `financeiro.*` nos 6 idiomas.
 | 13 | PJ-6KH4AI | Financeiro › Sessões de caixa: os caixas de todas as pessoas, com filtro e diferença | Feito, em teste |
 | 14 | PJ-9NOGHV | Conferir o fechamento do caixa: a sessão por dentro (livro) e o "Conferir" com observação | Feito, em teste |
 | 15 | PJ-MGEYFI | Estornar um pagamento da conta: riscado como estornado, com motivo, só financeiro.gerir | Feito, em teste |
+| 16 | PJ-U19V0Y | Cancelar a conta do cliente, com motivo (aberta: caixa; fechada: financeiro.gerir) | Feito, em teste |
 
 ## Fila (na ordem das dependências)
 
-16. PJ-U19V0Y cancelar a conta do cliente
 17. PJ-QSSABI contas a receber do crediário (baixa e prorrogação)
 18. PJ-316WWE crédito do cliente (haver) e adiantamento
 19. PJ-7Z2UJE resumo do dia do financeiro

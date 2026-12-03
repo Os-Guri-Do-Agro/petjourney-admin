@@ -144,6 +144,7 @@ const global = {
     FecharContaGaveta: true,
     DescontoGaveta: true,
     EstornoGaveta: true,
+    CancelarContaGaveta: true,
     ItemDaContaGaveta: true,
     ConfirmActionDialog: {
       props: ['visible'],
@@ -397,5 +398,46 @@ describe('estornar pagamento (PJ-MGEYFI)', () => {
 
     expect(tela.findAll('[data-estornar]')).toHaveLength(0)
     expect(tela.text()).toContain('Pagamentos')
+  })
+})
+
+describe('cancelar a conta (PJ-U19V0Y)', () => {
+  async function montarCom(extra: Partial<Conta>) {
+    servico.obterConta.mockResolvedValue(conta(extra))
+    const tela = mount(ContaDoCliente, { props: { id: 'c1' }, global })
+    montados.push(tela)
+    await flushPromises()
+    return tela
+  }
+
+  it('a aberta tem "Cancelar a conta" para quem opera o caixa', async () => {
+    const tela = await montarCom({})
+
+    expect(tela.find('[data-cancelar-conta]').exists()).toBe(true)
+  })
+
+  it('a fechada só mostra o botão para quem gere o financeiro', async () => {
+    expect((await montarCom({ status: 'FECHADA' })).find('[data-cancelar-conta]').exists()).toBe(
+      false,
+    )
+
+    permissoes.lista = new Set(['financeiro.gerir'])
+    expect((await montarCom({ status: 'FECHADA' })).find('[data-cancelar-conta]').exists()).toBe(
+      true,
+    )
+  })
+
+  it('a cancelada não tem o botão nem "falta receber", e diz quando cancelou', async () => {
+    permissoes.lista = new Set(['financeiro.gerir'])
+    const tela = await montarCom({
+      status: 'CANCELADA',
+      canceladaEm: '2026-12-02T23:00:00Z',
+      motivoCancelamento: 'Conta aberta por engano',
+    })
+
+    expect(tela.find('[data-cancelar-conta]').exists()).toBe(false)
+    expect(tela.text()).not.toContain('Falta receber')
+    expect(tela.text()).toContain('cancelada em')
+    expect(tela.text()).toContain('Conta aberta por engano')
   })
 })

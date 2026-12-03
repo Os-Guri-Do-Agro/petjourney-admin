@@ -559,6 +559,25 @@ export const FORMAS_DE_RECEBER: readonly FormaDePagamento[] = [
   'OUTRO',
 ]
 
+/** O motivo do cancelamento da conta vai de 10 a 300 letras. */
+export const MOTIVO_DO_CANCELAMENTO_MIN = 10
+export const MOTIVO_DO_CANCELAMENTO_MAX = 300
+
+/**
+ * `POST /financeiro/comandas/:id/cancelar` (caixa.operar; a fechada, só `financeiro.gerir`): só
+ * com o pago em zero (`COMANDA_COM_RECEBIMENTO`: estornar antes) e sem nota fiscal viva
+ * (`COMANDA_COM_NOTA_FISCAL`, com `notaFiscalId` e `statusDaNota`). Cancela também o Pix pendente
+ * das parcelas dela.
+ */
+export function cancelarConta(id: string, motivo: string, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<ResumoDaConta>>(
+      doParceiro(daConta(id, '/cancelar'), params),
+      json('POST', { motivo }),
+    ),
+  )
+}
+
 /** O motivo do estorno vai de 10 a 300 letras. */
 export const MOTIVO_DO_ESTORNO_MIN = 10
 export const MOTIVO_DO_ESTORNO_MAX = 300
