@@ -64,10 +64,10 @@ textos em `financeiro.*` nos 6 idiomas.
 | 29 | PJ-9RZ3XY | Contas a pagar: aba A pagar por parcela, lançar em passos (à vista, parcelado, boleto a boleto), aviso do dia útil, editar e cancelar | Feito, em teste |
 | 30 | PJ-DBB4R0 | Pagar a parcela (conta de onde sai, dia, forma, encargos e o total antes) e estornar com motivo | Feito, em teste |
 | 31 | PJ-KVI0J5 | Boleto e nota na conta a pagar: anexar (PDF, JPG, PNG), abrir pelo link curto, remover, e o clipe na lista | Feito, em teste |
+| 32 | PJ-Y3MAIU | Caixa e banco: saldos até o dia com o total, extrato com o saldo corrido, "Estornar" só no ajuste daqui e o atalho do saldo inicial | Feito, em teste |
 
 ## Fila (na ordem das dependências)
 
-32. PJ-Y3MAIU saldos das contas e extrato do livro
 33. PJ-ENQI1Z regras de repasse por profissional
 34. PJ-1C88SD cadastrar convênios
 35. PJ-DHUX1V configuração fiscal e token do emissor
