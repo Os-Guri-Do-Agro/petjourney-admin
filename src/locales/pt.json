@@ -10321,7 +10321,8 @@
       "meuRepasse": "Meu repasse",
       "agendaDeRecebiveis": "Agenda",
       "conciliacao": "Conciliação",
-      "recorrentes": "Recorrentes"
+      "recorrentes": "Recorrentes",
+      "relatoriosDoFinanceiro": "Relatórios"
     },
     "abasAria": "Telas de {destino}",
     "secoes": {
@@ -19280,6 +19281,98 @@
         "reabrir": {
           "titulo": "Para corrigir, reabra",
           "texto": "Quem gere o financeiro reabre até um dia antes, ou tudo, com o motivo, que fica no histórico."
+        }
+      }
+    },
+    "relatorios": {
+      "resumo": "A clínica deu lucro? O resultado mês a mês, pela competência."
+    },
+    "dre": {
+      "comoLer": "Como ler",
+      "periodoRotulo": "Período do resultado",
+      "atalhos": {
+        "3": "3 meses",
+        "6": "6 meses",
+        "12": "12 meses",
+        "ANO": "Este ano",
+        "outro": "Outro período"
+      },
+      "resultadoDoPeriodo": "Resultado de {de} a {ate}",
+      "resultadoDoMes": "Resultado de {mes}",
+      "descricao": "Pela competência: cada venda e cada despesa contam no mês a que pertencem, não no do pagamento.",
+      "abrirCategorias": "Abrir as categorias",
+      "fecharCategorias": "Fechar as categorias",
+      "lucro": "Lucro",
+      "prejuizo": "Prejuízo",
+      "semMovimentoSelo": "Sem movimento",
+      "semMovimento": "Nada entrou nem saiu neste período: as linhas aparecem com as contas fechadas e as contas a pagar.",
+      "parcial": "parcial",
+      "parcialAviso": "{mes} ainda está em andamento: os números mudam até o fim do mês.",
+      "tabela": "Resultado mês a mês",
+      "colunaLinha": "Linha",
+      "colunaTotal": "Total",
+      "secoes": {
+        "RECEITA": "Receita bruta",
+        "DESCONTOS": "Descontos concedidos",
+        "IMPOSTO": "Impostos",
+        "RECEITA_LIQUIDA": "Receita líquida",
+        "CUSTO": "Custos",
+        "MARGEM": "Margem bruta",
+        "DESPESA_VARIAVEL": "Despesas variáveis",
+        "DESPESA_FIXA": "Despesas fixas",
+        "RESULTADO": "Resultado",
+        "FORA": "Fora do resultado"
+      },
+      "linhas": {
+        "DESCONTOS_CONCEDIDOS": "Descontos concedidos",
+        "CUSTO_DOS_ITENS_VENDIDOS": "Custo dos itens vendidos",
+        "JUROS_RECEBIDOS": "Juros e multas recebidos",
+        "JUROS_E_MULTAS_PAGOS": "Juros e multas pagos (menos descontos)"
+      },
+      "outraCategoria": "Outra categoria",
+      "foraDica": "Aporte e retirada de sócio, empréstimo e transferência entre contas: não mudam o resultado.",
+      "erro": "Não deu para ler o resultado.",
+      "tentarDeNovo": "Tentar de novo",
+      "periodo": {
+        "titulo": "Outro período",
+        "dica": "Escolha o primeiro e o último mês. O resultado vai até {max} meses.",
+        "de": "Do mês",
+        "ate": "Até o mês",
+        "deAte": "{de} a {ate}",
+        "meses": "{n} mês | {n} meses",
+        "ver": "Ver o resultado",
+        "invertido": "O primeiro mês precisa vir antes do último.",
+        "longoDemais": "Escolha até {max} meses.",
+        "longoDemaisTitulo": "O período é longo demais para o resultado.",
+        "invertidoTitulo": "O período está ao contrário."
+      },
+      "ajuda": {
+        "titulo": "Como ler o resultado",
+        "entendi": "Entendi",
+        "oQueEntra": {
+          "titulo": "O que entra em cada mês",
+          "receita": "A receita das contas fechadas no mês.",
+          "cartao": "A taxa de cartão e de convênio prevista, no mês da venda.",
+          "aPagar": "As contas a pagar no mês da competência, não no do pagamento.",
+          "repasse": "O repasse aos profissionais, no mês em que termina o período fechado.",
+          "juros": "Os juros e as multas pagos, no mês do pagamento."
+        },
+        "custo": {
+          "titulo": "Cuidado com o custo em dobro",
+          "texto": "Se a clínica preenche o custo na tabela de preços, o custo dos itens vendidos já entra sozinho. Então a compra de estoque não deve ir como Custo nas contas a pagar: o custo apareceria duas vezes."
+        },
+        "iss": {
+          "titulo": "ISS e impostos",
+          "presumidoEReal": "No Lucro Presumido e no Lucro Real (com a nota fiscal ligada), o ISS do resultado vem das notas autorizadas. A guia do ISS lançada nas contas a pagar em \"Impostos sobre serviços\" não entra de novo no resultado, só no fluxo de caixa.",
+          "meiESimples": "No MEI e no Simples, o imposto do resultado é o das contas a pagar (o DAS)."
+        },
+        "fora": {
+          "titulo": "Fora do resultado",
+          "texto": "Aporte e retirada de sócio, empréstimo e transferência entre contas aparecem à parte, em cinza: mexem no caixa, mas não são lucro nem prejuízo."
+        },
+        "parcial": {
+          "titulo": "Mês em andamento",
+          "texto": "O mês de hoje vem marcado como parcial: os números mudam até ele acabar."
         }
       }
     }

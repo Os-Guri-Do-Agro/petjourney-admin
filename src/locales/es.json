@@ -10321,7 +10321,8 @@
       "meuRepasse": "Mi participación",
       "agendaDeRecebiveis": "Agenda",
       "conciliacao": "Conciliación",
-      "recorrentes": "Recurrentes"
+      "recorrentes": "Recurrentes",
+      "relatoriosDoFinanceiro": "Informes"
     },
     "abasAria": "Pantallas de {destino}",
     "secoes": {
@@ -19280,6 +19281,98 @@
         "reabrir": {
           "titulo": "Para corregir, reabra",
           "texto": "Quien gestiona el financiero reabre hasta un día anterior, o todo, con el motivo, que queda en el historial."
+        }
+      }
+    },
+    "relatorios": {
+      "resumo": "¿La clínica tuvo ganancia? El resultado mes a mes, por competencia."
+    },
+    "dre": {
+      "comoLer": "Cómo leer",
+      "periodoRotulo": "Período del resultado",
+      "atalhos": {
+        "3": "3 meses",
+        "6": "6 meses",
+        "12": "12 meses",
+        "ANO": "Este año",
+        "outro": "Otro período"
+      },
+      "resultadoDoPeriodo": "Resultado de {de} a {ate}",
+      "resultadoDoMes": "Resultado de {mes}",
+      "descricao": "Por competencia: cada venta y cada gasto cuentan en el mes al que pertenecen, no en el del pago.",
+      "abrirCategorias": "Abrir las categorías",
+      "fecharCategorias": "Cerrar las categorías",
+      "lucro": "Ganancia",
+      "prejuizo": "Pérdida",
+      "semMovimentoSelo": "Sin movimiento",
+      "semMovimento": "Nada entró ni salió en este período: las líneas aparecen con las cuentas cerradas y las cuentas por pagar.",
+      "parcial": "parcial",
+      "parcialAviso": "{mes} todavía está en curso: los números cambian hasta el fin del mes.",
+      "tabela": "Resultado mes a mes",
+      "colunaLinha": "Línea",
+      "colunaTotal": "Total",
+      "secoes": {
+        "RECEITA": "Ingreso bruto",
+        "DESCONTOS": "Descuentos concedidos",
+        "IMPOSTO": "Impuestos",
+        "RECEITA_LIQUIDA": "Ingreso neto",
+        "CUSTO": "Costos",
+        "MARGEM": "Margen bruto",
+        "DESPESA_VARIAVEL": "Gastos variables",
+        "DESPESA_FIXA": "Gastos fijos",
+        "RESULTADO": "Resultado",
+        "FORA": "Fuera del resultado"
+      },
+      "linhas": {
+        "DESCONTOS_CONCEDIDOS": "Descuentos concedidos",
+        "CUSTO_DOS_ITENS_VENDIDOS": "Costo de los ítems vendidos",
+        "JUROS_RECEBIDOS": "Intereses y multas recibidos",
+        "JUROS_E_MULTAS_PAGOS": "Intereses y multas pagados (menos descuentos)"
+      },
+      "outraCategoria": "Otra categoría",
+      "foraDica": "Aporte y retiro de socio, préstamo y transferencia entre cuentas: no cambian el resultado.",
+      "erro": "No se pudo leer el resultado.",
+      "tentarDeNovo": "Intentar de nuevo",
+      "periodo": {
+        "titulo": "Otro período",
+        "dica": "Elija el primer y el último mes. El resultado abarca hasta {max} meses.",
+        "de": "Desde el mes",
+        "ate": "Hasta el mes",
+        "deAte": "{de} a {ate}",
+        "meses": "{n} mes | {n} meses",
+        "ver": "Ver el resultado",
+        "invertido": "El primer mes debe venir antes del último.",
+        "longoDemais": "Elija hasta {max} meses.",
+        "longoDemaisTitulo": "El período es demasiado largo para el resultado.",
+        "invertidoTitulo": "El período está al revés."
+      },
+      "ajuda": {
+        "titulo": "Cómo leer el resultado",
+        "entendi": "Entendido",
+        "oQueEntra": {
+          "titulo": "Qué entra en cada mes",
+          "receita": "El ingreso de las cuentas cerradas en el mes.",
+          "cartao": "La tasa de tarjeta y de convenio prevista, en el mes de la venta.",
+          "aPagar": "Las cuentas por pagar en el mes de la competencia, no en el del pago.",
+          "repasse": "El pago a los profesionales, en el mes en que termina el período cerrado.",
+          "juros": "Los intereses y las multas pagados, en el mes del pago."
+        },
+        "custo": {
+          "titulo": "Cuidado con el costo doble",
+          "texto": "Si la clínica completa el costo en la lista de precios, el costo de los ítems vendidos ya entra solo. Entonces la compra de stock no debe ir como Costo en las cuentas por pagar: el costo aparecería dos veces."
+        },
+        "iss": {
+          "titulo": "ISS e impuestos",
+          "presumidoEReal": "En el Lucro Presumido y en el Lucro Real (con la factura activada), el ISS del resultado viene de las facturas autorizadas. La guía del ISS registrada en las cuentas por pagar en \"Impuestos sobre servicios\" no entra de nuevo en el resultado, solo en el flujo de caja.",
+          "meiESimples": "En el MEI y en el Simples, el impuesto del resultado es el de las cuentas por pagar (el DAS)."
+        },
+        "fora": {
+          "titulo": "Fuera del resultado",
+          "texto": "Aporte y retiro de socio, préstamo y transferencia entre cuentas aparecen aparte, en gris: mueven la caja, pero no son ganancia ni pérdida."
+        },
+        "parcial": {
+          "titulo": "Mes en curso",
+          "texto": "El mes actual viene marcado como parcial: los números cambian hasta que termine."
         }
       }
     }

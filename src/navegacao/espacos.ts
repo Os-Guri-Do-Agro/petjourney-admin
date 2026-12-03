@@ -239,6 +239,7 @@ const RECEITA_DA_CLINICA: ReceitaDeDestino[] = [
       { rota: '/clinica/financeiro/caixa-e-banco', chave: 'espacos.abas.caixaEBanco' },
       { rota: '/clinica/financeiro/sessoes-de-caixa', chave: 'espacos.abas.sessoesDeCaixa' },
       { rota: '/clinica/financeiro/fornecedores', chave: 'espacos.abas.fornecedores' },
+      { rota: '/clinica/financeiro/relatorios', chave: 'espacos.abas.relatoriosDoFinanceiro' },
     ],
     prefixos: ['/clinica/financeiro/'],
   },

@@ -10321,7 +10321,8 @@
       "meuRepasse": "My share",
       "agendaDeRecebiveis": "Schedule",
       "conciliacao": "Reconciliation",
-      "recorrentes": "Recurring"
+      "recorrentes": "Recurring",
+      "relatoriosDoFinanceiro": "Reports"
     },
     "abasAria": "{destino} screens",
     "secoes": {
@@ -19280,6 +19281,98 @@
         "reabrir": {
           "titulo": "To fix something, reopen",
           "texto": "Someone who manages finances reopens up to an earlier day, or everything, with a reason that stays in the history."
+        }
+      }
+    },
+    "relatorios": {
+      "resumo": "Did the clinic make a profit? The month-by-month result, on an accrual basis."
+    },
+    "dre": {
+      "comoLer": "How to read",
+      "periodoRotulo": "Result period",
+      "atalhos": {
+        "3": "3 months",
+        "6": "6 months",
+        "12": "12 months",
+        "ANO": "This year",
+        "outro": "Other period"
+      },
+      "resultadoDoPeriodo": "Result from {de} to {ate}",
+      "resultadoDoMes": "Result for {mes}",
+      "descricao": "Accrual basis: each sale and each expense counts in the month it belongs to, not the month it was paid.",
+      "abrirCategorias": "Open categories",
+      "fecharCategorias": "Close categories",
+      "lucro": "Profit",
+      "prejuizo": "Loss",
+      "semMovimentoSelo": "No activity",
+      "semMovimento": "Nothing came in or went out in this period: lines appear with closed bills and accounts payable.",
+      "parcial": "partial",
+      "parcialAviso": "{mes} is still in progress: the numbers change until the month ends.",
+      "tabela": "Month-by-month result",
+      "colunaLinha": "Line",
+      "colunaTotal": "Total",
+      "secoes": {
+        "RECEITA": "Gross revenue",
+        "DESCONTOS": "Discounts given",
+        "IMPOSTO": "Taxes",
+        "RECEITA_LIQUIDA": "Net revenue",
+        "CUSTO": "Costs",
+        "MARGEM": "Gross margin",
+        "DESPESA_VARIAVEL": "Variable expenses",
+        "DESPESA_FIXA": "Fixed expenses",
+        "RESULTADO": "Result",
+        "FORA": "Outside the result"
+      },
+      "linhas": {
+        "DESCONTOS_CONCEDIDOS": "Discounts given",
+        "CUSTO_DOS_ITENS_VENDIDOS": "Cost of items sold",
+        "JUROS_RECEBIDOS": "Interest and fines received",
+        "JUROS_E_MULTAS_PAGOS": "Interest and fines paid (less discounts)"
+      },
+      "outraCategoria": "Other category",
+      "foraDica": "Owner contributions and withdrawals, loans and transfers between accounts: they do not change the result.",
+      "erro": "Could not load the result.",
+      "tentarDeNovo": "Try again",
+      "periodo": {
+        "titulo": "Other period",
+        "dica": "Choose the first and last month. The result covers up to {max} months.",
+        "de": "From month",
+        "ate": "To month",
+        "deAte": "{de} to {ate}",
+        "meses": "{n} month | {n} months",
+        "ver": "See the result",
+        "invertido": "The first month must come before the last one.",
+        "longoDemais": "Choose up to {max} months.",
+        "longoDemaisTitulo": "This period is too long for the result.",
+        "invertidoTitulo": "This period is the wrong way round."
+      },
+      "ajuda": {
+        "titulo": "How to read the result",
+        "entendi": "Got it",
+        "oQueEntra": {
+          "titulo": "What goes into each month",
+          "receita": "Revenue from bills closed in the month.",
+          "cartao": "The expected card and insurance fee, in the month of the sale.",
+          "aPagar": "Accounts payable in their accrual month, not the month they were paid.",
+          "repasse": "Professional payouts, in the month the closed period ends.",
+          "juros": "Interest and fines paid, in the month of payment."
+        },
+        "custo": {
+          "titulo": "Watch out for double cost",
+          "texto": "If the clinic fills in the cost in the price list, the cost of items sold is already included. So stock purchases should not go under Costs in accounts payable: the cost would show up twice."
+        },
+        "iss": {
+          "titulo": "ISS and taxes",
+          "presumidoEReal": "Under Presumed Profit and Real Profit (with invoicing on), the ISS in the result comes from authorized invoices. The ISS slip posted in accounts payable under \"Taxes on services\" does not count again in the result, only in cash flow.",
+          "meiESimples": "Under MEI and Simples, the tax in the result is the one from accounts payable (the DAS)."
+        },
+        "fora": {
+          "titulo": "Outside the result",
+          "texto": "Owner contributions and withdrawals, loans and transfers between accounts appear separately, in gray: they move cash but are neither profit nor loss."
+        },
+        "parcial": {
+          "titulo": "Month in progress",
+          "texto": "The current month is marked as partial: the numbers change until it ends."
         }
       }
     }

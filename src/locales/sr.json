@@ -10321,7 +10321,8 @@
       "meuRepasse": "Moj udeo",
       "agendaDeRecebiveis": "Raspored",
       "conciliacao": "Usklađivanje",
-      "recorrentes": "Ponavljajući"
+      "recorrentes": "Ponavljajući",
+      "relatoriosDoFinanceiro": "Izveštaji"
     },
     "abasAria": "Ekrani: {destino}",
     "secoes": {
@@ -19280,6 +19281,98 @@
         "reabrir": {
           "titulo": "Za ispravku, ponovo otvorite",
           "texto": "Onaj ko upravlja finansijama ponovo otvara do ranijeg dana, ili sve, uz razlog koji ostaje u istoriji."
+        }
+      }
+    },
+    "relatorios": {
+      "resumo": "Da li je klinika imala dobit? Rezultat mesec po mesec, po obračunskom principu."
+    },
+    "dre": {
+      "comoLer": "Kako čitati",
+      "periodoRotulo": "Period rezultata",
+      "atalhos": {
+        "3": "3 meseca",
+        "6": "6 meseci",
+        "12": "12 meseci",
+        "ANO": "Ova godina",
+        "outro": "Drugi period"
+      },
+      "resultadoDoPeriodo": "Rezultat od {de} do {ate}",
+      "resultadoDoMes": "Rezultat za {mes}",
+      "descricao": "Po obračunskom principu: svaka prodaja i svaki trošak računaju se u mesecu kojem pripadaju, a ne u mesecu plaćanja.",
+      "abrirCategorias": "Otvori kategorije",
+      "fecharCategorias": "Zatvori kategorije",
+      "lucro": "Dobit",
+      "prejuizo": "Gubitak",
+      "semMovimentoSelo": "Bez prometa",
+      "semMovimento": "U ovom periodu ništa nije ušlo ni izašlo: redovi se pojavljuju sa zatvorenim računima i obavezama za plaćanje.",
+      "parcial": "delimično",
+      "parcialAviso": "{mes} je još u toku: brojevi se menjaju do kraja meseca.",
+      "tabela": "Rezultat mesec po mesec",
+      "colunaLinha": "Red",
+      "colunaTotal": "Ukupno",
+      "secoes": {
+        "RECEITA": "Bruto prihod",
+        "DESCONTOS": "Odobreni popusti",
+        "IMPOSTO": "Porezi",
+        "RECEITA_LIQUIDA": "Neto prihod",
+        "CUSTO": "Troškovi",
+        "MARGEM": "Bruto marža",
+        "DESPESA_VARIAVEL": "Varijabilni rashodi",
+        "DESPESA_FIXA": "Fiksni rashodi",
+        "RESULTADO": "Rezultat",
+        "FORA": "Van rezultata"
+      },
+      "linhas": {
+        "DESCONTOS_CONCEDIDOS": "Odobreni popusti",
+        "CUSTO_DOS_ITENS_VENDIDOS": "Trošak prodatih stavki",
+        "JUROS_RECEBIDOS": "Primljene kamate i kazne",
+        "JUROS_E_MULTAS_PAGOS": "Plaćene kamate i kazne (umanjene za popuste)"
+      },
+      "outraCategoria": "Druga kategorija",
+      "foraDica": "Ulog i povlačenje vlasnika, zajam i prenos između računa: ne menjaju rezultat.",
+      "erro": "Nije uspelo učitavanje rezultata.",
+      "tentarDeNovo": "Pokušaj ponovo",
+      "periodo": {
+        "titulo": "Drugi period",
+        "dica": "Izaberite prvi i poslednji mesec. Rezultat obuhvata do {max} meseci.",
+        "de": "Od meseca",
+        "ate": "Do meseca",
+        "deAte": "{de} do {ate}",
+        "meses": "{n} mesec | {n} meseca | {n} meseci",
+        "ver": "Prikaži rezultat",
+        "invertido": "Prvi mesec mora biti pre poslednjeg.",
+        "longoDemais": "Izaberite do {max} meseci.",
+        "longoDemaisTitulo": "Period je predugačak za rezultat.",
+        "invertidoTitulo": "Period je obrnut."
+      },
+      "ajuda": {
+        "titulo": "Kako čitati rezultat",
+        "entendi": "Razumem",
+        "oQueEntra": {
+          "titulo": "Šta ulazi u svaki mesec",
+          "receita": "Prihod od računa zatvorenih u mesecu.",
+          "cartao": "Predviđena naknada za karticu i osiguranje, u mesecu prodaje.",
+          "aPagar": "Obaveze za plaćanje u obračunskom mesecu, a ne u mesecu plaćanja.",
+          "repasse": "Isplata stručnjacima, u mesecu u kojem se završava zatvoreni period.",
+          "juros": "Plaćene kamate i kazne, u mesecu plaćanja."
+        },
+        "custo": {
+          "titulo": "Pazite na dupli trošak",
+          "texto": "Ako klinika unosi trošak u cenovnik, trošak prodatih stavki ulazi sam. Zato nabavka zaliha ne treba da ide kao Trošak u obavezama za plaćanje: trošak bi se pojavio dva puta."
+        },
+        "iss": {
+          "titulo": "ISS i porezi",
+          "presumidoEReal": "U režimima Lucro Presumido i Lucro Real (sa uključenim fakturisanjem), ISS u rezultatu dolazi iz odobrenih faktura. Uplatnica za ISS proknjižena u obavezama pod „Porezi na usluge\" ne ulazi ponovo u rezultat, samo u novčani tok.",
+          "meiESimples": "U režimima MEI i Simples, porez u rezultatu je onaj iz obaveza za plaćanje (DAS)."
+        },
+        "fora": {
+          "titulo": "Van rezultata",
+          "texto": "Ulog i povlačenje vlasnika, zajam i prenos između računa prikazuju se odvojeno, sivom bojom: pomeraju gotovinu, ali nisu ni dobit ni gubitak."
+        },
+        "parcial": {
+          "titulo": "Mesec u toku",
+          "texto": "Tekući mesec je označen kao delimičan: brojevi se menjaju dok se ne završi."
         }
       }
     }

@@ -76,6 +76,7 @@ export const TITULOS_DAS_TELAS: Readonly<Record<string, string>> = {
   '/clinica/financeiro/caixa-e-banco': 'Financeiro · Caixa e banco',
   '/clinica/financeiro/sessoes-de-caixa': 'Financeiro · Sessões de caixa',
   '/clinica/financeiro/fornecedores': 'Financeiro · Fornecedores',
+  '/clinica/financeiro/relatorios': 'Financeiro · Relatórios',
   '/clinica/financeiro/configuracao': 'Financeiro · Configuração',
   '/clinica/repasses': 'Repasses · Fechamentos',
   '/clinica/repasses/regras': 'Repasses · Regras',

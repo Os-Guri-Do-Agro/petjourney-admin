@@ -311,6 +311,11 @@ const CLINICAL_BLOCKS: readonly BlocoDeModulo[] = [
         to: '/clinica/financeiro/fornecedores',
         icon: 'ph ph-truck',
       },
+      {
+        key: 'espacos.abas.relatoriosDoFinanceiro',
+        to: '/clinica/financeiro/relatorios',
+        icon: 'ph ph-chart-bar',
+      },
     ],
   },
   /* O repasse por profissional pela API: as regras de participação (financeiro.ler). */
