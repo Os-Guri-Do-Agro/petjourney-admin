@@ -17,6 +17,11 @@
  * "Cancelar cobrança" tira o QR do ar. Vencida, a confirmação é recusada
  * (`PIX_COBRANCA_NAO_PENDENTE`) e a tela orienta registrar o Pix como pagamento comum.
  * Na pendente e na confirmada, os comprovantes (PJ-KHXYOS) ficam embaixo.
+ *
+ * Com `cobrancaId` (PJ-CNIY09, seção 5: o painel "Pix aguardando confirmação" e a lista de
+ * cobranças), a gaveta abre a cobrança que já existe (`GET /pix/cobrancas/:id`, com o QR se ainda
+ * vale) na etapa da situação dela: pendente com o QR, confirmada com os recibos, cancelada ou
+ * vencida com a orientação. Sem a conta na mão, "Gerar de novo" dá lugar a "Abrir a conta".
  */
 import Button from 'primevue/button'
 import InputNumber from 'primevue/inputnumber'
@@ -50,8 +55,11 @@ import {
   cancelarCobrancaPix,
   confirmarCobrancaPix,
   gerarCobrancaPix,
+  obterCobrancaPix,
+  statusNaHora,
   VALIDADE_DE_CASA_MIN,
   VALIDADE_NO_BALCAO_MIN,
+  type CobrancaPix,
   type CobrancaPixConfirmada,
   type CobrancaPixGerada,
 } from '@/service/parceiro/financeiro-pix-service'
@@ -63,6 +71,8 @@ const props = defineProps<{
   aReceber?: number
   /** Ou a parcela do crediário (o valor vem calculado pela API). */
   parcela?: ParcelaAReceber | null
+  /** Ou uma cobrança que já existe (do painel ou da lista): abre na situação dela. */
+  cobrancaId?: string | null
 }>()
 const aberta = defineModel<boolean>('visible', { default: false })
 const emit = defineEmits<{
@@ -70,7 +80,11 @@ const emit = defineEmits<{
   /** O Pix caiu e virou pagamento: a conta (ou a lista) relê. */
   confirmada: [cobranca: CobrancaPixConfirmada]
   /** "Mandar recibo" do pagamento confirmado: quem abriu a gaveta abre a de mandar. */
-  'mandar-recibo': [pagamento: { id: string; forma: 'PIX'; valorCentavos: number }]
+  'mandar-recibo': [
+    pagamento: { id: string; forma: 'PIX'; valorCentavos: number; comandaId: string | null },
+  ]
+  /** A cobrança pendente foi cancelada: a lista relê. */
+  cancelada: []
   /** A gaveta terminou de fechar (para abrir outra em seguida). */
   fechou: []
   mudou: []
@@ -84,7 +98,9 @@ const rotulos = useRotulosDoFinanceiro()
 
 type Onde = 'balcao' | 'casa'
 
-const etapa = ref<'gerar' | 'qr' | 'confirmada' | 'cancelada'>('gerar')
+const etapa = ref<
+  'gerar' | 'carregando' | 'qr' | 'confirmada' | 'cancelada' | 'vencida' | 'falhou'
+>('gerar')
 const valor = ref<number | null>(null)
 const onde = ref<Onde>('balcao')
 const avisar = ref(true)
@@ -99,6 +115,9 @@ const confirmando = ref(false)
 const cancelando = ref(false)
 const erroDoQr = ref('')
 const orientacaoDoQr = ref('')
+/** A cobrança aberta pelo `cobrancaId` (o painel e a lista). */
+const detalhe = ref<CobrancaPix | null>(null)
+const erroDoDetalhe = ref('')
 
 const opcoesDeOnde = computed(() => [
   { valor: 'balcao', rotulo: t('financeiro.cobrarPix.noBalcao'), icone: 'ph ph-storefront' },
@@ -131,6 +150,8 @@ function preparar() {
   etapa.value = 'gerar'
   cobranca.value = null
   confirmada.value = null
+  detalhe.value = null
+  erroDoDetalhe.value = ''
   erroDoQr.value = ''
   orientacaoDoQr.value = ''
   erro.value = ''
@@ -138,9 +159,51 @@ function preparar() {
   saldoDoErro.value = null
   onde.value = 'balcao'
   avisar.value = true
+  if (props.cobrancaId) {
+    void carregarCobranca(props.cobrancaId)
+    return
+  }
   valor.value = props.parcela ? null : reaisDeCentavos(Math.max(props.aReceber ?? 0, 0))
   void carregarChaves()
 }
+
+/* ------------------------------------------------------------- a cobrança que já existe */
+
+async function carregarCobranca(id: string) {
+  etapa.value = 'carregando'
+  try {
+    const lida = await obterCobrancaPix(id, parceiroQuery())
+    if (props.cobrancaId !== id || !aberta.value) return
+    detalhe.value = lida
+    mostrar(lida)
+  } catch (err) {
+    if (props.cobrancaId !== id) return
+    erroDoDetalhe.value = lerErroDoFinanceiro(err, t('financeiro.listaPix.erroDoDetalhe')).mensagem
+    etapa.value = 'falhou'
+  }
+}
+
+/** A etapa é a da situação na hora: a pendente que venceu agora já abre como vencida. */
+function mostrar(lida: CobrancaPix) {
+  const status = statusNaHora(lida, Date.now())
+  if (status === 'PENDENTE') {
+    cobranca.value = { ...lida, avisoNoApp: false, substituidas: 0 }
+    etapa.value = 'qr'
+    ligarRelogio()
+  } else if (status === 'CONFIRMADA') {
+    confirmada.value = { ...lida, repetido: false }
+    etapa.value = 'confirmada'
+  } else {
+    etapa.value = status === 'CANCELADA' ? 'cancelada' : 'vencida'
+  }
+}
+
+/** A conta da cobrança, para "Abrir a conta" (no painel e na lista não há a conta na mão). */
+const contaDaCobranca = computed(() =>
+  props.cobrancaId && detalhe.value?.comandaId
+    ? { id: detalhe.value.comandaId, numero: detalhe.value.comandaNumero ?? '' }
+    : null,
+)
 
 async function gerar() {
   if (gerando.value) return
@@ -236,6 +299,7 @@ async function cancelarCobranca() {
     await cancelarCobrancaPix(cobranca.value.id, parceiroQuery())
     pararRelogio()
     etapa.value = 'cancelada'
+    emit('cancelada')
   } catch (err) {
     erroDoQr.value = lerErroDoFinanceiro(err, t('financeiro.confirmarPix.erroAoCancelar')).mensagem
   } finally {
@@ -257,6 +321,7 @@ function mandarRecibo() {
     id: feita.recebimentoId,
     forma: 'PIX',
     valorCentavos: feita.valorCentavos,
+    comandaId: feita.comandaId,
   })
   aberta.value = false
 }
@@ -296,6 +361,20 @@ watch(
   { immediate: true },
 )
 
+/* Outra cobrança com a gaveta aberta (o link trocado): abre a nova. */
+watch(
+  () => props.cobrancaId,
+  (id, antes) => {
+    if (aberta.value && id && id !== antes) preparar()
+  },
+)
+
+/**
+ * Sem a conta na mão (o painel e a lista), "Mandar recibo" precisa da conta da cobrança: o Pix de
+ * uma parcela do crediário não traz a conta, e o recibo dele sai pelo "Recibo".
+ */
+const podeMandarRecibo = computed(() => !props.cobrancaId || Boolean(confirmada.value?.comandaId))
+
 const segundosRestantes = computed(() => {
   const expira = cobranca.value?.expiraEm
   if (!expira) return null
@@ -328,13 +407,23 @@ async function copiarCodigo() {
   }
 }
 
+/** A parcela vem como "2/3" na cobrança. */
+function tituloDaCobranca(lida: CobrancaPix | null) {
+  if (lida?.comandaNumero) return t('financeiro.cobrarPix.titulo', { numero: lida.comandaNumero })
+  const [n, total] = (lida?.parcela ?? '').split('/')
+  if (n && total) return t('financeiro.cobrarPix.tituloParcela', { n, total })
+  return t('financeiro.listaPix.detalhe')
+}
+
 const titulo = computed(() =>
-  props.parcela
-    ? t('financeiro.cobrarPix.tituloParcela', {
-        n: props.parcela.numero,
-        total: props.parcela.deTotal,
-      })
-    : t('financeiro.cobrarPix.titulo', { numero: props.conta?.numero ?? '' }),
+  props.cobrancaId
+    ? tituloDaCobranca(detalhe.value)
+    : props.parcela
+      ? t('financeiro.cobrarPix.tituloParcela', {
+          n: props.parcela.numero,
+          total: props.parcela.deTotal,
+        })
+      : t('financeiro.cobrarPix.titulo', { numero: props.conta?.numero ?? '' }),
 )
 </script>
 
@@ -460,6 +549,20 @@ const titulo = computed(() =>
       </div>
     </div>
 
+    <!-- A cobrança que já existe, chegando -->
+    <div v-else-if="etapa === 'carregando'" class="cpx" aria-busy="true" data-carregando-cobranca>
+      <Skeleton width="15rem" height="15rem" border-radius="1rem" />
+      <Skeleton width="8rem" height="1.6rem" />
+      <Skeleton width="70%" height="1rem" />
+    </div>
+
+    <div v-else-if="etapa === 'falhou'" class="cpx__erro-qr" role="alert" data-erro-detalhe>
+      <p class="eg__erro">
+        <i class="ph ph-warning-circle" aria-hidden="true" />
+        <span>{{ erroDoDetalhe }}</span>
+      </p>
+    </div>
+
     <!-- O QR -->
     <div v-else-if="etapa === 'qr' && cobranca" class="cpx" data-cobranca>
       <figure class="cpx__qr">
@@ -518,6 +621,7 @@ const titulo = computed(() =>
       </p>
 
       <Button
+        v-if="!cobrancaId"
         type="button"
         size="small"
         severity="secondary"
@@ -527,6 +631,17 @@ const titulo = computed(() =>
         :disabled="confirmando || cancelando"
         data-gerar-de-novo
         @click="gerarDeNovo"
+      />
+      <Button
+        v-if="contaDaCobranca"
+        :as="RouterLink"
+        :to="`/clinica/caixa/conta/${encodeURIComponent(contaDaCobranca.id)}`"
+        size="small"
+        severity="secondary"
+        outlined
+        icon="ph ph-receipt"
+        :label="t('financeiro.listaPix.abrirConta', { numero: contaDaCobranca.numero })"
+        data-abrir-conta
       />
 
       <p class="cpx__txid" data-txid>
@@ -555,7 +670,14 @@ const titulo = computed(() =>
         }}
       </h3>
       <strong class="ui-num cpx__valor-feito">{{ reais(confirmada.valorCentavos) }}</strong>
-      <p class="eg__dica">{{ t('financeiro.confirmarPix.entrou') }}</p>
+      <p v-if="cobrancaId && confirmada.confirmadaEm" class="eg__dica" data-confirmada-em>
+        {{
+          t('financeiro.listaPix.confirmadaEm', {
+            quando: rotulos.diaEHora(confirmada.confirmadaEm),
+          })
+        }}
+      </p>
+      <p v-else class="eg__dica">{{ t('financeiro.confirmarPix.entrou') }}</p>
       <div class="cpx__recibos">
         <Button
           type="button"
@@ -568,6 +690,7 @@ const titulo = computed(() =>
           @click="recibo"
         />
         <Button
+          v-if="podeMandarRecibo"
           type="button"
           severity="secondary"
           outlined
@@ -577,6 +700,17 @@ const titulo = computed(() =>
           @click="mandarRecibo"
         />
       </div>
+      <Button
+        v-if="contaDaCobranca"
+        :as="RouterLink"
+        :to="`/clinica/caixa/conta/${encodeURIComponent(contaDaCobranca.id)}`"
+        size="small"
+        severity="secondary"
+        outlined
+        icon="ph ph-receipt"
+        :label="t('financeiro.listaPix.abrirConta', { numero: contaDaCobranca.numero })"
+        data-abrir-conta
+      />
 
       <ComprovantesDoPix :cobranca-id="confirmada.id" />
     </div>
@@ -587,7 +721,58 @@ const titulo = computed(() =>
         ><i class="ph ph-prohibit"
       /></span>
       <h3 class="cpx__titulo">{{ t('financeiro.confirmarPix.cancelada') }}</h3>
-      <p class="eg__dica">{{ t('financeiro.confirmarPix.canceladaDica') }}</p>
+      <strong v-if="detalhe" class="ui-num cpx__valor-feito">{{
+        reais(detalhe.valorCentavos)
+      }}</strong>
+      <p v-if="detalhe?.canceladaEm" class="eg__dica" data-cancelada-em>
+        {{
+          t('financeiro.listaPix.canceladaEm', { quando: rotulos.diaEHora(detalhe.canceladaEm) })
+        }}
+      </p>
+      <p v-else class="eg__dica">{{ t('financeiro.confirmarPix.canceladaDica') }}</p>
+      <Button
+        v-if="contaDaCobranca"
+        :as="RouterLink"
+        :to="`/clinica/caixa/conta/${encodeURIComponent(contaDaCobranca.id)}`"
+        size="small"
+        severity="secondary"
+        outlined
+        icon="ph ph-receipt"
+        :label="t('financeiro.listaPix.abrirConta', { numero: contaDaCobranca.numero })"
+        data-abrir-conta
+      />
+      <ComprovantesDoPix
+        v-if="detalhe && detalhe.comprovantes > 0"
+        :cobranca-id="detalhe.id"
+        somente-leitura
+      />
+    </div>
+
+    <!-- Vencida: o QR não vale mais; o dinheiro que caiu depois entra como pagamento comum. -->
+    <div v-else-if="etapa === 'vencida' && detalhe" class="cpx" data-vencida>
+      <span class="cpx__selo cpx__selo--neutro" aria-hidden="true"><i class="ph ph-timer" /></span>
+      <h3 class="cpx__titulo">{{ t('financeiro.listaPix.vencida') }}</h3>
+      <strong class="ui-num cpx__valor-feito">{{ reais(detalhe.valorCentavos) }}</strong>
+      <p v-if="detalhe.expiraEm" class="eg__dica" data-vencida-em>
+        {{ t('financeiro.listaPix.vencidaEm', { quando: rotulos.diaEHora(detalhe.expiraEm) }) }}
+      </p>
+      <p class="cpx__orientacao">{{ t('financeiro.confirmarPix.vencida') }}</p>
+      <Button
+        v-if="contaDaCobranca"
+        :as="RouterLink"
+        :to="`/clinica/caixa/conta/${encodeURIComponent(contaDaCobranca.id)}`"
+        size="small"
+        severity="secondary"
+        outlined
+        icon="ph ph-receipt"
+        :label="t('financeiro.listaPix.abrirConta', { numero: contaDaCobranca.numero })"
+        data-abrir-conta
+      />
+      <ComprovantesDoPix
+        v-if="detalhe.comprovantes > 0"
+        :cobranca-id="detalhe.id"
+        somente-leitura
+      />
     </div>
 
     <template #pe>
@@ -635,7 +820,7 @@ const titulo = computed(() =>
       </template>
       <template v-else>
         <Button
-          v-if="etapa === 'cancelada'"
+          v-if="etapa === 'cancelada' && !cobrancaId"
           type="button"
           severity="secondary"
           outlined
@@ -778,6 +963,16 @@ const titulo = computed(() =>
   gap: 0.35rem;
   text-align: start;
   justify-self: stretch;
+}
+
+.cpx__orientacao {
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: 0.85rem;
+  background: var(--atencao-fundo);
+  color: var(--atencao-tinta);
+  font-size: 0.9rem;
+  text-align: start;
 }
 
 .cpx__txid {

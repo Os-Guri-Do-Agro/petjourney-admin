@@ -10307,7 +10307,8 @@
       "precosDoAtendimento": "Visit prices",
       "sessoesDeCaixa": "Cash sessions",
       "aReceber": "Receivables",
-      "resumoDoDia": "Daily summary"
+      "resumoDoDia": "Daily summary",
+      "pix": "Pix"
     },
     "abasAria": "{destino} screens",
     "secoes": {
@@ -17579,6 +17580,74 @@
       "limite": "This charge already has the 5 allowed proofs.",
       "erro": "Couldn't attach the proof.",
       "erroAoAbrir": "Couldn't open the proof."
+    },
+    "listaPix": {
+      "resumo": "Pix charges for bills and store credit. Check the bank statement and confirm what came in.",
+      "lista": "Pix charges",
+      "detalhe": "Pix charge",
+      "erro": "Couldn't load the Pix charges.",
+      "erroDoDetalhe": "Couldn't open the Pix charge.",
+      "erroDaConta": "Couldn't open the bill for this charge.",
+      "abrirConta": "Open bill #{numero}",
+      "conta": "Bill #{numero}",
+      "parcela": "Store credit instalment {n} of {total}",
+      "gerada": "created {quando}",
+      "valeAte": "valid until {quando}",
+      "confirmada": "confirmed {quando}",
+      "cancelada": "cancelled {quando}",
+      "venceu": "expired {quando}",
+      "confirmadaEm": "Confirmed on {quando}.",
+      "canceladaEm": "Cancelled on {quando}. The QR is no longer valid.",
+      "vencida": "Charge expired",
+      "vencidaEm": "The QR expired on {quando}.",
+      "comprovantes": "{n} proof | {n} proofs",
+      "carregarMais": "Load more",
+      "filtro": {
+        "rotulo": "Status",
+        "PENDENTE": "Waiting",
+        "CONFIRMADA": "Confirmed",
+        "EXPIRADA": "Expired",
+        "CANCELADA": "Cancelled",
+        "TODAS": "All"
+      },
+      "periodo": {
+        "rotulo": "Period",
+        "d1": "24 hours",
+        "d7": "7 days",
+        "d30": "30 days",
+        "d90": "90 days"
+      },
+      "status": {
+        "PENDENTE": "Waiting",
+        "CONFIRMADA": "Confirmed",
+        "EXPIRADA": "Expired",
+        "CANCELADA": "Cancelled"
+      },
+      "vazio": {
+        "titulo": "No Pix charges in this period",
+        "texto": "Pix is charged on the bill, with \"Charge by Pix\", below the payment button."
+      },
+      "guia": {
+        "titulo": "How the clinic's Pix works",
+        "cobrar": {
+          "titulo": "Create the QR on the bill",
+          "texto": "On the client's bill, \"Charge by Pix\" shows the QR and the copy-and-paste code with the right amount.",
+          "acao": "See bills"
+        },
+        "conferir": {
+          "titulo": "Check the statement",
+          "texto": "The money goes to the clinic's Pix key: check it in the bank app."
+        },
+        "confirmar": {
+          "titulo": "Confirm what came in",
+          "texto": "Tap \"It's in, confirm\" and the payment goes into the bill."
+        }
+      },
+      "painel": {
+        "titulo": "Pix waiting for confirmation",
+        "texto": "Check the bank statement and confirm what has already come in.",
+        "verTodos": "See all"
+      }
     }
   }
 }

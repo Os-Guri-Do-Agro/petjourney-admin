@@ -141,6 +141,7 @@ const global = {
       template: '<p class="vazio">{{ titulo }}<slot name="acao" /></p>',
     },
     NovaContaGaveta: true,
+    PixAguardando: true,
     LancarItensGaveta: true,
     ReceberGaveta: true,
     FecharContaGaveta: true,

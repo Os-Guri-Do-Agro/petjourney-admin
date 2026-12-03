@@ -14,9 +14,10 @@ import type {
   ConfirmarCobrancaPixDto,
   GerarCobrancaPixDto,
   ListaDeComprovantesDePixDto,
+  PaginaDeCobrancasPixDto,
   UrlDoComprovanteDto,
 } from '../contrato/openapi'
-import { dados, doParceiro, FINANCEIRO, json } from './financeiro-service'
+import { comQuery, dados, doParceiro, FINANCEIRO, json } from './financeiro-service'
 
 type ParceiroQuery = { parceiroId?: string | null }
 
@@ -47,6 +48,61 @@ export function gerarCobrancaPix(corpo: PedidoDeCobrancaPix, params?: ParceiroQu
   return dados(
     apiFetch<ApiEnvelope<CobrancaPixGerada>>(doParceiro(COBRANCAS, params), json('POST', corpo)),
   )
+}
+
+/* ---------------------------------------------------------------------------------- lista */
+
+export type PaginaDeCobrancasPix = Omit<PaginaDeCobrancasPixDto, 'itens'> & {
+  itens: CobrancaPix[]
+}
+
+export const STATUS_DA_COBRANCA_PIX: readonly StatusDaCobrancaPix[] = [
+  'PENDENTE',
+  'CONFIRMADA',
+  'EXPIRADA',
+  'CANCELADA',
+]
+
+/** O período da lista conta para trás a partir de hoje: de 1 a 366 dias (padrão 30). */
+export const PERIODOS_DA_LISTA_PIX = [1, 7, 30, 90] as const
+export const PERIODO_PADRAO_DA_LISTA_PIX = 30
+
+/**
+ * `GET /financeiro/pix/cobrancas` (caixa.operar): 20 por página (até 50), pelo cursor
+ * (`proximoCursor`, com os mesmos filtros). O `status` é o efetivo: a pendente que passou do
+ * prazo já vem EXPIRADA. A lista não traz o QR (`qrSvg: null`): o detalhe traz.
+ */
+export function listarCobrancasPix(
+  filtro: {
+    status?: StatusDaCobrancaPix | null
+    comandaId?: string | null
+    dias?: number | null
+    cursor?: string | null
+    limit?: number | null
+  } = {},
+  params?: ParceiroQuery,
+) {
+  return dados(
+    apiFetch<ApiEnvelope<PaginaDeCobrancasPix>>(
+      comQuery(COBRANCAS, {
+        parceiroId: params?.parceiroId,
+        status: filtro.status,
+        comandaId: filtro.comandaId,
+        dias: filtro.dias,
+        cursor: filtro.cursor,
+        limit: filtro.limit,
+      }),
+    ),
+  )
+}
+
+/**
+ * Vale como pendente só até o `expiraEm`: a API já devolve EXPIRADA, mas a tela aberta há minutos
+ * também precisa deixar de mostrar como pendente a que venceu depois que a lista chegou.
+ */
+export function statusNaHora(cobranca: Pick<CobrancaPix, 'status' | 'expiraEm'>, agora: number) {
+  if (cobranca.status !== 'PENDENTE' || !cobranca.expiraEm) return cobranca.status
+  return new Date(cobranca.expiraEm).getTime() <= agora ? 'EXPIRADA' : 'PENDENTE'
 }
 
 /** `GET /financeiro/pix/cobrancas/:id`: a cobrança, com o copia e cola e (se ainda vale) o QR. */

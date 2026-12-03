@@ -9,6 +9,8 @@
  *
  * Sem cliente é venda de balcão; com o cliente apagado a pedido dele (`clienteNome: null`), a linha
  * diz "Cliente removido".
+ *
+ * Em cima, com cobrança Pix pendente, o quadro "Pix aguardando confirmação" (PJ-CNIY09).
  */
 import AutoComplete from 'primevue/autocomplete'
 import Button from 'primevue/button'
@@ -21,6 +23,7 @@ import { RouterLink, useRouter } from 'vue-router'
 
 import { useListaAoClicar } from '@/components/cadastro/useListaAoClicar'
 import NovaContaGaveta from '@/components/financeiro/NovaContaGaveta.vue'
+import PixAguardando from '@/components/financeiro/PixAguardando.vue'
 import {
   diaDaApi,
   lerErroDoFinanceiro,
@@ -229,6 +232,9 @@ const passosDoGuia = computed<PassoDoGuia[]>(() => [
         @click="novaAberta = true"
       />
     </template>
+
+    <!-- O Pix que espera a recepção conferir o extrato: só aparece quando há. -->
+    <PixAguardando @mudou="buscar" />
 
     <!-- Os filtros ficam fora da caixa, em cima. -->
     <div class="cc__filtros" role="search">

@@ -160,6 +160,7 @@ const RECEITA_DA_CLINICA: ReceitaDeDestino[] = [
       { rota: '/clinica/caixa', chave: 'espacos.abas.contasDoCaixa', exata: true },
       { rota: '/clinica/caixa/sessao', chave: 'espacos.abas.meuCaixa' },
       { rota: '/clinica/caixa/a-receber', chave: 'espacos.abas.aReceber' },
+      { rota: '/clinica/caixa/pix', chave: 'espacos.abas.pix' },
       { rota: '/clinica/caixa/precos', chave: 'espacos.abas.precos' },
       {
         rota: '/clinica/caixa/precos-do-atendimento',

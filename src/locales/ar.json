@@ -10307,7 +10307,8 @@
       "precosDoAtendimento": "أسعار الزيارات",
       "sessoesDeCaixa": "جلسات الصندوق",
       "aReceber": "المستحقات",
-      "resumoDoDia": "ملخص اليوم"
+      "resumoDoDia": "ملخص اليوم",
+      "pix": "Pix"
     },
     "abasAria": "شاشات {destino}",
     "secoes": {
@@ -17579,6 +17580,74 @@
       "limite": "لدى هذا التحصيل بالفعل الإثباتات الخمسة المسموح بها.",
       "erro": "تعذّر إرفاق الإثبات.",
       "erroAoAbrir": "تعذّر فتح الإثبات."
+    },
+    "listaPix": {
+      "resumo": "تحصيلات Pix للحسابات والائتمان. راجع كشف البنك وأكّد ما وصل.",
+      "lista": "تحصيلات Pix",
+      "detalhe": "تحصيل Pix",
+      "erro": "تعذّر تحميل تحصيلات Pix.",
+      "erroDoDetalhe": "تعذّر فتح تحصيل Pix.",
+      "erroDaConta": "تعذّر فتح حساب هذا التحصيل.",
+      "abrirConta": "فتح الحساب رقم {numero}",
+      "conta": "الحساب رقم {numero}",
+      "parcela": "القسط {n} من {total} من الائتمان",
+      "gerada": "أُنشئ {quando}",
+      "valeAte": "صالح حتى {quando}",
+      "confirmada": "أُكّد {quando}",
+      "cancelada": "أُلغي {quando}",
+      "venceu": "انتهى {quando}",
+      "confirmadaEm": "أُكّد في {quando}.",
+      "canceladaEm": "أُلغي في {quando}. لم يعد رمز QR صالحًا.",
+      "vencida": "انتهت صلاحية التحصيل",
+      "vencidaEm": "انتهت صلاحية رمز QR في {quando}.",
+      "comprovantes": "لا إثبات | إثبات واحد | إثباتان | {n} إثباتات | {n} إثباتًا | {n} إثبات",
+      "carregarMais": "تحميل المزيد",
+      "filtro": {
+        "rotulo": "الحالة",
+        "PENDENTE": "بانتظار",
+        "CONFIRMADA": "مؤكدة",
+        "EXPIRADA": "منتهية",
+        "CANCELADA": "ملغاة",
+        "TODAS": "الكل"
+      },
+      "periodo": {
+        "rotulo": "الفترة",
+        "d1": "24 ساعة",
+        "d7": "7 أيام",
+        "d30": "30 يومًا",
+        "d90": "90 يومًا"
+      },
+      "status": {
+        "PENDENTE": "بانتظار",
+        "CONFIRMADA": "مؤكد",
+        "EXPIRADA": "منتهٍ",
+        "CANCELADA": "ملغى"
+      },
+      "vazio": {
+        "titulo": "لا توجد تحصيلات Pix في هذه الفترة",
+        "texto": "يُحصَّل Pix من الحساب، عبر \"تحصيل عبر Pix\" أسفل زر التحصيل."
+      },
+      "guia": {
+        "titulo": "كيف يعمل Pix العيادة",
+        "cobrar": {
+          "titulo": "أنشئ رمز QR في الحساب",
+          "texto": "في حساب العميل، يعرض \"تحصيل عبر Pix\" رمز QR والرمز للنسخ واللصق بالمبلغ الصحيح.",
+          "acao": "عرض الحسابات"
+        },
+        "conferir": {
+          "titulo": "راجع الكشف",
+          "texto": "يصل المال إلى مفتاح Pix الخاص بالعيادة: راجعه في تطبيق البنك."
+        },
+        "confirmar": {
+          "titulo": "أكّد ما وصل",
+          "texto": "اضغط \"وصل، تأكيد\" ويدخل الدفع في الحساب."
+        }
+      },
+      "painel": {
+        "titulo": "Pix بانتظار التأكيد",
+        "texto": "راجع كشف البنك وأكّد ما وصل بالفعل.",
+        "verTodos": "عرض الكل"
+      }
     }
   }
 }

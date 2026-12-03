@@ -10307,7 +10307,8 @@
       "precosDoAtendimento": "Preços do atendimento",
       "sessoesDeCaixa": "Sessões de caixa",
       "aReceber": "A receber",
-      "resumoDoDia": "Resumo do dia"
+      "resumoDoDia": "Resumo do dia",
+      "pix": "Pix"
     },
     "abasAria": "Telas de {destino}",
     "secoes": {
@@ -17579,6 +17580,74 @@
       "limite": "Esta cobrança já tem os 5 comprovantes possíveis.",
       "erro": "Não deu para anexar o comprovante.",
       "erroAoAbrir": "Não deu para abrir o comprovante."
+    },
+    "listaPix": {
+      "resumo": "As cobranças Pix das contas e do crediário. Confira no extrato do banco e confirme o que caiu.",
+      "lista": "Cobranças Pix",
+      "detalhe": "Cobrança Pix",
+      "erro": "Não deu para carregar as cobranças Pix.",
+      "erroDoDetalhe": "Não deu para abrir a cobrança Pix.",
+      "erroDaConta": "Não deu para abrir a conta desta cobrança.",
+      "abrirConta": "Abrir a conta nº {numero}",
+      "conta": "Conta nº {numero}",
+      "parcela": "Parcela {n} de {total} do crediário",
+      "gerada": "gerada {quando}",
+      "valeAte": "vale até {quando}",
+      "confirmada": "confirmada {quando}",
+      "cancelada": "cancelada {quando}",
+      "venceu": "venceu {quando}",
+      "confirmadaEm": "Confirmado em {quando}.",
+      "canceladaEm": "Cancelada em {quando}. O QR não vale mais.",
+      "vencida": "Cobrança vencida",
+      "vencidaEm": "O QR venceu em {quando}.",
+      "comprovantes": "{n} comprovante | {n} comprovantes",
+      "carregarMais": "Carregar mais",
+      "filtro": {
+        "rotulo": "Situação",
+        "PENDENTE": "Aguardando",
+        "CONFIRMADA": "Confirmados",
+        "EXPIRADA": "Vencidos",
+        "CANCELADA": "Cancelados",
+        "TODAS": "Todos"
+      },
+      "periodo": {
+        "rotulo": "Período",
+        "d1": "24 horas",
+        "d7": "7 dias",
+        "d30": "30 dias",
+        "d90": "90 dias"
+      },
+      "status": {
+        "PENDENTE": "Aguardando",
+        "CONFIRMADA": "Confirmado",
+        "EXPIRADA": "Vencido",
+        "CANCELADA": "Cancelado"
+      },
+      "vazio": {
+        "titulo": "Nenhuma cobrança Pix neste período",
+        "texto": "O Pix se cobra na conta, em \"Cobrar por Pix\", embaixo do \"Receber\"."
+      },
+      "guia": {
+        "titulo": "Como funciona o Pix da clínica",
+        "cobrar": {
+          "titulo": "Gere o QR na conta",
+          "texto": "Na conta do cliente, \"Cobrar por Pix\" mostra o QR e o copia e cola com o valor certo.",
+          "acao": "Ver as contas"
+        },
+        "conferir": {
+          "titulo": "Confira no extrato",
+          "texto": "O dinheiro cai na chave Pix da clínica: confira no app do banco."
+        },
+        "confirmar": {
+          "titulo": "Confirme o que caiu",
+          "texto": "Toque em \"Já caiu, confirmar\" e o pagamento entra na conta."
+        }
+      },
+      "painel": {
+        "titulo": "Pix aguardando confirmação",
+        "texto": "Confira no extrato do banco e confirme o que já caiu.",
+        "verTodos": "Ver todos"
+      }
     }
   }
 }

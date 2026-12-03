@@ -23,6 +23,7 @@ const pix = vi.hoisted(() => ({
   gerarCobrancaPix: vi.fn<Pix['gerarCobrancaPix']>(),
   confirmarCobrancaPix: vi.fn<Pix['confirmarCobrancaPix']>(),
   cancelarCobrancaPix: vi.fn<Pix['cancelarCobrancaPix']>(),
+  obterCobrancaPix: vi.fn<Pix['obterCobrancaPix']>(),
 }))
 const nucleo = vi.hoisted(() => ({
   listarChavesPixAtivas: vi.fn<Nucleo['listarChavesPixAtivas']>(),
@@ -39,6 +40,10 @@ vi.mock('@/service/parceiro/financeiro-service', async (importOriginal) => ({
 }))
 vi.mock('@/composables/useParceiroPortal', () => ({
   useParceiroPortal: () => ({ parceiroQuery: () => ({ parceiroId: 'p1' }), store: dono }),
+}))
+vi.mock('vue-router', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('vue-router')>()),
+  RouterLink: { props: ['to'], template: '<a :data-para="to"><slot /></a>' },
 }))
 vi.mock('@/composables/useFusoDaClinica', async () => {
   const { ref } = await import('vue')
@@ -270,6 +275,7 @@ describe('confirmar e cancelar (PJ-M7ZAML)', () => {
       id: 'r1',
       forma: 'PIX',
       valorCentavos: 15000,
+      comandaId: 'c1',
     })
     const visivel = wrapper.emitted('update:visible') ?? []
     expect(visivel[visivel.length - 1]).toEqual([false])
@@ -308,5 +314,113 @@ describe('confirmar e cancelar (PJ-M7ZAML)', () => {
     expect(pix.cancelarCobrancaPix).toHaveBeenCalledWith('cp1', { parceiroId: 'p1' })
     expect(wrapper.find('[data-cancelada]').text()).toContain('Cobrança cancelada')
     expect(wrapper.find('[data-qr]').exists()).toBe(false)
+  })
+})
+
+describe('a cobrança que já existe (PJ-CNIY09)', () => {
+  const DAQUI_A_POUCO = new Date(Date.now() + 20 * 60_000).toISOString()
+  const HA_POUCO = new Date(Date.now() - 5 * 60_000).toISOString()
+
+  function lida(extra: Partial<CobrancaPixGerada> = {}) {
+    const {
+      avisoNoApp: _a,
+      substituidas: _s,
+      ...resto
+    } = gerada({ expiraEm: DAQUI_A_POUCO, ...extra })
+    return resto
+  }
+
+  it('pendente: abre com o QR, "Abrir a conta" e sem "Gerar de novo"', async () => {
+    pix.obterCobrancaPix.mockResolvedValue(lida())
+    const wrapper = await abrir({ cobrancaId: 'cp1' })
+
+    expect(pix.obterCobrancaPix).toHaveBeenCalledWith('cp1', { parceiroId: 'p1' })
+    expect(nucleo.listarChavesPixAtivas).not.toHaveBeenCalled()
+    expect(wrapper.find('h2').text()).toBe('Pix da conta nº 59')
+    expect(wrapper.find('[data-qr]').exists()).toBe(true)
+    expect(wrapper.find('[data-gerar-de-novo]').exists()).toBe(false)
+    expect(wrapper.find('[data-abrir-conta]').text()).toContain('Abrir a conta nº 59')
+    expect(wrapper.find('[data-abrir-conta]').attributes('data-para')).toBe(
+      '/clinica/caixa/conta/c1',
+    )
+    expect(wrapper.find('[data-confirmar-pix]').exists()).toBe(true)
+  })
+
+  it('a pendente que venceu agora abre como vencida, com a orientação', async () => {
+    pix.obterCobrancaPix.mockResolvedValue(lida({ expiraEm: HA_POUCO }))
+    const wrapper = await abrir({ cobrancaId: 'cp1' })
+
+    const vencida = wrapper.find('[data-vencida]').text()
+    expect(vencida).toContain('Cobrança vencida')
+    expect(vencida).toContain('O QR venceu em')
+    expect(vencida).toContain('registre como pagamento Pix em "Receber"')
+    expect(wrapper.find('[data-qr]').exists()).toBe(false)
+    expect(wrapper.find('[data-confirmar-pix]').exists()).toBe(false)
+  })
+
+  it('confirmada: quando foi, os recibos e, sem a conta (parcela), sem "Mandar recibo"', async () => {
+    pix.obterCobrancaPix.mockResolvedValue(
+      lida({
+        status: 'CONFIRMADA',
+        confirmadaEm: '2026-12-03T04:10:00.000Z',
+        recebimentoId: 'r1',
+        comandaId: null,
+        comandaNumero: null,
+        parcela: '1/2',
+      }),
+    )
+    const wrapper = await abrir({ cobrancaId: 'cp1' })
+
+    expect(wrapper.find('h2').text()).toBe('Pix da parcela 1 de 2')
+    expect(wrapper.find('[data-confirmada-em]').text()).toContain('Confirmado em')
+    expect(wrapper.find('[data-recibo-pix]').exists()).toBe(true)
+    expect(wrapper.find('[data-mandar-recibo-pix]').exists()).toBe(false)
+    expect(wrapper.find('[data-abrir-conta]').exists()).toBe(false)
+  })
+
+  it('confirmada de uma conta: "Mandar recibo" leva a conta junto', async () => {
+    pix.obterCobrancaPix.mockResolvedValue(
+      lida({ status: 'CONFIRMADA', confirmadaEm: '2026-12-03T04:10:00.000Z', recebimentoId: 'r1' }),
+    )
+    const wrapper = await abrir({ cobrancaId: 'cp1' })
+
+    await wrapper.find('[data-mandar-recibo-pix]').trigger('click')
+
+    expect(wrapper.emitted('mandar-recibo')?.[0]).toEqual([
+      { id: 'r1', forma: 'PIX', valorCentavos: 15000, comandaId: 'c1' },
+    ])
+  })
+
+  it('cancelada: quando foi e sem "Gerar outra"', async () => {
+    pix.obterCobrancaPix.mockResolvedValue(
+      lida({ status: 'CANCELADA', canceladaEm: '2026-12-03T04:10:00.000Z' }),
+    )
+    const wrapper = await abrir({ cobrancaId: 'cp1' })
+
+    expect(wrapper.find('[data-cancelada-em]').text()).toContain('Cancelada em')
+    expect(wrapper.text()).not.toContain('Gerar outra')
+  })
+
+  it('cancelar daqui avisa quem lista', async () => {
+    pix.obterCobrancaPix.mockResolvedValue(lida())
+    pix.cancelarCobrancaPix.mockResolvedValue({ ...lida({ status: 'CANCELADA' }) })
+    const wrapper = await abrir({ cobrancaId: 'cp1' })
+
+    await wrapper.find('[data-cancelar-cobranca]').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.emitted('cancelada')).toHaveLength(1)
+  })
+
+  it('outra clínica ou que não existe: a frase da API', async () => {
+    pix.obterCobrancaPix.mockRejectedValue(
+      new ApiError('Registro não encontrado.', 403, undefined, undefined, {
+        codigo: 'OWNERSHIP_FORBIDDEN',
+      }),
+    )
+    const wrapper = await abrir({ cobrancaId: 'cpX' })
+
+    expect(wrapper.find('[data-erro-detalhe]').text()).toContain('Registro não encontrado.')
+    expect(wrapper.find('h2').text()).toBe('Cobrança Pix')
   })
 })

@@ -5,6 +5,7 @@
  * A prova de que o dinheiro caiu: o print do app do banco (JPG, PNG, WEBP) ou o PDF do extrato,
  * até 10 MB e 5 por cobrança, na cobrança pendente ou confirmada. A lista mostra cada um, e "Abrir"
  * pede um link de 15 minutos (que não fica guardado na tela). Com 5, o botão de anexar some.
+ * Na cobrança cancelada ou vencida (`somenteLeitura`), só a lista, e só se houver algum.
  */
 import Button from 'primevue/button'
 import FileUpload, { type FileUploadUploaderEvent } from 'primevue/fileupload'
@@ -24,7 +25,11 @@ import {
 } from '@/service/parceiro/financeiro-pix-service'
 import { abrirAbaVazia, levarAoArquivo } from '@/utils/arquivo-assinado'
 
-const props = defineProps<{ cobrancaId: string }>()
+const props = defineProps<{
+  cobrancaId: string
+  /** A cobrança não aceita mais comprovante (cancelada ou vencida): só a lista. */
+  somenteLeitura?: boolean
+}>()
 
 const { t } = useI18n()
 const { parceiroQuery } = useParceiroPortal()
@@ -112,7 +117,12 @@ function tamanho(bytes: number) {
 </script>
 
 <template>
-  <section class="cpv" aria-labelledby="cpv-titulo" data-comprovantes>
+  <section
+    v-if="!somenteLeitura || itens.length"
+    class="cpv"
+    aria-labelledby="cpv-titulo"
+    data-comprovantes
+  >
     <h4 id="cpv-titulo" class="cpv__titulo">
       {{
         t('financeiro.comprovantePix.titulo', {
@@ -146,7 +156,8 @@ function tamanho(bytes: number) {
       </li>
     </ul>
 
-    <div v-if="podeAnexar" class="cpv__anexar">
+    <template v-if="somenteLeitura" />
+    <div v-else-if="podeAnexar" class="cpv__anexar">
       <FileUpload
         ref="escolha"
         mode="basic"

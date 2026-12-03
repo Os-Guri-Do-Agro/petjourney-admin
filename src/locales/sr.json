@@ -10307,7 +10307,8 @@
       "precosDoAtendimento": "Cene pregleda",
       "sessoesDeCaixa": "Smene kase",
       "aReceber": "Potraživanja",
-      "resumoDoDia": "Pregled dana"
+      "resumoDoDia": "Pregled dana",
+      "pix": "Pix"
     },
     "abasAria": "Ekrani: {destino}",
     "secoes": {
@@ -17579,6 +17580,74 @@
       "limite": "Ova naplata već ima 5 dozvoljenih dokaza.",
       "erro": "Nije moguće priložiti dokaz.",
       "erroAoAbrir": "Nije moguće otvoriti dokaz."
+    },
+    "listaPix": {
+      "resumo": "Pix naplate računa i kredita. Proverite izvod banke i potvrdite šta je stiglo.",
+      "lista": "Pix naplate",
+      "detalhe": "Pix naplata",
+      "erro": "Nije moguće učitati Pix naplate.",
+      "erroDoDetalhe": "Nije moguće otvoriti Pix naplatu.",
+      "erroDaConta": "Nije moguće otvoriti račun ove naplate.",
+      "abrirConta": "Otvori račun br. {numero}",
+      "conta": "Račun br. {numero}",
+      "parcela": "Rata {n} od {total} kredita",
+      "gerada": "napravljena {quando}",
+      "valeAte": "važi do {quando}",
+      "confirmada": "potvrđena {quando}",
+      "cancelada": "otkazana {quando}",
+      "venceu": "istekla {quando}",
+      "confirmadaEm": "Potvrđeno {quando}.",
+      "canceladaEm": "Otkazana {quando}. QR više ne važi.",
+      "vencida": "Naplata je istekla",
+      "vencidaEm": "QR je istekao {quando}.",
+      "comprovantes": "{n} dokaz | {n} dokaza | {n} dokaza",
+      "carregarMais": "Učitaj još",
+      "filtro": {
+        "rotulo": "Stanje",
+        "PENDENTE": "Na čekanju",
+        "CONFIRMADA": "Potvrđene",
+        "EXPIRADA": "Istekle",
+        "CANCELADA": "Otkazane",
+        "TODAS": "Sve"
+      },
+      "periodo": {
+        "rotulo": "Period",
+        "d1": "24 sata",
+        "d7": "7 dana",
+        "d30": "30 dana",
+        "d90": "90 dana"
+      },
+      "status": {
+        "PENDENTE": "Na čekanju",
+        "CONFIRMADA": "Potvrđena",
+        "EXPIRADA": "Istekla",
+        "CANCELADA": "Otkazana"
+      },
+      "vazio": {
+        "titulo": "Nema Pix naplata u ovom periodu",
+        "texto": "Pix se naplaćuje na računu, preko „Naplati Pix-om”, ispod dugmeta za naplatu."
+      },
+      "guia": {
+        "titulo": "Kako radi Pix klinike",
+        "cobrar": {
+          "titulo": "Napravite QR na računu",
+          "texto": "Na računu klijenta, „Naplati Pix-om” prikazuje QR i kod za kopiranje sa tačnim iznosom.",
+          "acao": "Vidi račune"
+        },
+        "conferir": {
+          "titulo": "Proverite izvod",
+          "texto": "Novac stiže na Pix ključ klinike: proverite u aplikaciji banke."
+        },
+        "confirmar": {
+          "titulo": "Potvrdite šta je stiglo",
+          "texto": "Dodirnite „Stiglo je, potvrdi” i plaćanje ulazi u račun."
+        }
+      },
+      "painel": {
+        "titulo": "Pix čeka potvrdu",
+        "texto": "Proverite izvod banke i potvrdite šta je već stiglo.",
+        "verTodos": "Vidi sve"
+      }
     }
   }
 }
