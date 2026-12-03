@@ -19558,6 +19558,65 @@
           "texto": "Produženje, naplata ili plaćanje rate izvlači je iz raspona kašnjenja. Uradite to u naplati ili plaćanjima i vratite se: pregled se ponovo učitava."
         }
       }
+    },
+    "arquivos": {
+      "botao": "Fajlovi za knjigovođu",
+      "titulo": "Fajlovi za knjigovođu",
+      "dica": "U CSV formatu, koji se otvara direktno u Excelu: tačka-zarez između kolona i zarez za pare.",
+      "periodo": "Period",
+      "atalhos": {
+        "MES_PASSADO": "Prošli mesec",
+        "ESTE_MES": "Ovaj mesec",
+        "ESTE_ANO": "Ova godina",
+        "OUTRO": "Drugi period"
+      },
+      "de": "Od meseca",
+      "ate": "Do meseca",
+      "escolhidoUm": "Fajlovi za {mes}",
+      "escolhidoVarios": "Fajlovi od {de} do {ate} ({meses}).",
+      "meses": "{n} mesec | {n} meseca | {n} meseci",
+      "livro": {
+        "titulo": "Knjiga blagajne",
+        "descricao": "Sve što je ušlo i izašlo, sa računom, načinom i kategorijom.",
+        "conta": "Račun knjige",
+        "todas": "Svi računi"
+      },
+      "contas-a-pagar": {
+        "titulo": "Računi za plaćanje",
+        "descricao": "Rate koje dospevaju u periodu, sa dobavljačem i njegovim PIB-om ili JMBG-om."
+      },
+      "dre": {
+        "titulo": "Rezultat (bilans uspeha)",
+        "descricao": "Mesec po mesec, od bruto prihoda do rezultata."
+      },
+      "baixar": "Preuzmi",
+      "baixarDeNovo": "Preuzmi ponovo",
+      "tentarDeNovo": "Pokušaj ponovo",
+      "esperar": "Čeka se",
+      "fechar": "Zatvori",
+      "gerando": "Pravi se fajl…",
+      "esperando": "Prave se drugi fajlovi. Pokušavam ponovo za {segundos} s ({tentativa} od {total}).",
+      "baixado": "Preuzeto: {nome}",
+      "feito": "{arquivo}: fajl je preuzet.",
+      "naoBaixou": "Preuzimanje nije uspelo; pokušajte ponovo.",
+      "passaDoTeto": "Ovaj fajl obuhvata najviše {n} meseci: izaberite kraći period.",
+      "tetos": "Knjiga i računi za plaćanje obuhvataju najviše 12 meseci; rezultat, najviše 24.",
+      "teto": {
+        "dias": "Knjiga i računi za plaćanje obuhvataju najviše 366 dana (12 meseci).",
+        "dre": "Rezultat obuhvata najviše 24 meseca."
+      },
+      "invertido": "Kraj perioda je pre početka.",
+      "grande": {
+        "LINHAS": "Fajl bi imao više od {limite} redova.",
+        "BYTES": "Fajl bi imao više od {mb} MB."
+      },
+      "ocupadaFim": "Već sam dvaput pokušao ponovo. Sačekajte malo i preuzmite ponovo.",
+      "taxa": "Možete ponovo preuzeti za {tempo}.",
+      "tempo": {
+        "segundos": "{n} s",
+        "minutos": "{n} min"
+      },
+      "longoDemais": "Period je predug za ovaj fajl."
     }
   }
 }

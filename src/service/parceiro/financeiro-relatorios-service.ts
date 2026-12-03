@@ -1,9 +1,10 @@
 /**
  * Os relatórios da gestão do financeiro (dezembro de 2026, guia "contas a pagar, caixa e banco, DRE
- * e fluxo", seção "Relatórios e arquivos"): o DRE mês a mês, o fluxo de caixa e o atraso. Rotas em `/parceiro/portal/financeiro`,
+ * e fluxo", seção "Relatórios e arquivos"): o DRE mês a mês, o fluxo de caixa, o atraso e os arquivos
+ * para o contador. Rotas em `/parceiro/portal/financeiro`,
  * com `?parceiroId=`; ler é `financeiro.ler`.
  */
-import { apiFetch } from '../api'
+import { apiFetch, apiFetchArquivo } from '../api'
 import type { ApiEnvelope } from '../api-envelope'
 import type {
   AtrasoDto,
@@ -121,5 +122,50 @@ export function obterAtraso(params?: ParceiroQuery) {
     apiFetch<ApiEnvelope<Atraso>>(
       comQuery(`${FINANCEIRO}/relatorios/atraso`, { parceiroId: params?.parceiroId }),
     ),
+  )
+}
+
+/* ------------------------------------------------------------------- arquivos do contador */
+
+/** Os arquivos para o contador: o livro de caixa, as contas a pagar e o DRE. */
+export type ArquivoDoContador = 'livro' | 'contas-a-pagar' | 'dre'
+
+/** Quantas vezes a tela tenta de novo sozinha quando a API está gerando outros arquivos. */
+export const TENTATIVAS_DA_EXPORTACAO = 2
+/** A espera padrão antes de tentar de novo, quando a API não manda `tenteDeNovoEmSegundos`. */
+export const ESPERA_DA_EXPORTACAO_S = 30
+
+const ROTA_DO_ARQUIVO: Record<ArquivoDoContador, string> = {
+  livro: 'livro.csv',
+  'contas-a-pagar': 'contas-a-pagar.csv',
+  dre: 'dre.csv',
+}
+
+export type PedidoDoArquivo = {
+  arquivo: ArquivoDoContador
+  /** `AAAA-MM-DD` no livro e nas contas a pagar; `AAAA-MM` no DRE. */
+  de: string
+  ate: string
+  /** Só o livro: uma conta (sem ela, todas). */
+  contaId?: string | null
+}
+
+/**
+ * `GET /exportar/livro.csv?de&ate&contaId?`, `/exportar/contas-a-pagar.csv?de&ate` e
+ * `/exportar/dre.csv?de=AAAA-MM&ate=AAAA-MM` (financeiro.ler): o CSV do contador (`;`, vírgula
+ * decimal, toda célula entre aspas, fórmula neutralizada). Vem em fluxo, sem tamanho: a tela espera
+ * o arquivo inteiro (o `blob()`); se a conexão cai no meio, o fetch falha e nada se salva. Baixado
+ * com o token (link direto não leva). Erros: `FINANCEIRO_PERIODO_INVALIDO` (até 366 dias; DRE 24
+ * meses), `FINANCEIRO_RELATORIO_GRANDE_DEMAIS` (422, `LINHAS` ou `BYTES`) e
+ * `FINANCEIRO_EXPORTACAO_OCUPADA` (503, `tenteDeNovoEmSegundos`).
+ */
+export function baixarArquivoDoContador(pedido: PedidoDoArquivo, params?: ParceiroQuery) {
+  return apiFetchArquivo(
+    comQuery(`${FINANCEIRO}/exportar/${ROTA_DO_ARQUIVO[pedido.arquivo]}`, {
+      parceiroId: params?.parceiroId,
+      de: pedido.de,
+      ate: pedido.ate,
+      contaId: pedido.arquivo === 'livro' ? pedido.contaId : undefined,
+    }),
   )
 }

@@ -19558,6 +19558,65 @@
           "texto": "Prorrogar, cobrar o pagar una cuota la saca del tramo de atraso. Hágalo en lo por cobrar o en lo por pagar y vuelva: el cuadro se lee de nuevo."
         }
       }
+    },
+    "arquivos": {
+      "botao": "Archivos para el contador",
+      "titulo": "Archivos para el contador",
+      "dica": "En CSV, que se abre directo en Excel: punto y coma entre las columnas y coma en los centavos.",
+      "periodo": "Período",
+      "atalhos": {
+        "MES_PASSADO": "Mes pasado",
+        "ESTE_MES": "Este mes",
+        "ESTE_ANO": "Este año",
+        "OUTRO": "Otro período"
+      },
+      "de": "Desde el mes",
+      "ate": "Hasta el mes",
+      "escolhidoUm": "Archivos de {mes}.",
+      "escolhidoVarios": "Archivos de {de} a {ate} ({meses}).",
+      "meses": "{n} mes | {n} meses",
+      "livro": {
+        "titulo": "Libro de caja",
+        "descricao": "Todo lo que entró y salió, con la cuenta, la forma y la categoría.",
+        "conta": "Cuenta del libro",
+        "todas": "Todas las cuentas"
+      },
+      "contas-a-pagar": {
+        "titulo": "Cuentas por pagar",
+        "descricao": "Las cuotas que vencen en el período, con el proveedor y su documento."
+      },
+      "dre": {
+        "titulo": "Resultado (estado de resultados)",
+        "descricao": "Mes a mes, de los ingresos brutos al resultado."
+      },
+      "baixar": "Descargar",
+      "baixarDeNovo": "Descargar de nuevo",
+      "tentarDeNovo": "Intentar de nuevo",
+      "esperar": "Esperando",
+      "fechar": "Cerrar",
+      "gerando": "Generando el archivo…",
+      "esperando": "Se están generando otros archivos. Lo intento de nuevo en {segundos} s ({tentativa} de {total}).",
+      "baixado": "Descargado: {nome}",
+      "feito": "{arquivo}: archivo descargado.",
+      "naoBaixou": "No se pudo descargar; inténtalo de nuevo.",
+      "passaDoTeto": "Este archivo abarca hasta {n} meses: elige un período más corto.",
+      "tetos": "El libro y las cuentas por pagar abarcan hasta 12 meses; el resultado, hasta 24.",
+      "teto": {
+        "dias": "El libro y las cuentas por pagar abarcan hasta 366 días (12 meses).",
+        "dre": "El resultado abarca hasta 24 meses."
+      },
+      "invertido": "El fin del período es anterior al inicio.",
+      "grande": {
+        "LINHAS": "El archivo pasaría de {limite} filas.",
+        "BYTES": "El archivo pasaría de {mb} MB."
+      },
+      "ocupadaFim": "Ya lo intenté de nuevo dos veces. Espera un poco y descarga de nuevo.",
+      "taxa": "Podrás descargar de nuevo en {tempo}.",
+      "tempo": {
+        "segundos": "{n} s",
+        "minutos": "{n} min"
+      },
+      "longoDemais": "El período es demasiado largo para este archivo."
     }
   }
 }

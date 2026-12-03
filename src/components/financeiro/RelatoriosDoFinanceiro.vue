@@ -9,7 +9,9 @@
  * - Atraso (`?ver=atraso`): o a receber e o a pagar em faixas de atraso (PJ-SKSSL9), "quanto está
  *   atrasado?".
  *
- * "Como ler" (no alto) abre a ajuda do relatório à vista. Ler é `financeiro.ler`.
+ * "Como ler" (no alto) abre a ajuda do relatório à vista. "Arquivos para o contador" (também no alto)
+ * abre a gaveta dos CSV: o livro de caixa, as contas a pagar e o DRE (PJ-7TTKDY). Ler é
+ * `financeiro.ler`.
  */
 import Button from 'primevue/button'
 import SelectButton from 'primevue/selectbutton'
@@ -17,6 +19,7 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
+import ArquivosDoContadorGaveta from '@/components/financeiro/ArquivosDoContadorGaveta.vue'
 import AtrasoDoFinanceiro from '@/components/financeiro/AtrasoDoFinanceiro.vue'
 import DreDoFinanceiro from '@/components/financeiro/DreDoFinanceiro.vue'
 import FluxoDeCaixa from '@/components/financeiro/FluxoDeCaixa.vue'
@@ -73,6 +76,8 @@ const dre = ref<InstanceType<typeof DreDoFinanceiro> | null>(null)
 const fluxo = ref<InstanceType<typeof FluxoDeCaixa> | null>(null)
 const atraso = ref<InstanceType<typeof AtrasoDoFinanceiro> | null>(null)
 
+const arquivosAbertos = ref(false)
+
 function comoLer() {
   if (relatorio.value === 'fluxo') fluxo.value?.abrirAjuda()
   else if (relatorio.value === 'atraso') atraso.value?.abrirAjuda()
@@ -83,6 +88,13 @@ function comoLer() {
 <template>
   <UiPagina class="tela-relatorios-do-financeiro" :resumo="resumo">
     <template #acoes>
+      <Button
+        type="button"
+        icon="ph ph-file-csv"
+        :label="t('financeiro.arquivos.botao')"
+        data-arquivos-do-contador
+        @click="arquivosAbertos = true"
+      />
       <Button
         type="button"
         severity="secondary"
@@ -115,6 +127,8 @@ function comoLer() {
       <AtrasoDoFinanceiro v-else-if="relatorio === 'atraso'" ref="atraso" />
       <DreDoFinanceiro v-else ref="dre" />
     </div>
+
+    <ArquivosDoContadorGaveta v-model:visible="arquivosAbertos" />
   </UiPagina>
 </template>
 

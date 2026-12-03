@@ -19558,6 +19558,65 @@
           "texto": "Prorrogar, receber ou pagar uma parcela tira ela da faixa de atraso. Faça isso no a receber ou no a pagar e volte: o quadro se lê de novo."
         }
       }
+    },
+    "arquivos": {
+      "botao": "Arquivos para o contador",
+      "titulo": "Arquivos para o contador",
+      "dica": "Em CSV, que abre direto no Excel: ponto e vírgula entre as colunas e vírgula nos centavos.",
+      "periodo": "Período",
+      "atalhos": {
+        "MES_PASSADO": "Mês passado",
+        "ESTE_MES": "Este mês",
+        "ESTE_ANO": "Este ano",
+        "OUTRO": "Outro período"
+      },
+      "de": "Do mês",
+      "ate": "Até o mês",
+      "escolhidoUm": "Arquivos de {mes}.",
+      "escolhidoVarios": "Arquivos de {de} a {ate} ({meses}).",
+      "meses": "{n} mês | {n} meses",
+      "livro": {
+        "titulo": "Livro de caixa",
+        "descricao": "Tudo o que entrou e saiu, com a conta, a forma e a categoria.",
+        "conta": "Conta do livro",
+        "todas": "Todas as contas"
+      },
+      "contas-a-pagar": {
+        "titulo": "Contas a pagar",
+        "descricao": "As parcelas que vencem no período, com o fornecedor e o CPF ou CNPJ."
+      },
+      "dre": {
+        "titulo": "Resultado (DRE)",
+        "descricao": "Mês a mês, da receita bruta ao resultado."
+      },
+      "baixar": "Baixar",
+      "baixarDeNovo": "Baixar de novo",
+      "tentarDeNovo": "Tentar de novo",
+      "esperar": "Esperando",
+      "fechar": "Fechar",
+      "gerando": "Gerando o arquivo…",
+      "esperando": "Outros arquivos estão sendo gerados. Tento de novo em {segundos} s ({tentativa} de {total}).",
+      "baixado": "Baixado: {nome}",
+      "feito": "{arquivo}: arquivo baixado.",
+      "naoBaixou": "Não deu para baixar; tente de novo.",
+      "passaDoTeto": "Este arquivo vai até {n} meses: escolha um período menor.",
+      "tetos": "O livro e as contas a pagar vão até 12 meses; o resultado, até 24.",
+      "teto": {
+        "dias": "O livro e as contas a pagar vão até 366 dias (12 meses).",
+        "dre": "O resultado vai até 24 meses."
+      },
+      "invertido": "O fim do período está antes do começo.",
+      "grande": {
+        "LINHAS": "O arquivo passaria de {limite} linhas.",
+        "BYTES": "O arquivo passaria de {mb} MB."
+      },
+      "ocupadaFim": "Já tentei de novo duas vezes. Espere um pouco e baixe de novo.",
+      "taxa": "Dá para baixar de novo em {tempo}.",
+      "tempo": {
+        "segundos": "{n} s",
+        "minutos": "{n} min"
+      },
+      "longoDemais": "O período é longo demais para este arquivo."
     }
   }
 }

@@ -19558,6 +19558,65 @@
           "texto": "Extending, receiving or paying an instalment takes it out of the overdue range. Do it in the receivables or payables and come back: the report reads again."
         }
       }
+    },
+    "arquivos": {
+      "botao": "Files for the accountant",
+      "titulo": "Files for the accountant",
+      "dica": "In CSV, which opens straight in Excel: semicolons between columns and a comma before the cents.",
+      "periodo": "Period",
+      "atalhos": {
+        "MES_PASSADO": "Last month",
+        "ESTE_MES": "This month",
+        "ESTE_ANO": "This year",
+        "OUTRO": "Other period"
+      },
+      "de": "From month",
+      "ate": "To month",
+      "escolhidoUm": "Files for {mes}.",
+      "escolhidoVarios": "Files from {de} to {ate} ({meses}).",
+      "meses": "{n} month | {n} months",
+      "livro": {
+        "titulo": "Cash book",
+        "descricao": "Everything that came in and went out, with the account, method and category.",
+        "conta": "Cash book account",
+        "todas": "All accounts"
+      },
+      "contas-a-pagar": {
+        "titulo": "Bills to pay",
+        "descricao": "Instalments due in the period, with the supplier and their tax ID."
+      },
+      "dre": {
+        "titulo": "Result (income statement)",
+        "descricao": "Month by month, from gross revenue to the result."
+      },
+      "baixar": "Download",
+      "baixarDeNovo": "Download again",
+      "tentarDeNovo": "Try again",
+      "esperar": "Waiting",
+      "fechar": "Close",
+      "gerando": "Generating the file…",
+      "esperando": "Other files are being generated. Trying again in {segundos} s ({tentativa} of {total}).",
+      "baixado": "Downloaded: {nome}",
+      "feito": "{arquivo}: file downloaded.",
+      "naoBaixou": "Couldn't download; try again.",
+      "passaDoTeto": "This file covers up to {n} months: choose a shorter period.",
+      "tetos": "The cash book and bills to pay cover up to 12 months; the result, up to 24.",
+      "teto": {
+        "dias": "The cash book and bills to pay cover up to 366 days (12 months).",
+        "dre": "The result covers up to 24 months."
+      },
+      "invertido": "The end of the period is before the start.",
+      "grande": {
+        "LINHAS": "The file would exceed {limite} rows.",
+        "BYTES": "The file would exceed {mb} MB."
+      },
+      "ocupadaFim": "Already tried again twice. Wait a little and download again.",
+      "taxa": "You can download again in {tempo}.",
+      "tempo": {
+        "segundos": "{n} s",
+        "minutos": "{n} min"
+      },
+      "longoDemais": "The period is too long for this file."
     }
   }
 }
