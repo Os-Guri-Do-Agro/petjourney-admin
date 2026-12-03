@@ -71,13 +71,13 @@ textos em `financeiro.*` nos 6 idiomas.
 | 36 | PJ-45LH65 | Nota fiscal na conta fechada: prévia (CPF mascarado, valores, avisos), CNPJ de empresa, emitir com Idempotency-Key e acompanhar (emitindo, fila, autorizada, rejeitada) | Feito, em teste |
 | 37 | PJ-E856TT | Notas fiscais › Notas emitidas: lista por situação e período com cursor, detalhe na gaveta, PDF e XML pelo link, consulta pública, "Consultar agora" | Feito, em teste |
 | 38 | PJ-KTUUW0 | Cancelar a nota na gaveta (justificativa e confirmação antes do pedido), recusa do emissor e fila; a conta com nota viva leva até ela | Feito, em teste |
+| 39 | PJ-NPLVYP | Nota rejeitada: mensagem da prefeitura, "Abrir cadastro do cliente" (a gaveta do responsável por cima) e "Reenviar" a mesma nota, acompanhada até sair | Feito, em teste |
 
 ## Fila (na ordem das dependências)
 
 > Retomado em 03/12/2026, depois da pausa. O dev não tem token da Focus NFe: a emissão real
 > (autorizada, PDF, XML, cancelar) fica com a resposta simulada e "não conferido com token real".
 
-39. PJ-NPLVYP corrigir e reenviar nota rejeitada
 40. PJ-GSJYRM faixa de situação das notas
 41. PJ-FNZJPP exportar as notas do mês em CSV
 42. PJ-YYRYTI fechar e pagar o repasse do profissional
