@@ -57,10 +57,10 @@ textos em `financeiro.*` nos 6 idiomas.
 | 22 | PJ-PHFQ98 | Cobrar por Pix na conta e na parcela: QR, copia e cola, validade e aviso no app | Feito, em teste |
 | 23 | PJ-M7ZAML | Confirmar que o Pix caiu (um pagamento só, recibos em seguida) e cancelar a cobrança | Feito, em teste |
 | 24 | PJ-KHXYOS | Anexar o comprovante do Pix (print ou PDF, até 5 por cobrança) e abrir pelo link de 15 minutos | Feito, em teste |
+| 25 | PJ-CNIY09 | Pix aguardando confirmação no Caixa e a aba Pix com a lista (situação, período, cursor) e o detalhe na gaveta | Feito, em teste |
 
 ## Fila (na ordem das dependências)
 
-25. PJ-CNIY09 painel de Pix aguardando confirmação
 26. PJ-X9AUVP coluna Conta na agenda do dia
 27. PJ-H2SV2Y plano de contas (categorias do DRE)
 28. PJ-687N09 cadastro de fornecedores
