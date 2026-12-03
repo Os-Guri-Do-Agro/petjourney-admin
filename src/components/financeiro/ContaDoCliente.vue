@@ -23,6 +23,7 @@ import ConfirmActionDialog from '@/components/common/ConfirmActionDialog.vue'
 import CancelarContaGaveta from '@/components/financeiro/CancelarContaGaveta.vue'
 import DescontoGaveta from '@/components/financeiro/DescontoGaveta.vue'
 import EstornoGaveta from '@/components/financeiro/EstornoGaveta.vue'
+import { useAbrirRecibo } from '@/components/financeiro/useAbrirRecibo'
 import FecharContaGaveta from '@/components/financeiro/FecharContaGaveta.vue'
 import ItemDaContaGaveta from '@/components/financeiro/ItemDaContaGaveta.vue'
 import LancarItensGaveta from '@/components/financeiro/LancarItensGaveta.vue'
@@ -38,6 +39,8 @@ import UiPagina from '@/components/ui/UiPagina.vue'
 import UiVazioIlustrado from '@/components/ui/UiVazioIlustrado.vue'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import {
+  baixarReciboDaConta,
+  baixarReciboDoPagamento,
   editarItemDaConta,
   obterConta,
   tirarItemDaConta,
@@ -279,6 +282,23 @@ const podeCancelar = computed(
 )
 const cancelarAberta = ref(false)
 
+/*
+ * O recibo (PJ-SZUKG4): o da conta inteira no cabeçalho e o de cada pagamento na linha dele (o
+ * estorno não tem o próprio: o recibo do pagamento original já sai marcado como estornado).
+ */
+const { abrindo: abrindoRecibo, abrirRecibo } = useAbrirRecibo()
+
+function reciboDaConta() {
+  if (conta.value) {
+    const id = conta.value.id
+    void abrirRecibo(`conta-${id}`, () => baixarReciboDaConta(id, parceiroQuery()))
+  }
+}
+
+function reciboDoPagamento(r: RecebimentoDaConta) {
+  void abrirRecibo(r.id, () => baixarReciboDoPagamento(r.id, parceiroQuery()))
+}
+
 /** A resposta já diz que cancelou: a tela muda na hora; a releitura traz o motivo e a data. */
 function aoCancelar(resumo: ResumoDaConta) {
   toast.add({ severity: 'success', summary: t('financeiro.cancelarConta.feito'), life: 3000 })
@@ -349,6 +369,17 @@ function aoMudar(novo: ResumoDaConta) {
         severity="secondary"
         outlined
         :label="t('financeiro.contaDoCliente.voltar')"
+      />
+      <Button
+        v-if="conta && conta.itens.length"
+        type="button"
+        icon="ph ph-printer"
+        severity="secondary"
+        outlined
+        :label="t('financeiro.recibo.botao')"
+        :loading="abrindoRecibo === `conta-${conta.id}`"
+        data-recibo-conta
+        @click="reciboDaConta"
       />
       <Button
         v-if="aberta && conta?.itens.length"
@@ -609,23 +640,42 @@ function aoMudar(novo: ResumoDaConta) {
                 <span class="ui-linha__meta">{{ rotulos.diaEHora(r.registradoEm) }}</span>
               </span>
               <strong class="ui-num">{{ reais(r.valorCentavos) }}</strong>
-              <Button
-                v-if="estornavel(r)"
-                type="button"
-                size="small"
-                severity="secondary"
-                outlined
-                icon="ph ph-arrow-counter-clockwise"
-                :label="t('financeiro.estorno.acao')"
-                :aria-label="
-                  t('financeiro.estorno.acaoDe', {
-                    forma: rotulos.forma(r.forma),
-                    valor: reais(r.valorCentavos),
-                  })
-                "
-                data-estornar
-                @click="estornar(r)"
-              />
+              <span v-if="!r.estornoDeId" class="ct__acoes-do-pagamento">
+                <Button
+                  type="button"
+                  size="small"
+                  severity="secondary"
+                  outlined
+                  icon="ph ph-printer"
+                  :label="t('financeiro.recibo.botao')"
+                  :aria-label="
+                    t('financeiro.recibo.doPagamento', {
+                      forma: rotulos.forma(r.forma),
+                      valor: reais(r.valorCentavos),
+                    })
+                  "
+                  :loading="abrindoRecibo === r.id"
+                  data-recibo-pagamento
+                  @click="reciboDoPagamento(r)"
+                />
+                <Button
+                  v-if="estornavel(r)"
+                  type="button"
+                  size="small"
+                  severity="secondary"
+                  outlined
+                  icon="ph ph-arrow-counter-clockwise"
+                  :label="t('financeiro.estorno.acao')"
+                  :aria-label="
+                    t('financeiro.estorno.acaoDe', {
+                      forma: rotulos.forma(r.forma),
+                      valor: reais(r.valorCentavos),
+                    })
+                  "
+                  data-estornar
+                  @click="estornar(r)"
+                />
+              </span>
             </li>
           </ul>
         </section>
@@ -872,10 +922,12 @@ function aoMudar(novo: ResumoDaConta) {
   gap: 0.75rem;
 }
 
-/* O "Estornar" vai embaixo da data: os valores ficam alinhados à direita em toda linha. */
-.ct__pagamento > .p-button {
+/* "Recibo" e "Estornar" vão embaixo da data: os valores ficam alinhados à direita em toda linha. */
+.ct__acoes-do-pagamento {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
   grid-column: 1;
-  justify-self: start;
 }
 
 .ct__cancelar {

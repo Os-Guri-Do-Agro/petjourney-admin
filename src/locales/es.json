@@ -17490,6 +17490,11 @@
       "caixas": "Cajas",
       "caixasDica": "Abiertas ahora: {abertos} · esperando revisión: {conferir}",
       "paraConferir": "{n} para revisar | {n} para revisar"
+    },
+    "recibo": {
+      "botao": "Recibo",
+      "doPagamento": "Recibo del pago en {forma} de {valor}",
+      "erro": "No se pudo abrir el recibo."
     }
   }
 }

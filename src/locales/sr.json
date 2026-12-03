@@ -17490,6 +17490,11 @@
       "caixas": "Kase",
       "caixasDica": "Otvorenih sada: {abertos} · čeka proveru: {conferir}",
       "paraConferir": "{n} za proveru | {n} za proveru | {n} za proveru"
+    },
+    "recibo": {
+      "botao": "Priznanica",
+      "doPagamento": "Priznanica za uplatu ({forma}) od {valor}",
+      "erro": "Nije moguće otvoriti priznanicu."
     }
   }
 }

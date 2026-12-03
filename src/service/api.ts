@@ -203,8 +203,52 @@ async function chamar(endpoint: string, init: RequestInit) {
   } catch (err) {
     if (err instanceof DOMException && err.name === 'AbortError') throw err
 
-    throw new ApiError(String(i18n.global.t('errors.api.semConexao')), 0, 'NETWORK_ERROR', 'SEM_CONEXAO')
+    throw new ApiError(
+      String(i18n.global.t('errors.api.semConexao')),
+      0,
+      'NETWORK_ERROR',
+      'SEM_CONEXAO',
+    )
   }
+}
+
+/**
+ * A resposta de erro vira `ApiError` (com a frase da API, o `codigo`, o `reason` e os detalhes);
+ * o 401 sem `manterSessaoEm401` derruba a sessão. Serve ao JSON e ao arquivo.
+ */
+async function falhou(
+  response: Response,
+  token: string | null,
+  opcoes?: ApiFetchOpcoes,
+): Promise<never> {
+  const errorBody = isJsonResponse(response) ? await response.json().catch(() => null) : null
+
+  const manterSessao =
+    typeof opcoes?.manterSessaoEm401 === 'function'
+      ? opcoes.manterSessaoEm401(
+          typeof errorBody?.codigo === 'string' ? errorBody.codigo : undefined,
+        )
+      : opcoes?.manterSessaoEm401
+
+  if (response.status === 401 && !manterSessao) {
+    clearAuthSession()
+
+    /* Só quem tinha sessão perde a sessão: o 401 do login (senha errada) não é queda. */
+    if (token && typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent(EVENTO_SESSAO_EXPIRADA))
+    }
+  }
+
+  throw new ApiError(
+    mensagemDoErro(response.status, errorBody),
+    response.status,
+    errorBody?.error,
+    typeof errorBody?.reason === 'string' ? errorBody.reason : undefined,
+    {
+      codigo: typeof errorBody?.codigo === 'string' ? errorBody.codigo : undefined,
+      detalhes: detalhesDoErro(errorBody),
+    },
+  )
 }
 
 export async function apiFetch<T>(
@@ -233,36 +277,7 @@ export async function apiFetch<T>(
   const init: RequestInit = { ...options, headers }
   const response = await chamar(endpoint, init)
 
-  if (!response.ok) {
-    const errorBody = isJsonResponse(response) ? await response.json().catch(() => null) : null
-
-    const manterSessao =
-      typeof opcoes?.manterSessaoEm401 === 'function'
-        ? opcoes.manterSessaoEm401(
-            typeof errorBody?.codigo === 'string' ? errorBody.codigo : undefined,
-          )
-        : opcoes?.manterSessaoEm401
-
-    if (response.status === 401 && !manterSessao) {
-      clearAuthSession()
-
-      /* Só quem tinha sessão perde a sessão: o 401 do login (senha errada) não é queda. */
-      if (token && typeof window !== 'undefined') {
-        window.dispatchEvent(new CustomEvent(EVENTO_SESSAO_EXPIRADA))
-      }
-    }
-
-    throw new ApiError(
-      mensagemDoErro(response.status, errorBody),
-      response.status,
-      errorBody?.error,
-      typeof errorBody?.reason === 'string' ? errorBody.reason : undefined,
-      {
-        codigo: typeof errorBody?.codigo === 'string' ? errorBody.codigo : undefined,
-        detalhes: detalhesDoErro(errorBody),
-      },
-    )
-  }
+  if (!response.ok) await falhou(response, token, opcoes)
 
   if (hasNoBody(response)) {
     return undefined as T
@@ -279,4 +294,27 @@ export async function apiFetch<T>(
   }
 
   return response.json() as Promise<T>
+}
+
+/**
+ * O arquivo que a API devolve direto (o PDF do recibo, por exemplo), baixado com o token: vira um
+ * `Blob` para `URL.createObjectURL`. Link direto não leva o token; por isso o fetch.
+ */
+export async function apiFetchArquivo(endpoint: string, options?: RequestInit): Promise<Blob> {
+  const token = getAccessToken()
+  const headers = new Headers(options?.headers)
+
+  if (token) {
+    headers.set('Authorization', `Bearer ${token}`)
+  }
+
+  if (!headers.has('Accept-Language')) {
+    headers.set('Accept-Language', acceptLanguage())
+  }
+
+  const response = await chamar(endpoint, { ...options, headers })
+
+  if (!response.ok) await falhou(response, token)
+
+  return response.blob()
 }

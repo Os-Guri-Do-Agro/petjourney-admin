@@ -17490,6 +17490,11 @@
       "caixas": "Tills",
       "caixasDica": "Open now: {abertos} · waiting for review: {conferir}",
       "paraConferir": "{n} to review | {n} to review"
+    },
+    "recibo": {
+      "botao": "Receipt",
+      "doPagamento": "Receipt for the {forma} payment of {valor}",
+      "erro": "Couldn't open the receipt."
     }
   }
 }

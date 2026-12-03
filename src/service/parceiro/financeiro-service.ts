@@ -8,7 +8,7 @@
  *   clínica.
  * - A mensagem do erro (`message`) já vem no idioma do pedido; a tela decide pelo `codigo`.
  */
-import { apiFetch } from '../api'
+import { apiFetch, apiFetchArquivo } from '../api'
 import type { ApiEnvelope } from '../api-envelope'
 import type {
   AbrirCaixaDto,
@@ -910,5 +910,25 @@ export function obterResumoDoDia(dia: string | null, params?: ParceiroQuery) {
     apiFetch<ApiEnvelope<ResumoDoDia>>(
       comQuery(`${FINANCEIRO}/resumo-do-dia`, { parceiroId: params?.parceiroId, dia }),
     ),
+  )
+}
+
+/* ------------------------------------------------------------------------------------ recibo */
+
+/**
+ * `GET /financeiro/comandas/:id/recibo` (caixa.operar): o PDF do recibo da conta (itens, pagamentos
+ * com o estornado marcado, parcelas; nunca custo). O idioma segue o `Accept-Language`.
+ */
+export function baixarReciboDaConta(id: string, params?: ParceiroQuery) {
+  return apiFetchArquivo(doParceiro(daConta(id, '/recibo'), params))
+}
+
+/**
+ * `GET /financeiro/recebimentos/:id/recibo` (caixa.operar): o PDF de UM pagamento ("Recebemos de
+ * Fulano o valor de…"). O id de um estorno dá o recibo do pagamento original, marcado como estornado.
+ */
+export function baixarReciboDoPagamento(id: string, params?: ParceiroQuery) {
+  return apiFetchArquivo(
+    doParceiro(`${FINANCEIRO}/recebimentos/${encodeURIComponent(id)}/recibo`, params),
   )
 }

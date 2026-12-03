@@ -29,6 +29,8 @@ const servico = vi.hoisted(() => ({
   tirarItemDaConta: vi.fn<Servico['tirarItemDaConta']>(),
   lancarItens: vi.fn<Servico['lancarItens']>(),
   listarPrecos: vi.fn<Servico['listarPrecos']>(),
+  baixarReciboDaConta: vi.fn<Servico['baixarReciboDaConta']>(),
+  baixarReciboDoPagamento: vi.fn<Servico['baixarReciboDoPagamento']>(),
 }))
 
 vi.mock('@/service/parceiro/financeiro-service', async (importOriginal) => ({
@@ -439,5 +441,74 @@ describe('cancelar a conta (PJ-U19V0Y)', () => {
     expect(tela.text()).not.toContain('Falta receber')
     expect(tela.text()).toContain('cancelada em')
     expect(tela.text()).toContain('Conta aberta por engano')
+  })
+})
+
+describe('recibo (PJ-SZUKG4)', () => {
+  it('a conta tem "Recibo"; cada pagamento também, menos a linha do estorno', async () => {
+    servico.obterConta.mockResolvedValue(
+      conta({
+        recebimentos: [
+          {
+            id: 'r1',
+            forma: 'PIX',
+            valorCentavos: 3000,
+            trocoCentavos: 0,
+            parcelas: 1,
+            bandeira: null,
+            comandaId: 'c1',
+            parcelaAReceberId: null,
+            estornoDeId: null,
+            estornado: true,
+            competencia: '2026-12-02',
+            registradoEm: '2026-12-02T12:00:00Z',
+          },
+          {
+            id: 'r2',
+            forma: 'PIX',
+            valorCentavos: -3000,
+            trocoCentavos: 0,
+            parcelas: 1,
+            bandeira: null,
+            comandaId: 'c1',
+            parcelaAReceberId: null,
+            estornoDeId: 'r1',
+            estornado: false,
+            competencia: '2026-12-02',
+            registradoEm: '2026-12-02T12:05:00Z',
+          },
+        ] as Conta['recebimentos'],
+      }),
+    )
+
+    const tela = mount(ContaDoCliente, { props: { id: 'c1' }, global })
+    montados.push(tela)
+    await flushPromises()
+
+    expect(tela.find('[data-recibo-conta]').exists()).toBe(true)
+    expect(tela.findAll('[data-recibo-pagamento]')).toHaveLength(1)
+  })
+
+  it('o recibo abre o PDF baixado com o token numa aba nova', async () => {
+    servico.obterConta.mockResolvedValue(conta())
+    servico.baixarReciboDaConta.mockResolvedValue(new Blob(['%PDF'], { type: 'application/pdf' }))
+    const aba = { location: { href: '' }, close: vi.fn<() => void>() }
+    vi.spyOn(window, 'open').mockReturnValue(aba as unknown as Window)
+    const criar = vi.fn<(b: Blob) => string>(() => 'blob:recibo')
+    vi.stubGlobal(
+      'URL',
+      Object.assign(URL, { createObjectURL: criar, revokeObjectURL: vi.fn<() => void>() }),
+    )
+
+    const tela = mount(ContaDoCliente, { props: { id: 'c1' }, global })
+    montados.push(tela)
+    await flushPromises()
+
+    await tela.find('[data-recibo-conta]').trigger('click')
+    await flushPromises()
+
+    expect(servico.baixarReciboDaConta).toHaveBeenCalledWith('c1', { parceiroId: 'p1' })
+    expect(criar).toHaveBeenCalled()
+    expect(aba.location.href).toBe('blob:recibo')
   })
 })

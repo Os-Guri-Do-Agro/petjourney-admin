@@ -50,7 +50,10 @@ describe('apiFetch', () => {
 
   it('sem rede: a frase da casa no lugar do "Failed to fetch" do navegador', async () => {
     const { apiFetch, ApiError } = await loadApi('https://api.exemplo.test')
-    vi.stubGlobal('fetch', vi.fn<typeof fetch>().mockRejectedValue(new TypeError('Failed to fetch')))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn<typeof fetch>().mockRejectedValue(new TypeError('Failed to fetch')),
+    )
 
     const erro = await apiFetch('/clinica/pacientes').catch((e: unknown) => e)
 
@@ -95,16 +98,21 @@ describe('apiFetch', () => {
     const { apiFetch } = await loadApi('https://api.exemplo.test')
     mockFetch(new Response(null, { status: 204 }))
 
-    await expect(apiFetch('/parceiro/portal/equipe/1', { method: 'DELETE' })).resolves.toBeUndefined()
+    await expect(
+      apiFetch('/parceiro/portal/equipe/1', { method: 'DELETE' }),
+    ).resolves.toBeUndefined()
   })
 
   it('usa a message do backend quando o erro vem em JSON', async () => {
     const { apiFetch } = await loadApi('https://api.exemplo.test')
     mockFetch(
-      new Response(JSON.stringify({ message: 'Credenciais inválidas', reason: 'INVALID_CREDENTIALS' }), {
-        status: 401,
-        headers: JSON_HEADERS,
-      }),
+      new Response(
+        JSON.stringify({ message: 'Credenciais inválidas', reason: 'INVALID_CREDENTIALS' }),
+        {
+          status: 401,
+          headers: JSON_HEADERS,
+        },
+      ),
     )
 
     await expect(apiFetch('/auth/login')).rejects.toMatchObject({
@@ -306,5 +314,40 @@ describe('apiFetch — 401 com sessão aberta', () => {
 
     expect(ouvinte).not.toHaveBeenCalled()
     window.removeEventListener(EVENTO_SESSAO_EXPIRADA, ouvinte)
+  })
+})
+
+describe('apiFetchArquivo (o PDF do recibo, PJ-SZUKG4)', () => {
+  it('baixa o arquivo com o token e o idioma, e devolve o Blob', async () => {
+    const token = `x.${btoa(JSON.stringify({ userId: 'u-1', exp: 4102444800 }))}.y`
+    localStorage.setItem('access_token', token)
+    const { apiFetchArquivo } = await loadApi('https://api.exemplo.test')
+    const fetchMock = mockFetch(
+      new Response('%PDF-1.7', { headers: { 'content-type': 'application/pdf' } }),
+    )
+
+    const pdf = await apiFetchArquivo('/parceiro/portal/financeiro/comandas/c1/recibo')
+
+    expect(await pdf.text()).toBe('%PDF-1.7')
+    const [url, init] = fetchMock.mock.calls[0]!
+    expect(url).toBe('https://api.exemplo.test/parceiro/portal/financeiro/comandas/c1/recibo')
+    const headers = new Headers(init?.headers)
+    expect(headers.get('Authorization')).toBe(`Bearer ${token}`)
+    expect(headers.get('Accept-Language')).toBeTruthy()
+  })
+
+  it('a recusa da API vira ApiError com o código, como no JSON', async () => {
+    const { apiFetchArquivo, ApiError } = await loadApi('https://api.exemplo.test')
+    mockFetch(
+      new Response(
+        JSON.stringify({ message: 'Muitos recibos sendo gerados.', codigo: 'RECIBO_OCUPADO' }),
+        { status: 503, headers: JSON_HEADERS },
+      ),
+    )
+
+    const erro = await apiFetchArquivo('/recibo').catch((e: unknown) => e)
+
+    expect(erro).toBeInstanceOf(ApiError)
+    expect(erro).toMatchObject({ statusCode: 503, codigo: 'RECIBO_OCUPADO' })
   })
 })
