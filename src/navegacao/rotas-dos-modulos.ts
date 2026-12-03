@@ -212,6 +212,16 @@ export const ROTAS_DOS_MODULOS: readonly RotaDeModulo[] = [
     permissao: 'caixa.operar',
     integrada: true,
   },
+  /*
+   * Os preços do atendimento e das vacinas (guia "financeiro integrado"): ligar cada tipo de
+   * atendimento e cada vacina a um item da tabela é de quem gere preços (financeiro, gestão e dono).
+   */
+  {
+    prefixo: '/clinica/caixa/precos-do-atendimento',
+    modulo: 'QUALQUER',
+    permissao: 'precos.gerir',
+    integrada: true,
+  },
   /* A gestão do dinheiro pela API: com `financeiro.ler` (financeiro e dono), Clínica ou Hotel. */
   {
     prefixo: '/clinica/financeiro/caixa-e-banco',

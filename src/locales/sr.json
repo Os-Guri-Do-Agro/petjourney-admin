@@ -10303,7 +10303,8 @@
       "precos": "Cene",
       "caixaEBanco": "Kasa i banka",
       "meuCaixa": "Moja kasa",
-      "contasDoCaixa": "Računi"
+      "contasDoCaixa": "Računi",
+      "precosDoAtendimento": "Cene pregleda"
     },
     "abasAria": "Ekrani: {destino}",
     "secoes": {
@@ -17186,6 +17187,50 @@
         "reativar": "Ponovo aktiviraj ključ",
         "abrirExistente": "Otvori postojeći ključ",
         "cadastrar": "Dodaj ključ"
+      }
+    },
+    "precosDoAtendimento": {
+      "resumo": "Cena koja sama ulazi u račun kada se pregled otvori i kada se vakcina da.",
+      "abrirTabela": "Cenovnik",
+      "erro": "Nije moguće učitati cene pregleda.",
+      "erroAoLigar": "Nije moguće sačuvati ovu cenu. Pokušajte ponovo.",
+      "erros": {
+        "itemJaLigado": "Ova stavka već naplaćuje {alvo}. Prvo je tamo odvežite.",
+        "itemJaLigadoSemNome": "Ova stavka već naplaćuje drugi pregled ili vakcinu. Prvo je tamo odvežite.",
+        "tipoDoItemAtendimento": "Ova stavka ne odgovara pregledu: izaberite uslugu, proceduru ili stavku tipa ostalo.",
+        "tipoDoItemVacina": "Ova stavka ne odgovara vakcini: izaberite stavku tipa vakcina.",
+        "alvoJaLigado": "Neko je upravo promenio ovu cenu. Osvežite da vidite kako je ostalo."
+      },
+      "ficouSemPreco": "{nome} je sada bez cene: ulazi po R$ 0.",
+      "ligado": "{nome} ulazi u račun po {preco}.",
+      "entraA": "Ulazi u račun po {preco}",
+      "semPreco": "Bez cene: ulazi po R$ 0",
+      "contagemSemPreco": "Bez cene: {n}",
+      "desativado": "Neaktivno",
+      "escolher": "Izaberite stavku",
+      "buscarItem": "Pretraži stavku",
+      "nadaNaBusca": "Nema stavke sa tim nazivom.",
+      "itemDe": "Stavka koja naplaćuje {nome}",
+      "jaCobra": "Već naplaćuje {alvo}",
+      "soltar": "Odveži",
+      "soltarDe": "Odveži cenu za {nome}",
+      "recarregar": "Osveži",
+      "cadastrarNaTabela": "Dodaj u cenovnik",
+      "tipos": {
+        "titulo": "Vrste pregleda",
+        "descricao": "Stavka koja ulazi u račun kada se pregled otvori.",
+        "vazio": "Klinika još nema vrste pregleda. Prave se u podešavanjima rasporeda.",
+        "semItens": "Cenovnik još nema uslugu, proceduru ili ostalo za povezivanje ovde."
+      },
+      "vacinas": {
+        "titulo": "Vakcine",
+        "descricao": "Stavka koja ulazi u račun kada se vakcina da.",
+        "vazio": "Nema aktivnih vakcina u klinici.",
+        "semItens": "Cenovnik još nema stavku tipa vakcina."
+      },
+      "vazio": {
+        "titulo": "Još nema šta da se poveže",
+        "texto": "Kada klinika bude imala vrste pregleda i vakcine, svaka ovde dobija stavku iz cenovnika koja je naplaćuje."
       }
     }
   }

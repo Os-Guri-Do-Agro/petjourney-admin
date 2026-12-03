@@ -10303,7 +10303,8 @@
       "precos": "Prices",
       "caixaEBanco": "Cash and bank",
       "meuCaixa": "My till",
-      "contasDoCaixa": "Bills"
+      "contasDoCaixa": "Bills",
+      "precosDoAtendimento": "Visit prices"
     },
     "abasAria": "{destino} screens",
     "secoes": {
@@ -17186,6 +17187,50 @@
         "reativar": "Reactivate key",
         "abrirExistente": "Open the existing key",
         "cadastrar": "Add key"
+      }
+    },
+    "precosDoAtendimento": {
+      "resumo": "The price that goes on the bill by itself when a visit opens and when a vaccine is given.",
+      "abrirTabela": "Price list",
+      "erro": "Couldn't load the visit prices.",
+      "erroAoLigar": "Couldn't save this price. Try again.",
+      "erros": {
+        "itemJaLigado": "This item already charges {alvo}. Unlink it there first.",
+        "itemJaLigadoSemNome": "This item already charges another visit type or vaccine. Unlink it there first.",
+        "tipoDoItemAtendimento": "This item doesn't fit a visit type: pick a service, a procedure or an item of type other.",
+        "tipoDoItemVacina": "This item doesn't fit a vaccine: pick an item of type vaccine.",
+        "alvoJaLigado": "Someone changed this price a moment ago. Reload to see how it ended up."
+      },
+      "ficouSemPreco": "{nome} has no price now: it goes on at R$ 0.",
+      "ligado": "{nome} goes on the bill at {preco}.",
+      "entraA": "Goes on the bill at {preco}",
+      "semPreco": "No price: goes on at R$ 0",
+      "contagemSemPreco": "{n} without a price",
+      "desativado": "Inactive",
+      "escolher": "Choose the item",
+      "buscarItem": "Search item",
+      "nadaNaBusca": "No item with that name.",
+      "itemDe": "Item that charges {nome}",
+      "jaCobra": "Already charges {alvo}",
+      "soltar": "Unlink",
+      "soltarDe": "Unlink the price of {nome}",
+      "recarregar": "Reload",
+      "cadastrarNaTabela": "Add to the price list",
+      "tipos": {
+        "titulo": "Visit types",
+        "descricao": "The item that goes on the bill when the visit opens.",
+        "vazio": "The clinic has no visit types yet. They are created in the schedule settings.",
+        "semItens": "The price list has no service, procedure or other item to link here yet."
+      },
+      "vacinas": {
+        "titulo": "Vaccines",
+        "descricao": "The item that goes on the bill when the vaccine is given.",
+        "vazio": "No active vaccines at the clinic.",
+        "semItens": "The price list has no item of type vaccine yet."
+      },
+      "vazio": {
+        "titulo": "Nothing to link yet",
+        "texto": "Once the clinic has visit types and vaccines, each one gets here the price list item that charges it."
       }
     }
   }

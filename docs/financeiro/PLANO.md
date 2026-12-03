@@ -43,10 +43,10 @@ textos em `financeiro.*` nos 6 idiomas.
 | 8 | PJ-5WR5ZA | Desconto na conta com teto (10%) e pedido ao financeiro | Feito, em teste |
 | 9 | PJ-0FJ03J | Retirar da gaveta (sangria) e reforçar a gaveta (suprimento) no Meu caixa | Feito, em teste |
 | 10 | PJ-EZCHJX | Chaves Pix da clínica na Configuração do financeiro (só o dono cadastra e troca a padrão) | Feito, em teste |
+| 11 | PJ-HLUNUW | Caixa › Preços do atendimento: cada tipo de atendimento e cada vacina ligado a um item da tabela | Feito, em teste |
 
 ## Fila (na ordem das dependências)
 
-11. PJ-HLUNUW ligar tipos de atendimento e vacinas a um preço
 12. PJ-BGISGY botão Conta no atendimento leva ao caixa
 13. PJ-6KH4AI lista de todas as sessões de caixa
 14. PJ-9NOGHV conferir o fechamento do caixa

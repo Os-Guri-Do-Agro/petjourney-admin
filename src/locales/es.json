@@ -10303,7 +10303,8 @@
       "precos": "Precios",
       "caixaEBanco": "Caja y banco",
       "meuCaixa": "Mi caja",
-      "contasDoCaixa": "Cuentas"
+      "contasDoCaixa": "Cuentas",
+      "precosDoAtendimento": "Precios de la atención"
     },
     "abasAria": "Pantallas de {destino}",
     "secoes": {
@@ -17186,6 +17187,50 @@
         "reativar": "Reactivar clave",
         "abrirExistente": "Abrir la clave que ya existe",
         "cadastrar": "Registrar clave"
+      }
+    },
+    "precosDoAtendimento": {
+      "resumo": "El precio que entra solo en la cuenta cuando se abre la atención y cuando se aplica la vacuna.",
+      "abrirTabela": "Tabla de precios",
+      "erro": "No se pudieron cargar los precios de la atención.",
+      "erroAoLigar": "No se pudo guardar este precio. Inténtalo de nuevo.",
+      "erros": {
+        "itemJaLigado": "Este ítem ya cobra {alvo}. Suéltalo allí primero.",
+        "itemJaLigadoSemNome": "Este ítem ya cobra otra atención o vacuna. Suéltalo allí primero.",
+        "tipoDoItemAtendimento": "Este ítem no sirve para atención: elige un servicio, un procedimiento o un ítem de tipo otro.",
+        "tipoDoItemVacina": "Este ítem no sirve para vacuna: elige un ítem de tipo vacuna.",
+        "alvoJaLigado": "Alguien cambió este precio hace un momento. Recarga para ver cómo quedó."
+      },
+      "ficouSemPreco": "{nome} quedó sin precio: entra a R$ 0.",
+      "ligado": "{nome} entra en la cuenta a {preco}.",
+      "entraA": "Entra en la cuenta a {preco}",
+      "semPreco": "Sin precio: entra a R$ 0",
+      "contagemSemPreco": "{n} sin precio",
+      "desativado": "Desactivado",
+      "escolher": "Elegir el ítem",
+      "buscarItem": "Buscar ítem",
+      "nadaNaBusca": "Ningún ítem con ese nombre.",
+      "itemDe": "Ítem que cobra {nome}",
+      "jaCobra": "Ya cobra {alvo}",
+      "soltar": "Soltar",
+      "soltarDe": "Soltar el precio de {nome}",
+      "recarregar": "Recargar",
+      "cadastrarNaTabela": "Registrar en la tabla",
+      "tipos": {
+        "titulo": "Tipos de atención",
+        "descricao": "El ítem que entra en la cuenta cuando se abre la atención.",
+        "vazio": "La clínica aún no tiene tipos de atención. Se crean en la configuración de la agenda.",
+        "semItens": "La tabla de precios aún no tiene servicio, procedimiento u otro para vincular aquí."
+      },
+      "vacinas": {
+        "titulo": "Vacunas",
+        "descricao": "El ítem que entra en la cuenta cuando se aplica la vacuna.",
+        "vazio": "Ninguna vacuna activa en la clínica.",
+        "semItens": "La tabla de precios aún no tiene ítem de tipo vacuna."
+      },
+      "vazio": {
+        "titulo": "Nada para vincular todavía",
+        "texto": "Cuando la clínica tenga tipos de atención y vacunas, cada uno recibe aquí el ítem de la tabla que lo cobra."
       }
     }
   }

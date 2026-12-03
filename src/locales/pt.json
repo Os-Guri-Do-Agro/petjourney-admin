@@ -10303,7 +10303,8 @@
       "precos": "Preços",
       "caixaEBanco": "Caixa e banco",
       "meuCaixa": "Meu caixa",
-      "contasDoCaixa": "Contas"
+      "contasDoCaixa": "Contas",
+      "precosDoAtendimento": "Preços do atendimento"
     },
     "abasAria": "Telas de {destino}",
     "secoes": {
@@ -17186,6 +17187,50 @@
         "reativar": "Reativar chave",
         "abrirExistente": "Abrir a chave que já existe",
         "cadastrar": "Cadastrar chave"
+      }
+    },
+    "precosDoAtendimento": {
+      "resumo": "O preço que entra na conta sozinho quando o atendimento abre e quando a vacina é aplicada.",
+      "abrirTabela": "Tabela de preços",
+      "erro": "Não deu para carregar os preços do atendimento.",
+      "erroAoLigar": "Não deu para salvar este preço. Tente de novo.",
+      "erros": {
+        "itemJaLigado": "Este item já cobra {alvo}. Solte lá primeiro.",
+        "itemJaLigadoSemNome": "Este item já cobra outro atendimento ou vacina. Solte lá primeiro.",
+        "tipoDoItemAtendimento": "Este item não serve para atendimento: escolha um serviço, um procedimento ou um item do tipo outro.",
+        "tipoDoItemVacina": "Este item não serve para vacina: escolha um item do tipo vacina.",
+        "alvoJaLigado": "Alguém mudou este preço agora há pouco. Recarregue para ver como ficou."
+      },
+      "ficouSemPreco": "{nome} ficou sem preço: entra a R$ 0.",
+      "ligado": "{nome} entra na conta a {preco}.",
+      "entraA": "Entra na conta a {preco}",
+      "semPreco": "Sem preço: entra a R$ 0",
+      "contagemSemPreco": "{n} sem preço",
+      "desativado": "Desativado",
+      "escolher": "Escolher o item",
+      "buscarItem": "Buscar item",
+      "nadaNaBusca": "Nenhum item com esse nome.",
+      "itemDe": "Item que cobra {nome}",
+      "jaCobra": "Já cobra {alvo}",
+      "soltar": "Soltar",
+      "soltarDe": "Soltar o preço de {nome}",
+      "recarregar": "Recarregar",
+      "cadastrarNaTabela": "Cadastrar na tabela",
+      "tipos": {
+        "titulo": "Tipos de atendimento",
+        "descricao": "O item que entra na conta quando o atendimento abre.",
+        "vazio": "A clínica ainda não tem tipos de atendimento. Eles são criados na configuração da agenda.",
+        "semItens": "A tabela de preços ainda não tem serviço, procedimento ou outro para ligar aqui."
+      },
+      "vacinas": {
+        "titulo": "Vacinas",
+        "descricao": "O item que entra na conta quando a vacina é aplicada.",
+        "vazio": "Nenhuma vacina ativa na clínica.",
+        "semItens": "A tabela de preços ainda não tem item do tipo vacina."
+      },
+      "vazio": {
+        "titulo": "Nada para ligar ainda",
+        "texto": "Quando a clínica tiver tipos de atendimento e vacinas, cada um ganha aqui o item da tabela que cobra."
       }
     }
   }
