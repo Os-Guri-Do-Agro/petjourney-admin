@@ -16637,7 +16637,8 @@
       "botao": "Configurar las finanzas",
       "abas": {
         "maquininhas": "Terminales",
-        "pix": "Claves Pix"
+        "pix": "Claves Pix",
+        "categorias": "Plan de cuentas"
       }
     },
     "adquirentes": {
@@ -17657,6 +17658,78 @@
       "falta": "Falta {valor}",
       "paga": "Pagada",
       "abrir": "Abrir la cuenta"
+    },
+    "planoDeContas": {
+      "nova": "Nueva categoría",
+      "adicionar": "Agregar",
+      "adicionarEm": "Agregar en {grupo}",
+      "editarNome": "Editar {nome}",
+      "sistema": "Categoría del sistema: cambia el nombre, pero no el grupo, y no se desactiva.",
+      "dica": "El candado marca las categorías que el sistema usa solo (ingresos, comisión de tarjeta, repasse, alquiler): cambian de nombre, pero no de grupo, y no se desactivan.",
+      "erro": "No se pudo cargar el plan de cuentas.",
+      "grupos": {
+        "RECEITA": {
+          "titulo": "Ingresos",
+          "descricao": "Lo que factura la clínica: consultas, vacunas, productos, hotel."
+        },
+        "CUSTO": {
+          "titulo": "Costos",
+          "descricao": "El gasto que acompaña cada venta: productos, vacunas, repasse a profesionales."
+        },
+        "DESPESA_FIXA": {
+          "titulo": "Gastos fijos",
+          "descricao": "Lo que se paga cada mes, con movimiento o sin él: alquiler, sueldos, sistemas."
+        },
+        "DESPESA_VARIAVEL": {
+          "titulo": "Gastos variables",
+          "descricao": "Lo que sube y baja con el movimiento: comisiones de tarjeta, materiales, faltantes de caja."
+        },
+        "IMPOSTO": {
+          "titulo": "Impuestos",
+          "descricao": "Los impuestos sobre lo que factura la clínica."
+        },
+        "FORA_DO_RESULTADO": {
+          "titulo": "Fuera del resultado",
+          "descricao": "Dinero que entra o sale sin ser ingreso ni gasto: socios, préstamos, transferencias."
+        }
+      },
+      "gaveta": {
+        "novaTitulo": "Nueva categoría",
+        "novaSubTitulo": "Nueva subcategoría",
+        "editarTitulo": "Editar categoría",
+        "nome": "Nombre",
+        "nomeExemplo": "Ej.: Material de limpieza",
+        "nomeObrigatorio": "Escribe el nombre.",
+        "grupo": "Grupo en el resultado",
+        "grupoEscolha": "Elige el grupo",
+        "grupoObrigatorio": "Elige el grupo.",
+        "grupoFixoSistema": "El grupo de una categoría del sistema no cambia.",
+        "grupoFixoSub": "Tiene subcategorías: el grupo no cambia.",
+        "pai": "Subcategoría de",
+        "principal": "Ninguna: es una categoría principal",
+        "paiDica": "Un solo nivel: la subcategoría queda dentro de una categoría principal del mismo grupo.",
+        "paiFixo": "Tiene subcategorías: sigue como categoría principal.",
+        "emUsoDica": "Esta categoría ya se usó: cambiar el grupo cambiaría el resultado de los meses pasados. Crea otra en el grupo nuevo.",
+        "criarOutra": "Crear otra en {grupo}",
+        "criar": "Crear categoría",
+        "criada": "Categoría creada",
+        "salva": "Categoría guardada",
+        "desativar": "Desactivar",
+        "reativar": "Reactivar",
+        "desativarDica": "Desactivada, no aparece para elegir en las cuentas nuevas; lo ya registrado sigue en ella.",
+        "reativarDica": "Reactivada, vuelve a aparecer para elegir en las cuentas.",
+        "desativarSubPrimeiro": "Desactiva las subcategorías antes de desactivar esta.",
+        "desativadaAviso": "Categoría desactivada",
+        "reativadaAviso": "Categoría reactivada",
+        "erroAoSalvar": "No se pudo guardar la categoría."
+      },
+      "motivo": {
+        "NIVEL": "Un solo nivel: la subcategoría queda dentro de una categoría principal, no de otra subcategoría.",
+        "OUTRO_GRUPO": "La categoría principal tiene que ser del mismo grupo.",
+        "INATIVA": "La categoría principal está desactivada: reactívala o elige otra.",
+        "SISTEMA": "Categoría del sistema: solo cambia el nombre.",
+        "TEM_SUBCATEGORIAS": "Tiene subcategorías: cámbialas o desactívalas antes."
+      }
     }
   }
 }

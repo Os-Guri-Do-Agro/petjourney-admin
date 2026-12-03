@@ -5,6 +5,7 @@
  *
  * - Maquininhas (PJ-MZFI6G): as maquininhas de cartão e a grade de taxas de cada uma.
  * - Chaves Pix (PJ-EZCHJX): a chave da clínica para o Pix; cadastrar e trocar a padrão é do DONO.
+ * - Plano de contas (PJ-H2SV2Y): as categorias de cada grupo do DRE, com uma subcategoria por nível.
  *
  * Ler é `financeiro.ler`; cadastrar e mudar, `financeiro.gerir` (cada aba decide os botões).
  */
@@ -15,16 +16,18 @@ import { useRoute, useRouter } from 'vue-router'
 
 import ChavesPixDoFinanceiro from '@/components/financeiro/ChavesPixDoFinanceiro.vue'
 import MaquininhasDoFinanceiro from '@/components/financeiro/MaquininhasDoFinanceiro.vue'
+import PlanoDeContas from '@/components/financeiro/PlanoDeContas.vue'
 import UiPagina from '@/components/ui/UiPagina.vue'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import type { Aba } from '@/navegacao/espacos'
 
-const ABAS = ['maquininhas', 'pix'] as const
+const ABAS = ['maquininhas', 'pix', 'categorias'] as const
 type AbaDaTela = (typeof ABAS)[number]
 
 const ICONE: Record<AbaDaTela, string> = {
   maquininhas: 'ph ph-credit-card',
   pix: 'ph ph-pix-logo',
+  categorias: 'ph ph-tree-structure',
 }
 
 const CAMINHO = '/clinica/financeiro/configuracao'
@@ -38,6 +41,7 @@ const podeGerir = computed(() => store.temPermissao('financeiro.gerir'))
 
 const maquininhas = ref<InstanceType<typeof MaquininhasDoFinanceiro> | null>(null)
 const chavesPix = ref<InstanceType<typeof ChavesPixDoFinanceiro> | null>(null)
+const planoDeContas = ref<InstanceType<typeof PlanoDeContas> | null>(null)
 
 const abaAtual = computed<AbaDaTela>(() => {
   const pedida = route.query.aba
@@ -86,6 +90,14 @@ const abas = computed<Aba[]>(() =>
         :label="t('financeiro.pix.chaves.nova')"
         @click="chavesPix?.novaChave()"
       />
+      <Button
+        v-if="abaAtual === 'categorias'"
+        type="button"
+        icon="ph ph-plus"
+        :label="t('financeiro.planoDeContas.nova')"
+        data-nova-categoria
+        @click="planoDeContas?.novaCategoria()"
+      />
     </template>
 
     <MaquininhasDoFinanceiro
@@ -94,5 +106,10 @@ const abas = computed<Aba[]>(() =>
       :pode-gerir="podeGerir"
     />
     <ChavesPixDoFinanceiro v-else-if="abaAtual === 'pix'" ref="chavesPix" :pode-gerir="podeGerir" />
+    <PlanoDeContas
+      v-else-if="abaAtual === 'categorias'"
+      ref="planoDeContas"
+      :pode-gerir="podeGerir"
+    />
   </UiPagina>
 </template>

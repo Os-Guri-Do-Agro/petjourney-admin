@@ -16637,7 +16637,8 @@
       "botao": "Configurar o financeiro",
       "abas": {
         "maquininhas": "Maquininhas",
-        "pix": "Chaves Pix"
+        "pix": "Chaves Pix",
+        "categorias": "Plano de contas"
       }
     },
     "adquirentes": {
@@ -17657,6 +17658,78 @@
       "falta": "Falta {valor}",
       "paga": "Paga",
       "abrir": "Abrir a conta"
+    },
+    "planoDeContas": {
+      "nova": "Nova categoria",
+      "adicionar": "Adicionar",
+      "adicionarEm": "Adicionar em {grupo}",
+      "editarNome": "Editar {nome}",
+      "sistema": "Categoria do sistema: muda o nome, mas não o grupo, e não se desativa.",
+      "dica": "O cadeado marca as categorias que o sistema usa sozinho (receitas, taxa de cartão, repasse, aluguel): elas mudam de nome, mas não de grupo, e não se desativam.",
+      "erro": "Não deu para carregar o plano de contas.",
+      "grupos": {
+        "RECEITA": {
+          "titulo": "Receitas",
+          "descricao": "O que a clínica fatura: consultas, vacinas, produtos, hotel."
+        },
+        "CUSTO": {
+          "titulo": "Custos",
+          "descricao": "O gasto que acompanha cada venda: produtos, vacinas, repasse a profissionais."
+        },
+        "DESPESA_FIXA": {
+          "titulo": "Despesas fixas",
+          "descricao": "O que se paga todo mês, com movimento ou sem: aluguel, salários, sistemas."
+        },
+        "DESPESA_VARIAVEL": {
+          "titulo": "Despesas variáveis",
+          "descricao": "O que sobe e desce com o movimento: taxas de cartão, material, quebra de caixa."
+        },
+        "IMPOSTO": {
+          "titulo": "Impostos",
+          "descricao": "Os impostos sobre o que a clínica fatura."
+        },
+        "FORA_DO_RESULTADO": {
+          "titulo": "Fora do resultado",
+          "descricao": "Dinheiro que entra ou sai sem ser receita nem despesa: sócio, empréstimo, transferência."
+        }
+      },
+      "gaveta": {
+        "novaTitulo": "Nova categoria",
+        "novaSubTitulo": "Nova subcategoria",
+        "editarTitulo": "Editar categoria",
+        "nome": "Nome",
+        "nomeExemplo": "Ex.: Material de limpeza",
+        "nomeObrigatorio": "Escreva o nome.",
+        "grupo": "Grupo no resultado (DRE)",
+        "grupoEscolha": "Escolha o grupo",
+        "grupoObrigatorio": "Escolha o grupo.",
+        "grupoFixoSistema": "O grupo de uma categoria do sistema não muda.",
+        "grupoFixoSub": "Tem subcategorias: o grupo não muda.",
+        "pai": "Subcategoria de",
+        "principal": "Nenhuma: é uma categoria principal",
+        "paiDica": "Um nível só: a subcategoria fica dentro de uma categoria principal do mesmo grupo.",
+        "paiFixo": "Tem subcategorias: continua como categoria principal.",
+        "emUsoDica": "Esta categoria já foi usada: trocar o grupo mudaria o resultado dos meses passados. Crie outra no grupo novo.",
+        "criarOutra": "Criar outra em {grupo}",
+        "criar": "Criar categoria",
+        "criada": "Categoria criada",
+        "salva": "Categoria salva",
+        "desativar": "Desativar",
+        "reativar": "Reativar",
+        "desativarDica": "Desativada, não aparece para escolher nas contas novas; o que já foi lançado continua nela.",
+        "reativarDica": "Reativada, volta a aparecer para escolher nas contas.",
+        "desativarSubPrimeiro": "Desative as subcategorias antes de desativar esta.",
+        "desativadaAviso": "Categoria desativada",
+        "reativadaAviso": "Categoria reativada",
+        "erroAoSalvar": "Não deu para salvar a categoria."
+      },
+      "motivo": {
+        "NIVEL": "Um nível só: a subcategoria fica dentro de uma categoria principal, não de outra subcategoria.",
+        "OUTRO_GRUPO": "A categoria principal precisa ser do mesmo grupo.",
+        "INATIVA": "A categoria principal está desativada: reative-a ou escolha outra.",
+        "SISTEMA": "Categoria do sistema: só o nome muda.",
+        "TEM_SUBCATEGORIAS": "Tem subcategorias: mude ou desative as subcategorias antes."
+      }
     }
   }
 }

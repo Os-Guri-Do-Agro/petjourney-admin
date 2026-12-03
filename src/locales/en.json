@@ -16637,7 +16637,8 @@
       "botao": "Finance settings",
       "abas": {
         "maquininhas": "Card machines",
-        "pix": "Pix keys"
+        "pix": "Pix keys",
+        "categorias": "Chart of accounts"
       }
     },
     "adquirentes": {
@@ -17657,6 +17658,78 @@
       "falta": "{valor} due",
       "paga": "Paid",
       "abrir": "Open the bill"
+    },
+    "planoDeContas": {
+      "nova": "New category",
+      "adicionar": "Add",
+      "adicionarEm": "Add to {grupo}",
+      "editarNome": "Edit {nome}",
+      "sistema": "System category: you can rename it, but not change its group or deactivate it.",
+      "dica": "The padlock marks the categories the system uses on its own (revenue, card fees, payouts, rent): they can be renamed, but not moved to another group or deactivated.",
+      "erro": "Couldn't load the chart of accounts.",
+      "grupos": {
+        "RECEITA": {
+          "titulo": "Revenue",
+          "descricao": "What the clinic bills: consultations, vaccines, products, boarding."
+        },
+        "CUSTO": {
+          "titulo": "Costs",
+          "descricao": "The spending that comes with each sale: products, vaccines, professional payouts."
+        },
+        "DESPESA_FIXA": {
+          "titulo": "Fixed expenses",
+          "descricao": "What is paid every month, busy or not: rent, salaries, software."
+        },
+        "DESPESA_VARIAVEL": {
+          "titulo": "Variable expenses",
+          "descricao": "What goes up and down with the workload: card fees, supplies, cash shortages."
+        },
+        "IMPOSTO": {
+          "titulo": "Taxes",
+          "descricao": "Taxes on what the clinic bills."
+        },
+        "FORA_DO_RESULTADO": {
+          "titulo": "Outside the result",
+          "descricao": "Money in or out that is neither revenue nor expense: partners, loans, transfers."
+        }
+      },
+      "gaveta": {
+        "novaTitulo": "New category",
+        "novaSubTitulo": "New subcategory",
+        "editarTitulo": "Edit category",
+        "nome": "Name",
+        "nomeExemplo": "E.g. Cleaning supplies",
+        "nomeObrigatorio": "Enter the name.",
+        "grupo": "Group in the income statement",
+        "grupoEscolha": "Choose the group",
+        "grupoObrigatorio": "Choose the group.",
+        "grupoFixoSistema": "The group of a system category does not change.",
+        "grupoFixoSub": "It has subcategories: the group does not change.",
+        "pai": "Subcategory of",
+        "principal": "None: it is a main category",
+        "paiDica": "One level only: a subcategory sits inside a main category of the same group.",
+        "paiFixo": "It has subcategories: it stays a main category.",
+        "emUsoDica": "This category has already been used: changing its group would change past months. Create another one in the new group.",
+        "criarOutra": "Create another in {grupo}",
+        "criar": "Create category",
+        "criada": "Category created",
+        "salva": "Category saved",
+        "desativar": "Deactivate",
+        "reativar": "Reactivate",
+        "desativarDica": "Once deactivated, it no longer shows up for new entries; what was already recorded stays in it.",
+        "reativarDica": "Once reactivated, it shows up again for new entries.",
+        "desativarSubPrimeiro": "Deactivate the subcategories before deactivating this one.",
+        "desativadaAviso": "Category deactivated",
+        "reativadaAviso": "Category reactivated",
+        "erroAoSalvar": "Couldn't save the category."
+      },
+      "motivo": {
+        "NIVEL": "One level only: a subcategory sits inside a main category, not inside another subcategory.",
+        "OUTRO_GRUPO": "The main category must be in the same group.",
+        "INATIVA": "The main category is deactivated: reactivate it or choose another.",
+        "SISTEMA": "System category: only the name changes.",
+        "TEM_SUBCATEGORIAS": "It has subcategories: change or deactivate them first."
+      }
     }
   }
 }

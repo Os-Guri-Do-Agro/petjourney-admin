@@ -16637,7 +16637,8 @@
       "botao": "Podešavanja finansija",
       "abas": {
         "maquininhas": "POS terminali",
-        "pix": "Pix ključevi"
+        "pix": "Pix ključevi",
+        "categorias": "Kontni plan"
       }
     },
     "adquirentes": {
@@ -17657,6 +17658,78 @@
       "falta": "Preostalo {valor}",
       "paga": "Plaćen",
       "abrir": "Otvori račun"
+    },
+    "planoDeContas": {
+      "nova": "Nova kategorija",
+      "adicionar": "Dodaj",
+      "adicionarEm": "Dodaj u {grupo}",
+      "editarNome": "Izmeni {nome}",
+      "sistema": "Sistemska kategorija: menja se naziv, ali ne i grupa, i ne može se deaktivirati.",
+      "dica": "Katanac označava kategorije koje sistem sam koristi (prihodi, provizija kartica, isplate, zakup): mogu da promene naziv, ali ne i grupu, i ne mogu se deaktivirati.",
+      "erro": "Nije moguće učitati kontni plan.",
+      "grupos": {
+        "RECEITA": {
+          "titulo": "Prihodi",
+          "descricao": "Ono što klinika naplaćuje: pregledi, vakcine, proizvodi, hotel."
+        },
+        "CUSTO": {
+          "titulo": "Troškovi",
+          "descricao": "Trošak koji prati svaku prodaju: proizvodi, vakcine, isplate stručnjacima."
+        },
+        "DESPESA_FIXA": {
+          "titulo": "Fiksni rashodi",
+          "descricao": "Ono što se plaća svakog meseca, bez obzira na promet: zakup, plate, softver."
+        },
+        "DESPESA_VARIAVEL": {
+          "titulo": "Varijabilni rashodi",
+          "descricao": "Ono što raste i opada s prometom: provizije kartica, materijal, manjak u kasi."
+        },
+        "IMPOSTO": {
+          "titulo": "Porezi",
+          "descricao": "Porezi na ono što klinika naplaćuje."
+        },
+        "FORA_DO_RESULTADO": {
+          "titulo": "Van rezultata",
+          "descricao": "Novac koji ulazi ili izlazi a nije ni prihod ni rashod: vlasnici, zajmovi, prenosi."
+        }
+      },
+      "gaveta": {
+        "novaTitulo": "Nova kategorija",
+        "novaSubTitulo": "Nova potkategorija",
+        "editarTitulo": "Izmena kategorije",
+        "nome": "Naziv",
+        "nomeExemplo": "Npr. Sredstva za čišćenje",
+        "nomeObrigatorio": "Upišite naziv.",
+        "grupo": "Grupa u bilansu uspeha",
+        "grupoEscolha": "Izaberite grupu",
+        "grupoObrigatorio": "Izaberite grupu.",
+        "grupoFixoSistema": "Grupa sistemske kategorije se ne menja.",
+        "grupoFixoSub": "Ima potkategorije: grupa se ne menja.",
+        "pai": "Potkategorija od",
+        "principal": "Nijedna: ovo je glavna kategorija",
+        "paiDica": "Samo jedan nivo: potkategorija je unutar glavne kategorije iste grupe.",
+        "paiFixo": "Ima potkategorije: ostaje glavna kategorija.",
+        "emUsoDica": "Ova kategorija je već korišćena: promena grupe bi promenila rezultat prethodnih meseci. Napravite drugu u novoj grupi.",
+        "criarOutra": "Napravi drugu u grupi {grupo}",
+        "criar": "Napravi kategoriju",
+        "criada": "Kategorija je napravljena",
+        "salva": "Kategorija je sačuvana",
+        "desativar": "Deaktiviraj",
+        "reativar": "Ponovo aktiviraj",
+        "desativarDica": "Kada se deaktivira, ne nudi se za nove unose; ono što je već uneto ostaje u njoj.",
+        "reativarDica": "Kada se ponovo aktivira, opet se nudi za unose.",
+        "desativarSubPrimeiro": "Deaktivirajte potkategorije pre ove.",
+        "desativadaAviso": "Kategorija je deaktivirana",
+        "reativadaAviso": "Kategorija je ponovo aktivirana",
+        "erroAoSalvar": "Nije moguće sačuvati kategoriju."
+      },
+      "motivo": {
+        "NIVEL": "Samo jedan nivo: potkategorija je unutar glavne kategorije, ne unutar druge potkategorije.",
+        "OUTRO_GRUPO": "Glavna kategorija mora biti iz iste grupe.",
+        "INATIVA": "Glavna kategorija je deaktivirana: ponovo je aktivirajte ili izaberite drugu.",
+        "SISTEMA": "Sistemska kategorija: menja se samo naziv.",
+        "TEM_SUBCATEGORIAS": "Ima potkategorije: prvo ih promenite ili deaktivirajte."
+      }
     }
   }
 }

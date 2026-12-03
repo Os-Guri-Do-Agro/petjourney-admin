@@ -15,6 +15,8 @@ import type {
   AbrirComandaDto,
   BaixarParcelaDto,
   CaixaAtualDto,
+  CategoriaDto,
+  CategoriaFinanceiraDto,
   ChavePixDoCaixaDto,
   ChavePixDto,
   ComandaAbertaDto,
@@ -24,12 +26,14 @@ import type {
   ContaFinanceiraDto,
   ConvenioDto,
   CrediarioDto,
+  CriarCategoriaDto,
   CriarChavePixDto,
   CriarContaFinanceiraDto,
   CriarItemCobravelDto,
   CriarMaquininhaDto,
   CriarTaxaDto,
   DescontoDaComandaDto,
+  EditarCategoriaDto,
   EditarChavePixDto,
   EditarItemCobravelDto,
   EditarItemDaComandaDto,
@@ -203,6 +207,65 @@ export function criarContaFinanceira(corpo: NovaContaFinanceira, params?: Parcei
     apiFetch<ApiEnvelope<ContaFinanceira>>(
       doParceiro(`${FINANCEIRO}/contas`, params),
       json('POST', corpo),
+    ),
+  )
+}
+
+/* --------------------------------------------------------------------------- plano de contas */
+
+/** O grupo do DRE onde a categoria cai. */
+export type GrupoDoDre = CategoriaFinanceiraDto['grupo']
+/** A categoria na leitura do plano (`GET /categorias`, do núcleo). */
+export type Categoria = CategoriaFinanceiraDto & { ordem?: number }
+export type CategoriaSalva = CategoriaDto
+export type NovaCategoria = CriarCategoriaDto
+export type EdicaoDaCategoria = EditarCategoriaDto
+
+/** A ordem dos grupos no DRE: do que entra ao que fica fora do resultado. */
+export const GRUPOS_DO_DRE: readonly GrupoDoDre[] = [
+  'RECEITA',
+  'CUSTO',
+  'DESPESA_FIXA',
+  'DESPESA_VARIAVEL',
+  'IMPOSTO',
+  'FORA_DO_RESULTADO',
+]
+
+/** Nome até 60 letras, único no grupo; até 300 categorias por clínica. */
+export const NOME_DA_CATEGORIA_MAX = 60
+
+/**
+ * `GET /financeiro/categorias` (caixa.operar): o plano de contas inteiro (com as desativadas). O
+ * plano inicial, com as categorias do sistema (`chaveSistema`), nasce na primeira leitura.
+ */
+export function listarCategorias(params?: ParceiroQuery) {
+  return dados(apiFetch<ApiEnvelope<Categoria[]>>(doParceiro(`${FINANCEIRO}/categorias`, params)))
+}
+
+/**
+ * `POST /financeiro/categorias` (financeiro.gerir): um nível só de subcategoria (a pai é do mesmo
+ * grupo, ativa e de primeiro nível). Recusas: `CATEGORIA_DUPLICADA` (nome no grupo),
+ * `CATEGORIA_INVALIDA` (`NIVEL`, `OUTRO_GRUPO`, `INATIVA`), `FINANCEIRO_LIMITE` (300).
+ */
+export function criarCategoria(corpo: NovaCategoria, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<CategoriaSalva>>(
+      doParceiro(`${FINANCEIRO}/categorias`, params),
+      json('POST', corpo),
+    ),
+  )
+}
+
+/**
+ * `PATCH /financeiro/categorias/:id` (financeiro.gerir): a do sistema só renomeia (`SISTEMA`); a
+ * usada não troca de grupo (`EM_USO`); com subcategoria não troca de grupo, não vira
+ * subcategoria e, com uma ativa, não se desativa (`TEM_SUBCATEGORIAS`). Não se apaga.
+ */
+export function editarCategoria(id: string, corpo: EdicaoDaCategoria, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<CategoriaSalva>>(
+      doParceiro(`${FINANCEIRO}/categorias/${encodeURIComponent(id)}`, params),
+      json('PATCH', corpo),
     ),
   )
 }
