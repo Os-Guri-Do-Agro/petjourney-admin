@@ -17,7 +17,7 @@ durante o teste (e perde no fim). O hotel da conta demo está desligado (só con
 | **Caixa** | Dia a dia | `caixa.operar` (recepção, financeiro, gestão, dono) | Contas, Meu caixa, A receber, Preços |
 | **Financeiro** | Gestão | `financeiro.ler` (financeiro e dono) | Resumo, A pagar, Caixa e banco, Relatórios |
 | **Repasses** | Gestão | `financeiro.ler`; "Meu repasse" com `repasse.proprio` | Fechamentos, Regras, Meu repasse |
-| **Recebíveis** | Gestão | `financeiro.ler` | Agenda e Conciliação (dar baixa e desfazer com `financeiro.gerir`; o extrato, no card seguinte) |
+| **Recebíveis** | Gestão | `financeiro.ler` | Agenda e Conciliação (dar baixa, desfazer e ler o extrato OFX ou CSV com `financeiro.gerir`) |
 | **Notas fiscais** | Gestão | `fiscal.emitir` | Notas, Configuração fiscal |
 
 A configuração do financeiro (contas da clínica, maquininhas, convênios, chaves Pix, plano de contas)
@@ -79,13 +79,13 @@ textos em `financeiro.*` nos 6 idiomas.
 | 43 | PJ-OO96QR | Repasses › Meu repasse (repasse.proprio): resumo em conferência, conferido, último pago e pago no ano; linhas por fechamento (estorno marcado), período de 30 dias a 12 meses com "carregar mais"; login sem ficha vê o aviso | Feito, em teste |
 | 44 | PJ-6SCBRN | Recebíveis › Agenda (destino novo): período e origem no alto, vencidas sem conciliação em destaque, totais, dia a dia e quadro por maquininha e convênio; parcelas do dia na gaveta com NSU, autorização, bandeira e a conta. O contrato ainda tipa a parcela como a do crediário (tipo local, anotado no card) | Feito, em teste |
 | 45 | PJ-B5LI85 | Recebíveis › Conciliação: lotes a conciliar (vencidos, de hoje e próximos) e conciliadas; a gaveta dá baixa com o previsto da tela (pelo lote, pelas parcelas ou em blocos de 50), confirma a diferença acima de R$ 1,00, relê o lote que mudou; o desfazer pede motivo e vai de 25 em 25 | Feito, em teste |
+| 46 | PJ-0Y53MY | Recebíveis › Conciliação › Pelo extrato: o arquivo OFX ou CSV com a sugestão de cada linha (lote ou parcela, exata ou com diferença); "Liquidar" só no clique, com os `parcelaIds`, o previsto e o valor e o dia da linha; diferença acima de R$ 1,00 pergunta na linha; mais de 50 parcelas abre a gaveta do lote já preenchida | Feito, em teste |
 
 ## Fila (na ordem das dependências)
 
 > Retomado em 03/12/2026, depois da pausa. O dev não tem token da Focus NFe: a emissão real
 > (autorizada, PDF, XML, cancelar) fica com a resposta simulada e "não conferido com token real".
 
-46. PJ-0Y53MY ler o extrato da maquininha e sugerir a conciliação
 47. PJ-2PH1SL contas a pagar que se repetem todo mês
 48. PJ-3BCTOP saldo inicial e ajuste pela diferença do extrato
 49. PJ-C6OJS3 transferir dinheiro entre contas
