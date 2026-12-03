@@ -68,10 +68,14 @@ textos em `financeiro.*` nos 6 idiomas.
 | 33 | PJ-ENQI1Z | Repasses › Regras: por profissional, padrão, por categoria, por item, as futuras e as encerradas; "Mudar" substitui a partir de um dia; JA_VIGENTE e período conferido explicados | Feito, em teste |
 | 34 | PJ-1C88SD | Convênios na Configuração do financeiro: lista com prazo, glosa, CNPJ e contato; cadastro e edição na gaveta; a recepção vê só o nome no balcão | Feito, em teste |
 | 35 | PJ-DHUX1V | Notas fiscais › Configuração: o que falta para emitir, dados fiscais em gaveta de 3 passos (município pelo IBGE), token do emissor (só o final), emissão automática | Feito, em teste |
+| 36 | PJ-45LH65 | Nota fiscal na conta fechada: prévia (CPF mascarado, valores, avisos), CNPJ de empresa, emitir com Idempotency-Key e acompanhar (emitindo, fila, autorizada, rejeitada) | Feito, em teste |
 
 ## Fila (na ordem das dependências)
 
-36. PJ-45LH65 emitir a nota fiscal de serviço da conta
+> **Pausa em 03/12/2026 (madrugada), a pedido do Luís.** Cards 1 a 36 feitos e "Em teste" no Nevo,
+> tudo no develop sem push. Retomar pelo 37. O dev não tem token da Focus NFe: a emissão real
+> (autorizada, PDF, XML, cancelar) fica com a resposta simulada e "não conferido com token real".
+
 37. PJ-E856TT notas fiscais emitidas (lista, detalhe, PDF e XML)
 38. PJ-KTUUW0 cancelar uma nota fiscal
 39. PJ-NPLVYP corrigir e reenviar nota rejeitada
