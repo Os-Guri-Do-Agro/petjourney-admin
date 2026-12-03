@@ -16642,7 +16642,8 @@
       "abas": {
         "maquininhas": "POS terminali",
         "pix": "Pix ključevi",
-        "categorias": "Kontni plan"
+        "categorias": "Kontni plan",
+        "convenios": "Osiguranja"
       }
     },
     "adquirentes": {
@@ -18175,6 +18176,67 @@
           "erro": "Nije moguće završiti pravilo.",
           "conferidoAte": "Isplata je već proverena do {dia}: pravilo ne može da se završi pre toga."
         }
+      }
+    },
+    "convenios": {
+      "novo": "Novo osiguranje",
+      "titulo": "Osiguranja",
+      "descricao": "Planovi zdravstvenog osiguranja za ljubimce koji klinici plaćaju kasnije. Recepcija vidi samo naziv, da ga izabere pri naplati.",
+      "erro": "Osiguranja nije bilo moguće učitati.",
+      "pagaNoDia": "Plaća istog dana",
+      "pagaEm": "Plaća za {dias} dan | Plaća za {dias} dana | Plaća za {dias} dana",
+      "glosa": "predviđeni odbitak od {pct}",
+      "semGlosa": "bez predviđenog odbitka",
+      "cnpj": "CNPJ {cnpj}",
+      "desativado": "Deaktivirano",
+      "editar": "Izmeni",
+      "editarNome": "Izmeni {nome}",
+      "dica": "Novi rok i odbitak važe za naplate od sada. Ono što osiguranje duguje vidi se u rasporedu potraživanja.",
+      "criado": "Osiguranje dodato",
+      "salvo": "Osiguranje sačuvano",
+      "erroAoSalvar": "Osiguranje nije bilo moguće sačuvati.",
+      "vazio": {
+        "titulo": "Nema dodatih osiguranja",
+        "texto": "Dodajte planove osiguranja za ljubimce koje klinika prihvata, da biste preko njih naplaćivali na pultu."
+      },
+      "guia": {
+        "titulo": "Da biste naplaćivali preko osiguranja",
+        "cadastrar": {
+          "titulo": "Dodajte osiguranje",
+          "texto": "Naziv koji recepcija prepoznaje, za koliko dana plaća i odbitak predviđen ugovorom."
+        },
+        "balcao": {
+          "titulo": "Naplatite preko osiguranja",
+          "texto": "Pri plaćanju recepcija bira Osiguranje i njegov naziv; iznos ostaje za naplatu od osiguranja."
+        },
+        "conferir": {
+          "titulo": "Proverite šta je platilo",
+          "texto": "Ono što osiguranje duguje ulazi u raspored potraživanja, već sa odbitkom, do usklađivanja."
+        }
+      },
+      "gaveta": {
+        "novoTitulo": "Novo osiguranje",
+        "editarTitulo": "Izmeni osiguranje",
+        "qual": "Osiguranje",
+        "nome": "Naziv",
+        "nomeExemplo": "Npr. PetPlano",
+        "nomeObrigatorio": "Upišite naziv osiguranja.",
+        "nomeDuplicado": "Već postoji osiguranje sa ovim nazivom.",
+        "cnpj": "CNPJ",
+        "cnpjInvalido": "Ovaj CNPJ nije ispravan. Proverite 14 cifara.",
+        "pagamento": "Kako plaća",
+        "prazo": "Plaća za",
+        "diasSufixo": " dana",
+        "glosa": "Predviđeni odbitak",
+        "prazoEGlosa": "Rok je od 0 do {max} dana, a odbitak od 0% do 100%.",
+        "prazoDica": "Za koliko dana osiguranje plaća klinici i popust koji ugovor predviđa na iznos.",
+        "valeParaNovos": "Novi rok i odbitak važe za naplate od sada.",
+        "contato": "Kontakt osiguranja",
+        "contatoExemplo": "Telefon ili e-pošta firme",
+        "ativo": "Aktivno",
+        "ativoDica": "Kad je deaktivirano, nestaje sa liste na pultu; ono što već duguje ostaje u rasporedu potraživanja.",
+        "salvar": "Sačuvaj",
+        "criar": "Dodaj osiguranje"
       }
     }
   }

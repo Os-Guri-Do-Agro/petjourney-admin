@@ -4,6 +4,7 @@
  * usa todo dia, em abas (`?aba=`). Abre pelo botão "Configuração" do destino Financeiro.
  *
  * - Maquininhas (PJ-MZFI6G): as maquininhas de cartão e a grade de taxas de cada uma.
+ * - Convênios (PJ-1C88SD): os planos que pagam depois, com o prazo e a glosa prevista.
  * - Chaves Pix (PJ-EZCHJX): a chave da clínica para o Pix; cadastrar e trocar a padrão é do DONO.
  * - Plano de contas (PJ-H2SV2Y): as categorias de cada grupo do DRE, com uma subcategoria por nível.
  *
@@ -15,17 +16,19 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
 import ChavesPixDoFinanceiro from '@/components/financeiro/ChavesPixDoFinanceiro.vue'
+import ConveniosDoFinanceiro from '@/components/financeiro/ConveniosDoFinanceiro.vue'
 import MaquininhasDoFinanceiro from '@/components/financeiro/MaquininhasDoFinanceiro.vue'
 import PlanoDeContas from '@/components/financeiro/PlanoDeContas.vue'
 import UiPagina from '@/components/ui/UiPagina.vue'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import type { Aba } from '@/navegacao/espacos'
 
-const ABAS = ['maquininhas', 'pix', 'categorias'] as const
+const ABAS = ['maquininhas', 'convenios', 'pix', 'categorias'] as const
 type AbaDaTela = (typeof ABAS)[number]
 
 const ICONE: Record<AbaDaTela, string> = {
   maquininhas: 'ph ph-credit-card',
+  convenios: 'ph ph-shield-plus',
   pix: 'ph ph-pix-logo',
   categorias: 'ph ph-tree-structure',
 }
@@ -40,6 +43,7 @@ const { store } = useParceiroPortal()
 const podeGerir = computed(() => store.temPermissao('financeiro.gerir'))
 
 const maquininhas = ref<InstanceType<typeof MaquininhasDoFinanceiro> | null>(null)
+const convenios = ref<InstanceType<typeof ConveniosDoFinanceiro> | null>(null)
 const chavesPix = ref<InstanceType<typeof ChavesPixDoFinanceiro> | null>(null)
 const planoDeContas = ref<InstanceType<typeof PlanoDeContas> | null>(null)
 
@@ -84,6 +88,14 @@ const abas = computed<Aba[]>(() =>
         @click="maquininhas?.novaMaquininha()"
       />
       <Button
+        v-if="abaAtual === 'convenios'"
+        type="button"
+        icon="ph ph-plus"
+        :label="t('financeiro.convenios.novo')"
+        data-novo-convenio
+        @click="convenios?.novoConvenio()"
+      />
+      <Button
         v-if="abaAtual === 'pix' && store.isDono"
         type="button"
         icon="ph ph-plus"
@@ -103,6 +115,11 @@ const abas = computed<Aba[]>(() =>
     <MaquininhasDoFinanceiro
       v-if="abaAtual === 'maquininhas'"
       ref="maquininhas"
+      :pode-gerir="podeGerir"
+    />
+    <ConveniosDoFinanceiro
+      v-else-if="abaAtual === 'convenios'"
+      ref="convenios"
       :pode-gerir="podeGerir"
     />
     <ChavesPixDoFinanceiro v-else-if="abaAtual === 'pix'" ref="chavesPix" :pode-gerir="podeGerir" />

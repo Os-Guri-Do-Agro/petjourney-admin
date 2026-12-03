@@ -16642,7 +16642,8 @@
       "abas": {
         "maquininhas": "Terminales",
         "pix": "Claves Pix",
-        "categorias": "Plan de cuentas"
+        "categorias": "Plan de cuentas",
+        "convenios": "Convenios"
       }
     },
     "adquirentes": {
@@ -18175,6 +18176,67 @@
           "erro": "No se pudo terminar la regla.",
           "conferidoAte": "El repasse ya fue revisado hasta el {dia}: la regla no puede terminar antes."
         }
+      }
+    },
+    "convenios": {
+      "novo": "Nuevo convenio",
+      "titulo": "Convenios",
+      "descricao": "Planes de salud para mascotas que pagan a la clínica después. Recepción solo ve el nombre, para elegirlo al cobrar.",
+      "erro": "No se pudieron cargar los convenios.",
+      "pagaNoDia": "Paga el mismo día",
+      "pagaEm": "Paga en {dias} día | Paga en {dias} días",
+      "glosa": "glosa prevista de {pct}",
+      "semGlosa": "sin glosa prevista",
+      "cnpj": "CNPJ {cnpj}",
+      "desativado": "Desactivado",
+      "editar": "Editar",
+      "editarNome": "Editar {nome}",
+      "dica": "El plazo y la glosa nuevos valen para los cobros de ahora en adelante. Lo que el convenio debe aparece en la agenda de cobros.",
+      "criado": "Convenio registrado",
+      "salvo": "Convenio guardado",
+      "erroAoSalvar": "No se pudo guardar el convenio.",
+      "vazio": {
+        "titulo": "Ningún convenio registrado",
+        "texto": "Registra los planes de salud para mascotas que la clínica acepta para cobrar por ellos en el mostrador."
+      },
+      "guia": {
+        "titulo": "Para cobrar por el convenio",
+        "cadastrar": {
+          "titulo": "Registra el convenio",
+          "texto": "El nombre que recepción reconoce, en cuántos días paga y la glosa prevista en el contrato."
+        },
+        "balcao": {
+          "titulo": "Cobra por el convenio",
+          "texto": "En el pago, recepción elige Convenio y su nombre; el valor queda por cobrar al convenio."
+        },
+        "conferir": {
+          "titulo": "Revisa lo que pagó",
+          "texto": "Lo que el convenio debe entra en la agenda de cobros, ya con la glosa, hasta la conciliación."
+        }
+      },
+      "gaveta": {
+        "novoTitulo": "Nuevo convenio",
+        "editarTitulo": "Editar el convenio",
+        "qual": "El convenio",
+        "nome": "Nombre",
+        "nomeExemplo": "Ej.: PetPlano",
+        "nomeObrigatorio": "Escribe el nombre del convenio.",
+        "nomeDuplicado": "Ya existe un convenio con este nombre.",
+        "cnpj": "CNPJ",
+        "cnpjInvalido": "Este CNPJ no coincide. Revisa los 14 números.",
+        "pagamento": "Cómo paga",
+        "prazo": "Paga en",
+        "diasSufixo": " días",
+        "glosa": "Glosa prevista",
+        "prazoEGlosa": "El plazo va de 0 a {max} días y la glosa, de 0 % a 100 %.",
+        "prazoDica": "En cuántos días el convenio paga a la clínica, y el descuento que el contrato prevé sobre el valor.",
+        "valeParaNovos": "El plazo y la glosa nuevos valen para los cobros de ahora en adelante.",
+        "contato": "Contacto del convenio",
+        "contatoExemplo": "Teléfono o correo de la empresa",
+        "ativo": "Activo",
+        "ativoDica": "Desactivado, sale de la lista del mostrador; lo que ya debe sigue en la agenda de cobros.",
+        "salvar": "Guardar",
+        "criar": "Registrar convenio"
       }
     }
   }

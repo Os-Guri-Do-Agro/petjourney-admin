@@ -16642,7 +16642,8 @@
       "abas": {
         "maquininhas": "Maquininhas",
         "pix": "Chaves Pix",
-        "categorias": "Plano de contas"
+        "categorias": "Plano de contas",
+        "convenios": "Convênios"
       }
     },
     "adquirentes": {
@@ -18175,6 +18176,67 @@
           "erro": "Não deu para encerrar a regra.",
           "conferidoAte": "O repasse já foi conferido até {dia}: a regra não pode terminar antes disso."
         }
+      }
+    },
+    "convenios": {
+      "novo": "Novo convênio",
+      "titulo": "Convênios",
+      "descricao": "Planos de saúde pet que pagam a clínica depois. A recepção vê só o nome, para escolher ao receber.",
+      "erro": "Não deu para carregar os convênios.",
+      "pagaNoDia": "Paga no mesmo dia",
+      "pagaEm": "Paga em {dias} dia | Paga em {dias} dias",
+      "glosa": "glosa prevista de {pct}",
+      "semGlosa": "sem glosa prevista",
+      "cnpj": "CNPJ {cnpj}",
+      "desativado": "Desativado",
+      "editar": "Editar",
+      "editarNome": "Editar {nome}",
+      "dica": "Prazo e glosa novos valem para os recebimentos de agora em diante. O que o convênio deve aparece na agenda de recebíveis.",
+      "criado": "Convênio cadastrado",
+      "salvo": "Convênio salvo",
+      "erroAoSalvar": "Não deu para salvar o convênio.",
+      "vazio": {
+        "titulo": "Nenhum convênio cadastrado",
+        "texto": "Cadastre os planos de saúde pet que a clínica aceita para receber por eles no balcão."
+      },
+      "guia": {
+        "titulo": "Para receber pelo convênio",
+        "cadastrar": {
+          "titulo": "Cadastre o convênio",
+          "texto": "O nome que a recepção reconhece, em quantos dias ele paga e a glosa prevista no contrato."
+        },
+        "balcao": {
+          "titulo": "Receba pelo convênio",
+          "texto": "No pagamento, a recepção escolhe Convênio e o nome dele; o valor fica a receber do convênio."
+        },
+        "conferir": {
+          "titulo": "Confira o que ele pagou",
+          "texto": "O que o convênio deve entra na agenda de recebíveis, já com a glosa, até a conciliação."
+        }
+      },
+      "gaveta": {
+        "novoTitulo": "Novo convênio",
+        "editarTitulo": "Editar o convênio",
+        "qual": "O convênio",
+        "nome": "Nome",
+        "nomeExemplo": "Ex.: PetPlano",
+        "nomeObrigatorio": "Escreva o nome do convênio.",
+        "nomeDuplicado": "Já existe um convênio com este nome.",
+        "cnpj": "CNPJ",
+        "cnpjInvalido": "Este CNPJ não confere. Confira os 14 números.",
+        "pagamento": "Como ele paga",
+        "prazo": "Paga em",
+        "diasSufixo": " dias",
+        "glosa": "Glosa prevista",
+        "prazoEGlosa": "O prazo vai de 0 a {max} dias e a glosa, de 0% a 100%.",
+        "prazoDica": "Em quantos dias o convênio paga a clínica, e o desconto que o contrato prevê sobre o valor.",
+        "valeParaNovos": "Prazo e glosa novos valem para os recebimentos de agora em diante.",
+        "contato": "Contato do convênio",
+        "contatoExemplo": "Telefone ou e-mail da empresa",
+        "ativo": "Ativo",
+        "ativoDica": "Desativado, sai da lista do balcão; o que ele já deve segue na agenda de recebíveis.",
+        "salvar": "Salvar",
+        "criar": "Cadastrar convênio"
       }
     }
   }

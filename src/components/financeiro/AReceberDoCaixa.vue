@@ -87,7 +87,7 @@ const erro = ref('')
 const ICONE_DO_TIPO: Record<TipoDeParcela, string> = {
   CREDIARIO: 'ph ph-calendar-dots',
   CARTAO: 'ph ph-credit-card',
-  CONVENIO: 'ph ph-handshake',
+  CONVENIO: 'ph ph-shield-plus',
 }
 
 const opcoesDeSituacao = computed(() =>

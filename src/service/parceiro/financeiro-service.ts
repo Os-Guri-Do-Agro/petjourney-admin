@@ -898,6 +898,51 @@ export function listarConvenios(
   )
 }
 
+/** O convênio (guia "repasse, maquininhas, convênios e conciliação", seção 3; PJ-1C88SD). */
+export const NOME_DO_CONVENIO_MAX = 80
+export const CONTATO_DO_CONVENIO_MAX = 120
+export const PRAZO_DO_CONVENIO_MAX = 180
+export const PRAZO_DO_CONVENIO_PADRAO = 30
+
+/** O cadastro: CNPJ só com os 14 dígitos; glosa prevista em pontos-base (500 = 5%). */
+export type NovoConvenio = {
+  nome: string
+  documento?: string
+  prazoDias?: number
+  taxaBp?: number
+  contato?: string
+}
+
+/** A edição manda só o que mudou; `null` apaga o CNPJ ou o contato; `ativo: false` sai do balcão. */
+export type EdicaoDoConvenio = {
+  nome?: string
+  documento?: string | null
+  prazoDias?: number
+  taxaBp?: number
+  contato?: string | null
+  ativo?: boolean
+}
+
+/** `POST /financeiro/convenios` (financeiro.gerir): nome único na clínica (`FINANCEIRO_NOME_DUPLICADO`). */
+export function criarConvenio(corpo: NovoConvenio, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<Convenio>>(
+      doParceiro(`${FINANCEIRO}/convenios`, params),
+      json('POST', corpo),
+    ),
+  )
+}
+
+/** `PATCH /financeiro/convenios/:id` (financeiro.gerir): prazo e glosa valem para os recebimentos novos. */
+export function editarConvenio(id: string, corpo: EdicaoDoConvenio, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<Convenio>>(
+      doParceiro(`${FINANCEIRO}/convenios/${encodeURIComponent(id)}`, params),
+      json('PATCH', corpo),
+    ),
+  )
+}
+
 /* ------------------------------------------------------------------- fechar a conta (crediário) */
 
 export type Crediario = CrediarioDto

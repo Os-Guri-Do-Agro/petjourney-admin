@@ -16642,7 +16642,8 @@
       "abas": {
         "maquininhas": "Card machines",
         "pix": "Pix keys",
-        "categorias": "Chart of accounts"
+        "categorias": "Chart of accounts",
+        "convenios": "Pet plans"
       }
     },
     "adquirentes": {
@@ -18175,6 +18176,67 @@
           "erro": "Couldn't end the rule.",
           "conferidoAte": "The payout has already been reviewed up to {dia}: the rule cannot end before that."
         }
+      }
+    },
+    "convenios": {
+      "novo": "New pet plan",
+      "titulo": "Pet plans",
+      "descricao": "Pet health plans that pay the clinic later. Reception only sees the name, to pick it at checkout.",
+      "erro": "Couldn't load the pet plans.",
+      "pagaNoDia": "Pays on the same day",
+      "pagaEm": "Pays in {dias} day | Pays in {dias} days",
+      "glosa": "expected write-off of {pct}",
+      "semGlosa": "no expected write-off",
+      "cnpj": "CNPJ {cnpj}",
+      "desativado": "Inactive",
+      "editar": "Edit",
+      "editarNome": "Edit {nome}",
+      "dica": "A new term and write-off apply to payments from now on. What the plan owes shows up in the receivables schedule.",
+      "criado": "Plan added",
+      "salvo": "Plan saved",
+      "erroAoSalvar": "Couldn't save the plan.",
+      "vazio": {
+        "titulo": "No pet plans yet",
+        "texto": "Add the pet health plans the clinic accepts to take payments through them at checkout."
+      },
+      "guia": {
+        "titulo": "To take payments through a plan",
+        "cadastrar": {
+          "titulo": "Add the plan",
+          "texto": "The name reception recognises, how many days it takes to pay and the write-off in the contract."
+        },
+        "balcao": {
+          "titulo": "Take the payment through the plan",
+          "texto": "At payment, reception picks Pet plan and its name; the amount becomes receivable from the plan."
+        },
+        "conferir": {
+          "titulo": "Check what it paid",
+          "texto": "What the plan owes goes into the receivables schedule, already net of the write-off, until reconciliation."
+        }
+      },
+      "gaveta": {
+        "novoTitulo": "New pet plan",
+        "editarTitulo": "Edit the pet plan",
+        "qual": "The plan",
+        "nome": "Name",
+        "nomeExemplo": "E.g. PetPlano",
+        "nomeObrigatorio": "Enter the plan name.",
+        "nomeDuplicado": "There is already a plan with this name.",
+        "cnpj": "CNPJ",
+        "cnpjInvalido": "This CNPJ doesn't check out. Review the 14 digits.",
+        "pagamento": "How it pays",
+        "prazo": "Pays in",
+        "diasSufixo": " days",
+        "glosa": "Expected write-off",
+        "prazoEGlosa": "The term goes from 0 to {max} days and the write-off from 0% to 100%.",
+        "prazoDica": "How many days the plan takes to pay the clinic, and the discount the contract sets on the amount.",
+        "valeParaNovos": "A new term and write-off apply to payments from now on.",
+        "contato": "Plan contact",
+        "contatoExemplo": "The company's phone or email",
+        "ativo": "Active",
+        "ativoDica": "When inactive, it leaves the checkout list; what it already owes stays in the receivables schedule.",
+        "salvar": "Save",
+        "criar": "Add pet plan"
       }
     }
   }

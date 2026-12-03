@@ -103,7 +103,7 @@ const ICONE_DA_FORMA: Record<FormaDePagamento, string> = {
   CARTAO_DEBITO: 'ph ph-cardholder',
   PIX: 'ph ph-pix-logo',
   TRANSFERENCIA: 'ph ph-bank',
-  CONVENIO: 'ph ph-handshake',
+  CONVENIO: 'ph ph-shield-plus',
   CREDITO_DO_CLIENTE: 'ph ph-wallet',
   BOLETO: 'ph ph-barcode',
   OUTRO: 'ph ph-dots-three-circle',
@@ -798,7 +798,7 @@ function receberOResto() {
       <div v-if="forma === 'CONVENIO'" class="eg__secao">
         <label class="eg__rotulo" for="rc-convenio">{{ t('financeiro.receber.convenio') }}</label>
         <p v-if="!convenios.length" class="eg__aviso">
-          <i class="ph ph-handshake" aria-hidden="true" />
+          <i class="ph ph-shield-plus" aria-hidden="true" />
           <span>{{ t('financeiro.receber.semConvenio') }}</span>
         </p>
         <Select
