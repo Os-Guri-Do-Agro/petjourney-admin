@@ -104,6 +104,7 @@ async function montar() {
           template: '<p class="vazio">{{ titulo }}</p>',
         },
         ReceberGaveta: true,
+        CobrarPixGaveta: true,
         ProrrogarParcelaGaveta: true,
         HaverDoCliente: {
           props: ['clienteId', 'clienteNome'],

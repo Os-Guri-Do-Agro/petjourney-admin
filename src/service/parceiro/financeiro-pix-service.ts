@@ -1,0 +1,50 @@
+/**
+ * Pix sem provedor (dezembro de 2026, guia "Pix sem provedor e recibo"): a clínica gera o QR com a
+ * própria chave (BR Code estático com valor e txid), o cliente paga e a recepção confirma quando o
+ * dinheiro cai. As rotas moram em `/parceiro/portal/financeiro/pix` e aceitam `?parceiroId=`.
+ * As chaves Pix (cadastro) ficam no serviço do núcleo (`financeiro-service.ts`).
+ */
+import { apiFetch } from '../api'
+import type { ApiEnvelope } from '../api-envelope'
+import type { CobrancaPixDto, CobrancaPixGeradaDto, GerarCobrancaPixDto } from '../contrato/openapi'
+import { dados, doParceiro, FINANCEIRO, json } from './financeiro-service'
+
+type ParceiroQuery = { parceiroId?: string | null }
+
+const COBRANCAS = `${FINANCEIRO}/pix/cobrancas`
+
+/* O `qrSvg` vem como texto (o contrato o descreve como objeto): a tela trata como string. */
+export type CobrancaPix = Omit<CobrancaPixDto, 'qrSvg'> & { qrSvg: string | null }
+export type CobrancaPixGerada = Omit<CobrancaPixGeradaDto, 'qrSvg'> & {
+  qrSvg: string | null
+  avisoNoApp?: boolean
+  substituidas?: number
+}
+export type PedidoDeCobrancaPix = GerarCobrancaPixDto
+export type StatusDaCobrancaPix = CobrancaPixDto['status']
+
+/** No balcão, com o cliente na frente, 30 minutos bastam; para pagar de casa, o padrão de 24 h. */
+export const VALIDADE_NO_BALCAO_MIN = 30
+export const VALIDADE_DE_CASA_MIN = 1440
+
+/**
+ * `POST /financeiro/pix/cobrancas` (caixa.operar): a cobrança da conta (`comandaId`, o valor padrão é
+ * tudo o que falta; pode ser menos) ou de uma parcela do crediário (`parcelaAReceberId`, o valor é o
+ * que falta mais juros e multa de hoje). Gerar de novo cancela a anterior da mesma dívida
+ * (`substituidas`). Recusas: `PIX_SEM_CHAVE`, `PIX_COBRANCA_INVALIDA` (com `reason`),
+ * `RECEBIMENTO_ACIMA_DO_SALDO`, `COMANDA_NAO_ABERTA`, `PARCELA_NAO_ABERTA`.
+ */
+export function gerarCobrancaPix(corpo: PedidoDeCobrancaPix, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<CobrancaPixGerada>>(doParceiro(COBRANCAS, params), json('POST', corpo)),
+  )
+}
+
+/** `GET /financeiro/pix/cobrancas/:id`: a cobrança, com o copia e cola e (se ainda vale) o QR. */
+export function obterCobrancaPix(id: string, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<CobrancaPix>>(
+      doParceiro(`${COBRANCAS}/${encodeURIComponent(id)}`, params),
+    ),
+  )
+}

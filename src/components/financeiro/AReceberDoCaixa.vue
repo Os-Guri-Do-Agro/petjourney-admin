@@ -28,6 +28,7 @@ import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute } from 'vue-router'
 
 import { useListaAoClicar } from '@/components/cadastro/useListaAoClicar'
+import CobrarPixGaveta from '@/components/financeiro/CobrarPixGaveta.vue'
 import HaverDoCliente from '@/components/financeiro/HaverDoCliente.vue'
 import ProrrogarParcelaGaveta from '@/components/financeiro/ProrrogarParcelaGaveta.vue'
 import ReceberGaveta from '@/components/financeiro/ReceberGaveta.vue'
@@ -272,12 +273,18 @@ function baixavel(parcela: ParcelaAReceber) {
 /* ---------------------------------------------------------------------------------- gavetas */
 
 const baixarAberta = ref(false)
+const pixAberto = ref(false)
 const prorrogarAberta = ref(false)
 const escolhida = ref<ParcelaAReceber | null>(null)
 
 function baixar(parcela: ParcelaAReceber) {
   escolhida.value = parcela
   baixarAberta.value = true
+}
+
+function cobrarPix(parcela: ParcelaAReceber) {
+  escolhida.value = parcela
+  pixAberto.value = true
 }
 
 function prorrogar(parcela: ParcelaAReceber) {
@@ -484,6 +491,17 @@ function aoProrrogar(nova: ParcelaAReceber) {
                 @click="baixar(parcela)"
               />
               <Button
+                v-if="baixavel(parcela)"
+                type="button"
+                size="small"
+                severity="secondary"
+                outlined
+                icon="ph ph-pix-logo"
+                :label="t('financeiro.cobrarPix.botaoCurto')"
+                data-pix
+                @click="cobrarPix(parcela)"
+              />
+              <Button
                 v-if="baixavel(parcela) && podeProrrogar"
                 type="button"
                 size="small"
@@ -518,6 +536,7 @@ function aoProrrogar(nova: ParcelaAReceber) {
       :parcela="escolhida"
       @mudou="buscar"
     />
+    <CobrarPixGaveta v-if="escolhida" v-model:visible="pixAberto" :parcela="escolhida" />
     <ProrrogarParcelaGaveta
       v-if="podeProrrogar"
       v-model:visible="prorrogarAberta"

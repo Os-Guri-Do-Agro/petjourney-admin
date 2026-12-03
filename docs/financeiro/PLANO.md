@@ -54,10 +54,10 @@ textos em `financeiro.*` nos 6 idiomas.
 | 19 | PJ-7Z2UJE | Financeiro › Resumo do dia: receita, recebido por forma, movimento e o que pede atenção agora | Feito, em teste |
 | 20 | PJ-SZUKG4 | Recibo em PDF da conta e de cada pagamento, baixado com o token | Feito, em teste |
 | 21 | PJ-BOQJ7I | Mandar o recibo: link seguro com prazo, copiar e WhatsApp para o celular do cadastro | Feito, em teste |
+| 22 | PJ-PHFQ98 | Cobrar por Pix na conta e na parcela: QR, copia e cola, validade e aviso no app | Feito, em teste |
 
 ## Fila (na ordem das dependências)
 
-22. PJ-PHFQ98 cobrar por Pix na conta e na parcela
 23. PJ-M7ZAML confirmar que o Pix caiu e cancelar a cobrança
 24. PJ-KHXYOS anexar o comprovante do Pix
 25. PJ-CNIY09 painel de Pix aguardando confirmação

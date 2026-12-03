@@ -1,0 +1,232 @@
+/**
+ * Cobrar por Pix (PJ-PHFQ98): "no balcão agora" pede 30 minutos sem aviso; "de casa", 24 horas com
+ * o aviso; o QR vira imagem (data URL), com o valor, o recebedor, a validade, "Copiar código" e o
+ * txid; gerar de novo mostra que o anterior caiu; na parcela o valor não se escolhe e os encargos
+ * aparecem; sem chave, a recepção vê a quem pedir; mais do que falta oferece cobrar o saldo.
+ */
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import PrimeVue from 'primevue/config'
+import ToastService from 'primevue/toastservice'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import i18n from '@/i18n'
+import { ApiError } from '@/service/api'
+import type { CobrancaPixGerada } from '@/service/parceiro/financeiro-pix-service'
+import type { ContaDoCliente, ParcelaAReceber } from '@/service/parceiro/financeiro-service'
+
+import CobrarPixGaveta from '../CobrarPixGaveta.vue'
+
+type Pix = typeof import('@/service/parceiro/financeiro-pix-service')
+type Nucleo = typeof import('@/service/parceiro/financeiro-service')
+
+const pix = vi.hoisted(() => ({ gerarCobrancaPix: vi.fn<Pix['gerarCobrancaPix']>() }))
+const nucleo = vi.hoisted(() => ({
+  listarChavesPixAtivas: vi.fn<Nucleo['listarChavesPixAtivas']>(),
+}))
+const dono = vi.hoisted(() => ({ isDono: false }))
+
+vi.mock('@/service/parceiro/financeiro-pix-service', async (importOriginal) => ({
+  ...(await importOriginal<Pix>()),
+  ...pix,
+}))
+vi.mock('@/service/parceiro/financeiro-service', async (importOriginal) => ({
+  ...(await importOriginal<Nucleo>()),
+  ...nucleo,
+}))
+vi.mock('@/composables/useParceiroPortal', () => ({
+  useParceiroPortal: () => ({ parceiroQuery: () => ({ parceiroId: 'p1' }), store: dono }),
+}))
+vi.mock('@/composables/useFusoDaClinica', async () => {
+  const { ref } = await import('vue')
+  return { useFusoDaClinica: () => ref('America/Sao_Paulo') }
+})
+
+i18n.global.locale.value = 'pt'
+
+const CHAVE = {
+  id: 'ck1',
+  tipo: 'EMAIL',
+  chaveMascarada: 'pix@clinica.com',
+  nomeRecebedor: 'CLINICA DEMO',
+  padrao: true,
+} as const
+
+function gerada(extra: Partial<CobrancaPixGerada> = {}): CobrancaPixGerada {
+  return {
+    id: 'cp1',
+    status: 'PENDENTE',
+    comandaId: 'c1',
+    comandaNumero: 59,
+    parcelaAReceberId: null,
+    parcela: null,
+    valorCentavos: 15000,
+    jurosCentavos: 0,
+    multaCentavos: 0,
+    txid: 'ZWDOEI2E6ZV47B64G1ON5JD5B',
+    copiaECola: '00020126550014br.gov.bcb.pix',
+    qrSvg: '<svg xmlns="http://www.w3.org/2000/svg"></svg>',
+    chave: CHAVE,
+    expiraEm: new Date(Date.now() + 30 * 60_000).toISOString(),
+    criadoEm: new Date().toISOString(),
+    confirmadaEm: null,
+    canceladaEm: null,
+    recebimentoId: null,
+    comprovantes: 0,
+    avisoNoApp: false,
+    substituidas: 0,
+    ...extra,
+  } as CobrancaPixGerada
+}
+
+const CONTA = { id: 'c1', numero: 59 } as ContaDoCliente
+
+const GavetaFalsa = {
+  props: ['visible', 'titulo', 'icone', 'largura'],
+  template:
+    '<div v-if="visible"><h2>{{ titulo }}</h2><slot /><footer><slot name="pe" /></footer></div>',
+}
+
+const montados: VueWrapper[] = []
+
+async function abrir(props: Record<string, unknown> = { conta: CONTA, aReceber: 15000 }) {
+  const wrapper = mount(CobrarPixGaveta, {
+    props: { visible: true, ...props },
+    global: {
+      plugins: [i18n, PrimeVue, ToastService],
+      stubs: { CadastroGaveta: GavetaFalsa, RouterLink: { template: '<a><slot /></a>' } },
+    },
+  })
+  montados.push(wrapper)
+  await flushPromises()
+
+  return wrapper
+}
+
+function botao(wrapper: VueWrapper, seletor: string) {
+  return wrapper.find(seletor)
+}
+
+beforeEach(() => {
+  vi.clearAllMocks()
+  dono.isDono = false
+  nucleo.listarChavesPixAtivas.mockResolvedValue({ itens: [CHAVE] })
+  pix.gerarCobrancaPix.mockResolvedValue(gerada())
+})
+
+afterEach(() => {
+  while (montados.length) montados.pop()!.unmount()
+})
+
+describe('Cobrar por Pix', () => {
+  it('no balcão: 30 minutos, sem aviso; mostra o QR, o valor, o recebedor e o txid', async () => {
+    const wrapper = await abrir()
+
+    expect(wrapper.find('h2').text()).toBe('Pix da conta nº 59')
+    await botao(wrapper, '[data-gerar-pix]').trigger('click')
+    await flushPromises()
+
+    expect(pix.gerarCobrancaPix).toHaveBeenCalledWith(
+      { comandaId: 'c1', valorCentavos: 15000, validadeMinutos: 30, avisarNoApp: false },
+      { parceiroId: 'p1' },
+    )
+    expect(wrapper.find('[data-qr]').attributes('src')).toMatch(/^data:image\/svg\+xml/)
+    expect(wrapper.find('[data-valor]').text()).toMatch(/R\$\s150,00/)
+    expect(wrapper.find('[data-recebedor]').text()).toContain('pix@clinica.com')
+    expect(wrapper.find('[data-validade]').text()).toMatch(/Vale por \d\d:\d\d/)
+    expect(wrapper.find('[data-txid]').text()).toContain('ZWDOEI2E6ZV47B64G1ON5JD5B')
+    expect(wrapper.find('[data-copiar-codigo]').exists()).toBe(true)
+  })
+
+  it('de casa: 24 horas com o aviso, e a tela diz quando o cliente foi avisado', async () => {
+    pix.gerarCobrancaPix.mockResolvedValue(gerada({ avisoNoApp: true }))
+    const wrapper = await abrir()
+
+    const deCasa = wrapper.findAll('.p-togglebutton').find((b) => b.text().includes('De casa'))!
+    await deCasa.trigger('click')
+    await botao(wrapper, '[data-gerar-pix]').trigger('click')
+    await flushPromises()
+
+    expect(pix.gerarCobrancaPix.mock.calls[0]![0]).toMatchObject({
+      validadeMinutos: 1440,
+      avisarNoApp: true,
+    })
+    expect(wrapper.find('[data-aviso-app]').text()).toBe('O cliente recebeu um aviso no app.')
+  })
+
+  it('gerar de novo mostra que o QR anterior foi cancelado', async () => {
+    pix.gerarCobrancaPix
+      .mockResolvedValueOnce(gerada())
+      .mockResolvedValueOnce(gerada({ id: 'cp2', substituidas: 1 }))
+    const wrapper = await abrir()
+
+    await botao(wrapper, '[data-gerar-pix]').trigger('click')
+    await flushPromises()
+    await botao(wrapper, '[data-gerar-de-novo]').trigger('click')
+    await botao(wrapper, '[data-gerar-pix]').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.find('[data-substituidas]').text()).toBe(
+      'O QR anterior desta cobrança foi cancelado.',
+    )
+  })
+
+  it('na parcela o valor não se escolhe e os encargos aparecem', async () => {
+    const parcela = {
+      id: 'pa1',
+      numero: 2,
+      deTotal: 3,
+      restanteCentavos: 10000,
+      jurosSugeridosCentavos: 150,
+      multaSugeridaCentavos: 200,
+    } as ParcelaAReceber
+    pix.gerarCobrancaPix.mockResolvedValue(
+      gerada({
+        parcelaAReceberId: 'pa1',
+        valorCentavos: 10350,
+        jurosCentavos: 150,
+        multaCentavos: 200,
+      }),
+    )
+    const wrapper = await abrir({ parcela })
+
+    expect(wrapper.find('#cpx-valor').exists()).toBe(false)
+    expect(wrapper.find('[data-valor-parcela]').text()).toMatch(/R\$\s103,50/)
+    expect(wrapper.find('[data-valor-parcela]').text()).toMatch(/Inclui R\$\s3,50 de juros e multa/)
+
+    await botao(wrapper, '[data-gerar-pix]').trigger('click')
+    await flushPromises()
+
+    expect(pix.gerarCobrancaPix.mock.calls[0]![0]).toEqual({
+      parcelaAReceberId: 'pa1',
+      validadeMinutos: 30,
+      avisarNoApp: false,
+    })
+    expect(wrapper.find('[data-encargos]').text()).toMatch(/Inclui R\$\s3,50 de juros e multa/)
+  })
+
+  it('sem chave, a recepção vê a quem pedir e não gera', async () => {
+    nucleo.listarChavesPixAtivas.mockResolvedValue({ itens: [] })
+    const wrapper = await abrir()
+
+    expect(wrapper.find('[data-sem-chave]').text()).toContain(
+      'Peça a quem cuida do financeiro para cadastrar a chave Pix.',
+    )
+    expect(wrapper.find('[data-gerar-pix]').exists()).toBe(false)
+  })
+
+  it('mais do que falta: a frase da API e "Cobrar" o saldo', async () => {
+    pix.gerarCobrancaPix.mockRejectedValue(
+      new ApiError('O valor é maior do que falta pagar.', 409, undefined, undefined, {
+        codigo: 'RECEBIMENTO_ACIMA_DO_SALDO',
+        detalhes: { saldoCentavos: 15000 },
+      }),
+    )
+    const wrapper = await abrir()
+
+    await botao(wrapper, '[data-gerar-pix]').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('O valor é maior do que falta pagar.')
+    expect(wrapper.findAll('button').some((b) => /Cobrar R\$\s150,00/.test(b.text()))).toBe(true)
+  })
+})

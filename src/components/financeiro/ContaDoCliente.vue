@@ -21,6 +21,7 @@ import { RouterLink } from 'vue-router'
 
 import ConfirmActionDialog from '@/components/common/ConfirmActionDialog.vue'
 import CancelarContaGaveta from '@/components/financeiro/CancelarContaGaveta.vue'
+import CobrarPixGaveta from '@/components/financeiro/CobrarPixGaveta.vue'
 import DescontoGaveta from '@/components/financeiro/DescontoGaveta.vue'
 import EstornoGaveta from '@/components/financeiro/EstornoGaveta.vue'
 import MandarReciboGaveta from '@/components/financeiro/MandarReciboGaveta.vue'
@@ -249,6 +250,8 @@ function editar(item: ItemDaConta) {
 }
 
 const receberAberta = ref(false)
+/* Cobrar por Pix (PJ-PHFQ98): onde dá para receber, dá para gerar o QR do que falta. */
+const pixAberto = ref(false)
 const fecharAberta = ref(false)
 const descontoAberto = ref(false)
 
@@ -587,6 +590,17 @@ function aoMudar(novo: ResumoDaConta) {
             @click="receberAberta = true"
           />
           <Button
+            v-if="podeReceber"
+            type="button"
+            class="ct__fechar"
+            icon="ph ph-pix-logo"
+            severity="secondary"
+            outlined
+            :label="t('financeiro.cobrarPix.botao')"
+            data-cobrar-pix
+            @click="pixAberto = true"
+          />
+          <Button
             v-if="aberta"
             type="button"
             class="ct__fechar"
@@ -784,6 +798,12 @@ function aoMudar(novo: ResumoDaConta) {
       :a-receber="aReceberNaConta"
       @recebido="aoReceber"
       @mudou="carregar"
+    />
+    <CobrarPixGaveta
+      v-if="conta"
+      v-model:visible="pixAberto"
+      :conta="conta"
+      :a-receber="aReceberNaConta"
     />
     <MandarReciboGaveta
       v-if="conta"
