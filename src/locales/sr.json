@@ -10305,7 +10305,8 @@
       "meuCaixa": "Moja kasa",
       "contasDoCaixa": "Računi",
       "precosDoAtendimento": "Cene pregleda",
-      "sessoesDeCaixa": "Smene kase"
+      "sessoesDeCaixa": "Smene kase",
+      "aReceber": "Potraživanja"
     },
     "abasAria": "Ekrani: {destino}",
     "secoes": {
@@ -17376,6 +17377,63 @@
       "notaViva": "Prvo otkažite fakturu.",
       "feito": "Račun otkazan",
       "canceladaEm": "otkazan {quando}"
+    },
+    "aReceber": {
+      "resumo": "Kredit klinike: koliko svaki klijent još duguje, sa današnjim kašnjenjem i troškovima.",
+      "resumoRecepcao": "Izaberite klijenta da vidite njegove rate i evidentirate uplatu.",
+      "lista": "Rate za naplatu",
+      "erro": "Nije moguće učitati rate za naplatu.",
+      "cliente": "Klijent",
+      "periodo": "Period dospeća",
+      "situacao": {
+        "rotulo": "Stanje rate",
+        "ABERTA": "Otvorene",
+        "ATRASADA": "Kasne",
+        "LIQUIDADA": "Plaćene",
+        "CANCELADA": "Otkazane"
+      },
+      "tipo": {
+        "rotulo": "Vrsta rate",
+        "TODOS": "Sve",
+        "CREDIARIO": "Kredit",
+        "CARTAO": "Kartica",
+        "CONVENIO": "Ugovor"
+      },
+      "status": {
+        "LIQUIDADA": "Plaćena",
+        "CANCELADA": "Otkazana"
+      },
+      "escolhaCliente": {
+        "titulo": "Izaberite klijenta",
+        "texto": "Potraživanja se otvaraju od klijenta: potražite ime u polju iznad da vidite njegove rate."
+      },
+      "vazio": {
+        "titulo": "Nema potraživanja",
+        "texto": "Kada se račun zatvori na kredit, rate se ovde pojavljuju po dospeću.",
+        "filtro": "Nema rate u ovom filteru."
+      },
+      "diasDeAtraso": "{n} dan kašnjenja | {n} dana kašnjenja | {n} dana kašnjenja",
+      "venceEm": "dospeva {dia}",
+      "venceuEm": "dospela {dia}",
+      "liquido": "Neto {liquido} (provizija {taxa})",
+      "maisEncargos": "+ {valor} troškova danas",
+      "baixar": "Naplati",
+      "prorrogar": "Produži",
+      "prorrogarTitulo": "Produži ratu",
+      "novoVencimento": "Novo dospeće",
+      "passaAVencer": "Rata će dospeti {dia}.",
+      "prorrogada": "Rata produžena do {dia}",
+      "erroAoProrrogar": "Nije moguće produžiti ratu.",
+      "baixarTitulo": "Naplati ratu {n} od {total}",
+      "restanteDaParcela": "Ostatak rate",
+      "atrasoNaBaixa": "Rata kasni {n} dan: današnja kazna i kamata već su u iznosu. | Rata kasni {n} dana: današnja kazna i kamata već su u iznosu. | Rata kasni {n} dana: današnja kazna i kamata već su u iznosu.",
+      "parcialDica": "Možete naplatiti deo: ostatak ostaje na rati.",
+      "multa": "Kazna",
+      "juros": "Kamata",
+      "sugerido": "Predlog za danas: {valor}",
+      "encargosAte": "Kamata do {juros} i kazna do {multa}.",
+      "aindaFaltaNaParcela": "Još duguje na rati",
+      "parcelaPaga": "Rata plaćena"
     }
   }
 }

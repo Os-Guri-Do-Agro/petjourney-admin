@@ -10305,7 +10305,8 @@
       "meuCaixa": "Meu caixa",
       "contasDoCaixa": "Contas",
       "precosDoAtendimento": "Preços do atendimento",
-      "sessoesDeCaixa": "Sessões de caixa"
+      "sessoesDeCaixa": "Sessões de caixa",
+      "aReceber": "A receber"
     },
     "abasAria": "Telas de {destino}",
     "secoes": {
@@ -17376,6 +17377,63 @@
       "notaViva": "Cancele a nota fiscal antes.",
       "feito": "Conta cancelada",
       "canceladaEm": "cancelada em {quando}"
+    },
+    "aReceber": {
+      "resumo": "O crediário da clínica: o que cada cliente ainda deve, com atraso e encargos de hoje.",
+      "resumoRecepcao": "Escolha o cliente para ver as parcelas dele e dar baixa no que ele pagar.",
+      "lista": "Parcelas a receber",
+      "erro": "Não deu para carregar as parcelas a receber.",
+      "cliente": "Cliente",
+      "periodo": "Período do vencimento",
+      "situacao": {
+        "rotulo": "Situação da parcela",
+        "ABERTA": "Abertas",
+        "ATRASADA": "Atrasadas",
+        "LIQUIDADA": "Pagas",
+        "CANCELADA": "Canceladas"
+      },
+      "tipo": {
+        "rotulo": "Tipo da parcela",
+        "TODOS": "Todos",
+        "CREDIARIO": "Crediário",
+        "CARTAO": "Cartão",
+        "CONVENIO": "Convênio"
+      },
+      "status": {
+        "LIQUIDADA": "Paga",
+        "CANCELADA": "Cancelada"
+      },
+      "escolhaCliente": {
+        "titulo": "Escolha o cliente",
+        "texto": "O a receber abre a partir do cliente: busque pelo nome no campo acima para ver as parcelas dele."
+      },
+      "vazio": {
+        "titulo": "Nada a receber",
+        "texto": "Quando uma conta fechar no crediário, as parcelas aparecem aqui por vencimento.",
+        "filtro": "Nenhuma parcela neste filtro."
+      },
+      "diasDeAtraso": "{n} dia de atraso | {n} dias de atraso",
+      "venceEm": "vence em {dia}",
+      "venceuEm": "venceu em {dia}",
+      "liquido": "Líquido {liquido} (taxa {taxa})",
+      "maisEncargos": "+ {valor} de encargos hoje",
+      "baixar": "Baixar",
+      "prorrogar": "Prorrogar",
+      "prorrogarTitulo": "Prorrogar a parcela",
+      "novoVencimento": "Novo vencimento",
+      "passaAVencer": "A parcela passa a vencer em {dia}.",
+      "prorrogada": "Parcela prorrogada para {dia}",
+      "erroAoProrrogar": "Não deu para prorrogar a parcela.",
+      "baixarTitulo": "Baixar a parcela {n} de {total}",
+      "restanteDaParcela": "Restante da parcela",
+      "atrasoNaBaixa": "Parcela com {n} dia de atraso: a multa e os juros de hoje já entram no valor. | Parcela com {n} dias de atraso: a multa e os juros de hoje já entram no valor.",
+      "parcialDica": "Pode baixar uma parte: o resto continua na parcela.",
+      "multa": "Multa",
+      "juros": "Juros",
+      "sugerido": "Sugerido hoje: {valor}",
+      "encargosAte": "Juros até {juros} e multa até {multa}.",
+      "aindaFaltaNaParcela": "Ainda falta na parcela",
+      "parcelaPaga": "Parcela paga"
     }
   }
 }

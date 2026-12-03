@@ -10305,7 +10305,8 @@
       "meuCaixa": "My till",
       "contasDoCaixa": "Bills",
       "precosDoAtendimento": "Visit prices",
-      "sessoesDeCaixa": "Cash sessions"
+      "sessoesDeCaixa": "Cash sessions",
+      "aReceber": "Receivables"
     },
     "abasAria": "{destino} screens",
     "secoes": {
@@ -17376,6 +17377,63 @@
       "notaViva": "Cancel the invoice first.",
       "feito": "Bill cancelled",
       "canceladaEm": "cancelled {quando}"
+    },
+    "aReceber": {
+      "resumo": "The clinic's store credit: what each client still owes, with today's late fees.",
+      "resumoRecepcao": "Choose the client to see their instalments and record what they pay.",
+      "lista": "Instalments to receive",
+      "erro": "Couldn't load the instalments to receive.",
+      "cliente": "Client",
+      "periodo": "Due date period",
+      "situacao": {
+        "rotulo": "Instalment status",
+        "ABERTA": "Open",
+        "ATRASADA": "Overdue",
+        "LIQUIDADA": "Paid",
+        "CANCELADA": "Cancelled"
+      },
+      "tipo": {
+        "rotulo": "Instalment type",
+        "TODOS": "All",
+        "CREDIARIO": "Store credit",
+        "CARTAO": "Card",
+        "CONVENIO": "Partnership"
+      },
+      "status": {
+        "LIQUIDADA": "Paid",
+        "CANCELADA": "Cancelled"
+      },
+      "escolhaCliente": {
+        "titulo": "Choose the client",
+        "texto": "Receivables open from the client: search by name in the field above to see their instalments."
+      },
+      "vazio": {
+        "titulo": "Nothing to receive",
+        "texto": "When a bill closes on store credit, its instalments show up here by due date.",
+        "filtro": "No instalment matches this filter."
+      },
+      "diasDeAtraso": "{n} day late | {n} days late",
+      "venceEm": "due {dia}",
+      "venceuEm": "was due {dia}",
+      "liquido": "Net {liquido} (fee {taxa})",
+      "maisEncargos": "+ {valor} in fees today",
+      "baixar": "Record payment",
+      "prorrogar": "Extend",
+      "prorrogarTitulo": "Extend the instalment",
+      "novoVencimento": "New due date",
+      "passaAVencer": "The instalment will be due on {dia}.",
+      "prorrogada": "Instalment extended to {dia}",
+      "erroAoProrrogar": "Couldn't extend the instalment.",
+      "baixarTitulo": "Pay instalment {n} of {total}",
+      "restanteDaParcela": "Instalment balance",
+      "atrasoNaBaixa": "Instalment {n} day late: today's fine and interest are already in the amount. | Instalment {n} days late: today's fine and interest are already in the amount.",
+      "parcialDica": "You can pay part of it: the rest stays on the instalment.",
+      "multa": "Fine",
+      "juros": "Interest",
+      "sugerido": "Suggested today: {valor}",
+      "encargosAte": "Interest up to {juros} and fine up to {multa}.",
+      "aindaFaltaNaParcela": "Still owed on the instalment",
+      "parcelaPaga": "Instalment paid"
     }
   }
 }

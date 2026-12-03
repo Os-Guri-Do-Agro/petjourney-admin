@@ -49,10 +49,10 @@ textos em `financeiro.*` nos 6 idiomas.
 | 14 | PJ-9NOGHV | Conferir o fechamento do caixa: a sessão por dentro (livro) e o "Conferir" com observação | Feito, em teste |
 | 15 | PJ-MGEYFI | Estornar um pagamento da conta: riscado como estornado, com motivo, só financeiro.gerir | Feito, em teste |
 | 16 | PJ-U19V0Y | Cancelar a conta do cliente, com motivo (aberta: caixa; fechada: financeiro.gerir) | Feito, em teste |
+| 17 | PJ-QSSABI | Caixa › A receber: parcelas do crediário com atraso e encargos, baixa (recepção pelo cliente) e prorrogação | Feito, em teste |
 
 ## Fila (na ordem das dependências)
 
-17. PJ-QSSABI contas a receber do crediário (baixa e prorrogação)
 18. PJ-316WWE crédito do cliente (haver) e adiantamento
 19. PJ-7Z2UJE resumo do dia do financeiro
 20. PJ-SZUKG4 imprimir o recibo da conta e do pagamento

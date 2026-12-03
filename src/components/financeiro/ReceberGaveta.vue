@@ -15,6 +15,11 @@
  *   `repetido: true` com o pagamento que já existia. Mudou qualquer campo, a chave é outra.
  *
  * Depois de registrar, a gaveta mostra o resultado: o troco, o que ainda falta e "Receber o resto".
+ *
+ * **Baixa de parcela do crediário** (PJ-QSSABI, `POST /financeiro/a-receber/:id/baixar`): com
+ * `parcela` no lugar da `conta`, o mesmo formulário baixa a parcela. Juros e multa entram no valor
+ * (vêm com o sugerido de hoje); sem `financeiro.gerir`, o sugerido é o teto do campo e a API
+ * recusa o que passar (`ENCARGOS_ACIMA_DO_CALCULADO`).
  */
 import Button from 'primevue/button'
 import InputNumber from 'primevue/inputnumber'
@@ -23,7 +28,7 @@ import Select from 'primevue/select'
 import SelectButton from 'primevue/selectbutton'
 import Textarea from 'primevue/textarea'
 import ToggleSwitch from 'primevue/toggleswitch'
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 
@@ -39,6 +44,7 @@ import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import {
   abrirCaixa,
   BANDEIRAS,
+  baixarParcela,
   FORMAS_DE_RECEBER,
   listarContasFinanceiras,
   listarConvenios,
@@ -54,11 +60,15 @@ import {
   type FormaDePagamento,
   type Maquininha,
   type NovoRecebimento,
+  type ParcelaAReceber,
   type RecebimentoRegistrado,
 } from '@/service/parceiro/financeiro-service'
 
 const props = defineProps<{
-  conta: ContaDoCliente
+  /** A conta onde o pagamento entra. */
+  conta?: ContaDoCliente | null
+  /** Ou a parcela do crediário que se baixa (no lugar da conta). */
+  parcela?: ParcelaAReceber | null
   /** O que se recebe na conta: o saldo fora do crediário (padrão: o saldo inteiro). */
   aReceber?: number
 }>()
@@ -69,7 +79,13 @@ const { t } = useI18n()
 const { store, parceiroQuery } = useParceiroPortal()
 const { reais, intl } = useDinheiro()
 
-const saldoAReceber = computed(() => props.aReceber ?? props.conta.saldoCentavos)
+const ehParcela = computed(() => Boolean(props.parcela))
+const clienteId = computed(() => props.conta?.clienteId ?? props.parcela?.clienteId ?? null)
+const saldoAReceber = computed(() =>
+  props.parcela
+    ? props.parcela.restanteCentavos
+    : (props.aReceber ?? props.conta?.saldoCentavos ?? 0),
+)
 const rotulos = useRotulosDoFinanceiro()
 
 const ICONE_DA_FORMA: Record<FormaDePagamento, string> = {
@@ -99,6 +115,9 @@ const autorizacao = ref('')
 const contaFinanceiraId = ref<string | null>(null)
 const convenioId = ref<string | null>(null)
 const observacao = ref('')
+/* Os encargos da parcela (em reais, como o valor): parte do valor que é juros e multa. */
+const juros = ref<number | null>(null)
+const multa = ref<number | null>(null)
 
 const tentou = ref(false)
 const salvando = ref(false)
@@ -106,6 +125,19 @@ const erro = ref('')
 const codigoDoErro = ref('')
 const saldoDoErro = ref<number | null>(null)
 const semConexao = ref(false)
+/* O erro aparece no fim do formulário: a gaveta rola até ele para ninguém perder a mensagem. */
+const blocoDoErro = ref<HTMLElement | null>(null)
+watch(
+  () => erro.value,
+  async (agora) => {
+    if (!agora) return
+    await nextTick()
+    blocoDoErro.value?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })
+  },
+)
+
+/** A recusa dos encargos acima do sugerido: até quanto vai cada um. */
+const encargosNoErro = ref('')
 const resultado = ref<RecebimentoRegistrado | null>(null)
 
 /* O que a gaveta precisa saber: o caixa de quem recebe, as maquininhas, as contas, os convênios e o haver. */
@@ -132,9 +164,28 @@ function novaChave() {
 
 function limparErro() {
   erro.value = ''
+  encargosNoErro.value = ''
   codigoDoErro.value = ''
   saldoDoErro.value = null
   semConexao.value = false
+}
+
+/** A parcela vem com o sugerido de hoje nos encargos, e o valor já soma os dois. */
+function encargosDoPreparo() {
+  if (!props.parcela) {
+    juros.value = null
+    multa.value = null
+    return
+  }
+  preenchendo = true
+  juros.value = reaisDeCentavos(props.parcela.jurosSugeridosCentavos)
+  multa.value = reaisDeCentavos(props.parcela.multaSugeridaCentavos)
+  valor.value = reaisDeCentavos(
+    props.parcela.restanteCentavos +
+      props.parcela.jurosSugeridosCentavos +
+      props.parcela.multaSugeridaCentavos,
+  )
+  preenchendo = false
 }
 
 function prepararFormulario() {
@@ -148,6 +199,7 @@ function prepararFormulario() {
   nsu.value = ''
   autorizacao.value = ''
   observacao.value = ''
+  encargosDoPreparo()
   tentou.value = false
   resultado.value = null
   limparErro()
@@ -162,7 +214,7 @@ async function carregarApoio() {
       listarMaquininhas({}, q),
       listarContasFinanceiras(q),
       listarConvenios({}, q),
-      props.conta.clienteId ? obterHaverDoCliente(props.conta.clienteId, q) : Promise.resolve(null),
+      clienteId.value ? obterHaverDoCliente(clienteId.value, q) : Promise.resolve(null),
     ])
 
   caixaAberto.value = caixa.status === 'fulfilled' ? Boolean(caixa.value.sessao) : null
@@ -184,15 +236,20 @@ async function carregarApoio() {
   preenchendo = false
 }
 
-watch(aberta, (agora) => {
-  if (agora) {
-    prepararFormulario()
-    void carregarApoio()
-    return
-  }
-  /* Fechou depois de registrar: a conta precisa reler os pagamentos. */
-  if (resultado.value) emit('mudou')
-})
+/* Pode montar já aberta (a parcela escolhida na lista): o preparo roda também na montagem. */
+watch(
+  aberta,
+  (agora) => {
+    if (agora) {
+      prepararFormulario()
+      void carregarApoio()
+      return
+    }
+    /* Fechou depois de registrar: a conta precisa reler os pagamentos. */
+    if (resultado.value) emit('mudou')
+  },
+  { immediate: true },
+)
 
 /* A pessoa mexeu no pagamento: a mensagem do erro anterior sai. */
 watch(
@@ -206,9 +263,27 @@ watch(
     parcelas,
     contaFinanceiraId,
     convenioId,
+    juros,
+    multa,
   ],
   () => {
     if (!salvando.value && !preenchendo) limparErro()
+  },
+  { flush: 'sync' },
+)
+
+/* Mudou o encargo: o valor acompanha a diferença (a baixa parcial digitada continua parcial). */
+watch(
+  [juros, multa],
+  ([jurosAgora, multaAgora], [jurosAntes, multaAntes]) => {
+    if (preenchendo || !ehParcela.value) return
+    const diferenca =
+      (centavosDeReais(jurosAgora) ?? 0) -
+      (centavosDeReais(jurosAntes) ?? 0) +
+      (centavosDeReais(multaAgora) ?? 0) -
+      (centavosDeReais(multaAntes) ?? 0)
+    if (diferenca)
+      valor.value = reaisDeCentavos(Math.max((valorCentavos.value ?? 0) + diferenca, 0))
   },
   { flush: 'sync' },
 )
@@ -218,7 +293,7 @@ const opcoesDeForma = computed(() =>
     valor,
     rotulo: rotulos.forma(valor),
     icone: ICONE_DA_FORMA[valor],
-    desligada: valor === 'CREDITO_DO_CLIENTE' && !props.conta.clienteId,
+    desligada: valor === 'CREDITO_DO_CLIENTE' && !clienteId.value,
   })),
 )
 
@@ -267,6 +342,21 @@ const faltaConvenio = computed(
 )
 
 const geraFinanceiro = computed(() => store.temPermissao('financeiro.ler'))
+
+/** Sem `financeiro.gerir`, juros e multa vão até o sugerido de hoje: o campo já para no teto. */
+const encargosLivres = computed(() => store.temPermissao('financeiro.gerir'))
+const jurosMax = computed(() =>
+  props.parcela && !encargosLivres.value
+    ? (reaisDeCentavos(props.parcela.jurosSugeridosCentavos) ?? 0)
+    : undefined,
+)
+const multaMax = computed(() =>
+  props.parcela && !encargosLivres.value
+    ? (reaisDeCentavos(props.parcela.multaSugeridaCentavos) ?? 0)
+    : undefined,
+)
+const jurosCentavos = computed(() => centavosDeReais(juros.value) ?? 0)
+const multaCentavos = computed(() => centavosDeReais(multa.value) ?? 0)
 
 /* --------------------------------------------------------------------------- abrir o caixa aqui */
 
@@ -340,7 +430,13 @@ async function receber() {
   salvando.value = true
 
   try {
-    resultado.value = await receberNaConta(props.conta.id, pedido, parceiroQuery())
+    resultado.value = props.parcela
+      ? await baixarParcela(
+          props.parcela.id,
+          { ...pedido, jurosCentavos: jurosCentavos.value, multaCentavos: multaCentavos.value },
+          parceiroQuery(),
+        )
+      : await receberNaConta(props.conta!.id, pedido, parceiroQuery())
     etapa.value = 'feito'
     emit('recebido', resultado.value)
   } catch (err) {
@@ -361,8 +457,18 @@ async function receber() {
       ) {
         saldoDoErro.value = lido.detalhes.saldoCentavos
       }
-      if (lido.codigo === 'COMANDA_NAO_ABERTA' || lido.codigo === 'FINANCEIRO_ALTERADO')
+      if (
+        lido.codigo === 'COMANDA_NAO_ABERTA' ||
+        lido.codigo === 'FINANCEIRO_ALTERADO' ||
+        lido.codigo === 'PARCELA_NAO_ABERTA'
+      )
         emit('mudou')
+      if (lido.reason === 'ENCARGOS_ACIMA_DO_CALCULADO') {
+        encargosNoErro.value = t('financeiro.aReceber.encargosAte', {
+          juros: reais(Number(lido.detalhes.jurosMaxCentavos ?? 0)),
+          multa: reais(Number(lido.detalhes.multaMaxCentavos ?? 0)),
+        })
+      }
     }
   } finally {
     salvando.value = false
@@ -375,7 +481,16 @@ function usarOSaldo() {
 
 /* ------------------------------------------------------------------------------------ depois */
 
-const saldoDepois = computed(() => resultado.value?.comanda?.saldoCentavos ?? null)
+/** Depois: na conta, o saldo que a API devolve; na parcela, o restante menos o que não era encargo. */
+const saldoDepois = computed(() => {
+  if (!resultado.value) return null
+  if (props.parcela) {
+    const principal =
+      resultado.value.recebimento.valorCentavos - jurosCentavos.value - multaCentavos.value
+    return Math.max(props.parcela.restanteCentavos - principal, 0)
+  }
+  return resultado.value.comanda?.saldoCentavos ?? null
+})
 
 function receberOResto() {
   emit('mudou')
@@ -389,15 +504,27 @@ function receberOResto() {
 <template>
   <CadastroGaveta
     v-model:visible="aberta"
-    :titulo="t('financeiro.receber.titulo')"
+    :titulo="
+      parcela
+        ? t('financeiro.aReceber.baixarTitulo', { n: parcela.numero, total: parcela.deTotal })
+        : t('financeiro.receber.titulo')
+    "
     icone="ph ph-hand-coins"
     largura="34rem"
   >
     <!-- Receber -->
     <form v-if="etapa === 'receber'" id="receber" class="eg" novalidate @submit.prevent="receber">
       <p class="rc__falta">
-        <span>{{ t('financeiro.receber.falta') }}</span>
+        <span>{{
+          parcela ? t('financeiro.aReceber.restanteDaParcela') : t('financeiro.receber.falta')
+        }}</span>
         <strong class="ui-num">{{ reais(Math.max(saldoAReceber, 0)) }}</strong>
+      </p>
+      <p v-if="parcela && parcela.diasDeAtraso > 0" class="eg__aviso" data-atraso>
+        <i class="ph ph-clock-countdown" aria-hidden="true" />
+        <span>{{
+          t('financeiro.aReceber.atrasoNaBaixa', { n: parcela.diasDeAtraso }, parcela.diasDeAtraso)
+        }}</span>
       </p>
 
       <div class="eg__secao">
@@ -415,7 +542,45 @@ function receberOResto() {
         <small v-if="valorInvalido" class="eg__invalido">{{
           t('financeiro.receber.valorObrigatorio')
         }}</small>
-        <p class="eg__dica">{{ t('financeiro.receber.mistoDica') }}</p>
+        <p class="eg__dica">
+          {{ parcela ? t('financeiro.aReceber.parcialDica') : t('financeiro.receber.mistoDica') }}
+        </p>
+      </div>
+
+      <!-- Os encargos da parcela: parte do valor; o sugerido de hoje é o teto sem financeiro.gerir. -->
+      <div v-if="parcela" class="eg__linha" data-encargos>
+        <div class="eg__secao">
+          <label class="eg__rotulo" for="rc-multa">{{ t('financeiro.aReceber.multa') }}</label>
+          <InputNumber
+            v-model="multa"
+            input-id="rc-multa"
+            mode="currency"
+            currency="BRL"
+            :locale="intl()"
+            :min="0"
+            :max="multaMax"
+            :disabled="salvando"
+          />
+          <small class="eg__dica">{{
+            t('financeiro.aReceber.sugerido', { valor: reais(parcela.multaSugeridaCentavos) })
+          }}</small>
+        </div>
+        <div class="eg__secao">
+          <label class="eg__rotulo" for="rc-juros">{{ t('financeiro.aReceber.juros') }}</label>
+          <InputNumber
+            v-model="juros"
+            input-id="rc-juros"
+            mode="currency"
+            currency="BRL"
+            :locale="intl()"
+            :min="0"
+            :max="jurosMax"
+            :disabled="salvando"
+          />
+          <small class="eg__dica">{{
+            t('financeiro.aReceber.sugerido', { valor: reais(parcela.jurosSugeridosCentavos) })
+          }}</small>
+        </div>
       </div>
 
       <div class="eg__secao">
@@ -491,7 +656,7 @@ function receberOResto() {
           <strong class="ui-num">{{ reais(troco) }}</strong>
         </p>
 
-        <div v-if="troco > 0 && conta.clienteId" class="eg__chave">
+        <div v-if="troco > 0 && clienteId" class="eg__chave">
           <span class="rc__chave-texto">
             <label class="eg__rotulo" for="rc-credito">{{
               t('financeiro.receber.trocoComoCredito')
@@ -644,11 +809,12 @@ function receberOResto() {
         />
       </div>
 
-      <div v-if="erro" class="rc__erro" role="alert">
+      <div v-if="erro" ref="blocoDoErro" class="rc__erro" role="alert">
         <p class="eg__erro">
           <i class="ph ph-warning-circle" aria-hidden="true" />
           <span>{{ erro }}</span>
         </p>
+        <p v-if="encargosNoErro" class="eg__dica">{{ encargosNoErro }}</p>
         <Button
           v-if="semConexao"
           type="submit"
@@ -718,7 +884,13 @@ function receberOResto() {
         :class="{ 'rc__falta--zerada': saldoDepois <= 0 }"
       >
         <span>{{
-          saldoDepois > 0 ? t('financeiro.receber.aindaFalta') : t('financeiro.receber.contaPaga')
+          saldoDepois > 0
+            ? parcela
+              ? t('financeiro.aReceber.aindaFaltaNaParcela')
+              : t('financeiro.receber.aindaFalta')
+            : parcela
+              ? t('financeiro.aReceber.parcelaPaga')
+              : t('financeiro.receber.contaPaga')
         }}</span>
         <strong class="ui-num">{{ reais(Math.max(saldoDepois, 0)) }}</strong>
       </p>
@@ -744,7 +916,7 @@ function receberOResto() {
       </template>
       <template v-else>
         <Button
-          v-if="(saldoDepois ?? 0) > 0"
+          v-if="(saldoDepois ?? 0) > 0 && !parcela"
           type="button"
           severity="secondary"
           outlined

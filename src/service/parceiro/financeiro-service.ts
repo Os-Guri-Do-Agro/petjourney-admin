@@ -13,6 +13,7 @@ import type { ApiEnvelope } from '../api-envelope'
 import type {
   AbrirCaixaDto,
   AbrirComandaDto,
+  BaixarParcelaDto,
   CaixaAtualDto,
   ChavePixDoCaixaDto,
   ChavePixDto,
@@ -44,6 +45,7 @@ import type {
   ListaDeChavesDto,
   MaquininhaDto,
   MovimentoDeCaixaDto,
+  PaginaAReceberDto,
   PaginaDeComandasDto,
   PaginaDePrecosDto,
   PaginaDeSessoesDto,
@@ -608,6 +610,78 @@ export function receberNaConta(id: string, corpo: NovoRecebimento, params?: Parc
     apiFetch<ApiEnvelope<RecebimentoRegistrado>>(
       doParceiro(daConta(id, '/recebimentos'), params),
       json('POST', corpo),
+    ),
+  )
+}
+
+/* ------------------------------------------------------------------------------- a receber */
+
+export type PaginaAReceber = PaginaAReceberDto
+export type BaixaDeParcela = BaixarParcelaDto
+export type SituacaoDaParcela = 'ABERTA' | 'ATRASADA' | 'LIQUIDADA' | 'CANCELADA'
+export type TipoDeParcela = ParcelaAReceberDto['tipo']
+
+export const SITUACOES_DA_PARCELA: readonly SituacaoDaParcela[] = [
+  'ABERTA',
+  'ATRASADA',
+  'LIQUIDADA',
+  'CANCELADA',
+]
+export const TIPOS_DE_PARCELA: readonly TipoDeParcela[] = ['CREDIARIO', 'CARTAO', 'CONVENIO']
+
+/**
+ * `GET /financeiro/a-receber` (caixa.operar): as parcelas por vencimento, com dias de atraso e multa
+ * e juros sugeridos (`hoje` é o dia da clínica). Sem `financeiro.ler` (a recepção), exige
+ * `clienteId` (`SEM_PERMISSAO` / A_RECEBER_SEM_CLIENTE) e as parcelas vêm sem taxa nem líquido.
+ * `situacao=ATRASADA`: crediário aberto vencido. Período padrão até 90 dias à frente; cursor de 50.
+ */
+export function listarAReceber(
+  filtro: {
+    situacao?: SituacaoDaParcela | null
+    tipo?: TipoDeParcela | null
+    clienteId?: string | null
+    de?: string | null
+    ate?: string | null
+    cursor?: string | null
+  },
+  params?: ParceiroQuery,
+) {
+  return dados(
+    apiFetch<ApiEnvelope<PaginaAReceber>>(
+      comQuery(`${FINANCEIRO}/a-receber`, {
+        parceiroId: params?.parceiroId,
+        situacao: filtro.situacao,
+        tipo: filtro.tipo,
+        clienteId: filtro.clienteId,
+        de: filtro.de,
+        ate: filtro.ate,
+        cursor: filtro.cursor,
+      }),
+    ),
+  )
+}
+
+/**
+ * `POST /financeiro/a-receber/:id/baixar` (caixa.operar): baixa total ou parcial da parcela do
+ * CREDIÁRIO, com as formas do pagamento da conta; `jurosCentavos` e `multaCentavos` são a parte
+ * do valor que é encargo. Sem `financeiro.gerir`, só até o sugerido (`SEM_PERMISSAO` /
+ * ENCARGOS_ACIMA_DO_CALCULADO, com `jurosMaxCentavos` e `multaMaxCentavos`). Quitou: LIQUIDADA.
+ */
+export function baixarParcela(id: string, corpo: BaixaDeParcela, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<RecebimentoRegistrado>>(
+      doParceiro(`${FINANCEIRO}/a-receber/${encodeURIComponent(id)}/baixar`, params),
+      json('POST', corpo),
+    ),
+  )
+}
+
+/** `POST /financeiro/a-receber/:id/prorrogar` (financeiro.gerir): novo vencimento, hoje ou depois. */
+export function prorrogarParcela(id: string, vencimento: string, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<ParcelaAReceber>>(
+      doParceiro(`${FINANCEIRO}/a-receber/${encodeURIComponent(id)}/prorrogar`, params),
+      json('POST', { vencimento }),
     ),
   )
 }

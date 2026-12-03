@@ -5,12 +5,17 @@
  */
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import PrimeVue from 'primevue/config'
+import InputNumber from 'primevue/inputnumber'
 import ToastService from 'primevue/toastservice'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import i18n from '@/i18n'
 import { ApiError } from '@/service/api'
-import type { ContaDoCliente, RecebimentoRegistrado } from '@/service/parceiro/financeiro-service'
+import type {
+  ContaDoCliente,
+  ParcelaAReceber,
+  RecebimentoRegistrado,
+} from '@/service/parceiro/financeiro-service'
 
 import ReceberGaveta from '../ReceberGaveta.vue'
 
@@ -24,7 +29,9 @@ const servico = vi.hoisted(() => ({
   listarConvenios: vi.fn<Servico['listarConvenios']>(),
   obterHaverDoCliente: vi.fn<Servico['obterHaverDoCliente']>(),
   abrirCaixa: vi.fn<Servico['abrirCaixa']>(),
+  baixarParcela: vi.fn<Servico['baixarParcela']>(),
 }))
+const permissoes = vi.hoisted(() => ({ lista: new Set<string>() }))
 
 vi.mock('@/service/parceiro/financeiro-service', async (importOriginal) => ({
   ...(await importOriginal<Servico>()),
@@ -33,7 +40,7 @@ vi.mock('@/service/parceiro/financeiro-service', async (importOriginal) => ({
 vi.mock('@/composables/useParceiroPortal', () => ({
   useParceiroPortal: () => ({
     parceiroQuery: () => ({ parceiroId: 'p1' }),
-    store: { temPermissao: () => false },
+    store: { temPermissao: (p: string) => permissoes.lista.has(p) },
   }),
 }))
 vi.mock('@/composables/useFusoDaClinica', async () => {
@@ -103,6 +110,7 @@ async function digitar(g: VueWrapper, seletor: string, valor: string) {
 }
 
 beforeEach(() => {
+  permissoes.lista = new Set()
   for (const funcao of Object.values(servico)) funcao.mockReset()
   servico.obterCaixaAtual.mockResolvedValue({ sessao: { id: 's1' } as never })
   servico.listarMaquininhas.mockResolvedValue([])
@@ -202,5 +210,102 @@ describe('receber em dinheiro', () => {
 
     expect(g.text()).toContain('Seu caixa está fechado')
     expect(g.findAll('button').map((b) => b.text())).toContain('Abrir caixa')
+  })
+})
+
+describe('baixa de parcela do crediário (PJ-QSSABI)', () => {
+  const PARCELA = {
+    id: 'pa1',
+    tipo: 'CREDIARIO',
+    comandaId: 'c14',
+    comandaNumero: 14,
+    clienteId: 'cli1',
+    clienteNome: 'Bruno Alves',
+    numero: 1,
+    deTotal: 3,
+    valorCentavos: 10000,
+    vencimento: '2026-11-30',
+    status: 'ABERTA',
+    recebidoCentavos: 0,
+    restanteCentavos: 10000,
+    diasDeAtraso: 2,
+    multaSugeridaCentavos: 200,
+    jurosSugeridosCentavos: 150,
+  } as ParcelaAReceber
+
+  /* Na lista, a gaveta monta já aberta, com a parcela escolhida. */
+  async function aberta() {
+    const g = mount(ReceberGaveta, {
+      props: { visible: true, parcela: PARCELA },
+      global: {
+        plugins: [i18n, PrimeVue, ToastService],
+        stubs: {
+          CadastroGaveta: {
+            props: ['titulo'],
+            template: '<div><h2>{{ titulo }}</h2><slot /><slot name="pe" /></div>',
+          },
+          RouterLink: { template: '<a><slot /></a>' },
+        },
+      },
+    })
+    montados.push(g)
+    await flushPromises()
+    return g
+  }
+
+  function campo(g: VueWrapper, id: string) {
+    return g.findAllComponents(InputNumber).find((c) => c.props('inputId') === id)!
+  }
+
+  it('abre com o restante mais os encargos sugeridos e o sugerido como teto', async () => {
+    const g = await aberta()
+
+    expect(g.find('h2').text()).toBe('Baixar a parcela 1 de 3')
+    expect(g.text()).toContain('2 dias de atraso')
+    expect(campo(g, 'rc-valor').props('modelValue')).toBe(103.5)
+    expect(campo(g, 'rc-juros').props('modelValue')).toBe(1.5)
+    expect(campo(g, 'rc-multa').props('modelValue')).toBe(2)
+    expect(campo(g, 'rc-juros').props('max')).toBe(1.5)
+    expect(campo(g, 'rc-multa').props('max')).toBe(2)
+  })
+
+  it('quem gere o financeiro não tem teto nos encargos', async () => {
+    permissoes.lista = new Set(['financeiro.gerir'])
+    const g = await aberta()
+
+    expect(campo(g, 'rc-juros').props('max') ?? null).toBeNull()
+  })
+
+  it('baixa pela rota da parcela, com juros e multa no corpo', async () => {
+    servico.baixarParcela.mockResolvedValue({
+      ...registro({ valorCentavos: 10350, trocoCentavos: 0 }),
+      comanda: null,
+    })
+    const g = await aberta()
+
+    await g.find('form').trigger('submit')
+    await flushPromises()
+
+    expect(servico.receberNaConta).not.toHaveBeenCalled()
+    const [id, corpo] = servico.baixarParcela.mock.calls[0]!
+    expect(id).toBe('pa1')
+    expect(corpo).toMatchObject({ valorCentavos: 10350, jurosCentavos: 150, multaCentavos: 200 })
+    expect(g.text()).toContain('Parcela paga')
+  })
+
+  it('encargos acima do sugerido: a recusa diz até quanto vai cada um', async () => {
+    servico.baixarParcela.mockRejectedValue(
+      new ApiError('Seu papel não permite.', 403, undefined, 'ENCARGOS_ACIMA_DO_CALCULADO', {
+        codigo: 'SEM_PERMISSAO',
+        detalhes: { jurosMaxCentavos: 150, multaMaxCentavos: 200 },
+      }),
+    )
+    const g = await aberta()
+
+    await g.find('form').trigger('submit')
+    await flushPromises()
+
+    expect(g.text()).toContain('Seu papel não permite.')
+    expect(g.text()).toMatch(/Juros até R\$\s1,50 e multa até R\$\s2,00\./)
   })
 })

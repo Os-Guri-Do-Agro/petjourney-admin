@@ -10305,7 +10305,8 @@
       "meuCaixa": "Mi caja",
       "contasDoCaixa": "Cuentas",
       "precosDoAtendimento": "Precios de la atención",
-      "sessoesDeCaixa": "Sesiones de caja"
+      "sessoesDeCaixa": "Sesiones de caja",
+      "aReceber": "Por cobrar"
     },
     "abasAria": "Pantallas de {destino}",
     "secoes": {
@@ -17376,6 +17377,63 @@
       "notaViva": "Cancela primero la factura.",
       "feito": "Cuenta cancelada",
       "canceladaEm": "cancelada el {quando}"
+    },
+    "aReceber": {
+      "resumo": "El crédito de la clínica: lo que cada cliente aún debe, con atraso y recargos de hoy.",
+      "resumoRecepcao": "Elige el cliente para ver sus cuotas y registrar lo que pague.",
+      "lista": "Cuotas por cobrar",
+      "erro": "No se pudieron cargar las cuotas por cobrar.",
+      "cliente": "Cliente",
+      "periodo": "Período del vencimiento",
+      "situacao": {
+        "rotulo": "Situación de la cuota",
+        "ABERTA": "Abiertas",
+        "ATRASADA": "Atrasadas",
+        "LIQUIDADA": "Pagadas",
+        "CANCELADA": "Canceladas"
+      },
+      "tipo": {
+        "rotulo": "Tipo de cuota",
+        "TODOS": "Todas",
+        "CREDIARIO": "Crédito",
+        "CARTAO": "Tarjeta",
+        "CONVENIO": "Convenio"
+      },
+      "status": {
+        "LIQUIDADA": "Pagada",
+        "CANCELADA": "Cancelada"
+      },
+      "escolhaCliente": {
+        "titulo": "Elige el cliente",
+        "texto": "Las cuentas por cobrar se abren desde el cliente: busca por nombre en el campo de arriba para ver sus cuotas."
+      },
+      "vazio": {
+        "titulo": "Nada por cobrar",
+        "texto": "Cuando una cuenta se cierre a crédito, sus cuotas aparecen aquí por vencimiento.",
+        "filtro": "Ninguna cuota en este filtro."
+      },
+      "diasDeAtraso": "{n} día de atraso | {n} días de atraso",
+      "venceEm": "vence el {dia}",
+      "venceuEm": "venció el {dia}",
+      "liquido": "Neto {liquido} (comisión {taxa})",
+      "maisEncargos": "+ {valor} de recargos hoy",
+      "baixar": "Cobrar",
+      "prorrogar": "Prorrogar",
+      "prorrogarTitulo": "Prorrogar la cuota",
+      "novoVencimento": "Nuevo vencimiento",
+      "passaAVencer": "La cuota pasa a vencer el {dia}.",
+      "prorrogada": "Cuota prorrogada al {dia}",
+      "erroAoProrrogar": "No se pudo prorrogar la cuota.",
+      "baixarTitulo": "Cobrar la cuota {n} de {total}",
+      "restanteDaParcela": "Saldo de la cuota",
+      "atrasoNaBaixa": "Cuota con {n} día de atraso: la multa y los intereses de hoy ya entran en el valor. | Cuota con {n} días de atraso: la multa y los intereses de hoy ya entran en el valor.",
+      "parcialDica": "Puedes cobrar una parte: el resto sigue en la cuota.",
+      "multa": "Multa",
+      "juros": "Intereses",
+      "sugerido": "Sugerido hoy: {valor}",
+      "encargosAte": "Intereses hasta {juros} y multa hasta {multa}.",
+      "aindaFaltaNaParcela": "Aún falta en la cuota",
+      "parcelaPaga": "Cuota pagada"
     }
   }
 }
