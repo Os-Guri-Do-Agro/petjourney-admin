@@ -17,7 +17,7 @@
  * por cima dela. Quem desenha a própria faixa (o Hoje, com dois cartões) usa o slot `destaque`.
  */
 import Button from 'primevue/button'
-import { computed } from 'vue'
+import { computed, defineAsyncComponent } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute } from 'vue-router'
 
@@ -211,6 +211,21 @@ const abasDePasta = computed(() => comFaixa.value && abas.value.length > 0)
 
 const rotaAtual = useRoute()
 
+/*
+ * O aviso "Fechado até…" do financeiro (PJ-8P3WFE): no alto das abas do destino Financeiro e da
+ * configuração dele, só com algo fechado. As telas do protótipo de 18/11 (contas, notas, repasses,
+ * resultado) moram no mesmo prefixo, mas não são abas: ficam sem o aviso. Carregado à parte, para
+ * as outras telas não levarem o financeiro junto.
+ */
+const AvisoDoPeriodoFechado = defineAsyncComponent(
+  () => import('@/components/financeiro/AvisoDoPeriodoFechado.vue'),
+)
+const noFinanceiro = computed(
+  () =>
+    aqui.value.destino?.id === 'financeiro' &&
+    (Boolean(aqui.value.aba) || rotaAtual.path.startsWith('/clinica/financeiro/configuracao')),
+)
+
 /**
  * Tela de módulo com o módulo só para consulta (suspenso, desligado, prazo vencido, parceiro não
  * operável): uma linha dizendo por quê, embaixo do título. A API já recusa a escrita com
@@ -373,6 +388,7 @@ const avisoDeConsulta = computed(() => {
       <i class="ph ph-eye" aria-hidden="true" />
       {{ avisoDeConsulta }}
     </p>
+    <AvisoDoPeriodoFechado v-if="noFinanceiro" />
 
     <div v-if="carregando" class="pagina__estado" role="status" aria-live="polite">
       <span class="pagina__girando" aria-hidden="true" />

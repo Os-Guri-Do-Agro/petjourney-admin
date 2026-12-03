@@ -16652,7 +16652,8 @@
         "maquininhas": "POS terminali",
         "pix": "Pix ključevi",
         "categorias": "Kontni plan",
-        "convenios": "Osiguranja"
+        "convenios": "Osiguranja",
+        "fechamento": "Zatvaranje"
       }
     },
     "adquirentes": {
@@ -19200,6 +19201,87 @@
       "estornarDica": "Prenos od {valor} ({dia}) se poništava u celini: izlaz i ulaz se vraćaju, sa suprotnim knjiženjima danas.",
       "estornada": "Prenos je storniran",
       "erroAoEstornar": "Nije moguće stornirati prenos."
+    },
+    "fechamento": {
+      "titulo": "Zatvaranje meseca",
+      "descricao": "Kada računovođa zatvori mesec, niko ne knjiži, ne plaća, ne otkazuje niti menja obračunski mesec ničega sa datumom do zatvorenog dana.",
+      "fechadoAte": "Zatvoreno do",
+      "fechadoAteDia": "Zatvoreno do {dia}",
+      "nadaFechado": "Ništa nije zatvoreno",
+      "nada": "ništa zatvoreno",
+      "oQueValeFechado": "Ništa sa datumom do tog dana ne ulazi, ne menja se i ne izlazi iz finansija.",
+      "oQueValeAberto": "Svi dani su otvoreni za knjiženje.",
+      "quemEQuando": "{quando}, {quem}",
+      "mexidoPor": "{acao}: {quemEQuando}.",
+      "acaoFechou": "Zatvoreno",
+      "acaoReabriu": "Ponovo otvoreno",
+      "jaAteOntem": "Već je zatvoreno do juče. Sledeći dan može da se zatvori sutra.",
+      "soQuemGere": "Samo oni koji upravljaju finansijama zatvaraju i ponovo otvaraju.",
+      "erro": "Nije uspelo učitavanje zatvaranja.",
+      "tentarDeNovo": "Pokušaj ponovo",
+      "aviso": "Ništa sa datumom do tog dana ne ulazi, ne menja se i ne izlazi.",
+      "verFechamento": "Pogledaj zatvaranje",
+      "fecharOMes": "Zatvori mesec",
+      "fecharTitulo": "Zatvori mesec",
+      "fecharDica": "Izaberite poslednji dan koji je računovođa proverio. Do njega, uključujući i njega, niko ne knjiži, ne plaća, ne otkazuje niti menja obračunski mesec ničega.",
+      "fecharAte": "Zatvori do",
+      "soAteOntem": "Samo prošli dani (do juče) i samo unapred od trenutnog zatvaranja.",
+      "nadaParaFechar": "Već je zatvoreno do juče ({dia}). Sledeći dan može da se zatvori sutra.",
+      "comoVoltar": "Za povratak, onaj ko upravlja finansijama ponovo otvara uz razlog, koji ostaje u istoriji.",
+      "fecharAteDia": "Zatvori do {dia}",
+      "fechar": "Zatvori",
+      "fechado": "Zatvoreno do {dia}",
+      "erroAoFechar": "Nije uspelo zatvaranje perioda.",
+      "motivo": {
+        "FUTURO": "Može da se zatvori samo do juče ({dia}).",
+        "PARA_TRAS": "Već je zatvoreno do {dia}. Za povratak koristite „Ponovo otvori\".",
+        "NAO_VOLTA": "Sada je zatvoreno do {dia}: novi dan mora biti pre njega.",
+        "NADA_FECHADO": "Trenutno ništa nije zatvoreno: nema šta da se ponovo otvori."
+      },
+      "reabrir": "Ponovo otvori",
+      "reabrirTitulo": "Ponovo otvori period",
+      "reabrirDica": "Sada je zatvoreno do {dia}. Dani koji se vrate ponovo su otvoreni za knjiženje, a razlog ostaje u istoriji.",
+      "ficaFechado": "Posle ponovnog otvaranja",
+      "reabrirAteDia": "Zatvoreno do jednog dana",
+      "reabrirTudo": "Otvori sve",
+      "diaObrigatorio": "Izaberite do kog dana ostaje zatvoreno.",
+      "motivoRotulo": "Razlog",
+      "motivoExemplo": "Npr.: novembarski račun proknjižen sa pogrešnim iznosom",
+      "motivoCurto": "Napišite razlog sa najmanje {min} slova.",
+      "motivoDica": "Razlog ostaje u istoriji na ovom ekranu.",
+      "reabertoAte": "Ponovo otvoreno: zatvoreno do {dia}",
+      "reabertoTudo": "Ponovo otvoreno: ništa zatvoreno",
+      "erroAoReabrir": "Nije uspelo ponovno otvaranje perioda.",
+      "historico": {
+        "titulo": "Istorija",
+        "descricao": "Poslednjih 20 puta kada je neko zatvorio ili ponovo otvorio, sa razlogom svakog ponovnog otvaranja.",
+        "fechou": "Zatvoreno do {dia}",
+        "reabriuAte": "Ponovo otvoreno: sada zatvoreno do {dia}",
+        "reabriuTudo": "Sve ponovo otvoreno",
+        "antes": "Pre: zatvoreno do {dia}",
+        "antesNada": "Pre: ništa zatvoreno",
+        "motivo": "Razlog: {motivo}"
+      },
+      "vazio": {
+        "titulo": "Još ništa nije zatvoreno",
+        "texto": "Kada računovođa zatvori mesec, zatvorite ga ovde do poslednjeg dana: posle toga niko ne knjiži niti menja ništa sa datumom do tog dana.",
+        "soQuemGere": "Kada računovođa zatvori mesec, onaj ko upravlja finansijama ga zatvara ovde do poslednjeg dana."
+      },
+      "guia": {
+        "titulo": "Kako funkcioniše",
+        "conferir": {
+          "titulo": "Računovođa proverava mesec",
+          "texto": "Zatvara mesec pošto proveri izvod, plaćene račune i fakture."
+        },
+        "fechar": {
+          "titulo": "Zatvorite do poslednjeg dana",
+          "texto": "Samo prošli dani. Do zatvorenog dana ništa ne ulazi, ne menja se i ne izlazi."
+        },
+        "reabrir": {
+          "titulo": "Za ispravku, ponovo otvorite",
+          "texto": "Onaj ko upravlja finansijama ponovo otvara do ranijeg dana, ili sve, uz razlog koji ostaje u istoriji."
+        }
+      }
     }
   }
 }

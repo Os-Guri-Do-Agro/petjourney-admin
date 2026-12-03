@@ -7,6 +7,8 @@
  * - Convênios (PJ-1C88SD): os planos que pagam depois, com o prazo e a glosa prevista.
  * - Chaves Pix (PJ-EZCHJX): a chave da clínica para o Pix; cadastrar e trocar a padrão é do DONO.
  * - Plano de contas (PJ-H2SV2Y): as categorias de cada grupo do DRE, com uma subcategoria por nível.
+ * - Fechamento (PJ-8P3WFE): fechar o mês para o contador e reabrir com motivo, com o histórico. O
+ *   aviso "Fechado até…" no alto das telas do Financeiro leva para cá.
  *
  * Ler é `financeiro.ler`; cadastrar e mudar, `financeiro.gerir` (cada aba decide os botões).
  */
@@ -17,13 +19,14 @@ import { useRoute, useRouter } from 'vue-router'
 
 import ChavesPixDoFinanceiro from '@/components/financeiro/ChavesPixDoFinanceiro.vue'
 import ConveniosDoFinanceiro from '@/components/financeiro/ConveniosDoFinanceiro.vue'
+import FechamentoDoFinanceiro from '@/components/financeiro/FechamentoDoFinanceiro.vue'
 import MaquininhasDoFinanceiro from '@/components/financeiro/MaquininhasDoFinanceiro.vue'
 import PlanoDeContas from '@/components/financeiro/PlanoDeContas.vue'
 import UiPagina from '@/components/ui/UiPagina.vue'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import type { Aba } from '@/navegacao/espacos'
 
-const ABAS = ['maquininhas', 'convenios', 'pix', 'categorias'] as const
+const ABAS = ['maquininhas', 'convenios', 'pix', 'categorias', 'fechamento'] as const
 type AbaDaTela = (typeof ABAS)[number]
 
 const ICONE: Record<AbaDaTela, string> = {
@@ -31,6 +34,7 @@ const ICONE: Record<AbaDaTela, string> = {
   convenios: 'ph ph-shield-plus',
   pix: 'ph ph-pix-logo',
   categorias: 'ph ph-tree-structure',
+  fechamento: 'ph ph-lock-simple',
 }
 
 const CAMINHO = '/clinica/financeiro/configuracao'
@@ -46,6 +50,7 @@ const maquininhas = ref<InstanceType<typeof MaquininhasDoFinanceiro> | null>(nul
 const convenios = ref<InstanceType<typeof ConveniosDoFinanceiro> | null>(null)
 const chavesPix = ref<InstanceType<typeof ChavesPixDoFinanceiro> | null>(null)
 const planoDeContas = ref<InstanceType<typeof PlanoDeContas> | null>(null)
+const fechamento = ref<InstanceType<typeof FechamentoDoFinanceiro> | null>(null)
 
 const abaAtual = computed<AbaDaTela>(() => {
   const pedida = route.query.aba
@@ -110,6 +115,14 @@ const abas = computed<Aba[]>(() =>
         data-nova-categoria
         @click="planoDeContas?.novaCategoria()"
       />
+      <Button
+        v-if="abaAtual === 'fechamento' && fechamento?.podeFechar"
+        type="button"
+        icon="ph ph-lock-simple"
+        :label="t('financeiro.fechamento.fecharOMes')"
+        data-fechar-o-mes
+        @click="fechamento?.fecharOMes()"
+      />
     </template>
 
     <MaquininhasDoFinanceiro
@@ -126,6 +139,11 @@ const abas = computed<Aba[]>(() =>
     <PlanoDeContas
       v-else-if="abaAtual === 'categorias'"
       ref="planoDeContas"
+      :pode-gerir="podeGerir"
+    />
+    <FechamentoDoFinanceiro
+      v-else-if="abaAtual === 'fechamento'"
+      ref="fechamento"
       :pode-gerir="podeGerir"
     />
   </UiPagina>

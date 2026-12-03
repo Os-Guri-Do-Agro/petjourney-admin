@@ -16652,7 +16652,8 @@
         "maquininhas": "Maquininhas",
         "pix": "Chaves Pix",
         "categorias": "Plano de contas",
-        "convenios": "Convênios"
+        "convenios": "Convênios",
+        "fechamento": "Fechamento"
       }
     },
     "adquirentes": {
@@ -19200,6 +19201,87 @@
       "estornarDica": "A transferência de {valor} ({dia}) é desfeita inteira: a saída e a entrada voltam, com lançamentos inversos hoje.",
       "estornada": "Transferência estornada",
       "erroAoEstornar": "Não deu para estornar a transferência."
+    },
+    "fechamento": {
+      "titulo": "Fechamento do mês",
+      "descricao": "Depois que o contador fecha o mês, ninguém lança, paga, cancela nem muda a competência de nada com data até o dia fechado.",
+      "fechadoAte": "Fechado até",
+      "fechadoAteDia": "Fechado até {dia}",
+      "nadaFechado": "Nada fechado",
+      "nada": "nada fechado",
+      "oQueValeFechado": "Nada com data até esse dia entra, muda ou sai do financeiro.",
+      "oQueValeAberto": "Todos os dias estão abertos para lançar.",
+      "quemEQuando": "{quando}, por {quem}",
+      "mexidoPor": "{acao} em {quemEQuando}.",
+      "acaoFechou": "Fechado",
+      "acaoReabriu": "Reaberto",
+      "jaAteOntem": "Já está fechado até ontem. O próximo dia pode ser fechado amanhã.",
+      "soQuemGere": "Só quem gere o financeiro fecha e reabre.",
+      "erro": "Não deu para ler o fechamento.",
+      "tentarDeNovo": "Tentar de novo",
+      "aviso": "Nada com data até esse dia entra, muda ou sai.",
+      "verFechamento": "Ver o fechamento",
+      "fecharOMes": "Fechar o mês",
+      "fecharTitulo": "Fechar o mês",
+      "fecharDica": "Escolha o último dia que o contador conferiu. Até ele, inclusive, ninguém lança, paga, cancela nem muda a competência de nada.",
+      "fecharAte": "Fechar até",
+      "soAteOntem": "Só dias que já passaram (até ontem) e só para frente do fechamento de hoje.",
+      "nadaParaFechar": "Já está fechado até ontem ({dia}). O próximo dia pode ser fechado amanhã.",
+      "comoVoltar": "Para voltar, quem gere o financeiro reabre com o motivo, que fica no histórico.",
+      "fecharAteDia": "Fechar até {dia}",
+      "fechar": "Fechar",
+      "fechado": "Fechado até {dia}",
+      "erroAoFechar": "Não deu para fechar o período.",
+      "motivo": {
+        "FUTURO": "Só dá para fechar até ontem ({dia}).",
+        "PARA_TRAS": "Já está fechado até {dia}. Para voltar, use \"Reabrir\".",
+        "NAO_VOLTA": "Hoje está fechado até {dia}: o dia novo precisa ser antes dele.",
+        "NADA_FECHADO": "Nada está fechado agora: não há o que reabrir."
+      },
+      "reabrir": "Reabrir",
+      "reabrirTitulo": "Reabrir o período",
+      "reabrirDica": "Hoje está fechado até {dia}. Os dias que voltarem ficam abertos para lançar de novo, e o motivo fica no histórico.",
+      "ficaFechado": "Depois de reabrir",
+      "reabrirAteDia": "Fechado até um dia",
+      "reabrirTudo": "Abrir tudo",
+      "diaObrigatorio": "Escolha até que dia continua fechado.",
+      "motivoRotulo": "Motivo",
+      "motivoExemplo": "Ex.: nota de novembro lançada com o valor errado",
+      "motivoCurto": "Escreva o motivo com pelo menos {min} letras.",
+      "motivoDica": "O motivo fica no histórico desta tela.",
+      "reabertoAte": "Reaberto: fechado até {dia}",
+      "reabertoTudo": "Reaberto: nada fechado",
+      "erroAoReabrir": "Não deu para reabrir o período.",
+      "historico": {
+        "titulo": "Histórico",
+        "descricao": "As 20 vezes mais recentes em que alguém fechou ou reabriu, com o motivo de cada reabertura.",
+        "fechou": "Fechou até {dia}",
+        "reabriuAte": "Reabriu: ficou fechado até {dia}",
+        "reabriuTudo": "Reabriu tudo",
+        "antes": "Antes: fechado até {dia}",
+        "antesNada": "Antes: nada fechado",
+        "motivo": "Motivo: {motivo}"
+      },
+      "vazio": {
+        "titulo": "Nada fechado ainda",
+        "texto": "Quando o contador fechar o mês, feche aqui até o último dia dele: depois disso, ninguém lança nem muda nada com data até esse dia.",
+        "soQuemGere": "Quando o contador fechar o mês, quem gere o financeiro fecha aqui até o último dia dele."
+      },
+      "guia": {
+        "titulo": "Como funciona",
+        "conferir": {
+          "titulo": "O contador confere o mês",
+          "texto": "Ele fecha o mês depois de conferir o extrato, as contas pagas e as notas."
+        },
+        "fechar": {
+          "titulo": "Feche até o último dia",
+          "texto": "Só dias que já passaram. Até o dia fechado, nada entra, muda nem sai."
+        },
+        "reabrir": {
+          "titulo": "Para corrigir, reabra",
+          "texto": "Quem gere o financeiro reabre até um dia antes, ou tudo, com o motivo, que fica no histórico."
+        }
+      }
     }
   }
 }

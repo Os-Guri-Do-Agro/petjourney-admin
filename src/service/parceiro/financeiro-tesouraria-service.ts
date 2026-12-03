@@ -1,18 +1,22 @@
 /**
  * A tesouraria da clínica (dezembro de 2026, guia "contas a pagar, caixa e banco, DRE e fluxo",
  * seção "Caixa e banco"): o saldo de cada conta até um dia, o extrato (o livro) e os ajustes feitos
- * nesta tela, e a transferência entre contas. Rotas em `/parceiro/portal/financeiro`, com
- * `?parceiroId=`. Ler é `financeiro.ler`; lançar e estornar o ajuste e a transferência,
- * `financeiro.gerir`.
+ * nesta tela, a transferência entre contas e o período fechado (o mês que o contador fechou). Rotas
+ * em `/parceiro/portal/financeiro`, com `?parceiroId=`. Ler é `financeiro.ler`; lançar e estornar o
+ * ajuste e a transferência, fechar e reabrir o período, `financeiro.gerir`.
  */
 import { apiFetch } from '../api'
 import type { ApiEnvelope } from '../api-envelope'
 import type {
   AjustarSaldoDto,
   EstornarLancamentoDto,
+  EventoDoPeriodoDto,
   ExtratoDto,
+  FecharPeriodoDto,
   LancamentoDto,
   LinhaDoExtratoDto,
+  PeriodoFechadoDto,
+  ReabrirPeriodoDto,
   SaldoDaContaDto,
   SaldosDto,
   TransferenciaDto,
@@ -31,6 +35,10 @@ export type Lancamento = LancamentoDto
 export type AjusteDeSaldo = AjustarSaldoDto
 export type NovaTransferencia = TransferirDto
 export type Transferencia = TransferenciaDto
+export type PeriodoFechado = PeriodoFechadoDto
+export type EventoDoPeriodo = EventoDoPeriodoDto
+export type FechamentoDoPeriodo = FecharPeriodoDto
+export type ReaberturaDoPeriodo = ReabrirPeriodoDto
 
 /** O extrato vai até 366 dias; o padrão é 30 dias antes do "até". */
 export const DIAS_DO_EXTRATO_MAX = 366
@@ -41,6 +49,8 @@ export const MOTIVO_DO_ESTORNO_DO_AJUSTE_MIN = 10
 export const MOTIVO_DO_ESTORNO_DO_AJUSTE_MAX = 300
 export const DESCRICAO_DA_TRANSFERENCIA_MIN = 3
 export const DESCRICAO_DA_TRANSFERENCIA_MAX = 300
+export const MOTIVO_DA_REABERTURA_MIN = 10
+export const MOTIVO_DA_REABERTURA_MAX = 300
 
 /**
  * `GET /saldos?ate` (financeiro.ler): o saldo de cada conta ao fim do dia (padrão hoje) e o total. É
@@ -159,5 +169,43 @@ export function transferenciaDaTesouraria(linha: LinhaDoExtrato) {
     (linha.tipo === 'TRANSFERENCIA_SAIDA' || linha.tipo === 'TRANSFERENCIA_ENTRADA') &&
     linha.forma === 'TRANSFERENCIA' &&
     Boolean(linha.parTransferenciaId)
+  )
+}
+
+/**
+ * `GET /periodo-fechado` (financeiro.ler): até que dia está fechado (`null`: nada), o hoje da
+ * clínica e os 20 eventos mais recentes (fechar e reabrir, com o motivo das reaberturas).
+ */
+export function obterPeriodoFechado(params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<PeriodoFechado>>(doParceiro(`${FINANCEIRO}/periodo-fechado`, params)),
+  )
+}
+
+/**
+ * `PUT /periodo-fechado` (financeiro.gerir): fecha até o dia, inclusive. Só para frente e só até
+ * ontem; o mesmo dia não muda nada. Recusas: `PERIODO_FECHADO_INVALIDO` com `FUTURO` (400, com
+ * `hoje`) ou `PARA_TRAS` (409: para voltar, reabrir).
+ */
+export function fecharPeriodo(corpo: FechamentoDoPeriodo, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<PeriodoFechado>>(
+      doParceiro(`${FINANCEIRO}/periodo-fechado`, params),
+      json('PUT', corpo),
+    ),
+  )
+}
+
+/**
+ * `POST /periodo-fechado/reabrir` (financeiro.gerir): volta o fechamento para um dia antes do atual
+ * (`fechadoAte: null` abre tudo), com o motivo de 10 a 300 letras, que fica no histórico.
+ * `PERIODO_FECHADO_INVALIDO` `NAO_VOLTA` (409): nada fechado ou o dia novo não é antes do atual.
+ */
+export function reabrirPeriodo(corpo: ReaberturaDoPeriodo, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<PeriodoFechado>>(
+      doParceiro(`${FINANCEIRO}/periodo-fechado/reabrir`, params),
+      json('POST', corpo),
+    ),
   )
 }

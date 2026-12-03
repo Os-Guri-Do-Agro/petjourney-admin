@@ -16652,7 +16652,8 @@
         "maquininhas": "Card machines",
         "pix": "Pix keys",
         "categorias": "Chart of accounts",
-        "convenios": "Pet plans"
+        "convenios": "Pet plans",
+        "fechamento": "Month-end close"
       }
     },
     "adquirentes": {
@@ -19200,6 +19201,87 @@
       "estornarDica": "The {valor} transfer ({dia}) is fully undone: the outgoing and incoming entries go back, with reverse entries today.",
       "estornada": "Transfer reversed",
       "erroAoEstornar": "Couldn't reverse the transfer."
+    },
+    "fechamento": {
+      "titulo": "Month-end close",
+      "descricao": "Once the accountant closes the month, no one can post, pay, cancel or change the accrual month of anything dated up to the closed day.",
+      "fechadoAte": "Closed until",
+      "fechadoAteDia": "Closed until {dia}",
+      "nadaFechado": "Nothing closed",
+      "nada": "nothing closed",
+      "oQueValeFechado": "Nothing dated up to that day can be added, changed or removed.",
+      "oQueValeAberto": "Every day is open for posting.",
+      "quemEQuando": "{quando}, by {quem}",
+      "mexidoPor": "{acao} on {quemEQuando}.",
+      "acaoFechou": "Closed",
+      "acaoReabriu": "Reopened",
+      "jaAteOntem": "Already closed until yesterday. The next day can be closed tomorrow.",
+      "soQuemGere": "Only people who manage finances can close and reopen.",
+      "erro": "Could not load the close.",
+      "tentarDeNovo": "Try again",
+      "aviso": "Nothing dated up to that day can be added, changed or removed.",
+      "verFechamento": "See the close",
+      "fecharOMes": "Close the month",
+      "fecharTitulo": "Close the month",
+      "fecharDica": "Choose the last day the accountant reviewed. Up to and including it, no one can post, pay, cancel or change the accrual month of anything.",
+      "fecharAte": "Close until",
+      "soAteOntem": "Only past days (up to yesterday), and only forward from the current close.",
+      "nadaParaFechar": "Already closed until yesterday ({dia}). The next day can be closed tomorrow.",
+      "comoVoltar": "To go back, someone who manages finances reopens it with a reason, which stays in the history.",
+      "fecharAteDia": "Close until {dia}",
+      "fechar": "Close",
+      "fechado": "Closed until {dia}",
+      "erroAoFechar": "Could not close the period.",
+      "motivo": {
+        "FUTURO": "You can only close up to yesterday ({dia}).",
+        "PARA_TRAS": "Already closed until {dia}. To go back, use \"Reopen\".",
+        "NAO_VOLTA": "It is currently closed until {dia}: the new day must be before it.",
+        "NADA_FECHADO": "Nothing is closed right now: there is nothing to reopen."
+      },
+      "reabrir": "Reopen",
+      "reabrirTitulo": "Reopen the period",
+      "reabrirDica": "It is currently closed until {dia}. The days that come back are open for posting again, and the reason stays in the history.",
+      "ficaFechado": "After reopening",
+      "reabrirAteDia": "Closed until a day",
+      "reabrirTudo": "Open everything",
+      "diaObrigatorio": "Choose the day it stays closed until.",
+      "motivoRotulo": "Reason",
+      "motivoExemplo": "E.g.: November invoice posted with the wrong amount",
+      "motivoCurto": "Write a reason with at least {min} characters.",
+      "motivoDica": "The reason stays in the history on this screen.",
+      "reabertoAte": "Reopened: closed until {dia}",
+      "reabertoTudo": "Reopened: nothing closed",
+      "erroAoReabrir": "Could not reopen the period.",
+      "historico": {
+        "titulo": "History",
+        "descricao": "The 20 most recent times someone closed or reopened, with the reason for each reopening.",
+        "fechou": "Closed until {dia}",
+        "reabriuAte": "Reopened: now closed until {dia}",
+        "reabriuTudo": "Reopened everything",
+        "antes": "Before: closed until {dia}",
+        "antesNada": "Before: nothing closed",
+        "motivo": "Reason: {motivo}"
+      },
+      "vazio": {
+        "titulo": "Nothing closed yet",
+        "texto": "When the accountant closes the month, close it here up to its last day: after that, no one can post or change anything dated up to that day.",
+        "soQuemGere": "When the accountant closes the month, someone who manages finances closes it here up to its last day."
+      },
+      "guia": {
+        "titulo": "How it works",
+        "conferir": {
+          "titulo": "The accountant reviews the month",
+          "texto": "They close the month after checking the statement, the paid bills and the invoices."
+        },
+        "fechar": {
+          "titulo": "Close up to the last day",
+          "texto": "Only past days. Up to the closed day, nothing can be added, changed or removed."
+        },
+        "reabrir": {
+          "titulo": "To fix something, reopen",
+          "texto": "Someone who manages finances reopens up to an earlier day, or everything, with a reason that stays in the history."
+        }
+      }
     }
   }
 }
