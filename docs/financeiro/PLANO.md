@@ -61,10 +61,10 @@ textos em `financeiro.*` nos 6 idiomas.
 | 26 | PJ-X9AUVP | A conta de cada atendimento na agenda do dia (selo no cartão e na gaveta), lida em lote no máximo a cada minuto | Feito, em teste |
 | 27 | PJ-H2SV2Y | Plano de contas na Configuração do financeiro: categorias por grupo do DRE, subcategoria, cadeado do sistema e "Criar outra" no EM_USO | Feito, em teste |
 | 28 | PJ-687N09 | Fornecedores: aba do Financeiro com busca, situação e cursor; cadastro com CPF/CNPJ (também com letras), duplicado, em uso | Feito, em teste |
+| 29 | PJ-9RZ3XY | Contas a pagar: aba A pagar por parcela, lançar em passos (à vista, parcelado, boleto a boleto), aviso do dia útil, editar e cancelar | Feito, em teste |
 
 ## Fila (na ordem das dependências)
 
-29. PJ-9RZ3XY lançar conta a pagar à vista ou parcelada
 30. PJ-DBB4R0 pagar uma parcela e estornar o pagamento
 31. PJ-KVI0J5 anexar o boleto ou a nota na conta a pagar
 32. PJ-Y3MAIU saldos das contas e extrato do livro
