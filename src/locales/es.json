@@ -17648,6 +17648,15 @@
         "texto": "Revisa el extracto del banco y confirma lo que ya entró.",
         "verTodos": "Ver todos"
       }
+    },
+    "contaNaLinha": {
+      "semConta": "Sin cuenta",
+      "numero": "Cuenta n.º {numero}",
+      "cancelada": "Cancelada",
+      "aDefinir": "Valor por definir",
+      "falta": "Falta {valor}",
+      "paga": "Pagada",
+      "abrir": "Abrir la cuenta"
     }
   }
 }

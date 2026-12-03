@@ -17648,6 +17648,15 @@
         "texto": "Confira no extrato do banco e confirme o que já caiu.",
         "verTodos": "Ver todos"
       }
+    },
+    "contaNaLinha": {
+      "semConta": "Sem conta",
+      "numero": "Conta nº {numero}",
+      "cancelada": "Cancelada",
+      "aDefinir": "Valor a definir",
+      "falta": "Falta {valor}",
+      "paga": "Paga",
+      "abrir": "Abrir a conta"
     }
   }
 }

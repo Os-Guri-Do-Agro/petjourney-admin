@@ -17648,6 +17648,15 @@
         "texto": "Proverite izvod banke i potvrdite šta je već stiglo.",
         "verTodos": "Vidi sve"
       }
+    },
+    "contaNaLinha": {
+      "semConta": "Bez računa",
+      "numero": "Račun br. {numero}",
+      "cancelada": "Otkazan",
+      "aDefinir": "Cena nije određena",
+      "falta": "Preostalo {valor}",
+      "paga": "Plaćen",
+      "abrir": "Otvori račun"
     }
   }
 }

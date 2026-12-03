@@ -14,6 +14,10 @@
  * confirmação com o interruptor e a mensagem; o que só troca de sala grava direto, sem aviso.
  * Depois de gravar, a faixa do "Desfazer" diz que o aviso sai em 1 a 2 minutos ou, sem canal no
  * app, o aviso pede para ligar, com o telefone do cadastro.
+ *
+ * A conta (PJ-X9AUVP): no dia, quem opera o caixa vê a situação da conta de cada atendimento no
+ * cartão (falta, paga, "–"), numa leitura em lote que se renova no máximo a cada minuto. Clínica que
+ * não usa o financeiro (nenhuma conta no dia) não vê nada.
  */
 import Button from 'primevue/button'
 import DatePicker from 'primevue/datepicker'
@@ -55,6 +59,7 @@ import {
   useFrasesDaAgenda,
 } from '@/components/agendamentos/useFrasesDaAgenda'
 import { useRotulosDoCadastro } from '@/components/cadastro/useRotulosDoCadastro'
+import { useContasDaLista } from '@/components/financeiro/useContasDaLista'
 import { hojeNoFuso } from '@/components/parceiro/estabelecimento/horario'
 import UiPagina from '@/components/ui/UiPagina.vue'
 import type { PassoDoGuia } from '@/components/ui/UiPassos.vue'
@@ -715,6 +720,23 @@ function porquesDoLote(ignorados: IgnoradoNoLote[]) {
     .map(([motivo, n]) => t(`faltas.lote.porque.${motivo}`, { n }, n))
     .join(' · ')
 }
+
+/* ------------------------------------------------------------------------------- a conta */
+
+const veOCaixa = computed(() => store.temPermissao('caixa.operar'))
+
+const { contas: contasDoDia, algumaTemConta } = useContasDaLista(
+  () =>
+    (diaNaTela.value?.agendamentos ?? [])
+      .map((agendamento) => agendamento.atendimentoId)
+      .filter((id): id is string => Boolean(id)),
+  () => veOCaixa.value && visao.value === 'dia',
+)
+
+/** Sem conta nenhuma no dia, a grade não mostra a conta (a clínica não usa o financeiro). */
+const contasNaGrade = computed(() =>
+  veOCaixa.value && algumaTemConta.value ? contasDoDia.value : null,
+)
 
 /* ------------------------------------------------------------------------------- abrir */
 
@@ -1391,6 +1413,7 @@ const passosDaAgenda = computed<PassoDoGuia[]>(() => {
             :ocultar-riscados="ocultarRiscados"
             :agora="agora"
             :nome-do-tipo="nomeDoTipo"
+            :contas="contasNaGrade"
             @abrir="abrir"
             @criar="marcarNaGrade"
             @mover="soltouNaGrade"
@@ -1418,6 +1441,7 @@ const passosDaAgenda = computed<PassoDoGuia[]>(() => {
       <AgendamentoGaveta
         v-model:visible="detalheAberto"
         :agendamento="aberto"
+        :contas="contasNaGrade"
         :fuso="fuso"
         :profissionais="profissionais"
         :salas="salas"

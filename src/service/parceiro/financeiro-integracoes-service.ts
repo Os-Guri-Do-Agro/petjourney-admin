@@ -11,6 +11,7 @@ import type { ApiEnvelope } from '../api-envelope'
 import type {
   ContaDaOrigemDto,
   ContaResumoDto,
+  ContasEmLoteDto,
   FalhaDaCobrancaDto,
   ItemVinculadoDto,
   PendenciaDaCobrancaDto,
@@ -72,6 +73,36 @@ export function acertarContaDoAtendimento(
         refazer: opcoes.refazer ? true : undefined,
       }),
       { method: 'POST' },
+    ),
+  )
+}
+
+/* ------------------------------------------------------------------- a conta de uma lista */
+
+export type ContasEmLote = ContasEmLoteDto
+
+/** Até 50 atendimentos (e 50 reservas) por chamada. */
+export const ORIGENS_POR_LOTE = 50
+
+/** A tela relê a conta da lista no máximo a cada 60 s (1.200 leituras por hora por pessoa). */
+export const RELER_CONTAS_DA_LISTA_MS = 60_000
+
+/**
+ * `GET /integracoes/contas?atendimentoIds=a,b,c&reservaIds=x,y` (caixa.operar): a conta de cada
+ * linha de uma lista (a agenda do dia, o mapa do hotel) numa chamada só; **só lê**. `conta: null`
+ * é "ainda sem conta".
+ */
+export function listarContasEmLote(
+  ids: { atendimentoIds?: readonly string[]; reservaIds?: readonly string[] },
+  params?: ParceiroQuery,
+) {
+  return dados(
+    apiFetch<ApiEnvelope<ContasEmLote>>(
+      comQuery(`${INTEGRACOES}/contas`, {
+        parceiroId: params?.parceiroId,
+        atendimentoIds: ids.atendimentoIds?.length ? ids.atendimentoIds.join(',') : undefined,
+        reservaIds: ids.reservaIds?.length ? ids.reservaIds.join(',') : undefined,
+      }),
     ),
   )
 }

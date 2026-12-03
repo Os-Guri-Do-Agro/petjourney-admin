@@ -17648,6 +17648,15 @@
         "texto": "راجع كشف البنك وأكّد ما وصل بالفعل.",
         "verTodos": "عرض الكل"
       }
+    },
+    "contaNaLinha": {
+      "semConta": "بلا حساب",
+      "numero": "الحساب رقم {numero}",
+      "cancelada": "ملغى",
+      "aDefinir": "السعر غير محدد",
+      "falta": "المتبقي {valor}",
+      "paga": "مدفوع",
+      "abrir": "فتح الحساب"
     }
   }
 }

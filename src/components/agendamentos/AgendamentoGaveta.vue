@@ -41,6 +41,7 @@ import CadastroGaveta from '@/components/cadastro/CadastroGaveta.vue'
 import { useRotulosDoCadastro } from '@/components/cadastro/useRotulosDoCadastro'
 import PreConsultaDoHorario from '@/components/agendamentos/PreConsultaDoHorario.vue'
 import FaltaDoHorario from '@/components/faltas/FaltaDoHorario.vue'
+import ContaNaLinha from '@/components/financeiro/ContaNaLinha.vue'
 import JustificativaCampos from '@/components/faltas/JustificativaCampos.vue'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import {
@@ -73,6 +74,7 @@ import {
   type Obito,
 } from '@/service/parceiro/faltas-service'
 import { obterCliente, telefoneNaTela } from '@/service/parceiro/pacientes-service'
+import type { ContaResumo } from '@/service/parceiro/financeiro-integracoes-service'
 
 const OBSERVACAO_MAX = 500
 
@@ -90,6 +92,8 @@ const props = defineProps<{
   relogio: Date
   /** Quem pediu um aviso (o `enviadoPorId` do comprovante é o usuário da equipe). */
   nomeDoUsuario?: (usuarioId: string) => string
+  /** A conta de cada atendimento do dia (PJ-X9AUVP); sem a prop, a gaveta não mostra a conta. */
+  contas?: Record<string, ContaResumo | null> | null
 }>()
 const emit = defineEmits<{
   mudou: [mutacao: Mutacao, texto: string]
@@ -139,6 +143,12 @@ watch(
 )
 
 const ag = computed(() => props.agendamento)
+
+/** A conta do atendimento deste horário, quando a agenda leu (só quem opera o caixa). */
+const contaDoHorario = computed(() => {
+  const id = props.agendamento?.atendimentoId
+  return (id && props.contas?.[id]) || null
+})
 const acoes = computed(() =>
   ag.value && props.podeEscrever ? acoesDaSituacao(ag.value.status) : acoesDaSituacao('CANCELADO'),
 )
@@ -790,6 +800,26 @@ const itensDoMenu = computed<MenuItem[]>(() => {
           <span class="p-button-label">{{ t('atendimento.abrirDoHorario') }}</span>
         </RouterLink>
 
+        <!-- A conta do atendimento (PJ-X9AUVP): a situação e o caminho para cobrar. -->
+        <section v-if="contaDoHorario" class="agv__conta" data-conta-do-horario>
+          <span class="agv__conta-texto">
+            <span class="eg__rotulo">{{
+              t('financeiro.contaNaLinha.numero', { numero: contaDoHorario.numero })
+            }}</span>
+            <ContaNaLinha :conta="contaDoHorario" />
+          </span>
+          <Button
+            :as="RouterLink"
+            :to="`/clinica/caixa/conta/${encodeURIComponent(contaDoHorario.id)}`"
+            size="small"
+            severity="secondary"
+            outlined
+            icon="ph ph-cash-register"
+            :label="t('financeiro.contaNaLinha.abrir')"
+            data-abrir-conta-do-horario
+          />
+        </section>
+
         <!-- A pré-consulta do app (E3-07): recolhida até alguém pedir para ler. -->
         <PreConsultaDoHorario
           v-if="ag.status !== 'CANCELADO'"
@@ -1390,5 +1420,23 @@ const itensDoMenu = computed<MenuItem[]>(() => {
 
 .agv__atendimento {
   justify-self: start;
+}
+
+.agv__conta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 0.85rem;
+  background: var(--superficie-2);
+}
+
+.agv__conta-texto {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
 }
 </style>

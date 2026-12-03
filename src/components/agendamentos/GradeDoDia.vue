@@ -8,6 +8,9 @@
  * (para outra hora e, se cair em outra coluna, para o profissional ou a sala dela). O horário cai
  * no passo da grade da política. O que o servidor diz do novo horário (os avisos) vem depois de
  * gravar, sem impedir.
+ *
+ * Com `contas` (PJ-X9AUVP), o cartão do horário que já virou atendimento mostra a situação da
+ * conta (falta, paga, "–" sem conta), lida em lote pela agenda.
  */
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -24,6 +27,8 @@ import {
   type CartaoNaGrade,
 } from '@/components/agendamentos/leitura-da-agenda'
 import { iniciais } from '@/components/cadastro/useRotulosDoCadastro'
+import ContaNaLinha from '@/components/financeiro/ContaNaLinha.vue'
+import { useSituacaoDaConta } from '@/components/financeiro/useSituacaoDaConta'
 import PetAvatar from '@/features/hotel/components/base/PetAvatar.vue'
 import {
   acoesDaSituacao,
@@ -31,6 +36,7 @@ import {
   type Agendamento,
   type ColunaDaAgenda,
 } from '@/service/parceiro/agenda-service'
+import type { ContaResumo } from '@/service/parceiro/financeiro-integracoes-service'
 import { ESPECIE_DO_AVATAR } from '@/utils/parceiro/acesso-na-lista'
 
 const props = defineProps<{
@@ -41,6 +47,8 @@ const props = defineProps<{
   /** Os minutos de agora na parede da clínica, quando o dia é hoje. */
   agora: number | null
   nomeDoTipo: (id: string) => string
+  /** A conta de cada atendimento da tela (`null` sem conta); sem a prop, os cartões não mostram. */
+  contas?: Record<string, ContaResumo | null> | null
 }>()
 
 const emit = defineEmits<{
@@ -130,12 +138,28 @@ const ICONE_DO_STATUS: Record<Agendamento['status'], string> = {
   CANCELADO: 'ph ph-x-circle',
 }
 
+/* ------------------------------------------------------------------------------- a conta */
+
+const situacaoDaConta = useSituacaoDaConta()
+
+/** Só o horário que virou atendimento e cuja conta a agenda já leu. */
+function temConta(agendamento: Agendamento) {
+  return Boolean(
+    props.contas && agendamento.atendimentoId && agendamento.atendimentoId in props.contas,
+  )
+}
+
+function contaDo(agendamento: Agendamento) {
+  return (agendamento.atendimentoId && props.contas?.[agendamento.atendimentoId]) || null
+}
+
 function rotuloDoCartao(agendamento: Agendamento) {
   return [
     `${agendamento.inicio.slice(11, 16)}`,
     agendamento.paciente.nome,
     props.nomeDoTipo(agendamento.tipoId),
     t(`agendamentos.status.${agendamento.status}`),
+    ...(temConta(agendamento) ? [situacaoDaConta(contaDo(agendamento)).titulo] : []),
   ].join(', ')
 }
 
@@ -333,13 +357,28 @@ function terminarArraste() {
               :class="`gd__aviso--${avisoDo(cartao.agendamento)}`"
               aria-hidden="true"
             />
+            <!-- No cartão curto, a conta vai na linha de cima. -->
+            <ContaNaLinha
+              v-if="ehCurto(cartao) && temConta(cartao.agendamento)"
+              :conta="contaDo(cartao.agendamento)"
+              class="gd__conta"
+            />
           </span>
           <span class="gd__linha2">
-            <strong class="ui-num gd__inicio">{{ cartao.agendamento.inicio.slice(11, 16) }}</strong>
-            {{ nomeDoTipo(cartao.agendamento.tipoId) }}
-            <template v-if="cartao.agendamento.encaixe">
-              · {{ t('agendamentos.encaixe') }}</template
-            >
+            <span class="gd__tipo">
+              <strong class="ui-num gd__inicio">{{
+                cartao.agendamento.inicio.slice(11, 16)
+              }}</strong>
+              {{ nomeDoTipo(cartao.agendamento.tipoId) }}
+              <template v-if="cartao.agendamento.encaixe">
+                · {{ t('agendamentos.encaixe') }}</template
+              >
+            </span>
+            <ContaNaLinha
+              v-if="!ehCurto(cartao) && temConta(cartao.agendamento)"
+              :conta="contaDo(cartao.agendamento)"
+              class="gd__conta"
+            />
           </span>
         </button>
 
@@ -580,11 +619,28 @@ function terminarArraste() {
 }
 
 .gd__linha2 {
-  overflow: hidden;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
   color: var(--tinta-2);
   font-size: 12px;
+}
+
+.gd__tipo {
+  overflow: hidden;
+  flex: 1;
+  min-width: 0;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* A conta (PJ-X9AUVP): o selo pequeno no fim da linha, que encolhe antes do nome. */
+.gd__conta {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 1px 6px;
+  font-size: 11px;
 }
 
 .gd__cartao--curto .gd__linha2 {

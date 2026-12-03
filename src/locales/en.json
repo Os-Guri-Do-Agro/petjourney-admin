@@ -17648,6 +17648,15 @@
         "texto": "Check the bank statement and confirm what has already come in.",
         "verTodos": "See all"
       }
+    },
+    "contaNaLinha": {
+      "semConta": "No bill",
+      "numero": "Bill #{numero}",
+      "cancelada": "Cancelled",
+      "aDefinir": "Price to set",
+      "falta": "{valor} due",
+      "paga": "Paid",
+      "abrir": "Open the bill"
     }
   }
 }
