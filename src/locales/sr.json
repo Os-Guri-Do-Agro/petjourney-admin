@@ -10306,7 +10306,8 @@
       "contasDoCaixa": "Računi",
       "precosDoAtendimento": "Cene pregleda",
       "sessoesDeCaixa": "Smene kase",
-      "aReceber": "Potraživanja"
+      "aReceber": "Potraživanja",
+      "resumoDoDia": "Pregled dana"
     },
     "abasAria": "Ekrani: {destino}",
     "secoes": {
@@ -17457,6 +17458,38 @@
       "adiantamentoDica": "Iznos postaje kredit klijenta i kasnije može plaćati račune.",
       "valorDica": "Koliko klijent ostavlja kao avans.",
       "registrado": "Avans evidentiran"
+    },
+    "resumoDoDia": {
+      "resumo": "Finansijski dan bez otvaranja svakog ekrana: šta je ušlo, šta je izašlo i šta traži pažnju.",
+      "erro": "Nije moguće učitati pregled dana.",
+      "dia": "Dan pregleda",
+      "anterior": "Prethodni dan",
+      "proximo": "Sledeći dan",
+      "hoje": "Danas",
+      "receita": "Prihod dana",
+      "receitaDica": "Ukupno zatvorenih računa tog dana.",
+      "contasFechadas": "Nijedan zatvoren račun | {n} zatvoren račun | {n} zatvorena računa | {n} zatvorenih računa",
+      "ticketMedio": "prosečan račun {valor}",
+      "recebido": "Primljeno po načinu plaćanja",
+      "recebidoDica": "Uplate dana, već bez storna.",
+      "total": "Ukupno primljeno",
+      "nadaRecebido": "Nema uplata ovog dana.",
+      "livro": "Promet dana",
+      "livroDica": "Ulazi i izlazi iz knjige, sa svih računa klinike.",
+      "entradas": "Ulazi",
+      "saidas": "Izlazi",
+      "saldo": "Saldo dana",
+      "agora": "Sada",
+      "agoraDica": "Ne menja se sa izabranim danom: ovako je u ovom trenutku.",
+      "contasAbertas": "Nijedan otvoren račun | {n} otvoren račun | {n} otvorena računa | {n} otvorenih računa",
+      "saldoDasAbertas": "Koliko još treba naplatiti od njih",
+      "aReceberHoje": "Kredit koji dospeva danas",
+      "aReceberHojeDica": "Rate koje dospevaju danas",
+      "emAtraso": "Kredit u kašnjenju",
+      "emAtrasoDica": "Ono što je dospelo i nije plaćeno",
+      "caixas": "Kase",
+      "caixasDica": "Otvorenih sada: {abertos} · čeka proveru: {conferir}",
+      "paraConferir": "{n} za proveru | {n} za proveru | {n} za proveru"
     }
   }
 }

@@ -10306,7 +10306,8 @@
       "contasDoCaixa": "Cuentas",
       "precosDoAtendimento": "Precios de la atención",
       "sessoesDeCaixa": "Sesiones de caja",
-      "aReceber": "Por cobrar"
+      "aReceber": "Por cobrar",
+      "resumoDoDia": "Resumen del día"
     },
     "abasAria": "Pantallas de {destino}",
     "secoes": {
@@ -17457,6 +17458,38 @@
       "adiantamentoDica": "El valor se vuelve crédito del cliente y puede pagar cuentas después.",
       "valorDica": "Cuánto deja el cliente de anticipo.",
       "registrado": "Anticipo registrado"
+    },
+    "resumoDoDia": {
+      "resumo": "El día del financiero sin abrir cada pantalla: lo que entró, lo que salió y lo que pide atención.",
+      "erro": "No se pudo cargar el resumen del día.",
+      "dia": "Día del resumen",
+      "anterior": "Día anterior",
+      "proximo": "Día siguiente",
+      "hoje": "Hoy",
+      "receita": "Ingresos del día",
+      "receitaDica": "El total de las cuentas cerradas en el día.",
+      "contasFechadas": "Ninguna cuenta cerrada | {n} cuenta cerrada | {n} cuentas cerradas",
+      "ticketMedio": "ticket medio {valor}",
+      "recebido": "Cobrado por forma de pago",
+      "recebidoDica": "Los pagos del día, ya sin las reversiones.",
+      "total": "Total cobrado",
+      "nadaRecebido": "Ningún pago en este día.",
+      "livro": "Movimiento del día",
+      "livroDica": "Entradas y salidas del libro, de todas las cuentas de la clínica.",
+      "entradas": "Entradas",
+      "saidas": "Salidas",
+      "saldo": "Saldo del día",
+      "agora": "Ahora",
+      "agoraDica": "No cambia con el día elegido: es como está en este momento.",
+      "contasAbertas": "Ninguna cuenta abierta | {n} cuenta abierta | {n} cuentas abiertas",
+      "saldoDasAbertas": "Lo que falta cobrar de ellas",
+      "aReceberHoje": "Crédito que vence hoy",
+      "aReceberHojeDica": "Cuotas con vencimiento hoy",
+      "emAtraso": "Crédito atrasado",
+      "emAtrasoDica": "Lo que ya venció y no se pagó",
+      "caixas": "Cajas",
+      "caixasDica": "Abiertas ahora: {abertos} · esperando revisión: {conferir}",
+      "paraConferir": "{n} para revisar | {n} para revisar"
     }
   }
 }

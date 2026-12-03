@@ -232,6 +232,7 @@ const RECEITA_DA_CLINICA: ReceitaDeDestino[] = [
     icone: 'ph ph-coins',
     secao: 'gestao',
     abas: [
+      { rota: '/clinica/financeiro/resumo', chave: 'espacos.abas.resumoDoDia' },
       { rota: '/clinica/financeiro/caixa-e-banco', chave: 'espacos.abas.caixaEBanco' },
       { rota: '/clinica/financeiro/sessoes-de-caixa', chave: 'espacos.abas.sessoesDeCaixa' },
     ],

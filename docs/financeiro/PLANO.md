@@ -51,10 +51,10 @@ textos em `financeiro.*` nos 6 idiomas.
 | 16 | PJ-U19V0Y | Cancelar a conta do cliente, com motivo (aberta: caixa; fechada: financeiro.gerir) | Feito, em teste |
 | 17 | PJ-QSSABI | Caixa › A receber: parcelas do crediário com atraso e encargos, baixa (recepção pelo cliente) e prorrogação | Feito, em teste |
 | 18 | PJ-316WWE | Crédito do cliente (haver) com movimentos e adiantamento, na ficha financeira (A receber com o cliente) | Feito, em teste |
+| 19 | PJ-7Z2UJE | Financeiro › Resumo do dia: receita, recebido por forma, movimento e o que pede atenção agora | Feito, em teste |
 
 ## Fila (na ordem das dependências)
 
-19. PJ-7Z2UJE resumo do dia do financeiro
 20. PJ-SZUKG4 imprimir o recibo da conta e do pagamento
 21. PJ-BOQJ7I mandar o link do recibo pelo WhatsApp
 22. PJ-PHFQ98 cobrar por Pix na conta e na parcela

@@ -10306,7 +10306,8 @@
       "contasDoCaixa": "Contas",
       "precosDoAtendimento": "Preços do atendimento",
       "sessoesDeCaixa": "Sessões de caixa",
-      "aReceber": "A receber"
+      "aReceber": "A receber",
+      "resumoDoDia": "Resumo do dia"
     },
     "abasAria": "Telas de {destino}",
     "secoes": {
@@ -17457,6 +17458,38 @@
       "adiantamentoDica": "O valor vira crédito do cliente e pode pagar contas depois.",
       "valorDica": "Quanto o cliente deixa de adiantamento.",
       "registrado": "Adiantamento registrado"
+    },
+    "resumoDoDia": {
+      "resumo": "O dia do financeiro sem abrir cada tela: o que entrou, o que saiu e o que pede atenção.",
+      "erro": "Não deu para carregar o resumo do dia.",
+      "dia": "Dia do resumo",
+      "anterior": "Dia anterior",
+      "proximo": "Próximo dia",
+      "hoje": "Hoje",
+      "receita": "Receita do dia",
+      "receitaDica": "O total das contas fechadas no dia.",
+      "contasFechadas": "Nenhuma conta fechada | {n} conta fechada | {n} contas fechadas",
+      "ticketMedio": "ticket médio {valor}",
+      "recebido": "Recebido por forma",
+      "recebidoDica": "Os pagamentos do dia, já sem os estornos.",
+      "total": "Total recebido",
+      "nadaRecebido": "Nenhum pagamento neste dia.",
+      "livro": "Movimento do dia",
+      "livroDica": "Entradas e saídas do livro, de todas as contas da clínica.",
+      "entradas": "Entradas",
+      "saidas": "Saídas",
+      "saldo": "Saldo do dia",
+      "agora": "Agora",
+      "agoraDica": "Não muda com o dia escolhido: é como está neste momento.",
+      "contasAbertas": "Nenhuma conta aberta | {n} conta aberta | {n} contas abertas",
+      "saldoDasAbertas": "O que falta receber delas",
+      "aReceberHoje": "Crediário que vence hoje",
+      "aReceberHojeDica": "Parcelas com vencimento hoje",
+      "emAtraso": "Crediário em atraso",
+      "emAtrasoDica": "O que já venceu e não foi pago",
+      "caixas": "Caixas",
+      "caixasDica": "Abertos agora: {abertos} · esperando conferência: {conferir}",
+      "paraConferir": "{n} para conferir | {n} para conferir"
     }
   }
 }

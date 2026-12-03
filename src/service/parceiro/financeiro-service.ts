@@ -53,6 +53,7 @@ import type {
   ReceberDto,
   RecebimentoDto,
   RecebimentoRegistradoDto,
+  ResumoDoDiaDto,
   ResumoDaComandaDto,
   ServicoDoHotelNaTabelaDto,
   SessaoDeCaixaDto,
@@ -893,4 +894,21 @@ export function textoDoQr(texto: string) {
     .replace(/\s+/g, ' ')
     .trim()
     .toUpperCase()
+}
+
+/* ---------------------------------------------------------------------------- resumo do dia */
+
+export type ResumoDoDia = ResumoDoDiaDto
+
+/**
+ * `GET /financeiro/resumo-do-dia?dia=` (financeiro.ler): a receita (contas fechadas), o ticket médio,
+ * o recebido por forma (menos estornos), as entradas e saídas do livro, e o "agora": contas
+ * abertas, a receber no dia, atraso do crediário e caixas abertos e para conferir. Sem `dia`, hoje.
+ */
+export function obterResumoDoDia(dia: string | null, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<ResumoDoDia>>(
+      comQuery(`${FINANCEIRO}/resumo-do-dia`, { parceiroId: params?.parceiroId, dia }),
+    ),
+  )
 }

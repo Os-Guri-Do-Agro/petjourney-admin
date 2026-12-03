@@ -229,6 +229,13 @@ export const ROTAS_DOS_MODULOS: readonly RotaDeModulo[] = [
     permissao: 'financeiro.ler',
     integrada: true,
   },
+  /* O resumo do dia do financeiro: só quem lê o financeiro. */
+  {
+    prefixo: '/clinica/financeiro/resumo',
+    modulo: 'QUALQUER',
+    permissao: 'financeiro.ler',
+    integrada: true,
+  },
   /* As sessões de caixa de todas as pessoas: só quem lê o financeiro (a recepção não vê). */
   {
     prefixo: '/clinica/financeiro/sessoes-de-caixa',

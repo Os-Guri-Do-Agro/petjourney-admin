@@ -10306,7 +10306,8 @@
       "contasDoCaixa": "Bills",
       "precosDoAtendimento": "Visit prices",
       "sessoesDeCaixa": "Cash sessions",
-      "aReceber": "Receivables"
+      "aReceber": "Receivables",
+      "resumoDoDia": "Daily summary"
     },
     "abasAria": "{destino} screens",
     "secoes": {
@@ -17457,6 +17458,38 @@
       "adiantamentoDica": "The amount becomes client credit and can pay bills later.",
       "valorDica": "How much the client leaves as a prepayment.",
       "registrado": "Prepayment recorded"
+    },
+    "resumoDoDia": {
+      "resumo": "The finance day without opening each screen: what came in, what went out and what needs attention.",
+      "erro": "Couldn't load the daily summary.",
+      "dia": "Summary day",
+      "anterior": "Previous day",
+      "proximo": "Next day",
+      "hoje": "Today",
+      "receita": "Day's revenue",
+      "receitaDica": "The total of the bills closed that day.",
+      "contasFechadas": "No bills closed | {n} bill closed | {n} bills closed",
+      "ticketMedio": "average ticket {valor}",
+      "recebido": "Received by method",
+      "recebidoDica": "The day's payments, already without refunds.",
+      "total": "Total received",
+      "nadaRecebido": "No payments on this day.",
+      "livro": "Day's movement",
+      "livroDica": "Ledger inflows and outflows, across all the clinic's accounts.",
+      "entradas": "Inflows",
+      "saidas": "Outflows",
+      "saldo": "Day's balance",
+      "agora": "Right now",
+      "agoraDica": "Doesn't change with the chosen day: it's how things are at this moment.",
+      "contasAbertas": "No open bills | {n} open bill | {n} open bills",
+      "saldoDasAbertas": "What is still to be received from them",
+      "aReceberHoje": "Store credit due today",
+      "aReceberHojeDica": "Instalments due today",
+      "emAtraso": "Overdue store credit",
+      "emAtrasoDica": "What is past due and unpaid",
+      "caixas": "Tills",
+      "caixasDica": "Open now: {abertos} · waiting for review: {conferir}",
+      "paraConferir": "{n} to review | {n} to review"
     }
   }
 }
