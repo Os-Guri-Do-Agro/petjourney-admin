@@ -874,11 +874,19 @@
         "nome": "Hotel",
         "descricao": "Rezervacije, prijem, dnevna rutina i izveštaji staratelju."
       },
-      "pedir": "Zatražite modul",
-      "sugerido": "Odgovara vašoj registraciji",
+      "pedir": "Zatražite od podrške",
       "solicitado": "Zahtev je kod tima PetJourney.",
       "teste": "Probni period do {data}.",
+      "testeAteIdentidade": "Da bi modul ostao trajno uključen, potvrdite svoj identitet.",
+      "daCategoria": "Dolazi uz kategoriju vašeg posla. Da biste ga pauzirali, obratite se podršci.",
+      "esperaIdentidade": "Dolazi uz kategoriju vašeg posla i uključuje se kada identitet jednog vlasnika bude odobren.",
+      "esperaIdentidadeEmAnalise": "Dolazi uz kategoriju vašeg posla i uključuje se kada vaš identitet bude odobren. Identitet je na proveri.",
+      "identidade": {
+        "verificar": "Proveri identitet",
+        "enviarDeNovo": "Pošalji identitet ponovo"
+      },
       "selo": {
+        "ativo": "Aktivan",
         "solicitado": "Na proveri",
         "teste": "Probni period",
         "somenteLeitura": "Samo pregled"
@@ -897,14 +905,11 @@
       "pedidoEnviado": "Zahtev je poslat",
       "pedidoEnviadoDetalhe": "Tim PetJourney će razmotriti zahtev.",
       "erro": "Nije uspelo",
-      "ligarTeste": "Uključite besplatnu probu od {dias} dana",
-      "ligarTesteDica": "Bez troškova i bez kartice. Posle {dias} dana, tim PetJourney će vas kontaktirati radi nastavka.",
       "religar": "Ponovo uključite",
       "desligadoPorVoce": "Vi ste ga isključili.",
       "desligadoPorVoceAte": "Vi ste ga isključili. Možete ga ponovo uključiti do {data}.",
       "desligar": "Isključite",
       "soDonoGerencia": "Samo vlasnik uključuje ili isključuje module.",
-      "ligadoTeste": "{modulo}: besplatna proba je uključena do {data}.",
       "religado": {
         "CLINICA": "{modulo} je ponovo uključena.",
         "HOTEL": "{modulo} je ponovo uključen."
@@ -936,7 +941,7 @@
         "MODULO_TESTE_JA_USADO": "Besplatna proba ovog modula je već iskorišćena. Da biste nastavili da ga koristite, obratite se timu PetJourney.",
         "MODULO_DECIDIDO_PELO_SUPORTE": "Tim PetJourney je suspendovao, odbio ili isključio ovaj modul. Da biste ga ponovo uključili, obratite se timu PetJourney.",
         "MODULO_PRAZO_VENCIDO_PARA_RELIGAR": "Rok ovog modula je istekao dok je bio isključen. Da biste ga ponovo uključili, obratite se timu PetJourney.",
-        "MODULO_FORA_DA_CATEGORIA": "Ovaj modul nije deo kategorija vaše registracije, pa besplatnu probu ne možete sami da uključite. Zatražite modul i tim PetJourney će ga razmotriti.",
+        "MODULO_FORA_DA_CATEGORIA": "Ovaj modul nije deo kategorija vaše registracije. Zatražite ga od podrške i tim PetJourney će ga razmotriti.",
         "MODULO_GERENCIAR_APENAS_DONO": "Samo vlasnik može da uključi ili isključi modul.",
         "PARCEIRO_NAO_OPERACIONAL": "Vaša partnerska prijava još nije odobrena za rad."
       }

@@ -874,11 +874,19 @@
         "nome": "Hotel",
         "descricao": "Reservas, check-in, rutina de la casa y boletín al tutor."
       },
-      "pedir": "Solicitar el módulo",
-      "sugerido": "Coincide con su registro",
+      "pedir": "Solicitar al soporte",
       "solicitado": "La solicitud está con el equipo PetJourney.",
       "teste": "En prueba hasta el {data}.",
+      "testeAteIdentidade": "Para que el módulo quede activo de forma definitiva, verifique su identidad.",
+      "daCategoria": "Viene con la categoría de su negocio. Para pausarlo, hable con el soporte.",
+      "esperaIdentidade": "Viene con la categoría de su negocio y se activa cuando se apruebe la identidad de un dueño.",
+      "esperaIdentidadeEmAnalise": "Viene con la categoría de su negocio y se activa cuando se apruebe su identidad. Está en análisis.",
+      "identidade": {
+        "verificar": "Verificar identidad",
+        "enviarDeNovo": "Enviar la identidad de nuevo"
+      },
       "selo": {
+        "ativo": "Activo",
         "solicitado": "En análisis",
         "teste": "En prueba",
         "somenteLeitura": "Solo consulta"
@@ -897,14 +905,11 @@
       "pedidoEnviado": "Solicitud enviada",
       "pedidoEnviadoDetalhe": "El equipo PetJourney analizará la solicitud.",
       "erro": "No funcionó",
-      "ligarTeste": "Activar prueba gratuita de {dias} días",
-      "ligarTesteDica": "Sin costo y sin tarjeta. Después de los {dias} días, el equipo PetJourney se comunica con usted para continuar.",
       "religar": "Reactivar",
       "desligadoPorVoce": "Desactivado por usted.",
       "desligadoPorVoceAte": "Desactivado por usted. Puede reactivarlo hasta el {data}.",
       "desligar": "Desactivar",
       "soDonoGerencia": "Solo el dueño activa o desactiva módulos.",
-      "ligadoTeste": "{modulo}: prueba gratuita activada hasta el {data}.",
       "religado": {
         "CLINICA": "{modulo} reactivada.",
         "HOTEL": "{modulo} reactivado."
@@ -936,7 +941,7 @@
         "MODULO_TESTE_JA_USADO": "La prueba gratuita de este módulo ya se usó. Para seguir con él, comuníquese con el equipo PetJourney.",
         "MODULO_DECIDIDO_PELO_SUPORTE": "El equipo PetJourney suspendió, rechazó o desactivó este módulo. Para activarlo de nuevo, comuníquese con el equipo PetJourney.",
         "MODULO_PRAZO_VENCIDO_PARA_RELIGAR": "El plazo de este módulo terminó mientras estaba desactivado. Para reactivarlo, comuníquese con el equipo PetJourney.",
-        "MODULO_FORA_DA_CATEGORIA": "Este módulo no forma parte de las categorías de su registro, así que la prueba gratuita no se activa sola. Solicite el módulo y el equipo PetJourney lo analiza.",
+        "MODULO_FORA_DA_CATEGORIA": "Este módulo no forma parte de las categorías de su registro. Solicítelo al soporte y el equipo PetJourney lo analiza.",
         "MODULO_GERENCIAR_APENAS_DONO": "Solo el dueño puede activar o desactivar un módulo.",
         "PARCEIRO_NAO_OPERACIONAL": "Su registro de socio aún no está aprobado para operar."
       }

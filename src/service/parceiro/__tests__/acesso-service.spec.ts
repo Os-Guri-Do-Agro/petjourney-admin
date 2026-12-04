@@ -43,10 +43,10 @@ describe('acesso-service: ligar e desligar módulo', () => {
     const { ligarModulo } = await loadService()
     const ligado = {
       modulo: 'CLINICA',
-      status: 'TESTE',
-      origem: 'TESTE_GRATUITO',
+      status: 'ATIVO',
+      origem: 'ADMIN',
       ativoAte: '2026-12-17T12:00:00.000Z',
-      acao: 'TESTE_GRATIS',
+      acao: 'RELIGADO',
     }
     const fetchMock = mockFetch({ statusCode: 200, message: 'ok', data: ligado })
 

@@ -1,14 +1,17 @@
 /**
- * Os módulos no Início (pedido 2 do guia de 17/11): o DONO liga o teste grátis, desliga com a
- * prévia do que fica só para consulta e religa. Cada botão sai dos campos da API (`podeLigar`,
- * `ligarVira`, `podeDesligar`, `podeSolicitar`, `bloqueioAoLigar`); o portal não recalcula.
- * Depois de ligar ou desligar, e em qualquer 409, o contexto é relido para o menu acompanhar.
+ * Os módulos no Início (pedido 2 do guia de 17/11 e PJ-FADKQY): a Clínica e o Hotel das categorias
+ * vêm ativos, sem ligar nem desligar; fora da categoria, "Pedir ao suporte"; o que o suporte deu, o
+ * DONO desliga com a prévia do que fica só para consulta e religa. Cada botão sai dos campos da API
+ * (`podeLigar`, `ligarVira`, `podeDesligar`, `podeSolicitar`, `bloqueioAoLigar`); o portal não
+ * recalcula. Depois de ligar ou desligar, e em qualquer 409, o contexto é relido para o menu
+ * acompanhar.
  */
 
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import PrimeVue from 'primevue/config'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createMemoryHistory, createRouter } from 'vue-router'
 
 import i18n from '@/i18n'
 import { ApiError } from '@/service/api'
@@ -71,16 +74,37 @@ function modulo(nome: ModuloDoPortal['modulo'], campos: Partial<ModuloDoPortal> 
     ligarVira: null,
     bloqueioAoLigar: null,
     podeDesligar: false,
-    diasDeTesteGratis: 30,
     ...campos,
   } satisfies ModuloDoPortal
 }
 
-/** O DONO de clínica sem nenhum módulo: teste grátis na Clínica, Hotel fora da categoria. */
+/** Ativo sem prazo e sem desligar: o módulo que a categoria ligou. */
+function daCategoria(nome: ModuloDoPortal['modulo']) {
+  return modulo(nome, {
+    status: 'ATIVO',
+    podeLer: true,
+    podeEscrever: true,
+    bloqueioAoLigar: 'MODULO_JA_ATIVO',
+  })
+}
+
+/** O DONO de pet shop: Clínica e Hotel fora da categoria, os dois com o "Pedir ao suporte". */
 const SEM_MODULO = [
-  modulo('CLINICA', { podeSolicitar: true, podeLigar: true, ligarVira: 'TESTE_GRATIS' }),
+  modulo('CLINICA', { podeSolicitar: true, bloqueioAoLigar: 'MODULO_FORA_DA_CATEGORIA' }),
   modulo('HOTEL', { podeSolicitar: true, bloqueioAoLigar: 'MODULO_FORA_DA_CATEGORIA' }),
 ]
+
+/** A Clínica que o próprio dono desligou: religa enquanto o prazo vale. */
+function desligadoPeloDono(nome: ModuloDoPortal['modulo']) {
+  return modulo(nome, {
+    status: 'DESLIGADO',
+    podeLer: true,
+    motivoSomenteLeitura: 'MODULO_DESLIGADO',
+    desligadoPeloDono: true,
+    podeLigar: true,
+    ligarVira: 'RELIGAR',
+  })
+}
 
 /** A Clínica em teste, que o dono pode desligar. */
 const CLINICA_EM_TESTE = modulo('CLINICA', {
@@ -135,13 +159,26 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-function montar(modulos: ModuloDoPortal[], elegiveis: ModuloDoPortal['modulo'][] = ['CLINICA']) {
+type Conta = {
+  elegiveis?: ModuloDoPortal['modulo'][]
+  papel?: EuNoParceiro['papel']
+  identidade?: EuNoParceiro['identidade']
+}
+
+function montar(
+  modulos: ModuloDoPortal[],
+  { elegiveis = ['CLINICA'], papel = 'DONO', identidade = { status: 'APROVADA' } }: Conta = {},
+) {
   const store = useParceiroStore()
 
-  store.eu = { modulos, elegiveis } as unknown as EuNoParceiro
+  store.eu = { modulos, elegiveis, papel, identidade } as unknown as EuNoParceiro
 
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [{ path: '/:qualquer(.*)*', component: { template: '<div />' } }],
+  })
   const wrapper = mount(HomeModulos, {
-    global: { plugins: [i18n, PrimeVue] },
+    global: { plugins: [i18n, PrimeVue, router] },
     attachTo: document.body,
   })
 
@@ -166,6 +203,10 @@ function botao(wrapper: VueWrapper, nome: string, rotulo: string) {
     .find((b) => b.text().includes(rotulo))
 }
 
+function atalho(wrapper: VueWrapper, nome: string) {
+  return linha(wrapper, nome).find('a')
+}
+
 function dialogo() {
   return document.body.querySelector('.confirm-dialog')?.textContent ?? ''
 }
@@ -185,48 +226,101 @@ function resumoDoToast() {
 }
 
 describe('linha de cada módulo', () => {
-  it('teste grátis com os dias da API, a dica embaixo e sem o "Pedir o módulo" ao lado', () => {
-    const wrapper = montar([
-      modulo('CLINICA', {
-        podeSolicitar: true,
-        podeLigar: true,
-        ligarVira: 'TESTE_GRATIS',
-        diasDeTesteGratis: 14,
-      }),
-    ])
-    const clinica = linha(wrapper, 'Clínica')
+  it('da categoria: Clínica e Hotel ativos, com o texto da categoria e sem ligar nem desligar', () => {
+    const wrapper = montar([daCategoria('CLINICA'), daCategoria('HOTEL')], {
+      elegiveis: ['CLINICA', 'HOTEL'],
+    })
 
-    expect(clinica.text()).toContain('Combina com o seu cadastro')
-    expect(clinica.text()).toContain(
-      'Sem custo e sem cartão. Depois dos 14 dias, a equipe PetJourney fala com você para continuar.',
-    )
-    expect(botao(wrapper, 'Clínica', 'Ligar teste grátis de 14 dias')).toBeTruthy()
-    expect(botao(wrapper, 'Clínica', 'Pedir o módulo')).toBeUndefined()
+    for (const nome of ['Clínica', 'Hotel']) {
+      const item = linha(wrapper, nome)
+      expect(item.text()).toContain('Ativo')
+      expect(item.text()).toContain(
+        'Vem com a categoria do seu negócio. Para pausar, fale com o suporte.',
+      )
+      expect(item.text()).not.toContain('Este módulo já está ativo.')
+      expect(item.findAll('button')).toHaveLength(0)
+    }
+    expect(wrapper.text()).not.toContain('teste grátis')
   })
 
-  it('fora da categoria: o texto do código e o "Pedir o módulo", sem ligar', () => {
-    const wrapper = montar(SEM_MODULO)
+  it('da categoria, para o OPERADOR: não aparece (já está no menu)', () => {
+    const wrapper = montar([daCategoria('CLINICA')], { papel: 'OPERADOR' })
+
+    expect(wrapper.find('li.modulo').exists()).toBe(false)
+  })
+
+  it('fora da categoria: o texto do código e o "Pedir ao suporte", sem ligar', () => {
+    const wrapper = montar(SEM_MODULO, { elegiveis: [] })
     const hotel = linha(wrapper, 'Hotel')
 
     expect(hotel.text()).toContain(
-      'Este módulo não faz parte das categorias do seu cadastro, então o teste grátis não liga sozinho.',
+      'Este módulo não faz parte das categorias do seu cadastro. Peça ao suporte e a equipe PetJourney analisa.',
     )
-    expect(botao(wrapper, 'Hotel', 'Pedir o módulo')).toBeTruthy()
+    expect(botao(wrapper, 'Hotel', 'Pedir ao suporte')).toBeTruthy()
     expect(botao(wrapper, 'Hotel', 'Ligar')).toBeUndefined()
+    expect(hotel.text()).not.toContain('Combina com o seu cadastro')
+  })
+
+  it('aprovado antes da identidade: a frase da categoria e o atalho para a identidade', () => {
+    const semLinha = modulo('CLINICA', { bloqueioAoLigar: 'MODULO_SEM_TESTE' })
+    const wrapper = montar([semLinha], { identidade: null })
+    const clinica = linha(wrapper, 'Clínica')
+
+    expect(clinica.text()).toContain(
+      'Vem com a categoria do seu negócio e liga quando a identidade de um dono for aprovada.',
+    )
+    expect(atalho(wrapper, 'Clínica').text()).toContain('Verificar identidade')
+    expect(atalho(wrapper, 'Clínica').attributes('href')).toBe('/settings?identidade=enviar')
+    expect(clinica.findAll('button')).toHaveLength(0)
+  })
+
+  it('aprovado antes da identidade, com o envio recusado: "Enviar a identidade de novo"', () => {
+    const wrapper = montar([modulo('HOTEL', { bloqueioAoLigar: 'MODULO_SEM_TESTE' })], {
+      elegiveis: ['HOTEL'],
+      identidade: { status: 'RECUSADA' },
+    })
+
+    expect(atalho(wrapper, 'Hotel').text()).toContain('Enviar a identidade de novo')
+  })
+
+  it('aprovado antes da identidade, com ela em análise: a frase, sem atalho', () => {
+    const wrapper = montar([modulo('CLINICA', { bloqueioAoLigar: 'MODULO_SEM_TESTE' })], {
+      identidade: { status: 'EM_ANALISE' },
+    })
+
+    expect(linha(wrapper, 'Clínica').text()).toContain(
+      'liga quando a sua identidade for aprovada. Ela está em análise.',
+    )
+    expect(atalho(wrapper, 'Clínica').exists()).toBe(false)
+  })
+
+  it('teste antigo da categoria sem a identidade: segue até vencer, com o atalho', () => {
+    const wrapper = montar(
+      [
+        modulo('CLINICA', {
+          status: 'TESTE',
+          origem: 'TESTE_GRATUITO',
+          ativoAte: DEZ_17,
+          podeLer: true,
+          podeEscrever: true,
+          bloqueioAoLigar: 'MODULO_JA_ATIVO',
+        }),
+      ],
+      { identidade: null },
+    )
+    const clinica = linha(wrapper, 'Clínica')
+
+    expect(clinica.text()).toContain('Em teste até 17 de dezembro.')
+    expect(clinica.text()).toContain(
+      'Para o módulo ficar ligado de vez, confirme a sua identidade.',
+    )
+    expect(atalho(wrapper, 'Clínica').text()).toContain('Verificar identidade')
   })
 
   it('desligado pelo dono: a data até quando religar e o botão "Religar"', () => {
-    const wrapper = montar([
-      modulo('CLINICA', {
-        status: 'DESLIGADO',
-        ativoAte: DEZ_17,
-        podeLer: true,
-        motivoSomenteLeitura: 'MODULO_DESLIGADO',
-        desligadoPeloDono: true,
-        podeLigar: true,
-        ligarVira: 'RELIGAR',
-      }),
-    ])
+    const wrapper = montar([{ ...desligadoPeloDono('CLINICA'), ativoAte: DEZ_17 }], {
+      elegiveis: [],
+    })
 
     expect(linha(wrapper, 'Clínica').text()).toContain(
       'Desligado por você. Você pode religar até 17 de dezembro.',
@@ -235,34 +329,21 @@ describe('linha de cada módulo', () => {
   })
 
   it('desligado pelo dono sem prazo: só "Desligado por você."', () => {
-    const wrapper = montar([
-      modulo('CLINICA', {
-        status: 'DESLIGADO',
-        podeLer: true,
-        motivoSomenteLeitura: 'MODULO_DESLIGADO',
-        desligadoPeloDono: true,
-        podeLigar: true,
-        ligarVira: 'RELIGAR',
-      }),
-    ])
+    const wrapper = montar([desligadoPeloDono('CLINICA')], { elegiveis: [] })
 
     expect(linha(wrapper, 'Clínica').text()).toContain('Desligado por você.')
     expect(linha(wrapper, 'Clínica').text()).not.toContain('religar até')
   })
 
-  it('ativo sem prazo aparece para o dono só porque ele pode desligar', () => {
-    const ativo = modulo('CLINICA', {
-      status: 'ATIVO',
-      podeLer: true,
-      podeEscrever: true,
-      bloqueioAoLigar: 'MODULO_JA_ATIVO',
-    })
+  it('dado pelo suporte fora da categoria: aparece para o dono porque ele pode desligar', () => {
+    const ativo = { ...daCategoria('HOTEL'), origem: 'ADMIN' as const }
 
-    expect(montar([ativo]).find('li.modulo').exists()).toBe(false)
+    expect(montar([ativo], { elegiveis: [] }).find('li.modulo').exists()).toBe(false)
 
-    const wrapper = montar([{ ...ativo, podeDesligar: true }])
-    expect(botao(wrapper, 'Clínica', 'Desligar')).toBeTruthy()
-    expect(linha(wrapper, 'Clínica').text()).not.toContain('Este módulo já está ativo.')
+    const wrapper = montar([{ ...ativo, podeDesligar: true }], { elegiveis: [] })
+    expect(botao(wrapper, 'Hotel', 'Desligar')).toBeTruthy()
+    expect(linha(wrapper, 'Hotel').text()).not.toContain('Vem com a categoria')
+    expect(linha(wrapper, 'Hotel').text()).not.toContain('Este módulo já está ativo.')
   })
 
   it('desligado pela equipe: o texto do código, sem botão', () => {
@@ -304,18 +385,23 @@ describe('linha de cada módulo', () => {
   })
 
   it('OPERADOR: os estados aparecem sem nenhum botão, com "Só o dono liga ou desliga módulos."', () => {
-    const wrapper = montar([
-      modulo('CLINICA', {
-        status: 'TESTE',
-        ativoAte: DEZ_17,
-        podeLer: true,
-        podeEscrever: true,
-        bloqueioAoLigar: 'MODULO_GERENCIAR_APENAS_DONO',
-      }),
-      modulo('HOTEL', { bloqueioAoLigar: 'MODULO_GERENCIAR_APENAS_DONO' }),
-    ])
+    const conta: Conta = { papel: 'OPERADOR', identidade: null }
+    const wrapper = montar(
+      [
+        modulo('CLINICA', {
+          status: 'TESTE',
+          ativoAte: DEZ_17,
+          podeLer: true,
+          podeEscrever: true,
+          bloqueioAoLigar: 'MODULO_GERENCIAR_APENAS_DONO',
+        }),
+        modulo('HOTEL', { bloqueioAoLigar: 'MODULO_GERENCIAR_APENAS_DONO' }),
+      ],
+      conta,
+    )
 
     expect(wrapper.findAll('button')).toHaveLength(0)
+    expect(wrapper.findAll('a')).toHaveLength(0)
     expect(linha(wrapper, 'Clínica').text()).toContain('Em teste até 17 de dezembro.')
     expect(linha(wrapper, 'Clínica').text()).toContain('Só o dono liga ou desliga módulos.')
     /* O Hotel nunca pedido não tem o que mostrar a quem não decide. */
@@ -324,37 +410,19 @@ describe('linha de cada módulo', () => {
 })
 
 describe('ligar', () => {
-  it('teste grátis: toast com a data e o contexto relido', async () => {
-    servico.ligarModulo.mockResolvedValue({
-      modulo: 'CLINICA',
-      status: 'TESTE',
-      origem: 'TESTE_GRATUITO',
-      ativoAte: DEZ_17,
-      acao: 'TESTE_GRATIS',
-    })
-    const wrapper = montar(SEM_MODULO)
+  it('pedir ao suporte: toast do pedido e o contexto relido', async () => {
+    servico.solicitarModulo.mockResolvedValue({ modulo: 'HOTEL', status: 'SOLICITADO' })
+    const wrapper = montar(SEM_MODULO, { elegiveis: [] })
 
-    await botao(wrapper, 'Clínica', 'Ligar teste grátis')?.trigger('click')
+    await botao(wrapper, 'Hotel', 'Pedir ao suporte')?.trigger('click')
     await flushPromises()
 
-    expect(servico.ligarModulo).toHaveBeenCalledWith('CLINICA', { parceiroId: 'p1' })
-    expect(resumoDoToast()).toMatchObject({
-      severity: 'success',
-      summary: 'Clínica: teste grátis ligado até 17 de dezembro.',
-    })
+    expect(servico.solicitarModulo).toHaveBeenCalledWith('HOTEL', { parceiroId: 'p1' })
+    expect(resumoDoToast()).toMatchObject({ severity: 'success', summary: 'Pedido enviado' })
     expect(portal.ensureContext).toHaveBeenCalledWith(true)
   })
 
   it('religar: "Clínica religada." e "Hotel religado."', async () => {
-    const desligado = (nome: ModuloDoPortal['modulo']) =>
-      modulo(nome, {
-        status: 'DESLIGADO',
-        podeLer: true,
-        motivoSomenteLeitura: 'MODULO_DESLIGADO',
-        desligadoPeloDono: true,
-        podeLigar: true,
-        ligarVira: 'RELIGAR',
-      })
     servico.ligarModulo.mockImplementation(async (nome) => ({
       modulo: nome,
       status: 'ATIVO',
@@ -362,7 +430,9 @@ describe('ligar', () => {
       ativoAte: null,
       acao: 'RELIGADO',
     }))
-    const wrapper = montar([desligado('CLINICA'), desligado('HOTEL')])
+    const wrapper = montar([desligadoPeloDono('CLINICA'), desligadoPeloDono('HOTEL')], {
+      elegiveis: [],
+    })
 
     await botao(wrapper, 'Clínica', 'Religar')?.trigger('click')
     await flushPromises()
@@ -371,27 +441,27 @@ describe('ligar', () => {
     await botao(wrapper, 'Hotel', 'Religar')?.trigger('click')
     await flushPromises()
     expect(resumoDoToast()?.summary).toBe('Hotel religado.')
+    expect(portal.ensureContext).toHaveBeenCalledWith(true)
   })
 
   it('409: a mensagem da API e o contexto relido', async () => {
     servico.ligarModulo.mockRejectedValue(
       new ApiError(
-        'O teste grátis deste módulo já foi usado. Para continuar com ele, fale com a equipe PetJourney.',
+        'O prazo deste módulo terminou enquanto ele estava desligado.',
         409,
         undefined,
         undefined,
-        { codigo: 'MODULO_TESTE_JA_USADO' },
+        { codigo: 'MODULO_PRAZO_VENCIDO_PARA_RELIGAR' },
       ),
     )
-    const wrapper = montar(SEM_MODULO)
+    const wrapper = montar([desligadoPeloDono('CLINICA')], { elegiveis: [] })
 
-    await botao(wrapper, 'Clínica', 'Ligar teste grátis')?.trigger('click')
+    await botao(wrapper, 'Clínica', 'Religar')?.trigger('click')
     await flushPromises()
 
     expect(resumoDoToast()).toMatchObject({
       severity: 'error',
-      detail:
-        'O teste grátis deste módulo já foi usado. Para continuar com ele, fale com a equipe PetJourney.',
+      detail: 'O prazo deste módulo terminou enquanto ele estava desligado.',
     })
     expect(portal.ensureContext).toHaveBeenCalledWith(true)
   })
@@ -406,9 +476,9 @@ describe('ligar', () => {
         { codigo: 'MODULO_TAXA_EXCEDIDA' },
       ),
     )
-    const wrapper = montar(SEM_MODULO)
+    const wrapper = montar([desligadoPeloDono('CLINICA')], { elegiveis: [] })
 
-    await botao(wrapper, 'Clínica', 'Ligar teste grátis')?.trigger('click')
+    await botao(wrapper, 'Clínica', 'Religar')?.trigger('click')
     await flushPromises()
 
     expect(resumoDoToast()?.detail).toBe(
@@ -506,12 +576,16 @@ describe('desligar', () => {
     expect(portal.ensureContext).toHaveBeenCalledWith(true)
   })
 
-  it('409 no desligar: a mensagem e o contexto relido', async () => {
+  it('409 no desligar (o módulo virou da categoria): a mensagem e o contexto relido', async () => {
     servico.efeitoDoDesligar.mockResolvedValue(efeito())
     servico.desligarModulo.mockRejectedValue(
-      new ApiError('Este módulo já está desligado.', 409, undefined, undefined, {
-        codigo: 'MODULO_JA_DESLIGADO',
-      }),
+      new ApiError(
+        'Este módulo fica sempre ligado para o seu cadastro. Se precisar pausar, fale com o suporte.',
+        409,
+        undefined,
+        undefined,
+        { codigo: 'MODULO_SEMPRE_LIGADO' },
+      ),
     )
     const wrapper = montar([CLINICA_EM_TESTE])
 
@@ -522,7 +596,8 @@ describe('desligar', () => {
 
     expect(resumoDoToast()).toMatchObject({
       severity: 'error',
-      detail: 'Este módulo já está desligado.',
+      detail:
+        'Este módulo fica sempre ligado para o seu cadastro. Se precisar pausar, fale com o suporte.',
     })
     expect(portal.ensureContext).toHaveBeenCalledWith(true)
   })

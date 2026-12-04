@@ -874,11 +874,19 @@
         "nome": "Hotel",
         "descricao": "Reservas, check-in, rotina da casa e boletim ao responsável."
       },
-      "pedir": "Pedir o módulo",
-      "sugerido": "Combina com o seu cadastro",
+      "pedir": "Pedir ao suporte",
       "solicitado": "O pedido está com a equipe PetJourney.",
       "teste": "Em teste até {data}.",
+      "testeAteIdentidade": "Para o módulo ficar ligado de vez, confirme a sua identidade.",
+      "daCategoria": "Vem com a categoria do seu negócio. Para pausar, fale com o suporte.",
+      "esperaIdentidade": "Vem com a categoria do seu negócio e liga quando a identidade de um dono for aprovada.",
+      "esperaIdentidadeEmAnalise": "Vem com a categoria do seu negócio e liga quando a sua identidade for aprovada. Ela está em análise.",
+      "identidade": {
+        "verificar": "Verificar identidade",
+        "enviarDeNovo": "Enviar a identidade de novo"
+      },
       "selo": {
+        "ativo": "Ativo",
         "solicitado": "Em análise",
         "teste": "Em teste",
         "somenteLeitura": "Só consulta"
@@ -897,14 +905,11 @@
       "pedidoEnviado": "Pedido enviado",
       "pedidoEnviadoDetalhe": "A equipe PetJourney analisa o pedido.",
       "erro": "Não deu certo",
-      "ligarTeste": "Ligar teste grátis de {dias} dias",
-      "ligarTesteDica": "Sem custo e sem cartão. Depois dos {dias} dias, a equipe PetJourney fala com você para continuar.",
       "religar": "Religar",
       "desligadoPorVoce": "Desligado por você.",
       "desligadoPorVoceAte": "Desligado por você. Você pode religar até {data}.",
       "desligar": "Desligar",
       "soDonoGerencia": "Só o dono liga ou desliga módulos.",
-      "ligadoTeste": "{modulo}: teste grátis ligado até {data}.",
       "religado": {
         "CLINICA": "{modulo} religada.",
         "HOTEL": "{modulo} religado."
@@ -936,7 +941,7 @@
         "MODULO_TESTE_JA_USADO": "O teste grátis deste módulo já foi usado. Para continuar com ele, fale com a equipe PetJourney.",
         "MODULO_DECIDIDO_PELO_SUPORTE": "A equipe PetJourney suspendeu, recusou ou desligou este módulo. Para ligá-lo de novo, fale com a equipe PetJourney.",
         "MODULO_PRAZO_VENCIDO_PARA_RELIGAR": "O prazo deste módulo terminou enquanto ele estava desligado. Para religá-lo, fale com a equipe PetJourney.",
-        "MODULO_FORA_DA_CATEGORIA": "Este módulo não faz parte das categorias do seu cadastro, então o teste grátis não liga sozinho. Peça o módulo e a equipe PetJourney analisa.",
+        "MODULO_FORA_DA_CATEGORIA": "Este módulo não faz parte das categorias do seu cadastro. Peça ao suporte e a equipe PetJourney analisa.",
         "MODULO_GERENCIAR_APENAS_DONO": "Só o dono pode ligar ou desligar um módulo.",
         "PARCEIRO_NAO_OPERACIONAL": "Seu cadastro de parceiro ainda não está aprovado para operar."
       }

@@ -874,11 +874,19 @@
         "nome": "الفندق",
         "descricao": "الحجوزات وتسجيل الوصول وروتين المكان والنشرات إلى المربي."
       },
-      "pedir": "طلب الوحدة",
-      "sugerido": "تناسب تسجيلك",
+      "pedir": "اطلب من الدعم",
       "solicitado": "الطلب لدى فريق PetJourney.",
       "teste": "قيد التجربة حتى {data}.",
+      "testeAteIdentidade": "لتبقى الوحدة مفعّلة بشكل دائم، تحقق من هويتك.",
+      "daCategoria": "تأتي مع فئة نشاطك. لإيقافها مؤقتًا، تواصل مع الدعم.",
+      "esperaIdentidade": "تأتي مع فئة نشاطك وتُفعَّل عند الموافقة على هوية أحد المالكين.",
+      "esperaIdentidadeEmAnalise": "تأتي مع فئة نشاطك وتُفعَّل عند الموافقة على هويتك. هويتك قيد المراجعة.",
+      "identidade": {
+        "verificar": "تحقق من هويتي",
+        "enviarDeNovo": "أرسل هويتي مرة أخرى"
+      },
       "selo": {
+        "ativo": "مفعّلة",
         "solicitado": "قيد المراجعة",
         "teste": "قيد التجربة",
         "somenteLeitura": "للعرض فقط"
@@ -897,14 +905,11 @@
       "pedidoEnviado": "أُرسل الطلب",
       "pedidoEnviadoDetalhe": "سيراجع فريق PetJourney الطلب.",
       "erro": "لم تنجح العملية",
-      "ligarTeste": "تشغيل تجربة مجانية لمدة {dias} يومًا",
-      "ligarTesteDica": "بلا تكلفة وبلا بطاقة. بعد {dias} يومًا، يتواصل معك فريق PetJourney للمتابعة.",
       "religar": "إعادة التشغيل",
       "desligadoPorVoce": "أوقفتها بنفسك.",
       "desligadoPorVoceAte": "أوقفتها بنفسك. يمكنك إعادة تشغيلها حتى {data}.",
       "desligar": "إيقاف",
       "soDonoGerencia": "المالك فقط يشغّل الوحدات أو يوقفها.",
-      "ligadoTeste": "{modulo}: تم تشغيل التجربة المجانية حتى {data}.",
       "religado": {
         "CLINICA": "تمت إعادة تشغيل {modulo}.",
         "HOTEL": "تمت إعادة تشغيل {modulo}."
@@ -936,7 +941,7 @@
         "MODULO_TESTE_JA_USADO": "تم استخدام التجربة المجانية لهذه الوحدة بالفعل. لمواصلة استخدامها، تواصل مع فريق PetJourney.",
         "MODULO_DECIDIDO_PELO_SUPORTE": "قام فريق PetJourney بتعليق هذه الوحدة أو رفضها أو إيقافها. لإعادة تشغيلها، تواصل مع فريق PetJourney.",
         "MODULO_PRAZO_VENCIDO_PARA_RELIGAR": "انتهت مدة هذه الوحدة أثناء إيقافها. لإعادة تشغيلها، تواصل مع فريق PetJourney.",
-        "MODULO_FORA_DA_CATEGORIA": "هذه الوحدة ليست ضمن فئات تسجيلك، لذا لا يمكنك تشغيل التجربة المجانية بنفسك. اطلب الوحدة وسيراجعها فريق PetJourney.",
+        "MODULO_FORA_DA_CATEGORIA": "هذه الوحدة ليست ضمن فئات تسجيلك. اطلبها من الدعم وسيراجعها فريق PetJourney.",
         "MODULO_GERENCIAR_APENAS_DONO": "يمكن للمالك فقط تشغيل وحدة أو إيقافها.",
         "PARCEIRO_NAO_OPERACIONAL": "لم تتم الموافقة بعد على تسجيلك كشريك لبدء العمل."
       }

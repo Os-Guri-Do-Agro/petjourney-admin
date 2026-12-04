@@ -1,14 +1,19 @@
 <script setup lang="ts">
 /**
- * Clínica e Hotel no Início, pelo que o servidor diz (E1-02 e os pedidos de 17/11): o que dá para
- * pedir, ligar, religar ou desligar, o que está em análise, em teste e o que ficou só para
- * consulta. Módulo ativo só aparece para quem pode desligá-lo (o DONO): para os outros, ele já
- * está no menu e nos espaços.
+ * Clínica e Hotel no Início, pelo que o servidor diz (E1-02, os pedidos de 17/11 e PJ-FADKQY): o
+ * que dá para pedir ao suporte, religar ou desligar, o que está em análise, em teste e o que ficou
+ * só para consulta. Módulo ativo só aparece para o DONO: para os outros, ele já está no menu e nos
+ * espaços.
  *
- * Quem decide cada botão é a API, e o portal não recalcula: `podeLigar` com `ligarVira` (teste
- * grátis ou religar), `podeDesligar` e `podeSolicitar` (o "Pedir o módulo" de antes, quando não dá
- * para ligar sozinho). `bloqueioAoLigar` diz por que não dá para ligar agora, com o texto do
- * código. `elegiveis` só destaca o módulo que combina com as categorias do cadastro.
+ * Quem decide cada botão é a API, e o portal não recalcula: `podeLigar` com `ligarVira` (só
+ * RELIGAR desde que o teste grátis saiu), `podeDesligar` e `podeSolicitar` (o "Pedir ao suporte",
+ * para módulo fora das categorias). `bloqueioAoLigar` diz por que não dá para ligar agora, com o
+ * texto do código.
+ *
+ * Módulo das categorias do cadastro (`elegiveis`): nasce ATIVO, sem prazo, e não se liga nem se
+ * desliga aqui (409 MODULO_SEMPRE_LIGADO); a linha diz que ele vem com a categoria. No parceiro
+ * aprovado antes da identidade, ele só liga quando a identidade de um DONO for aprovada: a linha
+ * leva o DONO à tela de identidade.
  *
  * Depois de ligar, desligar ou pedir, e em qualquer 409, o contexto é relido: o menu acompanha
  * sem recarregar a página.
@@ -18,9 +23,11 @@ import Button from 'primevue/button'
 import { useToast } from 'primevue/usetoast'
 import { computed, ref, type Component } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { RouterLink } from 'vue-router'
 
 import ConfirmActionDialog from '@/components/common/ConfirmActionDialog.vue'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
+import { ROTA_DA_IDENTIDADE } from '@/composables/useSeloDeAssinatura'
 import { INTL_LOCALE, type Locale } from '@/i18n/locales'
 import { ApiError } from '@/service/api'
 import {
@@ -33,21 +40,21 @@ import {
   type NomeDoModulo,
 } from '@/service/parceiro/acesso-service'
 
-type Selo = 'solicitado' | 'teste' | 'somenteLeitura'
+type Selo = 'ativo' | 'solicitado' | 'teste' | 'somenteLeitura'
 type Acao = 'ligar' | 'desligar' | 'pedir'
 
 type Linha = {
   modulo: NomeDoModulo
   icone: Component
   frase: string
-  /** Texto menor embaixo da frase: a dica do teste grátis, o porquê de não ligar ou o "só o dono". */
+  /** Texto menor embaixo da frase: o porquê de não ligar ou o "só o dono". */
   dica: string
   selo: Selo | null
-  sugerido: boolean
   ligar: ModuloDoPortal['ligarVira']
-  diasDeTesteGratis: number
   desligar: boolean
   pedir: boolean
+  /** O atalho para a tela de identidade: "verificar" na primeira vez, "enviarDeNovo" depois de um envio que não valeu. */
+  identidade: 'verificar' | 'enviarDeNovo' | null
 }
 
 /** O módulo ONG vem ligado com a categoria ONG e não se pede, liga nem desliga aqui: a lista mostra os outros. */
@@ -67,8 +74,15 @@ const ITENS_DO_EFEITO: Record<ModuloDaLista, ItemDoEfeito[]> = {
   HOTEL: ['reservasFuturas', 'hospedagensAbertas'],
 }
 
-/** Códigos de `bloqueioAoLigar` que não viram texto: já ligado, ou o "só o dono" (que tem o dele). */
-const BLOQUEIOS_SEM_TEXTO = new Set(['MODULO_JA_ATIVO', 'MODULO_GERENCIAR_APENAS_DONO'])
+/**
+ * Códigos de `bloqueioAoLigar` que não viram texto: já ligado, o "só o dono" (que tem o dele) e o
+ * módulo da categoria ainda sem linha (a frase da identidade explica).
+ */
+const BLOQUEIOS_SEM_TEXTO = new Set([
+  'MODULO_JA_ATIVO',
+  'MODULO_GERENCIAR_APENAS_DONO',
+  'MODULO_SEM_TESTE',
+])
 
 /** Pedir de novo o que já foi pedido ou ligado: o estado na tela ficou velho. */
 const CODIGOS_DE_ESTADO_VELHO = new Set(['MODULO_JA_SOLICITADO', 'MODULO_JA_ATIVO'])
@@ -91,13 +105,9 @@ function nomeDo(modulo: NomeDoModulo) {
   return t(`inicio.modulos.${modulo}.nome`)
 }
 
-function dicaDe(modulo: ModuloDoPortal, ligar: Linha['ligar']) {
+function dicaDe(modulo: ModuloDoPortal) {
   if (modulo.bloqueioAoLigar === 'MODULO_GERENCIAR_APENAS_DONO') {
     return t('inicio.modulos.soDonoGerencia')
-  }
-
-  if (ligar === 'TESTE_GRATIS') {
-    return t('inicio.modulos.ligarTesteDica', { dias: modulo.diasDeTesteGratis })
   }
 
   const codigo = modulo.bloqueioAoLigar
@@ -122,6 +132,22 @@ function dicaDe(modulo: ModuloDoPortal, ligar: Linha['ligar']) {
   return t(`inicio.modulos.bloqueio.${codigo}`)
 }
 
+const ehDono = computed(() => store.eu?.papel === 'DONO')
+
+/**
+ * O DONO do parceiro aprovado antes da identidade: o módulo da categoria só liga quando a
+ * identidade de um DONO for aprovada. Em análise, não há o que fazer agora (a frase basta).
+ */
+function atalhoDaIdentidade(): Linha['identidade'] {
+  const status = store.eu?.identidade?.status ?? null
+
+  if (!ehDono.value || status === 'APROVADA' || status === 'EM_ANALISE') {
+    return null
+  }
+
+  return status === null ? 'verificar' : 'enviarDeNovo'
+}
+
 function linhaDe(modulo: ModuloDoPortal): Linha | null {
   if (modulo.modulo === 'ONG') {
     return null
@@ -129,16 +155,38 @@ function linhaDe(modulo: ModuloDoPortal): Linha | null {
 
   const ligar = modulo.podeLigar ? modulo.ligarVira : null
   const pedir = modulo.podeSolicitar && !ligar
+  const daCategoria = store.eu?.elegiveis.includes(modulo.modulo) ?? false
   const base = {
     modulo: modulo.modulo,
     icone: ICONE[modulo.modulo],
-    dica: dicaDe(modulo, ligar),
-    sugerido:
-      (pedir || ligar === 'TESTE_GRATIS') && (store.eu?.elegiveis.includes(modulo.modulo) ?? false),
+    dica: dicaDe(modulo),
     ligar,
-    diasDeTesteGratis: modulo.diasDeTesteGratis ?? 0,
     desligar: modulo.podeDesligar,
     pedir,
+    identidade: null,
+  }
+
+  /* Da categoria, ativo e sem prazo: fica sempre ligado; pausar é com o suporte. */
+  if (daCategoria && modulo.status === 'ATIVO' && !modulo.ativoAte && !modulo.podeDesligar) {
+    return ehDono.value
+      ? { ...base, dica: '', selo: 'ativo', frase: t('inicio.modulos.daCategoria') }
+      : null
+  }
+
+  /* Da categoria, ainda sem linha: liga quando a identidade de um DONO for aprovada. */
+  if (daCategoria && modulo.status === null && ehDono.value) {
+    const status = store.eu?.identidade?.status
+    return {
+      ...base,
+      dica: '',
+      selo: null,
+      frase: t(
+        status === 'EM_ANALISE'
+          ? 'inicio.modulos.esperaIdentidadeEmAnalise'
+          : 'inicio.modulos.esperaIdentidade',
+      ),
+      identidade: atalhoDaIdentidade(),
+    }
   }
 
   if (ligar === 'RELIGAR') {
@@ -159,11 +207,15 @@ function linhaDe(modulo: ModuloDoPortal): Linha | null {
     }
   }
 
+  /* O teste antigo segue até vencer; o da categoria fica de vez quando a identidade for aprovada. */
   if (modulo.status === 'TESTE' && modulo.ativoAte) {
+    const identidade = daCategoria ? atalhoDaIdentidade() : null
     return {
       ...base,
       selo: 'teste',
       frase: t('inicio.modulos.teste', { data: formatarData(modulo.ativoAte) }),
+      dica: identidade ? t('inicio.modulos.testeAteIdentidade') : base.dica,
+      identidade,
     }
   }
 
@@ -183,15 +235,10 @@ const linhas = computed(() =>
 )
 
 const SELO: Record<Selo, { classe: string; icone: string }> = {
+  ativo: { classe: 'ui-selo--ok', icone: 'ph ph-check-circle' },
   solicitado: { classe: 'ui-selo--lugar', icone: 'ph ph-hourglass' },
   teste: { classe: 'ui-selo--lugar', icone: 'ph ph-flask' },
   somenteLeitura: { classe: 'ui-selo--atencao', icone: 'ph ph-eye' },
-}
-
-function rotuloDoLigar(linha: Linha) {
-  return linha.ligar === 'TESTE_GRATIS'
-    ? t('inicio.modulos.ligarTeste', { dias: linha.diasDeTesteGratis })
-    : t('inicio.modulos.religar')
 }
 
 function carregando(linha: Linha, acao: Acao) {
@@ -243,17 +290,11 @@ async function ligar(modulo: NomeDoModulo) {
   ocupado.value = { modulo, acao: 'ligar' }
 
   try {
-    const ligado = await ligarModulo(modulo, parceiroQuery())
+    await ligarModulo(modulo, parceiroQuery())
 
     toast.add({
       severity: 'success',
-      summary:
-        ligado.acao === 'TESTE_GRATIS'
-          ? t('inicio.modulos.ligadoTeste', {
-              modulo: nomeDo(modulo),
-              data: ligado.ativoAte ? formatarData(ligado.ativoAte) : '',
-            })
-          : t(`inicio.modulos.religado.${modulo}`, { modulo: nomeDo(modulo) }),
+      summary: t(`inicio.modulos.religado.${modulo}`, { modulo: nomeDo(modulo) }),
       life: 4000,
     })
     await ensureContext(true)
@@ -358,12 +399,7 @@ const temInternado = computed(() => (confirmando.value?.efeito?.internacoesAbert
         </span>
 
         <span class="ui-linha__texto">
-          <span class="ui-linha__titulo modulo__nome">
-            {{ nomeDo(linha.modulo) }}
-            <span v-if="linha.sugerido" class="ui-selo ui-selo--contorno">
-              {{ t('inicio.modulos.sugerido') }}
-            </span>
-          </span>
+          <span class="ui-linha__titulo modulo__nome">{{ nomeDo(linha.modulo) }}</span>
           <span class="ui-linha__meta">{{ linha.frase }}</span>
           <span v-if="linha.dica" class="ui-linha__meta modulo__dica">{{ linha.dica }}</span>
         </span>
@@ -377,7 +413,7 @@ const temInternado = computed(() => (confirmando.value?.efeito?.internacoesAbert
             v-if="linha.ligar"
             type="button"
             icon="ph ph-power"
-            :label="rotuloDoLigar(linha)"
+            :label="t('inicio.modulos.religar')"
             size="small"
             :loading="carregando(linha, 'ligar')"
             :disabled="ocupado !== null"
@@ -406,6 +442,16 @@ const temInternado = computed(() => (confirmando.value?.efeito?.internacoesAbert
             :loading="carregando(linha, 'pedir')"
             :disabled="ocupado !== null"
             @click="pedir(linha.modulo)"
+          />
+          <Button
+            v-if="linha.identidade"
+            :as="RouterLink"
+            :to="ROTA_DA_IDENTIDADE"
+            icon="ph ph-identification-card"
+            :label="t(`inicio.modulos.identidade.${linha.identidade}`)"
+            severity="secondary"
+            outlined
+            size="small"
           />
         </span>
       </li>

@@ -874,11 +874,19 @@
         "nome": "Hotel",
         "descricao": "Bookings, check-in, house routine and updates to the pet parent."
       },
-      "pedir": "Request the module",
-      "sugerido": "Fits your registration",
+      "pedir": "Ask support",
       "solicitado": "The request is with the PetJourney team.",
       "teste": "On trial until {data}.",
+      "testeAteIdentidade": "To keep the module on for good, verify your identity.",
+      "daCategoria": "Comes with your business category. To pause it, contact support.",
+      "esperaIdentidade": "Comes with your business category and turns on once an owner's identity is approved.",
+      "esperaIdentidadeEmAnalise": "Comes with your business category and turns on once your identity is approved. It is under review.",
+      "identidade": {
+        "verificar": "Verify my identity",
+        "enviarDeNovo": "Send my identity again"
+      },
       "selo": {
+        "ativo": "Active",
         "solicitado": "Under review",
         "teste": "On trial",
         "somenteLeitura": "Read only"
@@ -897,14 +905,11 @@
       "pedidoEnviado": "Request sent",
       "pedidoEnviadoDetalhe": "The PetJourney team will review it.",
       "erro": "That did not work",
-      "ligarTeste": "Start {dias}-day free trial",
-      "ligarTesteDica": "No cost and no card. After the {dias} days, the PetJourney team will contact you to continue.",
       "religar": "Turn back on",
       "desligadoPorVoce": "Turned off by you.",
       "desligadoPorVoceAte": "Turned off by you. You can turn it back on until {data}.",
       "desligar": "Turn off",
       "soDonoGerencia": "Only the owner turns modules on or off.",
-      "ligadoTeste": "{modulo}: free trial on until {data}.",
       "religado": {
         "CLINICA": "{modulo} turned back on.",
         "HOTEL": "{modulo} turned back on."
@@ -936,7 +941,7 @@
         "MODULO_TESTE_JA_USADO": "The free trial for this module has already been used. To keep using it, contact the PetJourney team.",
         "MODULO_DECIDIDO_PELO_SUPORTE": "The PetJourney team has suspended, declined or turned off this module. To turn it back on, contact the PetJourney team.",
         "MODULO_PRAZO_VENCIDO_PARA_RELIGAR": "This module's period ended while it was turned off. To turn it back on, contact the PetJourney team.",
-        "MODULO_FORA_DA_CATEGORIA": "This module is not part of your business categories, so the free trial can't be turned on by yourself. Request the module and the PetJourney team will review it.",
+        "MODULO_FORA_DA_CATEGORIA": "This module is not part of your business categories. Ask support and the PetJourney team will review it.",
         "MODULO_GERENCIAR_APENAS_DONO": "Only an owner can turn a module on or off.",
         "PARCEIRO_NAO_OPERACIONAL": "Your partner registration is not yet approved to operate."
       }
