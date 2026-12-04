@@ -217,6 +217,15 @@ export function resolveCadastroErrorView(error: unknown): {
   }
 
   /*
+   * A mesma regra para a Clínica e o Hotel (PJ-KI2JTU): o cadastro aprovado que acrescenta Clínica
+   * veterinária, Veterinário ou Hotel e creche leva 409 e nada é gravado; o suporte confere o
+   * negócio e acrescenta pelo CMS. A frase da API (já no idioma da sessão), nas categorias.
+   */
+  if (error.codigo === 'PARCEIRO_CATEGORIA_PELO_SUPORTE') {
+    return { message: error.message, field: 'categorias' }
+  }
+
+  /*
    * Cadastro aprovado que ganha uma categoria com exigência que ele não tem (pedidos de 17/11):
    * clínica veterinária sem CNPJ, veterinário autônomo sem CRMV. Nada foi gravado; o `faltando`
    * diz o que falta e o foco vai ao campo (com os dois, o CNPJ primeiro).
