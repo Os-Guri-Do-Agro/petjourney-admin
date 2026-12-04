@@ -17302,6 +17302,44 @@
       "fechar": "Close",
       "irParaOCaixa": "Go to the front desk"
     },
+    "contaDaReserva": {
+      "titulo": "Booking bill",
+      "erro": "Couldn't load the booking bill.",
+      "semContaTexto": "This booking has no bill yet. Open one to charge at the front desk.",
+      "semContaCancelada": "This booking was cancelled and has no bill.",
+      "outras": "Other bills for this booking",
+      "pendencias": {
+        "CONTA_CANCELADA": "The bill for this booking was cancelled.",
+        "CONTA_FECHADA_COM_MUDANCA": "The booking changed after the bill was closed.",
+        "RETIRADA_ABAIXO_DO_PAGO": "An item left the booking, but the bill was already paid beyond what would remain.",
+        "RETIRADA_COM_DESCONTO": "An item left the booking and the bill had a discount. Check the discount.",
+        "ANTES_DO_FINANCEIRO": "This booking is from before the clinic started using the finance module."
+      },
+      "pagoNaReserva": "Paid on the booking: {valor}",
+      "pagoSemForma": "{valor} was recorded on the booking without a payment method and went into the bill as \"Other\".",
+      "sinal": {
+        "rotulo": "What to do with the deposit",
+        "devolver": "Refund",
+        "reter": "Keep",
+        "credito": "Make it credit",
+        "semPermissao": "Refunding or leaving as credit reverses the payment: the finance team or the owner does it.",
+        "pagamento": "{valor} ({forma})",
+        "explicaDevolver": "The payment of {pagamentos} is reversed and the bill no longer has the deposit. Give {valor} back to the client.",
+        "explicaReter": "The bill closes with the {valor} deposit, which stays with the clinic.",
+        "explicaCredito": "The payment of {pagamentos} is reversed and then the {valor} credit for {cliente} opens. Check the method and record it.",
+        "motivo": "Reason for the reversal",
+        "motivoDevolver": "Booking cancelled: deposit refunded to the client.",
+        "motivoCredito": "Booking cancelled: deposit left as client credit.",
+        "motivoCurto": "Write the reason, from {min} to {max} characters.",
+        "voltar": "Back",
+        "confirmarDevolver": "Reverse and refund",
+        "confirmarReter": "Keep and close the bill",
+        "confirmarCredito": "Reverse and record the credit",
+        "devolvido": "Payment reversed. Give {valor} back to the client.",
+        "retido": "Bill closed with the {valor} deposit.",
+        "erro": "Couldn't finish. Try again."
+      }
+    },
     "sessoes": {
       "resumo": "Everyone's cash drawers: who opened, the float, the expected, the counted and the difference.",
       "lista": "Cash sessions",

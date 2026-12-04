@@ -55,7 +55,7 @@ import FinalizarAtendimentoGaveta from './FinalizarAtendimentoGaveta.vue'
 import PreConsultaNoAtendimento from './PreConsultaNoAtendimento.vue'
 import ReceitaDoAtendimento from './ReceitaDoAtendimento.vue'
 import DocumentosDoPaciente from '@/components/documentos/DocumentosDoPaciente.vue'
-import ContaDoAtendimentoGaveta from '@/components/financeiro/ContaDoAtendimentoGaveta.vue'
+import ContaDaOrigemGaveta from '@/components/financeiro/ContaDaOrigemGaveta.vue'
 import LaudosDoAtendimento from '@/components/documentos/LaudosDoAtendimento.vue'
 import { ABAS, type AbaDoAtendimento } from './rascunho-do-atendimento'
 import { useEdicaoDoAtendimento } from './useEdicaoDoAtendimento'
@@ -893,7 +893,7 @@ const aguardaSelo = computed(
           @adendo="pedirAdendo"
           @fechou="concluidoFechou"
         />
-        <ContaDoAtendimentoGaveta
+        <ContaDaOrigemGaveta
           v-if="podeVerConta"
           v-model:visible="contaAberta"
           :atendimento-id="atendimento.id"

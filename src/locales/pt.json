@@ -17302,6 +17302,44 @@
       "fechar": "Fechar",
       "irParaOCaixa": "Ir para o caixa"
     },
+    "contaDaReserva": {
+      "titulo": "Conta da reserva",
+      "erro": "Não deu para carregar a conta da reserva.",
+      "semContaTexto": "Esta reserva ainda não tem conta. Abra para cobrar no caixa.",
+      "semContaCancelada": "Esta reserva foi cancelada e não tem conta.",
+      "outras": "Outras contas desta reserva",
+      "pendencias": {
+        "CONTA_CANCELADA": "A conta desta reserva foi cancelada.",
+        "CONTA_FECHADA_COM_MUDANCA": "A reserva mudou depois que a conta fechou.",
+        "RETIRADA_ABAIXO_DO_PAGO": "Um item saiu da reserva, mas a conta já foi paga além do que sobraria.",
+        "RETIRADA_COM_DESCONTO": "Um item saiu da reserva e a conta tinha desconto. Confira o desconto.",
+        "ANTES_DO_FINANCEIRO": "Esta reserva é de antes de a clínica começar a usar o financeiro."
+      },
+      "pagoNaReserva": "Pago na reserva: {valor}",
+      "pagoSemForma": "{valor} foi registrado na reserva sem a forma de pagamento e entrou na conta como \"Outro\".",
+      "sinal": {
+        "rotulo": "O que fazer com o sinal",
+        "devolver": "Devolver",
+        "reter": "Reter",
+        "credito": "Virar crédito",
+        "semPermissao": "Devolver ou deixar como crédito estorna o pagamento: quem faz é o financeiro ou o dono.",
+        "pagamento": "{valor} ({forma})",
+        "explicaDevolver": "O pagamento de {pagamentos} é estornado e a conta fica sem o sinal. Devolva {valor} ao cliente.",
+        "explicaReter": "A conta fecha com os {valor} do sinal, que ficam com a clínica.",
+        "explicaCredito": "O pagamento de {pagamentos} é estornado e, em seguida, abre o crédito de {valor} para {cliente}. Confira a forma e registre.",
+        "motivo": "Motivo do estorno",
+        "motivoDevolver": "Reserva cancelada: sinal devolvido ao cliente.",
+        "motivoCredito": "Reserva cancelada: sinal deixado como crédito do cliente.",
+        "motivoCurto": "Escreva o motivo, de {min} a {max} letras.",
+        "voltar": "Voltar",
+        "confirmarDevolver": "Estornar e devolver",
+        "confirmarReter": "Reter e fechar a conta",
+        "confirmarCredito": "Estornar e lançar o crédito",
+        "devolvido": "Pagamento estornado. Devolva {valor} ao cliente.",
+        "retido": "Conta fechada com o sinal de {valor}.",
+        "erro": "Não deu para concluir. Tente de novo."
+      }
+    },
     "sessoes": {
       "resumo": "Os caixas de todas as pessoas: quem abriu, o fundo, o esperado, o contado e a diferença.",
       "lista": "Sessões de caixa",

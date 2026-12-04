@@ -79,6 +79,40 @@ export function acertarContaDoAtendimento(
   )
 }
 
+/**
+ * `GET /integracoes/reservas/:id/conta` (caixa.operar): como a do atendimento, **só lê**. Vem também
+ * `hotel` (`pagoNaReservaCentavos`, `pagoSemFormaCentavos`: o pago registrado só no hotel, sem a
+ * forma, que entrou na conta como "Outro"). Reserva pendente não tem conta (`contas: []`).
+ */
+export function obterContaDaReserva(reservaId: string, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<ContaDaOrigem>>(
+      doParceiro(`${INTEGRACOES}/reservas/${encodeURIComponent(reservaId)}/conta`, params),
+    ),
+  )
+}
+
+/**
+ * `POST /integracoes/reservas/:id/conta` (sem corpo): acerta a conta da reserva na hora. `refazer`
+ * só para `CONTA_CANCELADA`, `ANTES_DO_FINANCEIRO` e a reserva encerrada há mais de 7 dias sem
+ * conta. Um por clique, nunca em laço.
+ */
+export function acertarContaDaReserva(
+  reservaId: string,
+  opcoes: { refazer?: boolean } = {},
+  params?: ParceiroQuery,
+) {
+  return dados(
+    apiFetch<ApiEnvelope<ContaDaOrigem>>(
+      comQuery(`${INTEGRACOES}/reservas/${encodeURIComponent(reservaId)}/conta`, {
+        parceiroId: params?.parceiroId,
+        refazer: opcoes.refazer ? true : undefined,
+      }),
+      { method: 'POST' },
+    ),
+  )
+}
+
 /* ------------------------------------------------------------------- a conta de uma lista */
 
 export type ContasEmLote = ContasEmLoteDto

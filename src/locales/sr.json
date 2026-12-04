@@ -17302,6 +17302,44 @@
       "fechar": "Zatvori",
       "irParaOCaixa": "Idi na kasu"
     },
+    "contaDaReserva": {
+      "titulo": "Račun rezervacije",
+      "erro": "Nije moguće učitati račun rezervacije.",
+      "semContaTexto": "Ova rezervacija još nema račun. Otvorite ga da biste naplatili na kasi.",
+      "semContaCancelada": "Ova rezervacija je otkazana i nema račun.",
+      "outras": "Ostali računi ove rezervacije",
+      "pendencias": {
+        "CONTA_CANCELADA": "Račun ove rezervacije je otkazan.",
+        "CONTA_FECHADA_COM_MUDANCA": "Rezervacija se promenila nakon što je račun zatvoren.",
+        "RETIRADA_ABAIXO_DO_PAGO": "Stavka je izašla iz rezervacije, ali je račun već plaćen više nego što bi ostalo.",
+        "RETIRADA_COM_DESCONTO": "Stavka je izašla iz rezervacije, a račun je imao popust. Proverite popust.",
+        "ANTES_DO_FINANCEIRO": "Ova rezervacija je od pre nego što je klinika počela da koristi finansije."
+      },
+      "pagoNaReserva": "Plaćeno na rezervaciji: {valor}",
+      "pagoSemForma": "{valor} je zabeleženo na rezervaciji bez načina plaćanja i ušlo je u račun kao „Ostalo”.",
+      "sinal": {
+        "rotulo": "Šta uraditi sa kaparom",
+        "devolver": "Vratiti",
+        "reter": "Zadržati",
+        "credito": "U kredit",
+        "semPermissao": "Vraćanje ili ostavljanje kao kredit stornira uplatu: to radi finansijska služba ili vlasnik.",
+        "pagamento": "{valor} ({forma})",
+        "explicaDevolver": "Uplata {pagamentos} se stornira i račun ostaje bez kapare. Vratite {valor} klijentu.",
+        "explicaReter": "Račun se zatvara sa kaparom od {valor}, koja ostaje klinici.",
+        "explicaCredito": "Uplata {pagamentos} se stornira, a zatim se otvara kredit od {valor} za {cliente}. Proverite način plaćanja i zabeležite.",
+        "motivo": "Razlog storniranja",
+        "motivoDevolver": "Rezervacija otkazana: kapara vraćena klijentu.",
+        "motivoCredito": "Rezervacija otkazana: kapara ostavljena kao kredit klijenta.",
+        "motivoCurto": "Napišite razlog, od {min} do {max} znakova.",
+        "voltar": "Nazad",
+        "confirmarDevolver": "Stornirati i vratiti",
+        "confirmarReter": "Zadržati i zatvoriti račun",
+        "confirmarCredito": "Stornirati i zabeležiti kredit",
+        "devolvido": "Uplata stornirana. Vratite {valor} klijentu.",
+        "retido": "Račun zatvoren sa kaparom od {valor}.",
+        "erro": "Nije moguće završiti. Pokušajte ponovo."
+      }
+    },
     "sessoes": {
       "resumo": "Kase svih osoba: ko je otvorio, kusur, očekivano, prebrojano i razlika.",
       "lista": "Smene kase",

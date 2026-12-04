@@ -30,10 +30,10 @@ stash do app ("E7-03 pedir hospedagem").
 | 9 | PJ-BFYEFS | app | 10/12 | E7-02: Minhas reservas de hotel | em teste (app 0724da7c) |
 | 10 | PJ-N8E9AS | app | 10/12 | E7-03: Pedir hospedagem pelo app | em teste (app 6a463e71) |
 | 11 | PJ-57E3MH | app | 10/12 | E7-05: Boletim do hotel no app | em teste (app b2a17fc9) |
-| 12 | PJ-X74AAK | portal | 18/12 | Botão Conta na reserva do hotel e o que decidir | a fazer |
+| 12 | PJ-X74AAK | portal | 18/12 | Botão Conta na reserva do hotel e o que decidir | em teste |
 | 13 | PJ-BJO56S | portal | 18/12 | Coluna Conta no mapa do hotel | a fazer |
 | 14 | PJ-OJJOMM | portal | 18/12 | Pagamento do hotel com a forma (confirmar e saída) | a fazer |
-| 15 | PJ-RUBZCC | app | 18/12 | Foto do boletim do hotel e da internação pede o link de novo | a fazer |
+| 15 | PJ-RUBZCC | app | 18/12 | Foto do boletim do hotel e da internação pede o link de novo | em teste (app 2831d39e) |
 
 O PJ-11OZ06 não é do hotel, mas o card do hotel (PJ-YK8Y34) depende dele: é ele que cria o
 worker e a função do captcha que o pedido de hotel usa. O PJ-JX5AI0 também não é do hotel,
@@ -67,6 +67,18 @@ mas é ele que apaga o `Captcha.tsx` do Turnstile, que o pedido de hotel usava.
   - Amora: ganhou o porte Pequeno pelo pedido de hospedagem;
   - pedidos de hospedagem: `cmx8xd2c104cp0po4yrl1g2sq` (desistido, 15/12) e `cmx8xgx6a04cy0po4ur4gft6h` (aceito na Suíte 2 e com a reserva cancelada, 18/12). Os dois contam no teto de 3 pedidos dela nesse hotel até a saída.
 - Para o boletim no app (PJ-57E3MH), o Fubá ficou hospedado na Suíte 2 de 04/12 a 07/12 (reserva `cmx8y8fw104du0po4546le792`, hospedagem `cmx8y8rer04e10po4w8oeqv3a`), com dispensa do vermífugo e sinal pago. A estadia tem uma entrada do diário com foto e dois boletins enviados: um em português, com a foto, e outro em espanhol. O envio do boletim (`POST /boletins/:id/enviar`) vai sem corpo e sem o cabeçalho de JSON, senão dá 400. Depois do teste, o check-out foi feito pela API (pede o peso de saída antes e o documento de quem retira), e o boletim de saída chegou ao app em cerca de 1 minuto. A estadia está encerrada e aparece no app até 03/01.
+- Para a conta da reserva (PJ-X74AAK, 04/12), todas da Bruna, na Clínica e Hotel Demo:
+  - A `cmx8zolc404h60po4n2ekd8jd` (Fubá, confirmada, sinal de R$ 126,00 em Pix): conta nº 104 com
+    banho; a saída passou para 18/12 no teste e a conta foi para 4 diárias (R$ 540,00);
+  - B `cmx8zozno04hl0po4r45h4f29`: conta nº 105 fechada;
+  - canceladas com sinal de R$ 72,00: B2 `cmx908y0w04k00po4h0cx51tb` (devolvido: estornado e conta
+    cancelada), B3 `cmx909mzt04kj0po4ip4nkuzn` (virou crédito: a Bruna tem R$ 72,00 de haver),
+    B4 `cmx90gn2c04mn0po47nyltq7u`, B5 `cmx90iak104ne0po4vylxgomt` e B6 `cmx90km9r04o50po47ng58muw`
+    (retidas) e B7 `cmx90pq3e04pq0po45vucr7mj` (conta nº 112, com a decisão ainda em aberto para o
+    teste);
+  - a reserva encerrada do Fubá (`cmx8y8fw104du0po4546le792`) mostra o pago sem a forma como
+    "Outro" (R$ 108,00);
+  - a API de dev respondeu devagar neste dia (de 3 a 5 s por chamada).
 
 ## Lacunas da API vistas no caminho
 

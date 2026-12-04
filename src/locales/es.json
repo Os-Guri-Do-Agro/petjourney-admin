@@ -17302,6 +17302,44 @@
       "fechar": "Cerrar",
       "irParaOCaixa": "Ir a la caja"
     },
+    "contaDaReserva": {
+      "titulo": "Cuenta de la reserva",
+      "erro": "No se pudo cargar la cuenta de la reserva.",
+      "semContaTexto": "Esta reserva aún no tiene cuenta. Ábrela para cobrar en la caja.",
+      "semContaCancelada": "Esta reserva fue cancelada y no tiene cuenta.",
+      "outras": "Otras cuentas de esta reserva",
+      "pendencias": {
+        "CONTA_CANCELADA": "La cuenta de esta reserva fue cancelada.",
+        "CONTA_FECHADA_COM_MUDANCA": "La reserva cambió después de que la cuenta se cerró.",
+        "RETIRADA_ABAIXO_DO_PAGO": "Un ítem salió de la reserva, pero la cuenta ya se pagó por encima de lo que quedaría.",
+        "RETIRADA_COM_DESCONTO": "Un ítem salió de la reserva y la cuenta tenía descuento. Revisa el descuento.",
+        "ANTES_DO_FINANCEIRO": "Esta reserva es de antes de que la clínica empezara a usar el financiero."
+      },
+      "pagoNaReserva": "Pagado en la reserva: {valor}",
+      "pagoSemForma": "{valor} se registró en la reserva sin la forma de pago y entró en la cuenta como \"Otro\".",
+      "sinal": {
+        "rotulo": "Qué hacer con la seña",
+        "devolver": "Devolver",
+        "reter": "Retener",
+        "credito": "Pasar a crédito",
+        "semPermissao": "Devolver o dejar como crédito revierte el pago: lo hace el financiero o el dueño.",
+        "pagamento": "{valor} ({forma})",
+        "explicaDevolver": "El pago de {pagamentos} se revierte y la cuenta queda sin la seña. Devuelve {valor} al cliente.",
+        "explicaReter": "La cuenta se cierra con los {valor} de la seña, que quedan con la clínica.",
+        "explicaCredito": "El pago de {pagamentos} se revierte y, enseguida, se abre el crédito de {valor} para {cliente}. Revisa la forma y regístralo.",
+        "motivo": "Motivo de la reversión",
+        "motivoDevolver": "Reserva cancelada: seña devuelta al cliente.",
+        "motivoCredito": "Reserva cancelada: seña dejada como crédito del cliente.",
+        "motivoCurto": "Escribe el motivo, de {min} a {max} letras.",
+        "voltar": "Volver",
+        "confirmarDevolver": "Revertir y devolver",
+        "confirmarReter": "Retener y cerrar la cuenta",
+        "confirmarCredito": "Revertir y registrar el crédito",
+        "devolvido": "Pago revertido. Devuelve {valor} al cliente.",
+        "retido": "Cuenta cerrada con la seña de {valor}.",
+        "erro": "No se pudo completar. Inténtalo de nuevo."
+      }
+    },
     "sessoes": {
       "resumo": "Las cajas de todas las personas: quién abrió, el fondo, lo esperado, lo contado y la diferencia.",
       "lista": "Sesiones de caja",

@@ -75,8 +75,13 @@ const props = defineProps<{
   parcela?: ParcelaAReceber | null
   /** Ou o adiantamento de um cliente, que vira crédito (haver). */
   adiantamento?: { clienteId: string; clienteNome: string } | null
-  /** O que se recebe na conta: o saldo fora do crediário (padrão: o saldo inteiro). */
+  /**
+   * O que se recebe na conta: o saldo fora do crediário (padrão: o saldo inteiro). No adiantamento,
+   * o valor que já vem preenchido (o sinal da reserva cancelada que vira crédito).
+   */
   aReceber?: number
+  /** No adiantamento: a forma que já vem escolhida (o crédito entra como o sinal entrou). */
+  formaInicial?: FormaDePagamento | null
 }>()
 const emit = defineEmits<{ recebido: [registro: RecebimentoRegistrado]; mudou: [] }>()
 const aberta = defineModel<boolean>('visible', { default: false })
@@ -199,8 +204,19 @@ function encargosDoPreparo() {
 
 function prepararFormulario() {
   etapa.value = 'receber'
-  valor.value = ehAdiantamento.value ? null : reaisDeCentavos(Math.max(saldoAReceber.value, 0))
-  forma.value = 'DINHEIRO'
+  valor.value = ehAdiantamento.value
+    ? props.aReceber
+      ? reaisDeCentavos(props.aReceber)
+      : null
+    : reaisDeCentavos(Math.max(saldoAReceber.value, 0))
+  /* O adiantamento não aceita crédito do cliente nem convênio. */
+  forma.value =
+    ehAdiantamento.value &&
+    props.formaInicial &&
+    props.formaInicial !== 'CREDITO_DO_CLIENTE' &&
+    props.formaInicial !== 'CONVENIO'
+      ? props.formaInicial
+      : 'DINHEIRO'
   entregue.value = null
   trocoComoCredito.value = false
   bandeira.value = null

@@ -21,7 +21,7 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
 import CadastroGaveta from '@/components/cadastro/CadastroGaveta.vue'
-import ContaDoAtendimentoGaveta from '@/components/financeiro/ContaDoAtendimentoGaveta.vue'
+import ContaDaOrigemGaveta from '@/components/financeiro/ContaDaOrigemGaveta.vue'
 import {
   dataDoDia,
   diaDaApi,
@@ -509,7 +509,7 @@ defineExpose({ abrirAjuda: () => (ajudaAberta.value = true) })
       </template>
     </section>
 
-    <ContaDoAtendimentoGaveta
+    <ContaDaOrigemGaveta
       v-if="operaCaixa && atendimentoDaGaveta"
       v-model:visible="gavetaAberta"
       :atendimento-id="atendimentoDaGaveta"

@@ -78,7 +78,7 @@ const gaveta = {
   emits: ['update:visible'],
   template: '<div v-if="visible"><h2>{{ titulo }}</h2><slot /><slot name="pe" /></div>',
 }
-const ContaDoAtendimentoGaveta = {
+const ContaDaOrigemGaveta = {
   props: ['atendimentoId', 'visible'],
   template: '<div v-if="visible" class="gaveta-da-conta">{{ atendimentoId }}</div>',
 }
@@ -91,7 +91,7 @@ async function tela() {
       plugins: [i18n, PrimeVue],
       stubs: {
         CadastroGaveta: gaveta,
-        ContaDoAtendimentoGaveta,
+        ContaDaOrigemGaveta,
         UiVazioIlustrado: {
           props: ['titulo', 'texto'],
           template: '<p class="vazio">{{ titulo }} {{ texto }}</p>',
@@ -213,7 +213,7 @@ describe('Relatórios › Sem cobrar', () => {
     expect(wrapper.find('.gaveta-da-conta').text()).toBe('a2')
 
     servico.listarPendencias.mockClear()
-    wrapper.findComponent(ContaDoAtendimentoGaveta).vm.$emit('update:visible', false)
+    wrapper.findComponent(ContaDaOrigemGaveta).vm.$emit('update:visible', false)
     await flushPromises()
     expect(servico.listarPendencias).toHaveBeenCalledTimes(1)
   })

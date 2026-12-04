@@ -10,6 +10,9 @@
  * A estadia (E7-04): check-in da confirmada (`hotel.checkin`), check-out e mudar de baia da
  * hospedada (`hotel.checkout`, `hotel.rotina`), o atalho para a estadia de cada animal e anular a
  * estadia publicada no app (`estabelecimento.editar`).
+ *
+ * "Conta" (PJ-X74AAK, `caixa.operar`): a conta da reserva no financeiro, com as diárias, os
+ * serviços, o pago e as pendências (o sinal da reserva cancelada se decide ali).
  */
 import Button from 'primevue/button'
 import { computed, onMounted, ref, watch } from 'vue'
@@ -17,6 +20,7 @@ import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 
 import { lerErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
+import ContaDaOrigemGaveta from '@/components/financeiro/ContaDaOrigemGaveta.vue'
 import UiPagina from '@/components/ui/UiPagina.vue'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import CheckInGaveta from '@/components/hotel/estadia/CheckInGaveta.vue'
@@ -102,6 +106,28 @@ const podeMudarBaia = computed(
 const podeAnular = computed(
   () => escreve.value && gestao.value && reserva.value?.status === 'ENCERRADA',
 )
+
+/*
+ * A conta da reserva (PJ-X74AAK): quem opera o caixa. A pendente não tem conta (ela nasce na
+ * confirmação), então o botão só aparece depois de confirmada, inclusive na cancelada com sinal.
+ */
+const podeVerConta = computed(
+  () =>
+    store.temPermissao('caixa.operar') &&
+    Boolean(reserva.value) &&
+    reserva.value!.status !== 'PENDENTE',
+)
+const contaAberta = ref(false)
+const SETE_DIAS_MS = 7 * 24 * 60 * 60 * 1000
+/** Encerrada há mais de 7 dias e sem conta: "Abrir conta" refaz (guia, `?refazer=true`). */
+const encerradaHaMaisDe7Dias = computed(() => {
+  const encerradaEm = reserva.value?.encerradaEm
+  return (
+    reserva.value?.status === 'ENCERRADA' &&
+    Boolean(encerradaEm) &&
+    Date.now() - Date.parse(encerradaEm!) > SETE_DIAS_MS
+  )
+})
 
 const viva = computed(() => ['PENDENTE', 'CONFIRMADA'].includes(reserva.value?.status ?? ''))
 const editavel = computed(() =>
@@ -257,6 +283,16 @@ async function naoCompareceu() {
         icon="ph ph-pencil-simple"
         :label="t('reservasDoHotel.editar.acao')"
         @click="editarAberto = true"
+      />
+      <Button
+        v-if="podeVerConta"
+        type="button"
+        severity="secondary"
+        outlined
+        icon="ph ph-receipt"
+        :label="t('financeiro.contaDaOrigem.botao')"
+        data-botao-conta
+        @click="contaAberta = true"
       />
       <Button
         v-if="podePagamento && editavel && reserva.orcamento"
@@ -573,6 +609,14 @@ async function naoCompareceu() {
         :max="MOTIVO_DA_ANULACAO_MAX"
         :acao="(motivo) => anularEstadiaPublicada(reserva!.id, motivo, parceiroQuery())"
         @feito="feito(t('estadiaDoHotel.anular.feito'))"
+      />
+      <ContaDaOrigemGaveta
+        v-if="podeVerConta"
+        v-model:visible="contaAberta"
+        :reserva-id="reserva.id"
+        :refazer-sem-conta="encerradaHaMaisDe7Dias"
+        :sem-nova-conta="['CANCELADA', 'NAO_COMPARECEU'].includes(reserva.status)"
+        @mudou="carregar"
       />
     </template>
   </UiPagina>
