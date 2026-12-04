@@ -15142,8 +15142,10 @@
       "dataDica": "Onaj sa dokumenta, ne današnji. Važenje se računa od njega.",
       "arquivo": "Fotografija ili PDF",
       "escolher": "Izaberi fajl",
-      "arquivoDica": "JPG, PNG, WEBP ili PDF, do 8 MB.",
-      "exige": "Ovaj uslov sprečava ulazak: bez fajla dokaz ne važi. JPG, PNG, WEBP ili PDF, do 8 MB.",
+      "arquivoDica": "Fotografija u JPG, PNG ili WEBP formatu do 30 MB, ili PDF do 8 MB.",
+      "exige": "Ovaj uslov sprečava ulazak: bez fajla dokaz ne važi. Fotografija u JPG, PNG ili WEBP formatu do 30 MB, ili PDF do 8 MB.",
+      "fotoGrande": "Fotografija je veća od 30 MB. Izaberite manju.",
+      "pdfGrande": "PDF je veći od 8 MB. Izaberite manji ili priložite fotografiju dokumenta, koja može imati do 30 MB.",
       "referencia": "Oznaka (serija, broj)",
       "registrar": "Upiši"
     },

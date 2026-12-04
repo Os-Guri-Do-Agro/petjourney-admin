@@ -15142,8 +15142,10 @@
       "dataDica": "The one on the document, not today's. Validity counts from it.",
       "arquivo": "Photo or PDF",
       "escolher": "Choose file",
-      "arquivoDica": "JPG, PNG, WEBP or PDF, up to 8 MB.",
-      "exige": "This requirement blocks check-in: without the file, the proof doesn't count. JPG, PNG, WEBP or PDF, up to 8 MB.",
+      "arquivoDica": "Photo in JPG, PNG or WEBP up to 30 MB, or PDF up to 8 MB.",
+      "exige": "This requirement blocks check-in: without the file, the proof doesn't count. Photo in JPG, PNG or WEBP up to 30 MB, or PDF up to 8 MB.",
+      "fotoGrande": "The photo is over 30 MB. Choose a smaller one.",
+      "pdfGrande": "The PDF is over 8 MB. Choose a smaller one or attach a photo of the document, which can be up to 30 MB.",
       "referencia": "Reference (lot, number)",
       "registrar": "Record"
     },

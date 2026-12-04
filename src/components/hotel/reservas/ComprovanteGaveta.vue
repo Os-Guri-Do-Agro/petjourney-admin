@@ -1,8 +1,9 @@
 <script setup lang="ts">
 /**
  * Registrar um comprovante de exigência (E7-02b, guia e7 30): a data da aplicação ou da emissão
- * (a validade a API calcula), a referência (lote, número) e, se houver, a foto ou o PDF (até
- * 8 MB). Numa exigência que bloqueia, o "visto no balcão" sem arquivo não conta: a API recusa com
+ * (a validade a API calcula), a referência (lote, número) e, se houver, a foto (até 30 MB) ou o
+ * PDF (até 8 MB), conferidos na escolha, antes de mandar. Numa exigência que bloqueia, o "visto no
+ * balcão" sem arquivo não conta: a API recusa com
  * `COMPROVANTE_EXIGE_DOCUMENTO`, e a gaveta diz para anexar ou pedir a dispensa à gestão. O
  * comprovante é do animal: vale também para as próximas estadias.
  */
@@ -19,9 +20,9 @@ import { lerErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import {
   DOCUMENTO_ACEITO,
-  DOCUMENTO_MAX_BYTES,
   registrarComprovante,
   registrarComprovanteComDocumento,
+  tetoQueODocumentoPassa,
   type ItemDaAdmissao,
 } from '@/service/parceiro/hotel-reservas-service'
 
@@ -45,6 +46,7 @@ const referencia = ref('')
 const observacao = ref('')
 const arquivo = ref<File | null>(null)
 const envio = ref<{ clear: () => void } | null>(null)
+const tetoPassado = ref<'FOTO' | 'PDF' | null>(null)
 const tentou = ref(false)
 const salvando = ref(false)
 const erro = ref('')
@@ -56,6 +58,7 @@ watch(aberta, (agora) => {
   observacao.value = ''
   arquivo.value = null
   envio.value?.clear()
+  tetoPassado.value = null
   tentou.value = false
   erro.value = ''
 })
@@ -67,9 +70,25 @@ const iso = (d: Date) =>
 
 const exigeDocumento = computed(() => Boolean(props.item?.bloqueia))
 
+/** O teto vai pelo tipo (foto 30 MB, PDF 8 MB): o que passa não fica escolhido. */
 function escolher(evento: { files: File[] }) {
-  arquivo.value = evento.files[0] ?? null
+  const escolhido = evento.files[0] ?? null
+  tetoPassado.value = escolhido ? tetoQueODocumentoPassa(escolhido) : null
+  if (tetoPassado.value) {
+    arquivo.value = null
+    envio.value?.clear()
+    return
+  }
+  arquivo.value = escolhido
 }
+
+const dicaDoArquivo = computed(() => {
+  if (tetoPassado.value === 'PDF') return t('reservasDoHotel.comprovante.pdfGrande')
+  if (tetoPassado.value === 'FOTO') return t('reservasDoHotel.comprovante.fotoGrande')
+  return exigeDocumento.value
+    ? t('reservasDoHotel.comprovante.exige')
+    : t('reservasDoHotel.comprovante.arquivoDica')
+})
 
 async function registrar() {
   tentou.value = true
@@ -133,18 +152,17 @@ async function registrar() {
           ref="envio"
           mode="basic"
           :accept="DOCUMENTO_ACEITO"
-          :max-file-size="DOCUMENTO_MAX_BYTES"
           :choose-label="arquivo ? arquivo.name : t('reservasDoHotel.comprovante.escolher')"
           choose-icon="ph ph-paperclip"
           custom-upload
           :disabled="salvando"
           @select="escolher"
         />
-        <small class="eg__dica">{{
-          exigeDocumento
-            ? t('reservasDoHotel.comprovante.exige')
-            : t('reservasDoHotel.comprovante.arquivoDica')
-        }}</small>
+        <small
+          :class="tetoPassado ? 'eg__invalido' : 'eg__dica'"
+          :role="tetoPassado ? 'alert' : undefined"
+          >{{ dicaDoArquivo }}</small
+        >
       </section>
       <section class="eg__secao">
         <label class="eg__rotulo" for="cp-ref">

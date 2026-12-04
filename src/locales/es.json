@@ -15142,8 +15142,10 @@
       "dataDica": "La del documento, no la de hoy. La validez cuenta desde ella.",
       "arquivo": "Foto o PDF",
       "escolher": "Elegir archivo",
-      "arquivoDica": "JPG, PNG, WEBP o PDF, hasta 8 MB.",
-      "exige": "Este requisito impide la entrada: sin el archivo, el comprobante no cuenta. JPG, PNG, WEBP o PDF, hasta 8 MB.",
+      "arquivoDica": "Foto en JPG, PNG o WEBP hasta 30 MB, o PDF hasta 8 MB.",
+      "exige": "Este requisito impide la entrada: sin el archivo, el comprobante no cuenta. Foto en JPG, PNG o WEBP hasta 30 MB, o PDF hasta 8 MB.",
+      "fotoGrande": "La foto supera los 30 MB. Elija una más pequeña.",
+      "pdfGrande": "El PDF supera los 8 MB. Elija uno más pequeño o adjunte una foto del documento, que puede tener hasta 30 MB.",
       "referencia": "Referencia (lote, número)",
       "registrar": "Registrar"
     },

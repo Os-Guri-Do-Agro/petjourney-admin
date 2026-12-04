@@ -98,8 +98,21 @@ export const MOTIVO_MAX = 300
 export const NOITES_MAX = 120
 export const GRADE_DIAS = 14
 export const GRADE_DIAS_MAX = 45
-export const DOCUMENTO_MAX_BYTES = 8 * 1024 * 1024
+/**
+ * O teto do documento do comprovante vai pelo tipo (guia de upload de imagem, 01/12): a foto (JPEG,
+ * PNG ou WebP) vai até 30 MB, porque a API a reduz antes de gravar; o PDF, guardado como chegou,
+ * segue com 8 MB.
+ */
+export const DOCUMENTO_FOTO_MAX_BYTES = 30 * 1024 * 1024
+export const DOCUMENTO_PDF_MAX_BYTES = 8 * 1024 * 1024
 export const DOCUMENTO_ACEITO = 'image/jpeg,image/png,image/webp,application/pdf'
+
+/** Qual teto o arquivo passa, conferido antes de mandar: `null` quando cabe. */
+export function tetoQueODocumentoPassa(arquivo: File): 'FOTO' | 'PDF' | null {
+  const pdf = arquivo.type === 'application/pdf' || /.pdf$/i.test(arquivo.name)
+  if (pdf) return arquivo.size > DOCUMENTO_PDF_MAX_BYTES ? 'PDF' : null
+  return arquivo.size > DOCUMENTO_FOTO_MAX_BYTES ? 'FOTO' : null
+}
 export const OFERTA_HORAS_PADRAO = 24
 export const OFERTA_HORAS_MAX = 72
 
@@ -240,7 +253,7 @@ export function registrarComprovante(
   return chamar<ComprovanteDto>(daReserva(reservaId, '/comprovantes'), json('POST', corpo), params)
 }
 
-/** Com a foto (JPG, PNG, WEBP) ou o PDF, até 8 MB, no campo `file`. */
+/** Com a foto (JPG, PNG, WEBP, até 30 MB) ou o PDF (até 8 MB), no campo `file`. */
 export function registrarComprovanteComDocumento(
   reservaId: string,
   corpo: RegistrarComprovanteDto,
