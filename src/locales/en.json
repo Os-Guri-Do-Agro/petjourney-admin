@@ -15080,7 +15080,14 @@
       "motivo": "Why the total went down",
       "motivoDica": "At least {min} characters.",
       "registrar": "Record",
-      "feito": "Payment recorded."
+      "feito": "Payment recorded.",
+      "alterada": "The booking changed since you opened it. Paid so far is now {pago}: check it before going on.",
+      "abrirConta": "Open the booking bill",
+      "erros": {
+        "CAIXA_NAO_ABERTO": "Open your till to take cash.",
+        "RESERVA_PAGAMENTO_NA_CONTA": "This booking already has a bill in finance: to give money back, reverse the payment on the booking bill.",
+        "RECEBIMENTO_REPETIDO_DIVERGENTE": "This payment was already recorded with other details. The booking was reloaded: check what was paid."
+      }
     },
     "cancelar": {
       "acao": "Cancel booking",
@@ -17029,6 +17036,7 @@
       "titulo": "Take payment",
       "botao": "Take {valor}",
       "falta": "Still due",
+      "entraAgora": "Coming in now",
       "valor": "How much the client pays now",
       "valorObrigatorio": "Enter how much the client is paying.",
       "mistoDica": "To pay part one way and part another, take one payment at a time.",

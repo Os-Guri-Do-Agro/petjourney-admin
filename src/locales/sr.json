@@ -15080,7 +15080,14 @@
       "motivo": "Zašto je ukupan iznos smanjen",
       "motivoDica": "Najmanje {min} znakova.",
       "registrar": "Evidentiraj",
-      "feito": "Uplata je evidentirana."
+      "feito": "Uplata je evidentirana.",
+      "alterada": "Rezervacija se promenila otkako ste je otvorili. Plaćeno je sada {pago}: proverite pre nego što nastavite.",
+      "abrirConta": "Otvori račun rezervacije",
+      "erros": {
+        "CAIXA_NAO_ABERTO": "Otvorite svoju kasu da biste naplatili gotovinom.",
+        "RESERVA_PAGAMENTO_NA_CONTA": "Ova rezervacija već ima račun u finansijama: da biste vratili novac, stornirajte uplatu na računu rezervacije.",
+        "RECEBIMENTO_REPETIDO_DIVERGENTE": "Ova uplata je već zabeležena sa drugim podacima. Rezervacija je ponovo učitana: proverite plaćeno."
+      }
     },
     "cancelar": {
       "acao": "Otkaži rezervaciju",
@@ -17029,6 +17036,7 @@
       "titulo": "Naplata",
       "botao": "Naplati {valor}",
       "falta": "Preostalo za naplatu",
+      "entraAgora": "Sada ulazi",
       "valor": "Koliko klijent sada plaća",
       "valorObrigatorio": "Unesite koliko klijent plaća.",
       "mistoDica": "Da biste deo platili na jedan, a deo na drugi način, naplaćujte jedno po jedno.",

@@ -15080,7 +15080,14 @@
       "motivo": "Por que o total baixou",
       "motivoDica": "Pelo menos {min} caracteres.",
       "registrar": "Registrar",
-      "feito": "Pagamento registrado."
+      "feito": "Pagamento registrado.",
+      "alterada": "A reserva mudou desde que você abriu. O pago agora é {pago}: confira antes de continuar.",
+      "abrirConta": "Abrir a conta da reserva",
+      "erros": {
+        "CAIXA_NAO_ABERTO": "Abra o seu caixa para receber em dinheiro.",
+        "RESERVA_PAGAMENTO_NA_CONTA": "Esta reserva já tem conta no financeiro: para devolver, estorne o pagamento na conta da reserva.",
+        "RECEBIMENTO_REPETIDO_DIVERGENTE": "Este pagamento já foi registrado com outros dados. A reserva foi relida: confira o pago."
+      }
     },
     "cancelar": {
       "acao": "Cancelar reserva",
@@ -17029,6 +17036,7 @@
       "titulo": "Receber",
       "botao": "Receber {valor}",
       "falta": "Falta receber",
+      "entraAgora": "Entra agora",
       "valor": "Quanto o cliente paga agora",
       "valorObrigatorio": "Informe quanto o cliente está pagando.",
       "mistoDica": "Para pagar parte em uma forma e parte em outra, receba uma de cada vez.",

@@ -575,7 +575,10 @@ async function naoCompareceu() {
       <ConfirmarPagamentoGaveta
         v-model:visible="pagamentoAberto"
         :reserva="reserva"
+        :pode-abrir-conta="podeVerConta"
         @registrado="feito(t('reservasDoHotel.pagamento.feito'))"
+        @alterada="carregar"
+        @abrir-conta="contaAberta = true"
       />
       <CancelarReservaGaveta
         v-model:visible="cancelarAberto"
@@ -596,7 +599,12 @@ async function naoCompareceu() {
         @salvo="feito(t('reservasDoHotel.autorizados.salvos'))"
       />
       <CheckInGaveta v-model:visible="checkInAberto" :reserva="reserva" @feito="feito" />
-      <CheckOutGaveta v-model:visible="checkOutAberto" :reserva="reserva" @feito="feito" />
+      <CheckOutGaveta
+        v-model:visible="checkOutAberto"
+        :reserva="reserva"
+        @feito="feito"
+        @alterada="carregar"
+      />
       <MudarDeBaiaGaveta v-model:visible="baiaAberta" :reserva="reserva" @feito="feito" />
       <MotivoGaveta
         v-model:visible="anularAberto"

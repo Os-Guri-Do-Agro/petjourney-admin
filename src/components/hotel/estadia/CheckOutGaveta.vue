@@ -9,6 +9,12 @@
  * O total pago é o acumulado e o saldo não trava a saída. A saída informada ("esqueci de dar
  * saída") é da gestão, até 72 h para trás. O servidor confere tudo e responde `SAIDA_BLOQUEADA`
  * com o que falta; nada é gravado. A estadia encerrada não muda mais.
+ *
+ * Com a forma (PJ-OJJOMM): quem opera o caixa escolhe a forma do que entra agora (a diferença do
+ * total pago), que vai junto como `pagamento` e vira pagamento na conta da reserva com a saída (ou
+ * nada é gravado). A `versao` é a da reserva que a tela leu, a mesma do pago que ela mostra: se o
+ * pago mudou por fora (um estorno na conta), a API responde `RESERVA_ALTERADA`, a reserva é relida
+ * e a gaveta mostra o pago novo. Dinheiro sem o caixa aberto (`CAIXA_NAO_ABERTO`) abre o caixa ali.
  */
 import Button from 'primevue/button'
 import DatePicker from 'primevue/datepicker'
@@ -24,6 +30,8 @@ import { useI18n } from 'vue-i18n'
 
 import CadastroGaveta from '@/components/cadastro/CadastroGaveta.vue'
 import { lerErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
+import FormaDoPagamento from '@/components/financeiro/FormaDoPagamento.vue'
+import { usePagamentoDoHotel } from '@/components/hotel/reservas/usePagamentoDoHotel'
 import { useRotulosDasReservas } from '@/components/hotel/reservas/useRotulosDasReservas'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import { ApiError } from '@/service/api'
@@ -49,20 +57,25 @@ import { instanteComOffset } from '@/service/parceiro/internacao-service'
 
 const props = defineProps<{ reserva: ReservaDetalhe }>()
 const aberta = defineModel<boolean>('visible', { default: false })
-const emit = defineEmits<{ feito: [recado: string] }>()
+const emit = defineEmits<{ feito: [recado: string]; alterada: [] }>()
 
 const { t } = useI18n()
 const rotulos = useRotulosDasReservas()
 const { store, parceiroQuery } = useParceiroPortal()
 const chaveador = criarChaveadorDeIdempotencia()
+const pagamentoDoHotel = usePagamentoDoHotel()
+const { escolha } = pagamentoDoHotel
+const formaDoPagamento = ref<InstanceType<typeof FormaDoPagamento> | null>(null)
 
 const veDinheiro = computed(() => store.temPermissao('hotel.valores'))
 const gestao = computed(() => store.temPermissao('estabelecimento.editar'))
 
 const hospedagens = ref<Hospedagem[]>([])
-const versao = ref(0)
 const carregando = ref(false)
 const erro = ref('')
+const aviso = ref('')
+/* Esperando a reserva relida depois do RESERVA_ALTERADA. */
+const relendo = ref(false)
 const impedimentos = ref<string[]>([])
 const salvando = ref(false)
 const mexendo = ref<string | null>(null)
@@ -92,7 +105,6 @@ async function carregar() {
   try {
     const estadia = await lerEstadia(props.reserva.id, parceiroQuery())
     hospedagens.value = estadia.hospedagens
-    versao.value = estadia.versao
   } catch (err) {
     erro.value = lerErroDoCadastro(err, t('estadiaDoHotel.checkout.erro')).mensagem
   } finally {
@@ -116,9 +128,25 @@ watch(aberta, (agora) => {
   saidaDia.value = null
   saidaHora.value = ''
   saidaMotivo.value = ''
+  aviso.value = ''
+  relendo.value = false
   chaveador.concluir()
+  pagamentoDoHotel.preparar()
   void carregar()
 })
+
+/* A reserva relida: o total pago volta ao pago novo, para a pessoa conferir antes de cobrar. */
+watch(
+  () => props.reserva.versao,
+  () => {
+    if (!aberta.value || !relendo.value) return
+    relendo.value = false
+    const pagoAgora = props.reserva.pagoCentavos ?? 0
+    pago.value = pagoAgora / 100
+    erro.value = ''
+    aviso.value = t('reservasDoHotel.pagamento.alterada', { pago: rotulos.dinheiro(pagoAgora) })
+  },
+)
 
 const abertas = computed(() => hospedagens.value.filter((h) => h.status === 'HOSPEDADO'))
 
@@ -212,6 +240,13 @@ const retiradaValida = computed(() => {
   return FINAL.test(documentoFinal.value.trim())
 })
 const HORA = /^([01]\d|2[0-3]):[0-5]\d$/
+/** O que entra agora: a diferença do total pago (só quem vê os valores muda o pago). */
+const entra = computed(() =>
+  veDinheiro.value && pago.value !== null
+    ? Math.round(pago.value * 100) - (props.reserva.pagoCentavos ?? 0)
+    : 0,
+)
+
 const saidaValida = computed(
   () =>
     !informar.value ||
@@ -222,7 +257,7 @@ async function sair() {
   tentou.value = true
   erro.value = ''
   impedimentos.value = []
-  if (!retiradaValida.value || !saidaValida.value) return
+  if (!retiradaValida.value || !saidaValida.value || pagamentoDoHotel.falta(entra.value)) return
   const retirada =
     forma.value === 'AUTORIZADO'
       ? { autorizadoId: autorizadoId.value! }
@@ -245,12 +280,14 @@ async function sair() {
     em = instanteComOffset(d)
   }
   const novoPago = pago.value === null ? null : Math.round(pago.value * 100)
+  const pagamento = pagamentoDoHotel.pagamento(entra.value)
   const corpo = {
-    versao: versao.value,
+    versao: props.reserva.versao,
     retirada,
     ...(veDinheiro.value && novoPago !== null && novoPago !== props.reserva.pagoCentavos
       ? { pagoCentavos: novoPago }
       : {}),
+    ...(pagamento ? { pagamento } : {}),
     ...(em ? { saidaInformada: { em, motivo: saidaMotivo.value.trim() } } : {}),
   }
   salvando.value = true
@@ -262,6 +299,7 @@ async function sair() {
       parceiroQuery(),
     )
     chaveador.concluir()
+    pagamentoDoHotel.encerrarAcao()
     aberta.value = false
     const partes = [t('estadiaDoHotel.checkout.feito')]
     if (feita.encerramento?.noitesNaoUsadas)
@@ -282,7 +320,10 @@ async function sair() {
     emit('feito', partes.join(' '))
   } catch (err) {
     const lido = lerErroDoCadastro(err, t('cadastro.erros.salvar'))
-    erro.value = lido.mensagem
+    const doPagamento = pagamentoDoHotel.lerErro(err, t('cadastro.erros.salvar'))
+    erro.value = doPagamento.mensagem
+    aviso.value = ''
+    if (doPagamento.caixaFechado) formaDoPagamento.value?.caixaFechou()
     if (
       lido.codigo === 'SAIDA_BLOQUEADA' &&
       err instanceof ApiError &&
@@ -295,7 +336,11 @@ async function sair() {
           `${hospedagens.value.find((h) => h.id === i.hospedagemId)?.pacienteNome ?? ''} · ${t(`estadiaDoHotel.checkout.impedimento.${i.kind}`)}`,
       )
     }
-    if (lido.codigo === 'RESERVA_ALTERADA') void carregar()
+    if (doPagamento.recarregar) {
+      relendo.value = true
+      emit('alterada')
+      void carregar()
+    }
   } finally {
     salvando.value = false
   }
@@ -503,6 +548,15 @@ const tresDiasAtras = new Date(Date.now() - 72 * 3600 * 1000)
         />
         <small class="eg__dica">{{ t('estadiaDoHotel.checkout.pagoDica') }}</small>
       </section>
+      <FormaDoPagamento
+        v-if="pagamentoDoHotel.levaForma(entra)"
+        ref="formaDoPagamento"
+        v-model="escolha"
+        :valor-centavos="entra"
+        :tentou="tentou"
+        :desligado="salvando"
+        prefixo="co-pg"
+      />
 
       <section v-if="gestao" class="eg__grupo">
         <label class="co__chave">
@@ -547,6 +601,10 @@ const tresDiasAtras = new Date(Date.now() - 72 * 3600 * 1000)
         </template>
       </section>
 
+      <p v-if="aviso" class="eg__aviso" role="status" data-pago-mudou>
+        <i class="ph ph-arrows-clockwise" aria-hidden="true" />
+        <span>{{ aviso }}</span>
+      </p>
       <p v-if="erro" class="eg__erro" role="alert">
         <i class="ph ph-warning-circle" aria-hidden="true" />
         <span>{{ erro }}</span>

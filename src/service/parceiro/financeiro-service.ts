@@ -53,6 +53,7 @@ import type {
   ListaDeChavesDto,
   MaquininhaDto,
   MovimentoDeCaixaDto,
+  PagamentoNaContaDto,
   PaginaAReceberDto,
   PaginaDeComandasDto,
   PaginaDeFornecedoresDto,
@@ -699,6 +700,12 @@ export type NovoRecebimento = ReceberDto
 export type RecebimentoRegistrado = RecebimentoRegistradoDto
 export type HaverDoCliente = HaverDoClienteDto
 export type Convenio = ConvenioDto
+
+/**
+ * A forma de um pagamento que entra junto com outra ação (o confirmar e o check-out do hotel,
+ * PJ-OJJOMM): os campos do pagamento da conta, sem o valor, que é a diferença do total pago.
+ */
+export type PagamentoNaConta = PagamentoNaContaDto
 
 /** A ordem das formas no balcão: as do dia a dia primeiro. */
 export const FORMAS_DE_RECEBER: readonly FormaDePagamento[] = [
