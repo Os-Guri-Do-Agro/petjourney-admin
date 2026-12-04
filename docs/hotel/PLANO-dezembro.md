@@ -21,7 +21,7 @@ stash do app ("E7-03 pedir hospedagem").
 | 1 | PJ-11OZ06 | site | 04/12 | Captcha novo no pedido de horário (o worker e o captcha que o do hotel usa) | em teste (site d4c4e09) |
 | 2 | PJ-YK8Y34 | site | 04/12 | Captcha novo no pedido de hotel | em teste (site 0580ad3) |
 | 2b | PJ-JX5AI0 | site | 04/12 | Captcha na verificação de receita e documento (tira o Turnstile de vez) | em teste (site e8f0c15) |
-| 3 | PJ-FADKQY | portal | 04/12 | Módulos Clínica e Hotel vêm com a categoria | a fazer |
+| 3 | PJ-FADKQY | portal | 04/12 | Módulos Clínica e Hotel vêm com a categoria | em teste (portal ab64cc3) |
 | 4 | PJ-KI2JTU | portal | 04/12 | Categoria nova de clínica ou hotel passa pelo suporte | a fazer |
 | 5 | PJ-1VUP4N | CMS | 11/12 | Módulos e categorias do parceiro aprovado | a fazer |
 | 6 | PJ-SXOYOH | portal | 11/12 | Comprovante da reserva aceita foto de até 30 MB | a fazer |
@@ -46,3 +46,16 @@ mas é ele que apaga o `Captcha.tsx` do Turnstile, que o pedido de hotel usava.
 - Documento verificável na conta: `3D4WQTA5KM` (atestado de saúde anulado). Não há receita
   assinada com código; os termos de consentimento não são verificáveis pela página pública.
 - Limites por rede na API: 30 desafios, 5 pedidos de horário e 5 pedidos de hotel a cada 10 min.
+- Em 04/12 (PJ-FADKQY), o DONO da demo acrescentou a categoria HOTEL_CRECHE pelo portal
+  (`PATCH /parceiro/portal/cadastro`, aceito porque o Hotel já estava ATIVO sem prazo). Agora a
+  Clínica e o Hotel vêm da categoria e não se desligam (409 MODULO_SEMPRE_LIGADO).
+- Pet shop para os passos "fora da categoria": `luis.qa.petshop@petjourney.test` (DONO do "Pet Shop
+  Luís QA", aprovado, só PET_SHOP, identidade nunca enviada). Clínica de QA:
+  `luis.qa.clinica@petjourney.test` (Clínica ATIVO dado pelo admin, Hotel SOLICITADO).
+
+## Lacunas da API vistas no caminho
+
+| # | O que | Onde | Visto em |
+|---|---|---|---|
+| H1 | O 409 MODULO_SEMPRE_LIGADO da Clínica e do Hotel vem com o texto do módulo ONG ("O módulo ONG fica sempre ligado para o seu cadastro, sem custo..."). A tela não chama o desligar desses módulos, mas o texto aparece se o estado da tela estiver velho. | `src/ong/erros.ts` (a mensagem é a do ONG para os três módulos) | PJ-FADKQY, 04/12 |
+| H2 | No `GET /parceiro/portal/pendencias` da Clínica e Hotel Demo, o contador do hotel `ocorrenciasSemContato` volta com `valor: null` (falhou no servidor), e o Início mostra "Parte das pendências não pôde ser conferida." Sem o log do dev, não dá para saber se é o orçamento do contador ou a consulta. | `src/hotel/rotina/ganchos-das-ocorrencias.ts` (`contadorOcorrenciasSemContato`) | 04/12, com o Hotel ligado |
