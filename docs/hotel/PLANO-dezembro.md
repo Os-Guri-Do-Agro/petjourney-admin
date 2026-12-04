@@ -31,8 +31,8 @@ stash do app ("E7-03 pedir hospedagem").
 | 10 | PJ-N8E9AS | app | 10/12 | E7-03: Pedir hospedagem pelo app | em teste (app 6a463e71) |
 | 11 | PJ-57E3MH | app | 10/12 | E7-05: Boletim do hotel no app | em teste (app b2a17fc9) |
 | 12 | PJ-X74AAK | portal | 18/12 | Botão Conta na reserva do hotel e o que decidir | em teste (portal 7f7e8fe) |
-| 13 | PJ-BJO56S | portal | 18/12 | Coluna Conta no mapa do hotel | em teste |
-| 14 | PJ-OJJOMM | portal | 18/12 | Pagamento do hotel com a forma (confirmar e saída) | a fazer |
+| 13 | PJ-BJO56S | portal | 18/12 | Coluna Conta no mapa do hotel | em teste (portal e145096) |
+| 14 | PJ-OJJOMM | portal | 18/12 | Pagamento do hotel com a forma (confirmar e saída) | em teste (portal d2b7f8c) |
 | 15 | PJ-RUBZCC | app | 18/12 | Foto do boletim do hotel e da internação pede o link de novo | em teste (app 2831d39e) |
 
 O PJ-11OZ06 não é do hotel, mas o card do hotel (PJ-YK8Y34) depende dele: é ele que cria o
@@ -84,6 +84,16 @@ correção cd1a6c1 fez o mapa pedir o porte e a espécie antes de perguntar à A
   - a reserva encerrada do Fubá (`cmx8y8fw104du0po4546le792`) mostra o pago sem a forma como
     "Outro" (R$ 108,00);
   - a API de dev respondeu devagar neste dia (de 3 a 5 s por chamada).
+- Para o pagamento com a forma (PJ-OJJOMM, 04/12), o animal "QA Ficha 30/11" (`cmx3jxieg00gt0plajotib4db`, paciente da clínica):
+  - reserva `cmx922b2104sx0po4cmqc762g` (Suíte 3, de 04/12 a 06/12, "QA pagamento com a forma 04/12"):
+    confirmada pela tela com R$ 150,00 em Pix (conta nº 113), Pix estornado na conta para o teste da
+    reserva alterada e saída pela tela com R$ 240,00 em dinheiro (entregue R$ 250,00, troco R$ 10,00).
+    Está encerrada;
+  - o caixa da Portal Demo ficou aberto em 04/12, com fundo de R$ 50,00 e o dinheiro dessa saída;
+  - reserva `cmx92fuqx04vo0po4q6u7bd3a` ("QA saída pelo cuidador 04/12"): sinal de R$ 72,00 em
+    dinheiro pela API e saída feita pelo membro `qa-vacina-enfermagem` com a função CUIDADOR. A
+    função foi trocada só para o teste e voltou a ENFERMAGEM (convite novo só se aceita pelo link
+    do e-mail, que o teste não lê).
 
 ## Lacunas da API vistas no caminho
 
