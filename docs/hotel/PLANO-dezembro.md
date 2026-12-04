@@ -22,8 +22,8 @@ stash do app ("E7-03 pedir hospedagem").
 | 2 | PJ-YK8Y34 | site | 04/12 | Captcha novo no pedido de hotel | em teste (site 0580ad3) |
 | 2b | PJ-JX5AI0 | site | 04/12 | Captcha na verificação de receita e documento (tira o Turnstile de vez) | em teste (site e8f0c15) |
 | 3 | PJ-FADKQY | portal | 04/12 | Módulos Clínica e Hotel vêm com a categoria | em teste (portal ab64cc3) |
-| 4 | PJ-KI2JTU | portal | 04/12 | Categoria nova de clínica ou hotel passa pelo suporte | a fazer |
-| 5 | PJ-1VUP4N | CMS | 11/12 | Módulos e categorias do parceiro aprovado | a fazer |
+| 4 | PJ-KI2JTU | portal | 04/12 | Categoria nova de clínica ou hotel passa pelo suporte | em teste (portal f94a4f3, 6b81b65) |
+| 5 | PJ-1VUP4N | CMS | 11/12 | Módulos e categorias do parceiro aprovado | em teste (CMS 03e775f) |
 | 6 | PJ-SXOYOH | portal | 11/12 | Comprovante da reserva aceita foto de até 30 MB | a fazer |
 | 7 | PJ-U2IVF6 | portal | 11/12 | Foto da estadia aceita até 30 MB | a fazer |
 | 8 | PJ-UX2QNO | portal | 11/12 | Foto do diário do hotel aceita até 30 MB | a fazer |
@@ -49,9 +49,12 @@ mas é ele que apaga o `Captcha.tsx` do Turnstile, que o pedido de hotel usava.
 - Em 04/12 (PJ-FADKQY), o DONO da demo acrescentou a categoria HOTEL_CRECHE pelo portal
   (`PATCH /parceiro/portal/cadastro`, aceito porque o Hotel já estava ATIVO sem prazo). Agora a
   Clínica e o Hotel vêm da categoria e não se desligam (409 MODULO_SEMPRE_LIGADO).
-- Pet shop para os passos "fora da categoria": `luis.qa.petshop@petjourney.test` (DONO do "Pet Shop
-  Luís QA", aprovado, só PET_SHOP, identidade nunca enviada). Clínica de QA:
-  `luis.qa.clinica@petjourney.test` (Clínica ATIVO dado pelo admin, Hotel SOLICITADO).
+- Pet shop de QA: `luis.qa.petshop@petjourney.test` (DONO do "Pet Shop Luís QA", aprovado). Até o
+  PJ-1VUP4N era só PET_SHOP, sem identidade; em 04/12 a identidade do dono foi enviada (imagens de
+  teste) e aprovada, e o admin acrescentou HOTEL_CRECHE pelo CMS: o Hotel ficou ATIVO sem prazo
+  (suspenso e reativado no teste, MOD-2026-000306). A Clínica segue fora da categoria, com "Pedir ao
+  suporte". Clínica de QA: `luis.qa.clinica@petjourney.test` (Clínica ATIVO dado pelo admin, Hotel
+  SOLICITADO).
 
 ## Lacunas da API vistas no caminho
 
