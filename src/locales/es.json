@@ -15981,6 +15981,7 @@
       "foto": "Foto",
       "avisoDaFoto": "La foto puede mostrar personas y otros animales.",
       "escolherFoto": "Elegir la foto",
+      "fotoGrande": "La foto supera los 30 MB. Elija una más pequeña.",
       "textoGravado": "El texto ya está en el diario. Envíe la foto de nuevo o cierre sin ella.",
       "fotoFalhou": "El texto se guardó, pero la foto no: {motivo}",
       "enviarFoto": "Enviar la foto",

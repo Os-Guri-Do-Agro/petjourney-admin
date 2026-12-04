@@ -85,7 +85,11 @@ export const DESCRICAO_DA_OCORRENCIA_MAX = 500
 export const CONDUTA_MAX = 300
 export const NOTA_SEM_RESPOSTA_MIN = 10
 export const NOTA_SEM_RESPOSTA_MAX = 300
-export const FOTO_DO_DIARIO_MAX_BYTES = 8 * 1024 * 1024
+/**
+ * A foto do diário vai até 30 MB em JPEG, PNG ou WebP: a API sempre a reduz a 1.600 px antes de
+ * gravar (guia de upload de imagem, 01/12). Conferido na escolha, antes de mandar.
+ */
+export const FOTO_DO_DIARIO_MAX_BYTES = 30 * 1024 * 1024
 export const FOTO_DO_DIARIO_ACEITA = 'image/jpeg,image/png,image/webp'
 
 type ParceiroQuery = { parceiroId?: string | null }

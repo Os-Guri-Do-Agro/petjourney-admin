@@ -15981,6 +15981,7 @@
       "foto": "Fotografija",
       "avisoDaFoto": "Fotografija može da prikaže ljude i druge životinje.",
       "escolherFoto": "Izaberi fotografiju",
+      "fotoGrande": "Fotografija je veća od 30 MB. Izaberite manju.",
       "textoGravado": "Tekst je već u dnevniku. Pošaljite fotografiju ponovo ili zatvorite bez nje.",
       "fotoFalhou": "Tekst je sačuvan, ali fotografija nije: {motivo}",
       "enviarFoto": "Pošalji fotografiju",

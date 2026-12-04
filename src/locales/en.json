@@ -15981,6 +15981,7 @@
       "foto": "Photo",
       "avisoDaFoto": "The photo may show people and other animals.",
       "escolherFoto": "Choose the photo",
+      "fotoGrande": "The photo is over 30 MB. Choose a smaller one.",
       "textoGravado": "The text is already in the diary. Send the photo again or close without it.",
       "fotoFalhou": "The text was saved, but the photo was not: {motivo}",
       "enviarFoto": "Send the photo",

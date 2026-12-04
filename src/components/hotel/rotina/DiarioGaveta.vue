@@ -2,7 +2,8 @@
 /**
  * Escrever no diário da estadia (E7-05b, guia e7 43): o tipo, o texto (1 a 500) e se o boletim
  * pode citar. O texto vai primeiro; a foto, se houver, vai depois noutra chamada: se ela falhar, o
- * texto já está gravado e a gaveta diz isso. Uma foto por entrada (JPEG, PNG ou WebP até 8 MB).
+ * texto já está gravado e a gaveta diz isso. Uma foto por entrada (JPEG, PNG ou WebP até 30 MB,
+ * conferido na escolha, antes de mandar).
  */
 import Button from 'primevue/button'
 import Checkbox from 'primevue/checkbox'
@@ -40,6 +41,7 @@ const texto = ref('')
 const incluirNoBoletim = ref(true)
 const arquivo = ref<File | null>(null)
 const envio = ref<{ clear: () => void } | null>(null)
+const fotoGrandeDemais = ref(false)
 /** O texto já gravado quando a foto falhou: tentar de novo manda só a foto. */
 const gravado = ref<RegistroDoDiario | null>(null)
 const tentou = ref(false)
@@ -53,6 +55,7 @@ watch(aberta, (agora) => {
   incluirNoBoletim.value = true
   arquivo.value = null
   envio.value?.clear()
+  fotoGrandeDemais.value = false
   gravado.value = null
   tentou.value = false
   erro.value = ''
@@ -63,9 +66,17 @@ const opcoesDeKind = computed(() =>
   KINDS_DO_DIARIO.map((valor) => ({ valor, rotulo: t(`rotinaDoHotel.diario.kind.${valor}`) })),
 )
 
+/** A foto acima de 30 MB não fica escolhida: o campo diz o teto. */
 function escolher(evento: { files: File[] }) {
-  arquivo.value = evento.files[0] ?? null
+  const escolhido = evento.files[0] ?? null
   erro.value = ''
+  fotoGrandeDemais.value = Boolean(escolhido && escolhido.size > FOTO_DO_DIARIO_MAX_BYTES)
+  if (fotoGrandeDemais.value) {
+    arquivo.value = null
+    envio.value?.clear()
+    return
+  }
+  arquivo.value = escolhido
 }
 
 const valido = computed(() => gravado.value !== null || texto.value.trim().length > 0)
@@ -169,13 +180,15 @@ async function salvar() {
           ref="envio"
           mode="basic"
           :accept="FOTO_DO_DIARIO_ACEITA"
-          :max-file-size="FOTO_DO_DIARIO_MAX_BYTES"
           :choose-label="arquivo ? arquivo.name : t('rotinaDoHotel.diario.escolherFoto')"
           choose-icon="ph ph-camera"
           custom-upload
           :disabled="salvando"
           @select="escolher"
         />
+        <small v-if="fotoGrandeDemais" class="eg__invalido" role="alert">{{
+          t('rotinaDoHotel.diario.fotoGrande')
+        }}</small>
       </section>
 
       <p v-if="erro" class="eg__erro" role="alert">
