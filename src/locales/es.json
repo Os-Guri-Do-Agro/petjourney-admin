@@ -15177,9 +15177,12 @@
       "erro": "No se pudo cargar el mapa.",
       "porte": "Porte",
       "especie": "Especie",
-      "filtroDica": "Porte y especie juntos buscan lugar sin el animal registrado. En blanco, muestra el estado de cada alojamiento.",
+      "filtroDica": "Porte y especie juntos buscan lugar sin el animal registrado.",
       "ver": "Ver el mapa",
       "vazioTexto": "El mapa dibuja los alojamientos registrados en la casa. Sin ellos, no hay lugar que mostrar.",
+      "semAnimal": "¿Para qué animal es el lugar?",
+      "semAnimalTexto": "El mapa muestra cada alojamiento en el período para un porte y una especie: dónde cabe el animal y dónde no sirve.",
+      "faltaAnimal": "Elige el porte y la especie.",
       "montarCasa": "Armar la casa",
       "guia": {
         "titulo": "Cómo funciona el mapa",

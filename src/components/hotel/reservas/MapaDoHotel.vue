@@ -7,6 +7,10 @@
  * "Tem vaga para um labrador?" é o filtro de porte e espécie (os dois juntos), sem animal
  * cadastrado: as impedidas dizem por quê. O período e o filtro se escolhem numa gaveta, com o
  * calendário aberto.
+ *
+ * A API só responde o mapa com o animal (guia do hotel, `GET /mapa`: "`pacienteId` OU `porte` +
+ * `especie`, os dois ou nenhum: 400"). Sem porte e espécie escolhidos, a tela não pergunta nada e
+ * pede o animal.
  */
 import Button from 'primevue/button'
 import DatePicker from 'primevue/datepicker'
@@ -100,6 +104,10 @@ const carregando = ref(false)
 const erro = ref('')
 
 async function carregar() {
+  if (!porte.value || !especie.value) {
+    mapa.value = null
+    return
+  }
   carregando.value = true
   erro.value = ''
   try {
@@ -107,7 +115,8 @@ async function carregar() {
       {
         entradaData: iso(periodo.value[0]!),
         saidaData: iso(periodo.value[1] ?? periodo.value[0]!),
-        ...(porte.value && especie.value ? { porte: porte.value, especie: especie.value } : {}),
+        porte: porte.value,
+        especie: especie.value,
       },
       parceiroQuery(),
     )
@@ -143,6 +152,11 @@ const porBloco = computed(() => {
 })
 
 const filtrando = computed(() => Boolean(porte.value && especie.value))
+
+/** A casa sem acomodação mostra o guia de como o mapa se forma, com ou sem o animal escolhido. */
+const semAcomodacao = computed(() =>
+  mapa.value ? !mapa.value.vagas.length : casa.value?.acomodacoes.length === 0,
+)
 const livres = computed(
   () =>
     (mapa.value?.vagas ?? []).filter((v) =>
@@ -182,6 +196,7 @@ function meta(v: VagaDoMapa) {
 /* ---------------------------------------------------------------------------- a gaveta */
 
 const gavetaAberta = ref(false)
+const tentouVer = ref(false)
 const periodoNaGaveta = ref<Date[] | null>(null)
 const porteNaGaveta = ref<PorteDaCasa | null>(null)
 const especieNaGaveta = ref<EspecieDaCasa | null>(null)
@@ -190,6 +205,7 @@ function abrirFiltro() {
   periodoNaGaveta.value = [...periodo.value]
   porteNaGaveta.value = porte.value
   especieNaGaveta.value = especie.value
+  tentouVer.value = false
   gavetaAberta.value = true
 }
 
@@ -199,10 +215,11 @@ const opcoesDePorte = computed(() =>
 const opcoesDeEspecie = computed(() =>
   ESPECIES.map((valor) => ({ valor, rotulo: rotulos.especie(valor) })),
 )
-const meioFiltro = computed(() => Boolean(porteNaGaveta.value) !== Boolean(especieNaGaveta.value))
+const faltaAnimal = computed(() => !porteNaGaveta.value || !especieNaGaveta.value)
 
 function aplicar() {
-  if (!periodoNaGaveta.value?.[0] || meioFiltro.value) return
+  tentouVer.value = true
+  if (!periodoNaGaveta.value?.[0] || faltaAnimal.value) return
   periodo.value = [periodoNaGaveta.value[0], periodoNaGaveta.value[1] ?? periodoNaGaveta.value[0]]
   porte.value = porteNaGaveta.value
   especie.value = especieNaGaveta.value
@@ -213,7 +230,7 @@ function aplicar() {
 
 <template>
   <UiPagina :titulo="t('reservasDoHotel.mapa.titulo')" :resumo="resumo" icone="ph ph-squares-four">
-    <template #acoes>
+    <template v-if="filtrando" #acoes>
       <Button
         type="button"
         severity="secondary"
@@ -228,13 +245,29 @@ function aplicar() {
       <p v-if="erro" class="mh__erro" role="alert">{{ erro }}</p>
       <p v-if="mapa?.truncado" class="mh__nota">{{ t('reservasDoHotel.mapa.truncado') }}</p>
       <UiVazioIlustrado
-        v-if="mapa && !mapa.vagas.length"
+        v-if="semAcomodacao"
         icone="ph ph-squares-four"
         :titulo="t('reservasDoHotel.mapa.vazio')"
         :texto="t('reservasDoHotel.mapa.vazioTexto')"
         :guia-titulo="t('reservasDoHotel.mapa.guia.titulo')"
         :passos="passosDoMapa"
       />
+      <UiVazioIlustrado
+        v-else-if="!filtrando"
+        icone="ph ph-paw-print"
+        :titulo="t('reservasDoHotel.mapa.semAnimal')"
+        :texto="t('reservasDoHotel.mapa.semAnimalTexto')"
+        data-mapa-sem-animal
+      >
+        <template #acao>
+          <Button
+            type="button"
+            icon="ph ph-funnel"
+            :label="t('reservasDoHotel.mapa.procurar')"
+            @click="abrirFiltro"
+          />
+        </template>
+      </UiVazioIlustrado>
 
       <section
         v-for="grupo in porBloco"
@@ -309,8 +342,7 @@ function aplicar() {
               :options="opcoesDePorte"
               option-label="rotulo"
               option-value="valor"
-              show-clear
-              :invalid="meioFiltro && !porteNaGaveta"
+              :invalid="tentouVer && !porteNaGaveta"
             />
           </div>
           <div class="eg__secao">
@@ -323,12 +355,14 @@ function aplicar() {
               :options="opcoesDeEspecie"
               option-label="rotulo"
               option-value="valor"
-              show-clear
-              :invalid="meioFiltro && !especieNaGaveta"
+              :invalid="tentouVer && !especieNaGaveta"
             />
           </div>
         </div>
-        <small class="eg__dica">{{ t('reservasDoHotel.mapa.filtroDica') }}</small>
+        <small v-if="tentouVer && faltaAnimal" class="eg__invalido" role="alert">{{
+          t('reservasDoHotel.mapa.faltaAnimal')
+        }}</small>
+        <small v-else class="eg__dica">{{ t('reservasDoHotel.mapa.filtroDica') }}</small>
       </form>
       <template #pe>
         <Button

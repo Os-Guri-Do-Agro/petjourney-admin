@@ -15177,9 +15177,12 @@
       "erro": "Nije moguće učitati mapu.",
       "porte": "Veličina",
       "especie": "Vrsta",
-      "filtroDica": "Veličina i vrsta zajedno traže mesto bez upisane životinje. Ako je prazno, prikazuje stanje svakog smeštaja.",
+      "filtroDica": "Veličina i vrsta zajedno traže mesto bez upisane životinje.",
       "ver": "Prikaži mapu",
       "vazioTexto": "Mapa prikazuje smeštaje upisane u kuću. Bez njih nema mesta za prikaz.",
+      "semAnimal": "Za koju životinju je mesto?",
+      "semAnimalTexto": "Mapa prikazuje svaki smeštaj u periodu za jednu veličinu i jednu vrstu: gde životinja staje, a gde ne odgovara.",
+      "faltaAnimal": "Izaberite veličinu i vrstu.",
       "montarCasa": "Uredite kuću",
       "guia": {
         "titulo": "Kako mapa funkcioniše",

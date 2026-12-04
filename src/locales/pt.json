@@ -15177,9 +15177,12 @@
       "erro": "Não foi possível carregar o mapa.",
       "porte": "Porte",
       "especie": "Espécie",
-      "filtroDica": "Porte e espécie juntos procuram vaga sem o animal cadastrado. Em branco, mostra a situação de cada acomodação.",
+      "filtroDica": "Porte e espécie juntos procuram vaga sem o animal cadastrado.",
       "ver": "Ver o mapa",
       "vazioTexto": "O mapa desenha as acomodações cadastradas na casa. Sem elas, não há vaga para mostrar.",
+      "semAnimal": "Para que animal é a vaga?",
+      "semAnimalTexto": "O mapa mostra cada acomodação no período para um porte e uma espécie: onde o animal cabe e onde não serve.",
+      "faltaAnimal": "Escolha o porte e a espécie.",
       "montarCasa": "Montar a casa",
       "guia": {
         "titulo": "Como o mapa funciona",

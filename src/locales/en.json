@@ -15177,9 +15177,12 @@
       "erro": "Couldn't load the map.",
       "porte": "Size",
       "especie": "Species",
-      "filtroDica": "Size and species together look for a spot without a registered animal. Left blank, it shows the status of each accommodation.",
+      "filtroDica": "Size and species together look for a spot without a registered animal.",
       "ver": "See the map",
       "vazioTexto": "The map draws the accommodations registered in the house. Without them, there is no spot to show.",
+      "semAnimal": "Which animal is the spot for?",
+      "semAnimalTexto": "The map shows each accommodation in the period for one size and one species: where the animal fits and where it doesn't.",
+      "faltaAnimal": "Choose the size and the species.",
       "montarCasa": "Set up the house",
       "guia": {
         "titulo": "How the map works",
