@@ -24,9 +24,9 @@ stash do app ("E7-03 pedir hospedagem").
 | 3 | PJ-FADKQY | portal | 04/12 | Módulos Clínica e Hotel vêm com a categoria | em teste (portal ab64cc3) |
 | 4 | PJ-KI2JTU | portal | 04/12 | Categoria nova de clínica ou hotel passa pelo suporte | em teste (portal f94a4f3, 6b81b65) |
 | 5 | PJ-1VUP4N | CMS | 11/12 | Módulos e categorias do parceiro aprovado | em teste (CMS 03e775f) |
-| 6 | PJ-SXOYOH | portal | 11/12 | Comprovante da reserva aceita foto de até 30 MB | a fazer |
-| 7 | PJ-U2IVF6 | portal | 11/12 | Foto da estadia aceita até 30 MB | a fazer |
-| 8 | PJ-UX2QNO | portal | 11/12 | Foto do diário do hotel aceita até 30 MB | a fazer |
+| 6 | PJ-SXOYOH | portal | 11/12 | Comprovante da reserva aceita foto de até 30 MB | em teste (portal 4676487) |
+| 7 | PJ-U2IVF6 | portal | 11/12 | Foto da estadia aceita até 30 MB | em teste (portal afd4f93) |
+| 8 | PJ-UX2QNO | portal | 11/12 | Foto do diário do hotel aceita até 30 MB | em teste (portal be45ffe) |
 | 9 | PJ-BFYEFS | app | 10/12 | E7-02: Minhas reservas de hotel | a fazer |
 | 10 | PJ-N8E9AS | app | 10/12 | E7-03: Pedir hospedagem pelo app | a fazer |
 | 11 | PJ-57E3MH | app | 10/12 | E7-05: Boletim do hotel no app | a fazer |
@@ -55,6 +55,13 @@ mas é ele que apaga o `Captcha.tsx` do Turnstile, que o pedido de hotel usava.
   (suspenso e reativado no teste, MOD-2026-000306). A Clínica segue fora da categoria, com "Pedir ao
   suporte". Clínica de QA: `luis.qa.clinica@petjourney.test` (Clínica ATIVO dado pelo admin, Hotel
   SOLICITADO).
+- Para os três cards de 30 MB (04/12), a casa da demo ganhou a exigência "Vermífugo" (bloqueia, 6
+  meses), e o Bidu tem a reserva `cmx8vc4gr048e0po4bq475i5k` (Suíte 1, de 04/12 a 06/12,
+  observação "QA 30 MB 04/12", sinal de R$ 72,00 pago). Ela tem o comprovante com a foto de 23,5 MB
+  e o check-in feito, e a hospedagem `cmx8vrtkj049z0po4taxbyivz` tem duas fotos da estadia e uma
+  entrada do diário com foto. Os arquivos de teste (JPEG de 23,5 MB, de 34,8 MB e PDF de 9 MB) são
+  gerados no Chrome por um canvas com ruído; a JPEG de 23,5 MB leva de 60 a 80 s para subir ao dev
+  daqui.
 
 ## Lacunas da API vistas no caminho
 
