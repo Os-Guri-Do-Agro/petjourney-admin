@@ -27,9 +27,9 @@ stash do app ("E7-03 pedir hospedagem").
 | 6 | PJ-SXOYOH | portal | 11/12 | Comprovante da reserva aceita foto de até 30 MB | em teste (portal 4676487) |
 | 7 | PJ-U2IVF6 | portal | 11/12 | Foto da estadia aceita até 30 MB | em teste (portal afd4f93) |
 | 8 | PJ-UX2QNO | portal | 11/12 | Foto do diário do hotel aceita até 30 MB | em teste (portal be45ffe) |
-| 9 | PJ-BFYEFS | app | 10/12 | E7-02: Minhas reservas de hotel | a fazer |
-| 10 | PJ-N8E9AS | app | 10/12 | E7-03: Pedir hospedagem pelo app | a fazer |
-| 11 | PJ-57E3MH | app | 10/12 | E7-05: Boletim do hotel no app | a fazer |
+| 9 | PJ-BFYEFS | app | 10/12 | E7-02: Minhas reservas de hotel | em teste (app 0724da7c) |
+| 10 | PJ-N8E9AS | app | 10/12 | E7-03: Pedir hospedagem pelo app | em teste (app 6a463e71) |
+| 11 | PJ-57E3MH | app | 10/12 | E7-05: Boletim do hotel no app | em teste (app b2a17fc9) |
 | 12 | PJ-X74AAK | portal | 18/12 | Botão Conta na reserva do hotel e o que decidir | a fazer |
 | 13 | PJ-BJO56S | portal | 18/12 | Coluna Conta no mapa do hotel | a fazer |
 | 14 | PJ-OJJOMM | portal | 18/12 | Pagamento do hotel com a forma (confirmar e saída) | a fazer |
@@ -62,6 +62,11 @@ mas é ele que apaga o `Captcha.tsx` do Turnstile, que o pedido de hotel usava.
   entrada do diário com foto. Os arquivos de teste (JPEG de 23,5 MB, de 34,8 MB e PDF de 9 MB) são
   gerados no Chrome por um canvas com ruído; a JPEG de 23,5 MB leva de 60 a 80 s para subir ao dev
   daqui.
+- Para os cards do app (04/12), a conta `qa-bruna@petjourney.test` (Bruna Castro) é a responsável:
+  - Fubá: reserva `cmx8wj72904bz0po4t3y8ibhi` pendente, Suíte 2, de 10/12 a 13/12 ("QA app 04/12");
+  - Amora: ganhou o porte Pequeno pelo pedido de hospedagem;
+  - pedidos de hospedagem: `cmx8xd2c104cp0po4yrl1g2sq` (desistido, 15/12) e `cmx8xgx6a04cy0po4ur4gft6h` (aceito na Suíte 2 e com a reserva cancelada, 18/12). Os dois contam no teto de 3 pedidos dela nesse hotel até a saída.
+- Para o boletim no app (PJ-57E3MH), o Fubá ficou hospedado na Suíte 2 de 04/12 a 07/12 (reserva `cmx8y8fw104du0po4546le792`, hospedagem `cmx8y8rer04e10po4w8oeqv3a`), com dispensa do vermífugo e sinal pago. A estadia tem uma entrada do diário com foto e dois boletins enviados: um em português, com a foto, e outro em espanhol. O envio do boletim (`POST /boletins/:id/enviar`) vai sem corpo e sem o cabeçalho de JSON, senão dá 400. Depois do teste, o check-out foi feito pela API (pede o peso de saída antes e o documento de quem retira), e o boletim de saída chegou ao app em cerca de 1 minuto. A estadia está encerrada e aparece no app até 03/01.
 
 ## Lacunas da API vistas no caminho
 
@@ -69,3 +74,4 @@ mas é ele que apaga o `Captcha.tsx` do Turnstile, que o pedido de hotel usava.
 |---|---|---|---|
 | H1 | O 409 MODULO_SEMPRE_LIGADO da Clínica e do Hotel vem com o texto do módulo ONG ("O módulo ONG fica sempre ligado para o seu cadastro, sem custo..."). A tela não chama o desligar desses módulos, mas o texto aparece se o estado da tela estiver velho. | `src/ong/erros.ts` (a mensagem é a do ONG para os três módulos) | PJ-FADKQY, 04/12 |
 | H2 | No `GET /parceiro/portal/pendencias` da Clínica e Hotel Demo, o contador do hotel `ocorrenciasSemContato` volta com `valor: null` (falhou no servidor), e o Início mostra "Parte das pendências não pôde ser conferida." Sem o log do dev, não dá para saber se é o orçamento do contador ou a consulta. | `src/hotel/rotina/ganchos-das-ocorrencias.ts` (`contadorOcorrenciasSemContato`) | 04/12, com o Hotel ligado |
+| H3 | O boletim de saída sem tarefa registrada no período sai como "Fubá voltou para casa. Um resumo da estadia com a gente: Obrigado pela confiança. Até a próxima!": depois dos dois-pontos não vem nada. Com contagem zero, a frase do resumo poderia sair ou dizer que não houve registro. | molde do boletim de saída do hotel (E7-05c) | PJ-57E3MH, 04/12 |
