@@ -15561,7 +15561,9 @@
     },
     "servico": {
       "titulo": "Add service",
-      "feito": "Service added."
+      "feito": "Service added.",
+      "semServicos": "The house sells no services.",
+      "todosNaReserva": "Every service the house offers is already in this booking."
     },
     "fotos": {
       "titulo": "Photos",

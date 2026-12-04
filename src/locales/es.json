@@ -15561,7 +15561,9 @@
     },
     "servico": {
       "titulo": "Agregar servicio",
-      "feito": "Servicio agregado."
+      "feito": "Servicio agregado.",
+      "semServicos": "La casa no vende ningún servicio.",
+      "todosNaReserva": "Todos los servicios de la casa ya están en esta reserva."
     },
     "fotos": {
       "titulo": "Fotos",

@@ -15561,7 +15561,9 @@
     },
     "servico": {
       "titulo": "Dodaj uslugu",
-      "feito": "Usluga je dodata."
+      "feito": "Usluga je dodata.",
+      "semServicos": "Kuća ne prodaje nijednu uslugu.",
+      "todosNaReserva": "Sve usluge kuće su već u ovoj rezervaciji."
     },
     "fotos": {
       "titulo": "Fotografije",

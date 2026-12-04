@@ -33,6 +33,8 @@ const { store, parceiroQuery } = useParceiroPortal()
 const veDinheiro = computed(() => store.temPermissao('hotel.valores'))
 
 const servicos = ref<KindDeServico[]>([])
+/** Quantos serviços a casa vende (para saber se a lista vazia é da casa ou da reserva). */
+const daCasa = ref<number | null>(null)
 const servico = ref<KindDeServico | null>(null)
 const quantidade = ref<number | null>(1)
 const observacao = ref('')
@@ -46,12 +48,18 @@ async function ler() {
     lerCasa(parceiroQuery()),
     lerReserva(props.reservaId, parceiroQuery()),
   ])
-  servicos.value = casa.servicos.filter((s) => s.ativo).map((s) => s.kind)
+  // A reserva leva cada serviço uma vez só (a API recusa o repetido com SERVICO_INVALIDO/REPETIDO):
+  // a lista oferece só os que ela ainda não tem.
+  const ativos = casa.servicos.filter((s) => s.ativo).map((s) => s.kind)
+  const jaNaReserva = new Set(reserva.servicos.map((s) => s.servico))
+  daCasa.value = ativos.length
+  servicos.value = ativos.filter((kind) => !jaNaReserva.has(kind))
   versao.value = reserva.versao
 }
 
 watch(aberta, async (agora) => {
   if (!agora) return
+  daCasa.value = null
   servico.value = null
   quantidade.value = 1
   observacao.value = ''
@@ -135,6 +143,12 @@ async function salvar() {
           />
         </div>
       </div>
+      <p v-if="daCasa !== null && !opcoes.length" class="eg__aviso" role="status">
+        <i class="ph ph-sparkle" aria-hidden="true" />
+        <span>{{
+          t(daCasa ? 'estadiaDoHotel.servico.todosNaReserva' : 'estadiaDoHotel.servico.semServicos')
+        }}</span>
+      </p>
       <section class="eg__secao">
         <label class="eg__rotulo" for="se-obs"
           >{{ t('estadiaDoHotel.checkin.observacao') }}
@@ -169,6 +183,7 @@ async function salvar() {
         icon="ph ph-check"
         :label="t('cadastro.salvar')"
         :loading="salvando"
+        :disabled="daCasa !== null && !opcoes.length"
       />
     </template>
   </CadastroGaveta>
