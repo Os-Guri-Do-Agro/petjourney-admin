@@ -15554,7 +15554,8 @@
       "momento": "Momento",
       "arquivo": "Foto",
       "legenda": "Legenda",
-      "dica": "JPG, PNG ou WebP, até 8 MB. Até 6 por momento.",
+      "dica": "JPG, PNG ou WebP, até 30 MB. Até 6 por momento.",
+      "grande": "A foto passa de 30 MB. Escolha uma menor.",
       "vazio": "Nenhuma foto.",
       "ver": "Ver a foto",
       "apagar": "Apagar a foto"

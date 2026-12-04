@@ -86,7 +86,11 @@ export const MOTIVO_DA_ANULACAO_MIN = 10
 export const MOTIVO_DA_ANULACAO_MAX = 300
 export const SAIDA_INFORMADA_MAX_HORAS = 72
 export const LEGENDA_MAX = 120
-export const FOTO_MAX_BYTES = 8 * 1024 * 1024
+/**
+ * A foto da estadia vai até 30 MB em JPEG, PNG ou WebP: a API sempre a reduz a 1.600 px antes de
+ * gravar (guia de upload de imagem, 01/12). Conferido na escolha, antes de mandar.
+ */
+export const FOTO_MAX_BYTES = 30 * 1024 * 1024
 export const FOTO_ACEITA = 'image/jpeg,image/png,image/webp'
 
 type ParceiroQuery = { parceiroId?: string | null }

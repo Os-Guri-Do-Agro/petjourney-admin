@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /**
  * Uma foto da estadia (E7-04b, guia e7 41): o momento (entrada, estadia, saída), a legenda (até
- * 120) e o arquivo (JPEG, PNG ou WebP até 8 MB; a API regrava em JPEG de até 1.600 px, sem GPS).
+ * 120) e o arquivo (JPEG, PNG ou WebP até 30 MB, conferido na escolha; a API regrava em JPEG de
+ * até 1.600 px, sem GPS).
  * Até 6 por momento.
  */
 import Button from 'primevue/button'
@@ -34,6 +35,7 @@ const momento = ref<MomentoDaFoto>('ESTADIA')
 const legenda = ref('')
 const arquivo = ref<File | null>(null)
 const envio = ref<{ clear: () => void } | null>(null)
+const grandeDemais = ref(false)
 const tentou = ref(false)
 const salvando = ref(false)
 const erro = ref('')
@@ -44,6 +46,7 @@ watch(aberta, (agora) => {
   legenda.value = ''
   arquivo.value = null
   envio.value?.clear()
+  grandeDemais.value = false
   tentou.value = false
   erro.value = ''
 })
@@ -52,8 +55,16 @@ const opcoes = computed(() =>
   MOMENTOS_DA_FOTO.map((valor) => ({ valor, rotulo: t(`estadiaDoHotel.momento.${valor}`) })),
 )
 
+/** A foto acima de 30 MB não fica escolhida: o campo diz o teto. */
 function escolher(evento: { files: File[] }) {
-  arquivo.value = evento.files[0] ?? null
+  const escolhido = evento.files[0] ?? null
+  grandeDemais.value = Boolean(escolhido && escolhido.size > FOTO_MAX_BYTES)
+  if (grandeDemais.value) {
+    arquivo.value = null
+    envio.value?.clear()
+    return
+  }
+  arquivo.value = escolhido
 }
 
 async function enviar() {
@@ -104,16 +115,19 @@ async function enviar() {
           ref="envio"
           mode="basic"
           :accept="FOTO_ACEITA"
-          :max-file-size="FOTO_MAX_BYTES"
           :choose-label="arquivo ? arquivo.name : t('reservasDoHotel.comprovante.escolher')"
           choose-icon="ph ph-image"
           custom-upload
           :disabled="salvando"
           @select="escolher"
         />
-        <small :class="tentou && !arquivo ? 'eg__invalido' : 'eg__dica'">{{
-          t('estadiaDoHotel.fotos.dica')
-        }}</small>
+        <small
+          :class="grandeDemais || (tentou && !arquivo) ? 'eg__invalido' : 'eg__dica'"
+          :role="grandeDemais ? 'alert' : undefined"
+          >{{
+            grandeDemais ? t('estadiaDoHotel.fotos.grande') : t('estadiaDoHotel.fotos.dica')
+          }}</small
+        >
       </section>
       <section class="eg__secao">
         <label class="eg__rotulo" for="fo-legenda"

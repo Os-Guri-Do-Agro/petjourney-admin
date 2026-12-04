@@ -15554,7 +15554,8 @@
       "momento": "Trenutak",
       "arquivo": "Fotografija",
       "legenda": "Opis",
-      "dica": "JPG, PNG ili WebP, do 8 MB. Do 6 po trenutku.",
+      "dica": "JPG, PNG ili WebP, do 30 MB. Do 6 po trenutku.",
+      "grande": "Fotografija je veća od 30 MB. Izaberite manju.",
       "vazio": "Nema fotografija.",
       "ver": "Pogledaj fotografiju",
       "apagar": "Obriši fotografiju"

@@ -15554,7 +15554,8 @@
       "momento": "Moment",
       "arquivo": "Photo",
       "legenda": "Caption",
-      "dica": "JPG, PNG or WebP, up to 8 MB. Up to 6 per moment.",
+      "dica": "JPG, PNG or WebP, up to 30 MB. Up to 6 per moment.",
+      "grande": "The photo is over 30 MB. Choose a smaller one.",
       "vazio": "No photos.",
       "ver": "See the photo",
       "apagar": "Delete the photo"
