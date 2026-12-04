@@ -8,6 +8,9 @@
  * cadastrado: as impedidas dizem por quê. O período e o filtro se escolhem numa gaveta, com o
  * calendário aberto.
  *
+ * Quem opera o caixa vê a conta de cada reserva (PJ-BJO56S): a situação e o saldo, como na agenda
+ * do dia, lidos numa chamada de lote para a tela inteira; a pendente não tem conta ("–").
+ *
  * A API só responde o mapa com o animal (guia do hotel, `GET /mapa`: "`pacienteId` OU `porte` +
  * `especie`, os dois ou nenhum: 400"). Sem porte e espécie escolhidos, a tela não pergunta nada e
  * pede o animal.
@@ -21,6 +24,8 @@ import { RouterLink } from 'vue-router'
 
 import CadastroGaveta from '@/components/cadastro/CadastroGaveta.vue'
 import { lerErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
+import ContaNaLinha from '@/components/financeiro/ContaNaLinha.vue'
+import { useContasDaLista } from '@/components/financeiro/useContasDaLista'
 import UiPagina from '@/components/ui/UiPagina.vue'
 import type { PassoDoGuia } from '@/components/ui/UiPassos.vue'
 import UiVazioIlustrado from '@/components/ui/UiVazioIlustrado.vue'
@@ -181,6 +186,20 @@ const resumo = computed(() => {
     .join(' · ')
 })
 
+/* ---------------------------------------------------------------------------- a conta */
+
+const veOCaixa = computed(() => store.temPermissao('caixa.operar'))
+
+/* Uma chamada de lote para as reservas da tela (até 50 por vez), relida no máximo a cada 60 s. */
+const { contas, algumaTemConta } = useContasDaLista(
+  () => (mapa.value?.vagas ?? []).flatMap((v) => v.conflitos.map((c) => c.reservaId)),
+  () => veOCaixa.value,
+  'reservas',
+)
+
+/** Sem conta nenhuma no mapa, a conta não aparece (o hotel não usa o financeiro). */
+const contasNoMapa = computed(() => (veOCaixa.value && algumaTemConta.value ? contas.value : null))
+
 function meta(v: VagaDoMapa) {
   return [
     v.impedimentos.length && filtrando.value
@@ -294,23 +313,27 @@ function aplicar() {
                 >
               </span>
               <span v-if="meta(v)" class="ui-linha__meta">{{ meta(v) }}</span>
-              <RouterLink
-                v-for="c in v.conflitos"
-                :key="c.reservaId"
-                :to="`/hotel/reserva/${c.reservaId}`"
-                class="ui-linha__meta mh__conflito"
-              >
-                {{
-                  [
-                    rotulos.status(c.status),
-                    rotulos.periodo(c.entrada, c.saida),
-                    c.atrasada ? t('reservasDoHotel.grade.atrasada') : '',
-                    c.soHigienizacao ? t('reservasDoHotel.mapa.soHigienizacao') : '',
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')
-                }}
-              </RouterLink>
+              <span v-for="c in v.conflitos" :key="c.reservaId" class="mh__reserva">
+                <RouterLink
+                  :to="`/hotel/reserva/${c.reservaId}`"
+                  class="ui-linha__meta mh__conflito"
+                >
+                  {{
+                    [
+                      rotulos.status(c.status),
+                      rotulos.periodo(c.entrada, c.saida),
+                      c.atrasada ? t('reservasDoHotel.grade.atrasada') : '',
+                      c.soHigienizacao ? t('reservasDoHotel.mapa.soHigienizacao') : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')
+                  }}
+                </RouterLink>
+                <ContaNaLinha
+                  v-if="contasNoMapa && c.reservaId in contasNoMapa"
+                  :conta="contasNoMapa[c.reservaId] ?? null"
+                />
+              </span>
             </span>
           </li>
         </ul>
@@ -399,6 +422,14 @@ function aplicar() {
   margin: 0;
   color: var(--tinta-2);
   font-size: 14px;
+}
+
+.mh__reserva {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
 }
 
 .mh__conflito {

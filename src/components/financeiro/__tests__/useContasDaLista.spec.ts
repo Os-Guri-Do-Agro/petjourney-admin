@@ -9,7 +9,7 @@ import { defineComponent, h, ref } from 'vue'
 
 import type { ContaResumo } from '@/service/parceiro/financeiro-integracoes-service'
 
-import { useContasDaLista } from '../useContasDaLista'
+import { useContasDaLista, type OrigemDaLista } from '../useContasDaLista'
 
 type Integracoes = typeof import('@/service/parceiro/financeiro-integracoes-service')
 
@@ -40,12 +40,14 @@ function conta(numero: number, saldo = 15000): ContaResumo {
 
 /** A API responde com conta para quem termina em número par e `null` para o resto. */
 function responder() {
-  servico.listarContasEmLote.mockImplementation(async (ids) => ({
-    atendimentos: (ids.atendimentoIds ?? []).map((id) => ({
+  const linhas = (lista: readonly string[] = []) =>
+    lista.map((id) => ({
       origemId: id,
       conta: Number(id.replace(/\D/g, '')) % 2 === 0 ? conta(Number(id.replace(/\D/g, ''))) : null,
-    })),
-    reservas: [],
+    }))
+  servico.listarContasEmLote.mockImplementation(async (ids) => ({
+    atendimentos: linhas(ids.atendimentoIds),
+    reservas: linhas(ids.reservaIds),
   }))
 }
 
@@ -54,13 +56,14 @@ const ativo = ref(true)
 let lido: ReturnType<typeof useContasDaLista>
 const montados: VueWrapper[] = []
 
-async function montar() {
+async function montar(origem?: OrigemDaLista) {
   const wrapper = mount(
     defineComponent({
       setup() {
         lido = useContasDaLista(
           () => ids.value,
           () => ativo.value,
+          origem,
         )
         return () => h('div')
       },
@@ -142,6 +145,26 @@ describe('useContasDaLista', () => {
     await flushPromises()
 
     expect(servico.listarContasEmLote).not.toHaveBeenCalled()
+  })
+
+  it('o mapa do hotel pede as reservas da tela numa chamada só (PJ-BJO56S)', async () => {
+    ids.value = ['r1', 'r2', 'r2']
+    await montar('reservas')
+
+    expect(servico.listarContasEmLote).toHaveBeenCalledTimes(1)
+    expect(servico.listarContasEmLote).toHaveBeenCalledWith(
+      { reservaIds: ['r1', 'r2'] },
+      { parceiroId: 'p1' },
+    )
+    expect(lido.contas.value).toEqual({ r1: null, r2: conta(2) })
+
+    vi.advanceTimersByTime(60_000)
+    await flushPromises()
+    expect(servico.listarContasEmLote).toHaveBeenCalledTimes(2)
+    expect(servico.listarContasEmLote).toHaveBeenLastCalledWith(
+      { reservaIds: ['r1', 'r2'] },
+      { parceiroId: 'p1' },
+    )
   })
 
   it('nenhuma linha com conta: a lista não mostra a conta', async () => {

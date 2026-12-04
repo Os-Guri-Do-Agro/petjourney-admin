@@ -30,14 +30,19 @@ stash do app ("E7-03 pedir hospedagem").
 | 9 | PJ-BFYEFS | app | 10/12 | E7-02: Minhas reservas de hotel | em teste (app 0724da7c) |
 | 10 | PJ-N8E9AS | app | 10/12 | E7-03: Pedir hospedagem pelo app | em teste (app 6a463e71) |
 | 11 | PJ-57E3MH | app | 10/12 | E7-05: Boletim do hotel no app | em teste (app b2a17fc9) |
-| 12 | PJ-X74AAK | portal | 18/12 | Botão Conta na reserva do hotel e o que decidir | em teste |
-| 13 | PJ-BJO56S | portal | 18/12 | Coluna Conta no mapa do hotel | a fazer |
+| 12 | PJ-X74AAK | portal | 18/12 | Botão Conta na reserva do hotel e o que decidir | em teste (portal 7f7e8fe) |
+| 13 | PJ-BJO56S | portal | 18/12 | Coluna Conta no mapa do hotel | em teste |
 | 14 | PJ-OJJOMM | portal | 18/12 | Pagamento do hotel com a forma (confirmar e saída) | a fazer |
 | 15 | PJ-RUBZCC | app | 18/12 | Foto do boletim do hotel e da internação pede o link de novo | em teste (app 2831d39e) |
 
 O PJ-11OZ06 não é do hotel, mas o card do hotel (PJ-YK8Y34) depende dele: é ele que cria o
 worker e a função do captcha que o pedido de hotel usa. O PJ-JX5AI0 também não é do hotel,
 mas é ele que apaga o `Captcha.tsx` do Turnstile, que o pedido de hotel usava.
+
+O mapa do hotel (`/hotel/mapa`) abria sem o animal e mostrava "O servidor não aceitou os dados
+enviados": o `GET /mapa` da API só responde com `pacienteId` ou `porte` + `especie` (guia do
+hotel, desde 29/10), e a tela tinha sido feita em 06/11 contra o simulador. Antes do PJ-BJO56S, a
+correção cd1a6c1 fez o mapa pedir o porte e a espécie antes de perguntar à API.
 
 ## Dados de teste no dev
 
