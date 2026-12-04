@@ -28,8 +28,7 @@ describe('resolveCadastroErrorView com a ONG', () => {
       resolveCadastroErrorView(
         new ApiError('Fale com o suporte.', 409, undefined, undefined, {
           codigo: 'PARCEIRO_CATEGORIA_PELO_SUPORTE',
-          categoria: 'CLINICA_VETERINARIA',
-          modulo: 'CLINICA',
+          detalhes: { categoria: 'CLINICA_VETERINARIA', modulo: 'CLINICA' },
         }),
       ),
     ).toEqual({ message: 'Fale com o suporte.', field: 'categorias' })
