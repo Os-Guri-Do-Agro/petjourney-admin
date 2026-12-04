@@ -10379,6 +10379,11 @@
       "rotinasParadas": "{total} animal's routine stopped: extend or check out | {total} animals' routines stopped: extend or check out",
       "ocorrenciasSemContato": "{total} serious incident waiting for the call to the owner | {total} serious incidents waiting for the call to the owner",
       "boletinsDoHotelRetidos": "{total} update waiting for contact or sending | {total} updates waiting for contact or sending",
+      "hospedesAtrasados": "{total} guest is past the departure time | {total} guests are past the departure time",
+      "chegadasSemDocumentacao": "{total} arrival without up-to-date documents | {total} arrivals without up-to-date documents",
+      "reservasPendentesDeSinal": "{total} booking waiting for the deposit | {total} bookings waiting for the deposit",
+      "reservasCanceladasPeloApp": "{total} booking cancelled in the app | {total} bookings cancelled in the app",
+      "pedidosDeReserva": "{total} booking request awaiting a reply | {total} booking requests awaiting a reply",
       "outra": "{total} item to handle | {total} items to handle"
     }
   },

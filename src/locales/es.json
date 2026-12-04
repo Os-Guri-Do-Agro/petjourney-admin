@@ -10379,6 +10379,11 @@
       "rotinasParadas": "{total} animal con la rutina detenida: prorrogue o haga el check-out | {total} animales con la rutina detenida: prorrogue o haga el check-out",
       "ocorrenciasSemContato": "{total} ocurrencia grave esperando la llamada al responsable | {total} ocurrencias graves esperando la llamada al responsable",
       "boletinsDoHotelRetidos": "{total} boletín esperando el contacto o el envío | {total} boletines esperando el contacto o el envío",
+      "hospedesAtrasados": "{total} huésped pasó de la salida | {total} huéspedes pasaron de la salida",
+      "chegadasSemDocumentacao": "{total} llegada sin la documentación al día | {total} llegadas sin la documentación al día",
+      "reservasPendentesDeSinal": "{total} reserva esperando la seña | {total} reservas esperando la seña",
+      "reservasCanceladasPeloApp": "{total} reserva cancelada por la app | {total} reservas canceladas por la app",
+      "pedidosDeReserva": "{total} solicitud de reserva esperando respuesta | {total} solicitudes de reserva esperando respuesta",
       "outra": "{total} pendiente | {total} pendientes"
     }
   },

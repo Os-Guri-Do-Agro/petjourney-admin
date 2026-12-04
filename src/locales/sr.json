@@ -10379,6 +10379,11 @@
       "rotinasParadas": "{total} životinja sa zaustavljenom rutinom: produžite ili uradite odjavu | {total} životinje sa zaustavljenom rutinom: produžite ili uradite odjavu | {total} životinja sa zaustavljenom rutinom: produžite ili uradite odjavu",
       "ocorrenciasSemContato": "{total} ozbiljan incident čeka poziv vlasniku | {total} ozbiljna incidenta čekaju poziv vlasniku | {total} ozbiljnih incidenata čeka poziv vlasniku",
       "boletinsDoHotelRetidos": "{total} izveštaj čeka kontakt ili slanje | {total} izveštaja čekaju kontakt ili slanje | {total} izveštaja čeka kontakt ili slanje",
+      "hospedesAtrasados": "{total} gost je prešao vreme odlaska | {total} gosta su prešla vreme odlaska | {total} gostiju je prešlo vreme odlaska",
+      "chegadasSemDocumentacao": "{total} dolazak bez ažurne dokumentacije | {total} dolaska bez ažurne dokumentacije | {total} dolazaka bez ažurne dokumentacije",
+      "reservasPendentesDeSinal": "{total} rezervacija čeka kaparu | {total} rezervacije čekaju kaparu | {total} rezervacija čeka kaparu",
+      "reservasCanceladasPeloApp": "{total} rezervacija otkazana preko aplikacije | {total} rezervacije otkazane preko aplikacije | {total} rezervacija otkazano preko aplikacije",
+      "pedidosDeReserva": "{total} zahtev za rezervaciju čeka odgovor | {total} zahteva za rezervaciju čekaju odgovor | {total} zahteva za rezervaciju čeka odgovor",
       "outra": "{total} stavka na čekanju | {total} stavke na čekanju | {total} stavki na čekanju"
     }
   },
