@@ -1,0 +1,48 @@
+# Hotel em dezembro (cards do Nevo, 04/12/2026)
+
+Em 04/12 o Luís pediu o foco no hotel: os cards dele de dezembro que tocam o hotel no portal
+(web), no site, no app e no CMS. Os mesmos passos do financeiro: um card por vez, código no
+develop do repositório dono (sem push), roteiro do card testado contra a API de dev, card no
+Nevo "Em teste" com comentário e a caixa Web.
+
+Conta de teste: `portal-demo@petjourney.test` (DONO da Clínica e Hotel Demo). O módulo Hotel
+dela estava DESLIGADO pelo suporte desde 16/11; foi ligado em 04/12 pelo admin de dev
+(`POST /admin/parceiro/:id/modulos/hotel`, ATIVO, origem ADMIN, protocolo MOD-2026-000305),
+porque todos os cards contam com ele ligado. A categoria dela continua só Clínica veterinária.
+
+Os subcards do épico E7 do portal (E7-01 a E7-06) já estavam em teste. O app tinha o
+"Minhas reservas" feito e oculto (`e460aa1e`, `f2aef318`) e o "Pedir hospedagem" guardado no
+stash do app ("E7-03 pedir hospedagem").
+
+## Ordem (pelo prazo do card e pelas dependências)
+
+| # | Card | Onde | Prazo | O que é | Situação |
+|---|---|---|---|---|---|
+| 1 | PJ-11OZ06 | site | 04/12 | Captcha novo no pedido de horário (o worker e o captcha que o do hotel usa) | em teste (site d4c4e09) |
+| 2 | PJ-YK8Y34 | site | 04/12 | Captcha novo no pedido de hotel | em teste (site 0580ad3) |
+| 2b | PJ-JX5AI0 | site | 04/12 | Captcha na verificação de receita e documento (tira o Turnstile de vez) | em teste (site e8f0c15) |
+| 3 | PJ-FADKQY | portal | 04/12 | Módulos Clínica e Hotel vêm com a categoria | a fazer |
+| 4 | PJ-KI2JTU | portal | 04/12 | Categoria nova de clínica ou hotel passa pelo suporte | a fazer |
+| 5 | PJ-1VUP4N | CMS | 11/12 | Módulos e categorias do parceiro aprovado | a fazer |
+| 6 | PJ-SXOYOH | portal | 11/12 | Comprovante da reserva aceita foto de até 30 MB | a fazer |
+| 7 | PJ-U2IVF6 | portal | 11/12 | Foto da estadia aceita até 30 MB | a fazer |
+| 8 | PJ-UX2QNO | portal | 11/12 | Foto do diário do hotel aceita até 30 MB | a fazer |
+| 9 | PJ-BFYEFS | app | 10/12 | E7-02: Minhas reservas de hotel | a fazer |
+| 10 | PJ-N8E9AS | app | 10/12 | E7-03: Pedir hospedagem pelo app | a fazer |
+| 11 | PJ-57E3MH | app | 10/12 | E7-05: Boletim do hotel no app | a fazer |
+| 12 | PJ-X74AAK | portal | 18/12 | Botão Conta na reserva do hotel e o que decidir | a fazer |
+| 13 | PJ-BJO56S | portal | 18/12 | Coluna Conta no mapa do hotel | a fazer |
+| 14 | PJ-OJJOMM | portal | 18/12 | Pagamento do hotel com a forma (confirmar e saída) | a fazer |
+| 15 | PJ-RUBZCC | app | 18/12 | Foto do boletim do hotel e da internação pede o link de novo | a fazer |
+
+O PJ-11OZ06 não é do hotel, mas o card do hotel (PJ-YK8Y34) depende dele: é ele que cria o
+worker e a função do captcha que o pedido de hotel usa. O PJ-JX5AI0 também não é do hotel,
+mas é ele que apaga o `Captcha.tsx` do Turnstile, que o pedido de hotel usava.
+
+## Dados de teste no dev
+
+- Hotel da Clínica e Hotel Demo ligado em 04/12 (ver acima).
+- Pedidos de teste do captcha ("QA Captcha 04/12" e "QA Captcha Hotel 04/12") já cancelados.
+- Documento verificável na conta: `3D4WQTA5KM` (atestado de saúde anulado). Não há receita
+  assinada com código; os termos de consentimento não são verificáveis pela página pública.
+- Limites por rede na API: 30 desafios, 5 pedidos de horário e 5 pedidos de hotel a cada 10 min.
