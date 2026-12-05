@@ -274,7 +274,9 @@ function abrirDesativar(a: AcomodacaoDaCasa) {
                     ocupadas: grupo.ocupadas,
                     ativas: grupo.ativas,
                   })
-                : t('casaDoHotel.planta.semAcomodacao')
+                : grupo.acomodacoes.length
+                  ? t('casaDoHotel.resumo.paradas', { total: grupo.acomodacoes.length })
+                  : t('casaDoHotel.planta.semAcomodacao')
             }}
           </p>
         </span>

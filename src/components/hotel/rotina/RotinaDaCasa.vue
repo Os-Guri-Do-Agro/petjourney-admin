@@ -43,7 +43,7 @@ import {
 import { escreverHorarios, lerHorarios } from './rotina-do-hotel'
 import '@/components/parceiro/estabelecimento/gaveta.css'
 
-const { t } = useI18n()
+const { t, te } = useI18n()
 const rotulos = useRotulosDasReservas()
 const { store, parceiroQuery } = useParceiroPortal()
 const chaveDePublicar = criarChaveadorDeIdempotencia()
@@ -147,9 +147,13 @@ function lerErroDaRotina(err: unknown) {
   const lido = lerErroDoCadastro(err, t('rotinaDoHotel.casa.erroPublicar'))
   const detalhes = err instanceof ApiError ? err.detalhes : {}
   if (lido.codigo === 'ROTINA_ITEM_INVALIDO' && typeof detalhes.kind === 'string') {
+    // O `reason` vem no topo do corpo, e o ApiError o guarda em `err.reason` (fora dos detalhes).
+    const motivo =
+      (err instanceof ApiError ? err.reason : undefined) ?? String(detalhes.reason ?? 'OUTRO')
+    const chave = `rotinaDoHotel.casa.invalido.${motivo}`
     invalidaNaApi.value = {
       ...invalidaNaApi.value,
-      [detalhes.kind]: t(`rotinaDoHotel.casa.invalido.${String(detalhes.reason ?? 'OUTRO')}`),
+      [detalhes.kind]: t(te(chave) ? chave : 'rotinaDoHotel.casa.invalido.OUTRO'),
     }
     return ''
   }
