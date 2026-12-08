@@ -1,0 +1,54 @@
+{
+  "id": "H13",
+  "titulo": "Serviço, foto e troca de acomodação durante a estadia",
+  "sub": "Com o Thor na casa, a equipe acrescenta um banho (o total sobe), envia uma foto da estadia e muda o Thor de suíte; o app do responsável mostra o banho nos valores e avisa da troca.",
+  "contas": "Portal: portal-demo · App: luis.qa.tutor (Thor)",
+  "antes": "O Thor está na casa desde o H09, na Suíte 3, sem serviço na reserva (total de 1 diária, R$ 120,00) e sem fotos da estadia. A Suíte 1 precisa estar livre hoje e amanhã: confira em Reservas › \"Mapa\" antes do passo 3. Faça depois do H12 (a ocorrência grave já com a ligação registrada). Tenha à mão uma foto de cachorro.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Estadia do Thor (Hoje › \"Hóspedes\" › Thor) › \"Acrescentar serviço\" › \"Serviço\" \"Banho\", \"Quantidade\" 1, \"Observação interna\" Banho antes da saída, com secagem. › \"Salvar\".",
+      "ve": "A lista de serviços só traz \"Banho\" (a Tosa está fora de venda e o que a reserva já tem não aparece). Depois, no topo da estadia: \"Reserva salva: o total foi de R$ 120,00 para R$ 180,00.\"",
+      "print": "h13-01-acrescentar-banho",
+      "recorte": { "x": 290, "y": 0, "w": 1150, "h": 320 }
+    },
+    {
+      "lado": "P",
+      "faz": "Na estadia, \"Fotos\" › \"Enviar foto\": \"Momento\" \"Estadia\", \"Foto\" › \"Escolher arquivo\", \"Legenda\" Depois do cochilo, na cama dele. › \"Enviar foto\".",
+      "ve": "Os momentos são \"Entrada\", \"Estadia\" e \"Saída\", com a dica \"JPG, PNG ou WebP, até 30 MB. Até 6 por momento.\" Depois, em \"Fotos\", a linha \"Estadia\" com a data, a hora e a legenda, e os botões de ver e de apagar.",
+      "print": "h13-02-foto-da-estadia",
+      "recorte": { "x": 960, "y": 0, "w": 480, "h": 900 }
+    },
+    {
+      "lado": "P",
+      "faz": "Na estadia › \"Ver a reserva\" › \"Mudar de baia\": \"Nova baia\" \"Suíte 1\", \"Motivo\" Mais perto da enfermaria para acompanhar o vômito durante a noite. › \"Mudar\".",
+      "ve": "A gaveta diz \"Hoje em Suíte 3. A reserva fica com a nova baia na estadia inteira, e o orçamento não muda.\" A lista mostra só o que cabe, com o estado (no preparo, \"Suíte 1\" e \"Suíte 2 · ocupada\").",
+      "print": "h13-03-mudar-de-baia",
+      "recorte": { "x": 960, "y": 0, "w": 480, "h": 900 }
+    },
+    {
+      "lado": "P",
+      "faz": "Olhe a reserva depois da troca.",
+      "ve": "\"Mudou para Suíte 1. O responsável é avisado pelo app.\", o título com \"Suíte 1\", \"Acomodação\" \"Suíte 1 · Suíte · Canil\", \"Serviços\" \"1× Banho · R$ 60,00\" e \"Orçamento\" \"Total R$ 180,00 · sinal R$ 36,00 · pago R$ 36,00 · saldo R$ 144,00\" com a linha \"Banho 1 × R$ 60,00\".",
+      "print": "h13-04-mudou-de-baia",
+      "recorte": { "x": 290, "y": 0, "w": 1150, "h": 900 }
+    },
+    {
+      "lado": "A",
+      "faz": "Início › \"Minhas clínicas\" › \"Reservas de hotel\" › a reserva \"Hospedado\".",
+      "ve": "Em \"Valores\": \"Diárias R$ 120,00\", \"Banho R$ 60,00\", \"Total R$ 180,00\", \"Sinal R$ 36,00\", \"Pago R$ 36,00\" e \"Falta pagar R$ 144,00.\" O título continua \"Suíte\" (o app mostra o tipo, não o número).",
+      "print": "h13-05-app-reserva-com-banho",
+      "recorte": null
+    },
+    {
+      "lado": "A",
+      "faz": "Início › sino.",
+      "ve": "No topo de \"Hoje\": \"Acomodação da hospedagem alterada\" e \"O hotel mudou a acomodação de uma hospedagem do seu pet. Veja os detalhes no app.\"",
+      "print": "h13-06-app-sino-acomodacao",
+      "recorte": null
+    }
+  ],
+  "naoConferido": ["o push da troca de acomodação no celular"],
+  "obs": "No app, a troca de suíte só aparece no aviso do sino: a reserva e a estadia mostram o tipo \"Suíte\", sem o número, e tocar no aviso só o marca como lido (o aviso das notícias, ao contrário, abre a estadia). A foto enviada em \"Fotos\" fica no portal; no app, a estadia mostra só as fotos que vão dentro de um boletim (ela pode aparecer no resumo da saída, ver o H14). O orçamento não muda com a troca de baia; muda com o serviço.",
+  "resultado": "PARCIAL: o banho e o novo total chegaram ao app e a troca de suíte gerou o aviso; o aviso \"Veja os detalhes no app\" não leva a lugar nenhum e o app não mostra a suíte nova nem a foto da estadia"
+}

@@ -1,0 +1,68 @@
+{
+  "id": "H02",
+  "titulo": "Pedido pelo app, aceito e confirmado com o sinal",
+  "sub": "O responsável pede pelo app, o balcão aceita em uma suíte, registra o sinal no Pix e a reserva aparece confirmada, com os valores, no app.",
+  "contas": "Portal: portal-demo · App: qa-rafael (Nino, cachorro médio)",
+  "antes": "qa-rafael não tem pedido nem reserva em aberto no hotel. Na lista dele aparece um pedido do preparo (08/12, \"Aceito pelo hotel\", reserva de 19/12 a 21/12 cancelada): não atrapalha, pedido aceito não gasta a vez do teto. As suítes estão livres de 19/12 a 28/12 (a Suíte 1 está ocupada de 14/12 a 18/12). Use entrada com pelo menos 8 dias de antecedência, para o cancelamento do fim devolver o sinal sem custo. A Tosa precisa estar fora de venda (rode o H01 inteiro antes ou depois). No fim, desfaça como no \"obs\".",
+  "passos": [
+    {
+      "lado": "A",
+      "faz": "qa-rafael: Minhas clínicas › \"Clínica e Hotel Demo\" › \"Pedir hospedagem\" › \"Nino\" › \"Entrada\" daqui a 11 dias (19/12) › \"Saída\" 2 dias depois (21/12) › \"Onde\": \"Suíte\" › \"Serviços\": \"Banho · R$ 60,00\" › \"Para o hotel\": QA guia do hotel",
+      "ve": "\"Suíte\" com \"3 ou mais livres · a partir de R$ 240,00\" marcada, \"Banho\" marcado e \"Enviar pedido\" ativo.",
+      "print": "h02-01-pedido-preenchido",
+      "recorte": null
+    },
+    {
+      "lado": "A",
+      "faz": "\"Enviar pedido\"",
+      "ve": "O aviso \"Pedido enviado ao hotel\" e a tela \"Pedido de hospedagem\" com \"Esperando o hotel\", \"Sujeito à confirmação do hotel.\" e \"O hotel responde até 8 de dez., 19:28.\" (3 h depois, no horário do hotel). Em \"O que você pediu\": \"Suíte\", \"Nino\", \"19 de dez. a 21 de dez. · 2 diárias\", \"Banho\". Botão \"Desistir do pedido\".",
+      "print": "h02-02-esperando-o-hotel",
+      "recorte": null
+    },
+    {
+      "lado": "P",
+      "faz": "\"Avisos\" (pé do menu) › confira o aviso › Hotel › \"Reservas\" › aba \"Pedidos\" › \"Esperando resposta\" › linha \"Nino\" › \"Responder\" › \"Aceitar\" › em \"ONDE VAI FICAR\" escolha \"Suíte 2\" › marque \"Copiar a observação do responsável para a reserva\" › \"Reservar Suíte 2\"",
+      "ve": "Aviso \"Novo pedido de hospedagem\" (\"Um responsável pediu uma hospedagem pelo app ou pelo link do hotel. Veja os pedidos no hotel.\"). Linha \"Nino\" com \"responder até 8 de dez., 19:28\" e \"De 19 de dez., 08:00 a 21 de dez., 12:00 · 2 diárias · Suíte · Pelo app · Rafael Lima\". Na gaveta \"Pedido de Nino\": \"Escolheu: Suíte · 3 livres agora\", \"Observação\" \"QA guia do hotel\", as três suítes a \"R$ 240,00\" e \"A reserva nasce pendente, à espera do sinal, e quem pediu é avisado.\" Ao reservar: \"Nino: reserva em Suíte 2, De 19 de dez., 08:00 a 21 de dez., 12:00. Quem pediu foi avisado; falta o sinal.\" com \"Ver a reserva\".",
+      "print": "h02-03-aceitar-na-suite",
+      "recorte": { "x": 290, "y": 0, "w": 1150, "h": 660 }
+    },
+    {
+      "lado": "A",
+      "faz": "Sino da home › \"Pedido de hospedagem aceito\" › toque no aviso",
+      "ve": "Aviso \"Pedido de hospedagem aceito\" (\"O hotel aceitou o seu pedido. A reserva fica confirmada quando o sinal for registrado. Veja os detalhes no app.\"). A tela do pedido com \"Aceito pelo hotel\" e \"A reserva\": \"Pendente\", \"19 de dez. a 21 de dez. · 2 diárias\", \"Total R$ 300,00 · sinal R$ 90,00\" e o botão \"Cancelar a reserva\".",
+      "print": "h02-04-aceito-pelo-hotel",
+      "recorte": null
+    },
+    {
+      "lado": "A",
+      "faz": "Minhas clínicas › \"Reservas de hotel\" › \"Próximas\" › \"Suíte · Clínica e Hotel Demo\"",
+      "ve": "Na lista, \"Falta o sinal · Falta documento\" e \"Pendente\". No detalhe, \"Pendente\", \"O hotel espera o sinal para confirmar a reserva.\" e \"O que falta apresentar\" \"Vermífugo\" \"Não apresentado · sem isso o pet não entra\".",
+      "print": "h02-05-reserva-esperando-o-sinal",
+      "recorte": null
+    },
+    {
+      "lado": "P",
+      "faz": "\"Ver a reserva\" (ou Reservas › aba \"Reservas\" › \"Nino\") › \"Registrar pagamento\" › \"Total pago até agora\": 90 › \"Como\": \"Pix\" › \"Conta onde o dinheiro cai\": \"Conta bancária\" › \"Registrar\"",
+      "ve": "Antes de pagar, \"Pendente há 0 horas, à espera do sinal. Não expira sozinha.\" e \"Orçamento\" \"Total R$ 300,00 · sinal R$ 90,00 · pago R$ 0,00 · saldo R$ 300,00\". Na gaveta, \"Total R$ 300,00, sinal R$ 90,00. Pago até agora: R$ 0,00.\" e, depois de digitar, \"Entra agora R$ 90,00\".",
+      "print": "h02-06-sinal-pix",
+      "recorte": { "x": 960, "y": 0, "w": 480, "h": 600 }
+    },
+    {
+      "lado": "P",
+      "faz": "Na reserva, \"Conta\"",
+      "ve": "\"Pagamento registrado.\", a estadia \"Confirmada\" e os botões \"Fazer check-in\" e \"Conta\". A gaveta \"Conta da reserva\": \"Conta nº 119\" \"Aberta\" (o número muda), \"Diária de hospedagem\" \"2 × R$ 120,00\" \"R$ 240,00\", \"Banho\" \"R$ 60,00\", \"Total R$ 300,00\", \"Recebido R$ 90,00\", \"Falta receber R$ 210,00\" e \"Pago na reserva: R$ 90,00\".",
+      "print": "h02-07-conta-da-reserva",
+      "recorte": { "x": 290, "y": 0, "w": 1150, "h": 480 }
+    },
+    {
+      "lado": "A",
+      "faz": "Minhas clínicas › \"Reservas de hotel\" › \"Próximas\" › a reserva",
+      "ve": "Na lista, \"Falta documento\" e \"Confirmada\". No detalhe, \"Confirmada\", \"O que falta apresentar\" \"Vermífugo\" e \"Valores\": \"Diárias\" \"2 × R$ 120,00\" \"R$ 240,00\", \"Banho\" \"R$ 60,00\", \"Total\" \"R$ 300,00\", \"Sinal\" \"R$ 90,00\", \"Pago\" \"R$ 90,00\", \"Falta pagar R$ 210,00.\" e \"Se cancelar hoje, o sinal volta.\"",
+      "print": "h02-08-reserva-confirmada-no-app",
+      "recorte": null
+    }
+  ],
+  "naoConferido": ["o push no celular (no navegador só o sino)", "\"Fazer check-in\" e \"Ir para o caixa\" (fora deste fluxo)"],
+  "obs": "Para repetir, desfaça no portal: na reserva, \"Cancelar reserva\" › \"Motivo\": \"Viagem cancelada\" › \"Cancelar reserva\" (aparece \"Reserva cancelada a 11 dias da entrada: o sinal é reembolsável. Acerte no balcão.\"); depois \"Conta\": a gaveta fica em \"Atualizando a conta…\" por uns 30 s (feche e abra de novo), aí aparece \"Reserva cancelada com R$ 90,00 pago. Devolver, reter ou deixar como crédito?\" › \"Devolver\" › \"Motivo do estorno\" › \"Estornar e devolver\" → \"Pagamento estornado. Devolva R$ 90,00 ao cliente.\" e \"A conta desta reserva foi cancelada.\" O aceite não tem campo de mensagem para o responsável (só a recusa tem): a observação dele pode ser copiada para a reserva. Clicar no aviso \"Novo pedido de hospedagem\" só o marca como lido, não abre os pedidos. A hora do aviso no portal sai no relógio do computador (15:28 em Cuiabá), o prazo \"responder até\" sai no horário do hotel (19:28 em São Paulo). O telefone do responsável na reserva aparece sem máscara (\"5511988887702\"). Logo depois do aceite, as contagens das abas (\"Pedidos 1\", \"Reservas 4\") só se atualizam ao recarregar. \"Fazer check-in\" aparece em uma reserva confirmada que entra daqui a 11 dias.",
+  "resultado": "PASSOU"
+}

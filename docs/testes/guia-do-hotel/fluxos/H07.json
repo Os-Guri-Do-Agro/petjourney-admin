@@ -1,0 +1,120 @@
+{
+  "id": "H07",
+  "titulo": "Mapa, grade e lista de espera",
+  "sub": "No portal, o mapa responde onde cabe um cachorro médio no período (com a conta de cada reserva), a grade mostra a semana por acomodação, e um pedido sem vaga entra na espera, recebe a oferta e vira reserva.",
+  "contas": "Portal: portal-demo (a Pipoca, da qa-marina, entra só como hóspede na espera; o app dela não é usado)",
+  "antes": "A lista de espera está vazia e não há reserva viva de 30/12/2026 a 01/01/2027. Reservas antigas de QA que o mapa e a grade mostram: Suíte 2 com a Fubá \"Pendente\" de 10/12 09:00 a 13/12 12:00 e Suíte 1 com a Fubá \"Confirmada\" de 14/12 a 18/12 (total R$ 540,00, pago R$ 126,00). Se o teste for depois de 10/12, use no passo 1 um período ainda por vir que pegue uma dessas reservas (14/12 a 18/12 serve para os passos 2 e 3). Pode ser feito a qualquer hora, sem depender dos outros fluxos.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Hotel › \"Reservas\" › aba \"Mapa\" › \"Período e vaga\": no calendário, 10 e 13 de dezembro; \"Porte\" \"Médio\"; \"Espécie\" \"Cachorro\"",
+      "ve": "Antes do filtro o mapa pergunta \"Para que animal é a vaga?\"; na gaveta, \"Porte e espécie juntos procuram vaga sem o animal cadastrado.\"",
+      "print": "h07-01-periodo-e-vaga",
+      "recorte": {
+        "x": 897,
+        "y": 0,
+        "w": 543,
+        "h": 900
+      }
+    },
+    {
+      "lado": "P",
+      "faz": "\"Ver o mapa\"",
+      "ve": "No alto: \"De 10 de dez., 08:00 a 13 de dez., 12:00 · 3 diárias · 2 de 3 livres · para Médio, Cachorro\". Em \"Canil\": \"Suíte 1\" \"Livre\", \"Suíte 2\" \"Reservada\" com \"não serve: ocupada\" e \"Pendente · De 10 de dez., 09:00 a 13 de dez., 12:00\", \"Suíte 3\" \"Livre\".",
+      "print": "h07-02-mapa-onde-cabe",
+      "recorte": {
+        "x": 290,
+        "y": 0,
+        "w": 1150,
+        "h": 480
+      }
+    },
+    {
+      "lado": "P",
+      "faz": "\"Período e vaga\": 14 e 18 de dezembro › \"Ver o mapa\"",
+      "ve": "\"Suíte 1\" \"Reservada\", \"Confirmada · De 14 de dez., 08:00 a 18 de dez., 12:00\" e, ao lado, a conta da reserva \"Falta R$ 414,00\"; \"Suíte 2\" e \"Suíte 3\" \"Livre\". A reserva pendente não mostra conta (ela só nasce na confirmação).",
+      "print": "h07-03-mapa-conta-da-reserva",
+      "recorte": {
+        "x": 290,
+        "y": 0,
+        "w": 1150,
+        "h": 480
+      }
+    },
+    {
+      "lado": "P",
+      "faz": "Aba \"Reservas\" › \"Grade\"",
+      "ve": "\"De 8 de dez. a 21 de dez.\" e \"Uma linha por acomodação. A barra abre a reserva.\"; uma barra por reserva na cor do status, com a legenda \"Pendente\", \"Confirmada\", \"Na casa\" e o triângulo de \"documentação pendente\"; as setas e \"Hoje\" mudam a quinzena.",
+      "print": "h07-04-grade-da-semana",
+      "recorte": {
+        "x": 290,
+        "y": 120,
+        "w": 1150,
+        "h": 400
+      }
+    },
+    {
+      "lado": "P",
+      "faz": "\"Espera\" › \"Pôr na espera\": Hóspede \"Pipoca · Marina Souza\"; \"Período desejado\" 30 de dezembro a 1 de janeiro; \"Tipos que servem\" \"Suíte\"",
+      "ve": "A lista começa com \"Ninguém na lista de espera\"; na gaveta, \"Nenhum marcado aceita qualquer tipo.\"",
+      "print": "h07-05-por-na-espera",
+      "recorte": {
+        "x": 897,
+        "y": 0,
+        "w": 543,
+        "h": 900
+      }
+    },
+    {
+      "lado": "P",
+      "faz": "\"Pôr na espera\" (o botão da gaveta)",
+      "ve": "Em \"Lista de espera\" (\"Quem pediu vaga e não coube. Ofertar avisa, mas não segura a baia.\"): \"Pipoca\" \"Aguardando\", \"De 30 de dez. a 1 de jan. · Gato · Suíte\", com \"Reservar\", \"Ofertar vaga\" e o X.",
+      "print": "h07-06-pipoca-na-espera",
+      "recorte": {
+        "x": 290,
+        "y": 120,
+        "w": 1150,
+        "h": 280
+      }
+    },
+    {
+      "lado": "P",
+      "faz": "\"Ofertar vaga\"",
+      "ve": "O selo vira \"Vaga ofertada\" e a linha ganha \"oferta vale até\" o mesmo horário de amanhã (no preparo, \"oferta vale até 9 de dez., 16:42\"); some o \"Ofertar vaga\".",
+      "print": "h07-07-vaga-ofertada",
+      "recorte": {
+        "x": 290,
+        "y": 120,
+        "w": 1150,
+        "h": 280
+      }
+    },
+    {
+      "lado": "P",
+      "faz": "\"Reservar\" › na \"Nova reserva\" já preenchida (Hóspede \"Pipoca\", 30/12 a 01/01), Acomodação \"Suíte 1\"",
+      "ve": "\"3 acomodações servem\" e o orçamento \"De 30 de dez., 08:00 a 1 de jan., 12:00 · 2 diárias · total R$ 200,00, sinal R$ 60,00\" (gato pequeno, R$ 100,00 a diária).",
+      "print": "h07-08-reservar-da-espera",
+      "recorte": {
+        "x": 800,
+        "y": 0,
+        "w": 640,
+        "h": 900
+      }
+    },
+    {
+      "lado": "P",
+      "faz": "\"Criar reserva\" › depois, \"Reservas\" › \"Espera\"",
+      "ve": "A reserva da Pipoca abre \"Pendente\", \"De 30 de dez., 08:00 a 1 de jan., 12:00 · 2 diárias\", Suíte 1, \"Como chegou\" \"Balcão\". Na aba \"Espera\" a linha sumiu: \"Ninguém na lista de espera\".",
+      "print": "h07-09-reserva-criada-da-espera",
+      "recorte": {
+        "x": 290,
+        "y": 0,
+        "w": 1150,
+        "h": 720
+      }
+    }
+  ],
+  "naoConferido": [],
+  "obs": "A espera aceitou um período com vaga (não exige que esteja cheio). A grade mostra status e documentação pendente, mas não sinal nem conta; a conta de cada reserva aparece no Mapa (card PJ-BJO56S), e só quando o período tem reserva confirmada. O texto \"Ofertar avisa\" pode sugerir que o sistema avisa o responsável: não avisa, o balcão é quem liga. A reserva que nasce da espera vem como \"Balcão\", sem menção à espera. Depois do fluxo, para repetir, cancele a reserva da Pipoca de 30/12 a 01/01 (o preparo cancelou a dele com \"Outro motivo\"). No preparo, a falta do aviso foi conferida pela lista de avisos da conta da Marina; no celular, o app dela abre preso em \"Seu teste acabou\" (plano Básico com 2 pets), por isso o fluxo fica só no portal.",
+  "resultado": "PASSOU"
+}

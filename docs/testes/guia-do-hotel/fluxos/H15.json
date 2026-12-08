@@ -1,0 +1,78 @@
+{
+  "id": "H15",
+  "titulo": "O que o cuidador vê e faz",
+  "sub": "A Enfermagem QA Vacina passa a ser Cuidador, recebe o turno, confere que nenhum valor aparece para ela, marca uma tarefa do Thor e devolve o turno; no fim, volta à função Enfermagem.",
+  "contas": "Portal: portal-demo (dono) e qa-vacina-enfermagem (cuidador)",
+  "antes": "O Thor está na casa desde o H09, agora na Suíte 1 (H13), com o banho na reserva e saldo de R$ 144,00. O turno do hotel continua vencido com Portal Demo (o H10 não conseguiu passá-lo). A Enfermagem QA Vacina está com a função Enfermagem. Faça antes do H14, com o Thor ainda na casa, e deixe a \"Água 19:00\" do Thor por fazer. Use duas sessões: uma janela com o portal-demo e outra (anônima) com o qa-vacina-enfermagem, ou saia e entre de novo entre os passos.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Como portal-demo: Portal › \"Equipe\" › aba \"Pessoas\" › \"...\" na linha da Enfermagem QA Vacina › \"Definir funções\": desmarque \"Enfermagem\" e marque \"Cuidador\" (\"A rotina e os hóspedes do hotel.\") › \"Salvar funções\".",
+      "ve": "A gaveta \"Funções na clínica e no hotel\" explica que a função decide o que a pessoa vê no menu. Depois de salvar, a linha da pessoa mostra \"Cuidador\" sob o e-mail e continua \"Operador\".",
+      "print": "h15-01-funcao-cuidador",
+      "recorte": { "x": 1017, "y": 0, "w": 423, "h": 900 }
+    },
+    {
+      "lado": "P",
+      "faz": "Ainda como portal-demo: Hotel › \"Hoje\" › \"Rotina\" › \"Passar o turno\": \"Quem recebe o turno\" \"Enfermagem QA Vacina\", \"Nota da passagem\" Thor na Suíte 1 (mudou da 3 para ficar perto da enfermaria). Vomitou depois do jantar: ocorrência grave registrada e responsável avisado por telefone. Comida suspensa, água em pouca quantidade, olhar a cada hora. Banho marcado para antes da saída. › \"Passar o turno\".",
+      "ve": "Antes, o cartão \"Turno\" mostra o turno vencido com Portal Demo e \"O turno passou do fim (...) e ainda não foi passado.\" Agora a passagem funciona (no H10 deu \"Acesso negado\"): o cartão passa a \"Tarde, das HH:MM às 19:00, com Enfermagem QA Vacina.\" (o nome do turno segue a hora do dia).",
+      "print": "h15-02-passar-o-turno-ao-cuidador",
+      "recorte": { "x": 960, "y": 0, "w": 480, "h": 400 }
+    },
+    {
+      "lado": "P",
+      "faz": "Entre como qa-vacina-enfermagem: Hotel › \"Hoje\" › \"Rotina\".",
+      "ve": "No menu do Hotel: \"Hoje\", \"Reservas\", \"A casa\" e \"Relatórios\". O cartão \"Turno\": \"Tarde, das HH:MM às 19:00, com Enfermagem QA Vacina.\", \"Recebido de Portal Demo às HH:MM\" (abre a nota da passagem) e \"1 pendência até o fim do turno\". Em \"Mais tarde\", \"Água 19:00\" do Thor, \"Suíte 1\", com \"Não feito\" e \"Feito\".",
+      "print": "h15-03-rotina-do-cuidador",
+      "recorte": { "x": 290, "y": 190, "w": 1130, "h": 620 }
+    },
+    {
+      "lado": "P",
+      "faz": "Hotel › \"Reservas\" › aba \"Mapa\" › \"Período e vaga\": porte \"Médio\", espécie \"Cachorro\" › \"Ver o mapa\". Depois, a aba \"Reservas\".",
+      "ve": "No mapa, \"Suíte 1\" \"Ocupada\" com \"Na casa · De ... a ...\" e nada de valor (o dono vê, na mesma linha, \"Falta R$ 144,00\"). O nome do animal não aparece no mapa, nem para o cuidador nem para o dono. Na aba \"Reservas\", a lista mostra animal, estado, período, suíte e origem, sem valores; o botão \"Nova reserva\" aparece (o cuidador pode fazer reserva).",
+      "print": "h15-04-mapa-sem-nome",
+      "recorte": { "x": 290, "y": 140, "w": 1130, "h": 380 }
+    },
+    {
+      "lado": "P",
+      "faz": "Hotel › \"Relatórios\".",
+      "ve": "A tela abre com as contagens: \"... de ocupação média em 30 dias\", \"Diárias vendidas\", \"Retorno\", \"Sem desfecho\", \"Ocupação por noite\", \"Cancelamentos e faltas\", \"Origem das reservas\" e \"Ocorrências\". Não há \"Faturamento\" nem nenhum R$ (o dono vê \"Faturamento\", com receita e diária média).",
+      "print": "h15-05-relatorios-do-cuidador",
+      "recorte": { "x": 290, "y": 120, "w": 1150, "h": 260 }
+    },
+    {
+      "lado": "P",
+      "faz": "Hotel › \"Reservas\" › aba \"Reservas\" › Thor.",
+      "ve": "No topo, \"Mudar de baia\", \"Fazer check-out\" e \"Editar\". Em \"A estadia\", \"Serviços\" \"1× Banho\" sem preço e o \"Combinado na venda\". Não há \"Orçamento\", nem \"Conta\", nem nenhum R$ na página. \"Documentação\" e \"Quem pode buscar\" aparecem como para o dono.",
+      "print": "h15-06-reserva-sem-valores",
+      "recorte": { "x": 290, "y": 0, "w": 1150, "h": 620 }
+    },
+    {
+      "lado": "P",
+      "faz": "Hotel › \"Hoje\" › \"Rotina\" › na \"Água 19:00\" do Thor › \"Feito\" › \"Sim, confirmo\" (antes da hora), \"Observação\" Água trocada e bebedouro lavado. › \"Feito\". Depois, \"Já resolvidas\" › \"Ver\".",
+      "ve": "O título passa a \"3 de 3 resolvidas\". Em \"Já resolvidas\": \"Água 19:00\", \"Feita por Enfermagem QA Vacina às HH:MM\", a observação e \"Desfazer\". A lista pode levar alguns segundos para atualizar.",
+      "print": "h15-07-cuidador-marca-feito",
+      "recorte": { "x": 290, "y": 360, "w": 740, "h": 510 }
+    },
+    {
+      "lado": "P",
+      "faz": "No cartão \"Turno\" › \"Passar o turno\": \"Quem recebe o turno\" \"Portal Demo\" (a única opção), \"Nota da passagem\" Thor na Suíte 1: água das 19:00 trocada e bebedouro lavado. Tudo resolvido no turno; ele sai amanhã até 12:00. › \"Passar o turno\".",
+      "ve": "\"Turno passado para Portal Demo.\" e o cartão \"Tarde, das HH:MM às 19:00, com Portal Demo.\" com \"Recebido de Enfermagem QA Vacina às HH:MM\".",
+      "print": "h15-08-cuidador-passa-o-turno",
+      "recorte": { "x": 960, "y": 0, "w": 480, "h": 400 }
+    },
+    {
+      "lado": "P",
+      "faz": "Entre de novo como portal-demo: Portal › \"Equipe\" › \"...\" na linha da Enfermagem QA Vacina › \"Definir funções\": desmarque \"Cuidador\" e marque \"Enfermagem\" › \"Salvar funções\".",
+      "ve": "A linha volta a mostrar \"Enfermagem\" sob o e-mail. Não pule este passo: os outros fluxos contam com ela na função Enfermagem.",
+      "print": "h15-09-funcao-de-volta",
+      "recorte": { "x": 1017, "y": 0, "w": 423, "h": 900 }
+    }
+  ],
+  "naoConferido": [
+    "o que o cuidador pode mudar em \"A casa\" e em \"Editar\" da reserva (as telas não foram abertas)",
+    "o hotel no app do parceiro com a função Cuidador"
+  ],
+  "obs": "O que o cuidador vê segue a matriz de permissões da API: ele tem ver o hotel, reserva, check-in, rotina e check-out, e não tem valores nem faturamento. Por isso aparecem \"Nova reserva\", \"Mudar de baia\" e \"Fazer check-out\", e \"Relatórios\" abre só com as contagens (o resumo pede só ver o hotel; a receita pede faturamento). Se a ideia for esconder do cuidador \"Nova reserva\" ou os Relatórios, a mudança é na matriz da API, não na tela. O nome do animal não aparece no mapa para ninguém; a diferença do dono é o \"Falta R$ ...\" na linha. Na passagem do cuidador, a lista traz só Portal Demo: a casa tem duas pessoas e quem passa não aparece.",
+  "resultado": "PASSOU"
+}

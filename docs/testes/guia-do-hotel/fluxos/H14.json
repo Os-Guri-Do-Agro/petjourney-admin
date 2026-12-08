@@ -1,0 +1,65 @@
+{
+  "id": "H14",
+  "titulo": "Saída com pagamento em dinheiro e troco",
+  "sub": "O balcão devolve os pertences, pesa o Thor, confere quem retira e recebe o saldo em dinheiro com troco; o app recebe o resumo da estadia e o portal fica sem hóspedes.",
+  "contas": "Portal: portal-demo · App: luis.qa.tutor (Thor)",
+  "antes": "O Thor está na casa desde o H09, agora na Suíte 1, com o banho do H13: total R$ 180,00, pago R$ 36,00 (o sinal em Pix) e saldo R$ 144,00. A ocorrência grave do H12 já tem a ligação registrada (sem ela o check-out trava). Faça depois do H15. O caixa do Portal Demo precisa estar aberto para receber em dinheiro: no preparo ele estava aberto desde outro dia, com fundo de troco de R$ 50,00. Se estiver fechado, ao escolher \"Dinheiro\" a gaveta do check-out avisa e mostra o fundo de troco e o botão de abrir o caixa.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Hotel › \"Reservas\" › aba \"Reservas\" › Thor › \"Fazer check-out\". Em cada pertence, \"Devolvido\". Em \"Peso na saída\", 18,2 › \"Registrar\".",
+      "ve": "A gaveta abre com \"Thor · Suíte 1\" e os pertences do check-in (\"1× Coleira azul\" e \"1× Cama\"), que passam de \"A conferir\" a \"Devolvido\". \"Peso na saída (entrou com 18,4 kg)\" e, depois de registrar, \"Pesou 18,2 kg.\" Cada toque grava na hora.",
+      "print": "h14-01-pertences-e-peso",
+      "recorte": { "x": 769, "y": 0, "w": 671, "h": 400 }
+    },
+    {
+      "lado": "P",
+      "faz": "Na mesma gaveta: \"Quem retira\" \"O responsável\", \"Documento\" \"RG\", \"Últimos 4 caracteres\" 5577. \"Total pago até agora\" R$ 180,00. \"Como\" \"Dinheiro\" e \"Valor entregue pelo cliente\" R$ 200,00.",
+      "ve": "As opções de quem retira são \"O responsável\", \"Da lista\" e \"Outra pessoa\", com a dica \"O balcão confere o documento de quem leva o animal; a estadia guarda só o final.\" Ao mudar o total pago aparece \"Entra agora R$ 144,00\" com as formas de pagamento e, com o valor entregue, \"Troco R$ 56,00\".",
+      "print": "h14-02-quem-retira-e-dinheiro",
+      "recorte": { "x": 769, "y": 60, "w": 671, "h": 700 }
+    },
+    {
+      "lado": "P",
+      "faz": "\"Fazer check-out\".",
+      "ve": "O botão gira por alguns segundos. Depois, no topo: \"Check-out feito. 1 noite não usada. Total final R$ 180,00, saldo R$ 0,00.\" \"A estadia\" fica \"Encerrada\" (\"Estadias\" \"Thor · Encerrada\"), \"Orçamento\" \"Total R$ 180,00 · sinal R$ 36,00 · pago R$ 180,00 · saldo R$ 0,00\" e, em \"Pagamentos\", \"Entrou R$ 144,00\". No topo, os botões passam a ser \"Tirar a estadia do app\" e \"Conta\".",
+      "print": "h14-03-check-out-feito",
+      "recorte": { "x": 290, "y": 0, "w": 1150, "h": 740 }
+    },
+    {
+      "lado": "P",
+      "faz": "No topo da reserva, \"Conta\".",
+      "ve": "\"Conta da reserva\", \"Conta nº ...\" \"Aberta\", com \"Diária de hospedagem R$ 120,00\", \"Banho R$ 60,00\", \"Total R$ 180,00\", \"Recebido R$ 180,00\", \"Falta receber R$ 0,00\" e \"Pago na reserva: R$ 180,00\". Embaixo, \"Fechar\" e \"Ir para o caixa\".",
+      "print": "h14-04-conta-quitada",
+      "recorte": { "x": 929, "y": 0, "w": 511, "h": 420 }
+    },
+    {
+      "lado": "A",
+      "faz": "Cerca de 1 minuto depois: Início › cartão do Thor › seta do canto › \"Hospedagem\".",
+      "ve": "\"Estadia encerrada em\" e o dia de hoje. Em \"Notícias do hotel\", no alto, \"Resumo da estadia\": \"Thor voltou para casa. Um resumo da estadia com a gente: Refeições aceitas: 1. Trocas de água: 1. Obrigado pela confiança. Até a próxima!\", sem foto. Abaixo, os boletins dos fluxos anteriores. O sino traz mais um \"Notícias de Thor\".",
+      "print": "h14-05-app-resumo-da-estadia",
+      "recorte": null
+    },
+    {
+      "lado": "A",
+      "faz": "Início › \"Minhas clínicas\" › \"Reservas de hotel\" › a reserva de hoje.",
+      "ve": "\"Encerrada\" sob as datas. Em \"Valores\": \"Diárias R$ 120,00\", \"Banho R$ 60,00\", \"Total R$ 180,00\", \"Sinal R$ 36,00\", \"Pago R$ 180,00\" e \"Tudo pago.\" Esperado: a reserva em \"Passadas\". Aconteceu: ela continua na aba \"Próximas\" e \"Passadas\" não a mostra, até passar a saída prevista (amanhã).",
+      "print": "h14-06-app-reserva-encerrada",
+      "recorte": null
+    },
+    {
+      "lado": "P",
+      "faz": "Hotel › \"Hoje\" › aba \"Hóspedes\".",
+      "ve": "\"0 na casa\" no título e \"Ninguém hospedado agora\", com o guia \"Como um hóspede chega aqui\" (\"Nova reserva\", \"Ver reservas\").",
+      "print": "h14-07-hospedes-vazio",
+      "recorte": { "x": 290, "y": 0, "w": 1150, "h": 700 }
+    }
+  ],
+  "naoConferido": [
+    "o caixa fechado: no preparo ele estava aberto, e a gaveta não mostrou o aviso de abrir o caixa",
+    "o push do resumo da estadia no celular",
+    "fechar a conta da reserva (ela fica \"Aberta\" mesmo quitada; fechar pode emitir nota fiscal, então ficou de fora)"
+  ],
+  "obs": "A saída antes do dia previsto cobra a diária inteira e avisa \"1 noite não usada\". O resumo da estadia chegou cerca de 1 minuto depois do check-out e conta só as tarefas feitas (a água recusada não entra); não traz foto, e a foto da estadia do H13 continua sem aparecer no app. No caixa do Portal Demo, o dinheiro do dia subiu R$ 144,00. Bug: a reserva encerrada antes da saída prevista continua na aba \"Próximas\" do app e não aparece em \"Passadas\", porque a API separa as abas só pela saída prevista, sem olhar o estado.",
+  "resultado": "PARCIAL: check-out com pertences, peso, documento e dinheiro com troco, conta quitada, resumo no app e Hóspedes vazio passaram; a reserva encerrada aparece em \"Próximas\", não em \"Passadas\""
+}

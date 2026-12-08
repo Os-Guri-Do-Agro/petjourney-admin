@@ -1,0 +1,60 @@
+{
+  "id": "H08",
+  "titulo": "Reserva que não compareceu",
+  "sub": "O balcão cria uma reserva com entrada hoje; o \"Não compareceu\" recusa enquanto o dia da entrada não acabou e, a partir da meia-noite, encerra a reserva e solta a acomodação; o app da responsável mostra \"Não compareceu\".",
+  "contas": "Portal: portal-demo · App: qa-bruna (Fubá)",
+  "antes": "Fluxo de dois dias: o \"Não compareceu\" só vale a partir do fim do dia da entrada (00:00 no horário da casa). Faça os passos 1 e 2 em um dia e os passos 3 a 5 no dia seguinte (ou depois). No dia do passo 1, use uma suíte livre de hoje para amanhã (no preparo, a Suíte 2; confira no \"Mapa\"). A Fubá é paciente da casa com porte Médio.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Hotel › \"Reservas\" › \"Nova reserva\": Hóspede \"Fubá · Bruna Castro\"; no calendário, hoje e amanhã (08/12 e 09/12 no preparo); horas em branco (valem 08:00 e 12:00); Acomodação a suíte livre (\"Suíte 2\") › \"Criar reserva\"",
+      "ve": "Antes de criar: \"De 8 de dez., 08:00 a 9 de dez., 12:00 · 1 diária · total R$ 120,00, sinal R$ 36,00\". A reserva abre \"Pendente\", com o rodapé \"Só a partir do fim do dia da entrada. Solta a acomodação na hora.\" e o botão \"Não compareceu\".",
+      "print": "h08-01-nova-reserva",
+      "recorte": {
+        "x": 800,
+        "y": 0,
+        "w": 640,
+        "h": 900
+      }
+    },
+    {
+      "lado": "P",
+      "faz": "No mesmo dia, na reserva › \"Não compareceu\"",
+      "ve": "\"Ainda é cedo para marcar o não comparecimento. Ele vale a partir do fim do dia da entrada.\" A reserva continua \"Pendente\" e a suíte continua ocupada.",
+      "print": "h08-02-cedo-para-nao-compareceu",
+      "recorte": {
+        "x": 290,
+        "y": 0,
+        "w": 1150,
+        "h": 800
+      }
+    },
+    {
+      "lado": "P",
+      "faz": "No dia seguinte (a partir de 00:00): Reservas › a reserva da Fubá de ontem › \"Não compareceu\"",
+      "ve": "\"Marcada como não compareceu; a acomodação ficou livre.\" e o selo \"Não compareceu\"; somem \"Cancelar reserva\", \"Editar\" e o rodapé do \"Não compareceu\".",
+      "print": "h08-03-nao-compareceu",
+      "recorte": null
+    },
+    {
+      "lado": "P",
+      "faz": "\"Reservas\" › \"Lista\" › \"Histórico\"",
+      "ve": "A linha da Fubá \"De 8 de dez., 08:00 a 9 de dez., 12:00 · 1 diária · Suíte 2 · Balcão\" com o selo \"Não compareceu\"; a barra dela sai da \"Grade\".",
+      "print": "h08-04-historico",
+      "recorte": null
+    },
+    {
+      "lado": "A",
+      "faz": "qa-bruna: \"Minhas clínicas\" › \"Reservas de hotel\" › \"Passadas\"",
+      "ve": "A linha \"Suíte · Clínica e Hotel Demo\", \"8 de dez. a 9 de dez. · 1 diária\" com \"Não compareceu\".",
+      "print": "h08-05-app-nao-compareceu",
+      "recorte": null
+    }
+  ],
+  "naoConferido": [
+    "passos 3 a 5 no preparo: só podem ser feitos a partir de 00:00 de 09/12/2026; os textos esperados vêm das traduções do portal e do app, sem print ainda",
+    "push no celular"
+  ],
+  "obs": "O botão \"Não compareceu\" aparece e responde desde a criação, mas a casa só aceita depois do fim do dia da entrada; antes disso o recado do passo 2 é o esperado, não é defeito. A reserva não compareceu não tem saldo a cobrar nem devolver: o que fazer com um sinal pago é decisão do balcão. Defeito pequeno: na \"Nova reserva\", o aviso de um animal sem porte continua na gaveta depois de trocar o hóspede para um animal com porte.",
+  "resultado": "PARCIAL: passos 1 e 2 passaram (a reserva nasce pendente e o \"Não compareceu\" recusa antes do fim do dia da entrada); passos 3 a 5 esperam a meia-noite de 09/12/2026"
+}

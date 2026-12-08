@@ -1,0 +1,95 @@
+{
+  "id": "H05",
+  "titulo": "Reserva no balcão com o sinal, vista no app",
+  "sub": "O balcão cria a reserva da Fubá com banho, recebe o sinal no Pix e a reserva confirma com a conta aberta; a responsável vê no app o combinado, os valores e o que falta apresentar.",
+  "contas": "Portal: portal-demo · App: qa-bruna (Fubá)",
+  "antes": "A Suíte 3 está livre de 05/01/2027 a 09/01/2027 (a reserva do preparo foi cancelada no H06). A Fubá (responsável Bruna Castro) é paciente da casa, cachorro de porte Médio, sem vermífugo apresentado. O H06 continua desta reserva: faça o H05 e o H06 em seguida, no mesmo dia.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Hotel › \"Reservas\" › \"Nova reserva\": Hóspede \"Fubá · Bruna Castro\"; no calendário, 5 e 8 de janeiro de 2027; horas em branco (valem 08:00 e 12:00); Acomodação \"Suíte 3\"; \"Acrescentar serviço\" › \"Banho\"",
+      "ve": "No pé da gaveta, o orçamento: \"De 5 de jan., 08:00 a 8 de jan., 12:00 · 3 diárias · total R$ 420,00, sinal R$ 126,00\" (3 diárias de porte médio a R$ 120,00 e o banho de R$ 60,00; sinal de 30%).",
+      "print": "h05-01-nova-reserva-com-banho",
+      "recorte": {
+        "x": 800,
+        "y": 0,
+        "w": 640,
+        "h": 900
+      }
+    },
+    {
+      "lado": "P",
+      "faz": "\"Criar reserva\"",
+      "ve": "A reserva abre com o selo \"Pendente\" e \"Pendente há 0 horas, à espera do sinal. Não expira sozinha.\"; no \"Orçamento\": \"Total R$ 420,00 · sinal R$ 126,00 · pago R$ 0,00 · saldo R$ 420,00\", o selo \"Pago abaixo do sinal\" e as linhas \"Diária 3 × R$ 120,00 R$ 360,00\" e \"Banho 1 × R$ 60,00 R$ 60,00\". Na lista de \"Reservas\" a linha fica \"Pendente\" \"Sem sinal\".",
+      "print": "h05-02-reserva-pendente-orcamento",
+      "recorte": {
+        "x": 290,
+        "y": 0,
+        "w": 1150,
+        "h": 580
+      }
+    },
+    {
+      "lado": "P",
+      "faz": "\"Registrar pagamento\": \"Total pago até agora\" R$ 126,00 › \"Como\" \"Pix\" (a \"Conta onde o dinheiro cai\" já vem com a \"Conta bancária\")",
+      "ve": "\"Total R$ 420,00, sinal R$ 126,00. Pago até agora: R$ 0,00.\", a faixa \"Entra agora R$ 126,00\" e, com Pix, o campo \"Conta onde o dinheiro cai\".",
+      "print": "h05-03-sinal-no-pix",
+      "recorte": {
+        "x": 960,
+        "y": 0,
+        "w": 480,
+        "h": 900
+      }
+    },
+    {
+      "lado": "P",
+      "faz": "\"Registrar\"",
+      "ve": "\"Pagamento registrado.\"; o selo vira \"Confirmada\"; aparecem \"Fazer check-in\" e \"Conta\"; no Orçamento \"pago R$ 126,00 · saldo R$ 294,00\" e, em \"Pagamentos\", \"Entrou R$ 126,00\".",
+      "print": "h05-04-confirmada",
+      "recorte": {
+        "x": 290,
+        "y": 0,
+        "w": 1150,
+        "h": 420
+      }
+    },
+    {
+      "lado": "P",
+      "faz": "\"Conta\"",
+      "ve": "Gaveta \"Conta da reserva\": \"Conta nº 118\" \"Aberta\" (o número muda), \"Diária de hospedagem 3 × R$ 120,00 R$ 360,00\", \"Banho R$ 60,00\", \"Total R$ 420,00\", \"Recebido R$ 126,00\", \"Falta receber R$ 294,00\" e \"Pago na reserva: R$ 126,00\". \"Fechar\".",
+      "print": "h05-05-conta-da-reserva",
+      "recorte": {
+        "x": 930,
+        "y": 0,
+        "w": 510,
+        "h": 480
+      }
+    },
+    {
+      "lado": "A",
+      "faz": "qa-bruna: \"Minhas clínicas\" › \"Reservas de hotel\" › \"Próximas\"",
+      "ve": "A linha \"Suíte · Clínica e Hotel Demo\", \"5 de jan. de 2027 a 8 de jan. de 2027 · 3 diárias\", \"Falta documento\" e \"Confirmada\".",
+      "print": "h05-06-app-reservas-proximas",
+      "recorte": null
+    },
+    {
+      "lado": "A",
+      "faz": "Tocar na reserva",
+      "ve": "\"Confirmada\"; \"O que falta apresentar\": \"Vermífugo\" \"Não apresentado · sem isso o pet não entra\" e \"Leve o comprovante no dia da entrada ou mande para o hotel antes.\"; \"Combinado com o hotel\": \"Saída até 12:00; depois disso e até 18:00, conta meia diária.\" e \"Cancelando com 7 dias de antecedência, o sinal volta.\"",
+      "print": "h05-07-app-reserva-confirmada",
+      "recorte": null
+    },
+    {
+      "lado": "A",
+      "faz": "Rolar até \"Valores\"",
+      "ve": "\"Diárias 3 × R$ 120,00 R$ 360,00\", \"Banho R$ 60,00\", \"Total R$ 420,00\", \"Sinal R$ 126,00\", \"Pago R$ 126,00\", \"Falta pagar R$ 294,00.\" e \"Se cancelar hoje, o sinal volta.\"",
+      "print": "h05-08-app-valores",
+      "recorte": null
+    }
+  ],
+  "naoConferido": [
+    "push no celular: a reserva do balcão e a confirmação não geraram aviso no sino da qa-bruna (conferido pela lista de avisos da conta); só no celular não foi visto"
+  ],
+  "obs": "Na lista o selo é \"Sem sinal\"; dentro da reserva o equivalente é \"Pago abaixo do sinal\". O pagamento pede o total acumulado, não o valor desta vez: a forma (\"Como\") só aparece depois de digitar um valor maior que o já pago. O número da conta (118 no preparo) muda a cada reserva. \"Fazer check-in\" aparece na reserva confirmada mesmo semanas antes da entrada. O app não recebe aviso da reserva feita no balcão nem da confirmação: a responsável vê ao abrir \"Reservas de hotel\". Defeito visual pequeno: com uma linha de serviço, a gaveta \"Nova reserva\" (e a \"Editar a reserva\") passa 55 px da largura e o X da linha fica colado na borda direita.",
+  "resultado": "PASSOU"
+}

@@ -1,0 +1,101 @@
+{
+  "id": "H06",
+  "titulo": "Mudar a reserva e cancelar com o sinal",
+  "sub": "O balcão estica a reserva do H05 em um dia (o orçamento e o app acompanham), depois cancela por viagem cancelada e decide na conta o que fazer com o sinal pago; o app mostra a reserva cancelada.",
+  "contas": "Portal: portal-demo · App: qa-bruna (Fubá)",
+  "antes": "Usa a reserva criada no H05 (Fubá, Suíte 3, 05/01/2027 08:00 a 08/01/2027 12:00, com banho, \"Confirmada\" com R$ 126,00 de sinal no Pix). Faça logo depois do H05. No fim, a Suíte 3 fica livre de novo de 05/01 a 09/01.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Na reserva do H05 › \"Editar\": no calendário, 5 e depois 9 de janeiro (saída um dia depois)",
+      "ve": "No pé da gaveta \"Editar a reserva\": \"4 diárias · total de R$ 420,00 para R$ 540,00\".",
+      "print": "h06-01-editar-saida-um-dia-depois",
+      "recorte": {
+        "x": 800,
+        "y": 0,
+        "w": 640,
+        "h": 900
+      }
+    },
+    {
+      "lado": "P",
+      "faz": "\"Salvar\"",
+      "ve": "\"Reserva salva: o total foi de R$ 420,00 para R$ 540,00.\"; \"Período\" \"De 5 de jan., 08:00 a 9 de jan., 12:00 · 4 diárias\"; no Orçamento \"Total R$ 540,00 · sinal R$ 162,00 · pago R$ 126,00 · saldo R$ 414,00\" e o selo \"Pago abaixo do sinal\" (o sinal subiu com o total; a reserva segue \"Confirmada\").",
+      "print": "h06-02-reserva-salva-4-diarias",
+      "recorte": {
+        "x": 290,
+        "y": 0,
+        "w": 1150,
+        "h": 900
+      }
+    },
+    {
+      "lado": "A",
+      "faz": "qa-bruna: \"Reservas de hotel\" › \"Próximas\" › a reserva (abrir de novo a lista para atualizar) › \"Valores\"",
+      "ve": "\"5 de jan. de 2027 a 9 de jan. de 2027 · 4 diárias\"; \"Diárias 4 × R$ 120,00 R$ 480,00\", \"Banho R$ 60,00\", \"Total R$ 540,00\", \"Sinal R$ 162,00\", \"Pago R$ 126,00\", \"Falta pagar R$ 414,00.\"",
+      "print": "h06-03-app-4-diarias",
+      "recorte": null
+    },
+    {
+      "lado": "P",
+      "faz": "\"Cancelar reserva\" › \"Motivo\" \"Viagem cancelada\"",
+      "ve": "Gaveta \"Cancelar a reserva\" com \"cancelamento sem custo até 7 dias antes da entrada\" e só o campo \"Motivo\" (opções: \"Responsável desistiu\", \"Viagem cancelada\", \"Animal doente\", \"Hotel sem vaga\", \"Preço\", \"Outro motivo\").",
+      "print": "h06-04-cancelar-viagem-cancelada",
+      "recorte": {
+        "x": 960,
+        "y": 0,
+        "w": 480,
+        "h": 900
+      }
+    },
+    {
+      "lado": "P",
+      "faz": "\"Cancelar reserva\" (o botão da gaveta)",
+      "ve": "\"Reserva cancelada a 28 dias da entrada: o sinal é reembolsável. Acerte no balcão.\" (o número de dias depende do dia do teste); selo \"Cancelada\"; linha \"Cancelada\" com a hora e \"Viagem cancelada\"; só sobra o botão \"Conta\".",
+      "print": "h06-05-cancelada-sinal-reembolsavel",
+      "recorte": {
+        "x": 290,
+        "y": 0,
+        "w": 1150,
+        "h": 720
+      }
+    },
+    {
+      "lado": "P",
+      "faz": "\"Conta\" (espere \"Atualizando a conta…\" sumir)",
+      "ve": "\"Reserva cancelada com R$ 126,00 pago. Devolver, reter ou deixar como crédito?\" com \"Devolver\", \"Reter\" e \"Virar crédito\"; a conta passa a ter só \"Valor pago da reserva cancelada R$ 126,00\" (\"Total R$ 126,00\", \"Recebido R$ 126,00\", \"Falta receber R$ 0,00\").",
+      "print": "h06-06-conta-o-que-fazer-com-o-sinal",
+      "recorte": {
+        "x": 930,
+        "y": 0,
+        "w": 510,
+        "h": 480
+      }
+    },
+    {
+      "lado": "P",
+      "faz": "\"Devolver\" › \"Motivo do estorno\" (já vem \"Reserva cancelada: sinal devolvido ao cliente.\") › \"Estornar e devolver\"",
+      "ve": "Antes de confirmar: \"O pagamento de R$ 126,00 (Pix) é estornado e a conta fica sem o sinal. Devolva R$ 126,00 ao cliente.\" Depois: \"Pagamento estornado. Devolva R$ 126,00 ao cliente.\", \"A conta desta reserva foi cancelada.\" e \"Conta nº 118 · Hotel · Cancelada R$ 0,00\". Na reserva, em \"Pagamentos\": \"Baixou R$ 126,00 … Estorno feito na conta 118 do financeiro.\"",
+      "print": "h06-07-sinal-devolvido",
+      "recorte": {
+        "x": 930,
+        "y": 0,
+        "w": 510,
+        "h": 300
+      }
+    },
+    {
+      "lado": "A",
+      "faz": "qa-bruna: \"Reservas de hotel\" › \"Próximas\" › a reserva (abrir de novo a lista)",
+      "ve": "Na lista e na reserva, \"Cancelada\"; \"Valores\" com \"Total R$ 540,00\", \"Sinal R$ 162,00\", \"Pago R$ 0,00\" e \"Tudo pago.\". Não há frase sobre o sinal devolvido.",
+      "print": "h06-08-app-cancelada",
+      "recorte": null
+    }
+  ],
+  "naoConferido": [
+    "push no celular: a mudança e o cancelamento não geraram aviso no sino da qa-bruna (conferido pela lista de avisos da conta)",
+    "\"Reter\" e \"Virar crédito\" (só \"Devolver\" foi feito)"
+  ],
+  "obs": "A gaveta de cancelar só pede o motivo; o que fazer com o sinal pago aparece depois, na \"Conta\" da reserva cancelada (Devolver, Reter, Virar crédito). Ao esticar a reserva o sinal sobe (30% do novo total) e a reserva confirmada mostra \"Pago abaixo do sinal\" sem deixar de ser \"Confirmada\". Para conferir: na reserva cancelada e já devolvida, o Orçamento do portal continua com \"saldo R$ 540,00\" e o selo \"Pago abaixo do sinal\", e o app mostra \"Pago R$ 0,00\" com \"Tudo pago.\" — números de reserva viva em uma reserva cancelada; parece texto a rever (não impede nada). O app não recebe aviso da mudança nem do cancelamento.",
+  "resultado": "PASSOU"
+}

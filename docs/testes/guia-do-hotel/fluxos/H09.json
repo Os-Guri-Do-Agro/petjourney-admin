@@ -1,0 +1,75 @@
+{
+  "id": "H09",
+  "titulo": "Check-in com o vermífugo e quem pode buscar",
+  "sub": "A reserva do Thor nasce no balcão, o sinal confirma, o vermífugo (que trava a entrada) é registrado com a foto e o check-in abre a estadia; o app do responsável mostra o Thor no hotel.",
+  "contas": "Portal: portal-demo · App: luis.qa.tutor (Thor)",
+  "antes": "A casa está vazia (Hotel › Hoje › \"Hóspedes\" sem ninguém) e o Thor não tem reserva: a reserva é criada no passo 1, com entrada hoje e saída amanhã. A Suíte 3 está livre hoje e amanhã. O Vermífugo do Thor aparece \"Não apresentado\" (o comprovante do preparo foi anulado no fim). Tenha à mão uma foto qualquer de até 30 MB para o comprovante. Este é o primeiro fluxo da estadia do Thor: H10, H11, H12, H13, H15 e H14 vêm em seguida, nessa ordem, com o Thor ainda na casa.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Hotel › \"Reservas\" › \"Nova reserva\": Hóspede \"Thor\" (escolha \"Thor · Luís QA Tutor\"), no calendário de \"Período\" toque hoje e amanhã, deixe \"Hora da entrada\" e \"Hora da saída\" como estão (08:00 e 12:00), \"Acomodação\" › \"Suíte 3\" › \"Criar reserva\".",
+      "ve": "Antes de criar, o resumo \"De 8 de dez., 08:00 a 9 de dez., 12:00 · 1 diária · total R$ 120,00, sinal R$ 36,00\" (com as datas do dia). Depois, a reserva abre com \"Pendente há 0 horas, à espera do sinal. Não expira sozinha.\" e o selo \"Pendente\".",
+      "print": "h09-01-nova-reserva",
+      "recorte": { "x": 800, "y": 0, "w": 640, "h": 900 }
+    },
+    {
+      "lado": "P",
+      "faz": "Na reserva › \"Registrar pagamento\" › \"Total pago até agora\" 36,00 › \"Como\" \"Pix\" (\"Conta onde o dinheiro cai\" fica \"Conta bancária\") › \"Registrar\".",
+      "ve": "\"Entra agora R$ 36,00\" na gaveta. Depois, \"Pagamento registrado.\", o selo muda para \"Confirmada\", em \"Orçamento\" \"pago R$ 36,00 · saldo R$ 84,00\" e aparece o botão \"Fazer check-in\".",
+      "print": "h09-02-sinal-pix",
+      "recorte": { "x": 960, "y": 0, "w": 480, "h": 900 }
+    },
+    {
+      "lado": "P",
+      "faz": "Na reserva, \"Documentação\" › Thor › \"Vermífugo\" › \"Registrar comprovante\": \"Data da aplicação ou da emissão\" no calendário (um dia dos últimos 6 meses; no preparo, dia 1 do mês), \"Foto ou PDF\" › \"Escolher arquivo\" (a foto), \"Referência\" \"Lote 4471\" › \"Registrar\".",
+      "ve": "A gaveta \"Vermífugo de Thor\" avisa \"Esta exigência impede a entrada: sem o arquivo, o comprovante não conta. Foto em JPG, PNG ou WEBP até 30 MB, ou PDF até 8 MB.\" Os dias depois de hoje ficam apagados no calendário. Depois, Thor passa de \"Falta documento\" a \"Pode entrar\" e o Vermífugo fica \"Em dia\" com \"vale até\" 6 meses depois da data.",
+      "print": "h09-03-comprovante-vermifugo",
+      "recorte": { "x": 960, "y": 0, "w": 480, "h": 900 }
+    },
+    {
+      "lado": "P",
+      "faz": "Na reserva, \"Quem pode buscar\" › \"Editar\" › \"Acrescentar pessoa\": \"Nome\" Marta Souza, \"Telefone\" 11987654321, \"Relação\" Irmã, \"Documento\" RG 12.345.678-9 › \"Salvar\".",
+      "ve": "\"Lista de quem pode buscar salva.\" e, em \"Quem pode buscar\", \"Marta Souza\" com \"Irmã · 11987654321 · documento final 6789\" (a reserva guarda só os 4 últimos caracteres).",
+      "print": "h09-04-documentos-e-quem-busca",
+      "recorte": { "x": 290, "y": 440, "w": 1130, "h": 400 }
+    },
+    {
+      "lado": "P",
+      "faz": "\"Fazer check-in\": \"Peso na entrada\" 18,4; \"Inspeção na entrada\" Chegou bem disposto, pelo limpo, sem feridas nem pulgas.; em \"Alimentação\" desligue \"Trouxe a própria ração\" (ração da casa), \"Porção\" 150, \"Horários\" 08:00, 18:00; \"Autorizações\" ligue Banho, Recreação em grupo, Foto em rede social e Atendimento veterinário de urgência; \"Contato de emergência\" Marta Souza, 11987654321, Irmã; \"Pertences\" › \"Acrescentar pertence\" duas vezes: Coleira azul e Cama.",
+      "ve": "No topo da gaveta, \"A documentação deixa entrar.\" e \"Carteirinha do app lida. · alergias no app: Dipirona\". O peso vira \"18,4 kg\" e a porção \"150 g\"; o contato de emergência vem preenchido com o responsável e pode ser trocado.",
+      "print": "h09-05-check-in-ficha",
+      "recorte": { "x": 736, "y": 0, "w": 704, "h": 900 }
+    },
+    {
+      "lado": "P",
+      "faz": "Na mesma gaveta › \"Fazer check-in\".",
+      "ve": "\"Check-in feito: a estadia começou.\", o selo \"Na casa\", a linha \"Estadias\" \"Thor · na casa\" e, no topo, os botões \"Mudar de baia\" e \"Fazer check-out\".",
+      "print": "h09-06-check-in-feito",
+      "recorte": { "x": 290, "y": 0, "w": 1150, "h": 780 }
+    },
+    {
+      "lado": "P",
+      "faz": "Hotel › \"Hoje\" › aba \"Hóspedes\" › toque o Thor.",
+      "ve": "\"Hoje 1 na casa\" e a linha \"Thor\" com \"Suíte 3 · Cachorro · sai 9 de dez., 12:00 · Em adaptação\" (saída de amanhã). Ao tocar, abre a estadia com \"A ficha da entrada\": \"Recebido por Portal Demo em ...\", o peso, \"ração da casa · 150 g · 08:00, 18:00\", as autorizações, o contato de emergência e os pertences \"1× Coleira azul\" e \"1× Cama\".",
+      "print": "h09-07-hospedes",
+      "recorte": { "x": 290, "y": 0, "w": 1150, "h": 260 }
+    },
+    {
+      "lado": "A",
+      "faz": "Início › cartão do Thor › seta do canto (abre o perfil) › \"Hospedagem\".",
+      "ve": "\"Hospedagem\" com o Thor escolhido e a linha \"Clínica e Hotel Demo\" \"No hotel desde 8 de dezembro\" (o dia de hoje). Ao tocar, a estadia com \"Notícias do hotel\" \"Ainda sem notícias do hotel.\" e \"Receber notícias\".",
+      "print": "h09-08-app-hospedagem",
+      "recorte": null
+    },
+    {
+      "lado": "A",
+      "faz": "Início › \"Minhas clínicas\" › \"Reservas de hotel\" › aba \"Próximas\".",
+      "ve": "\"Suíte · Clínica e Hotel Demo\", \"8 de dez. a 9 de dez. · 1 diária\" e o estado \"Hospedado\". Ao tocar: \"Entrada 8 de dez., 08:00 · Saída 9 de dez., 12:00\", \"Hospedado\", \"Sinal R$ 36,00\", \"Pago R$ 36,00\" e \"Falta pagar R$ 84,00.\"",
+      "print": "h09-09-app-reserva-hospedado",
+      "recorte": null
+    }
+  ],
+  "naoConferido": ["o push do check-in no celular", "\"Escolher arquivo\" do comprovante com uma foto grande, perto dos 30 MB (no preparo foi uma foto de 110 KB)"],
+  "obs": "O check-in só aparece com a reserva \"Confirmada\", e ela só confirma com o pago cobrindo o sinal: por isso o passo 2. Sem o comprovante do Vermífugo, o check-in fica travado (a exigência da casa bloqueia a entrada). A reserva diz \"De ... 08:00\" mesmo com o check-in à tarde; a estadia (Hóspedes e a ficha) mostra a hora real da entrada. No app, a reserva e a lista mostram o tipo \"Suíte\", sem o número nem o nome do Thor. Detalhe visual na gaveta do check-in: a linha de cada pertence (campo da quantidade e o X de tirar) passa um pouco da borda direita da gaveta em 1440 px. \"Como chegou\" na reserva é o canal da venda (Balcão), não o transporte do animal; a gaveta do check-in não pergunta como o animal chegou, só a inspeção na entrada.",
+  "resultado": "PASSOU"
+}

@@ -1,0 +1,61 @@
+{
+  "id": "H10",
+  "titulo": "A rotina do turno",
+  "sub": "Com o Thor na casa, a prancheta do dia: uma tarefa feita, outra não feita com motivo, a ronda resolvida, a proposta de rotina por regras aprovada, um ajuste só para ele e a passagem do turno.",
+  "contas": "Portal: portal-demo",
+  "antes": "O Thor está na casa desde o H09 (Suíte 3). O turno do hotel continua aberto de outro dia, com Portal Demo e vencido: a tela mostra \"O turno passou do fim\". A Enfermagem QA Vacina está com a função Enfermagem.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Hotel › \"Hoje\" › aba \"Rotina\". Olhe o cartão \"Turno\" à direita.",
+      "ve": "\"Turno\" com o turno de outro dia, de Portal Demo (no preparo, \"Manhã, das 08:21 às 13:00, com Portal Demo.\"; depois de uma rodada do guia, \"Tarde, das ... às 19:00\"), o botão \"Passar o turno\" e o aviso \"O turno passou do fim (...) e ainda não foi passado.\" Não há \"Assumir o turno\": ele só aparece quando não há turno aberto, e o vencido continua com Portal Demo, que segue registrando nele. Em \"Mais tarde\", as tarefas do Thor do dia (no preparo, \"Refeição 18:00\" com \"Suíte 3 · 150 g\" e \"Água 18:00\").",
+      "print": "h10-01-rotina-e-turno",
+      "recorte": { "x": 290, "y": 120, "w": 1130, "h": 580 }
+    },
+    {
+      "lado": "P",
+      "faz": "Na \"Refeição\" do Thor › \"Feito\". Se a tarefa ainda não chegou na hora, marque \"Sim, confirmo\", escreva na \"Observação\" Comeu tudo, sem pressa. › \"Feito\".",
+      "ve": "Antes da hora, a gaveta \"Refeição · Thor\" pergunta \"Foi feito antes da hora?\" com \"Sim, confirmo\" e \"Quando foi feito\" \"Agora\" ou \"Mais cedo\". Depois, o topo diz \"1 de 2 resolvidas\" e aparece \"Já resolvidas\" \"1 tarefa resolvida\".",
+      "print": "h10-02-feito-antes-da-hora",
+      "recorte": { "x": 960, "y": 0, "w": 480, "h": 900 }
+    },
+    {
+      "lado": "P",
+      "faz": "Na \"Água\" do Thor › \"Não feito\": \"O que houve\" \"Recusou\", \"Por quê\" \"Recusou\", \"Observação\" Não quis beber; o pote continua cheio desde a tarde. › \"Recusou\". Se a gaveta pedir, marque \"Sim, confirmo\" em \"Foi feito antes da hora?\" e toque \"Recusou\" de novo.",
+      "ve": "\"Por quê\" lista \"Recusou\", \"Não comeu\", \"Animal doente\", \"Sem condição do tempo\", \"Ordem do responsável\", \"Ordem veterinária\" e \"Outro\". Antes da hora, a gaveta só pede o \"Sim, confirmo\" depois do primeiro toque. Depois, \"2 de 2 resolvidas\".",
+      "print": "h10-03-nao-feito-com-motivo",
+      "recorte": { "x": 960, "y": 0, "w": 480, "h": 900 }
+    },
+    {
+      "lado": "P",
+      "faz": "\"Dia inteiro\" › em \"Já resolvidas\" › \"Ver\": a ronda do horário.",
+      "ve": "A ronda \"Refeição 18:00 1 de 1\" com \"Feita por Portal Demo às 16:30\" e \"Comeu tudo, sem pressa.\"; a ronda \"Água 18:00 1 de 1\" com o selo \"Recusou\", \"Suíte 3 · Recusou, Portal Demo\" e a observação; cada uma com \"Desfazer\". Em \"Mais tarde\", a próxima ronda do Thor (\"Água 22:00\").",
+      "print": "h10-04-ronda-resolvida",
+      "recorte": { "x": 290, "y": 0, "w": 1130, "h": 840 }
+    },
+    {
+      "lado": "P",
+      "faz": "Em \"Hóspedes\" (à direita) › Thor › na estadia, \"Rotina deste hóspede\" › \"Ver a proposta\" › deixe marcada a sugestão › \"Aprovar a sugestão\".",
+      "ve": "\"Proposta de rotina\" com \"O sistema não propõe medicação nem muda refeição: isso é com o responsável.\", em \"Já vale\" \"Água · 07:00, 12:00, 18:00, 22:00\" e \"Higiene · 09:00, 16:00\" (\"Da rotina da casa\") e \"Refeição · 08:00, 18:00\" (\"Da ficha da estadia\"); em \"Sugestões\" \"Higiene · 08:00, 09:00, 16:00\" com o porquê \"Inspeção de entrada: Chegou bem disposto, pelo limpo, sem feridas nem pulgas.\" Depois, \"1 sugestão aprovada.\" e a Higiene com o selo \"Ajustado\" e \"Da proposta · Portal Demo\".",
+      "print": "h10-05-proposta-de-rotina",
+      "recorte": { "x": 896, "y": 0, "w": 544, "h": 900 }
+    },
+    {
+      "lado": "P",
+      "faz": "Na linha \"Água\" › lápis \"Ajustar a rotina\": \"Como\" \"Outros horários\", \"Horários\" 07:00, 10:00, 13:00, 16:00, 19:00, 22:00, \"Motivo\" Recusou a água das 18:00; oferecer mais vezes, em pouca quantidade. › \"Salvar\".",
+      "ve": "A gaveta avisa \"O ajuste vale só para este hóspede e troca a lista inteira do item, ou o suspende.\" Depois, \"Rotina do hóspede ajustada.\", a Água com \"Ajustado\", os 6 horários, o motivo e \"Voltar à da casa\". Na prancheta, a próxima água do Thor vira a das 19:00.",
+      "print": "h10-06-ajuste-so-do-thor",
+      "recorte": { "x": 290, "y": 40, "w": 1130, "h": 480 }
+    },
+    {
+      "lado": "P",
+      "faz": "Hotel › \"Hoje\" › \"Rotina\" › \"Passar o turno\": \"Quem recebe o turno\" (a única opção é \"Enfermagem QA Vacina\"), \"Nota da passagem\" com o resumo (o que o Thor comeu, a água recusada, o ajuste) › \"Passar o turno\".",
+      "ve": "Esperado: o turno passa para quem recebe e o cartão mostra o turno novo. Aconteceu: \"Acesso negado a este recurso\" na gaveta e o turno continua com Portal Demo. A lista oferece a Enfermagem QA Vacina, mas a função Enfermagem não cuida da rotina do hotel, e a casa não tem outra pessoa que cuide. A passagem que funciona está no H15, com ela na função Cuidador.",
+      "print": "h10-07-passar-o-turno",
+      "recorte": { "x": 960, "y": 0, "w": 480, "h": 420 }
+    }
+  ],
+  "naoConferido": ["a passagem do turno com a casa tendo outra pessoa que cuida da rotina (conferida no H15)"],
+  "obs": "A proposta de rotina é feita por regras, não por IA: a higiene extra vem de palavras da inspeção de entrada (sujeira, barro, pulga, carrapato). Ela casa a palavra inteira e não entende negação: \"sem feridas nem pulgas\" também puxa a sugestão. Como nada vale antes de aprovar, não trava nada, mas vale saber. As tarefas antes da hora pedem \"Foi feito antes da hora?\"; no \"Não feito\" a pergunta só aparece depois do primeiro toque em \"Recusou\". O cartão do turno vencido mostra só as horas (\"Manhã, das 08:21 às 13:00\"), sem dizer que o turno é de outro dia (no preparo, de 4 de dez.). Bug: na \"Passar o turno\", a lista oferece quem não pode receber (a função Enfermagem não tem a rotina do hotel) e a resposta é o genérico \"Acesso negado a este recurso\", sem dizer por quê.",
+  "resultado": "PARCIAL: tarefas feita e não feita, ronda, proposta aprovada e ajuste passaram; \"Passar o turno\" para a única pessoa da lista deu \"Acesso negado a este recurso\" (a função Enfermagem não cuida do hotel e a lista a oferece mesmo assim)"
+}

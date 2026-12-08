@@ -1,0 +1,43 @@
+{
+  "id": "H18",
+  "titulo": "O que pede ação no Início e os avisos do hotel",
+  "sub": "O Início junta o que o hotel tem em aberto e leva à tela certa; os avisos da equipe trazem cada pedido de hospedagem que chegou.",
+  "contas": "Portal: portal-demo",
+  "antes": "Depois dos fluxos de pedidos (H02 a H04), que geram os avisos. O que aparece em \"O que pede ação\" depende do que estiver em aberto na casa: no preparo, a reserva da Fubá do fluxo H08 (entrada hoje, sem sinal e sem o vermífugo) e uma reserva antiga da Fubá de 10/12, também sem sinal.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "\"Início\" › \"O que pede ação\" › grupo \"Hotel\"",
+      "ve": "As pendências do hotel com o tom de cada uma: \"2 chegadas sem a documentação em dia\" (\"Urgente\", \"Reservas\") e \"2 reservas esperando o sinal\" (\"Urgente\", \"Reservas\"). No preparo também apareceu \"Parte das pendências não pôde ser conferida.\" com \"Tentar de novo\".",
+      "print": "h18-01-pede-acao-hotel",
+      "recorte": null
+    },
+    {
+      "lado": "P",
+      "faz": "Clicar em \"2 reservas esperando o sinal\"",
+      "ve": "Abre Hotel › \"Reservas\" › \"Lista\", com as reservas \"Pendente\" e \"Sem sinal\" na lista.",
+      "print": "h18-02-reservas-pendentes",
+      "recorte": {
+        "x": 290,
+        "y": 120,
+        "w": 1150,
+        "h": 680
+      }
+    },
+    {
+      "lado": "P",
+      "faz": "\"Avisos\" (no pé do menu)",
+      "ve": "Um \"Novo pedido de hospedagem\" para cada pedido dos fluxos 2 a 4: \"Um responsável pediu uma hospedagem pelo app ou pelo link do hotel. Veja os pedidos no hotel.\" com \"Não lido\".",
+      "print": "h18-03-avisos",
+      "recorte": {
+        "x": 1010,
+        "y": 0,
+        "w": 430,
+        "h": 900
+      }
+    }
+  ],
+  "naoConferido": [],
+  "obs": "\"Parte das pendências não pôde ser conferida.\" é a lacuna H2 da API, conhecida desde 04/12: o contador de ocorrência sem contato volta vazio do servidor. O atalho \"reservas esperando o sinal\" abre a lista em \"Todas\", sem o filtro \"Pendente\", e ela mistura encerradas e confirmadas: procure os selos \"Pendente\" e \"Sem sinal\". Clicar num aviso só marca como lido, não abre os pedidos. A hora dos avisos sai no relógio do computador (Cuiabá), uma hora antes do relógio da casa.",
+  "resultado": "PARCIAL: as pendências do hotel aparecem e levam às reservas, e os avisos chegam; uma parte das pendências não pôde ser conferida (lacuna H2 da API), o atalho não filtra as pendentes e o aviso não abre os pedidos."
+}

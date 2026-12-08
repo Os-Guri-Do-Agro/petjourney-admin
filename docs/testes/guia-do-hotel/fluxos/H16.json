@@ -1,0 +1,84 @@
+{
+  "id": "H16",
+  "titulo": "A rotina padrão da casa chega ao hóspede",
+  "sub": "A casa liga uma tarefa para todos os hóspedes: a prévia diz quantas tarefas nascem, a publicação põe a tarefa na rotina do Thor e o desfazer tira.",
+  "contas": "Portal: portal-demo",
+  "antes": "O Thor na casa (desde o fluxo H09). A rotina padrão está com a Pesagem desligada. Escolha um horário que ainda não passou hoje (no preparo, 19:00) e faça o fluxo até o desfazer: a publicação vale para todos os hóspedes da casa.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Hotel › \"A casa\" › \"Rotina padrão\": em \"Pesagem\", ligar a chave e escrever no campo \"Horários\" um horário que ainda não passou hoje (\"19:00\")",
+      "ve": "\"Ligado\" e o horário no campo; no pé aparecem \"Descartar mudanças\" e \"Ver a prévia\".",
+      "print": "h16-01-pesagem-ligada",
+      "recorte": {
+        "x": 300,
+        "y": 640,
+        "w": 1110,
+        "h": 260
+      }
+    },
+    {
+      "lado": "P",
+      "faz": "\"Ver a prévia\"",
+      "ve": "\"Nascem 1, saem 0, ficam 8. 1 mudança cai hoje.\" (com um hóspede na casa) e o botão vira \"Publicar\".",
+      "print": "h16-02-previa",
+      "recorte": {
+        "x": 300,
+        "y": 640,
+        "w": 1110,
+        "h": 260
+      }
+    },
+    {
+      "lado": "P",
+      "faz": "\"Publicar\"",
+      "ve": "\"Rotina publicada. A prancheta já mostra os horários novos.\" e, no topo, a versão nova com \"9 tarefas por hóspede por dia.\" e o botão \"Desfazer a última publicação\".",
+      "print": "h16-03-publicada",
+      "recorte": {
+        "x": 280,
+        "y": 0,
+        "w": 1160,
+        "h": 210
+      }
+    },
+    {
+      "lado": "P",
+      "faz": "Hotel › \"Hoje\" › \"Rotina\" › \"Dia inteiro\"",
+      "ve": "\"Pesagem\" no horário escolhido, \"0 de 1\", com o Thor e os botões \"Não feito\" e \"Feito\".",
+      "print": "h16-04-pesagem-na-rotina",
+      "recorte": {
+        "x": 300,
+        "y": 580,
+        "w": 1120,
+        "h": 320
+      }
+    },
+    {
+      "lado": "P",
+      "faz": "\"A casa\" › \"Rotina padrão\" › \"Desfazer a última publicação\"",
+      "ve": "\"A rotina volta aos horários de antes da última publicação. Só dá para desfazer uma vez.\" com \"Cancelar\" e \"Desfazer\".",
+      "print": "h16-05-desfazer",
+      "recorte": {
+        "x": 290,
+        "y": 0,
+        "w": 1150,
+        "h": 230
+      }
+    },
+    {
+      "lado": "P",
+      "faz": "\"Desfazer\"; depois Hotel › \"Hoje\" › \"Rotina\" › \"Dia inteiro\"",
+      "ve": "\"Publicação desfeita. A rotina voltou aos horários anteriores.\" e o topo com \"8 tarefas por hóspede por dia.\"; a Pesagem sai da rotina do Thor.",
+      "print": "h16-06-sem-pesagem",
+      "recorte": {
+        "x": 290,
+        "y": 130,
+        "w": 760,
+        "h": 770
+      }
+    }
+  ],
+  "naoConferido": [],
+  "obs": "Desfazer não apaga a versão: publica outra igual à de antes (no preparo, a versão 3 ligou a Pesagem e a 4 desfez). \"O passado não se reescreve\": a publicação só muda o que ainda não aconteceu hoje e amanhã, por isso o horário precisa estar à frente. No preparo, algumas tarefas mostraram o Thor duas vezes (\"1 de 2\") porque ele teve duas estadias no mesmo dia; com uma estadia só, cada tarefa tem um Thor.",
+  "resultado": "PASSOU"
+}

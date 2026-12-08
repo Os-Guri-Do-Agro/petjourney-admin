@@ -1,0 +1,68 @@
+{
+  "id": "H04",
+  "titulo": "Pedido pelo link do hotel, sem conta",
+  "sub": "Quem não tem o app pede hospedagem pela página pública do hotel; o balcão aceita no portal e a página de acompanhamento mostra a reserva.",
+  "contas": "Portal: portal-demo · Site: sem conta (navegador em 1440×900)",
+  "antes": "Abra a página do hotel à mão: https://dev.petjourney.health/reservar/clinica-e-hotel-demo (o botão do portal leva à produção, passo 1). O aceite de um pedido pelo link cria sempre um cliente e um paciente novos, mesmo com o telefone repetido (não liga a cliente existente por nome, telefone ou e-mail): pode usar o mesmo telefone, mas mude o nome do pet a cada rodada (no preparo, \"Paçoca Link QA 2\"; use \"Paçoca Link QA 3\" e assim por diante) para achar o certo. No fim, cancele a reserva criada (veja o \"obs\"). O link aceita até 5 pedidos por rede a cada 10 minutos. As suítes estão livres de 26/12 a 28/12.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Hotel › \"Reservas\" › aba \"Pedidos\" › \"Esperando resposta\" (vazio) › \"Copiar o link\" (ou \"Abrir a página\")",
+      "ve": "O aviso \"Link copiado\". Esperado: https://dev.petjourney.health/reservar/clinica-e-hotel-demo. No preparo o endereço foi \"https://petjourney.health/reservar/clinica-e-hotel-demo\" (produção), que mostra \"Página não encontrada\": abra o endereço de dev à mão. Os dois botões só aparecem com a aba \"Esperando resposta\" vazia.",
+      "print": "h04-01-link-do-hotel",
+      "recorte": { "x": 290, "y": 140, "w": 1150, "h": 700 }
+    },
+    {
+      "lado": "S",
+      "faz": "Na página do hotel › \"Pedir hospedagem\" › \"PASSO 1 DE 4\" \"Datas e animais\": \"Entrada\" daqui a 18 dias (26/12), \"Saída\" 2 dias depois (28/12), \"Quantos animais?\" 1, \"Espécie\" \"Cachorro\", \"Porte\" \"Médio\" › \"Ver disponibilidade\"",
+      "ve": "\"Peça sem criar conta. O hotel responde em até 3 h, no horário do balcão.\"; sob a entrada \"A partir das 08:00\" e sob a saída \"A partir das 12:00\" (ver obs).",
+      "print": "h04-02-site-datas-e-animal",
+      "recorte": { "x": 440, "y": 73, "w": 560, "h": 570 }
+    },
+    {
+      "lado": "S",
+      "faz": "\"PASSO 2 DE 4\" \"Acomodação\" › \"Suíte\" › \"Continuar\"",
+      "ve": "\"Entrada sábado, 26 de dezembro, às 08:00. Saída segunda-feira, 28 de dezembro, às 12:00. 2 diárias.\"; \"Suíte\" \"A partir de R$ 240,00\"; \"O hotel escolhe a acomodação\"; \"Aceito que o hotel mude a entrada e a saída em um dia, se precisar.\"; \"Sinal de 30% para confirmar. Cancelamento sem custo até 7 dias antes da entrada.\"; \"O valor é estimado. O valor final vem quando o hotel aceitar.\"",
+      "print": "h04-03-site-acomodacao",
+      "recorte": { "x": 440, "y": 73, "w": 560, "h": 470 }
+    },
+    {
+      "lado": "S",
+      "faz": "\"PASSO 3 DE 4\" \"Seus dados\": \"Seu nome\" Responsável Link QA, \"Telefone com DDD\" 11987650812, \"E-mail (opcional)\" vazio, \"Nome do pet\" Paçoca Link QA 2 (mude o número a cada rodada), \"Serviços extras (opcional)\" \"Banho\", \"Observação para o hotel (opcional)\" QA guia do hotel (link) › \"Continuar\"",
+      "ve": "\"Ex.: (65) 99123-4567\" sob o telefone, \"Só para receber o link e a resposta.\" sob o e-mail, \"Banho\" \"R$ 60,00\" marcado e \"Até 500 caracteres. Só o hotel lê.\"",
+      "print": "h04-04-site-seus-dados",
+      "recorte": { "x": 440, "y": 73, "w": 560, "h": 700 }
+    },
+    {
+      "lado": "S",
+      "faz": "\"PASSO 4 DE 4\" \"Confira o pedido\" › \"Enviar pedido\"",
+      "ve": "Antes de enviar, a conferência com \"Clínica e Hotel Demo\", \"sábado, 26 de dezembro, às 08:00\", \"segunda-feira, 28 de dezembro, às 12:00\", \"Suíte\", \"Paçoca Link QA 2 (Cachorro, Médio)\", \"Banho\", \"Responsável Link QA · 11987650812\" e \"QA guia do hotel (link)\" (a verificação de robô corre por trás, sem quadro para clicar). Depois: \"Pedido enviado\", \"Sujeito à confirmação do hotel.\", \"O hotel responde até quarta-feira, 9 de dezembro, às 08:09.\" (3 h de balcão: o pedido saiu às 17:09 e o balcão fecha às 20:00), \"Guarde o link do pedido\" \"É por ele que você acompanha a resposta e pode desistir do pedido.\", o link e os botões \"Copiar link\" e \"Abrir o acompanhamento\". No preparo o link foi https://petjourney.health/reserva/... (produção): para acompanhar, troque o começo por https://dev.petjourney.health (ver obs).",
+      "print": "h04-05-site-pedido-enviado",
+      "recorte": { "x": 440, "y": 385, "w": 560, "h": 375 }
+    },
+    {
+      "lado": "P",
+      "faz": "Aba \"Pedidos\" › \"Esperando resposta\" › linha \"Paçoca Link QA 2\" › \"Responder\" › \"Aceitar\" › em \"ONDE VAI FICAR\" deixe \"Suíte 1\" (já vem escolhida) › \"Reservar Suíte 1\"",
+      "ve": "A linha com \"responder até 9 de dez., 08:09\" e \"De 26 de dez., 08:00 a 28 de dez., 12:00 · 2 diárias · Suíte · Pelo link do hotel · Responsável Link QA\". Na gaveta \"Pedido de Paçoca Link QA 2\": \"Paçoca Link QA 2 · Cachorro · Médio\", \"Escolheu: Suíte · 3 livres agora\", \"Banho\", \"Quem pede\" \"Responsável Link QA · 5511987650812 · Pelo link do hotel\", \"Observação\" \"QA guia do hotel (link)\", as três suítes a \"R$ 240,00\" e \"total R$ 300,00, sinal R$ 90,00\". Ao reservar (leva alguns segundos): \"Paçoca Link QA 2: reserva em Suíte 1, De 26 de dez., 08:00 a 28 de dez., 12:00. Quem pediu foi avisado; falta o sinal.\" com \"Ver a reserva\", e \"Nenhum pedido esperando resposta\".",
+      "print": "h04-06-aceitar-pedido-do-link",
+      "recorte": null
+    },
+    {
+      "lado": "S",
+      "faz": "Abra (ou recarregue) a página de acompanhamento: https://dev.petjourney.health/reserva/ seguido do código do link do passo 5",
+      "ve": "\"Clínica e Hotel Demo\", \"Pedido aceito\", \"O hotel aceitou o pedido e abriu a reserva.\", \"Entrada\" \"sábado, 26 de dezembro, às 08:00\", \"Saída\" \"segunda-feira, 28 de dezembro, às 12:00\", \"Diárias\" 2, \"Acomodação\" \"Suíte\", \"Animais\" \"Paçoca Link QA 2\", \"Serviços extras\" \"Banho\", \"Reserva\" \"Aguardando o sinal\", \"Total\" \"R$ 300,00\", \"Sinal\" \"R$ 90,00\", \"Pedido feito em\" \"terça-feira, 8 de dezembro\" e \"Falar com o hotel\" com \"Ligar (11) 99999-0000\" e \"WhatsApp\".",
+      "print": "h04-07-site-pedido-aceito",
+      "recorte": { "x": 440, "y": 90, "w": 560, "h": 625 }
+    },
+    {
+      "lado": "P",
+      "faz": "\"Ver a reserva\" (ou Reservas › aba \"Reservas\" › \"Paçoca Link QA 2\") › depois Clínica › \"Pacientes\" › busque \"Paçoca Link\"",
+      "ve": "A reserva \"Paçoca Link QA 2\" \"De 26 de dez., 08:00 a 28 de dez., 12:00 · Suíte 1\", \"Pendente há 0 horas, à espera do sinal. Não expira sozinha.\", \"Pendente\", \"Como chegou\" \"Link do hotel\", \"1× Banho · R$ 60,00\", \"Responsável\" \"Responsável Link QA · 5511987650812\" e \"Orçamento\" \"Total R$ 300,00 · sinal R$ 90,00 · pago R$ 0,00 · saldo R$ 300,00\". Em Pacientes, \"1 paciente encontrado\": \"Paçoca Link QA 2\" \"Cachorro\", responsável \"Responsável Link QA\" \"(11) 98765-0812\" (o cliente e o paciente que o aceite criou).",
+      "print": "h04-08-reserva-do-link",
+      "recorte": { "x": 290, "y": 0, "w": 1150, "h": 720 }
+    }
+  ],
+  "naoConferido": ["o envio pelo site de dev publicado (ainda sem o captcha novo; os passos 2 a 5 e 7 rodaram no site do develop, na máquina)", "o e-mail ao visitante (o pedido foi sem e-mail)", "desistir do pedido pelo link (o H03 desiste pelo app)"],
+  "obs": "Para repetir, desfaça no portal: na reserva, \"Cancelar reserva\" › \"Motivo\": \"Viagem cancelada\" › \"Cancelar reserva\" (aparece \"Reserva cancelada a 18 dias da entrada: o sinal é reembolsável. Acerte no balcão.\"; sem sinal pago, \"Conta\" diz \"Esta reserva foi cancelada e não tem conta.\" e não há o que devolver). O cliente e o paciente criados ficam. Problemas do preparo: 1) No portal de dev, \"Copiar o link\" e \"Abrir a página\" levam ao site de produção (https://petjourney.health/reservar/clinica-e-hotel-demo), que responde \"Página não encontrada\". O link de acompanhamento que a API devolve ao enviar (e o botão \"Abrir o acompanhamento\") também aponta para a produção (https://petjourney.health/reserva/...): falta apontar o ambiente de dev para o site de dev. 2) O site de dev publicado ainda recusa o envio: o quadro da Cloudflare (modo de teste) diz \"Sucesso!\", mas a API responde 400 CAPTCHA_INVALIDO e a tela volta a pedir \"Confirme que você não é um robô.\". O develop do site já tem o captcha novo (commit 0580ad3), mas tem commits sem push desde 04/12; quando o site subir, o fluxo passa. Os prints do site são do develop rodando na máquina (a tela é a mesma do develop). Outros pontos: depois de cancelada a reserva, a página de acompanhamento continua com \"Pedido aceito\" e \"O hotel aceitou o pedido e abriu a reserva.\", só a linha \"Reserva\" muda para \"Cancelada\"; na página pública, a saída diz \"A partir das 12:00\" (o app e o portal dizem \"até as 12:00\"); o selo \"Aberto agora, fecha às 22:00\" segue o horário da clínica, não o balcão do hotel (08:00 às 20:00); o campo de telefone não põe máscara (fica 11987650812), e a reserva e a gaveta do pedido mostram \"5511987650812\", enquanto Pacientes mostra \"(11) 98765-0812\". Os prints do site foram tirados em 1440×900, mais legível que no celular.",
+  "resultado": "PARCIAL: duas falhas de ambiente. O link do hotel no portal de dev (e o link de acompanhamento) leva à produção, que dá \"Página não encontrada\", e o site de dev publicado ainda não tem o captcha novo, então recusa o envio (400 CAPTCHA_INVALIDO). Com o site do develop rodando na máquina, o resto passou: pedido enviado, chegada no portal \"Pelo link do hotel\", aceite na Suíte 1, acompanhamento com \"Pedido aceito\", reserva \"Link do hotel\" e o cliente e o paciente novos"
+}

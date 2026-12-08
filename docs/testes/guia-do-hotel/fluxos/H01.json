@@ -1,0 +1,61 @@
+{
+  "id": "H01",
+  "titulo": "O que a casa configura aparece no pedido do app",
+  "sub": "Ligar um serviço e criar uma temporada no portal muda o que o responsável vê ao pedir hospedagem no app; desfazer devolve o preço de antes.",
+  "contas": "Portal: portal-demo · App: qa-rafael (Nino, cachorro médio)",
+  "antes": "A casa está como o guia espera: Tosa \"Fora de venda\" (R$ 55,00 por diária), nenhuma temporada, Banho R$ 60,00 à venda, tarifa Padrão (médio R$ 120,00). As datas deste fluxo são fixas (26/12 a 28/12) porque a temporada vale de 24/12 a 02/01; se for testar depois de 24/12, escolha datas dentro da temporada. Não rode no meio do H02 (com a Tosa ligada ela aparece no pedido do Nino). O fluxo termina com a casa como começou.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Hotel › \"A casa\" › aba \"Serviços\" › na linha \"Tosa\" (\"Fora de venda\", \"R$ 55,00 · Por diária\") › \"Voltar a vender\"",
+      "ve": "A etiqueta \"Fora de venda\" some e o botão vira \"Tirar de venda\". A resposta pode levar alguns segundos, sem nada girando.",
+      "print": "h01-01-tosa-a-venda",
+      "recorte": { "x": 290, "y": 120, "w": 1150, "h": 340 }
+    },
+    {
+      "lado": "P",
+      "faz": "Aba \"Temporadas\" › \"Nova temporada\" › \"Nome da temporada\": Festas QA › \"DE\": dezembro, 24 › \"ATÉ\": janeiro, 2 › \"Acréscimo\": 20 % (já vem) › \"Salvar\"",
+      "ve": "Na gaveta, \"De 24/12 a 02/01 · Esta faixa atravessa a virada do ano.\" e \"Percentual sobre a diária da tabela, e não uma segunda tabela.\" Depois de salvar, a lista mostra \"Festas QA\" e \"De 24/12 a 02/01 · +20% na diária\".",
+      "print": "h01-02-nova-temporada",
+      "recorte": { "x": 950, "y": 0, "w": 490, "h": 540 }
+    },
+    {
+      "lado": "A",
+      "faz": "qa-rafael: Minhas clínicas › \"Clínica e Hotel Demo\" › \"Pedir hospedagem\" › \"Nino\" › \"Entrada\" 26/12 › \"Confirmar\" › \"Saída\" 28/12 › \"Confirmar\". Não envie.",
+      "ve": "Em \"Onde\", \"Suíte\" com \"3 ou mais livres · a partir de R$ 288,00\" (2 diárias de R$ 120,00 com +20%). Em \"Serviços\", \"Banho · R$ 60,00\" e \"Tosa · R$ 55,00 por diária\".",
+      "print": "h01-03-onde-e-servicos-com-temporada",
+      "recorte": null
+    },
+    {
+      "lado": "A",
+      "faz": "Role até o fim da tela de pedir. Depois volte pela seta, sem enviar.",
+      "ve": "\"O hotel pede\" \"Vermífugo\" e \"Sinal de 30% para confirmar; cancelando com 7 dias de antecedência, o sinal volta.\" No pé, \"Sujeito à confirmação do hotel.\"",
+      "print": "h01-04-politica-do-sinal",
+      "recorte": null
+    },
+    {
+      "lado": "P",
+      "faz": "Aba \"Temporadas\" › na linha \"Festas QA\", a lixeira (\"Apagar Festas QA\")",
+      "ve": "Apaga direto, sem pedir confirmação: \"Nenhuma temporada cadastrada\".",
+      "print": "h01-05-sem-temporada",
+      "recorte": { "x": 290, "y": 120, "w": 1150, "h": 400 }
+    },
+    {
+      "lado": "P",
+      "faz": "Aba \"Serviços\" › na linha \"Tosa\" › \"Tirar de venda\"",
+      "ve": "\"Tosa\" volta com \"Fora de venda\" e o botão \"Voltar a vender\".",
+      "print": "h01-06-tosa-fora-de-venda",
+      "recorte": { "x": 290, "y": 120, "w": 1150, "h": 340 }
+    },
+    {
+      "lado": "A",
+      "faz": "Abra de novo \"Pedir hospedagem\" (os valores são lidos ao abrir a tela) › \"Nino\" › 26/12 a 28/12",
+      "ve": "\"Suíte\" volta a \"3 ou mais livres · a partir de R$ 240,00\" e em \"Serviços\" só \"Banho · R$ 60,00\".",
+      "print": "h01-07-sem-temporada-e-sem-tosa",
+      "recorte": null
+    }
+  ],
+  "naoConferido": [],
+  "obs": "O \"a partir de\" é o valor das diárias da estadia inteira (2 diárias), sem os serviços. A temporada não pede tarifa nem acomodação: o acréscimo vale sobre a diária da tabela de todas as acomodações. Se a tela de pedir já estava aberta quando você mexeu no portal, volte e abra de novo para ver o valor novo. No preparo, a casa ficou com a Tosa ligada e a temporada criada por poucos minutos e foi devolvida ao estado do \"antes\" (conferido: Tosa inativa e nenhuma temporada).",
+  "resultado": "PASSOU"
+}

@@ -1,0 +1,47 @@
+{
+  "id": "H12",
+  "titulo": "Ocorrência grave segura o boletim até a ligação",
+  "sub": "Uma ocorrência grave na estadia faz o boletim novo nascer retido; registrada a ligação ao responsável, o boletim é liberado, sai e chega ao app.",
+  "contas": "Portal: portal-demo · App: luis.qa.tutor (Thor)",
+  "antes": "O Thor está na casa desde o H09 (Suíte 3), sem ocorrência nesta estadia, e o boletim do H11 já foi enviado (não há boletim em rascunho nem retido). Faça depois do H11.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Estadia do Thor › \"Ocorrências\" › \"Registrar ocorrência\": \"Tipo\" \"Vômito\", \"Gravidade\" \"Grave\", \"O que houve\" Vomitou duas vezes depois do jantar, com restos de ração. Está prostrado., \"O que a casa fez\" Tiramos a comida, deixamos água em pouca quantidade e ficamos de olho a cada hora. › \"Registrar ocorrência\".",
+      "ve": "Ao escolher \"Grave\": \"A grave exige ligação ao responsável: até lá, a passagem do turno, o check-out e o boletim ficam segurados.\" Depois: \"Ocorrência grave registrada. Ligue para o responsável e registre a ligação.\", o subtítulo \"1 grave sem ligação ao responsável: segura a passagem do turno e o check-out.\" e a ocorrência \"Vômito\" com os selos \"Grave\" e \"Falta ligar\" e o botão \"Registrar a ligação\".",
+      "print": "h12-01-ocorrencia-grave",
+      "recorte": { "x": 960, "y": 0, "w": 480, "h": 900 }
+    },
+    {
+      "lado": "P",
+      "faz": "\"Boletim ao responsável\" › \"Escrever boletim\": \"Texto ao responsável\" Oi! O Thor vomitou duas vezes depois do jantar. Tiramos a comida, ele está com água em pouca quantidade e a equipe olha a cada hora. Mandamos novidades em breve. › \"Gravar boletim\".",
+      "ve": "Na gaveta, antes de gravar: \"Há ocorrência grave sem ligação ao responsável: o boletim fica retido até a ligação ser registrada.\" Depois, o boletim com o selo \"Retido\", o aviso \"Ligue para o responsável e registre o contato na ocorrência antes de enviar.\" e os botões \"Descartar\" e \"Ir para as ocorrências\" (sem \"Enviar\").",
+      "print": "h12-02-boletim-retido",
+      "recorte": { "x": 290, "y": 0, "w": 1130, "h": 560 }
+    },
+    {
+      "lado": "P",
+      "faz": "Na ocorrência › \"Registrar a ligação\" › \"Ver telefone para ligar\" (ligue pelo telefone da casa) › \"Como foi\" \"Falei com o responsável\" (\"Por onde\" Telefone, \"Quem ligou\" Portal Demo, \"Quando\" Agora) › \"Registrar\".",
+      "ve": "A gaveta avisa \"Cada vez que o telefone é aberto fica gravado, com quem e quando.\" e, depois do toque, mostra \"Luís QA Tutor\" com o telefone e o \"Contato de emergência · Marta Souza · Irmã\". As opções são \"Falei com o responsável\", \"O responsável não atendeu\" e \"Liguei para o contato de emergência\".",
+      "print": "h12-03-registrar-a-ligacao",
+      "recorte": { "x": 960, "y": 0, "w": 480, "h": 900 }
+    },
+    {
+      "lado": "P",
+      "faz": "De volta à estadia, no boletim que estava retido › \"Enviar\".",
+      "ve": "\"Ligação registrada.\", a ocorrência com \"Responsável avisado\" e \"Falou com o responsável: Portal Demo, ..., Telefone.\"; o boletim passa de \"Retido\" a \"Liberado\" com \"Enviar\". Depois do envio, \"Boletim enviado.\", o selo \"Enviado\" e \"Entregue a 1 pessoa, ...\".",
+      "print": "h12-04-liberado-e-enviar",
+      "recorte": { "x": 290, "y": 0, "w": 1130, "h": 660 }
+    },
+    {
+      "lado": "A",
+      "faz": "Thor › \"Hospedagem\" › \"Clínica e Hotel Demo\" › \"Notícias do hotel\" (se já estava aberta, volte e entre de novo).",
+      "ve": "No topo de \"Notícias do hotel\", \"hoje às 16:43\" (a hora do envio) com o texto do boletim da ocorrência; abaixo, o boletim do H11 com \"Ver a foto\".",
+      "print": "h12-05-app-boletim-depois-da-ligacao",
+      "recorte": null
+    }
+  ],
+  "naoConferido": ["o push do boletim no celular", "a ligação de verdade (o portal não liga: só registra o que a casa fez pelo telefone)"],
+  "obs": "A gaveta da ligação não tem campo para o que foi combinado com o responsável: registra só como foi, por onde, quem e quando; o combinado vai no texto do boletim. O resumo do período do boletim (\"Nada registrado no período.\") não conta a ocorrência. Enquanto a grave está sem ligação, a passagem do turno e o check-out também ficam travados.",
+  "resultado": "PASSOU"
+}

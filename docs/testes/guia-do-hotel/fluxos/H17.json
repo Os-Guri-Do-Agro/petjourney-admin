@@ -1,0 +1,55 @@
+{
+  "id": "H17",
+  "titulo": "O resumo do hotel mostra o que a casa fez",
+  "sub": "Os relatórios do hotel somam a ocupação, as ocorrências e o faturamento das estadias encerradas; a estadia do Thor, o vômito e o banho dos fluxos anteriores entram nos números.",
+  "contas": "Portal: portal-demo",
+  "antes": "Depois do fluxo H14 (a saída do Thor), no mesmo dia. Os números somam tudo o que a casa já fez no período, então os valores do preparo não se repetem: confira que a estadia do Thor, a ocorrência de vômito do fluxo H12 e o banho do fluxo H13 entraram.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Hotel › \"Relatórios\" (abre em \"30 dias\")",
+      "ve": "O título com a ocupação média (\"47% de ocupação média em 30 dias\" no preparo), \"Ocupação média\", \"Diárias vendidas\" (das estadias encerradas), \"Retorno\", \"Sem desfecho\" e o gráfico \"Ocupação por noite\".",
+      "print": "h17-01-resumo-30-dias",
+      "recorte": {
+        "x": 290,
+        "y": 0,
+        "w": 1150,
+        "h": 900
+      }
+    },
+    {
+      "lado": "P",
+      "faz": "Rolar até \"Ocorrências\"",
+      "ve": "\"Vômito\" com \"1 · 1 grave\" (a do fluxo H12) e o aviso \"1 ocorrência grave foi registrada e comunicada pela mesma pessoa em menos de 10 minutos. Vale conferir.\"",
+      "print": "h17-02-ocorrencias",
+      "recorte": {
+        "x": 300,
+        "y": 400,
+        "w": 1120,
+        "h": 190
+      }
+    },
+    {
+      "lado": "P",
+      "faz": "Rolar até \"Faturamento\"",
+      "ve": "\"Receita\" com a estadia do Thor somada, \"Diária média\", \"Receita por origem\" (\"Balcão\") e \"Banho\" em \"Serviços mais vendidos\".",
+      "print": "h17-03-faturamento",
+      "recorte": null
+    },
+    {
+      "lado": "P",
+      "faz": "No topo, \"Esta semana\"",
+      "ve": "\"... de ocupação média em 7 dias\" e o período da semana (\"7 de dez. a 13 de dez.\" no preparo); as noites que ainda não chegaram ficam fora da média.",
+      "print": "h17-04-esta-semana",
+      "recorte": {
+        "x": 290,
+        "y": 0,
+        "w": 1150,
+        "h": 900
+      }
+    }
+  ],
+  "naoConferido": [],
+  "obs": "Cancelamento e não comparecimento contam pelo dia da entrada prevista: as reservas canceladas nos fluxos 2, 6 e 7 têm entrada no futuro e só entram no resumo quando a data chegar; a do fluxo 8 entra no dia seguinte. A origem e o faturamento contam só as estadias encerradas, pelo dia do encerramento: uma estadia que veio do app ou do link aparece como origem própria quando terminar. O \"Vale conferir\" aparece quando a mesma pessoa registra e comunica uma ocorrência grave em menos de 10 minutos, como no preparo.",
+  "resultado": "PASSOU"
+}

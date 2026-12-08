@@ -1,0 +1,61 @@
+{
+  "id": "H11",
+  "titulo": "Diário e boletim no app",
+  "sub": "A equipe escreve no diário com foto, usa o diário como base de um boletim e envia; o responsável lê a notícia com a foto no app, ajusta como quer receber, e o portal mostra a preferência dele.",
+  "contas": "Portal: portal-demo · App: luis.qa.tutor (Thor)",
+  "antes": "O Thor está na casa desde o H09 (Suíte 3), sem nada no diário e sem boletim nesta estadia. Faça depois do H10. Tenha à mão uma foto de cachorro para o diário.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Hotel › \"Hoje\" › \"Hóspedes\" › Thor › \"Diário\" › \"Escrever no diário\": \"Tipo\" \"Brincadeira\", \"O que aconteceu\" Brincou no pátio com a bolinha por meia hora e depois cochilou na cama dele. Está se soltando com a equipe., deixe marcado \"O boletim ao responsável pode citar esta entrada\", \"Foto (opcional)\" › \"Escolher a foto\" › \"Salvar\".",
+      "ve": "Os tipos são \"Refeição\", \"Passeio\", \"Brincadeira\", \"Sono\", \"Eliminação\", \"Banho\", \"Carinho\" e \"Observação\"; a gaveta avisa \"A foto pode mostrar pessoas e outros animais.\" Depois, no \"Diário\", a entrada \"Brincadeira\" com o texto, a hora · Portal Demo e o botão \"Ver a foto\".",
+      "print": "h11-01-diario-com-foto",
+      "recorte": { "x": 960, "y": 0, "w": 480, "h": 900 }
+    },
+    {
+      "lado": "P",
+      "faz": "\"Boletim ao responsável\" › \"Escrever boletim\" › em \"Do diário (texto interno da equipe)\" › \"Usar como base\". Reescreva em \"Texto ao responsável\": Oi! O Thor está se adaptando bem: brincou no pátio com a bolinha por meia hora e depois cochilou na cama dele. Comeu tudo no jantar. Mandamos novas notícias amanhã. Em \"Fotos do diário (até 3)\" marque \"Brincadeira · ...\" › \"Gravar boletim\".",
+      "ve": "A gaveta avisa \"O texto vai para o responsável de Thor como está. Depois de gravado, não muda: para corrigir, descarte e escreva de novo.\", mostra o período \"Desde ...\" com \"1 refeição aceita\" (a do H10), duas \"Sugestões\" com \"Usar\" e o diário com \"Ponto de partida para escrever: nunca vai sem uma pessoa revisar.\" \"Usar como base\" copia o texto do diário para o campo. Depois de gravar, o boletim aparece com o selo \"Rascunho\", \"1 foto\", \"Foto 1\", \"Descartar\" e \"Enviar\".",
+      "print": "h11-02-escrever-boletim",
+      "recorte": { "x": 832, "y": 0, "w": 608, "h": 900 }
+    },
+    {
+      "lado": "P",
+      "faz": "No boletim em \"Rascunho\" › \"Enviar\".",
+      "ve": "\"Boletim enviado.\", o selo \"Enviado\" e \"Entregue a 1 pessoa, 8 de dez., 16:37\" (com a hora do envio).",
+      "print": "h11-03-boletim-enviado",
+      "recorte": { "x": 290, "y": 360, "w": 1130, "h": 320 }
+    },
+    {
+      "lado": "A",
+      "faz": "Início › cartão do Thor › seta do canto › \"Hospedagem\" › \"Clínica e Hotel Demo\" › \"Notícias do hotel\" › \"Ver a foto\".",
+      "ve": "Em \"Notícias do hotel\", \"hoje às 16:37\" (a hora do envio), o texto do boletim como foi escrito e \"Ver a foto\". No navegador, \"Ver a foto\" abre a foto do diário numa aba nova.",
+      "print": "h11-04-app-noticias-do-hotel",
+      "recorte": null
+    },
+    {
+      "lado": "A",
+      "faz": "Início › sino (canto de cima) › toque \"Notícias de Thor\".",
+      "ve": "Em \"Notificações\", no topo de \"Hoje\": \"Notícias de Thor\" e \"A hospedagem mandou uma atualização. Toque para ler no app.\" O toque abre a estadia do Thor com o boletim.",
+      "print": "h11-05-app-sino",
+      "recorte": null
+    },
+    {
+      "lado": "A",
+      "faz": "Na mesma tela, \"Receber notícias\": toque \"12 horas\" e depois \"24 horas\"; desligue e ligue \"Foto quando der\".",
+      "ve": "\"24 horas\" e \"Foto quando der\" já vêm marcados (é o padrão da estadia). Em \"12 horas\", a dica vira \"Às 7h e às 19h, no horário do hotel.\" e \"Próximo boletim automático: hoje às 19:00.\"; de volta a \"24 horas\", \"Às 7h, no horário do hotel.\" e \"Próximo boletim automático: amanhã às 07:00.\" A escolha grava na hora, sem botão de salvar.",
+      "print": "h11-06-app-receber-noticias",
+      "recorte": null
+    },
+    {
+      "lado": "P",
+      "faz": "Recarregue a estadia do Thor › \"Boletim ao responsável\" › \"Ajustar\" (só para olhar) › \"Cancelar\".",
+      "ve": "Debaixo do título: \"A cada 24 h · próximo 9 de dez., 07:00 · pedido pelo responsável\" (com a data de amanhã). Em \"Preferência do boletim\", \"A cada 24 h\" marcado e \"Foto quando houver\" ligado, com \"Um desejo do responsável, nunca uma obrigação da casa.\"",
+      "print": "h11-07-portal-preferencia-do-responsavel",
+      "recorte": { "x": 290, "y": 0, "w": 1150, "h": 800 }
+    }
+  ],
+  "naoConferido": ["o push \"Notícias de Thor\" no celular", "\"Ver a foto\" no celular (no navegador abre a foto numa aba)"],
+  "obs": "O diário é texto interno: o boletim nunca sai sozinho dele, alguém escreve ou revisa. O boletim gravado não muda; para corrigir, \"Descartar\" e escrever de novo. Como 24 h e foto já são o padrão, o \"pedido pelo responsável\" só aparece no portal depois que o responsável mexe na preferência no app; a foto escolhida não aparece no subtítulo do portal, só dentro de \"Ajustar\". O \"1 refeição aceita\" do resumo do período conta a refeição marcada no H10; a água recusada não entra nas contagens.",
+  "resultado": "PASSOU"
+}

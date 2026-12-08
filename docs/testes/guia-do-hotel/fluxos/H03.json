@@ -1,0 +1,68 @@
+{
+  "id": "H03",
+  "titulo": "Pedido recusado e pedido desistido",
+  "sub": "O balcão recusa um pedido em que o hotel escolhe a acomodação e o responsável lê o motivo no app; outro responsável desiste do pedido e o portal o mostra encerrado.",
+  "contas": "Portal: portal-demo · App: qa-bruna (Fubá, cachorro médio) e qa-rafael (Nino, cachorro médio)",
+  "antes": "Nada a desfazer: o pedido recusado e o desistido ficam como estão e gastam a vez até a data de saída de cada um. Teto (3 pedidos por conta neste hotel): a Bruna está com 2, o desistido de 15/12 (conta até 16/12) e o recusado do preparo (22/12 a 24/12, conta até 24/12), então ainda pode fazer 1 até 16/12 e 2 a partir de 17/12. O Rafael está com 1, o desistido do preparo (23/12 a 25/12), e pode fazer mais 2 (o pedido aceito do H02 não conta). Nas listas do portal aparecem também os pedidos do preparo (Fubá e Mel em \"Recusados\"; Nino e Bisteca em \"Encerrados\"): procure pela data. ATENÇÃO: o período de teste da qa-bruna acaba em 09/12 às 17:25 (horário de São Paulo); ela tem 4 pets, e o app deve passar a abrir em \"Seu teste acabou\" como a qa-marina. Se abrir nessa tela, pare e avise.",
+  "passos": [
+    {
+      "lado": "A",
+      "faz": "qa-bruna: Minhas clínicas › \"Clínica e Hotel Demo\" › \"Pedir hospedagem\" › \"Fubá\" › \"Entrada\" daqui a 14 dias (22/12) › \"Saída\" 2 dias depois (24/12) › \"Onde\": \"Deixar o hotel escolher\" › ligue a chave \"Aceito mudar um dia\"",
+      "ve": "\"Suíte\" \"3 ou mais livres · a partir de R$ 240,00\"; ao marcar \"Deixar o hotel escolher\" aparece \"Aceito mudar um dia\" \"O hotel pode adiantar ou atrasar a entrada e a saída em um dia.\" A chave só liga tocando nela, não no texto.",
+      "print": "h03-01-pedido-hotel-escolhe",
+      "recorte": null
+    },
+    {
+      "lado": "A",
+      "faz": "\"Enviar pedido\"",
+      "ve": "O aviso \"Pedido enviado ao hotel\" e \"Esperando o hotel\", \"Sujeito à confirmação do hotel.\", \"O hotel responde até 9 de dez., 08:03.\" (o prazo de 3 h só corre com o balcão aberto, das 08:00 às 20:00; o pedido foi feito às 17:03). Em \"O que você pediu\": \"Deixar o hotel escolher\", \"Fubá\", \"22 de dez. a 24 de dez. · 2 diárias\", \"Aceita mudar um dia\".",
+      "print": "h03-02-esperando-o-hotel",
+      "recorte": null
+    },
+    {
+      "lado": "P",
+      "faz": "Hotel › \"Reservas\" › aba \"Pedidos\" › \"Esperando resposta\" › linha \"Fubá\" › \"Responder\" › \"Recusar\" › \"POR QUÊ\": \"Sem vaga\" › \"Mensagem para quem pediu (opcional)\": QA guia do hotel: sem vaga nessas datas. Tente de 26/12 em diante. › \"Enviar recusa\"",
+      "ve": "Na linha, \"responder até 9 de dez., 08:03\" e \"O hotel escolhe · Pelo app · Bruna Castro\". Na gaveta \"Pedido de Fubá\": \"Período\" \"De 22 de dez., 08:00 a 24 de dez., 12:00 · 2 diárias · aceita mudar um dia\" e \"Acomodação\" \"Pediu que o hotel escolha a acomodação\". Em \"Recusar\", a dica \"Vai para a página do pedido e o e-mail, nunca para a notificação. Escreva no idioma do hotel.\"",
+      "print": "h03-03-recusar-sem-vaga",
+      "recorte": { "x": 800, "y": 0, "w": 640, "h": 600 }
+    },
+    {
+      "lado": "P",
+      "faz": "Aba \"Recusados\"",
+      "ve": "\"Recusa enviada ao responsável.\" e a linha \"Fubá\" \"De 22 de dez., 08:00 a 24 de dez., 12:00 · 2 diárias · O hotel escolhe · Pelo app · Bruna Castro\" com \"Ver\".",
+      "print": "h03-04-pedido-recusado",
+      "recorte": { "x": 290, "y": 140, "w": 1150, "h": 350 }
+    },
+    {
+      "lado": "A",
+      "faz": "qa-bruna: sino da home › \"Pedido de hospedagem não aceito\" › toque no aviso",
+      "ve": "Aviso \"Pedido de hospedagem não aceito\" (\"O hotel não pôde aceitar o seu pedido. Veja a resposta no app.\"). A tela do pedido com \"Recusado pelo hotel\", \"Por que o hotel recusou\" \"Sem vaga nestas datas.\" e a mensagem do balcão entre aspas.",
+      "print": "h03-05-recusado-no-app",
+      "recorte": null
+    },
+    {
+      "lado": "A",
+      "faz": "Saia e entre com qa-rafael › Minhas clínicas › \"Clínica e Hotel Demo\" › \"Pedir hospedagem\" › \"Nino\" › \"Entrada\" daqui a 15 dias (23/12) › \"Saída\" 2 dias depois (25/12) › \"Onde\": \"Suíte\" › \"Enviar pedido\"",
+      "ve": "\"Suíte\" \"3 ou mais livres · a partir de R$ 240,00\"; depois de enviar, \"Esperando o hotel\" com \"Suíte\", \"Nino\", \"23 de dez. a 25 de dez. · 2 diárias\".",
+      "print": "h03-06-pedido-do-nino",
+      "recorte": null
+    },
+    {
+      "lado": "A",
+      "faz": "\"Desistir do pedido\" › na folha \"Desistir do pedido?\" › \"Desistir do pedido\"",
+      "ve": "A folha diz \"O pedido desistido continua contando nos pedidos deste hotel até a data de saída: ele não libera um pedido novo antes disso.\" Depois, o aviso \"Você desistiu do pedido\", o título \"Você desistiu\" e o botão de desistir some.",
+      "print": "h03-07-desistir-do-pedido",
+      "recorte": null
+    },
+    {
+      "lado": "P",
+      "faz": "Aba \"Pedidos\" › \"Encerrados\" › linha \"Nino\" › \"Ver\"",
+      "ve": "A linha \"Nino\" \"De 23 de dez., 08:00 a 25 de dez., 12:00 · 2 diárias · Suíte · Pelo app · Rafael Lima\". Na gaveta \"Pedido de Nino\", \"RESPOSTA\" \"Quem pediu desistiu\".",
+      "print": "h03-08-desistido-no-portal",
+      "recorte": { "x": 290, "y": 0, "w": 1150, "h": 620 }
+    }
+  ],
+  "naoConferido": ["o push no celular (no navegador só o sino)", "o e-mail da recusa", "o pedido com 2 animais juntos"],
+  "obs": "O pedido com 2 animais juntos não foi testado neste guia. Dá para testar com a qa-bruna enquanto ela não travar no plano: além da Fubá, paciente da casa, ela tem a QA APP Bolinha e o QA Rex, cães que a casa ainda não acompanha mas que aparecem em \"Quem vai\". Cada pedido gasta a vez dela. Com cão e gato no mesmo pedido, o app barra antes de enviar: \"Esses animais não podem ficar na mesma acomodação. Faça um pedido para cada um.\" Ao abrir \"Responder\", a gaveta pode mostrar por um ou dois segundos \"Nenhuma acomodação livre que sirva nestas datas. Recuse com uma mensagem ou ofereça a lista de espera.\" antes de listar as suítes: é a tela ainda carregando, não falta de vaga. Com \"o hotel escolhe\", cada suíte vem marcada \"outro tipo\", embora o responsável não tenha escolhido tipo nenhum.",
+  "resultado": "PASSOU"
+}
