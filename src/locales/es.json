@@ -14905,6 +14905,108 @@
       "VACINA_POLIVALENTE": "Vacuna polivalente",
       "VACINA_TOSSE_CANIS": "Vacuna de la tos de las perreras",
       "VERMIFUGO": "Desparasitación"
+    },
+    "configurar": {
+      "titulo": "Preparar el hotel",
+      "comecar": "Empezar",
+      "depois": "Hacerlo después",
+      "salvarEContinuar": "Guardar y continuar",
+      "reabrir": "Guía de configuración",
+      "passos": {
+        "rotulo": "Pasos de la configuración",
+        "regras": "Reglas",
+        "preco": "Tarifa",
+        "acomodacoes": "Alojamientos",
+        "exigencias": "Vacunas"
+      },
+      "boasVindas": {
+        "titulo": "Dejemos el hotel listo para recibir huéspedes",
+        "texto": "Son {total} pasos rápidos, unos 5 minutos. Todo lo que definas aquí se puede cambiar después en Hotel › La casa.",
+        "regras": "Horarios de entrada y salida, seña y cancelación.",
+        "preco": "Cuánto cuesta la noche según el tamaño.",
+        "acomodacoes": "Las suites, caniles o habitaciones, creados de una vez.",
+        "exigencias": "Las vacunas y los documentos que se piden en la entrada."
+      },
+      "regras": {
+        "titulo": "Reglas de la casa",
+        "texto": "Ya vienen completas con lo más habitual. Revisa y guarda: las reservas nuevas siguen estas reglas.",
+        "dinheiro": "Seña, cancelación y media tarifa"
+      },
+      "preco": {
+        "titulo": "Precio de la noche",
+        "texto": "Cuánto cuesta la noche según el tamaño. Después puedes tener otras tablas (una para la gatera, otra para las suites) en Hotel › La casa.",
+        "nomePadrao": "Estándar",
+        "falta": "Completa la tarifa de todos los tamaños.",
+        "acompanhante": "Cuánto de la tarifa paga el segundo animal de la misma familia que comparte el alojamiento."
+      },
+      "acomodacoes": {
+        "titulo": "Alojamientos",
+        "texto": "Indica el tipo y cuántos son, y la guía los crea todos de una vez, numerados. Para tener tipos distintos (suites y gatera, por ejemplo), crea un grupo cada vez.",
+        "tipo": "Tipo de alojamiento",
+        "tipoDica": "Ej.: Suite, Canil, Habitación compartida",
+        "quantidade": "Cuántos",
+        "tiposDaCasa": "Tipos de la casa:",
+        "corredor": "En qué pasillo están",
+        "corredorDica": "Ej.: Perros, Gatera, Ala A",
+        "corredorAjuda": "El pasillo agrupa los alojamientos en el mapa y en la rutina.",
+        "especies": "Para qué animales",
+        "porte": "Hasta qué tamaño",
+        "capacidade": "Animales en cada uno",
+        "previa": "Se van a crear: {nomes}, en el pasillo {corredor}.",
+        "maisN": "{n} más",
+        "falta": "Completa el tipo, el pasillo y al menos una especie.",
+        "criando": "Creando {feitas} de {total}…",
+        "criar": "Crear alojamientos",
+        "criadas": "Creados: {nomes}, en el pasillo {corredor}.",
+        "outroGrupo": "Crear otro grupo",
+        "outroGrupoDica": "Otro tipo u otro pasillo: la gatera, las suites grandes, el área de aves."
+      },
+      "exigencias": {
+        "titulo": "Vacunas y documentos",
+        "texto": "Lo que el huésped presenta en la entrada. Las más pedidas ya vienen marcadas: desmarca lo que la casa no exige.",
+        "jaExigida": "Ya exigida",
+        "semComprovante": "Sin el comprobante",
+        "validade": "Cada ítem vale 12 meses, y el contrato firmado no vence. En Hotel › La casa › Requisitos se puede cambiar la validez y vincular cada vacuna al catálogo, para que la entrada lea la cartilla de la app.",
+        "salvar": "Guardar y terminar",
+        "pular": "No exigir nada por ahora"
+      },
+      "pronto": {
+        "titulo": "El hotel está listo para recibir huéspedes",
+        "texto": "Todo se puede cambiar en Hotel › La casa, y esta guía vuelve con el botón Guía de configuración.",
+        "regras": "Entrada a las {entrada}, salida a las {saida}, seña del {sinal}%",
+        "preco": "Precio de la noche: {nomes}",
+        "acomodacoes": "Alojamientos en la casa: {total}",
+        "exigencias": "Pide en la entrada: {lista}",
+        "semExigencias": "Ninguna vacuna ni documento exigido en la entrada",
+        "proximos": "Próximos pasos",
+        "reserva": {
+          "titulo": "Hacer la primera reserva",
+          "texto": "Para quien reserva en el mostrador o por teléfono."
+        },
+        "online": {
+          "titulo": "Recibir pedidos por la app y por el enlace",
+          "texto": "El responsable pide la estadía, y el hotel acepta o rechaza."
+        },
+        "servicos": {
+          "titulo": "Ofrecer baño, peluquería y otros servicios",
+          "texto": "Los extras que puede llevar la reserva, cada uno con su precio."
+        },
+        "equipe": {
+          "titulo": "Invitar al equipo",
+          "texto": "Quien cuida a los huéspedes entra con su propio acceso."
+        }
+      },
+      "aviso": {
+        "titulo": "El hotel todavía no está listo para recibir huéspedes",
+        "comeco": "Son {total} pasos rápidos: reglas, tarifa, alojamientos y vacunas.",
+        "progresso": "{feitos} de {total} pasos hechos.",
+        "acao": "Preparar el hotel",
+        "semPermissao": "El hotel todavía se está preparando. Quien administra la casa termina la configuración en Hotel › La casa."
+      },
+      "inicio": {
+        "titulo": "Prepara el hotel para recibir huéspedes",
+        "texto": "{total} pasos rápidos: reglas de la casa, precio de la noche, alojamientos y vacunas exigidas."
+      }
     }
   },
   "reservasDoHotel": {

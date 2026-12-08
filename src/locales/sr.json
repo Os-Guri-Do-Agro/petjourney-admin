@@ -14905,6 +14905,108 @@
       "VACINA_POLIVALENTE": "Polivalentna vakcina",
       "VACINA_TOSSE_CANIS": "Vakcina protiv odgajivačkog kašlja",
       "VERMIFUGO": "Tretman protiv parazita"
+    },
+    "configurar": {
+      "titulo": "Pripremi hotel",
+      "comecar": "Počni",
+      "depois": "Kasnije",
+      "salvarEContinuar": "Sačuvaj i nastavi",
+      "reabrir": "Vodič za podešavanje",
+      "passos": {
+        "rotulo": "Koraci podešavanja",
+        "regras": "Pravila",
+        "preco": "Cena",
+        "acomodacoes": "Smeštaj",
+        "exigencias": "Vakcine"
+      },
+      "boasVindas": {
+        "titulo": "Hajde da pripremimo hotel za goste",
+        "texto": "Kratki koraci, ukupno {total}, oko 5 minuta. Sve što ovde podesite možete kasnije promeniti u Hotel › Kuća.",
+        "regras": "Vreme dolaska i odlaska, kapara i otkazivanje.",
+        "preco": "Koliko košta noćenje za svaku veličinu.",
+        "acomodacoes": "Apartmani, boksovi ili sobe, napravljeni odjednom.",
+        "exigencias": "Vakcine i dokumenti koji se traže na prijemu."
+      },
+      "regras": {
+        "titulo": "Pravila kuće",
+        "texto": "Već su popunjena najčešćim vrednostima. Proverite i sačuvajte: nove rezervacije prate ova pravila.",
+        "dinheiro": "Kapara, otkazivanje i pola dana"
+      },
+      "preco": {
+        "titulo": "Cena noćenja",
+        "texto": "Koliko košta noćenje za svaku veličinu. Kasnije možete dodati druge cenovnike (jedan za mačke, drugi za apartmane) u Hotel › Kuća.",
+        "nomePadrao": "Standard",
+        "falta": "Popunite cenu noćenja za sve veličine.",
+        "acompanhante": "Koliki deo cene plaća druga životinja iz iste porodice koja deli smeštaj."
+      },
+      "acomodacoes": {
+        "titulo": "Smeštaj",
+        "texto": "Navedite tip i broj, a vodič pravi sve odjednom, sa rednim brojem. Za različite tipove (na primer apartmane i deo za mačke) napravite grupu po grupu.",
+        "tipo": "Tip smeštaja",
+        "tipoDica": "Npr. Apartman, Boks, Zajednička soba",
+        "quantidade": "Koliko",
+        "tiposDaCasa": "Tipovi kuće:",
+        "corredor": "U kom su hodniku",
+        "corredorDica": "Npr. Psi, Mačke, Krilo A",
+        "corredorAjuda": "Hodnik grupiše smeštaj na mapi i u rutini.",
+        "especies": "Za koje životinje",
+        "porte": "Do koje veličine",
+        "capacidade": "Životinja u svakom",
+        "previa": "Biće napravljeno: {nomes}, u hodniku {corredor}.",
+        "maisN": "još {n}",
+        "falta": "Popunite tip, hodnik i bar jednu vrstu.",
+        "criando": "Pravi se {feitas} od {total}...",
+        "criar": "Napravi smeštaj",
+        "criadas": "Napravljeno: {nomes}, u hodniku {corredor}.",
+        "outroGrupo": "Napravi drugu grupu",
+        "outroGrupoDica": "Drugi tip ili drugi hodnik: deo za mačke, veliki apartmani, deo za ptice."
+      },
+      "exigencias": {
+        "titulo": "Vakcine i dokumenti",
+        "texto": "Šta gost pokazuje na prijemu. Najčešće su već označene: skinite oznaku sa onoga što kuća ne traži.",
+        "jaExigida": "Već se traži",
+        "semComprovante": "Bez dokaza",
+        "validade": "Svaka stavka važi 12 meseci, a potpisan ugovor ne ističe. U Hotel › Kuća › Uslovi možete promeniti važenje i povezati svaku vakcinu sa katalogom, da bi prijem čitao knjižicu iz aplikacije.",
+        "salvar": "Sačuvaj i završi",
+        "pular": "Za sada ništa ne tražiti"
+      },
+      "pronto": {
+        "titulo": "Hotel je spreman za goste",
+        "texto": "Sve se može promeniti u Hotel › Kuća, a ovaj vodič se vraća preko dugmeta Vodič za podešavanje.",
+        "regras": "Dolazak u {entrada}, odlazak u {saida}, kapara {sinal}%",
+        "preco": "Cena noćenja: {nomes}",
+        "acomodacoes": "Smeštaja u kući: {total}",
+        "exigencias": "Traži se na prijemu: {lista}",
+        "semExigencias": "Na prijemu se ne traži nijedna vakcina ni dokument",
+        "proximos": "Sledeći koraci",
+        "reserva": {
+          "titulo": "Napravi prvu rezervaciju",
+          "texto": "Za one koji rezervišu na pultu ili telefonom."
+        },
+        "online": {
+          "titulo": "Primaj zahteve preko aplikacije i linka",
+          "texto": "Vlasnik traži boravak, a hotel prihvata ili odbija."
+        },
+        "servicos": {
+          "titulo": "Ponudi kupanje, šišanje i druge usluge",
+          "texto": "Dodaci koje rezervacija može da ima, svaki sa svojom cenom."
+        },
+        "equipe": {
+          "titulo": "Pozovi tim",
+          "texto": "Ko brine o gostima ulazi sa svojim pristupom."
+        }
+      },
+      "aviso": {
+        "titulo": "Hotel još nije spreman za goste",
+        "comeco": "Kratki koraci, ukupno {total}: pravila, cena, smeštaj i vakcine.",
+        "progresso": "Urađeno koraka: {feitos} od {total}.",
+        "acao": "Pripremi hotel",
+        "semPermissao": "Hotel se još priprema. Ko upravlja kućom završava podešavanje u Hotel › Kuća."
+      },
+      "inicio": {
+        "titulo": "Pripremite hotel za goste",
+        "texto": "Kratki koraci, ukupno {total}: pravila kuće, cena noćenja, smeštaj i obavezne vakcine."
+      }
     }
   },
   "reservasDoHotel": {

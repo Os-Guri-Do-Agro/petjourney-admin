@@ -105,6 +105,13 @@ onMounted(async () => {
   ])
   configuracao.value = config
   tipos.value = casa?.tipos ?? []
+  /* O fim do guia "Preparar o hotel" chega com `?configurar=1`: já abre a reserva online. */
+  if (route.query.configurar === '1') {
+    const query = { ...route.query }
+    delete query.configurar
+    void router.replace({ query })
+    if (config) configAberta.value = true
+  }
 })
 watch(aba, () => void carregar())
 

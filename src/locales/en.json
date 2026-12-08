@@ -14905,6 +14905,108 @@
       "VACINA_POLIVALENTE": "Multivalent vaccine",
       "VACINA_TOSSE_CANIS": "Kennel cough vaccine",
       "VERMIFUGO": "Deworming"
+    },
+    "configurar": {
+      "titulo": "Set up the hotel",
+      "comecar": "Start",
+      "depois": "Do it later",
+      "salvarEContinuar": "Save and continue",
+      "reabrir": "Setup guide",
+      "passos": {
+        "rotulo": "Setup steps",
+        "regras": "Rules",
+        "preco": "Rate",
+        "acomodacoes": "Rooms",
+        "exigencias": "Vaccines"
+      },
+      "boasVindas": {
+        "titulo": "Let's get the hotel ready for guests",
+        "texto": "{total} quick steps, about 5 minutes. Everything you set here can be changed later in Hotel › The house.",
+        "regras": "Check-in and check-out times, deposit and cancellation.",
+        "preco": "How much a night costs for each size.",
+        "acomodacoes": "Your suites, kennels or rooms, created in one go.",
+        "exigencias": "The vaccines and documents asked for at check-in."
+      },
+      "regras": {
+        "titulo": "House rules",
+        "texto": "They come filled in with the most common defaults. Check them and save: new bookings follow these rules.",
+        "dinheiro": "Deposit, cancellation and half day"
+      },
+      "preco": {
+        "titulo": "Nightly rate",
+        "texto": "How much a night costs for each size. You can add more rate cards later (one for the cattery, another for the suites) in Hotel › The house.",
+        "nomePadrao": "Standard",
+        "falta": "Fill in the nightly rate for every size.",
+        "acompanhante": "How much of the nightly rate the second pet from the same family pays when sharing the room."
+      },
+      "acomodacoes": {
+        "titulo": "Rooms",
+        "texto": "Say the type and how many, and the guide creates them all at once, numbered. For different types (suites and a cattery, for example), create one group at a time.",
+        "tipo": "Room type",
+        "tipoDica": "E.g. Suite, Kennel, Shared room",
+        "quantidade": "How many",
+        "tiposDaCasa": "House types:",
+        "corredor": "Which aisle they are in",
+        "corredorDica": "E.g. Dogs, Cattery, Wing A",
+        "corredorAjuda": "The aisle groups the rooms on the map and in the routine.",
+        "especies": "For which animals",
+        "porte": "Up to which size",
+        "capacidade": "Pets in each one",
+        "previa": "To be created: {nomes}, in the {corredor} aisle.",
+        "maisN": "{n} more",
+        "falta": "Fill in the type, the aisle and at least one species.",
+        "criando": "Creating {feitas} of {total}…",
+        "criar": "Create rooms",
+        "criadas": "Created: {nomes}, in the {corredor} aisle.",
+        "outroGrupo": "Create another group",
+        "outroGrupoDica": "Another type or another aisle: the cattery, the large suites, the bird area."
+      },
+      "exigencias": {
+        "titulo": "Vaccines and documents",
+        "texto": "What the guest shows at check-in. The most common ones come ticked: untick what the house does not require.",
+        "jaExigida": "Already required",
+        "semComprovante": "Without proof",
+        "validade": "Each item is valid for 12 months, and the signed agreement does not expire. In Hotel › The house › Requirements you can change the validity and link each vaccine to the catalogue, so check-in reads the app vaccination card.",
+        "salvar": "Save and finish",
+        "pular": "Require nothing for now"
+      },
+      "pronto": {
+        "titulo": "The hotel is ready for guests",
+        "texto": "Everything can be changed in Hotel › The house, and this guide comes back from the Setup guide button.",
+        "regras": "Check-in at {entrada}, check-out at {saida}, {sinal}% deposit",
+        "preco": "Nightly rate: {nomes}",
+        "acomodacoes": "Rooms in the house: {total}",
+        "exigencias": "Required at check-in: {lista}",
+        "semExigencias": "No vaccine or document required at check-in",
+        "proximos": "Next steps",
+        "reserva": {
+          "titulo": "Make the first booking",
+          "texto": "For people who book at the desk or by phone."
+        },
+        "online": {
+          "titulo": "Take requests through the app and the link",
+          "texto": "The owner asks for the stay, and the hotel accepts or declines."
+        },
+        "servicos": {
+          "titulo": "Offer bathing, grooming and other services",
+          "texto": "The extras a booking can include, each with its own price."
+        },
+        "equipe": {
+          "titulo": "Invite the team",
+          "texto": "Whoever looks after the guests signs in with their own access."
+        }
+      },
+      "aviso": {
+        "titulo": "The hotel is not ready for guests yet",
+        "comeco": "{total} quick steps: rules, rate, rooms and vaccines.",
+        "progresso": "{feitos} of {total} steps done.",
+        "acao": "Set up the hotel",
+        "semPermissao": "The hotel is still being set up. Whoever manages the house finishes the setup in Hotel › The house."
+      },
+      "inicio": {
+        "titulo": "Get the hotel ready for guests",
+        "texto": "{total} quick steps: house rules, nightly rate, rooms and required vaccines."
+      }
     }
   },
   "reservasDoHotel": {

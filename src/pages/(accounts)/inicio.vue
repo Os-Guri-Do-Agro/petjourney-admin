@@ -45,7 +45,7 @@
  * clínica e o hotel de hoje. Ele é carregado uma vez aqui e entregue por `provide`, para que três
  * partes não peçam três vezes a mesma coisa nem mostrem números de momentos diferentes.
  */
-import { computed, onMounted, onUnmounted, provide, ref } from 'vue'
+import { computed, defineAsyncComponent, onMounted, onUnmounted, provide, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import HomeAcoesRapidas from '@/components/home/HomeAcoesRapidas.vue'
@@ -70,6 +70,15 @@ import { useUsuarioPerfilStore } from '@/stores/usuario-perfil'
 
 const { t, locale } = useI18n()
 const { store, ensureContext } = useParceiroPortal()
+
+/*
+ * "Preparar o hotel": a caixa que leva ao guia, enquanto a casa não tem acomodação. Carregada à
+ * parte e só com o Hotel no plano: quem não tem o módulo não baixa o guia.
+ */
+const GuiaDoHotel = defineAsyncComponent(
+  () => import('@/components/hotel/configurar/GuiaDoHotel.vue'),
+)
+const comHotel = computed(() => Boolean(store.modulo('HOTEL')?.podeLer))
 const { espacos, clinicaNoInicio, clinicaPelaApi } = useEspacos()
 const perfil = useUsuarioPerfilStore()
 const { resumo, modulos } = usePautaDaHome()
@@ -257,6 +266,9 @@ onUnmounted(() => {
 
     <div class="inicio">
       <PartnerOperabilityBanner />
+
+      <!-- Hotel recebido e ainda sem acomodação: o caminho para o guia "Preparar o hotel". -->
+      <GuiaDoHotel v-if="comHotel" variante="inicio" />
 
       <HomeAcoesRapidas />
 

@@ -226,6 +226,17 @@ const noFinanceiro = computed(
     (Boolean(aqui.value.aba) || rotaAtual.path.startsWith('/clinica/financeiro/configuracao')),
 )
 
+/*
+ * "Preparar o hotel" (08/12/2026): enquanto a casa não tem acomodação, uma caixa no alto das abas
+ * do Hotel leva ao guia de configuração, que abre sozinho na primeira visita. As telas de detalhe
+ * (uma hospedagem, uma reserva) não são abas e ficam sem ela. Carregado à parte, como o aviso do
+ * financeiro.
+ */
+const GuiaDoHotel = defineAsyncComponent(
+  () => import('@/components/hotel/configurar/GuiaDoHotel.vue'),
+)
+const noHotel = computed(() => aqui.value.espaco?.id === 'hotel' && Boolean(aqui.value.aba))
+
 /**
  * Tela de módulo com o módulo só para consulta (suspenso, desligado, prazo vencido, parceiro não
  * operável): uma linha dizendo por quê, embaixo do título. A API já recusa a escrita com
@@ -389,6 +400,7 @@ const avisoDeConsulta = computed(() => {
       {{ avisoDeConsulta }}
     </p>
     <AvisoDoPeriodoFechado v-if="noFinanceiro" />
+    <GuiaDoHotel v-if="noHotel" variante="hotel" />
 
     <div v-if="carregando" class="pagina__estado" role="status" aria-live="polite">
       <span class="pagina__girando" aria-hidden="true" />

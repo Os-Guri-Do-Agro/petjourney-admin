@@ -10,13 +10,15 @@
  * serviços e a política sem preço nem percentual. Quem edita a casa (`estabelecimento.editar`)
  * sempre vê dinheiro; quem cuida da rotina (`hotel.rotina`) só tira acomodação de operação.
  */
+import Button from 'primevue/button'
 import SelectButton from 'primevue/selectbutton'
 import Skeleton from 'primevue/skeleton'
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
 import { lerErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
+import { useGuiaDoHotel } from '@/components/hotel/configurar/useGuiaDoHotel'
 import UiPagina from '@/components/ui/UiPagina.vue'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import { lerCasa, type CasaDoHotel } from '@/service/parceiro/hotel-casa-service'
@@ -84,11 +86,22 @@ const casa = ref<CasaDoHotel | null>(null)
 const carregando = ref(false)
 const erro = ref('')
 
+/*
+ * O guia "Preparar o hotel" e esta tela leem a mesma casa: cada leitura daqui vai para o guia (a
+ * caixa do alto some quando a primeira acomodação nasce), e cada gravação do guia faz esta tela
+ * reler. Com a casa pronta, o guia continua à mão no botão do alto, para criar outro grupo de
+ * acomodações de uma vez.
+ */
+const guia = useGuiaDoHotel()
+const { porMontar, podeConfigurar } = guia
+watch(guia.revisao, () => void carregar())
+
 async function carregar() {
   carregando.value = true
   erro.value = ''
   try {
     casa.value = await lerCasa(parceiroQuery())
+    guia.receber(casa.value)
   } catch (err) {
     erro.value = lerErroDoCadastro(err, t('casaDoHotel.erro')).mensagem
   } finally {
@@ -115,6 +128,17 @@ const resumo = computed(() => {
 
 <template>
   <UiPagina :titulo="t('casaDoHotel.titulo')" :resumo="resumo" icone="ph ph-building">
+    <template v-if="podeConfigurar && casa && !porMontar" #acoes>
+      <Button
+        severity="secondary"
+        outlined
+        icon="ph ph-list-checks"
+        :label="t('casaDoHotel.configurar.reabrir')"
+        data-reabrir-guia
+        @click="guia.abrir()"
+      />
+    </template>
+
     <div class="cd">
       <SelectButton
         v-model="vista"
