@@ -284,7 +284,8 @@
     "no": "No",
     "selectAll": "Todos",
     "feito": "Hecho",
-    "documentoDaPessoa": "Desde 4 caracteres, solo con letras sin tilde, números, punto, guion, barra y espacio."
+    "documentoDaPessoa": "Desde 4 caracteres, solo con letras sin tilde, números, punto, guion, barra y espacio.",
+    "atualizando": "Actualizando…"
   },
   "nav": {
     "sections": {

@@ -284,7 +284,8 @@
     "no": "Não",
     "selectAll": "Todos",
     "feito": "Feito",
-    "documentoDaPessoa": "De 4 caracteres em diante, só com letras sem acento, números, ponto, hífen, barra e espaço."
+    "documentoDaPessoa": "De 4 caracteres em diante, só com letras sem acento, números, ponto, hífen, barra e espaço.",
+    "atualizando": "Atualizando…"
   },
   "nav": {
     "sections": {

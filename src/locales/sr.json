@@ -284,7 +284,8 @@
     "no": "Ne",
     "selectAll": "Sve",
     "feito": "Urađeno",
-    "documentoDaPessoa": "Najmanje 4 znaka, samo slova bez kvačica, brojevi, tačka, crtica, kosa crta i razmak."
+    "documentoDaPessoa": "Najmanje 4 znaka, samo slova bez kvačica, brojevi, tačka, crtica, kosa crta i razmak.",
+    "atualizando": "Ažuriranje…"
   },
   "nav": {
     "sections": {

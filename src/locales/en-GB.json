@@ -284,7 +284,8 @@
     "no": "No",
     "selectAll": "All",
     "feito": "Done",
-    "documentoDaPessoa": "At least 4 characters, using only unaccented letters, numbers, full stop, hyphen, slash and space."
+    "documentoDaPessoa": "At least 4 characters, using only unaccented letters, numbers, full stop, hyphen, slash and space.",
+    "atualizando": "Updating…"
   },
   "nav": {
     "sections": {

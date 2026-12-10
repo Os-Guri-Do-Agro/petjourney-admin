@@ -27,10 +27,12 @@ import { useParceiroStore } from './stores/parceiro'
 import './theme/color-mode'
 import { PetJourneyPreset } from './theme/primevue'
 import { deixarEscPassarPeloSelectFechado } from './theme/primevue-esc-do-select'
+import { dinheiroQueAceitaDigitar } from './theme/primevue-dinheiro'
 import { aceitarPontoComoDecimal } from './theme/primevue-ponto-decimal'
 
 deixarEscPassarPeloSelectFechado()
 aceitarPontoComoDecimal()
+dinheiroQueAceitaDigitar()
 
 /* Antes do router: a primeira navegação já pede dados, e na demonstração eles vêm daqui. */
 await prepararDemonstracao()
