@@ -15280,8 +15280,8 @@
         "doMapaNaoServe": "{acomodacao} não serve para {nome}: {motivos}. Escolha outra."
       },
       "novo": {
-        "cadastrar": "Cadastrar hóspede novo",
-        "buscaVazia": "Nenhum pet com essa busca. Se ele nunca veio, cadastre como hóspede novo.",
+        "cadastrar": "Cadastrar novo",
+        "buscaVazia": "Nenhum pet com essa busca. Se ele nunca veio, cadastre como novo.",
         "passos": {
           "rotulo": "Passos da reserva com hóspede novo",
           "pet": "Pet",
@@ -15299,14 +15299,18 @@
         "responsavelDaCasa": "Responsável: {nome}",
         "juntoComAReserva": "O cadastro é feito junto com a reserva: se a reserva não for criada, nada fica cadastrado.",
         "existente": {
-          "cpf": "O CPF é de {nome}, que já é cliente da casa.",
-          "telefone": "O telefone é de {nome}, que já é cliente da casa. Se for outra pessoa com o mesmo telefone, o cadastro novo pode seguir.",
-          "usar": "Usar {nome}",
-          "outraPessoa": "É outra pessoa",
-          "confirmado": "Combinado: o responsável novo é cadastrado mesmo com o telefone de {nome}."
+          "aviso": "Já existe {nome} ({telefone}) na casa.",
+          "avisoSemTelefone": "Já existe {nome} na casa.",
+          "usar": "Usar este cadastro",
+          "outraPessoa": "É outra pessoa"
         },
         "cadastrado": "{pet} entrou no cadastro da casa.",
-        "cadastradoComResponsavel": "{pet} e {responsavel} entraram no cadastro da casa."
+        "cadastradoComResponsavel": "{pet} e {responsavel} entraram no cadastro da casa.",
+        "pronta": {
+          "completar": "O resto do cadastro, como o endereço, se completa na ficha.",
+          "abrirFicha": "Abrir a ficha",
+          "verReserva": "Ver a reserva"
+        }
       }
     },
     "detalhe": {

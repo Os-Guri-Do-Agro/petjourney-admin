@@ -19,13 +19,17 @@
  * - 5.1: a linha do serviço com a quantidade em passos (`LinhaDoServico`).
  *
  * Hóspede novo (pedido do Luís, 11/12/2026, o mesmo do app de 10/12: "nem todo hotel é uma
- * clínica"): a casa, mesmo só com o Hotel, faz a reserva de quem nunca veio. "Cadastrar hóspede
- * novo" troca a busca por três passos, um assunto em cada: o pet (o porte é obrigatório, a
- * acomodação sai dele), quem responde por ele (um cliente da casa ou um novo, só o contato) e a
- * reserva de sempre, com o mapa e o orçamento pelo porte e a espécie. "Criar reserva" manda tudo
- * numa chamada (`hospedeNovo`, PJ-30M0H8): o cadastro só existe se a reserva nascer. O responsável
- * novo com o telefone ou o CPF de um cliente da casa (409 `RESPONSAVEL_EXISTENTE`) volta ao passo
- * dele, com "Usar" o cliente da casa e, no telefone, "É outra pessoa". Pede `paciente.escrever`.
+ * clínica"; card PJ-GLXW9L, com o guia `hotel-hospede-novo.md`): a casa, mesmo só com o Hotel, faz
+ * a reserva de quem nunca veio. "Cadastrar novo" troca a busca por três passos, um assunto em cada:
+ * o pet (o porte é obrigatório, a acomodação sai dele), quem responde por ele (um cliente da casa ou
+ * um novo, só o contato) e a reserva de sempre, com o mapa e o orçamento pelo porte e a espécie.
+ * "Criar reserva" manda tudo em uma chamada (`hospedeNovo`, PJ-30M0H8): o cadastro só existe se a
+ * reserva nascer. O responsável novo com o telefone ou o CPF de um cliente da casa (409
+ * `RESPONSAVEL_EXISTENTE`, ou `CPF_JA_CADASTRADO` quando o cliente está inativo) mostra quem é, ali
+ * na reserva: "Usar este cadastro" manda de novo com o `clienteId` dele e, só no telefone, "É outra
+ * pessoa" manda de novo com `confirmarNovo`. Criada, a gaveta fica com a confirmação e "Abrir a
+ * ficha" do pet novo (o `hospedeCadastrado`), onde o resto do cadastro se completa. Pede
+ * `paciente.escrever`.
  */
 import AutoComplete from 'primevue/autocomplete'
 import Button from 'primevue/button'
@@ -36,6 +40,7 @@ import Textarea from 'primevue/textarea'
 import { useToast } from 'primevue/usetoast'
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
 
 import CadastroGaveta from '@/components/cadastro/CadastroGaveta.vue'
 import {
@@ -79,6 +84,7 @@ import {
 } from '@/service/parceiro/hotel-reservas-service'
 import {
   listarPacientes,
+  obterCliente,
   telefoneNaTela,
   type Especie,
   type PacienteNaLista,
@@ -128,6 +134,7 @@ const emit = defineEmits<{ criada: [reserva: Reserva] }>()
 
 const { t } = useI18n()
 const toast = useToast()
+const router = useRouter()
 const rotulos = useRotulosDasReservas()
 const { store, parceiroQuery } = useParceiroPortal()
 const chaveador = criarChaveadorDeIdempotencia()
@@ -200,6 +207,16 @@ const existente = ref<ResponsavelExistente | null>(null)
 /** "É outra pessoa": o responsável novo vai mesmo com o telefone de um cliente da casa. */
 const confirmarNovo = ref(false)
 
+/**
+ * Criada com o hóspede novo: no lugar do formulário, a confirmação e a ficha do pet novo. Fechar
+ * (o X ou "Ver a reserva") segue para a reserva, como a reserva de sempre.
+ */
+type Pronta = { reserva: Reserva; pacienteId: string; pet: string; texto: string }
+const pronta = ref<Pronta | null>(null)
+/** "Abrir a ficha" fecha a gaveta sem ir para a reserva. */
+let indoParaAFicha = false
+const podeVerFicha = computed(() => store.temPermissao('paciente.ler'))
+
 const deData = (iso: string) => {
   const [a, m, d] = iso.slice(0, 10).split('-').map(Number)
   return new Date(a!, m! - 1, d!)
@@ -208,7 +225,12 @@ const hoje = new Date()
 hoje.setHours(0, 0, 0, 0)
 
 watch(aberta, (agora) => {
-  if (!agora) return
+  if (!agora) {
+    if (pronta.value && !indoParaAFicha) emit('criada', pronta.value.reserva)
+    return
+  }
+  pronta.value = null
+  indoParaAFicha = false
   const inicio = props.inicio
   const doMapa = inicio ? null : props.doMapa
   paciente.value = inicio ? { id: inicio.paciente.id, nome: inicio.paciente.nome } : null
@@ -321,9 +343,12 @@ watch(
   },
   { deep: true },
 )
-/* Outro telefone ou outro CPF: o aviso do cliente da casa com o mesmo contato não vale mais. */
+/*
+ * Outro telefone, outro CPF ou outra escolha de quem responde: o aviso do cliente da casa com o
+ * mesmo contato (e o "É outra pessoa" dado a ele) não vale mais.
+ */
 watch(
-  () => [cliente.value.telefone, cliente.value.cpf],
+  () => [cliente.value.telefone, cliente.value.cpf, quemResponde.value],
   () => {
     existente.value = null
     confirmarNovo.value = false
@@ -378,8 +403,7 @@ function responsavelPronto() {
   }
   tentouCliente.value = true
   errosDoCliente.value = validarCliente(cliente.value, t)
-  /* O contato de um cliente da casa, ainda sem resposta: "Usar" ou, no telefone, "É outra pessoa". */
-  return !Object.keys(errosDoCliente.value).length && (!existente.value || confirmarNovo.value)
+  return !Object.keys(errosDoCliente.value).length
 }
 
 const formulario = ref<HTMLFormElement | null>(null)
@@ -435,7 +459,7 @@ function enviar() {
   else continuar()
 }
 
-/** "Usar" o cliente da casa do aviso: o pet novo fica com ele. */
+/** "Usar este cadastro": o pet novo fica com o cliente da casa do aviso, e a reserva vai de novo. */
 function usarExistente() {
   const quem = existente.value
   if (!quem) return
@@ -447,19 +471,34 @@ function usarExistente() {
   }
   quemResponde.value = 'existente'
   existente.value = null
-  confirmarNovo.value = false
   errosDoCliente.value = {}
+  void criar()
 }
 
+/** "É outra pessoa" (só no telefone): o responsável novo vai mesmo assim, e a reserva vai de novo. */
+function confirmarOutraPessoa() {
+  confirmarNovo.value = true
+  existente.value = null
+  void criar()
+}
+
+/** "Já existe Ana Maria (•••• 1234) na casa.", com o telefone só no final, como a API manda. */
 const textoDoExistente = computed(() => {
   const quem = existente.value
   if (!quem) return ''
-  if (confirmarNovo.value)
-    return t('reservasDoHotel.nova.novo.existente.confirmado', { nome: quem.nome })
-  return quem.motivo === 'CPF'
-    ? t('reservasDoHotel.nova.novo.existente.cpf', { nome: quem.nome })
-    : t('reservasDoHotel.nova.novo.existente.telefone', { nome: quem.nome })
+  return quem.telefoneMascarado
+    ? t('reservasDoHotel.nova.novo.existente.aviso', {
+        nome: quem.nome,
+        telefone: quem.telefoneMascarado,
+      })
+    : t('reservasDoHotel.nova.novo.existente.avisoSemTelefone', { nome: quem.nome })
 })
+
+/** O final do telefone, como a API mostra no aviso ("•••• 1234"): nunca o número inteiro. */
+function finalDoTelefone(telefone: string | null | undefined) {
+  const digitos = (telefone ?? '').replace(/\D/g, '')
+  return digitos.length >= 4 ? `•••• ${digitos.slice(-4)}` : null
+}
 
 /** "Cachorro · Médio": a espécie (a escrita, em Outra) e o porte do pet novo, no resumo. */
 const resumoDoPet = computed(() => {
@@ -760,17 +799,36 @@ const CAMPOS_SO_DO_CLIENTE = new Set([
 ])
 
 /**
- * A recusa que é do cadastro volta ao passo dele, com o aviso no campo: o contato repetido
- * (`RESPONSAVEL_EXISTENTE`), o CPF ou o telefone recusado (o `campo` deles) e o porte que faltou
- * (`hospedeNovo.paciente.porte`). `false`: a recusa é da reserva.
+ * O contato do responsável novo já é de um cliente da casa: não é erro, é uma pergunta, feita ali
+ * na reserva. O 409 `RESPONSAVEL_EXISTENTE` traz quem é; o `CPF_JA_CADASTRADO` (o CPF de um cliente
+ * inativo) traz só o `clienteId`, e o nome vem do cadastro dele. `false`: não deu para saber quem é.
+ */
+async function avisarQuemJaExiste(lido: ErroDoCadastro) {
+  if (lido.responsavelExistente) existente.value = lido.responsavelExistente
+  else if (lido.codigo === 'CPF_JA_CADASTRADO' && lido.clienteId) {
+    try {
+      const doCpf = await obterCliente(lido.clienteId, parceiroQuery())
+      existente.value = {
+        motivo: 'CPF',
+        id: doCpf.id,
+        nome: doCpf.nome,
+        telefoneMascarado: finalDoTelefone(doCpf.telefone),
+        podeConfirmar: false,
+      }
+    } catch {
+      return false
+    }
+  } else return false
+  confirmarNovo.value = false
+  return true
+}
+
+/**
+ * A recusa que é do cadastro volta ao passo dele, com o aviso no campo: o CPF ou o telefone
+ * recusado (o `campo` deles) e o porte que faltou (`hospedeNovo.paciente.porte`). `false`: a recusa
+ * é da reserva.
  */
 function devolveAoCadastro(lido: ErroDoCadastro) {
-  if (lido.responsavelExistente) {
-    existente.value = lido.responsavelExistente
-    confirmarNovo.value = false
-    void irParaOPasso(1, true)
-    return true
-  }
   const [, dono, nome] = /^hospedeNovo\.(paciente|cliente)\.(\w+)$/.exec(lido.campo ?? '') ?? []
   if (lido.codigo === 'PORTE_NAO_INFORMADO' || (dono === 'paciente' && CAMPOS_DO_PET.has(nome!))) {
     errosDoPet.value =
@@ -818,23 +876,39 @@ async function criar() {
     const reserva = await criarReserva(corpo, chaveador.para(corpo), parceiroQuery())
     chaveador.concluir()
     const cadastrado = reserva.hospedeCadastrado
-    toast.add({
-      severity: 'success',
-      summary: t('reservasDoHotel.nova.criada', { nome: nomes.value }),
-      detail: !cadastrado
-        ? rotulos.periodo(reserva.entradaPrevista, reserva.saidaPrevista)
-        : cadastrado.clienteNovo
+    if (cadastrado) {
+      /* Com o hóspede novo, a gaveta fica: a confirmação e a ficha do pet novo. */
+      pronta.value = {
+        reserva,
+        pacienteId: cadastrado.pacienteId,
+        pet: nomes.value,
+        texto: cadastrado.clienteNovo
           ? t('reservasDoHotel.nova.novo.cadastradoComResponsavel', {
               pet: nomes.value,
               responsavel: cliente.value.nome.trim(),
             })
           : t('reservasDoHotel.nova.novo.cadastrado', { pet: nomes.value }),
+      }
+      await nextTick()
+      document.getElementById('nr-ver-reserva')?.focus({ preventScroll: true })
+      return
+    }
+    toast.add({
+      severity: 'success',
+      summary: t('reservasDoHotel.nova.criada', { nome: nomes.value }),
+      detail: rotulos.periodo(reserva.entradaPrevista, reserva.saidaPrevista),
       life: 5000,
     })
     aberta.value = false
     emit('criada', reserva)
   } catch (err) {
     const lido = lerErroDoCadastro(err, t('cadastro.erros.salvar'))
+    if (novo.value && quemResponde.value === 'novo' && (await avisarQuemJaExiste(lido))) {
+      /* Os botões do aviso já soltos, o foco vai no primeiro ("Usar este cadastro"). */
+      salvando.value = false
+      void levarAoPrimeiroErro(formulario.value)
+      return
+    }
     /* O toast fica no pé da gaveta (não tapa o X); dentro dela, um aviso só, no assunto do erro. */
     toast.add({
       severity: 'error',
@@ -854,6 +928,15 @@ async function criar() {
     salvando.value = false
   }
 }
+
+/** A ficha do pet novo (e do responsável dele), onde o resto do cadastro se completa. */
+function abrirAFicha() {
+  const id = pronta.value?.pacienteId
+  if (!id) return
+  indoParaAFicha = true
+  aberta.value = false
+  void router.push(`/clinica/ficha/${id}`)
+}
 </script>
 
 <template>
@@ -864,7 +947,11 @@ async function criar() {
     largura="40rem"
   >
     <!-- O hóspede novo: os passos no alto, como no cadastro do paciente. -->
-    <ol v-if="novo" class="nr__passos" :aria-label="t('reservasDoHotel.nova.novo.passos.rotulo')">
+    <ol
+      v-if="novo && !pronta"
+      class="nr__passos"
+      :aria-label="t('reservasDoHotel.nova.novo.passos.rotulo')"
+    >
       <li
         v-for="(item, indice) in passos"
         :key="item.id"
@@ -888,7 +975,26 @@ async function criar() {
       </li>
     </ol>
 
-    <form id="nova-reserva" ref="formulario" class="eg nr" novalidate @submit.prevent="enviar">
+    <!-- Criada com o hóspede novo: a confirmação no lugar do formulário; a ficha fica no pé. -->
+    <section v-if="pronta" class="nr__pronta" role="status" aria-labelledby="nr-pronta-titulo">
+      <span class="ui-ladrilho ui-ladrilho--ok" aria-hidden="true">
+        <i class="ph ph-check" />
+      </span>
+      <div class="nr__pronta-texto">
+        <h3 id="nr-pronta-titulo">{{ t('reservasDoHotel.nova.criada', { nome: pronta.pet }) }}</h3>
+        <p>{{ pronta.texto }}</p>
+        <p v-if="podeVerFicha">{{ t('reservasDoHotel.nova.novo.pronta.completar') }}</p>
+      </div>
+    </section>
+
+    <form
+      v-else
+      id="nova-reserva"
+      ref="formulario"
+      class="eg nr"
+      novalidate
+      @submit.prevent="enviar"
+    >
       <p v-if="dicaDoPasso" class="nr__dica">{{ dicaDoPasso }}</p>
 
       <!-- 1. O pet do hóspede novo: o essencial e o porte, que escolhe a acomodação. -->
@@ -947,52 +1053,14 @@ async function criar() {
           }}</small>
         </div>
 
-        <template v-else>
-          <!--
-            O telefone ou o CPF já é de um cliente da casa (a recusa ao criar): "Usar" aquele cliente
-            ou, no telefone, "É outra pessoa". Sem resposta, "Continuar" para aqui.
-          -->
-          <div
-            v-if="existente"
-            class="nr__existente"
-            :data-campo-com-erro="confirmarNovo ? undefined : ''"
-          >
-            <p :class="confirmarNovo ? 'nr__confirmado' : 'eg__aviso'" role="alert">
-              <i :class="confirmarNovo ? 'ph ph-check-circle' : 'ph ph-info'" aria-hidden="true" />
-              <span>{{ textoDoExistente }}</span>
-            </p>
-            <div class="nr__existente-acoes">
-              <Button
-                type="button"
-                size="small"
-                icon="ph ph-user-check"
-                :severity="confirmarNovo ? 'secondary' : undefined"
-                :outlined="confirmarNovo"
-                :label="t('reservasDoHotel.nova.novo.existente.usar', { nome: existente.nome })"
-                :disabled="salvando"
-                @click="usarExistente"
-              />
-              <Button
-                v-if="existente.podeConfirmar && !confirmarNovo"
-                type="button"
-                size="small"
-                severity="secondary"
-                outlined
-                icon="ph ph-user-plus"
-                :label="t('reservasDoHotel.nova.novo.existente.outraPessoa')"
-                :disabled="salvando"
-                @click="confirmarNovo = true"
-              />
-            </div>
-          </div>
-          <ClienteCampos
-            id="nrc"
-            v-model="cliente"
-            :erros="errosDoCliente"
-            :desabilitado="salvando"
-            sem-endereco
-          />
-        </template>
+        <ClienteCampos
+          v-else
+          id="nrc"
+          v-model="cliente"
+          :erros="errosDoCliente"
+          :desabilitado="salvando"
+          sem-endereco
+        />
       </template>
 
       <!-- 3. A reserva: a de sempre, ou o último passo do hóspede novo. -->
@@ -1020,7 +1088,44 @@ async function criar() {
                 @click="irPara(0)"
               />
             </div>
-            <small class="eg__dica">{{ t('reservasDoHotel.nova.novo.juntoComAReserva') }}</small>
+            <!--
+              O telefone ou o CPF do responsável novo já é de um cliente da casa (a recusa ao criar):
+              "Usar este cadastro" ou, só no telefone, "É outra pessoa". Os dois mandam de novo.
+            -->
+            <div
+              v-if="existente && quemResponde === 'novo'"
+              class="nr__existente"
+              data-campo-com-erro
+            >
+              <p class="eg__aviso" role="alert">
+                <i class="ph ph-info" aria-hidden="true" />
+                <span>{{ textoDoExistente }}</span>
+              </p>
+              <div class="nr__existente-acoes">
+                <Button
+                  type="button"
+                  size="small"
+                  icon="ph ph-user-check"
+                  :label="t('reservasDoHotel.nova.novo.existente.usar')"
+                  :disabled="salvando"
+                  @click="usarExistente"
+                />
+                <Button
+                  v-if="existente.podeConfirmar"
+                  type="button"
+                  size="small"
+                  severity="secondary"
+                  outlined
+                  icon="ph ph-user-plus"
+                  :label="t('reservasDoHotel.nova.novo.existente.outraPessoa')"
+                  :disabled="salvando"
+                  @click="confirmarOutraPessoa"
+                />
+              </div>
+            </div>
+            <small v-else class="eg__dica">{{
+              t('reservasDoHotel.nova.novo.juntoComAReserva')
+            }}</small>
           </template>
           <template v-else>
             <div class="eg__secao">
@@ -1326,50 +1431,71 @@ async function criar() {
       </template>
     </form>
     <template #pe>
-      <!--
-        Bloqueado, o "Criar reserva" diz por quê ao lado (o molde do Editar aplicação da vacina): o
-        aviso com o que fazer está no período ou na acomodação.
-      -->
-      <p v-if="naReserva && bloqueada" id="nr-bloqueio" class="nr__porque">
-        <i class="ph ph-lock-simple" aria-hidden="true" />
-        <span>{{
-          ocupado
-            ? t('reservasDoHotel.nova.bloqueio.ocupado', { nome: nomes })
-            : t('reservasDoHotel.nova.bloqueio.vaga')
-        }}</span>
-      </p>
-      <Button
-        v-if="!novo"
-        type="button"
-        severity="secondary"
-        outlined
-        :label="t('cadastro.cancelar')"
-        :disabled="salvando"
-        @click="aberta = false"
-      />
-      <!-- No hóspede novo: do primeiro passo, de volta à busca; dos outros, ao passo anterior. -->
-      <Button
-        v-else
-        type="button"
-        severity="secondary"
-        outlined
-        :icon="passo === 0 ? 'ph ph-magnifying-glass' : 'ph ph-arrow-left'"
-        :label="
-          passo === 0 ? t('reservasDoHotel.nova.novo.voltarParaBusca') : t('cadastro.novo.voltar')
-        "
-        :disabled="salvando"
-        @click="voltar"
-      />
-      <Button
-        type="submit"
-        form="nova-reserva"
-        :icon="naReserva ? 'ph ph-check' : 'ph ph-arrow-right'"
-        :icon-pos="naReserva ? 'left' : 'right'"
-        :label="naReserva ? t('reservasDoHotel.nova.criar') : t('cadastro.novo.continuar')"
-        :loading="salvando"
-        :disabled="naReserva && bloqueada"
-        :aria-describedby="naReserva && bloqueada ? 'nr-bloqueio' : undefined"
-      />
+      <!-- Criada com o hóspede novo: a ficha dele ou a reserva (o X também vai para a reserva). -->
+      <template v-if="pronta">
+        <Button
+          v-if="podeVerFicha"
+          type="button"
+          severity="secondary"
+          outlined
+          icon="ph ph-identification-card"
+          :label="t('reservasDoHotel.nova.novo.pronta.abrirFicha')"
+          @click="abrirAFicha"
+        />
+        <Button
+          id="nr-ver-reserva"
+          type="button"
+          icon="ph ph-calendar-check"
+          :label="t('reservasDoHotel.nova.novo.pronta.verReserva')"
+          @click="aberta = false"
+        />
+      </template>
+      <template v-else>
+        <!--
+          Bloqueado, o "Criar reserva" diz por quê ao lado (o molde do Editar aplicação da vacina): o
+          aviso com o que fazer está no período ou na acomodação.
+        -->
+        <p v-if="naReserva && bloqueada" id="nr-bloqueio" class="nr__porque">
+          <i class="ph ph-lock-simple" aria-hidden="true" />
+          <span>{{
+            ocupado
+              ? t('reservasDoHotel.nova.bloqueio.ocupado', { nome: nomes })
+              : t('reservasDoHotel.nova.bloqueio.vaga')
+          }}</span>
+        </p>
+        <Button
+          v-if="!novo"
+          type="button"
+          severity="secondary"
+          outlined
+          :label="t('cadastro.cancelar')"
+          :disabled="salvando"
+          @click="aberta = false"
+        />
+        <!-- No hóspede novo: do primeiro passo, de volta à busca; dos outros, ao passo anterior. -->
+        <Button
+          v-else
+          type="button"
+          severity="secondary"
+          outlined
+          :icon="passo === 0 ? 'ph ph-magnifying-glass' : 'ph ph-arrow-left'"
+          :label="
+            passo === 0 ? t('reservasDoHotel.nova.novo.voltarParaBusca') : t('cadastro.novo.voltar')
+          "
+          :disabled="salvando"
+          @click="voltar"
+        />
+        <Button
+          type="submit"
+          form="nova-reserva"
+          :icon="naReserva ? 'ph ph-check' : 'ph ph-arrow-right'"
+          :icon-pos="naReserva ? 'left' : 'right'"
+          :label="naReserva ? t('reservasDoHotel.nova.criar') : t('cadastro.novo.continuar')"
+          :loading="salvando"
+          :disabled="naReserva && bloqueada"
+          :aria-describedby="naReserva && bloqueada ? 'nr-bloqueio' : undefined"
+        />
+      </template>
     </template>
   </CadastroGaveta>
 </template>
@@ -1519,20 +1645,31 @@ async function criar() {
   padding-inline-start: 24px;
 }
 
-.nr__confirmado {
+/* Criada com o hóspede novo: o visto, o que nasceu e onde o cadastro se completa. */
+.nr__pronta {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
-  margin: 0;
-  color: var(--tinta);
-  font-size: 13.5px;
+  gap: 12px;
+}
+
+.nr__pronta-texto {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  color: var(--tinta-2);
+  font-size: 14px;
   line-height: 1.5;
 }
 
-.nr__confirmado i {
-  margin-top: 2px;
-  color: var(--ok-tinta);
+.nr__pronta-texto h3 {
+  margin: 0 0 2px;
+  color: var(--tinta);
   font-size: 16px;
+  font-weight: 700;
+}
+
+.nr__pronta-texto p {
+  margin: 0;
 }
 
 /* O pet novo no passo da reserva: o nome, a espécie e o porte, quem responde, e "Editar". */

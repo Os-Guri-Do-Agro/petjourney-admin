@@ -15280,8 +15280,8 @@
         "doMapaNaoServe": "{acomodacao} لا يناسب {nome}: {motivos}. اختر مكانًا آخر."
       },
       "novo": {
-        "cadastrar": "تسجيل نزيل جديد",
-        "buscaVazia": "لا يوجد حيوان يطابق هذا البحث. إن لم يأتِ من قبل، فسجّله نزيلًا جديدًا.",
+        "cadastrar": "تسجيل جديد",
+        "buscaVazia": "لا يوجد حيوان يطابق هذا البحث. إن لم يأتِ من قبل، فسجّله جديدًا.",
         "passos": {
           "rotulo": "خطوات الحجز مع نزيل جديد",
           "pet": "الحيوان",
@@ -15299,14 +15299,18 @@
         "responsavelDaCasa": "المسؤول: {nome}",
         "juntoComAReserva": "يتم التسجيل مع الحجز: إذا لم يُنشأ الحجز، فلن يُسجَّل شيء.",
         "existente": {
-          "cpf": "رقم CPF هذا يخص {nome}، وهو عميل بالفعل.",
-          "telefone": "هذا الهاتف يخص {nome}، وهو عميل بالفعل. إذا كان شخصًا آخر بالهاتف نفسه، فيمكن متابعة التسجيل الجديد.",
-          "usar": "استخدام {nome}",
-          "outraPessoa": "إنه شخص آخر",
-          "confirmado": "تم: يُسجَّل المسؤول الجديد حتى مع هاتف {nome}."
+          "aviso": "{nome} ({telefone}) عميل لديكم بالفعل.",
+          "avisoSemTelefone": "{nome} عميل لديكم بالفعل.",
+          "usar": "استخدام هذا السجل",
+          "outraPessoa": "إنه شخص آخر"
         },
         "cadastrado": "تمت إضافة {pet} إلى سجلات العملاء.",
-        "cadastradoComResponsavel": "تمت إضافة {pet} و{responsavel} إلى سجلات العملاء."
+        "cadastradoComResponsavel": "تمت إضافة {pet} و{responsavel} إلى سجلات العملاء.",
+        "pronta": {
+          "completar": "تُستكمل بقية البيانات، مثل العنوان، في الملف.",
+          "abrirFicha": "فتح الملف",
+          "verReserva": "عرض الحجز"
+        }
       }
     },
     "detalhe": {

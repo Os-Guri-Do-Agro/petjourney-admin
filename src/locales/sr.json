@@ -15280,8 +15280,8 @@
         "doMapaNaoServe": "{acomodacao} ne odgovara za {nome}: {motivos}. Izaberite drugi."
       },
       "novo": {
-        "cadastrar": "Upiši novog gosta",
-        "buscaVazia": "Nijedan ljubimac ne odgovara pretrazi. Ako nikad nije bio kod vas, upišite ga kao novog gosta.",
+        "cadastrar": "Upiši novog",
+        "buscaVazia": "Nijedan ljubimac ne odgovara pretrazi. Ako nikad nije bio kod vas, upišite ga kao novog.",
         "passos": {
           "rotulo": "Koraci rezervacije sa novim gostom",
           "pet": "Ljubimac",
@@ -15299,14 +15299,18 @@
         "responsavelDaCasa": "Vlasnik: {nome}",
         "juntoComAReserva": "Upis se radi zajedno sa rezervacijom: ako rezervacija ne bude napravljena, ništa se ne upisuje.",
         "existente": {
-          "cpf": "Ovaj CPF pripada osobi {nome}, koja je već vaš klijent.",
-          "telefone": "Ovaj telefon pripada osobi {nome}, koja je već vaš klijent. Ako je u pitanju druga osoba sa istim telefonom, novi upis može da se nastavi.",
-          "usar": "Koristi: {nome}",
-          "outraPessoa": "To je druga osoba",
-          "confirmado": "U redu: novi vlasnik se upisuje i sa telefonom osobe {nome}."
+          "aviso": "{nome} ({telefone}) je već vaš klijent.",
+          "avisoSemTelefone": "{nome} je već vaš klijent.",
+          "usar": "Koristi ovaj upis",
+          "outraPessoa": "To je druga osoba"
         },
         "cadastrado": "{pet} je upisan u evidenciju.",
-        "cadastradoComResponsavel": "{pet} i {responsavel} su upisani u evidenciju."
+        "cadastradoComResponsavel": "{pet} i {responsavel} su upisani u evidenciju.",
+        "pronta": {
+          "completar": "Ostatak podataka, kao što je adresa, dopunjuje se u kartonu.",
+          "abrirFicha": "Otvori karton",
+          "verReserva": "Pogledajte rezervaciju"
+        }
       }
     },
     "detalhe": {
