@@ -15278,6 +15278,35 @@
         "nenhuma": "Nijedan smeštaj ne odgovara za {nome} u tom periodu. Promenite datume ili pogledajte mapu.",
         "conferirComHospede": "{acomodacao}, izabran na mapi. Izaberite gosta da proverite da li odgovara.",
         "doMapaNaoServe": "{acomodacao} ne odgovara za {nome}: {motivos}. Izaberite drugi."
+      },
+      "novo": {
+        "cadastrar": "Upiši novog gosta",
+        "buscaVazia": "Nijedan ljubimac ne odgovara pretrazi. Ako nikad nije bio kod vas, upišite ga kao novog gosta.",
+        "passos": {
+          "rotulo": "Koraci rezervacije sa novim gostom",
+          "pet": "Ljubimac",
+          "responsavel": "Vlasnik",
+          "reserva": "Rezervacija"
+        },
+        "dica": {
+          "pet": "Ime, vrsta i veličina su obavezni: od veličine zavisi smeštaj. Ostalo može kasnije da se dopuni.",
+          "responsavel": "Postojeći klijent, pronađen pretragom, ili novi klijent, samo sa kontaktom."
+        },
+        "voltarParaBusca": "Nazad na pretragu",
+        "faltaPorte": "Izaberite veličinu. Po njoj hotel bira smeštaj.",
+        "editar": "Izmeni",
+        "responsavelNovo": "Vlasnik: {nome} (novi klijent)",
+        "responsavelDaCasa": "Vlasnik: {nome}",
+        "juntoComAReserva": "Upis se radi zajedno sa rezervacijom: ako rezervacija ne bude napravljena, ništa se ne upisuje.",
+        "existente": {
+          "cpf": "Ovaj CPF pripada osobi {nome}, koja je već vaš klijent.",
+          "telefone": "Ovaj telefon pripada osobi {nome}, koja je već vaš klijent. Ako je u pitanju druga osoba sa istim telefonom, novi upis može da se nastavi.",
+          "usar": "Koristi: {nome}",
+          "outraPessoa": "To je druga osoba",
+          "confirmado": "U redu: novi vlasnik se upisuje i sa telefonom osobe {nome}."
+        },
+        "cadastrado": "{pet} je upisan u evidenciju.",
+        "cadastradoComResponsavel": "{pet} i {responsavel} su upisani u evidenciju."
       }
     },
     "detalhe": {

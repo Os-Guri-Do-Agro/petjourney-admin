@@ -15278,6 +15278,35 @@
         "nenhuma": "Ningún alojamiento sirve para {nome} en ese período. Cambie las fechas o vea el mapa.",
         "conferirComHospede": "{acomodacao}, elegido en el mapa. Elija el huésped para comprobar que sirve.",
         "doMapaNaoServe": "{acomodacao} no sirve para {nome}: {motivos}. Elija otro."
+      },
+      "novo": {
+        "cadastrar": "Registrar huésped nuevo",
+        "buscaVazia": "Ninguna mascota con esta búsqueda. Si nunca vino, regístrela como huésped nuevo.",
+        "passos": {
+          "rotulo": "Pasos de la reserva con huésped nuevo",
+          "pet": "Mascota",
+          "responsavel": "Responsable",
+          "reserva": "Reserva"
+        },
+        "dica": {
+          "pet": "Nombre, especie y porte son obligatorios: el porte decide el alojamiento. El resto se puede completar después.",
+          "responsavel": "Un cliente de la casa, encontrado por la búsqueda, o un cliente nuevo, solo con el contacto."
+        },
+        "voltarParaBusca": "Volver a la búsqueda",
+        "faltaPorte": "Elija el porte. Es por él que el hotel elige el alojamiento.",
+        "editar": "Editar",
+        "responsavelNovo": "Responsable: {nome} (cliente nuevo)",
+        "responsavelDaCasa": "Responsable: {nome}",
+        "juntoComAReserva": "El registro se hace junto con la reserva: si la reserva no se crea, no queda nada registrado.",
+        "existente": {
+          "cpf": "El CPF es de {nome}, que ya es cliente de la casa.",
+          "telefone": "El teléfono es de {nome}, que ya es cliente de la casa. Si es otra persona con el mismo teléfono, el registro nuevo puede seguir.",
+          "usar": "Usar {nome}",
+          "outraPessoa": "Es otra persona",
+          "confirmado": "Listo: el responsable nuevo se registra aunque tenga el teléfono de {nome}."
+        },
+        "cadastrado": "{pet} entró en el registro de la casa.",
+        "cadastradoComResponsavel": "{pet} y {responsavel} entraron en el registro de la casa."
       }
     },
     "detalhe": {

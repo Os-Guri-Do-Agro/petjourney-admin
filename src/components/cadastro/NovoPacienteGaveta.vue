@@ -33,6 +33,7 @@ import {
   camposVazios,
   clienteParaApi,
   clienteVazio,
+  pacienteParaApi,
   validarCliente,
   validarPaciente,
   type CamposDoCliente,
@@ -235,23 +236,7 @@ watch(escolhido, (valor) => {
 })
 
 function corpo(): NovoPaciente {
-  const campos = paciente.value
-  const texto = (valor: string) => (valor.trim() ? valor.trim() : null)
-
-  const base: NovoPaciente = {
-    nome: campos.nome.trim(),
-    especie: campos.especie!,
-    especieOutra: campos.especie === 'OUTRO' ? texto(campos.especieOutra) : null,
-    raca: texto(campos.raca),
-    sexo: campos.sexo,
-    nascimento: campos.nascimento || null,
-    nascimentoEstimado: Boolean(campos.nascimento) && campos.nascimentoEstimado,
-    castrado: campos.castrado,
-    porte: campos.porte,
-    pesoKg: campos.pesoKg,
-    microchip: texto(campos.microchip),
-    pelagem: texto(campos.pelagem),
-  }
+  const base = pacienteParaApi(paciente.value)
 
   return responsavel.value === 'existente' && escolhido.value
     ? { ...base, clienteId: escolhido.value.id }

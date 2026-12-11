@@ -9,6 +9,10 @@
  * `parte` divide os campos nos passos do cadastro novo: o essencial (nome, espécie, raça, sexo,
  * castrado) e os detalhes, todos opcionais (nascimento, porte, peso, microchip, pelagem). A gaveta
  * de editar mostra tudo.
+ *
+ * `porteObrigatorio` é o hóspede novo da reserva do hotel (11/12/2026): a acomodação e a diária saem
+ * do porte, e a API recusa a reserva sem ele. O porte (com o peso ao lado) entra no essencial, sem o
+ * "x" de limpar, e ganha o erro dele.
  */
 import Checkbox from 'primevue/checkbox'
 import DatePicker from 'primevue/datepicker'
@@ -32,8 +36,9 @@ const props = withDefaults(
     /** Prefixo dos ids, para duas instâncias na mesma página não repetirem. */
     id: string
     parte?: 'tudo' | 'essencial' | 'detalhes'
+    porteObrigatorio?: boolean
   }>(),
-  { erros: undefined, parte: 'tudo' },
+  { erros: undefined, parte: 'tudo', porteObrigatorio: false },
 )
 
 const essencial = computed(() => props.parte !== 'detalhes')
@@ -217,7 +222,7 @@ const intl = computed(() => INTL_LOCALE[locale.value as Locale])
     </label>
   </section>
 
-  <div v-if="detalhes" class="eg__linha">
+  <div v-if="detalhes || porteObrigatorio" class="eg__linha">
     <section class="eg__secao">
       <label class="eg__rotulo" :for="`${id}-porte`">{{ t('cadastro.campos.porte') }}</label>
       <Select
@@ -226,8 +231,9 @@ const intl = computed(() => INTL_LOCALE[locale.value as Locale])
         :options="opcoesDePorte"
         option-label="rotulo"
         option-value="valor"
-        :placeholder="t('cadastro.naoInformado')"
-        show-clear
+        :placeholder="porteObrigatorio ? t('cadastro.campos.escolha') : t('cadastro.naoInformado')"
+        :show-clear="!porteObrigatorio"
+        :invalid="Boolean(erros?.porte)"
         :disabled="desabilitado"
       >
         <template #option="{ option }">
@@ -237,7 +243,10 @@ const intl = computed(() => INTL_LOCALE[locale.value as Locale])
           </span>
         </template>
       </Select>
-      <small v-if="mostraPeso" class="eg__dica">{{ t('cadastro.porteReferencia.dica') }}</small>
+      <small v-if="erros?.porte" class="eg__invalido">{{ erros.porte }}</small>
+      <small v-else-if="mostraPeso" class="eg__dica">{{
+        t('cadastro.porteReferencia.dica')
+      }}</small>
     </section>
 
     <section class="eg__secao">

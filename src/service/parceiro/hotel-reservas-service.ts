@@ -16,7 +16,9 @@ import type {
   CancelarReservaDto,
   ComprovanteDto,
   ConfirmarReservaDto,
+  CriarClienteDto,
   CriarEsperaDto,
+  CriarPacienteDto,
   CriarReservaDto,
   DispensaDto,
   EditarReservaDto,
@@ -69,6 +71,38 @@ export type AutorizadoNovo =
   | { nome: string; telefone?: string; documento?: string; relacao?: string }
 
 export type NovaReserva = Omit<CriarReservaDto, 'autorizados'> & { autorizados?: AutorizadoNovo[] }
+
+/*
+ * O hóspede novo (card PJ-30M0H8; API `f59577af` e `54e3b405`, 10/12/2026): no lugar do
+ * `pacienteId`, o animal, com o porte obrigatório, e quem responde por ele, um cliente da casa
+ * (`clienteId`) ou um novo (`cliente`). Cadastro e reserva vão na mesma transação: qualquer recusa
+ * da reserva desfaz o cadastro, e repetir a `Idempotency-Key` devolve a mesma reserva sem cadastrar
+ * de novo. Pede também `paciente.escrever`.
+ *
+ * A cópia do contrato no portal ainda é a de 01/12, sem o `HospedeNovoDto`: os tipos estendem os do
+ * contrato até a próxima `npm run contrato:gerar` (em 11/12 ela trazia ajustes fora do hotel).
+ */
+export type PacienteDoHospedeNovo = Omit<CriarPacienteDto, 'clienteId' | 'cliente' | 'porte'> & {
+  porte: NonNullable<CriarPacienteDto['porte']>
+}
+export type ClienteDoHospedeNovo = CriarClienteDto & {
+  /**
+   * Cadastra mesmo com o TELEFONE de um cliente da casa, depois do 409 `RESPONSAVEL_EXISTENTE` com
+   * `podeConfirmar`. CPF igual não se confirma: aí é o cliente que já existe.
+   */
+  confirmarNovo?: boolean
+}
+export type HospedeNovo = { paciente: PacienteDoHospedeNovo } & (
+  | { clienteId: string; cliente?: never }
+  | { cliente: ClienteDoHospedeNovo; clienteId?: never }
+)
+export type NovaReservaComHospedeNovo = Omit<NovaReserva, 'pacienteId'> & {
+  hospedeNovo: HospedeNovo
+}
+/** O que a reserva com `hospedeNovo` cadastrou; `clienteNovo`: o responsável também nasceu nela. */
+export type HospedeCadastrado = { clienteId: string; pacienteId: string; clienteNovo: boolean }
+export type ReservaCriada = Reserva & { hospedeCadastrado?: HospedeCadastrado }
+
 export type EdicaoDaReserva = Omit<EditarReservaDto, 'autorizados'> & {
   autorizados?: AutorizadoNovo[]
 }
@@ -175,9 +209,20 @@ export function simularReserva(corpo: CorpoDaSimulacao, params?: ParceiroQuery) 
   return chamar<Simulacao>(`${BASE}/reservas/simular`, json('POST', corpo), params)
 }
 
-/** Sempre com `Idempotency-Key`: repetir devolve a mesma reserva. Nasce `PENDENTE`. */
-export function criarReserva(corpo: NovaReserva, chave: string, params?: ParceiroQuery) {
-  return chamar<Reserva>(`${BASE}/reservas`, comIdempotencia(chave, json('POST', corpo)), params)
+/**
+ * Sempre com `Idempotency-Key`: repetir devolve a mesma reserva. Nasce `PENDENTE`. Com
+ * `hospedeNovo`, cadastra o animal (e o responsável novo) junto e devolve o `hospedeCadastrado`.
+ */
+export function criarReserva(
+  corpo: NovaReserva | NovaReservaComHospedeNovo,
+  chave: string,
+  params?: ParceiroQuery,
+) {
+  return chamar<ReservaCriada>(
+    `${BASE}/reservas`,
+    comIdempotencia(chave, json('POST', corpo)),
+    params,
+  )
 }
 
 export function lerReserva(id: string, params?: ParceiroQuery) {

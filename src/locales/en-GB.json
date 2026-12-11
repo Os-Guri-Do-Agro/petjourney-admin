@@ -15278,6 +15278,35 @@
         "nenhuma": "No accommodation fits {nome} in this period. Change the dates or check the map.",
         "conferirComHospede": "{acomodacao}, chosen on the map. Choose the guest to check that it fits.",
         "doMapaNaoServe": "{acomodacao} doesn't fit {nome}: {motivos}. Choose another one."
+      },
+      "novo": {
+        "cadastrar": "Register a new guest",
+        "buscaVazia": "No pet matches this search. If it has never stayed here, register it as a new guest.",
+        "passos": {
+          "rotulo": "Steps of a booking with a new guest",
+          "pet": "Pet",
+          "responsavel": "Owner",
+          "reserva": "Booking"
+        },
+        "dica": {
+          "pet": "Name, species and size are required: the size decides the accommodation. The rest can be completed later.",
+          "responsavel": "An existing client, found by searching, or a new client, with just the contact details."
+        },
+        "voltarParaBusca": "Back to search",
+        "faltaPorte": "Choose the size. The hotel picks the accommodation by it.",
+        "editar": "Edit",
+        "responsavelNovo": "Owner: {nome} (new client)",
+        "responsavelDaCasa": "Owner: {nome}",
+        "juntoComAReserva": "The registration is made together with the booking: if the booking is not created, nothing is registered.",
+        "existente": {
+          "cpf": "This CPF belongs to {nome}, who is already a client.",
+          "telefone": "This phone number belongs to {nome}, who is already a client. If it is a different person with the same phone number, the new registration can go ahead.",
+          "usar": "Use {nome}",
+          "outraPessoa": "It is a different person",
+          "confirmado": "Done: the new owner is registered even with the phone number of {nome}."
+        },
+        "cadastrado": "{pet} was added to the client records.",
+        "cadastradoComResponsavel": "{pet} and {responsavel} were added to the client records."
       }
     },
     "detalhe": {

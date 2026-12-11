@@ -7,6 +7,7 @@ import {
   type Cliente,
   type ContatoPreferido,
   type Especie,
+  type NovoPaciente,
   type Porte,
 } from '@/service/parceiro/pacientes-service'
 
@@ -43,7 +44,8 @@ export function camposVazios(): CamposDoPaciente {
   }
 }
 
-export type ErrosDoPaciente = Partial<Record<'nome' | 'especie' | 'especieOutra', string>>
+/** O porte só tem erro onde é obrigatório (o hóspede novo do hotel: a acomodação sai dele). */
+export type ErrosDoPaciente = Partial<Record<'nome' | 'especie' | 'especieOutra' | 'porte', string>>
 
 /** O que falta para salvar, em texto para o campo. */
 export function validarPaciente(
@@ -59,6 +61,32 @@ export function validarPaciente(
   }
 
   return erros
+}
+
+/**
+ * O pet para a API, sem o responsável (`clienteId` ou `cliente`, que quem chama acrescenta): texto
+ * vazio vira `null`, "qual espécie" só vai com Outra e a data estimada só vai com a data. Pede o
+ * paciente já validado (a espécie escolhida).
+ */
+export function pacienteParaApi(
+  campos: CamposDoPaciente,
+): Omit<NovoPaciente, 'clienteId' | 'cliente'> {
+  const texto = (valor: string) => (valor.trim() ? valor.trim() : null)
+
+  return {
+    nome: campos.nome.trim(),
+    especie: campos.especie!,
+    especieOutra: campos.especie === 'OUTRO' ? texto(campos.especieOutra) : null,
+    raca: texto(campos.raca),
+    sexo: campos.sexo,
+    nascimento: campos.nascimento || null,
+    nascimentoEstimado: Boolean(campos.nascimento) && campos.nascimentoEstimado,
+    castrado: campos.castrado,
+    porte: campos.porte,
+    pesoKg: campos.pesoKg,
+    microchip: texto(campos.microchip),
+    pelagem: texto(campos.pelagem),
+  }
 }
 
 export type CamposDoCliente = {

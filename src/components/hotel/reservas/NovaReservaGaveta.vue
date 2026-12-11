@@ -17,20 +17,48 @@
  *   aviso só, junto do período, e "Criar reserva" fica bloqueado quando a simulação já diz que o
  *   animal tem reserva no período;
  * - 5.1: a linha do serviço com a quantidade em passos (`LinhaDoServico`).
+ *
+ * Hóspede novo (pedido do Luís, 11/12/2026, o mesmo do app de 10/12: "nem todo hotel é uma
+ * clínica"): a casa, mesmo só com o Hotel, faz a reserva de quem nunca veio. "Cadastrar hóspede
+ * novo" troca a busca por três passos, um assunto em cada: o pet (o porte é obrigatório, a
+ * acomodação sai dele), quem responde por ele (um cliente da casa ou um novo, só o contato) e a
+ * reserva de sempre, com o mapa e o orçamento pelo porte e a espécie. "Criar reserva" manda tudo
+ * numa chamada (`hospedeNovo`, PJ-30M0H8): o cadastro só existe se a reserva nascer. O responsável
+ * novo com o telefone ou o CPF de um cliente da casa (409 `RESPONSAVEL_EXISTENTE`) volta ao passo
+ * dele, com "Usar" o cliente da casa e, no telefone, "É outra pessoa". Pede `paciente.escrever`.
  */
 import AutoComplete from 'primevue/autocomplete'
 import Button from 'primevue/button'
 import InputMask from 'primevue/inputmask'
 import Select from 'primevue/select'
+import SelectButton from 'primevue/selectbutton'
 import Textarea from 'primevue/textarea'
 import { useToast } from 'primevue/usetoast'
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import CadastroGaveta from '@/components/cadastro/CadastroGaveta.vue'
+import {
+  camposVazios,
+  clienteParaApi,
+  clienteVazio,
+  pacienteParaApi,
+  validarCliente,
+  validarPaciente,
+  type CamposDoCliente,
+  type CamposDoPaciente,
+  type ErrosDoCliente,
+  type ErrosDoPaciente,
+} from '@/components/cadastro/campos'
+import ClienteCampos from '@/components/cadastro/ClienteCampos.vue'
 import OpcaoDoPaciente from '@/components/cadastro/OpcaoDoPaciente.vue'
+import PacienteCampos from '@/components/cadastro/PacienteCampos.vue'
 import { useListaAoClicar } from '@/components/cadastro/useListaAoClicar'
-import { lerErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
+import {
+  lerErroDoCadastro,
+  type ErroDoCadastro,
+  type ResponsavelExistente,
+} from '@/components/cadastro/erros-do-cadastro'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import { criarChaveadorDeIdempotencia } from '@/service/idempotencia'
 import type { CasaDoHotel, KindDeServico } from '@/service/parceiro/hotel-casa-service'
@@ -41,13 +69,23 @@ import {
   ORIGENS_DO_BALCAO,
   SERVICOS_MAX,
   simularReserva,
+  type HospedeNovo,
+  type NovaReserva,
+  type NovaReservaComHospedeNovo,
   type OrigemDoBalcao,
   type Reserva,
   type Simulacao,
   type VagaDoMapa,
 } from '@/service/parceiro/hotel-reservas-service'
-import { listarPacientes, type PacienteNaLista } from '@/service/parceiro/pacientes-service'
+import {
+  listarPacientes,
+  telefoneNaTela,
+  type Especie,
+  type PacienteNaLista,
+  type Porte,
+} from '@/service/parceiro/pacientes-service'
 
+import { levarAoPrimeiroErro } from './levar-ao-campo'
 import LinhaDoServico, { type OpcaoDeServico } from './LinhaDoServico.vue'
 import PeriodoDaGaveta from './PeriodoDaGaveta.vue'
 import { datasDoPeriodo, horasDoDiaServem } from './periodo-da-reserva'
@@ -123,6 +161,45 @@ const vagaDoMapaRecusada = ref<{ nome: string; motivos: string } | null>(null)
 const tentou = ref(false)
 const salvando = ref(false)
 
+/* ----------------------------------------------------------------------- o hóspede novo */
+
+/** Cadastrar dentro da reserva pede `paciente.escrever` (a API confere de novo). */
+const podeCadastrar = computed(() => store.temPermissao('paciente.escrever'))
+const novo = ref(false)
+
+type PassoDoNovo = 'pet' | 'responsavel' | 'reserva'
+const PASSOS_DO_NOVO: readonly PassoDoNovo[] = ['pet', 'responsavel', 'reserva']
+const passo = ref(0)
+const passoAgora = computed<PassoDoNovo>(() => PASSOS_DO_NOVO[passo.value] ?? 'pet')
+/** O formulário da reserva: o de sempre, ou o último passo do hóspede novo. */
+const naReserva = computed(() => !novo.value || passoAgora.value === 'reserva')
+
+const pet = ref<CamposDoPaciente>(camposVazios())
+const errosDoPet = ref<ErrosDoPaciente>({})
+const tentouPet = ref(false)
+
+type QuemResponde = 'existente' | 'novo'
+const quemResponde = ref<QuemResponde>('existente')
+const opcoesDeResponsavel = computed(() => [
+  { valor: 'existente', rotulo: t('cadastro.novo.clienteDaCasa') },
+  { valor: 'novo', rotulo: t('cadastro.novo.clienteNovo') },
+])
+/**
+ * O cliente da casa: achado pela busca (um por cliente, com os pets dele para reconhecer) ou o do
+ * aviso de contato repetido ("Usar"). O telefone já vem pronto para a tela.
+ */
+type ClienteDaCasa = { id: string; nome: string; telefone: string; pets: string[] }
+const clienteDaCasa = ref<ClienteDaCasa | string | null>(null)
+const sugestoesDeCliente = ref<ClienteDaCasa[]>([])
+const faltaCliente = ref(false)
+const cliente = ref<CamposDoCliente>(clienteVazio())
+const errosDoCliente = ref<ErrosDoCliente>({})
+const tentouCliente = ref(false)
+/** O 409 `RESPONSAVEL_EXISTENTE`: o cliente da casa com o mesmo telefone ou CPF. */
+const existente = ref<ResponsavelExistente | null>(null)
+/** "É outra pessoa": o responsável novo vai mesmo com o telefone de um cliente da casa. */
+const confirmarNovo = ref(false)
+
 const deData = (iso: string) => {
   const [a, m, d] = iso.slice(0, 10).split('-').map(Number)
   return new Date(a!, m! - 1, d!)
@@ -158,6 +235,20 @@ watch(aberta, (agora) => {
   vagaDoMapaRecusada.value = null
   tentou.value = false
   chaveador.concluir()
+  novo.value = false
+  passo.value = 0
+  pet.value = camposVazios()
+  errosDoPet.value = {}
+  tentouPet.value = false
+  quemResponde.value = 'existente'
+  clienteDaCasa.value = null
+  sugestoesDeCliente.value = []
+  faltaCliente.value = false
+  cliente.value = clienteVazio()
+  errosDoCliente.value = {}
+  tentouCliente.value = false
+  existente.value = null
+  confirmarNovo.value = false
 })
 
 /** Clicar no campo já mostra a lista; no acompanhante, os animais da mesma casa. */
@@ -192,7 +283,217 @@ const hospede = computed(() =>
 const segundo = computed(() =>
   acompanhante.value && typeof acompanhante.value === 'object' ? acompanhante.value : null,
 )
-const nomes = computed(() => [hospede.value?.nome, segundo.value?.nome].filter(Boolean).join(' e '))
+const nomes = computed(() =>
+  novo.value
+    ? pet.value.nome.trim()
+    : [hospede.value?.nome, segundo.value?.nome].filter(Boolean).join(' e '),
+)
+
+/* ------------------------------------------------------------- os passos do hóspede novo */
+
+const passos = computed(() =>
+  PASSOS_DO_NOVO.map((id) => ({ id, rotulo: t(`reservasDoHotel.nova.novo.passos.${id}`) })),
+)
+/** A frase do passo do cadastro; na reserva (a de sempre ou o último passo), nenhuma. */
+const dicaDoPasso = computed(() =>
+  naReserva.value ? '' : t(`reservasDoHotel.nova.novo.dica.${passoAgora.value}`),
+)
+
+/** O porte é obrigatório aqui: a acomodação e a diária saem dele. */
+function errosDoPetAgora(): ErrosDoPaciente {
+  const erros = validarPaciente(pet.value, t)
+  if (!pet.value.porte) erros.porte = t('reservasDoHotel.nova.novo.faltaPorte')
+  return erros
+}
+
+/* Depois da primeira tentativa de seguir, o erro sai assim que o campo fica certo. */
+watch(
+  pet,
+  () => {
+    if (tentouPet.value) errosDoPet.value = errosDoPetAgora()
+  },
+  { deep: true },
+)
+watch(
+  cliente,
+  (campos) => {
+    if (tentouCliente.value) errosDoCliente.value = validarCliente(campos, t)
+  },
+  { deep: true },
+)
+/* Outro telefone ou outro CPF: o aviso do cliente da casa com o mesmo contato não vale mais. */
+watch(
+  () => [cliente.value.telefone, cliente.value.cpf],
+  () => {
+    existente.value = null
+    confirmarNovo.value = false
+  },
+)
+
+const clienteEscolhido = computed(() =>
+  clienteDaCasa.value && typeof clienteDaCasa.value === 'object' ? clienteDaCasa.value : null,
+)
+watch(clienteEscolhido, (valor) => {
+  if (valor) faltaCliente.value = false
+})
+
+/** Clicar no campo do cliente já mostra os clientes da casa. */
+const { campo: campoDoCliente, abrirLista: abrirClientes } = useListaAoClicar()
+
+/** Pela lista dos pacientes, que acha pelo nome, telefone e CPF do responsável: um por cliente. */
+async function buscarClientes(evento: { query: string }) {
+  try {
+    const pagina = await listarPacientes({ q: evento.query, limit: 30 }, parceiroQuery())
+    const porId = new Map<string, ClienteDaCasa>()
+    for (const item of pagina.itens) {
+      const atual = porId.get(item.cliente.id)
+      if (atual) atual.pets.push(item.nome)
+      else
+        porId.set(item.cliente.id, {
+          id: item.cliente.id,
+          nome: item.cliente.nome,
+          telefone: telefoneNaTela(item.cliente.telefone),
+          pets: [item.nome],
+        })
+    }
+    sugestoesDeCliente.value = [...porId.values()]
+  } catch {
+    sugestoesDeCliente.value = []
+  }
+}
+
+const metaDoCliente = (item: ClienteDaCasa) =>
+  [item.telefone, item.pets.join(', ')].filter(Boolean).join(' · ')
+
+function petPronto() {
+  tentouPet.value = true
+  errosDoPet.value = errosDoPetAgora()
+  return !Object.keys(errosDoPet.value).length
+}
+
+function responsavelPronto() {
+  if (quemResponde.value === 'existente') {
+    faltaCliente.value = !clienteEscolhido.value
+    return !faltaCliente.value
+  }
+  tentouCliente.value = true
+  errosDoCliente.value = validarCliente(cliente.value, t)
+  /* O contato de um cliente da casa, ainda sem resposta: "Usar" ou, no telefone, "É outra pessoa". */
+  return !Object.keys(errosDoCliente.value).length && (!existente.value || confirmarNovo.value)
+}
+
+const formulario = ref<HTMLFormElement | null>(null)
+
+/**
+ * Troca de passo: a gaveta volta ao alto e, no pet, o cursor já vai para o nome. Com `aoErro` (a
+ * recusa ao criar), vai direto ao campo marcado.
+ */
+async function irParaOPasso(indice: number, aoErro = false) {
+  passo.value = indice
+  await nextTick()
+  if (aoErro) return levarAoPrimeiroErro(formulario.value)
+  formulario.value?.closest('.p-drawer-content')?.scrollTo?.({ top: 0 })
+  if (passoAgora.value === 'pet')
+    document.getElementById('nrp-nome')?.focus({ preventScroll: true })
+}
+
+/** "Cadastrar hóspede novo": a busca dá lugar aos passos do cadastro, a começar pelo pet. */
+function cadastrarNovo() {
+  paciente.value = null
+  acompanhante.value = null
+  novo.value = true
+  void irParaOPasso(0)
+}
+
+/** De volta à busca; o que já foi preenchido do pet e do responsável fica, se ele voltar. */
+async function voltarParaABusca() {
+  novo.value = false
+  passo.value = 0
+  await nextTick()
+  document.getElementById('nr-hospede')?.focus({ preventScroll: true })
+}
+
+function voltar() {
+  if (passo.value === 0) void voltarParaABusca()
+  else void irParaOPasso(passo.value - 1)
+}
+
+/** Os passos já feitos podem ser revistos pelo número; os da frente, só pelo "Continuar". */
+function irPara(indice: number) {
+  if (indice < passo.value && !salvando.value) void irParaOPasso(indice)
+}
+
+function continuar() {
+  const pronto = passoAgora.value === 'pet' ? petPronto() : responsavelPronto()
+  if (pronto) void irParaOPasso(passo.value + 1)
+  else void levarAoPrimeiroErro(formulario.value)
+}
+
+/** O botão principal: "Continuar" nos passos do cadastro, "Criar reserva" na reserva. */
+function enviar() {
+  if (naReserva.value) void criar()
+  else continuar()
+}
+
+/** "Usar" o cliente da casa do aviso: o pet novo fica com ele. */
+function usarExistente() {
+  const quem = existente.value
+  if (!quem) return
+  clienteDaCasa.value = {
+    id: quem.id,
+    nome: quem.nome,
+    telefone: quem.telefoneMascarado ?? '',
+    pets: [],
+  }
+  quemResponde.value = 'existente'
+  existente.value = null
+  confirmarNovo.value = false
+  errosDoCliente.value = {}
+}
+
+const textoDoExistente = computed(() => {
+  const quem = existente.value
+  if (!quem) return ''
+  if (confirmarNovo.value)
+    return t('reservasDoHotel.nova.novo.existente.confirmado', { nome: quem.nome })
+  return quem.motivo === 'CPF'
+    ? t('reservasDoHotel.nova.novo.existente.cpf', { nome: quem.nome })
+    : t('reservasDoHotel.nova.novo.existente.telefone', { nome: quem.nome })
+})
+
+/** "Cachorro · Médio": a espécie (a escrita, em Outra) e o porte do pet novo, no resumo. */
+const resumoDoPet = computed(() => {
+  const { especie, especieOutra, porte } = pet.value
+  return [
+    especie === 'OUTRO' ? especieOutra.trim() : especie ? t(`cadastro.especie.${especie}`) : '',
+    porte ? t(`cadastro.porte.${porte}`) : '',
+  ]
+    .filter(Boolean)
+    .join(' · ')
+})
+
+const responsavelNoResumo = computed(() => {
+  if (quemResponde.value === 'existente')
+    return clienteEscolhido.value
+      ? t('reservasDoHotel.nova.novo.responsavelDaCasa', { nome: clienteEscolhido.value.nome })
+      : ''
+  const nome = cliente.value.nome.trim()
+  return nome ? t('reservasDoHotel.nova.novo.responsavelNovo', { nome }) : ''
+})
+
+/** O pet e quem responde por ele, para o `hospedeNovo` (já validados nos passos). */
+function hospedeNovoDoCorpo(): HospedeNovo {
+  const doPet = { ...pacienteParaApi(pet.value), porte: pet.value.porte! }
+  if (quemResponde.value === 'existente' && clienteEscolhido.value)
+    return { paciente: doPet, clienteId: clienteEscolhido.value.id }
+  return {
+    paciente: doPet,
+    cliente: {
+      ...clienteParaApi(cliente.value),
+      ...(confirmarNovo.value ? { confirmarNovo: true } : {}),
+    },
+  }
+}
 
 /* ----------------------------------------------------------------------------- o período */
 
@@ -211,12 +512,23 @@ const horasOk = computed(
 
 /* ------------------------------------------------------------------------------- o mapa */
 
+/**
+ * O animal do mapa e da simulação: o hóspede escolhido ou, no hóspede novo, o porte e a espécie
+ * (a API pede os dois juntos).
+ */
+const animal = computed<{ pacienteId: string } | { porte: Porte; especie: Especie } | null>(() => {
+  if (!novo.value) return hospede.value ? { pacienteId: hospede.value.id } : null
+  const { porte, especie } = pet.value
+  return porte && especie ? { porte, especie } : null
+})
+
 let rodadaDoMapa = 0
 async function lerVagas() {
   const minha = ++rodadaDoMapa
   vagas.value = []
   erroDoMapa.value = ''
-  if (!hospede.value || !entradaData.value || !saidaData.value) {
+  const quem = animal.value
+  if (!quem || !entradaData.value || !saidaData.value) {
     carregandoMapa.value = false
     return
   }
@@ -226,7 +538,7 @@ async function lerVagas() {
       {
         entradaData: entradaData.value,
         saidaData: saidaData.value,
-        pacienteId: hospede.value.id,
+        ...quem,
         ocupantes: segundo.value ? 2 : 1,
       },
       parceiroQuery(),
@@ -252,7 +564,13 @@ async function lerVagas() {
 }
 
 watch(
-  () => [aberta.value, hospede.value?.id, segundo.value?.id, entradaData.value, saidaData.value],
+  () => [
+    aberta.value,
+    JSON.stringify(animal.value),
+    segundo.value?.id,
+    entradaData.value,
+    saidaData.value,
+  ],
   () => {
     if (aberta.value) void lerVagas()
   },
@@ -298,14 +616,14 @@ const livres = computed(() => vagas.value.filter((v) => !v.impedimentos.length).
  * abrir, que está procurando, quantas servem ou que nenhuma serve.
  */
 const situacaoDaVaga = computed<{ texto: string; tom: 'dica' | 'falta' | 'aviso' }>(() => {
-  if (!hospede.value && props.doMapa && acomodacaoId.value === props.doMapa.acomodacaoId)
+  if (!animal.value && props.doMapa && acomodacaoId.value === props.doMapa.acomodacaoId)
     return {
       texto: t('reservasDoHotel.nova.vaga.conferirComHospede', {
         acomodacao: props.doMapa.acomodacaoNome,
       }),
       tom: 'falta',
     }
-  if (!hospede.value) return { texto: t('reservasDoHotel.nova.vaga.semHospede'), tom: 'falta' }
+  if (!animal.value) return { texto: t('reservasDoHotel.nova.vaga.semHospede'), tom: 'falta' }
   if (!entradaData.value) return { texto: t('reservasDoHotel.nova.vaga.semPeriodo'), tom: 'falta' }
   if (carregandoMapa.value) return { texto: t('reservasDoHotel.nova.vaga.procurando'), tom: 'dica' }
   if (erroDoMapa.value) return { texto: erroDoMapa.value, tom: 'aviso' }
@@ -348,18 +666,26 @@ const servicosDoCorpo = computed(() =>
 
 /* ------------------------------------------------------------------------- a simulação */
 
-const base = computed(() => {
-  if (!hospede.value || !entradaData.value || !saidaData.value || !acomodacaoId.value) return null
-  if (!horasOk.value) return null
+/** O período, a acomodação e os serviços: o que a simulação e a reserva levam além do animal. */
+const daReserva = computed(() => {
+  if (!entradaData.value || !saidaData.value || !acomodacaoId.value || !horasOk.value) return null
   return {
-    pacienteId: hospede.value.id,
-    ...(segundo.value ? { acompanhantePacienteId: segundo.value.id } : {}),
     acomodacaoId: acomodacaoId.value,
     entradaData: entradaData.value,
     saidaData: saidaData.value,
     ...(entradaHora.value ? { entradaHora: entradaHora.value } : {}),
     ...(saidaHora.value ? { saidaHora: saidaHora.value } : {}),
     ...(servicosDoCorpo.value.length ? { servicos: servicosDoCorpo.value } : {}),
+  }
+})
+
+const base = computed(() => {
+  const quem = animal.value
+  if (!quem || !daReserva.value) return null
+  return {
+    ...quem,
+    ...(segundo.value ? { acompanhantePacienteId: segundo.value.id } : {}),
+    ...daReserva.value,
   }
 })
 
@@ -423,26 +749,86 @@ async function levarAte(secao: HTMLElement | null, campoId?: string) {
   if (campoId) document.getElementById(campoId)?.focus({ preventScroll: true })
 }
 
+/** Os campos do pet que o passo dele mostra; os do responsável que só ele tem (o nome é dos dois). */
+const CAMPOS_DO_PET = new Set(['nome', 'especie', 'especieOutra', 'porte'])
+const CAMPOS_SO_DO_CLIENTE = new Set([
+  'cpf',
+  'telefone',
+  'telefoneSecundario',
+  'emergenciaTelefone',
+  'email',
+])
+
+/**
+ * A recusa que é do cadastro volta ao passo dele, com o aviso no campo: o contato repetido
+ * (`RESPONSAVEL_EXISTENTE`), o CPF ou o telefone recusado (o `campo` deles) e o porte que faltou
+ * (`hospedeNovo.paciente.porte`). `false`: a recusa é da reserva.
+ */
+function devolveAoCadastro(lido: ErroDoCadastro) {
+  if (lido.responsavelExistente) {
+    existente.value = lido.responsavelExistente
+    confirmarNovo.value = false
+    void irParaOPasso(1, true)
+    return true
+  }
+  const [, dono, nome] = /^hospedeNovo\.(paciente|cliente)\.(\w+)$/.exec(lido.campo ?? '') ?? []
+  if (lido.codigo === 'PORTE_NAO_INFORMADO' || (dono === 'paciente' && CAMPOS_DO_PET.has(nome!))) {
+    errosDoPet.value =
+      lido.codigo === 'PORTE_NAO_INFORMADO'
+        ? { porte: t('reservasDoHotel.nova.novo.faltaPorte') }
+        : { [nome!]: lido.mensagem }
+    void irParaOPasso(0, true)
+    return true
+  }
+  const doCliente =
+    dono === 'cliente' ? nome : lido.campo && CAMPOS_SO_DO_CLIENTE.has(lido.campo) ? lido.campo : ''
+  if (doCliente && quemResponde.value === 'novo') {
+    errosDoCliente.value = { [doCliente]: lido.mensagem }
+    void irParaOPasso(1, true)
+    return true
+  }
+  return false
+}
+
 async function criar() {
   tentou.value = true
-  if (!hospede.value) return levarAte(secaoDoHospede.value, 'nr-hospede')
+  if (novo.value) {
+    if (!petPronto()) return irParaOPasso(0, true)
+    if (!responsavelPronto()) return irParaOPasso(1, true)
+  } else if (!hospede.value) return levarAte(secaoDoHospede.value, 'nr-hospede')
   if (!entradaData.value || !horasOk.value) return levarAte(secaoDoPeriodo.value)
   if (!acomodacaoId.value) return levarAte(secaoDaVaga.value)
-  if (!base.value || bloqueada.value) return levarAte(secaoDoPeriodo.value)
-  const corpo = {
-    ...base.value,
+  if (!daReserva.value || !base.value || bloqueada.value) return levarAte(secaoDoPeriodo.value)
+  const comum = {
+    ...daReserva.value,
     origem: origem.value,
     ...(observacao.value.trim() ? { observacao: observacao.value.trim() } : {}),
     ...(props.inicio ? { esperaId: props.inicio.esperaId } : {}),
   }
+  /* O hóspede novo vai na mesma chamada: cadastro e reserva nascem juntos, ou nenhum dos dois. */
+  const corpo: NovaReserva | NovaReservaComHospedeNovo = novo.value
+    ? { ...comum, hospedeNovo: hospedeNovoDoCorpo() }
+    : {
+        pacienteId: hospede.value!.id,
+        ...(segundo.value ? { acompanhantePacienteId: segundo.value.id } : {}),
+        ...comum,
+      }
   salvando.value = true
   try {
     const reserva = await criarReserva(corpo, chaveador.para(corpo), parceiroQuery())
     chaveador.concluir()
+    const cadastrado = reserva.hospedeCadastrado
     toast.add({
       severity: 'success',
       summary: t('reservasDoHotel.nova.criada', { nome: nomes.value }),
-      detail: rotulos.periodo(reserva.entradaPrevista, reserva.saidaPrevista),
+      detail: !cadastrado
+        ? rotulos.periodo(reserva.entradaPrevista, reserva.saidaPrevista)
+        : cadastrado.clienteNovo
+          ? t('reservasDoHotel.nova.novo.cadastradoComResponsavel', {
+              pet: nomes.value,
+              responsavel: cliente.value.nome.trim(),
+            })
+          : t('reservasDoHotel.nova.novo.cadastrado', { pet: nomes.value }),
       life: 5000,
     })
     aberta.value = false
@@ -456,6 +842,7 @@ async function criar() {
       detail: lido.mensagem,
       life: 8000,
     })
+    if (novo.value && devolveAoCadastro(lido)) return
     if (lido.codigo === 'PET_JA_HOSPEDADO_NO_PERIODO') recusadoPorOcupado.value = true
     else
       erroAoCriar.value = {
@@ -476,293 +863,474 @@ async function criar() {
     icone="ph ph-calendar-plus"
     largura="40rem"
   >
-    <form id="nova-reserva" class="eg nr" novalidate @submit.prevent="criar">
-      <section ref="secaoDoHospede" class="eg__grupo">
-        <h3 class="eg__grupo-titulo">{{ t('reservasDoHotel.nova.quem') }}</h3>
-        <div class="eg__secao">
-          <label class="eg__rotulo" for="nr-hospede">{{ t('reservasDoHotel.nova.hospede') }}</label>
+    <!-- O hóspede novo: os passos no alto, como no cadastro do paciente. -->
+    <ol v-if="novo" class="nr__passos" :aria-label="t('reservasDoHotel.nova.novo.passos.rotulo')">
+      <li
+        v-for="(item, indice) in passos"
+        :key="item.id"
+        class="nr__passo"
+        :class="{ 'nr__passo--feito': indice < passo, 'nr__passo--agora': indice === passo }"
+      >
+        <Button
+          unstyled
+          type="button"
+          class="nr__ir"
+          :disabled="indice >= passo || salvando"
+          :aria-current="indice === passo ? 'step' : undefined"
+          @click="irPara(indice)"
+        >
+          <span class="nr__numero" aria-hidden="true">
+            <i v-if="indice < passo" class="ph ph-check" />
+            <template v-else>{{ indice + 1 }}</template>
+          </span>
+          <span class="nr__nome">{{ item.rotulo }}</span>
+        </Button>
+      </li>
+    </ol>
+
+    <form id="nova-reserva" ref="formulario" class="eg nr" novalidate @submit.prevent="enviar">
+      <p v-if="dicaDoPasso" class="nr__dica">{{ dicaDoPasso }}</p>
+
+      <!-- 1. O pet do hóspede novo: o essencial e o porte, que escolhe a acomodação. -->
+      <PacienteCampos
+        v-if="!naReserva && passoAgora === 'pet'"
+        id="nrp"
+        v-model="pet"
+        parte="essencial"
+        porte-obrigatorio
+        :erros="errosDoPet"
+        :desabilitado="salvando"
+      />
+
+      <!-- 2. Quem responde por ele: um cliente da casa ou um novo, só com o contato. -->
+      <template v-else-if="!naReserva">
+        <SelectButton
+          v-model="quemResponde"
+          :options="opcoesDeResponsavel"
+          option-label="rotulo"
+          option-value="valor"
+          :allow-empty="false"
+          :aria-label="t('cadastro.novo.responsavel')"
+          :disabled="salvando"
+        />
+
+        <div v-if="quemResponde === 'existente'" class="eg__secao">
+          <label class="eg__rotulo" for="nr-cliente">{{
+            t('cadastro.novo.procurarCliente')
+          }}</label>
           <AutoComplete
-            ref="campoDoPaciente"
-            v-model="paciente"
-            input-id="nr-hospede"
-            :suggestions="sugestoes"
-            :option-label="rotuloDoPaciente"
-            :placeholder="t('fila.buscarPaciente')"
-            :invalid="tentou && !hospede"
-            :disabled="salvando || Boolean(inicio)"
+            ref="campoDoCliente"
+            v-model="clienteDaCasa"
+            input-id="nr-cliente"
+            :suggestions="sugestoesDeCliente"
+            option-label="nome"
+            :placeholder="t('cadastro.novo.procurarExemplo')"
+            :empty-search-message="t('cadastro.novo.nenhumCliente')"
+            :invalid="faltaCliente"
+            :disabled="salvando"
             force-selection
-            @complete="buscar"
-            @click="abrirLista"
-            @keydown.down="abrirLista"
+            @complete="buscarClientes"
+            @click="abrirClientes"
+            @keydown.down="abrirClientes"
           >
             <template #option="{ option }">
-              <OpcaoDoPaciente :paciente="option">{{ rotuloDoPaciente(option) }}</OpcaoDoPaciente>
+              <span class="nr__cliente">
+                <span class="nr__cliente-nome">{{ option.nome }}</span>
+                <span v-if="metaDoCliente(option)" class="nr__cliente-meta">{{
+                  metaDoCliente(option)
+                }}</span>
+              </span>
             </template>
           </AutoComplete>
-          <small v-if="tentou && !hospede" class="eg__invalido" role="alert">{{
-            t('reservasDoHotel.nova.faltaHospede')
+          <small v-if="faltaCliente" class="eg__invalido" role="alert">{{
+            t('cadastro.novo.faltaCliente')
           }}</small>
         </div>
-        <div class="eg__secao">
-          <label class="eg__rotulo" for="nr-acompanhante">
-            {{ t('reservasDoHotel.nova.acompanhante') }}
-            <span class="eg__opcional">{{ t('cadastro.opcional') }}</span>
-          </label>
-          <AutoComplete
-            ref="campoDoAcompanhante"
-            v-model="acompanhante"
-            input-id="nr-acompanhante"
-            :suggestions="sugestoes"
-            :option-label="rotuloDoPaciente"
-            :placeholder="
-              hospede ? t('fila.buscarPaciente') : t('reservasDoHotel.nova.acompanhanteAntes')
-            "
-            :disabled="salvando || !hospede"
-            force-selection
-            @complete="buscarAcompanhante"
-            @click="abrirAcompanhantes"
-            @keydown.down="abrirAcompanhantes"
+
+        <template v-else>
+          <!--
+            O telefone ou o CPF já é de um cliente da casa (a recusa ao criar): "Usar" aquele cliente
+            ou, no telefone, "É outra pessoa". Sem resposta, "Continuar" para aqui.
+          -->
+          <div
+            v-if="existente"
+            class="nr__existente"
+            :data-campo-com-erro="confirmarNovo ? undefined : ''"
           >
-            <template #option="{ option }">
-              <OpcaoDoPaciente :paciente="option">{{ rotuloDoPaciente(option) }}</OpcaoDoPaciente>
-            </template>
-          </AutoComplete>
-          <small class="eg__dica">{{ t('reservasDoHotel.nova.acompanhanteDica') }}</small>
-        </div>
-      </section>
-
-      <section ref="secaoDoPeriodo" class="eg__grupo">
-        <h3 id="nr-periodo" class="eg__grupo-titulo">{{ t('reservasDoHotel.nova.quando') }}</h3>
-        <PeriodoDaGaveta
-          v-model="periodo"
-          um-toque="MESMO_DIA"
-          rotulo-id="nr-periodo"
-          :minimo="hoje"
-          :invalido="tentou && !entradaData"
-          :desabilitado="salvando"
-        />
-        <div class="eg__linha">
-          <div class="eg__secao">
-            <label class="eg__rotulo" for="nr-entrada">{{
-              t('reservasDoHotel.nova.entradaHora')
-            }}</label>
-            <InputMask
-              id="nr-entrada"
-              v-model="entradaHora"
-              mask="99:99"
-              :placeholder="casa.politica.horarioDeEntrada"
-              :invalid="!horaOk(entradaHora)"
-              :disabled="salvando"
-            />
+            <p :class="confirmarNovo ? 'nr__confirmado' : 'eg__aviso'" role="alert">
+              <i :class="confirmarNovo ? 'ph ph-check-circle' : 'ph ph-info'" aria-hidden="true" />
+              <span>{{ textoDoExistente }}</span>
+            </p>
+            <div class="nr__existente-acoes">
+              <Button
+                type="button"
+                size="small"
+                icon="ph ph-user-check"
+                :severity="confirmarNovo ? 'secondary' : undefined"
+                :outlined="confirmarNovo"
+                :label="t('reservasDoHotel.nova.novo.existente.usar', { nome: existente.nome })"
+                :disabled="salvando"
+                @click="usarExistente"
+              />
+              <Button
+                v-if="existente.podeConfirmar && !confirmarNovo"
+                type="button"
+                size="small"
+                severity="secondary"
+                outlined
+                icon="ph ph-user-plus"
+                :label="t('reservasDoHotel.nova.novo.existente.outraPessoa')"
+                :disabled="salvando"
+                @click="confirmarNovo = true"
+              />
+            </div>
           </div>
-          <div class="eg__secao">
-            <label class="eg__rotulo" for="nr-saida">{{
-              t('reservasDoHotel.nova.saidaHora')
-            }}</label>
-            <InputMask
-              id="nr-saida"
-              v-model="saidaHora"
-              mask="99:99"
-              :placeholder="casa.politica.horarioDeSaida"
-              :invalid="!horaOk(saidaHora) || !horasDoDiaOk"
-              :disabled="salvando"
-            />
-          </div>
-        </div>
-        <small v-if="!horasDoDiaOk" class="eg__invalido" role="alert">{{
-          t('reservasDoHotel.nova.periodo.horasDoDia')
-        }}</small>
-        <small v-else class="eg__dica">{{ t('reservasDoHotel.nova.horasDica') }}</small>
+          <ClienteCampos
+            id="nrc"
+            v-model="cliente"
+            :erros="errosDoCliente"
+            :desabilitado="salvando"
+            sem-endereco
+          />
+        </template>
+      </template>
 
-        <!--
+      <!-- 3. A reserva: a de sempre, ou o último passo do hóspede novo. -->
+      <template v-else>
+        <section ref="secaoDoHospede" class="eg__grupo">
+          <h3 class="eg__grupo-titulo">{{ t('reservasDoHotel.nova.quem') }}</h3>
+          <template v-if="novo">
+            <div class="nr__novo">
+              <span class="ui-ladrilho ui-ladrilho--p" aria-hidden="true">
+                <i class="ph ph-paw-print" />
+              </span>
+              <span class="nr__novo-texto">
+                <strong>{{ pet.nome }}</strong>
+                <span v-if="resumoDoPet">{{ resumoDoPet }}</span>
+                <span v-if="responsavelNoResumo">{{ responsavelNoResumo }}</span>
+              </span>
+              <Button
+                type="button"
+                size="small"
+                severity="secondary"
+                outlined
+                icon="ph ph-pencil-simple"
+                :label="t('reservasDoHotel.nova.novo.editar')"
+                :disabled="salvando"
+                @click="irPara(0)"
+              />
+            </div>
+            <small class="eg__dica">{{ t('reservasDoHotel.nova.novo.juntoComAReserva') }}</small>
+          </template>
+          <template v-else>
+            <div class="eg__secao">
+              <label class="eg__rotulo" for="nr-hospede">{{
+                t('reservasDoHotel.nova.hospede')
+              }}</label>
+              <AutoComplete
+                ref="campoDoPaciente"
+                v-model="paciente"
+                input-id="nr-hospede"
+                :suggestions="sugestoes"
+                :option-label="rotuloDoPaciente"
+                :placeholder="t('fila.buscarPaciente')"
+                :empty-search-message="
+                  podeCadastrar && !inicio ? t('reservasDoHotel.nova.novo.buscaVazia') : undefined
+                "
+                :invalid="tentou && !hospede"
+                :disabled="salvando || Boolean(inicio)"
+                force-selection
+                @complete="buscar"
+                @click="abrirLista"
+                @keydown.down="abrirLista"
+              >
+                <template #option="{ option }">
+                  <OpcaoDoPaciente :paciente="option">{{
+                    rotuloDoPaciente(option)
+                  }}</OpcaoDoPaciente>
+                </template>
+              </AutoComplete>
+              <small v-if="tentou && !hospede" class="eg__invalido" role="alert">{{
+                t('reservasDoHotel.nova.faltaHospede')
+              }}</small>
+              <!-- Quem nunca veio: o cadastro em passos, junto com a reserva (pede `paciente.escrever`). -->
+              <Button
+                v-if="podeCadastrar && !inicio"
+                type="button"
+                size="small"
+                severity="secondary"
+                outlined
+                icon="ph ph-plus"
+                :label="t('reservasDoHotel.nova.novo.cadastrar')"
+                :disabled="salvando"
+                class="nr__mais"
+                @click="cadastrarNovo"
+              />
+            </div>
+            <div class="eg__secao">
+              <label class="eg__rotulo" for="nr-acompanhante">
+                {{ t('reservasDoHotel.nova.acompanhante') }}
+                <span class="eg__opcional">{{ t('cadastro.opcional') }}</span>
+              </label>
+              <AutoComplete
+                ref="campoDoAcompanhante"
+                v-model="acompanhante"
+                input-id="nr-acompanhante"
+                :suggestions="sugestoes"
+                :option-label="rotuloDoPaciente"
+                :placeholder="
+                  hospede ? t('fila.buscarPaciente') : t('reservasDoHotel.nova.acompanhanteAntes')
+                "
+                :disabled="salvando || !hospede"
+                force-selection
+                @complete="buscarAcompanhante"
+                @click="abrirAcompanhantes"
+                @keydown.down="abrirAcompanhantes"
+              >
+                <template #option="{ option }">
+                  <OpcaoDoPaciente :paciente="option">{{
+                    rotuloDoPaciente(option)
+                  }}</OpcaoDoPaciente>
+                </template>
+              </AutoComplete>
+              <small class="eg__dica">{{ t('reservasDoHotel.nova.acompanhanteDica') }}</small>
+            </div>
+          </template>
+        </section>
+
+        <section ref="secaoDoPeriodo" class="eg__grupo">
+          <h3 id="nr-periodo" class="eg__grupo-titulo">{{ t('reservasDoHotel.nova.quando') }}</h3>
+          <PeriodoDaGaveta
+            v-model="periodo"
+            um-toque="MESMO_DIA"
+            rotulo-id="nr-periodo"
+            :minimo="hoje"
+            :invalido="tentou && !entradaData"
+            :desabilitado="salvando"
+          />
+          <div class="eg__linha">
+            <div class="eg__secao">
+              <label class="eg__rotulo" for="nr-entrada">{{
+                t('reservasDoHotel.nova.entradaHora')
+              }}</label>
+              <InputMask
+                id="nr-entrada"
+                v-model="entradaHora"
+                mask="99:99"
+                :placeholder="casa.politica.horarioDeEntrada"
+                :invalid="!horaOk(entradaHora)"
+                :disabled="salvando"
+              />
+            </div>
+            <div class="eg__secao">
+              <label class="eg__rotulo" for="nr-saida">{{
+                t('reservasDoHotel.nova.saidaHora')
+              }}</label>
+              <InputMask
+                id="nr-saida"
+                v-model="saidaHora"
+                mask="99:99"
+                :placeholder="casa.politica.horarioDeSaida"
+                :invalid="!horaOk(saidaHora) || !horasDoDiaOk"
+                :disabled="salvando"
+              />
+            </div>
+          </div>
+          <small v-if="!horasDoDiaOk" class="eg__invalido" role="alert">{{
+            t('reservasDoHotel.nova.periodo.horasDoDia')
+          }}</small>
+          <small v-else class="eg__dica">{{ t('reservasDoHotel.nova.horasDica') }}</small>
+
+          <!--
           O aviso do período, um só: o animal já tem reserva nele (pela simulação ou pela recusa ao
           criar), a API recusou a reserva, ou a simulação não respondeu.
         -->
-        <p v-if="ocupado" id="nr-aviso-do-periodo" class="eg__erro" role="alert">
-          <i class="ph ph-calendar-x" aria-hidden="true" />
-          <span>{{ t('reservasDoHotel.nova.jaHospedadoNome', { nome: nomes }) }}</span>
-        </p>
-        <p
-          v-else-if="erroAoCriar && !erroAoCriar.daAcomodacao"
-          id="nr-aviso-do-periodo"
-          class="eg__erro"
-          role="alert"
-        >
-          <i class="ph ph-warning-circle" aria-hidden="true" />
-          <span>{{ erroAoCriar.mensagem }}</span>
-        </p>
-        <p v-else-if="erroDaSimulacao" class="eg__aviso" role="alert">
-          <i class="ph ph-warning" aria-hidden="true" />
-          <span>{{ erroDaSimulacao }}</span>
-        </p>
-      </section>
+          <p v-if="ocupado" id="nr-aviso-do-periodo" class="eg__erro" role="alert">
+            <i class="ph ph-calendar-x" aria-hidden="true" />
+            <span>{{ t('reservasDoHotel.nova.jaHospedadoNome', { nome: nomes }) }}</span>
+          </p>
+          <p
+            v-else-if="erroAoCriar && !erroAoCriar.daAcomodacao"
+            id="nr-aviso-do-periodo"
+            class="eg__erro"
+            role="alert"
+          >
+            <i class="ph ph-warning-circle" aria-hidden="true" />
+            <span>{{ erroAoCriar.mensagem }}</span>
+          </p>
+          <p v-else-if="erroDaSimulacao" class="eg__aviso" role="alert">
+            <i class="ph ph-warning" aria-hidden="true" />
+            <span>{{ erroDaSimulacao }}</span>
+          </p>
+        </section>
 
-      <section ref="secaoDaVaga" class="eg__grupo">
-        <h3 id="nr-onde" class="eg__grupo-titulo">{{ t('reservasDoHotel.nova.onde') }}</h3>
-        <Select
-          v-model="acomodacaoId"
-          :options="opcoesDeVaga"
-          option-label="rotulo"
-          option-value="valor"
-          option-group-label="rotulo"
-          option-group-children="itens"
-          option-disabled="impedida"
-          :placeholder="t('reservasDoHotel.nova.escolhaVaga')"
-          :empty-message="situacaoDaVaga.texto"
-          :loading="carregandoMapa"
-          aria-labelledby="nr-onde"
-          :invalid="tentou && !acomodacaoId"
-          :disabled="salvando"
-        />
-        <p v-if="erroAoCriar?.daAcomodacao" id="nr-aviso-da-vaga" class="eg__erro" role="alert">
-          <i class="ph ph-warning-circle" aria-hidden="true" />
-          <span>{{ erroAoCriar.mensagem }}</span>
-        </p>
-        <p
-          v-else-if="indisponivel && simulacao"
-          id="nr-aviso-da-vaga"
-          class="eg__erro"
-          role="alert"
-        >
-          <i class="ph ph-warning-circle" aria-hidden="true" />
-          <span>{{
-            t('reservasDoHotel.nova.indisponivel', {
-              motivos: simulacao.impedimentos.map(rotulos.impedimento).join(', '),
-            })
-          }}</span>
-        </p>
-        <p v-else-if="vagaDoMapaRecusada && !acomodacaoId" class="eg__aviso" role="status">
-          <i class="ph ph-warning" aria-hidden="true" />
-          <span>{{
-            t('reservasDoHotel.nova.vaga.doMapaNaoServe', {
-              acomodacao: vagaDoMapaRecusada.nome,
-              nome: nomes,
-              motivos: vagaDoMapaRecusada.motivos,
-            })
-          }}</span>
-        </p>
-        <small
-          v-else
-          :class="
-            tentou && !acomodacaoId
-              ? 'eg__invalido'
-              : situacaoDaVaga.tom === 'dica'
-                ? 'eg__dica'
-                : 'eg__dica nr__falta'
-          "
-          aria-live="polite"
-        >
-          <i
-            v-if="situacaoDaVaga.tom !== 'dica'"
-            :class="situacaoDaVaga.tom === 'aviso' ? 'ph ph-warning' : 'ph ph-arrow-up'"
-            aria-hidden="true"
-          />
-          {{
-            tentou && !acomodacaoId && hospede && entradaData && !carregandoMapa
-              ? t('reservasDoHotel.nova.faltaVaga')
-              : situacaoDaVaga.texto
-          }}
-        </small>
-        <Button
-          v-if="erroDoMapa"
-          type="button"
-          size="small"
-          severity="secondary"
-          outlined
-          icon="ph ph-arrow-clockwise"
-          :label="t('common.tryAgain')"
-          class="nr__mais"
-          @click="lerVagas"
-        />
-      </section>
-
-      <section class="eg__grupo">
-        <h3 class="eg__grupo-titulo">{{ t('reservasDoHotel.nova.servicos') }}</h3>
-        <LinhaDoServico
-          v-for="(s, i) in servicos"
-          :key="i"
-          v-model:servico="s.servico"
-          v-model:quantidade="s.quantidade"
-          :opcoes="opcoesDaLinha(i)"
-          :desabilitado="salvando"
-          @tirar="servicos.splice(i, 1)"
-        />
-        <small v-if="porDiaria.length" class="eg__dica">{{
-          t('reservasDoHotel.nova.porDiaria', { servicos: porDiaria.join(', ') })
-        }}</small>
-        <Button
-          v-if="ativos.length"
-          type="button"
-          size="small"
-          severity="secondary"
-          outlined
-          icon="ph ph-plus"
-          :label="t('reservasDoHotel.nova.acrescentarServico')"
-          :disabled="salvando || !cabeMaisUm"
-          class="nr__mais"
-          @click="acrescentarServico"
-        />
-        <small v-else class="eg__dica">{{ t('reservasDoHotel.nova.semServicos') }}</small>
-      </section>
-
-      <div class="eg__linha">
-        <div class="eg__secao">
-          <label class="eg__rotulo" for="nr-origem">{{ t('reservasDoHotel.nova.origem') }}</label>
+        <section ref="secaoDaVaga" class="eg__grupo">
+          <h3 id="nr-onde" class="eg__grupo-titulo">{{ t('reservasDoHotel.nova.onde') }}</h3>
           <Select
-            v-model="origem"
-            input-id="nr-origem"
-            :options="opcoesDeOrigem"
+            v-model="acomodacaoId"
+            :options="opcoesDeVaga"
             option-label="rotulo"
             option-value="valor"
+            option-group-label="rotulo"
+            option-group-children="itens"
+            option-disabled="impedida"
+            :placeholder="t('reservasDoHotel.nova.escolhaVaga')"
+            :empty-message="situacaoDaVaga.texto"
+            :loading="carregandoMapa"
+            aria-labelledby="nr-onde"
+            :invalid="tentou && !acomodacaoId"
+            :disabled="salvando"
+          />
+          <p v-if="erroAoCriar?.daAcomodacao" id="nr-aviso-da-vaga" class="eg__erro" role="alert">
+            <i class="ph ph-warning-circle" aria-hidden="true" />
+            <span>{{ erroAoCriar.mensagem }}</span>
+          </p>
+          <p
+            v-else-if="indisponivel && simulacao"
+            id="nr-aviso-da-vaga"
+            class="eg__erro"
+            role="alert"
+          >
+            <i class="ph ph-warning-circle" aria-hidden="true" />
+            <span>{{
+              t('reservasDoHotel.nova.indisponivel', {
+                motivos: simulacao.impedimentos.map(rotulos.impedimento).join(', '),
+              })
+            }}</span>
+          </p>
+          <p v-else-if="vagaDoMapaRecusada && !acomodacaoId" class="eg__aviso" role="status">
+            <i class="ph ph-warning" aria-hidden="true" />
+            <span>{{
+              t('reservasDoHotel.nova.vaga.doMapaNaoServe', {
+                acomodacao: vagaDoMapaRecusada.nome,
+                nome: nomes,
+                motivos: vagaDoMapaRecusada.motivos,
+              })
+            }}</span>
+          </p>
+          <small
+            v-else
+            :class="
+              tentou && !acomodacaoId
+                ? 'eg__invalido'
+                : situacaoDaVaga.tom === 'dica'
+                  ? 'eg__dica'
+                  : 'eg__dica nr__falta'
+            "
+            aria-live="polite"
+          >
+            <i
+              v-if="situacaoDaVaga.tom !== 'dica'"
+              :class="situacaoDaVaga.tom === 'aviso' ? 'ph ph-warning' : 'ph ph-arrow-up'"
+              aria-hidden="true"
+            />
+            {{
+              tentou && !acomodacaoId && hospede && entradaData && !carregandoMapa
+                ? t('reservasDoHotel.nova.faltaVaga')
+                : situacaoDaVaga.texto
+            }}
+          </small>
+          <Button
+            v-if="erroDoMapa"
+            type="button"
+            size="small"
+            severity="secondary"
+            outlined
+            icon="ph ph-arrow-clockwise"
+            :label="t('common.tryAgain')"
+            class="nr__mais"
+            @click="lerVagas"
+          />
+        </section>
+
+        <section class="eg__grupo">
+          <h3 class="eg__grupo-titulo">{{ t('reservasDoHotel.nova.servicos') }}</h3>
+          <LinhaDoServico
+            v-for="(s, i) in servicos"
+            :key="i"
+            v-model:servico="s.servico"
+            v-model:quantidade="s.quantidade"
+            :opcoes="opcoesDaLinha(i)"
+            :desabilitado="salvando"
+            @tirar="servicos.splice(i, 1)"
+          />
+          <small v-if="porDiaria.length" class="eg__dica">{{
+            t('reservasDoHotel.nova.porDiaria', { servicos: porDiaria.join(', ') })
+          }}</small>
+          <Button
+            v-if="ativos.length"
+            type="button"
+            size="small"
+            severity="secondary"
+            outlined
+            icon="ph ph-plus"
+            :label="t('reservasDoHotel.nova.acrescentarServico')"
+            :disabled="salvando || !cabeMaisUm"
+            class="nr__mais"
+            @click="acrescentarServico"
+          />
+          <small v-else class="eg__dica">{{ t('reservasDoHotel.nova.semServicos') }}</small>
+        </section>
+
+        <div class="eg__linha">
+          <div class="eg__secao">
+            <label class="eg__rotulo" for="nr-origem">{{ t('reservasDoHotel.nova.origem') }}</label>
+            <Select
+              v-model="origem"
+              input-id="nr-origem"
+              :options="opcoesDeOrigem"
+              option-label="rotulo"
+              option-value="valor"
+              :disabled="salvando"
+            />
+          </div>
+        </div>
+        <div class="eg__secao">
+          <label class="eg__rotulo" for="nr-obs">
+            {{ t('reservasDoHotel.nova.observacao') }}
+            <span class="eg__opcional">{{ t('cadastro.opcional') }}</span>
+          </label>
+          <Textarea
+            id="nr-obs"
+            v-model="observacao"
+            rows="2"
+            auto-resize
+            :maxlength="OBSERVACAO_MAX"
             :disabled="salvando"
           />
         </div>
-      </div>
-      <div class="eg__secao">
-        <label class="eg__rotulo" for="nr-obs">
-          {{ t('reservasDoHotel.nova.observacao') }}
-          <span class="eg__opcional">{{ t('cadastro.opcional') }}</span>
-        </label>
-        <Textarea
-          id="nr-obs"
-          v-model="observacao"
-          rows="2"
-          auto-resize
-          :maxlength="OBSERVACAO_MAX"
-          :disabled="salvando"
-        />
-      </div>
 
-      <section v-if="simulacao && !bloqueada" class="eg__grupo nr__previa" aria-live="polite">
-        <p class="nr__resumo">
-          <i class="ph ph-receipt" aria-hidden="true" />
-          <span>{{
-            [
-              rotulos.periodo(simulacao.entrada, simulacao.saida),
-              rotulos.diarias(simulacao.diarias),
-              veDinheiro && simulacao.orcamento
-                ? t('reservasDoHotel.nova.total', {
-                    total: rotulos.dinheiro(simulacao.orcamento.totalCentavos),
-                    sinal: rotulos.dinheiro(simulacao.orcamento.sinalCentavos),
-                  })
-                : '',
-            ]
-              .filter(Boolean)
-              .join(' · ')
-          }}</span>
+        <section v-if="simulacao && !bloqueada" class="eg__grupo nr__previa" aria-live="polite">
+          <p class="nr__resumo">
+            <i class="ph ph-receipt" aria-hidden="true" />
+            <span>{{
+              [
+                rotulos.periodo(simulacao.entrada, simulacao.saida),
+                rotulos.diarias(simulacao.diarias),
+                veDinheiro && simulacao.orcamento
+                  ? t('reservasDoHotel.nova.total', {
+                      total: rotulos.dinheiro(simulacao.orcamento.totalCentavos),
+                      sinal: rotulos.dinheiro(simulacao.orcamento.sinalCentavos),
+                    })
+                  : '',
+              ]
+                .filter(Boolean)
+                .join(' · ')
+            }}</span>
+          </p>
+        </section>
+        <p v-else-if="simulando" class="eg__dica nr__calculando" aria-live="polite">
+          <i class="ph ph-spinner-gap" aria-hidden="true" />
+          {{ t('reservasDoHotel.nova.calculando') }}
         </p>
-      </section>
-      <p v-else-if="simulando" class="eg__dica nr__calculando" aria-live="polite">
-        <i class="ph ph-spinner-gap" aria-hidden="true" />
-        {{ t('reservasDoHotel.nova.calculando') }}
-      </p>
+      </template>
     </form>
     <template #pe>
       <!--
         Bloqueado, o "Criar reserva" diz por quê ao lado (o molde do Editar aplicação da vacina): o
         aviso com o que fazer está no período ou na acomodação.
       -->
-      <p v-if="bloqueada" id="nr-bloqueio" class="nr__porque">
+      <p v-if="naReserva && bloqueada" id="nr-bloqueio" class="nr__porque">
         <i class="ph ph-lock-simple" aria-hidden="true" />
         <span>{{
           ocupado
@@ -771,6 +1339,7 @@ async function criar() {
         }}</span>
       </p>
       <Button
+        v-if="!novo"
         type="button"
         severity="secondary"
         outlined
@@ -778,14 +1347,28 @@ async function criar() {
         :disabled="salvando"
         @click="aberta = false"
       />
+      <!-- No hóspede novo: do primeiro passo, de volta à busca; dos outros, ao passo anterior. -->
+      <Button
+        v-else
+        type="button"
+        severity="secondary"
+        outlined
+        :icon="passo === 0 ? 'ph ph-magnifying-glass' : 'ph ph-arrow-left'"
+        :label="
+          passo === 0 ? t('reservasDoHotel.nova.novo.voltarParaBusca') : t('cadastro.novo.voltar')
+        "
+        :disabled="salvando"
+        @click="voltar"
+      />
       <Button
         type="submit"
         form="nova-reserva"
-        icon="ph ph-check"
-        :label="t('reservasDoHotel.nova.criar')"
+        :icon="naReserva ? 'ph ph-check' : 'ph ph-arrow-right'"
+        :icon-pos="naReserva ? 'left' : 'right'"
+        :label="naReserva ? t('reservasDoHotel.nova.criar') : t('cadastro.novo.continuar')"
         :loading="salvando"
-        :disabled="bloqueada"
-        :aria-describedby="bloqueada ? 'nr-bloqueio' : undefined"
+        :disabled="naReserva && bloqueada"
+        :aria-describedby="naReserva && bloqueada ? 'nr-bloqueio' : undefined"
       />
     </template>
   </CadastroGaveta>
@@ -800,6 +1383,180 @@ async function criar() {
 
 .nr__mais {
   justify-self: start;
+}
+
+/*
+ * Os passos do hóspede novo no alto, como no cadastro do paciente: número na bolinha e o nome ao
+ * lado, ligados por um fio. O de agora na cor principal; os feitos, com o visto, voltam pelo clique.
+ */
+.nr__passos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nr__passo {
+  min-width: 0;
+}
+
+.nr__passo:not(:last-child) .nr__ir::after {
+  flex: 1 0 10px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--linha);
+  content: '';
+}
+
+.nr__passo--feito:not(:last-child) .nr__ir::after {
+  background: color-mix(in oklab, var(--p-primary-color) 55%, var(--linha));
+}
+
+.nr__ir {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 6px 2px 2px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--tinta-3);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: start;
+  cursor: default;
+}
+
+.nr__passo--feito .nr__ir {
+  color: var(--tinta-2);
+  cursor: pointer;
+}
+
+.nr__passo--feito .nr__ir:hover {
+  background: color-mix(in oklab, var(--linha) 60%, transparent);
+}
+
+.nr__ir:focus-visible {
+  outline: 2px solid var(--p-primary-color);
+  outline-offset: 2px;
+}
+
+.nr__passo--agora .nr__ir {
+  color: var(--tinta);
+  font-weight: 700;
+}
+
+.nr__numero {
+  display: grid;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 1.5px solid var(--linha);
+  border-radius: 50%;
+  font-family: var(--font-dados);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.nr__passo--agora .nr__numero {
+  border-color: var(--p-primary-color);
+  background: var(--p-primary-color);
+  color: var(--p-primary-contrast-color);
+}
+
+.nr__passo--feito .nr__numero {
+  border-color: color-mix(in oklab, var(--p-primary-color) 55%, var(--linha));
+  background: color-mix(in oklab, var(--p-primary-color) 18%, transparent);
+  color: var(--tinta);
+  font-size: 15px;
+}
+
+.nr__nome {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nr__dica {
+  margin: 0;
+  color: var(--tinta-2);
+  font-size: 13.5px;
+}
+
+/* O cliente na lista da busca: o nome e, embaixo, o telefone e os pets, para reconhecer. */
+.nr__cliente {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.nr__cliente-nome {
+  font-weight: 600;
+}
+
+.nr__cliente-meta {
+  color: var(--tinta-2);
+  font-size: 12.5px;
+}
+
+/* O contato repetido: o aviso e, embaixo do texto, as duas saídas. */
+.nr__existente {
+  display: grid;
+  gap: 10px;
+}
+
+.nr__existente-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-inline-start: 24px;
+}
+
+.nr__confirmado {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  color: var(--tinta);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.nr__confirmado i {
+  margin-top: 2px;
+  color: var(--ok-tinta);
+  font-size: 16px;
+}
+
+/* O pet novo no passo da reserva: o nome, a espécie e o porte, quem responde, e "Editar". */
+.nr__novo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.nr__novo-texto {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+  color: var(--tinta-2);
+  font-size: 13.5px;
+}
+
+.nr__novo-texto strong {
+  overflow: hidden;
+  color: var(--tinta);
+  font-size: 14.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .nr__porque {

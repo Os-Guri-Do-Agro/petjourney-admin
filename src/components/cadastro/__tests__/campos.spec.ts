@@ -10,6 +10,7 @@ import {
   camposVazios,
   clienteParaApi,
   clienteVazio,
+  pacienteParaApi,
   validarCliente,
   validarPaciente,
 } from '../campos'
@@ -26,6 +27,59 @@ describe('validarPaciente', () => {
       especieOutra: 'cadastro.erros.especieOutra',
     })
     expect(validarPaciente({ ...camposVazios(), nome: 'Tofu', especie: 'GATO' }, t)).toEqual({})
+  })
+})
+
+describe('pacienteParaApi', () => {
+  it('vai sem o responsável, com nulos no lugar do vazio', () => {
+    expect(
+      pacienteParaApi({
+        ...camposVazios(),
+        nome: '  Bolota ',
+        especie: 'CACHORRO',
+        raca: ' ',
+        porte: 'MEDIO',
+        pesoKg: 12.5,
+      }),
+    ).toEqual({
+      nome: 'Bolota',
+      especie: 'CACHORRO',
+      especieOutra: null,
+      raca: null,
+      sexo: null,
+      nascimento: null,
+      nascimentoEstimado: false,
+      castrado: null,
+      porte: 'MEDIO',
+      pesoKg: 12.5,
+      microchip: null,
+      pelagem: null,
+    })
+  })
+
+  it('"qual espécie" só vai com Outra, e a data estimada só com a data', () => {
+    const outra = pacienteParaApi({
+      ...camposVazios(),
+      nome: 'Trovão',
+      especie: 'OUTRO',
+      especieOutra: ' Furão ',
+      nascimentoEstimado: true,
+    })
+    expect(outra).toMatchObject({ especieOutra: 'Furão', nascimentoEstimado: false })
+
+    const gato = pacienteParaApi({
+      ...camposVazios(),
+      nome: 'Tofu',
+      especie: 'GATO',
+      especieOutra: 'sobrou de antes',
+      nascimento: '2023-04-01',
+      nascimentoEstimado: true,
+    })
+    expect(gato).toMatchObject({
+      especieOutra: null,
+      nascimento: '2023-04-01',
+      nascimentoEstimado: true,
+    })
   })
 })
 

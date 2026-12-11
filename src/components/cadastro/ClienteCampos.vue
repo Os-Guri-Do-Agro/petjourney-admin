@@ -29,6 +29,11 @@ defineProps<{
   id: string
   /** Sem o contato de emergência (é do hotel): o registro em campo da Saúde pública não usa. */
   semEmergencia?: boolean
+  /**
+   * Sem o endereço: a reserva do hotel com hóspede novo (11/12/2026) pede só o contato no balcão;
+   * o endereço se completa depois, no cadastro do cliente.
+   */
+  semEndereco?: boolean
 }>()
 
 const { t } = useI18n()
@@ -176,99 +181,101 @@ onUnmounted(() => controle?.abort())
     </section>
   </div>
 
-  <h3 class="eg__grupo-titulo">{{ t('cadastro.campos.endereco') }}</h3>
+  <template v-if="!semEndereco">
+    <h3 class="eg__grupo-titulo">{{ t('cadastro.campos.endereco') }}</h3>
 
-  <div class="eg__linha">
-    <section class="eg__secao">
-      <label class="eg__rotulo" :for="`${id}-cep`">{{ t('cadastro.campos.cep') }}</label>
-      <InputMask
-        :id="`${id}-cep`"
-        v-model="campos.cep"
-        mask="99999-999"
-        inputmode="numeric"
-        :auto-clear="false"
-        :disabled="desabilitado"
-      />
-      <small class="eg__dica" aria-live="polite">
-        <template v-if="buscaDoCep === 'buscando'">{{ t('cadastro.cep.buscando') }}</template>
-        <template v-else-if="buscaDoCep === 'preenchido'">{{
-          t('cadastro.cep.preenchido')
-        }}</template>
-        <template v-else-if="buscaDoCep === 'naoEncontrado'">
-          {{ t('cadastro.cep.naoEncontrado') }}
-        </template>
-      </small>
-    </section>
+    <div class="eg__linha">
+      <section class="eg__secao">
+        <label class="eg__rotulo" :for="`${id}-cep`">{{ t('cadastro.campos.cep') }}</label>
+        <InputMask
+          :id="`${id}-cep`"
+          v-model="campos.cep"
+          mask="99999-999"
+          inputmode="numeric"
+          :auto-clear="false"
+          :disabled="desabilitado"
+        />
+        <small class="eg__dica" aria-live="polite">
+          <template v-if="buscaDoCep === 'buscando'">{{ t('cadastro.cep.buscando') }}</template>
+          <template v-else-if="buscaDoCep === 'preenchido'">{{
+            t('cadastro.cep.preenchido')
+          }}</template>
+          <template v-else-if="buscaDoCep === 'naoEncontrado'">
+            {{ t('cadastro.cep.naoEncontrado') }}
+          </template>
+        </small>
+      </section>
+
+      <section class="eg__secao">
+        <label class="eg__rotulo" :for="`${id}-numero`">{{ t('cadastro.campos.numero') }}</label>
+        <InputText
+          :id="`${id}-numero`"
+          v-model="campos.numero"
+          maxlength="20"
+          :disabled="desabilitado"
+        />
+      </section>
+    </div>
 
     <section class="eg__secao">
-      <label class="eg__rotulo" :for="`${id}-numero`">{{ t('cadastro.campos.numero') }}</label>
+      <label class="eg__rotulo" :for="`${id}-logradouro`">{{
+        t('cadastro.campos.logradouro')
+      }}</label>
       <InputText
-        :id="`${id}-numero`"
-        v-model="campos.numero"
-        maxlength="20"
-        :disabled="desabilitado"
-      />
-    </section>
-  </div>
-
-  <section class="eg__secao">
-    <label class="eg__rotulo" :for="`${id}-logradouro`">{{
-      t('cadastro.campos.logradouro')
-    }}</label>
-    <InputText
-      :id="`${id}-logradouro`"
-      v-model="campos.logradouro"
-      maxlength="160"
-      :disabled="desabilitado"
-    />
-  </section>
-
-  <div class="eg__linha">
-    <section class="eg__secao">
-      <label class="eg__rotulo" :for="`${id}-complemento`">
-        {{ t('cadastro.campos.complemento') }}
-      </label>
-      <InputText
-        :id="`${id}-complemento`"
-        v-model="campos.complemento"
-        maxlength="80"
+        :id="`${id}-logradouro`"
+        v-model="campos.logradouro"
+        maxlength="160"
         :disabled="desabilitado"
       />
     </section>
 
-    <section class="eg__secao">
-      <label class="eg__rotulo" :for="`${id}-bairro`">{{ t('cadastro.campos.bairro') }}</label>
-      <InputText
-        :id="`${id}-bairro`"
-        v-model="campos.bairro"
-        maxlength="80"
-        :disabled="desabilitado"
-      />
-    </section>
-  </div>
+    <div class="eg__linha">
+      <section class="eg__secao">
+        <label class="eg__rotulo" :for="`${id}-complemento`">
+          {{ t('cadastro.campos.complemento') }}
+        </label>
+        <InputText
+          :id="`${id}-complemento`"
+          v-model="campos.complemento"
+          maxlength="80"
+          :disabled="desabilitado"
+        />
+      </section>
 
-  <div class="eg__linha">
-    <section class="eg__secao">
-      <label class="eg__rotulo" :for="`${id}-cidade`">{{ t('cadastro.campos.cidade') }}</label>
-      <InputText
-        :id="`${id}-cidade`"
-        v-model="campos.cidade"
-        maxlength="80"
-        :disabled="desabilitado"
-      />
-    </section>
+      <section class="eg__secao">
+        <label class="eg__rotulo" :for="`${id}-bairro`">{{ t('cadastro.campos.bairro') }}</label>
+        <InputText
+          :id="`${id}-bairro`"
+          v-model="campos.bairro"
+          maxlength="80"
+          :disabled="desabilitado"
+        />
+      </section>
+    </div>
 
-    <section class="eg__secao">
-      <label class="eg__rotulo" :for="`${id}-uf`">{{ t('cadastro.campos.uf') }}</label>
-      <Select
-        v-model="campos.uf"
-        :input-id="`${id}-uf`"
-        :options="UFS"
-        editable
-        :disabled="desabilitado"
-      />
-    </section>
-  </div>
+    <div class="eg__linha">
+      <section class="eg__secao">
+        <label class="eg__rotulo" :for="`${id}-cidade`">{{ t('cadastro.campos.cidade') }}</label>
+        <InputText
+          :id="`${id}-cidade`"
+          v-model="campos.cidade"
+          maxlength="80"
+          :disabled="desabilitado"
+        />
+      </section>
+
+      <section class="eg__secao">
+        <label class="eg__rotulo" :for="`${id}-uf`">{{ t('cadastro.campos.uf') }}</label>
+        <Select
+          v-model="campos.uf"
+          :input-id="`${id}-uf`"
+          :options="UFS"
+          editable
+          :disabled="desabilitado"
+        />
+      </section>
+    </div>
+  </template>
 
   <section class="eg__secao">
     <label class="eg__rotulo" :for="`${id}-observacao`">
