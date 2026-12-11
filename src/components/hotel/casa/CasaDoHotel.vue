@@ -139,8 +139,28 @@ const vista = computed<Vista>({
   },
 })
 
+/*
+ * Cada vista com o ícone do título da seção dela (a acomodação, o da gaveta de acomodação): quem
+ * escolhe "Tarifas" no filtro reconhece o mesmo desenho embaixo (pedido do Luís, 11/12/2026).
+ */
+const ICONE_DA_VISTA: Record<Vista, string> = {
+  acomodacoes: 'ph ph-door',
+  tipos: 'ph ph-shapes',
+  tarifas: 'ph ph-currency-circle-dollar',
+  temporadas: 'ph ph-sun-horizon',
+  servicos: 'ph ph-sparkle',
+  politica: 'ph ph-scroll',
+  exigencias: 'ph ph-identification-card',
+  questionario: 'ph ph-clipboard-text',
+  termos: 'ph ph-signature',
+}
+
 const opcoes = computed(() =>
-  vistas.value.map((valor) => ({ valor, rotulo: t(`casaDoHotel.vistas.${valor}`) })),
+  vistas.value.map((valor) => ({
+    valor,
+    rotulo: t(`casaDoHotel.vistas.${valor}`),
+    icone: ICONE_DA_VISTA[valor],
+  })),
 )
 
 const casa = ref<CasaDoHotel | null>(null)
@@ -232,7 +252,14 @@ const resumo = computed(() => {
           :allow-empty="false"
           :aria-label="t('casaDoHotel.vistas.rotulo')"
           class="cd__vistas"
-        />
+        >
+          <template #option="{ option }">
+            <span class="cd__vista">
+              <i :class="option.icone" aria-hidden="true" />
+              <span>{{ option.rotulo }}</span>
+            </span>
+          </template>
+        </SelectButton>
       </div>
 
       <!-- O questionário e os termos não dependem da leitura da casa. -->
@@ -335,6 +362,38 @@ const resumo = computed(() => {
 
 .cd__vistas {
   flex-wrap: wrap;
+}
+
+/* O ícone antes do nome, na cor do texto da opção (a escolhida fica branca com ele). */
+.cd__vista {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+.cd__vista i {
+  font-size: 17px;
+}
+
+/*
+ * Com os ícones, as nove opções pedem ~1.170 px. Apertando, o respiro diminui primeiro; quando nem
+ * assim cabem numa linha, os ícones saem e ficam os nomes (o trilho de antes dos ícones).
+ */
+@container (max-width: 1180px) {
+  .cd__trilho .cd__vistas.p-selectbutton :deep(.p-togglebutton .p-togglebutton-content) {
+    padding-inline: 8px;
+  }
+
+  .cd__vista {
+    gap: 6px;
+  }
+}
+
+@container (max-width: 1060px) {
+  .cd__vista i {
+    display: none;
+  }
 }
 
 @container (max-width: 1000px) {
