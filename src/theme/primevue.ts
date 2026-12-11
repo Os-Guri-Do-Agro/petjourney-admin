@@ -112,4 +112,25 @@ export const PetJourneyPreset = definePreset(Aura, {
       },
     },
   },
+  /*
+   * O − e o + do campo numérico com botões: no escuro o Aura pinta o ícone com `surface.400`, que
+   * nesta escala é a linha escura (#2e3834), e o realce com `surface.800`, que aqui é texto claro:
+   * o ícone sumia no fundo e o realce virava um bloco claro (achado da conta do cliente, 10/12/2026).
+   * Ícone na tinta secundária, realce num véu discreto.
+   */
+  components: {
+    inputnumber: {
+      colorScheme: {
+        dark: {
+          button: {
+            color: DarkColors.text.secondary,
+            hoverColor: DarkColors.text.primary,
+            activeColor: DarkColors.text.primary,
+            hoverBackground: `color-mix(in srgb, ${DarkColors.text.primary} 12%, transparent)`,
+            activeBackground: `color-mix(in srgb, ${DarkColors.text.primary} 18%, transparent)`,
+          },
+        },
+      },
+    },
+  },
 })

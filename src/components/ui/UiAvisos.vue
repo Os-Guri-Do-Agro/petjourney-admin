@@ -1,0 +1,102 @@
+<script setup lang="ts">
+/**
+ * Os avisos (toast) do portal: um só, montado no `App.vue`, no canto de leitura (direito; no árabe,
+ * esquerdo). Enquanto uma gaveta está aberta, o aviso anda a largura dela para dentro da página e
+ * nunca fica por cima do X de fechar (10/12/2026: antes cada tela do hotel tinha o seu grupo de
+ * aviso, um no pé da gaveta, outro ao lado; agora todas usam este).
+ *
+ * A largura é medida na própria gaveta, e não lida de `--pj-side-panel-offset`: abaixo de 1280 px a
+ * gaveta passa por cima da tela sem pôr essa variável (`useTelaLarga`). O aviso que ainda está na
+ * tela quando uma gaveta abre (a pessoa salvou uma coisa e já abriu a próxima) anda junto com ela.
+ */
+import Toast from 'primevue/toast'
+import { computed, onBeforeUnmount, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+import { isRTLLocale, type Locale } from '@/i18n/locales'
+
+const { locale } = useI18n()
+
+const posicao = computed(() => (isRTLLocale(locale.value as Locale) ? 'top-left' : 'top-right'))
+
+const LADOS = [
+  { lado: 'right', variavel: '--pj-aviso-gaveta-direita' },
+  { lado: 'left', variavel: '--pj-aviso-gaveta-esquerda' },
+] as const
+
+/** A largura da gaveta mais larga aberta em cada lado (a de cima de uma pilha cobre a de baixo). */
+function medir() {
+  const raiz = document.documentElement.style
+  for (const { lado, variavel } of LADOS) {
+    let maior = 0
+    document
+      .querySelectorAll<HTMLElement>(`.p-drawer-mask.p-drawer-${lado} .p-drawer`)
+      .forEach((gaveta) => (maior = Math.max(maior, gaveta.offsetWidth)))
+    if (maior) raiz.setProperty(variavel, `${maior}px`)
+    else raiz.removeProperty(variavel)
+  }
+}
+
+/* A gaveta do PrimeVue entra e sai direto no <body>: basta olhar os filhos dele. */
+let observador: MutationObserver | null = null
+
+onMounted(() => {
+  medir()
+  observador = new MutationObserver(medir)
+  observador.observe(document.body, { childList: true })
+  window.addEventListener('resize', medir)
+})
+
+onBeforeUnmount(() => {
+  observador?.disconnect()
+  window.removeEventListener('resize', medir)
+  for (const { variavel } of LADOS) document.documentElement.style.removeProperty(variavel)
+})
+</script>
+
+<template>
+  <Toast :position="posicao" class="ui-avisos" :pt="{ messageIcon: { style: 'display: none' } }" />
+</template>
+
+<style>
+/*
+ * O PrimeVue escreve a posição no `style` do elemento (`right: 20px`): só o `!important` passa por
+ * cima dele. Sem gaveta aberta a variável não existe e o aviso fica no canto, com a largura de
+ * `main.css`. Com a gaveta, o aviso estreita até 18rem para caber ao lado dela; na tela em que nem
+ * isso cabe (768 px com a gaveta larga), ele encosta na margem e cobre só o começo da gaveta, longe
+ * do X, que fica no outro canto.
+ */
+.p-toast.ui-avisos.p-toast-top-right {
+  --aviso-largura: max(
+    18rem,
+    min(22.5rem, calc(100vw - var(--pj-aviso-gaveta-direita, 0px) - 40px))
+  );
+
+  width: var(--aviso-largura);
+  right: min(
+    calc(var(--pj-aviso-gaveta-direita, 0px) + 20px),
+    calc(100vw - var(--aviso-largura) - 20px)
+  ) !important;
+}
+
+.p-toast.ui-avisos.p-toast-top-left {
+  --aviso-largura: max(
+    18rem,
+    min(22.5rem, calc(100vw - var(--pj-aviso-gaveta-esquerda, 0px) - 40px))
+  );
+
+  width: var(--aviso-largura);
+  left: min(
+    calc(var(--pj-aviso-gaveta-esquerda, 0px) + 20px),
+    calc(100vw - var(--aviso-largura) - 20px)
+  ) !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .p-toast.ui-avisos {
+    transition:
+      right 200ms ease-out,
+      left 200ms ease-out;
+  }
+}
+</style>

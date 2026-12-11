@@ -1,24 +1,18 @@
 <script setup lang="ts">
-import Toast from 'primevue/toast'
 import { useToast } from 'primevue/usetoast'
 import { computed, onBeforeUnmount, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterView, useRoute, useRouter } from 'vue-router'
 
 import AppShell from '@/components/layout/AppShell.vue'
+import UiAvisos from '@/components/ui/UiAvisos.vue'
 import UiPagina from '@/components/ui/UiPagina.vue'
-import { isRTLLocale, type Locale } from '@/i18n/locales'
 import { moduloDaPaginaAberta } from '@/router/paginas-abertas'
 import { EVENTO_SESSAO_EXPIRADA } from '@/service/api'
 import { authSessionVersion, isAuthenticated } from '@/service/auth/auth-session'
 import { useClasseDoDesignTrilha } from '@/theme/trilha/rotas'
 
-const { t, locale } = useI18n()
-
-/** O Toast do PrimeVue posiciona pelo lado físico: no árabe o canto de leitura é o esquerdo. */
-const toastPosition = computed(() =>
-  isRTLLocale(locale.value as Locale) ? 'top-left' : 'top-right',
-)
+const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const toast = useToast()
@@ -80,12 +74,8 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <Toast
-    :position="toastPosition"
-    :pt="{
-      messageIcon: { style: 'display: none' },
-    }"
-  />
+  <!-- Os avisos do portal: no canto de leitura, e ao lado da gaveta aberta, nunca sobre o X dela. -->
+  <UiAvisos />
 
   <AppShell v-if="shouldUseShell">
     <!--
