@@ -24,15 +24,27 @@ const LADOS = [
   { lado: 'left', variavel: '--pj-aviso-gaveta-esquerda' },
 ] as const
 
-/** A largura da gaveta mais larga aberta em cada lado (a de cima de uma pilha cobre a de baixo). */
+/**
+ * A largura da gaveta mais larga aberta em cada lado da tela (a de cima de uma pilha cobre a de
+ * baixo). O lado é medido na própria gaveta, e não lido do `position` dela: no árabe o `main.css`
+ * espelha as gavetas (a "right" abre à esquerda, com o X no canto esquerdo), e o aviso precisa do
+ * lado da tela para não cobrir o X.
+ */
 function medir() {
+  const larguras = { right: 0, left: 0 }
+  const meio = window.innerWidth / 2
+  document
+    .querySelectorAll<HTMLElement>(
+      '.p-drawer-mask.p-drawer-right .p-drawer, .p-drawer-mask.p-drawer-left .p-drawer',
+    )
+    .forEach((gaveta) => {
+      const caixa = gaveta.getBoundingClientRect()
+      const lado = caixa.left + caixa.width / 2 >= meio ? 'right' : 'left'
+      larguras[lado] = Math.max(larguras[lado], gaveta.offsetWidth)
+    })
   const raiz = document.documentElement.style
   for (const { lado, variavel } of LADOS) {
-    let maior = 0
-    document
-      .querySelectorAll<HTMLElement>(`.p-drawer-mask.p-drawer-${lado} .p-drawer`)
-      .forEach((gaveta) => (maior = Math.max(maior, gaveta.offsetWidth)))
-    if (maior) raiz.setProperty(variavel, `${maior}px`)
+    if (larguras[lado]) raiz.setProperty(variavel, `${larguras[lado]}px`)
     else raiz.removeProperty(variavel)
   }
 }

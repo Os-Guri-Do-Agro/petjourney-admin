@@ -17,7 +17,6 @@ import { useI18n } from 'vue-i18n'
 
 import { useSidePanelOffset } from '@/composables/useSidePanelOffset'
 import { useTelaLarga } from '@/composables/useTelaLarga'
-import { isRTLLocale, type Locale } from '@/i18n/locales'
 import type { NovoDiaEspecial } from '@/service/parceiro/estabelecimento-service'
 
 import { dataCivil, problemaNoDia } from './horario'
@@ -38,7 +37,7 @@ const visible = defineModel<boolean>('visible', { default: false })
 
 const LARGURA = '26.5rem'
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const telaLarga = useTelaLarga()
 
 useSidePanelOffset(
@@ -46,7 +45,8 @@ useSidePanelOffset(
   LARGURA,
 )
 
-const drawerPosition = computed(() => (isRTLLocale(locale.value as Locale) ? 'left' : 'right'))
+/* "right" é o fim da linha nos dois sentidos de leitura: o árabe espelha no `main.css`. */
+const drawerPosition = 'right'
 
 const data = ref<Date | null>(null)
 const nome = ref('')

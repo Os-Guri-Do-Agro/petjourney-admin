@@ -21,7 +21,7 @@ import { useI18n } from 'vue-i18n'
 import IdentidadeAviso from '@/components/settings/IdentidadeAviso.vue'
 import { useSidePanelOffset } from '@/composables/useSidePanelOffset'
 import { useTelaLarga } from '@/composables/useTelaLarga'
-import { INTL_LOCALE, isRTLLocale, type Locale } from '@/i18n/locales'
+import { INTL_LOCALE, type Locale } from '@/i18n/locales'
 import { ApiError } from '@/service/api'
 import {
   cancelarIdentidade,
@@ -59,7 +59,8 @@ useSidePanelOffset(
   LARGURA,
 )
 
-const posicao = computed(() => (isRTLLocale(locale.value as Locale) ? 'left' : 'right'))
+/* "right" é o fim da linha nos dois sentidos de leitura: o árabe espelha no `main.css`. */
+const posicao = 'right'
 const intl = computed(() => INTL_LOCALE[locale.value as Locale])
 
 const verificacao = computed(() => props.identidade?.verificacao ?? null)

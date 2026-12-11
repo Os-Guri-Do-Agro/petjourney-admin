@@ -20,7 +20,7 @@ import UiVazioIlustrado from '@/components/ui/UiVazioIlustrado.vue'
 import { useAvisosDoParceiro } from '@/composables/useAvisosDoParceiro'
 import { useSidePanelOffset } from '@/composables/useSidePanelOffset'
 import { useTelaLarga } from '@/composables/useTelaLarga'
-import { INTL_LOCALE, isRTLLocale, type Locale } from '@/i18n/locales'
+import { INTL_LOCALE, type Locale } from '@/i18n/locales'
 import type { Aviso } from '@/service/parceiro/avisos-service'
 import { useParceiroStore } from '@/stores/parceiro'
 
@@ -114,7 +114,8 @@ useSidePanelOffset(
   LARGURA,
 )
 
-const posicao = computed(() => (isRTLLocale(locale.value as Locale) ? 'left' : 'right'))
+/* "right" é o fim da linha nos dois sentidos de leitura: o árabe espelha no `main.css`. */
+const posicao = 'right'
 
 const rotulo = computed(() =>
   naoLidas.value

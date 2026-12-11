@@ -25,7 +25,7 @@ import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import { useSidePanelOffset } from '@/composables/useSidePanelOffset'
 import { useTelaLarga } from '@/composables/useTelaLarga'
 import PetAvatar from '@/features/hotel/components/base/PetAvatar.vue'
-import { INTL_LOCALE, isRTLLocale, type Locale } from '@/i18n/locales'
+import { INTL_LOCALE, type Locale } from '@/i18n/locales'
 import { ApiError } from '@/service/api'
 import {
   abrirFichaDeEmergencia,
@@ -53,7 +53,8 @@ useSidePanelOffset(
   LARGURA,
 )
 
-const posicao = computed(() => (isRTLLocale(locale.value as Locale) ? 'left' : 'right'))
+/* "right" é o fim da linha nos dois sentidos de leitura: o árabe espelha no `main.css`. */
+const posicao = 'right'
 const intl = computed(() => INTL_LOCALE[locale.value as Locale])
 
 /* ------------------------------------------------------------------------------- o pedido */

@@ -6,11 +6,9 @@
  */
 import Drawer from 'primevue/drawer'
 import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
 
 import { useSidePanelOffset } from '@/composables/useSidePanelOffset'
 import { useTelaLarga } from '@/composables/useTelaLarga'
-import { isRTLLocale, type Locale } from '@/i18n/locales'
 
 import '@/components/parceiro/estabelecimento/gaveta.css'
 
@@ -22,7 +20,6 @@ const visible = defineModel<boolean>('visible', { default: false })
 /** Terminou de fechar (depois da animação): quem abre outra gaveta em seguida espera por isto. */
 const emit = defineEmits<{ fechou: [] }>()
 
-const { locale } = useI18n()
 const telaLarga = useTelaLarga()
 
 useSidePanelOffset(
@@ -30,7 +27,8 @@ useSidePanelOffset(
   props.largura,
 )
 
-const posicao = computed(() => (isRTLLocale(locale.value as Locale) ? 'left' : 'right'))
+/* "right" é o fim da linha nos dois sentidos de leitura: o árabe espelha no `main.css`. */
+const posicao = 'right'
 </script>
 
 <template>
