@@ -59,7 +59,7 @@ withDefaults(
       <p v-if="resumo || $slots.resumo" class="abertura__resumo">
         <slot name="resumo">{{ resumo }}</slot>
       </p>
-      <div v-if="$slots.acoes" class="abertura__acoes">
+      <div v-if="$slots.acoes" class="abertura__acoes ui-na-faixa">
         <slot name="acoes" />
       </div>
     </div>
@@ -174,36 +174,10 @@ withDefaults(
 }
 
 /*
- * Os botões sobre a cor: o principal vira papel branco com a tinta escura; os outros, vidro.
- * `:deep` porque são `Button` do PrimeVue, montados pelo slot.
+ * Os botões sobre a cor seguem os degraus de `ui-na-faixa` (trilha-ui.css), os mesmos do
+ * cabeçalho das telas: o principal em papel com a tinta escura, o apoio com o fio branco nítido
+ * sobre a cor escurecida (10/12/2026: o vidro sem fio sumia ao lado do principal).
  */
-.abertura__acoes :deep(.p-button:not(.p-button-secondary):not(.p-button-text)) {
-  border-color: #fff;
-  background: #fff;
-  box-shadow: 0 8px 20px -10px rgb(0 0 0 / 45%);
-  color: var(--rail);
-}
-
-.abertura__acoes :deep(.p-button:not(.p-button-secondary):not(.p-button-text):hover) {
-  background: rgb(255 255 255 / 90%);
-}
-
-.abertura__acoes :deep(.p-button.p-button-secondary),
-.abertura__acoes :deep(.p-button.p-button-text) {
-  border-color: rgb(255 255 255 / 28%);
-  background: rgb(255 255 255 / 12%);
-  box-shadow: none;
-  color: #fff;
-}
-
-.abertura__acoes :deep(.p-button.p-button-secondary:hover),
-.abertura__acoes :deep(.p-button.p-button-text:hover) {
-  background: rgb(255 255 255 / 20%);
-}
-
-.abertura__acoes :deep(.p-button:focus-visible) {
-  box-shadow: 0 0 0 2px var(--abertura-fundo), 0 0 0 4px #fff;
-}
 
 /*
  * Os números: vidro sobre a cor, dois por linha. A grade tem a largura dos quadros e não estica:
@@ -328,18 +302,6 @@ withDefaults(
   font-size: 26px;
   font-weight: 700;
   letter-spacing: -0.5px;
-}
-
-/* Botão de apoio na faixa: o vidro escuro do app. O vidro claro clareava a sálvia e o branco caía. */
-.moldura-app .abertura__acoes :deep(.p-button.p-button-secondary),
-.moldura-app .abertura__acoes :deep(.p-button.p-button-text) {
-  border-color: transparent;
-  background: var(--app-vidro);
-}
-
-.moldura-app .abertura__acoes :deep(.p-button.p-button-secondary:hover),
-.moldura-app .abertura__acoes :deep(.p-button.p-button-text:hover) {
-  background: var(--app-vidro-forte);
 }
 
 .moldura-app .abertura__indicador {

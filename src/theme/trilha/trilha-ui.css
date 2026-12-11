@@ -689,6 +689,92 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
 }
 
+/* --------------------------------------------------------------------- ações na faixa sálvia
+ * O cabeçalho das telas (`UiPagina`) e a abertura dos painéis (`UiAbertura`) põem botões sobre a
+ * faixa sálvia. Três degraus, com o contraste medido (teste do Luís, 10/12/2026: "botões do canto
+ * superior direito estão super apagados" e "botão de back muito apagado"):
+ *
+ * - **Principal** (`Button` sem `severity`): papel cheio com a tinta escura. Só a ação que a tela
+ *   espera agora; é a única coisa clara e cheia da faixa.
+ * - **Apoio** (`secondary`, `outlined`, `text`, `danger`, e o link posto entre as ações): botão de
+ *   verdade, com o fio branco nítido de 1,5 px sobre a sálvia escurecida por baixo. O branco lê a
+ *   5,1:1 no claro e a 7,4:1 no escuro. Antes era vidro escuro sem fio (ou com fio a 55%), que
+ *   sumia ao lado do principal. O perigo ("Cancelar reserva") fica neste degrau: nunca se confunde
+ *   com o principal, e a cor de risco não lia sobre a sálvia.
+ *
+ * Quem usa põe `ui-na-faixa` no contêiner dos botões.
+ */
+
+.trilha .ui-na-faixa {
+  --na-faixa-papel: #fff;
+  --na-faixa-papel-forte: #e6efec;
+  --na-faixa-tinta: #1f3b35;
+  --na-faixa-fundo: rgb(0 0 0 / 22%);
+  --na-faixa-fundo-forte: rgb(0 0 0 / 32%);
+  --na-faixa-fio: rgb(255 255 255 / 92%);
+  --na-faixa-anel: #fff;
+}
+
+/* No escuro a faixa é a sálvia funda: o papel ganha um véu de sálvia para não ofuscar. */
+.trilha.app-dark .ui-na-faixa {
+  --na-faixa-papel: #e3eeea;
+  --na-faixa-papel-forte: #cfe1db;
+  --na-faixa-tinta: #10302a;
+  --na-faixa-fio: rgb(255 255 255 / 82%);
+}
+
+.trilha
+  .ui-na-faixa
+  .p-button:not(.p-button-secondary):not(.p-button-outlined):not(.p-button-text):not(
+    .p-button-link
+  ):not(.p-button-danger) {
+  border-color: var(--na-faixa-papel);
+  background: var(--na-faixa-papel);
+  color: var(--na-faixa-tinta);
+}
+
+.trilha
+  .ui-na-faixa
+  .p-button:not(.p-button-secondary):not(.p-button-outlined):not(.p-button-text):not(
+    .p-button-link
+  ):not(.p-button-danger):not(:disabled):hover {
+  border-color: var(--na-faixa-papel-forte);
+  background: var(--na-faixa-papel-forte);
+  color: var(--na-faixa-tinta);
+}
+
+.trilha .ui-na-faixa .p-button.p-button-secondary,
+.trilha .ui-na-faixa .p-button.p-button-outlined,
+.trilha .ui-na-faixa .p-button.p-button-text,
+.trilha .ui-na-faixa .p-button.p-button-danger,
+.trilha .ui-na-faixa .ui-na-faixa__link {
+  border: 1.5px solid var(--na-faixa-fio);
+  background: var(--na-faixa-fundo);
+  color: #fff;
+}
+
+.trilha .ui-na-faixa .p-button.p-button-secondary:not(:disabled):hover,
+.trilha .ui-na-faixa .p-button.p-button-outlined:not(:disabled):hover,
+.trilha .ui-na-faixa .p-button.p-button-text:not(:disabled):hover,
+.trilha .ui-na-faixa .p-button.p-button-danger:not(:disabled):hover,
+.trilha .ui-na-faixa .ui-na-faixa__link:hover {
+  border-color: #fff;
+  background: var(--na-faixa-fundo-forte);
+  color: #fff;
+}
+
+.trilha .ui-na-faixa .p-button .p-button-icon,
+.trilha .ui-na-faixa .p-button .p-button-label {
+  color: inherit;
+}
+
+/* O anel do teclado: branco por fora do botão, que a sálvia não apaga. */
+.trilha .ui-na-faixa .p-button:focus-visible,
+.trilha .ui-na-faixa .ui-na-faixa__link:focus-visible {
+  outline: 2px solid var(--na-faixa-anel);
+  outline-offset: 2px;
+}
+
 /* ------------------------------------------------------------------- controle segmentado
  * O `SelectButton` do PrimeVue em toda tela: trilho afundado e a opção escolhida cheia na cor da
  * ação (`--segmento-escolhido-*`, em trilha-tema.css). Até 18/11/2026 era papel com sombra baixa,

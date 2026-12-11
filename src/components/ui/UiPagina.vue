@@ -283,7 +283,10 @@ const avisoDeConsulta = computed(() => {
       <div class="faixa__miolo">
         <slot name="destaque">
           <!-- O cabeçalho do app: texto branco direto na cor, ações em vidro, abas de pasta. -->
-          <header class="faixa__cabeca" :class="{ 'faixa__cabeca--pasta': abasDePasta }">
+          <header
+            class="faixa__cabeca ui-na-faixa"
+            :class="{ 'faixa__cabeca--pasta': abasDePasta }"
+          >
             <div v-if="$slots.voltar" class="pagina__voltar faixa__voltar">
               <slot name="voltar" />
             </div>
@@ -596,58 +599,46 @@ const avisoDeConsulta = computed(() => {
   --superficie-3: var(--app-vidro-forte);
   --musgo: #fff;
   --pj-lugar: #fff;
-  --p-button-primary-background: #fff;
-  --p-button-primary-hover-background: rgb(255 255 255 / 88%);
-  --p-button-primary-active-background: rgb(255 255 255 / 80%);
-  --p-button-primary-border-color: #fff;
-  --p-button-primary-hover-border-color: #fff;
-  --p-button-primary-active-border-color: #fff;
-  --p-button-primary-color: #2c4741;
-  --p-button-primary-hover-color: #2c4741;
-  --p-button-primary-active-color: #2c4741;
   /*
-   * O botão de apoio na faixa (17/11/2026, "botão muito apagado"): fundo cheio, a sálvia
-   * escurecida, nunca vazado. O de contorno era só borda de 45% e texto branco direto na sálvia
-   * (3,3:1 no claro) e sumia ao lado do principal. Com 22% de preto por baixo, o branco lê a 5,1:1
-   * no claro e a 7:1 no escuro.
+   * Os botões da faixa (10/12/2026) seguem os degraus de `ui-na-faixa` (trilha-ui.css): o
+   * principal em papel com a tinta escura, o apoio com o fio branco nítido sobre a sálvia
+   * escurecida. Os tokens do PrimeVue apontam para os mesmos valores, para o que lê só o token
+   * (um botão dentro da capa, o carregando) sair igual.
    */
-  --faixa-botao: rgb(0 0 0 / 22%);
-  --faixa-botao-forte: rgb(0 0 0 / 30%);
-  --p-button-secondary-background: var(--faixa-botao);
-  --p-button-secondary-hover-background: var(--faixa-botao-forte);
-  --p-button-secondary-active-background: var(--faixa-botao-forte);
+  --p-button-primary-background: var(--na-faixa-papel);
+  --p-button-primary-hover-background: var(--na-faixa-papel-forte);
+  --p-button-primary-active-background: var(--na-faixa-papel-forte);
+  --p-button-primary-border-color: var(--na-faixa-papel);
+  --p-button-primary-hover-border-color: var(--na-faixa-papel-forte);
+  --p-button-primary-active-border-color: var(--na-faixa-papel-forte);
+  --p-button-primary-color: var(--na-faixa-tinta);
+  --p-button-primary-hover-color: var(--na-faixa-tinta);
+  --p-button-primary-active-color: var(--na-faixa-tinta);
+  --p-button-secondary-background: var(--na-faixa-fundo);
+  --p-button-secondary-hover-background: var(--na-faixa-fundo-forte);
+  --p-button-secondary-active-background: var(--na-faixa-fundo-forte);
+  --p-button-secondary-border-color: var(--na-faixa-fio);
+  --p-button-secondary-hover-border-color: #fff;
+  --p-button-secondary-active-border-color: #fff;
   --p-button-secondary-color: #fff;
   --p-button-secondary-hover-color: #fff;
   --p-button-secondary-active-color: #fff;
   --p-button-text-secondary-color: #fff;
   --p-button-text-primary-color: #fff;
-  --p-button-text-primary-hover-background: var(--app-vidro);
-  --p-button-text-secondary-hover-background: var(--app-vidro);
-  --p-button-outlined-secondary-border-color: rgb(255 255 255 / 55%);
-  --p-button-outlined-primary-border-color: rgb(255 255 255 / 55%);
+  --p-button-text-primary-hover-background: var(--na-faixa-fundo-forte);
+  --p-button-text-secondary-hover-background: var(--na-faixa-fundo-forte);
+  --p-button-outlined-secondary-border-color: var(--na-faixa-fio);
+  --p-button-outlined-primary-border-color: var(--na-faixa-fio);
   --p-button-outlined-secondary-color: #fff;
   --p-button-outlined-primary-color: #fff;
-  --p-button-outlined-secondary-hover-background: var(--faixa-botao-forte);
-  --p-button-outlined-primary-hover-background: var(--faixa-botao-forte);
-  --p-button-outlined-secondary-active-background: var(--faixa-botao-forte);
-  --p-button-outlined-primary-active-background: var(--faixa-botao-forte);
+  --p-button-outlined-secondary-hover-background: var(--na-faixa-fundo-forte);
+  --p-button-outlined-primary-hover-background: var(--na-faixa-fundo-forte);
+  --p-button-outlined-secondary-active-background: var(--na-faixa-fundo-forte);
+  --p-button-outlined-primary-active-background: var(--na-faixa-fundo-forte);
 
   display: grid;
   gap: 18px;
   color: #fff;
-}
-
-/* No escuro a faixa é sálvia funda: o botão principal é o papel do cartão, não branco cheio. */
-.app-dark .faixa__cabeca {
-  --p-button-primary-background: var(--app-cartao);
-  --p-button-primary-hover-background: var(--app-fundo);
-  --p-button-primary-active-background: var(--app-fundo);
-  --p-button-primary-border-color: var(--app-cartao);
-  --p-button-primary-hover-border-color: var(--app-fundo);
-  --p-button-primary-active-border-color: var(--app-fundo);
-  --p-button-primary-color: var(--app-tinta);
-  --p-button-primary-hover-color: var(--app-tinta);
-  --p-button-primary-active-color: var(--app-tinta);
 }
 
 /*
@@ -669,10 +660,93 @@ const avisoDeConsulta = computed(() => {
   gap: 2px 14px;
 }
 
-.faixa__voltar :deep(a),
-.faixa__voltar :deep(a:hover) {
+/*
+ * O voltar na faixa (10/12/2026, "botão de back muito apagado"): era texto branco de 13,5 px direto
+ * na sálvia (3,3:1). Agora é um controle de verdade, a pílula do apoio (`ui-na-faixa`, em
+ * trilha-ui.css): seta e rótulo em branco sobre a sálvia escurecida (5,1:1 no claro, 7,4:1 no
+ * escuro), fio branco e 36 px de altura para o dedo no tablet. Vale para toda tela que passa o
+ * `#voltar` (um `RouterLink` com ícone e rótulo, ou um `Button`).
+ */
+.faixa__voltar {
+  display: flex;
+}
+
+.faixa__voltar :deep(a:not(.p-button)) {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px 0 11px;
+  border: 1.5px solid var(--na-faixa-fio);
+  border-radius: 999px;
+  background: var(--na-faixa-fundo);
   color: #fff;
+  font-size: 14px;
   font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  transition:
+    background-color 160ms ease-out,
+    border-color 160ms ease-out;
+}
+
+.faixa__voltar :deep(a:not(.p-button):hover) {
+  border-color: #fff;
+  background: var(--na-faixa-fundo-forte);
+  color: #fff;
+}
+
+.faixa__voltar :deep(a:not(.p-button):focus-visible) {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.faixa__voltar :deep(a .ph) {
+  font-size: 16px;
+}
+
+/* A seta aponta para trás também no árabe, que lê da direita para a esquerda. */
+[dir='rtl'] .faixa__voltar :deep(a .ph-arrow-left) {
+  scale: -1 1;
+}
+
+/*
+ * O link que a tela põe entre as ações ("Ver a reserva", na estadia) é uma ação como as outras:
+ * ganha o desenho do botão de apoio, com a mesma altura. Solto, era texto branco que sumia.
+ */
+.faixa__cabeca .pagina__acoes > :deep(a:not(.p-button)) {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 16px;
+  border: 1.5px solid var(--na-faixa-fio);
+  border-radius: var(--p-button-border-radius, 12px);
+  background: var(--na-faixa-fundo);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color 160ms ease-out,
+    border-color 160ms ease-out;
+}
+
+.faixa__cabeca .pagina__acoes > :deep(a:not(.p-button):hover) {
+  border-color: #fff;
+  background: var(--na-faixa-fundo-forte);
+}
+
+.faixa__cabeca .pagina__acoes > :deep(a:not(.p-button):focus-visible) {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faixa__voltar :deep(a:not(.p-button)),
+  .faixa__cabeca .pagina__acoes > :deep(a:not(.p-button)) {
+    transition: none;
+  }
 }
 
 .faixa__titulo {
@@ -699,18 +773,6 @@ const avisoDeConsulta = computed(() => {
  */
 .faixa__cabeca :deep(.capa__aba--atual i) {
   color: #fff;
-}
-
-/*
- * O de contorno na faixa ganha o fundo do de apoio. O kit (`html.trilha .p-button.p-button-outlined`)
- * pinta ele de `--superficie`, que na faixa é transparente: daí o botão vazado.
- */
-.faixa .faixa__cabeca :deep(.p-button.p-button-outlined) {
-  background: var(--faixa-botao);
-}
-
-.faixa .faixa__cabeca :deep(.p-button.p-button-outlined:not(:disabled):hover) {
-  background: var(--faixa-botao-forte);
 }
 
 /* Link na faixa (o telefone do responsável, "ver mais") é branco e sublinhado, nunca azul. */
