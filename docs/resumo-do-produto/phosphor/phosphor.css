@@ -1,0 +1,182 @@
+/* Phosphor (regular), só os ícones desta folha. Copiado de @phosphor-icons/web. */
+@font-face { font-family: "Phosphor"; src: url("./Phosphor.woff2") format("woff2"); font-display: block; }
+.ph {
+  /* use !important to prevent issues with browser extensions that change fonts */
+  font-family: "Phosphor" !important;
+  speak: never;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+
+  /* Enable Ligatures ================ */
+  letter-spacing: 0;
+  -webkit-font-feature-settings: "liga";
+  -moz-font-feature-settings: "liga=1";
+  -moz-font-feature-settings: "liga";
+  -ms-font-feature-settings: "liga" 1;
+  font-feature-settings: "liga";
+  -webkit-font-variant-ligatures: discretionary-ligatures;
+  font-variant-ligatures: discretionary-ligatures;
+
+  /* Better Font Rendering =========== */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+.ph.ph-bed:before {
+  content: "\e0cc";
+}
+.ph.ph-bell:before {
+  content: "\e0ce";
+}
+.ph.ph-book-open:before {
+  content: "\e0e6";
+}
+.ph.ph-browser:before {
+  content: "\e0f4";
+}
+.ph.ph-calendar-blank:before {
+  content: "\e10a";
+}
+.ph.ph-calendar-check:before {
+  content: "\e712";
+}
+.ph.ph-cash-register:before {
+  content: "\ed80";
+}
+.ph.ph-chart-bar:before {
+  content: "\e150";
+}
+.ph.ph-chart-line-up:before {
+  content: "\e156";
+}
+.ph.ph-check-circle:before {
+  content: "\e184";
+}
+.ph.ph-clipboard-text:before {
+  content: "\e198";
+}
+.ph.ph-credit-card:before {
+  content: "\e1d2";
+}
+.ph.ph-crown:before {
+  content: "\e614";
+}
+.ph.ph-device-mobile:before {
+  content: "\e1e0";
+}
+.ph.ph-file-text:before {
+  content: "\e23a";
+}
+.ph.ph-first-aid-kit:before {
+  content: "\e570";
+}
+.ph.ph-flag-checkered:before {
+  content: "\ea38";
+}
+.ph.ph-globe:before {
+  content: "\e288";
+}
+.ph.ph-hand-coins:before {
+  content: "\ea8c";
+}
+.ph.ph-hand-heart:before {
+  content: "\e810";
+}
+.ph.ph-heartbeat:before {
+  content: "\e2ac";
+}
+.ph.ph-hospital:before {
+  content: "\e844";
+}
+.ph.ph-house-line:before {
+  content: "\e2c4";
+}
+.ph.ph-identification-card:before {
+  content: "\e2c8";
+}
+.ph.ph-key:before {
+  content: "\e2d6";
+}
+.ph.ph-link:before {
+  content: "\e2e2";
+}
+.ph.ph-list-checks:before {
+  content: "\eadc";
+}
+.ph.ph-magic-wand:before {
+  content: "\e6b6";
+}
+.ph.ph-map-pin:before {
+  content: "\e316";
+}
+.ph.ph-map-trifold:before {
+  content: "\e31a";
+}
+.ph.ph-megaphone:before {
+  content: "\e324";
+}
+.ph.ph-notebook:before {
+  content: "\e34e";
+}
+.ph.ph-paw-print:before {
+  content: "\e648";
+}
+.ph.ph-pencil-ruler:before {
+  content: "\e906";
+}
+.ph.ph-pill:before {
+  content: "\e700";
+}
+.ph.ph-plugs-connected:before {
+  content: "\eb5a";
+}
+.ph.ph-presentation-chart:before {
+  content: "\e656";
+}
+.ph.ph-qr-code:before {
+  content: "\e3e6";
+}
+.ph.ph-receipt:before {
+  content: "\e3ec";
+}
+.ph.ph-share-network:before {
+  content: "\e408";
+}
+.ph.ph-sparkle:before {
+  content: "\e6a2";
+}
+.ph.ph-squares-four:before {
+  content: "\e464";
+}
+.ph.ph-stethoscope:before {
+  content: "\e7ea";
+}
+.ph.ph-storefront:before {
+  content: "\e470";
+}
+.ph.ph-sun:before {
+  content: "\e472";
+}
+.ph.ph-syringe:before {
+  content: "\e968";
+}
+.ph.ph-test-tube:before {
+  content: "\e7a0";
+}
+.ph.ph-translate:before {
+  content: "\e4a2";
+}
+.ph.ph-user-check:before {
+  content: "\eafa";
+}
+.ph.ph-users:before {
+  content: "\e4d6";
+}
+.ph.ph-users-three:before {
+  content: "\e68e";
+}
+.ph.ph-wallet:before {
+  content: "\e68a";
+}
