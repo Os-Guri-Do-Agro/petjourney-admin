@@ -7,16 +7,24 @@
  *
  * O orçamento é sempre o do servidor: a simulação roda a cada mudança (debounce) e mostra as
  * diárias, o total e o sinal (para quem vê dinheiro) e se o animal já está hospedado no período.
- * Criar manda `Idempotency-Key`; vinda da lista de espera, leva o `esperaId`.
+ * Criar manda `Idempotency-Key`; vinda da lista de espera, leva o `esperaId`; vinda do mapa, já
+ * nasce com a acomodação e o período tocados lá.
+ *
+ * Teste do Luís, 10/12/2026:
+ * - 8.1: um toque no calendário já é uma reserva de um dia (`periodo-da-reserva.ts`), e a
+ *   acomodação diz o que falta em vez de só não abrir;
+ * - 8.1: o erro de criar vira aviso (toast) no pé da gaveta, sem tapar o X; na gaveta fica um
+ *   aviso só, junto do período, e "Criar reserva" fica bloqueado quando a simulação já diz que o
+ *   animal tem reserva no período;
+ * - 5.1: a linha do serviço com a quantidade em passos (`LinhaDoServico`).
  */
 import AutoComplete from 'primevue/autocomplete'
 import Button from 'primevue/button'
-import DatePicker from 'primevue/datepicker'
 import InputMask from 'primevue/inputmask'
-import InputNumber from 'primevue/inputnumber'
 import Select from 'primevue/select'
 import Textarea from 'primevue/textarea'
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { useToast } from 'primevue/usetoast'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import CadastroGaveta from '@/components/cadastro/CadastroGaveta.vue'
@@ -31,7 +39,6 @@ import {
   lerMapa,
   OBSERVACAO_MAX,
   ORIGENS_DO_BALCAO,
-  QUANTIDADE_MAX,
   SERVICOS_MAX,
   simularReserva,
   type OrigemDoBalcao,
@@ -41,6 +48,9 @@ import {
 } from '@/service/parceiro/hotel-reservas-service'
 import { listarPacientes, type PacienteNaLista } from '@/service/parceiro/pacientes-service'
 
+import LinhaDoServico, { type OpcaoDeServico } from './LinhaDoServico.vue'
+import PeriodoDaGaveta from './PeriodoDaGaveta.vue'
+import { datasDoPeriodo, horasDoDiaServem } from './periodo-da-reserva'
 import { useRotulosDasReservas } from './useRotulosDasReservas'
 
 /** O que a lista de espera traz para a reserva nascer preenchida. */
@@ -51,17 +61,42 @@ export type InicioDaReserva = {
   saida: string
 }
 
-const props = defineProps<{ casa: CasaDoHotel; inicio: InicioDaReserva | null }>()
+/** O que o mapa traz: a acomodação livre tocada lá e o período do filtro (`AAAA-MM-DD`). */
+export type VagaEscolhidaNoMapa = {
+  acomodacaoId: string
+  acomodacaoNome: string
+  blocoId: string
+  entrada: string
+  saida: string
+}
+
+/** Os erros da criação que são da acomodação: o aviso deles fica no campo dela, não no período. */
+const ERROS_DA_ACOMODACAO = new Set([
+  'ACOMODACAO_INCOMPATIVEL',
+  'ACOMODACAO_INATIVA',
+  'ACOMODACAO_OCUPADA_NO_PERIODO',
+])
+
+const props = withDefaults(
+  defineProps<{
+    casa: CasaDoHotel
+    inicio: InicioDaReserva | null
+    doMapa?: VagaEscolhidaNoMapa | null
+  }>(),
+  { doMapa: null },
+)
 const aberta = defineModel<boolean>('visible', { default: false })
 const emit = defineEmits<{ criada: [reserva: Reserva] }>()
 
 const { t } = useI18n()
+const toast = useToast()
 const rotulos = useRotulosDasReservas()
 const { store, parceiroQuery } = useParceiroPortal()
 const chaveador = criarChaveadorDeIdempotencia()
 const veDinheiro = computed(() => store.temPermissao('hotel.valores'))
 
 type Hospede = Pick<PacienteNaLista, 'id' | 'nome'> & { cliente?: { id?: string; nome?: string } }
+type ServicoNaGaveta = { servico: KindDeServico | null; quantidade: number | null }
 
 const paciente = ref<Hospede | string | null>(null)
 const acompanhante = ref<Hospede | string | null>(null)
@@ -70,42 +105,58 @@ const periodo = ref<Date[] | null>(null)
 const entradaHora = ref('')
 const saidaHora = ref('')
 const acomodacaoId = ref<string | null>(null)
-const servicos = ref<{ servico: KindDeServico | null; quantidade: number | null }[]>([])
+const servicos = ref<ServicoNaGaveta[]>([])
 const origem = ref<OrigemDoBalcao>('BALCAO')
 const observacao = ref('')
 const vagas = ref<VagaDoMapa[]>([])
 const carregandoMapa = ref(false)
+const erroDoMapa = ref('')
 const simulacao = ref<Simulacao | null>(null)
+const simulando = ref(false)
 const erroDaSimulacao = ref('')
+/** A API recusou por já haver reserva do animal no período (quando a simulação não pegou antes). */
+const recusadoPorOcupado = ref(false)
+/** A recusa da API ao criar: o aviso dela mora num lugar só (o período ou a acomodação). */
+const erroAoCriar = ref<{ mensagem: string; daAcomodacao: boolean } | null>(null)
+/** A acomodação que veio do mapa não serve para o animal escolhido. */
+const vagaDoMapaRecusada = ref<{ nome: string; motivos: string } | null>(null)
 const tentou = ref(false)
 const salvando = ref(false)
-const erro = ref('')
 
 const deData = (iso: string) => {
   const [a, m, d] = iso.slice(0, 10).split('-').map(Number)
   return new Date(a!, m! - 1, d!)
 }
-const iso = (d: Date) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 const hoje = new Date()
+hoje.setHours(0, 0, 0, 0)
 
 watch(aberta, (agora) => {
   if (!agora) return
   const inicio = props.inicio
+  const doMapa = inicio ? null : props.doMapa
   paciente.value = inicio ? { id: inicio.paciente.id, nome: inicio.paciente.nome } : null
   acompanhante.value = null
-  periodo.value = inicio ? [deData(inicio.entrada), deData(inicio.saida)] : null
+  const vinda = inicio ?? doMapa
+  /* O mesmo dia na entrada e na saída é o período de um toque (a reserva de um dia). */
+  periodo.value = vinda
+    ? vinda.entrada.slice(0, 10) === vinda.saida.slice(0, 10)
+      ? [deData(vinda.entrada)]
+      : [deData(vinda.entrada), deData(vinda.saida)]
+    : null
   entradaHora.value = ''
   saidaHora.value = ''
-  acomodacaoId.value = null
+  acomodacaoId.value = doMapa?.acomodacaoId ?? null
   servicos.value = []
   origem.value = 'BALCAO'
   observacao.value = ''
   vagas.value = []
+  erroDoMapa.value = ''
   simulacao.value = null
   erroDaSimulacao.value = ''
+  recusadoPorOcupado.value = false
+  erroAoCriar.value = null
+  vagaDoMapaRecusada.value = null
   tentou.value = false
-  erro.value = ''
   chaveador.concluir()
 })
 
@@ -141,45 +192,85 @@ const hospede = computed(() =>
 const segundo = computed(() =>
   acompanhante.value && typeof acompanhante.value === 'object' ? acompanhante.value : null,
 )
-const entradaData = computed(() => (periodo.value?.[0] ? iso(periodo.value[0]) : null))
-const saidaData = computed(() => (periodo.value?.[1] ? iso(periodo.value[1]) : null))
+const nomes = computed(() => [hospede.value?.nome, segundo.value?.nome].filter(Boolean).join(' e '))
+
+/* ----------------------------------------------------------------------------- o período */
+
+const datas = computed(() => datasDoPeriodo(periodo.value, 'MESMO_DIA'))
+const entradaData = computed(() => datas.value?.entrada ?? null)
+const saidaData = computed(() => datas.value?.saida ?? null)
 const HORA = /^([01]\d|2[0-3]):[0-5]\d$/
 const horaOk = (valor: string) => !valor || HORA.test(valor)
+/** No mesmo dia, a saída depois da entrada (com as horas da política quando em branco). */
+const horasDoDiaOk = computed(() =>
+  horasDoDiaServem(datas.value, entradaHora.value, saidaHora.value, props.casa.politica),
+)
+const horasOk = computed(
+  () => horaOk(entradaHora.value) && horaOk(saidaHora.value) && horasDoDiaOk.value,
+)
 
 /* ------------------------------------------------------------------------------- o mapa */
 
-watch(
-  () => [hospede.value?.id, segundo.value?.id, entradaData.value, saidaData.value],
-  async () => {
-    vagas.value = []
-    if (!hospede.value || !entradaData.value || !saidaData.value) return
-    carregandoMapa.value = true
-    try {
-      const mapa = await lerMapa(
-        {
-          entradaData: entradaData.value,
-          saidaData: saidaData.value,
-          pacienteId: hospede.value.id,
-          ocupantes: segundo.value ? 2 : 1,
-        },
-        parceiroQuery(),
-      )
-      vagas.value = mapa.vagas
-      if (
-        acomodacaoId.value &&
-        !vagas.value.some((v) => v.acomodacaoId === acomodacaoId.value && !v.impedimentos.length)
-      )
-        acomodacaoId.value = null
-    } catch (err) {
-      erroDaSimulacao.value = lerErroDoCadastro(err, t('reservasDoHotel.nova.erroMapa')).mensagem
-    } finally {
-      carregandoMapa.value = false
+let rodadaDoMapa = 0
+async function lerVagas() {
+  const minha = ++rodadaDoMapa
+  vagas.value = []
+  erroDoMapa.value = ''
+  if (!hospede.value || !entradaData.value || !saidaData.value) {
+    carregandoMapa.value = false
+    return
+  }
+  carregandoMapa.value = true
+  try {
+    const mapa = await lerMapa(
+      {
+        entradaData: entradaData.value,
+        saidaData: saidaData.value,
+        pacienteId: hospede.value.id,
+        ocupantes: segundo.value ? 2 : 1,
+      },
+      parceiroQuery(),
+    )
+    if (minha !== rodadaDoMapa) return
+    vagas.value = mapa.vagas
+    const escolhida = mapa.vagas.find((v) => v.acomodacaoId === acomodacaoId.value)
+    if (escolhida?.impedimentos.length) {
+      /* A que veio do mapa (ou a escolhida antes de mudar o período) não serve: diz por quê. */
+      if (props.doMapa?.acomodacaoId === escolhida.acomodacaoId)
+        vagaDoMapaRecusada.value = {
+          nome: escolhida.nome,
+          motivos: escolhida.impedimentos.map(rotulos.impedimento).join(', '),
+        }
+      acomodacaoId.value = null
     }
+  } catch (err) {
+    if (minha === rodadaDoMapa)
+      erroDoMapa.value = lerErroDoCadastro(err, t('reservasDoHotel.nova.erroMapa')).mensagem
+  } finally {
+    if (minha === rodadaDoMapa) carregandoMapa.value = false
+  }
+}
+
+watch(
+  () => [aberta.value, hospede.value?.id, segundo.value?.id, entradaData.value, saidaData.value],
+  () => {
+    if (aberta.value) void lerVagas()
   },
 )
 
 const nomeDoBloco = computed(() => new Map(props.casa.blocos.map((b) => [b.id, b.nome])))
+/** A acomodação do catálogo: o limite dela explica por que não serve ("Porte até Pequeno"). */
+const daCasa = computed(() => new Map(props.casa.acomodacoes.map((a) => [a.id, a])))
 const opcoesDeVaga = computed(() => {
+  /* Vinda do mapa, a acomodação tocada lá aparece já no campo, antes do hóspede ser escolhido. */
+  const doMapa = props.doMapa
+  if (!vagas.value.length && doMapa && acomodacaoId.value === doMapa.acomodacaoId)
+    return [
+      {
+        rotulo: nomeDoBloco.value.get(doMapa.blocoId) ?? '',
+        itens: [{ valor: doMapa.acomodacaoId, rotulo: doMapa.acomodacaoNome, impedida: false }],
+      },
+    ]
   const grupos = new Map<
     string,
     { rotulo: string; itens: { valor: string; rotulo: string; impedida: boolean }[] }
@@ -192,7 +283,7 @@ const opcoesDeVaga = computed(() => {
     grupo.itens.push({
       valor: v.acomodacaoId,
       rotulo: v.impedimentos.length
-        ? `${v.nome} · ${v.impedimentos.map(rotulos.impedimento).join(', ')}`
+        ? `${v.nome} · ${rotulos.porQueNaoServe(v.impedimentos, daCasa.value.get(v.acomodacaoId)).join(' · ')}`
         : v.nome,
       impedida: v.impedimentos.length > 0,
     })
@@ -202,15 +293,52 @@ const opcoesDeVaga = computed(() => {
 })
 const livres = computed(() => vagas.value.filter((v) => !v.impedimentos.length).length)
 
+/**
+ * O que o campo da acomodação diz embaixo (e dentro da lista, se aberta): o que falta para ela
+ * abrir, que está procurando, quantas servem ou que nenhuma serve.
+ */
+const situacaoDaVaga = computed<{ texto: string; tom: 'dica' | 'falta' | 'aviso' }>(() => {
+  if (!hospede.value && props.doMapa && acomodacaoId.value === props.doMapa.acomodacaoId)
+    return {
+      texto: t('reservasDoHotel.nova.vaga.conferirComHospede', {
+        acomodacao: props.doMapa.acomodacaoNome,
+      }),
+      tom: 'falta',
+    }
+  if (!hospede.value) return { texto: t('reservasDoHotel.nova.vaga.semHospede'), tom: 'falta' }
+  if (!entradaData.value) return { texto: t('reservasDoHotel.nova.vaga.semPeriodo'), tom: 'falta' }
+  if (carregandoMapa.value) return { texto: t('reservasDoHotel.nova.vaga.procurando'), tom: 'dica' }
+  if (erroDoMapa.value) return { texto: erroDoMapa.value, tom: 'aviso' }
+  if (!livres.value)
+    return { texto: t('reservasDoHotel.nova.vaga.nenhuma', { nome: nomes.value }), tom: 'aviso' }
+  return { texto: t('reservasDoHotel.nova.livres', { n: livres.value }, livres.value), tom: 'dica' }
+})
+
 /* ------------------------------------------------------------------------- os serviços */
 
 const ativos = computed(() => props.casa.servicos.filter((s) => s.ativo))
-const opcoesDeServico = computed(() =>
-  ativos.value.map((s) => ({ valor: s.kind, rotulo: rotulos.servico(s.kind) })),
+function opcoesDaLinha(indice: number): OpcaoDeServico[] {
+  const usados = new Set(servicos.value.filter((_, i) => i !== indice).map((s) => s.servico))
+  return ativos.value.map((s) => ({
+    valor: s.kind,
+    rotulo: rotulos.servico(s.kind),
+    usado: usados.has(s.kind),
+  }))
+}
+const cabeMaisUm = computed(
+  () => servicos.value.length < SERVICOS_MAX && servicos.value.length < ativos.value.length,
 )
 function acrescentarServico() {
-  if (servicos.value.length < SERVICOS_MAX) servicos.value.push({ servico: null, quantidade: 1 })
+  if (cabeMaisUm.value) servicos.value.push({ servico: null, quantidade: 1 })
 }
+
+/** Os serviços por diária escolhidos: a quantidade deles vale para cada dia. */
+const porDiaria = computed(() =>
+  servicos.value
+    .map((s) => ativos.value.find((a) => a.kind === s.servico))
+    .filter((s) => s?.porDiaria)
+    .map((s) => rotulos.servico(s!.kind)),
+)
 
 const servicosDoCorpo = computed(() =>
   servicos.value
@@ -222,7 +350,7 @@ const servicosDoCorpo = computed(() =>
 
 const base = computed(() => {
   if (!hospede.value || !entradaData.value || !saidaData.value || !acomodacaoId.value) return null
-  if (!horaOk(entradaHora.value) || !horaOk(saidaHora.value)) return null
+  if (!horasOk.value) return null
   return {
     pacienteId: hospede.value.id,
     ...(segundo.value ? { acompanhantePacienteId: segundo.value.id } : {}),
@@ -242,21 +370,25 @@ watch(
   (chave) => {
     if (espera) clearTimeout(espera)
     simulacao.value = null
+    erroDaSimulacao.value = ''
+    recusadoPorOcupado.value = false
+    erroAoCriar.value = null
+    rodada++
+    simulando.value = Boolean(chave)
     if (!chave) return
     espera = setTimeout(async () => {
       const minha = ++rodada
       try {
         const resposta = await simularReserva(base.value!, parceiroQuery())
-        if (minha === rodada) {
-          simulacao.value = resposta
-          erroDaSimulacao.value = ''
-        }
+        if (minha === rodada) simulacao.value = resposta
       } catch (err) {
         if (minha === rodada)
           erroDaSimulacao.value = lerErroDoCadastro(
             err,
             t('reservasDoHotel.nova.erroSimular'),
           ).mensagem
+      } finally {
+        if (minha === rodada) simulando.value = false
       }
     }, 400)
   },
@@ -265,16 +397,38 @@ onBeforeUnmount(() => {
   if (espera) clearTimeout(espera)
 })
 
+/** O animal já tem reserva no período: pela simulação ou pela recusa da API ao criar. */
+const ocupado = computed(() => Boolean(simulacao.value?.petJaHospedado) || recusadoPorOcupado.value)
+/** A acomodação escolhida não serve (corrida: outra reserva entrou entre o mapa e a simulação). */
+const indisponivel = computed(() =>
+  Boolean(simulacao.value && !simulacao.value.petJaHospedado && !simulacao.value.disponivel),
+)
+const bloqueada = computed(() => ocupado.value || indisponivel.value)
+
 /* ------------------------------------------------------------------------------- criar */
 
 const opcoesDeOrigem = computed(() =>
   ORIGENS_DO_BALCAO.map((valor) => ({ valor, rotulo: rotulos.origem(valor) })),
 )
 
+const secaoDoHospede = ref<HTMLElement | null>(null)
+const secaoDoPeriodo = ref<HTMLElement | null>(null)
+const secaoDaVaga = ref<HTMLElement | null>(null)
+
+/** Leva até o primeiro campo que falta, sem animação para quem pediu menos movimento. */
+async function levarAte(secao: HTMLElement | null, campoId?: string) {
+  await nextTick()
+  const calmo = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  secao?.scrollIntoView({ block: 'center', behavior: calmo ? 'auto' : 'smooth' })
+  if (campoId) document.getElementById(campoId)?.focus({ preventScroll: true })
+}
+
 async function criar() {
   tentou.value = true
-  erro.value = ''
-  if (!base.value) return
+  if (!hospede.value) return levarAte(secaoDoHospede.value, 'nr-hospede')
+  if (!entradaData.value || !horasOk.value) return levarAte(secaoDoPeriodo.value)
+  if (!acomodacaoId.value) return levarAte(secaoDaVaga.value)
+  if (!base.value || bloqueada.value) return levarAte(secaoDoPeriodo.value)
   const corpo = {
     ...base.value,
     origem: origem.value,
@@ -285,10 +439,30 @@ async function criar() {
   try {
     const reserva = await criarReserva(corpo, chaveador.para(corpo), parceiroQuery())
     chaveador.concluir()
+    toast.add({
+      severity: 'success',
+      summary: t('reservasDoHotel.nova.criada', { nome: nomes.value }),
+      detail: rotulos.periodo(reserva.entradaPrevista, reserva.saidaPrevista),
+      life: 5000,
+    })
     aberta.value = false
     emit('criada', reserva)
   } catch (err) {
-    erro.value = lerErroDoCadastro(err, t('cadastro.erros.salvar')).mensagem
+    const lido = lerErroDoCadastro(err, t('cadastro.erros.salvar'))
+    /* O toast fica no pé da gaveta (não tapa o X); dentro dela, um aviso só, no assunto do erro. */
+    toast.add({
+      severity: 'error',
+      summary: t('reservasDoHotel.nova.erroCriar'),
+      detail: lido.mensagem,
+      life: 8000,
+    })
+    if (lido.codigo === 'PET_JA_HOSPEDADO_NO_PERIODO') recusadoPorOcupado.value = true
+    else
+      erroAoCriar.value = {
+        mensagem: lido.mensagem,
+        daAcomodacao: ERROS_DA_ACOMODACAO.has(lido.codigo),
+      }
+    void levarAte(erroAoCriar.value?.daAcomodacao ? secaoDaVaga.value : secaoDoPeriodo.value)
   } finally {
     salvando.value = false
   }
@@ -302,8 +476,8 @@ async function criar() {
     icone="ph ph-calendar-plus"
     largura="40rem"
   >
-    <form id="nova-reserva" class="eg" novalidate @submit.prevent="criar">
-      <section class="eg__grupo">
+    <form id="nova-reserva" class="eg nr" novalidate @submit.prevent="criar">
+      <section ref="secaoDoHospede" class="eg__grupo">
         <h3 class="eg__grupo-titulo">{{ t('reservasDoHotel.nova.quem') }}</h3>
         <div class="eg__secao">
           <label class="eg__rotulo" for="nr-hospede">{{ t('reservasDoHotel.nova.hospede') }}</label>
@@ -325,6 +499,9 @@ async function criar() {
               <OpcaoDoPaciente :paciente="option">{{ rotuloDoPaciente(option) }}</OpcaoDoPaciente>
             </template>
           </AutoComplete>
+          <small v-if="tentou && !hospede" class="eg__invalido" role="alert">{{
+            t('reservasDoHotel.nova.faltaHospede')
+          }}</small>
         </div>
         <div class="eg__secao">
           <label class="eg__rotulo" for="nr-acompanhante">
@@ -337,7 +514,9 @@ async function criar() {
             input-id="nr-acompanhante"
             :suggestions="sugestoes"
             :option-label="rotuloDoPaciente"
-            :placeholder="t('fila.buscarPaciente')"
+            :placeholder="
+              hospede ? t('fila.buscarPaciente') : t('reservasDoHotel.nova.acompanhanteAntes')
+            "
             :disabled="salvando || !hospede"
             force-selection
             @complete="buscarAcompanhante"
@@ -352,16 +531,15 @@ async function criar() {
         </div>
       </section>
 
-      <section class="eg__grupo">
-        <h3 class="eg__grupo-titulo">{{ t('reservasDoHotel.nova.quando') }}</h3>
-        <DatePicker
+      <section ref="secaoDoPeriodo" class="eg__grupo">
+        <h3 id="nr-periodo" class="eg__grupo-titulo">{{ t('reservasDoHotel.nova.quando') }}</h3>
+        <PeriodoDaGaveta
           v-model="periodo"
-          selection-mode="range"
-          inline
-          :min-date="hoje"
-          :aria-label="t('reservasDoHotel.nova.quando')"
-          :invalid="tentou && !(entradaData && saidaData)"
-          :disabled="salvando"
+          um-toque="MESMO_DIA"
+          rotulo-id="nr-periodo"
+          :minimo="hoje"
+          :invalido="tentou && !entradaData"
+          :desabilitado="salvando"
         />
         <div class="eg__linha">
           <div class="eg__secao">
@@ -386,16 +564,41 @@ async function criar() {
               v-model="saidaHora"
               mask="99:99"
               :placeholder="casa.politica.horarioDeSaida"
-              :invalid="!horaOk(saidaHora)"
+              :invalid="!horaOk(saidaHora) || !horasDoDiaOk"
               :disabled="salvando"
             />
           </div>
         </div>
-        <small class="eg__dica">{{ t('reservasDoHotel.nova.horasDica') }}</small>
+        <small v-if="!horasDoDiaOk" class="eg__invalido" role="alert">{{
+          t('reservasDoHotel.nova.periodo.horasDoDia')
+        }}</small>
+        <small v-else class="eg__dica">{{ t('reservasDoHotel.nova.horasDica') }}</small>
+
+        <!--
+          O aviso do período, um só: o animal já tem reserva nele (pela simulação ou pela recusa ao
+          criar), a API recusou a reserva, ou a simulação não respondeu.
+        -->
+        <p v-if="ocupado" id="nr-aviso-do-periodo" class="eg__erro" role="alert">
+          <i class="ph ph-calendar-x" aria-hidden="true" />
+          <span>{{ t('reservasDoHotel.nova.jaHospedadoNome', { nome: nomes }) }}</span>
+        </p>
+        <p
+          v-else-if="erroAoCriar && !erroAoCriar.daAcomodacao"
+          id="nr-aviso-do-periodo"
+          class="eg__erro"
+          role="alert"
+        >
+          <i class="ph ph-warning-circle" aria-hidden="true" />
+          <span>{{ erroAoCriar.mensagem }}</span>
+        </p>
+        <p v-else-if="erroDaSimulacao" class="eg__aviso" role="alert">
+          <i class="ph ph-warning" aria-hidden="true" />
+          <span>{{ erroDaSimulacao }}</span>
+        </p>
       </section>
 
-      <section class="eg__grupo">
-        <h3 class="eg__grupo-titulo">{{ t('reservasDoHotel.nova.onde') }}</h3>
+      <section ref="secaoDaVaga" class="eg__grupo">
+        <h3 id="nr-onde" class="eg__grupo-titulo">{{ t('reservasDoHotel.nova.onde') }}</h3>
         <Select
           v-model="acomodacaoId"
           :options="opcoesDeVaga"
@@ -404,61 +607,98 @@ async function criar() {
           option-group-label="rotulo"
           option-group-children="itens"
           option-disabled="impedida"
-          :placeholder="
-            !hospede || !entradaData || !saidaData
-              ? t('reservasDoHotel.nova.antesDaVaga')
-              : t('reservasDoHotel.nova.escolhaVaga')
-          "
+          :placeholder="t('reservasDoHotel.nova.escolhaVaga')"
+          :empty-message="situacaoDaVaga.texto"
           :loading="carregandoMapa"
-          :aria-label="t('reservasDoHotel.nova.onde')"
+          aria-labelledby="nr-onde"
           :invalid="tentou && !acomodacaoId"
-          :disabled="salvando || !vagas.length"
+          :disabled="salvando"
         />
-        <small v-if="vagas.length" class="eg__dica">{{
-          t('reservasDoHotel.nova.livres', { n: livres }, livres)
-        }}</small>
+        <p v-if="erroAoCriar?.daAcomodacao" id="nr-aviso-da-vaga" class="eg__erro" role="alert">
+          <i class="ph ph-warning-circle" aria-hidden="true" />
+          <span>{{ erroAoCriar.mensagem }}</span>
+        </p>
+        <p
+          v-else-if="indisponivel && simulacao"
+          id="nr-aviso-da-vaga"
+          class="eg__erro"
+          role="alert"
+        >
+          <i class="ph ph-warning-circle" aria-hidden="true" />
+          <span>{{
+            t('reservasDoHotel.nova.indisponivel', {
+              motivos: simulacao.impedimentos.map(rotulos.impedimento).join(', '),
+            })
+          }}</span>
+        </p>
+        <p v-else-if="vagaDoMapaRecusada && !acomodacaoId" class="eg__aviso" role="status">
+          <i class="ph ph-warning" aria-hidden="true" />
+          <span>{{
+            t('reservasDoHotel.nova.vaga.doMapaNaoServe', {
+              acomodacao: vagaDoMapaRecusada.nome,
+              nome: nomes,
+              motivos: vagaDoMapaRecusada.motivos,
+            })
+          }}</span>
+        </p>
+        <small
+          v-else
+          :class="
+            tentou && !acomodacaoId
+              ? 'eg__invalido'
+              : situacaoDaVaga.tom === 'dica'
+                ? 'eg__dica'
+                : 'eg__dica nr__falta'
+          "
+          aria-live="polite"
+        >
+          <i
+            v-if="situacaoDaVaga.tom !== 'dica'"
+            :class="situacaoDaVaga.tom === 'aviso' ? 'ph ph-warning' : 'ph ph-arrow-up'"
+            aria-hidden="true"
+          />
+          {{
+            tentou && !acomodacaoId && hospede && entradaData && !carregandoMapa
+              ? t('reservasDoHotel.nova.faltaVaga')
+              : situacaoDaVaga.texto
+          }}
+        </small>
+        <Button
+          v-if="erroDoMapa"
+          type="button"
+          size="small"
+          severity="secondary"
+          outlined
+          icon="ph ph-arrow-clockwise"
+          :label="t('common.tryAgain')"
+          class="nr__mais"
+          @click="lerVagas"
+        />
       </section>
 
       <section class="eg__grupo">
         <h3 class="eg__grupo-titulo">{{ t('reservasDoHotel.nova.servicos') }}</h3>
-        <div v-for="(s, i) in servicos" :key="i" class="nr__servico">
-          <Select
-            v-model="s.servico"
-            :options="opcoesDeServico"
-            option-label="rotulo"
-            option-value="valor"
-            :aria-label="t('reservasDoHotel.nova.servico')"
-            :disabled="salvando"
-          />
-          <InputNumber
-            v-model="s.quantidade"
-            :min="1"
-            :max="QUANTIDADE_MAX"
-            show-buttons
-            :aria-label="t('reservasDoHotel.nova.quantidade')"
-            :disabled="salvando"
-          />
-          <Button
-            type="button"
-            icon="ph ph-x"
-            severity="secondary"
-            outlined
-            rounded
-            size="small"
-            :aria-label="t('reservasDoHotel.nova.tirarServico')"
-            :disabled="salvando"
-            @click="servicos.splice(i, 1)"
-          />
-        </div>
+        <LinhaDoServico
+          v-for="(s, i) in servicos"
+          :key="i"
+          v-model:servico="s.servico"
+          v-model:quantidade="s.quantidade"
+          :opcoes="opcoesDaLinha(i)"
+          :desabilitado="salvando"
+          @tirar="servicos.splice(i, 1)"
+        />
+        <small v-if="porDiaria.length" class="eg__dica">{{
+          t('reservasDoHotel.nova.porDiaria', { servicos: porDiaria.join(', ') })
+        }}</small>
         <Button
-          v-if="opcoesDeServico.length"
+          v-if="ativos.length"
           type="button"
           size="small"
           severity="secondary"
           outlined
           icon="ph ph-plus"
           :label="t('reservasDoHotel.nova.acrescentarServico')"
-          :disabled="salvando || servicos.length >= SERVICOS_MAX"
+          :disabled="salvando || !cabeMaisUm"
           class="nr__mais"
           @click="acrescentarServico"
         />
@@ -493,50 +733,43 @@ async function criar() {
         />
       </div>
 
-      <section v-if="simulacao || erroDaSimulacao" class="eg__grupo nr__previa" aria-live="polite">
-        <p v-if="erroDaSimulacao" class="eg__aviso">
-          <i class="ph ph-warning" aria-hidden="true" />
-          <span>{{ erroDaSimulacao }}</span>
+      <section v-if="simulacao && !bloqueada" class="eg__grupo nr__previa" aria-live="polite">
+        <p class="nr__resumo">
+          <i class="ph ph-receipt" aria-hidden="true" />
+          <span>{{
+            [
+              rotulos.periodo(simulacao.entrada, simulacao.saida),
+              rotulos.diarias(simulacao.diarias),
+              veDinheiro && simulacao.orcamento
+                ? t('reservasDoHotel.nova.total', {
+                    total: rotulos.dinheiro(simulacao.orcamento.totalCentavos),
+                    sinal: rotulos.dinheiro(simulacao.orcamento.sinalCentavos),
+                  })
+                : '',
+            ]
+              .filter(Boolean)
+              .join(' · ')
+          }}</span>
         </p>
-        <template v-else-if="simulacao">
-          <p class="nr__resumo">
-            <i class="ph ph-receipt" aria-hidden="true" />
-            <span>{{
-              [
-                rotulos.periodo(simulacao.entrada, simulacao.saida),
-                rotulos.diarias(simulacao.diarias),
-                veDinheiro && simulacao.orcamento
-                  ? t('reservasDoHotel.nova.total', {
-                      total: rotulos.dinheiro(simulacao.orcamento.totalCentavos),
-                      sinal: rotulos.dinheiro(simulacao.orcamento.sinalCentavos),
-                    })
-                  : '',
-              ]
-                .filter(Boolean)
-                .join(' · ')
-            }}</span>
-          </p>
-          <p v-if="simulacao.petJaHospedado" class="eg__aviso">
-            <i class="ph ph-warning" aria-hidden="true" />
-            <span>{{ t('reservasDoHotel.nova.jaHospedado') }}</span>
-          </p>
-          <p v-else-if="!simulacao.disponivel" class="eg__aviso">
-            <i class="ph ph-warning" aria-hidden="true" />
-            <span>{{
-              t('reservasDoHotel.nova.indisponivel', {
-                motivos: simulacao.impedimentos.map(rotulos.impedimento).join(', '),
-              })
-            }}</span>
-          </p>
-        </template>
       </section>
-
-      <p v-if="erro" class="eg__erro" role="alert">
-        <i class="ph ph-warning-circle" aria-hidden="true" />
-        <span>{{ erro }}</span>
+      <p v-else-if="simulando" class="eg__dica nr__calculando" aria-live="polite">
+        <i class="ph ph-spinner-gap" aria-hidden="true" />
+        {{ t('reservasDoHotel.nova.calculando') }}
       </p>
     </form>
     <template #pe>
+      <!--
+        Bloqueado, o "Criar reserva" diz por quê ao lado (o molde do Editar aplicação da vacina): o
+        aviso com o que fazer está no período ou na acomodação.
+      -->
+      <p v-if="bloqueada" id="nr-bloqueio" class="nr__porque">
+        <i class="ph ph-lock-simple" aria-hidden="true" />
+        <span>{{
+          ocupado
+            ? t('reservasDoHotel.nova.bloqueio.ocupado', { nome: nomes })
+            : t('reservasDoHotel.nova.bloqueio.vaga')
+        }}</span>
+      </p>
       <Button
         type="button"
         severity="secondary"
@@ -551,21 +784,46 @@ async function criar() {
         icon="ph ph-check"
         :label="t('reservasDoHotel.nova.criar')"
         :loading="salvando"
+        :disabled="bloqueada"
+        :aria-describedby="bloqueada ? 'nr-bloqueio' : undefined"
       />
     </template>
   </CadastroGaveta>
 </template>
 
 <style scoped>
-.nr__servico {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 8rem auto;
-  align-items: center;
-  gap: 10px;
+/* Nada dentro da gaveta passa da largura dela (o passo do serviço vazava 65 px, 08/12/2026). */
+.nr,
+.nr > * {
+  min-width: 0;
 }
 
 .nr__mais {
   justify-self: start;
+}
+
+.nr__porque {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  margin-inline-end: auto;
+  color: var(--tinta-2);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.nr__porque i {
+  flex: none;
+  color: var(--risco-tinta);
+  font-size: 15px;
+}
+
+.nr__falta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .nr__previa {
@@ -587,5 +845,27 @@ async function criar() {
 .nr__resumo i {
   margin-top: 3px;
   color: var(--tinta-2);
+}
+
+.nr__calculando {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nr__calculando i {
+  animation: nr-gira 900ms linear infinite;
+}
+
+@keyframes nr-gira {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nr__calculando i {
+    animation: none;
+  }
 }
 </style>

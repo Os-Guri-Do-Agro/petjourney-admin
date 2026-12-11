@@ -5,13 +5,19 @@
  * vêm cortadas nas bordas; `comecaAntes` e `terminaDepois` dizem que continuam fora da janela. Os
  * animais vêm uma vez só, no topo da resposta. O selo da documentação é pedido aqui (fora do
  * polling); a barra sem selo, quando a API cortou a avaliação, diz "sem avaliação", nunca "ok".
+ *
+ * A resposta (teste do Luís, 10/12/2026, 0.0): a primeira leitura em esqueleto no desenho da grade;
+ * trocar a semana esmaece a grade (`UiAtualizando`) até a nova chegar. A tabela desenha a janela
+ * que veio na resposta (não a pedida), para a barra nunca pular de lugar antes da hora.
  */
 import Button from 'primevue/button'
-import { computed, onMounted, ref, watch } from 'vue'
+import Skeleton from 'primevue/skeleton'
+import { computed, onActivated, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 
 import { lerErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
+import UiAtualizando from '@/components/ui/UiAtualizando.vue'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import {
   GRADE_DIAS,
@@ -40,24 +46,37 @@ const grade = ref<Grade | null>(null)
 const carregando = ref(false)
 const erro = ref('')
 
+let rodada = 0
 async function carregar() {
+  const minha = ++rodada
   carregando.value = true
   erro.value = ''
   try {
-    grade.value = await lerGrade(de.value, ate.value, true, parceiroQuery())
+    const lida = await lerGrade(de.value, ate.value, true, parceiroQuery())
+    if (minha === rodada) grade.value = lida
   } catch (err) {
-    erro.value = lerErroDoCadastro(err, t('reservasDoHotel.grade.erro')).mensagem
+    if (minha === rodada)
+      erro.value = lerErroDoCadastro(err, t('reservasDoHotel.grade.erro')).mensagem
   } finally {
-    carregando.value = false
+    if (minha === rodada) carregando.value = false
   }
 }
 
 onMounted(() => void carregar())
 watch(de, () => void carregar())
+/* Viva no `KeepAlive` das vistas: ao voltar para a Grade, relê por cima do que já estava. */
+let ativada = false
+onActivated(() => {
+  if (ativada) void carregar()
+  ativada = true
+})
+
+/** A janela da tabela: a da resposta (a pedida só vale quando ela chegar). */
+const deDaTabela = computed(() => grade.value?.de.slice(0, 10) ?? de.value)
 
 const dias = computed(() =>
   Array.from({ length: GRADE_DIAS }, (_, i) => {
-    const data = somar(de.value, i)
+    const data = somar(deDaTabela.value, i)
     const [a, m, d] = data.split('-').map(Number)
     const instante = new Date(Date.UTC(a!, m! - 1, d!))
     return {
@@ -79,7 +98,7 @@ const nomes = computed(
 function posicao(instante: string) {
   const data = instante.slice(0, 10)
   const [a, m, d] = data.split('-').map(Number)
-  const [a0, m0, d0] = de.value.split('-').map(Number)
+  const [a0, m0, d0] = deDaTabela.value.split('-').map(Number)
   const diasDesde = Math.round(
     (Date.UTC(a!, m! - 1, d!) - Date.UTC(a0!, m0! - 1, d0!)) / 86_400_000,
   )
@@ -161,60 +180,111 @@ const titulo = computed(() =>
       </span>
     </header>
 
-    <p v-if="erro" class="gr__nota gr__nota--erro" role="alert">{{ erro }}</p>
-    <p v-if="grade?.truncado" class="gr__nota">{{ t('reservasDoHotel.grade.truncado') }}</p>
-    <p v-if="grade && !grade.acomodacoes.length" class="gr__nota">
-      {{ t('reservasDoHotel.grade.semAcomodacao') }}
+    <p v-if="erro" class="gr__nota gr__nota--erro" role="alert">
+      <i class="ph ph-warning-circle" aria-hidden="true" />
+      <span>{{ erro }}</span>
+      <Button
+        type="button"
+        size="small"
+        severity="secondary"
+        outlined
+        icon="ph ph-arrow-clockwise"
+        :label="t('common.tryAgain')"
+        @click="carregar"
+      />
     </p>
 
-    <div v-else-if="grade" class="gr__rolagem">
-      <div class="gr__tabela" :style="{ '--dias': GRADE_DIAS }">
+    <!-- A primeira leitura: o esqueleto da grade (os dias no alto, uma linha por acomodação). -->
+    <div
+      v-if="!grade && carregando"
+      class="gr__rolagem"
+      aria-busy="true"
+      :aria-label="t('reservasDoHotel.grade.carregando')"
+    >
+      <div class="gr__tabela gr__esqueleto" :style="{ '--dias': GRADE_DIAS }" aria-hidden="true">
         <div class="gr__linha gr__linha--cabeca">
           <span class="gr__nome" />
           <span class="gr__dias">
-            <span
-              v-for="dia in dias"
-              :key="dia.data"
-              class="gr__dia"
-              :class="{ 'gr__dia--hoje': dia.hoje }"
-            >
+            <span v-for="dia in dias" :key="dia.data" class="gr__dia">
               <small>{{ dia.semana }}</small>
               <strong>{{ dia.numero }}</strong>
             </span>
           </span>
         </div>
-        <div
-          v-for="a in grade.acomodacoes"
-          :key="a.acomodacaoId"
-          class="gr__linha"
-          :class="{ 'gr__linha--inativa': !a.ativa }"
-        >
-          <span class="gr__nome">{{ a.nome }}</span>
+        <div v-for="n in 6" :key="n" class="gr__linha">
+          <span class="gr__nome"
+            ><Skeleton :width="n % 2 ? '4.5rem' : '3.5rem'" height="0.85rem"
+          /></span>
           <span class="gr__dias gr__trilho">
-            <RouterLink
-              v-for="barra in barrasPorAcomodacao.get(a.acomodacaoId) ?? []"
-              :key="barra.reservaId"
-              :to="`/hotel/reserva/${barra.reservaId}`"
-              class="gr__barra"
-              :class="[
-                `gr__barra--${barra.status.toLowerCase()}`,
-                {
-                  'gr__barra--atrasada': barra.atrasada,
-                  'gr__barra--corte-inicio': barra.comecaAntes,
-                  'gr__barra--corte-fim': barra.terminaDepois,
-                },
-              ]"
-              :style="estilo(barra)"
-              :title="`${rotulo(barra)} · ${rotulos.status(barra.status)}${barra.atrasada ? ` · ${t('reservasDoHotel.grade.atrasada')}` : ''}`"
-            >
-              <i v-if="selo(barra)" class="ph ph-warning gr__alerta" aria-hidden="true" />
-              <span class="gr__rotulo">{{ rotulo(barra) }}</span>
-              <span v-if="selo(barra)" class="sr-only">{{ selo(barra) }}</span>
-            </RouterLink>
+            <Skeleton
+              class="gr__barra-esqueleto"
+              :style="{
+                insetInlineStart: `${((n * 3) % 9) * 7}%`,
+                inlineSize: `${18 + ((n * 7) % 4) * 6}%`,
+              }"
+              height="24px"
+              border-radius="8px"
+            />
           </span>
         </div>
       </div>
     </div>
+
+    <UiAtualizando v-else-if="grade" :ativo="carregando">
+      <p v-if="grade.truncado" class="gr__nota">{{ t('reservasDoHotel.grade.truncado') }}</p>
+      <p v-if="!grade.acomodacoes.length" class="gr__nota">
+        {{ t('reservasDoHotel.grade.semAcomodacao') }}
+      </p>
+
+      <div v-else class="gr__rolagem">
+        <div class="gr__tabela" :style="{ '--dias': GRADE_DIAS }">
+          <div class="gr__linha gr__linha--cabeca">
+            <span class="gr__nome" />
+            <span class="gr__dias">
+              <span
+                v-for="dia in dias"
+                :key="dia.data"
+                class="gr__dia"
+                :class="{ 'gr__dia--hoje': dia.hoje }"
+              >
+                <small>{{ dia.semana }}</small>
+                <strong>{{ dia.numero }}</strong>
+              </span>
+            </span>
+          </div>
+          <div
+            v-for="a in grade.acomodacoes"
+            :key="a.acomodacaoId"
+            class="gr__linha"
+            :class="{ 'gr__linha--inativa': !a.ativa }"
+          >
+            <span class="gr__nome">{{ a.nome }}</span>
+            <span class="gr__dias gr__trilho">
+              <RouterLink
+                v-for="barra in barrasPorAcomodacao.get(a.acomodacaoId) ?? []"
+                :key="barra.reservaId"
+                :to="`/hotel/reserva/${barra.reservaId}`"
+                class="gr__barra"
+                :class="[
+                  `gr__barra--${barra.status.toLowerCase()}`,
+                  {
+                    'gr__barra--atrasada': barra.atrasada,
+                    'gr__barra--corte-inicio': barra.comecaAntes,
+                    'gr__barra--corte-fim': barra.terminaDepois,
+                  },
+                ]"
+                :style="estilo(barra)"
+                :title="`${rotulo(barra)} · ${rotulos.status(barra.status)}${barra.atrasada ? ` · ${t('reservasDoHotel.grade.atrasada')}` : ''}`"
+              >
+                <i v-if="selo(barra)" class="ph ph-warning gr__alerta" aria-hidden="true" />
+                <span class="gr__rotulo">{{ rotulo(barra) }}</span>
+                <span v-if="selo(barra)" class="sr-only">{{ selo(barra) }}</span>
+              </RouterLink>
+            </span>
+          </div>
+        </div>
+      </div>
+    </UiAtualizando>
 
     <p v-if="grade" class="gr__legenda">
       <span class="gr__chip gr__barra--pendente">{{ rotulos.status('PENDENTE') }}</span>
@@ -242,7 +312,25 @@ const titulo = computed(() =>
 }
 
 .gr__nota--erro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  color: var(--tinta);
+}
+
+.gr__nota--erro i {
   color: var(--risco-tinta);
+  font-size: 16px;
+}
+
+.gr__esqueleto {
+  pointer-events: none;
+}
+
+.gr__barra-esqueleto {
+  position: absolute;
+  inset-block: 3px;
 }
 
 .gr__rolagem {

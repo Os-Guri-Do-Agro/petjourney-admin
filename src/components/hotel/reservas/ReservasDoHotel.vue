@@ -6,13 +6,19 @@
  *
  * A casa (`GET /catalogos`) é lida uma vez: dela vêm os corredores do mapa, os serviços ativos, a
  * política (as horas padrão) e os tipos da lista de espera.
+ *
+ * Teste do Luís, 10/12/2026: "Nova reserva" não fica só apagado enquanto a casa não chega: gira
+ * (`loading`) e, se a leitura falhou, o toque lê de novo e abre a gaveta. As três vistas ficam vivas
+ * ao trocar (`KeepAlive`): a volta mostra o que já estava, esmaecido enquanto relê.
  */
 import Button from 'primevue/button'
 import SelectButton from 'primevue/selectbutton'
+import { useToast } from 'primevue/usetoast'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
+import { lerErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
 import UiPagina from '@/components/ui/UiPagina.vue'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import { lerCasa, type CasaDoHotel } from '@/service/parceiro/hotel-casa-service'
@@ -27,6 +33,7 @@ const VISTAS = ['lista', 'grade', 'espera'] as const
 type Vista = (typeof VISTAS)[number]
 
 const { t } = useI18n()
+const toast = useToast()
 const route = useRoute()
 const router = useRouter()
 const { store, parceiroQuery } = useParceiroPortal()
@@ -54,14 +61,46 @@ const opcoes = computed(() =>
 )
 
 const casa = ref<CasaDoHotel | null>(null)
+/** Uma leitura da casa por vez: a de antemão e a do toque usam a mesma. */
+let leitura: Promise<CasaDoHotel> | null = null
+function lerACasa() {
+  leitura ??= lerCasa(parceiroQuery())
+    .then((c) => (casa.value = c))
+    .finally(() => (leitura = null))
+  return leitura
+}
+
+/** O toque no "Nova reserva" esperando a casa: só aí o botão gira. */
+const abrindoNova = ref(false)
+
+/** A casa para a gaveta; falhando, avisa com o erro da API e devolve `null` (o toque lê de novo). */
+async function garantirCasa() {
+  if (casa.value) return casa.value
+  abrindoNova.value = true
+  try {
+    return await lerACasa()
+  } catch (err) {
+    toast.add({
+      severity: 'error',
+      summary: t('reservasDoHotel.nova.erroCasa'),
+      detail: lerErroDoCadastro(err, t('reservasDoHotel.nova.erroCasa')).mensagem,
+      life: 6000,
+    })
+    return null
+  } finally {
+    abrindoNova.value = false
+  }
+}
+
 /*
- * Veio de um "Nova reserva" de outra tela (o guia dos Hóspedes, 17/11/2026) com `?novo=1`: com a
- * casa lida, a gaveta abre já aqui para o balcão, e o pedido sai da URL (recarregar não reabre).
+ * A casa é lida de antemão, sem girar nada (a gaveta abre na hora do toque); se falhar, o toque
+ * lê de novo e avisa. Veio de um "Nova reserva" de outra tela (o guia dos Hóspedes, 17/11/2026)
+ * com `?novo=1`: a gaveta abre já aqui para o balcão, e o pedido sai da URL (recarregar não reabre).
  */
 onMounted(async () => {
-  casa.value = await lerCasa(parceiroQuery()).catch(() => null)
+  await lerACasa().catch(() => null)
   if (route.query.novo !== '1') return
-  if (reserva.value && casa.value) nova()
+  if (reserva.value) void nova()
   const query = { ...route.query }
   delete query.novo
   void router.replace({ query })
@@ -70,7 +109,8 @@ onMounted(async () => {
 const novaAberta = ref(false)
 const inicio = ref<InicioDaReserva | null>(null)
 
-function nova(espera: Espera | null = null) {
+async function nova(espera: Espera | null = null) {
+  if (!(await garantirCasa())) return
   inicio.value = espera
     ? {
         esperaId: espera.id,
@@ -104,23 +144,21 @@ function criada(r: Reserva) {
           type="button"
           icon="ph ph-plus"
           :label="t('reservasDoHotel.nova.titulo')"
-          :disabled="!casa"
+          :loading="abrindoNova"
           @click="nova()"
         />
       </div>
 
-      <ListaDeReservas
-        v-if="vista === 'lista'"
-        :pode-reservar="reserva && Boolean(casa)"
-        @nova="nova()"
-      />
-      <GradeDeReservas v-else-if="vista === 'grade'" />
-      <EsperaDoHotel
-        v-else
-        :tipos="casa?.tipos ?? []"
-        :pode-reservar="reserva && Boolean(casa)"
-        @reservar="nova"
-      />
+      <KeepAlive>
+        <ListaDeReservas v-if="vista === 'lista'" :pode-reservar="reserva" @nova="nova()" />
+        <GradeDeReservas v-else-if="vista === 'grade'" />
+        <EsperaDoHotel
+          v-else
+          :tipos="casa?.tipos ?? []"
+          :pode-reservar="reserva"
+          @reservar="nova"
+        />
+      </KeepAlive>
     </div>
 
     <NovaReservaGaveta

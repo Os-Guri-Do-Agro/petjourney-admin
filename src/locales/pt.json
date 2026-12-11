@@ -15117,7 +15117,7 @@
       },
       "historicoVazio": {
         "titulo": "Nenhuma reserva na casa ainda",
-        "texto": "O histórico mostra todas as reservas, também as encerradas, as canceladas e as de quem não compareceu."
+        "texto": "O histórico mostra as reservas mês a mês, da mais recente para a mais antiga, também as encerradas, as canceladas e as de quem não compareceu."
       },
       "guia": {
         "titulo": "Como uma reserva anda",
@@ -15133,7 +15133,38 @@
           "titulo": "Check-in e check-out",
           "texto": "No dia, o check-in põe o pet na casa. O check-out encerra a reserva, que fica no Histórico."
         }
-      }
+      },
+      "carregando": "Carregando as reservas",
+      "entrada": "entrada",
+      "sai": "sai {quando}",
+      "hojeAs": "hoje, {hora}",
+      "amanhaAs": "amanhã, {hora}",
+      "origem": "Como a reserva chegou",
+      "semSinalDica": "O pago não cobre o sinal: a reserva fica pendente até o sinal entrar.",
+      "verAntigas": "Ver as mais antigas",
+      "verTodas": "Ver todas",
+      "grupo": {
+        "hoje": "Hoje",
+        "amanha": "Amanhã",
+        "antes": "Entrada antes de hoje"
+      },
+      "vazioFiltro": {
+        "proximas": "Nada em “{status}” nas próximas.",
+        "historico": "Nada em “{status}” no histórico."
+      },
+      "documento": {
+        "AUSENTE": "Falta documento",
+        "VENCIDO": "Documento vencido",
+        "VENCE_DURANTE": "Vence na estadia",
+        "dica": {
+          "AUSENTE": "Falta um documento que a casa pede na entrada (vacina, vermífugo ou termo). Abra a reserva para registrar.",
+          "VENCIDO": "Um documento que a casa pede na entrada está vencido. Peça o novo antes da entrada.",
+          "VENCE_DURANTE": "Um documento que a casa pede vence durante a estadia. Vale pedir o novo antes."
+        }
+      },
+      "mostrarOutras": "Mostrar a outra | Mostrar as outras {n}",
+      "mostrarMenos": "Mostrar menos",
+      "pendenteHaDias": "pendente há {n} dia | pendente há {n} dias"
     },
     "grade": {
       "janela": "De {de} a {ate}",
@@ -15146,7 +15177,8 @@
       "documentacao": "documentação pendente",
       "truncado": "A grade mostra parte das reservas do período; encurte a janela.",
       "semAcomodacao": "A casa ainda não tem acomodações.",
-      "erro": "Não foi possível carregar a grade."
+      "erro": "Não foi possível carregar a grade.",
+      "carregando": "Carregando a grade"
     },
     "espera": {
       "titulo": "Lista de espera",
@@ -15170,7 +15202,16 @@
         "CONVERTIDA": "Reservou",
         "DESISTIU": "Desistiu",
         "EXPIRADA": "Oferta vencida"
-      }
+      },
+      "carregando": "Carregando a lista de espera",
+      "criada": "{nome} entrou na lista de espera.",
+      "desistiu": "{nome} saiu da lista de espera.",
+      "erroCriar": "Não foi possível pôr na lista de espera",
+      "erroDesistir": "Não foi possível tirar {nome} da espera",
+      "erroOfertar": "Não foi possível ofertar a vaga para {nome}",
+      "ofertada": "Vaga ofertada para {nome}.",
+      "tiposMarcados": "Só o tipo marcado serve. | Só os {n} tipos marcados servem.",
+      "vazioTexto": "Quando um pedido não couber, ponha o animal aqui com o período desejado. Abriu vaga: oferte ou reserve daqui."
     },
     "nova": {
       "titulo": "Nova reserva",
@@ -15199,7 +15240,41 @@
       "indisponivel": "A acomodação não serve nesse período: {motivos}.",
       "criar": "Criar reserva",
       "erroMapa": "Não foi possível ver as vagas do período.",
-      "erroSimular": "Não foi possível calcular o orçamento."
+      "erroSimular": "Não foi possível calcular o orçamento.",
+      "escolhaServico": "Escolha o serviço",
+      "quantidadeDe": "Quantidade de {servico}",
+      "tirarServicoDe": "Tirar {servico} da reserva",
+      "faltaHospede": "Escolha o hóspede.",
+      "faltaPeriodo": "Escolha o período no calendário.",
+      "faltaVaga": "Escolha a acomodação.",
+      "acompanhanteAntes": "Escolha o hóspede antes",
+      "calculando": "Calculando o orçamento…",
+      "criada": "Reserva de {nome} criada.",
+      "erroCriar": "Não foi possível criar a reserva",
+      "erroCasa": "Não foi possível ler a casa do hotel",
+      "jaHospedadoNome": "{nome} já tem uma reserva ou está hospedado nesse período. Escolha outras datas.",
+      "porDiaria": "Por diária: {servicos}. A quantidade vale para cada dia.",
+      "bloqueio": {
+        "ocupado": "{nome} já tem reserva nesse período",
+        "vaga": "A acomodação não serve nesse período"
+      },
+      "periodo": {
+        "umDia": "Reserva de um dia: {dia}",
+        "intervalo": "De {de} a {ate} · {diarias}",
+        "comoEscolher": "Toque no dia da entrada e depois no da saída. Um toque só já é uma reserva de um dia.",
+        "comoEscolherNoites": "Toque no dia da entrada e depois no da saída. Um toque só já é uma noite.",
+        "maisDias": "Para mais dias, toque no dia da saída.",
+        "maisNoites": "Uma noite, até o dia seguinte. Para mais noites, toque no dia da saída.",
+        "horasDoDia": "No mesmo dia, a saída precisa ser depois da entrada."
+      },
+      "vaga": {
+        "semHospede": "Escolha o hóspede antes: as acomodações que servem dependem do porte e da espécie dele.",
+        "semPeriodo": "Escolha o período antes: as acomodações livres dependem das datas.",
+        "procurando": "Procurando as acomodações do período…",
+        "nenhuma": "Nenhuma acomodação serve para {nome} nesse período. Mude as datas ou veja o mapa.",
+        "conferirComHospede": "{acomodacao}, escolhida no mapa. Escolha o hóspede para conferir se ela serve.",
+        "doMapaNaoServe": "{acomodacao} não serve para {nome}: {motivos}. Escolha outra."
+      }
     },
     "detalhe": {
       "erro": "Não foi possível carregar a reserva.",
@@ -15266,7 +15341,8 @@
       "soSaida": "Com o hóspede na casa, só a saída, os serviços e a observação mudam.",
       "diferenca": "total de {antes} para {depois}",
       "reprecificada": "Reserva salva: o total foi de {antes} para {depois}.",
-      "salva": "Reserva salva."
+      "salva": "Reserva salva.",
+      "erroSalvar": "Não foi possível salvar a reserva"
     },
     "admissao": {
       "titulo": "Documentação",
@@ -15365,6 +15441,44 @@
           "titulo": "Procure vaga",
           "texto": "Porte e espécie juntos mostram onde um animal cabe, mesmo antes do cadastro dele."
         }
+      },
+      "descricao": "Onde o animal cabe no período: livre, reservada, ocupada ou parada.",
+      "resumoSemAnimal": "Escolha o porte e a espécie para ver onde o animal cabe.",
+      "resumo": "{n} livre de {total} para {porte}, {especie}, {periodo} | {n} livres de {total} para {porte}, {especie}, {periodo}",
+      "periodoDias": "de {de} a {ate}",
+      "periodoUmDia": "em {dia}",
+      "mudarPeriodo": "Período: {periodo}. Mudar o período",
+      "planta": "Planta da casa",
+      "semBloco": "Acomodações",
+      "servemNoBloco": "{n} serve de {total} | {n} servem de {total}",
+      "carregando": "Carregando o mapa",
+      "escolherAnimal": "Escolher o porte",
+      "reservarAqui": "Reservar aqui",
+      "reservarAquiNome": "Reservar {acomodacao}",
+      "ate": "até {quando}",
+      "estado": {
+        "serve": "Livre",
+        "naoServe": "Não serve"
+      },
+      "limite": {
+        "porte": "Porte até {porte}",
+        "especie": "Só {especies}",
+        "capacidade": "Cabe {n} animal | Cabem {n} animais"
+      },
+      "legenda": {
+        "titulo": "Legenda do mapa",
+        "serve": "Livre",
+        "serveDica": "Serve para o animal do filtro no período.",
+        "reservada": "Reservada",
+        "reservadaDica": "Tem reserva no período.",
+        "ocupada": "Ocupada",
+        "ocupadaDica": "Tem hóspede na casa no período.",
+        "higienizacao": "Em higienização",
+        "higienizacaoDica": "Parada para a limpeza entre um hóspede e outro.",
+        "fora": "Fora de operação",
+        "foraDica": "Parada por manutenção, reforma ou outro motivo.",
+        "naoServe": "Não serve",
+        "naoServeDica": "O porte, a espécie ou a quantidade de animais não cabem nela."
       }
     },
     "status": {

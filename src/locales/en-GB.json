@@ -15117,7 +15117,7 @@
       },
       "historicoVazio": {
         "titulo": "No bookings in the house yet",
-        "texto": "History shows every booking, including closed, cancelled and no-show ones."
+        "texto": "History shows bookings month by month, newest first, including closed, cancelled and no-show ones."
       },
       "guia": {
         "titulo": "How a booking moves",
@@ -15133,7 +15133,38 @@
           "titulo": "Check-in and check-out",
           "texto": "On the day, check-in brings the pet into the house. Check-out closes the booking, which stays in History."
         }
-      }
+      },
+      "carregando": "Loading the bookings",
+      "entrada": "check-in",
+      "sai": "leaves {quando}",
+      "hojeAs": "today, {hora}",
+      "amanhaAs": "tomorrow, {hora}",
+      "origem": "How the booking came in",
+      "semSinalDica": "What was paid doesn't cover the deposit: the booking stays pending until the deposit comes in.",
+      "verAntigas": "See older ones",
+      "verTodas": "See all",
+      "grupo": {
+        "hoje": "Today",
+        "amanha": "Tomorrow",
+        "antes": "Check-in before today"
+      },
+      "vazioFiltro": {
+        "proximas": "Nothing under “{status}” in Upcoming.",
+        "historico": "Nothing under “{status}” in History."
+      },
+      "documento": {
+        "AUSENTE": "Missing document",
+        "VENCIDO": "Expired document",
+        "VENCE_DURANTE": "Expires during the stay",
+        "dica": {
+          "AUSENTE": "A document the house asks for at check-in is missing (vaccine, dewormer or waiver). Open the booking to record it.",
+          "VENCIDO": "A document the house asks for at check-in has expired. Ask for the new one before check-in.",
+          "VENCE_DURANTE": "A document the house asks for expires during the stay. Worth asking for the new one beforehand."
+        }
+      },
+      "mostrarOutras": "Show the other one | Show the other {n}",
+      "mostrarMenos": "Show less",
+      "pendenteHaDias": "pending for {n} day | pending for {n} days"
     },
     "grade": {
       "janela": "From {de} to {ate}",
@@ -15146,7 +15177,8 @@
       "documentacao": "documents pending",
       "truncado": "The grid shows only part of the bookings in this period; shorten the window.",
       "semAcomodacao": "The house has no accommodations yet.",
-      "erro": "Couldn't load the grid."
+      "erro": "Couldn't load the grid.",
+      "carregando": "Loading the grid"
     },
     "espera": {
       "titulo": "Waitlist",
@@ -15170,7 +15202,16 @@
         "CONVERTIDA": "Booked",
         "DESISTIU": "Gave up",
         "EXPIRADA": "Offer expired"
-      }
+      },
+      "carregando": "Loading the waitlist",
+      "criada": "{nome} is on the waitlist.",
+      "desistiu": "{nome} left the waitlist.",
+      "erroCriar": "Couldn't add to the waitlist",
+      "erroDesistir": "Couldn't remove {nome} from the waitlist",
+      "erroOfertar": "Couldn't offer the spot to {nome}",
+      "ofertada": "Spot offered to {nome}.",
+      "tiposMarcados": "Only the selected type works. | Only the {n} selected types work.",
+      "vazioTexto": "When a request doesn't fit, add the animal here with the desired period. When a spot opens, offer it or book from here."
     },
     "nova": {
       "titulo": "New booking",
@@ -15199,7 +15240,41 @@
       "indisponivel": "The accommodation doesn't fit this period: {motivos}.",
       "criar": "Create booking",
       "erroMapa": "Couldn't see the spots for this period.",
-      "erroSimular": "Couldn't calculate the quote."
+      "erroSimular": "Couldn't calculate the quote.",
+      "escolhaServico": "Choose the service",
+      "quantidadeDe": "Quantity of {servico}",
+      "tirarServicoDe": "Remove {servico} from the booking",
+      "faltaHospede": "Choose the guest.",
+      "faltaPeriodo": "Choose the period on the calendar.",
+      "faltaVaga": "Choose the accommodation.",
+      "acompanhanteAntes": "Choose the guest first",
+      "calculando": "Calculating the quote…",
+      "criada": "Booking for {nome} created.",
+      "erroCriar": "Couldn't create the booking",
+      "erroCasa": "Couldn't read the hotel set-up",
+      "jaHospedadoNome": "{nome} already has a booking or is staying in this period. Choose other dates.",
+      "porDiaria": "Per night: {servicos}. The quantity applies to each day.",
+      "bloqueio": {
+        "ocupado": "{nome} already has a booking in this period",
+        "vaga": "The accommodation doesn't fit this period"
+      },
+      "periodo": {
+        "umDia": "One-day booking: {dia}",
+        "intervalo": "From {de} to {ate} · {diarias}",
+        "comoEscolher": "Tap the check-in day, then the check-out day. A single tap is a one-day booking.",
+        "comoEscolherNoites": "Tap the check-in day, then the check-out day. A single tap is one night.",
+        "maisDias": "For more days, tap the check-out day.",
+        "maisNoites": "One night, until the next day. For more nights, tap the check-out day.",
+        "horasDoDia": "On the same day, check-out must be after check-in."
+      },
+      "vaga": {
+        "semHospede": "Choose the guest first: the accommodations that fit depend on its size and species.",
+        "semPeriodo": "Choose the period first: the free accommodations depend on the dates.",
+        "procurando": "Looking for accommodations in the period…",
+        "nenhuma": "No accommodation fits {nome} in this period. Change the dates or check the map.",
+        "conferirComHospede": "{acomodacao}, chosen on the map. Choose the guest to check that it fits.",
+        "doMapaNaoServe": "{acomodacao} doesn't fit {nome}: {motivos}. Choose another one."
+      }
     },
     "detalhe": {
       "erro": "Couldn't load the booking.",
@@ -15266,7 +15341,8 @@
       "soSaida": "With the guest in the house, only check-out, services and the note can change.",
       "diferenca": "total from {antes} to {depois}",
       "reprecificada": "Booking saved: the total went from {antes} to {depois}.",
-      "salva": "Booking saved."
+      "salva": "Booking saved.",
+      "erroSalvar": "Couldn't save the booking"
     },
     "admissao": {
       "titulo": "Documents",
@@ -15365,6 +15441,44 @@
           "titulo": "Look for a spot",
           "texto": "Size and species together show where an animal fits, even before it is registered."
         }
+      },
+      "descricao": "Where the animal fits in the period: free, booked, taken or stopped.",
+      "resumoSemAnimal": "Choose the size and species to see where the animal fits.",
+      "resumo": "{n} free of {total} for {porte}, {especie}, {periodo} | {n} free of {total} for {porte}, {especie}, {periodo}",
+      "periodoDias": "from {de} to {ate}",
+      "periodoUmDia": "on {dia}",
+      "mudarPeriodo": "Period: {periodo}. Change the period",
+      "planta": "House plan",
+      "semBloco": "Accommodations",
+      "servemNoBloco": "{n} of {total} fits | {n} of {total} fit",
+      "carregando": "Loading the map",
+      "escolherAnimal": "Choose the size",
+      "reservarAqui": "Book here",
+      "reservarAquiNome": "Book {acomodacao}",
+      "ate": "until {quando}",
+      "estado": {
+        "serve": "Free",
+        "naoServe": "Doesn't fit"
+      },
+      "limite": {
+        "porte": "Size up to {porte}",
+        "especie": "Only {especies}",
+        "capacidade": "Fits {n} animal | Fits {n} animals"
+      },
+      "legenda": {
+        "titulo": "Map legend",
+        "serve": "Free",
+        "serveDica": "Fits the animal in the filter for the period.",
+        "reservada": "Booked",
+        "reservadaDica": "Has a booking in the period.",
+        "ocupada": "Taken",
+        "ocupadaDica": "Has a guest in the house in the period.",
+        "higienizacao": "Being cleaned",
+        "higienizacaoDica": "Stopped for cleaning between guests.",
+        "fora": "Out of service",
+        "foraDica": "Stopped for maintenance, renovation or another reason.",
+        "naoServe": "Doesn't fit",
+        "naoServeDica": "The size, species or number of animals don't fit it."
       }
     },
     "status": {

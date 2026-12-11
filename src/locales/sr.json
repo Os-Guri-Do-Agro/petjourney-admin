@@ -15117,7 +15117,7 @@
       },
       "historicoVazio": {
         "titulo": "Kuća još nema rezervacija",
-        "texto": "Istorija prikazuje sve rezervacije, i zatvorene, otkazane i one kada gost nije došao."
+        "texto": "Istorija prikazuje rezervacije mesec po mesec, od najnovije ka najstarijoj, i zatvorene, otkazane i one kada gost nije došao."
       },
       "guia": {
         "titulo": "Kako rezervacija teče",
@@ -15133,7 +15133,38 @@
           "titulo": "Prijava i odjava",
           "texto": "Na dan dolaska prijava smešta ljubimca u kuću. Odjava zatvara rezervaciju, koja ostaje u Istoriji."
         }
-      }
+      },
+      "carregando": "Učitavamo rezervacije",
+      "entrada": "dolazak",
+      "sai": "odlazi {quando}",
+      "hojeAs": "danas, {hora}",
+      "amanhaAs": "sutra, {hora}",
+      "origem": "Kako je rezervacija stigla",
+      "semSinalDica": "Uplaćeno ne pokriva kaparu: rezervacija ostaje na čekanju dok kapara ne stigne.",
+      "verAntigas": "Prikaži starije",
+      "verTodas": "Prikaži sve",
+      "grupo": {
+        "hoje": "Danas",
+        "amanha": "Sutra",
+        "antes": "Dolazak pre danas"
+      },
+      "vazioFiltro": {
+        "proximas": "Ništa pod „{status}” u predstojećim.",
+        "historico": "Ništa pod „{status}” u istoriji."
+      },
+      "documento": {
+        "AUSENTE": "Nedostaje dokument",
+        "VENCIDO": "Istekao dokument",
+        "VENCE_DURANTE": "Ističe tokom boravka",
+        "dica": {
+          "AUSENTE": "Nedostaje dokument koji kuća traži pri dolasku (vakcina, sredstvo protiv parazita ili izjava). Otvorite rezervaciju da ga upišete.",
+          "VENCIDO": "Dokument koji kuća traži pri dolasku je istekao. Zatražite novi pre dolaska.",
+          "VENCE_DURANTE": "Dokument koji kuća traži ističe tokom boravka. Dobro je zatražiti novi unapred."
+        }
+      },
+      "mostrarOutras": "Prikaži još {n} | Prikaži još {n} | Prikaži još {n}",
+      "mostrarMenos": "Prikaži manje",
+      "pendenteHaDias": "na čekanju {n} dan | na čekanju {n} dana | na čekanju {n} dana"
     },
     "grade": {
       "janela": "Od {de} do {ate}",
@@ -15146,7 +15177,8 @@
       "documentacao": "nedostaje dokumentacija",
       "truncado": "Mreža prikazuje samo deo rezervacija u periodu; skratite prozor.",
       "semAcomodacao": "Kuća još nema smeštaje.",
-      "erro": "Nije moguće učitati mrežu."
+      "erro": "Nije moguće učitati mrežu.",
+      "carregando": "Učitavamo mrežu"
     },
     "espera": {
       "titulo": "Lista čekanja",
@@ -15170,7 +15202,16 @@
         "CONVERTIDA": "Rezervisao",
         "DESISTIU": "Odustao",
         "EXPIRADA": "Ponuda istekla"
-      }
+      },
+      "carregando": "Učitavamo listu čekanja",
+      "criada": "{nome} je na listi čekanja.",
+      "desistiu": "{nome} je uklonjen sa liste čekanja.",
+      "erroCriar": "Nije moguće staviti na listu čekanja",
+      "erroDesistir": "Nije moguće ukloniti {nome} sa čekanja",
+      "erroOfertar": "Nije moguće ponuditi mesto za {nome}",
+      "ofertada": "Mesto ponuđeno za {nome}.",
+      "tiposMarcados": "Odgovara samo {n} označeni tip. | Odgovaraju samo {n} označena tipa. | Odgovara samo {n} označenih tipova.",
+      "vazioTexto": "Kada zahtev ne stane, stavite životinju ovde sa željenim periodom. Kada se mesto oslobodi, ponudite ga ili rezervišite odavde."
     },
     "nova": {
       "titulo": "Nova rezervacija",
@@ -15199,7 +15240,41 @@
       "indisponivel": "Smeštaj ne odgovara u tom periodu: {motivos}.",
       "criar": "Napravi rezervaciju",
       "erroMapa": "Nije moguće videti mesta za period.",
-      "erroSimular": "Nije moguće izračunati ponudu."
+      "erroSimular": "Nije moguće izračunati ponudu.",
+      "escolhaServico": "Izaberite uslugu",
+      "quantidadeDe": "Količina: {servico}",
+      "tirarServicoDe": "Uklonite {servico} iz rezervacije",
+      "faltaHospede": "Izaberite gosta.",
+      "faltaPeriodo": "Izaberite period u kalendaru.",
+      "faltaVaga": "Izaberite smeštaj.",
+      "acompanhanteAntes": "Prvo izaberite gosta",
+      "calculando": "Računamo ponudu…",
+      "criada": "Rezervacija za {nome} je napravljena.",
+      "erroCriar": "Nije moguće napraviti rezervaciju",
+      "erroCasa": "Nije moguće učitati podešavanja hotela",
+      "jaHospedadoNome": "{nome} već ima rezervaciju ili je smešten u tom periodu. Izaberite druge datume.",
+      "porDiaria": "Po noćenju: {servicos}. Količina važi za svaki dan.",
+      "bloqueio": {
+        "ocupado": "{nome} već ima rezervaciju u tom periodu",
+        "vaga": "Smeštaj ne odgovara u tom periodu"
+      },
+      "periodo": {
+        "umDia": "Rezervacija za jedan dan: {dia}",
+        "intervalo": "Od {de} do {ate} · {diarias}",
+        "comoEscolher": "Dodirnite dan dolaska, pa dan odlaska. Jedan dodir je rezervacija za jedan dan.",
+        "comoEscolherNoites": "Dodirnite dan dolaska, pa dan odlaska. Jedan dodir je jedna noć.",
+        "maisDias": "Za više dana dodirnite dan odlaska.",
+        "maisNoites": "Jedna noć, do sledećeg dana. Za više noći dodirnite dan odlaska.",
+        "horasDoDia": "Istog dana odlazak mora biti posle dolaska."
+      },
+      "vaga": {
+        "semHospede": "Prvo izaberite gosta: smeštaji koji odgovaraju zavise od njegove veličine i vrste.",
+        "semPeriodo": "Prvo izaberite period: slobodni smeštaji zavise od datuma.",
+        "procurando": "Tražimo smeštaje za period…",
+        "nenhuma": "Nijedan smeštaj ne odgovara za {nome} u tom periodu. Promenite datume ili pogledajte mapu.",
+        "conferirComHospede": "{acomodacao}, izabran na mapi. Izaberite gosta da proverite da li odgovara.",
+        "doMapaNaoServe": "{acomodacao} ne odgovara za {nome}: {motivos}. Izaberite drugi."
+      }
     },
     "detalhe": {
       "erro": "Nije moguće učitati rezervaciju.",
@@ -15266,7 +15341,8 @@
       "soSaida": "Dok je gost u kući, menjaju se samo odlazak, usluge i napomena.",
       "diferenca": "ukupno sa {antes} na {depois}",
       "reprecificada": "Rezervacija sačuvana: ukupan iznos je sa {antes} prešao na {depois}.",
-      "salva": "Rezervacija je sačuvana."
+      "salva": "Rezervacija je sačuvana.",
+      "erroSalvar": "Nije moguće sačuvati rezervaciju"
     },
     "admissao": {
       "titulo": "Dokumentacija",
@@ -15365,6 +15441,44 @@
           "titulo": "Tražite mesto",
           "texto": "Veličina i vrsta zajedno pokazuju gde životinja staje, i pre nego što je upisana."
         }
+      },
+      "descricao": "Gde životinja staje u periodu: slobodno, rezervisano, zauzeto ili van rada.",
+      "resumoSemAnimal": "Izaberite veličinu i vrstu da vidite gde životinja staje.",
+      "resumo": "{n} slobodno od {total} za {porte}, {especie}, {periodo} | {n} slobodna od {total} za {porte}, {especie}, {periodo} | {n} slobodnih od {total} za {porte}, {especie}, {periodo}",
+      "periodoDias": "od {de} do {ate}",
+      "periodoUmDia": "{dia}",
+      "mudarPeriodo": "Period: {periodo}. Promeni period",
+      "planta": "Raspored kuće",
+      "semBloco": "Smeštaji",
+      "servemNoBloco": "odgovara {n} od {total} | odgovaraju {n} od {total} | odgovara {n} od {total}",
+      "carregando": "Učitavamo mapu",
+      "escolherAnimal": "Izaberi veličinu",
+      "reservarAqui": "Rezerviši ovde",
+      "reservarAquiNome": "Rezerviši {acomodacao}",
+      "ate": "do {quando}",
+      "estado": {
+        "serve": "Slobodno",
+        "naoServe": "Ne odgovara"
+      },
+      "limite": {
+        "porte": "Veličina do {porte}",
+        "especie": "Samo {especies}",
+        "capacidade": "Prima {n} životinju | Prima {n} životinje | Prima {n} životinja"
+      },
+      "legenda": {
+        "titulo": "Legenda mape",
+        "serve": "Slobodno",
+        "serveDica": "Odgovara životinji iz filtera u periodu.",
+        "reservada": "Rezervisano",
+        "reservadaDica": "Ima rezervaciju u periodu.",
+        "ocupada": "Zauzeto",
+        "ocupadaDica": "Ima gosta u kući u periodu.",
+        "higienizacao": "Na čišćenju",
+        "higienizacaoDica": "Van rada zbog čišćenja između gostiju.",
+        "fora": "Van upotrebe",
+        "foraDica": "Van rada zbog održavanja, renoviranja ili drugog razloga.",
+        "naoServe": "Ne odgovara",
+        "naoServeDica": "Veličina, vrsta ili broj životinja ne odgovaraju."
       }
     },
     "status": {
