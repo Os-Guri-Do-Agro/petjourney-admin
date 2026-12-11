@@ -10395,6 +10395,10 @@
     "voltar": "Voltar",
     "tentarDeNovo": "Tentar de novo",
     "opcional": "(opcional)",
+    "faltaPreencher": {
+      "texto": "Para seguir, preencha:",
+      "irAoCampo": "Ir para o campo"
+    },
     "naoInformado": "Não informado",
     "sim": "Sim",
     "nao": "Não",
@@ -15907,7 +15911,8 @@
       "alimentacao": "Alimentação",
       "racaoPropria": "Trouxe a própria ração",
       "marca": "Marca",
-      "porcao": "Porção",
+      "porcao": "Porção por refeição",
+      "porcaoDica": "Quanto servir em cada horário, com a ração da casa ou a trazida.",
       "horarios": "Horários",
       "horariosDica": "Separe por vírgula: 08:00, 18:00.",
       "restricoes": "Restrições",
@@ -15941,6 +15946,18 @@
       "acrescentarPertence": "Acrescentar pertence",
       "observacao": "Observação interna",
       "faltaAlgo": "Falta preencher a ficha de {nome}.",
+      "faltaTitulo": "Falta preencher a ficha de {nome}",
+      "falta": {
+        "peso": "Peso na entrada",
+        "porcao": "Porção por refeição",
+        "horarios": "Horários da ração",
+        "contatoNome": "Nome do contato de emergência",
+        "contatoTelefone": "Telefone do contato de emergência",
+        "remedios": "Remédios: nome, dose, horários e a receita (ou o motivo de não ter)",
+        "cuidados": "Cuidados: o que fazer e os horários",
+        "veterinario": "Nome do veterinário do pet",
+        "pertences": "Pertences: descrição e quantidade"
+      },
       "feito": "Check-in feito: a estadia começou."
     },
     "checkout": {

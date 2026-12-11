@@ -23,6 +23,8 @@ import { useI18n } from 'vue-i18n'
 
 import CadastroGaveta from '@/components/cadastro/CadastroGaveta.vue'
 import { lerErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
+import FaltaPreencherDialogo from '@/components/cadastro/FaltaPreencherDialogo.vue'
+import { levarAoPrimeiroErro } from '@/components/hotel/reservas/levar-ao-campo'
 import { useRotulosDasReservas } from '@/components/hotel/reservas/useRotulosDasReservas'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import { criarChaveadorDeIdempotencia } from '@/service/idempotencia'
@@ -108,6 +110,10 @@ const carregando = ref(false)
 const tentou = ref(false)
 const salvando = ref(false)
 const erro = ref('')
+const formulario = ref<HTMLFormElement | null>(null)
+/** O que falta na ficha, para a janela: o nome do animal e a lista do que preencher. */
+const faltando = ref<{ nome: string; itens: string[] }>({ nome: '', itens: [] })
+const faltandoAberto = ref(false)
 
 function fichaDe(pacienteId: string, nome: string, pre: Autorizacao[]): Ficha {
   return {
@@ -223,6 +229,23 @@ function problemas(f: Ficha) {
   return p
 }
 
+/** O que falta, para a janela: ração e contato dizem o campo exato, não o grupo inteiro. */
+function oQueFalta(f: Ficha) {
+  return problemas(f).flatMap((p) => {
+    if (p === 'racao')
+      return [
+        ...(f.porcao === null ? [t('estadiaDoHotel.checkin.falta.porcao')] : []),
+        ...(horarios(f.horariosDaRacao) ? [] : [t('estadiaDoHotel.checkin.falta.horarios')]),
+      ]
+    if (p === 'contato')
+      return [
+        ...(f.contatoNome.trim() ? [] : [t('estadiaDoHotel.checkin.falta.contatoNome')]),
+        ...(f.contatoTelefone.trim() ? [] : [t('estadiaDoHotel.checkin.falta.contatoTelefone')]),
+      ]
+    return [t(`estadiaDoHotel.checkin.falta.${p}`)]
+  })
+}
+
 function corpoDe(f: Ficha): AnimalDoCheckin {
   return {
     pacienteId: f.pacienteId,
@@ -300,6 +323,9 @@ async function confirmar() {
   if (comProblema) {
     atual.value = comProblema.pacienteId
     erro.value = t('estadiaDoHotel.checkin.faltaAlgo', { nome: comProblema.nome })
+    /* A janela diz o que falta; ao fechar, a gaveta leva ao primeiro campo aceso (11/12/2026). */
+    faltando.value = { nome: comProblema.nome, itens: oQueFalta(comProblema) }
+    faltandoAberto.value = true
     return
   }
   const corpo = { versao: props.reserva.versao, animais: fichas.value.map(corpoDe) }
@@ -327,7 +353,7 @@ const invalido = (campo: string) =>
     icone="ph ph-sign-in"
     largura="44rem"
   >
-    <form id="check-in" class="eg" novalidate @submit.prevent="confirmar">
+    <form id="check-in" ref="formulario" class="eg" novalidate @submit.prevent="confirmar">
       <p v-if="carregando" class="eg__dica">{{ t('estadiaDoHotel.checkin.lendo') }}</p>
 
       <template v-if="admissao">
@@ -446,7 +472,16 @@ const invalido = (campo: string) =>
                 suffix=" g"
                 :invalid="invalido('racao') && ficha.porcao === null"
                 :disabled="salvando"
+                :pt="{ pcInputText: { root: { 'aria-describedby': 'ci-porcao-dica' } } }"
               />
+              <!--
+                A porção vale nas duas rações (teste do Luís, 11/12/2026: "tem lógica dar erro por
+                não marcar a porção, se não trouxe a própria ração?"): é quanto servir em cada
+                horário, e o contrato a pede sempre (`porcaoGramas`, gramas por refeição).
+              -->
+              <small id="ci-porcao-dica" class="eg__dica">{{
+                t('estadiaDoHotel.checkin.porcaoDica')
+              }}</small>
             </div>
           </div>
           <div class="eg__secao">
@@ -812,6 +847,12 @@ const invalido = (campo: string) =>
         <span>{{ erro }}</span>
       </p>
     </form>
+    <FaltaPreencherDialogo
+      v-model:visible="faltandoAberto"
+      :titulo="t('estadiaDoHotel.checkin.faltaTitulo', { nome: faltando.nome })"
+      :itens="faltando.itens"
+      @fechou="levarAoPrimeiroErro(formulario)"
+    />
     <template #pe>
       <Button
         type="button"

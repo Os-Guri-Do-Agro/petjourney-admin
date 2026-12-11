@@ -10395,6 +10395,10 @@
     "voltar": "Nazad",
     "tentarDeNovo": "Pokušaj ponovo",
     "opcional": "(opciono)",
+    "faltaPreencher": {
+      "texto": "Da biste nastavili, popunite:",
+      "irAoCampo": "Idi na polje"
+    },
     "naoInformado": "Nije navedeno",
     "sim": "Da",
     "nao": "Ne",
@@ -15907,7 +15911,8 @@
       "alimentacao": "Ishrana",
       "racaoPropria": "Doneo sopstvenu hranu",
       "marca": "Marka",
-      "porcao": "Porcija",
+      "porcao": "Porcija po obroku",
+      "porcaoDica": "Koliko služiti u svako vreme, hotelskom ili sopstvenom hranom.",
       "horarios": "Vremena",
       "horariosDica": "Odvojite zarezom: 08:00, 18:00.",
       "restricoes": "Ograničenja",
@@ -15941,6 +15946,18 @@
       "acrescentarPertence": "Dodaj stvar",
       "observacao": "Interna napomena",
       "faltaAlgo": "Karton za {nome} nije popunjen.",
+      "faltaTitulo": "Karton za {nome} nije popunjen",
+      "falta": {
+        "peso": "Težina pri dolasku",
+        "porcao": "Porcija po obroku",
+        "horarios": "Vremena obroka",
+        "contatoNome": "Ime kontakta za hitne slučajeve",
+        "contatoTelefone": "Telefon kontakta za hitne slučajeve",
+        "remedios": "Lekovi: naziv, doza, vremena i recept (ili razlog zašto ga nema)",
+        "cuidados": "Nega: šta raditi i u koja vremena",
+        "veterinario": "Ime veterinara",
+        "pertences": "Stvari: opis i količina"
+      },
       "feito": "Prijava urađena: boravak je počeo."
     },
     "checkout": {

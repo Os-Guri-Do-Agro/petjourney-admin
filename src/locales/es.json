@@ -10395,6 +10395,10 @@
     "voltar": "Volver",
     "tentarDeNovo": "Intentar de nuevo",
     "opcional": "(opcional)",
+    "faltaPreencher": {
+      "texto": "Para seguir, completa:",
+      "irAoCampo": "Ir al campo"
+    },
     "naoInformado": "No informado",
     "sim": "Sí",
     "nao": "No",
@@ -15907,7 +15911,8 @@
       "alimentacao": "Alimentación",
       "racaoPropria": "Trajo su propio alimento",
       "marca": "Marca",
-      "porcao": "Porción",
+      "porcao": "Porción por comida",
+      "porcaoDica": "Cuánto servir en cada horario, con el alimento del hotel o el propio.",
       "horarios": "Horarios",
       "horariosDica": "Separe con comas: 08:00, 18:00.",
       "restricoes": "Restricciones",
@@ -15941,6 +15946,18 @@
       "acrescentarPertence": "Agregar pertenencia",
       "observacao": "Observación interna",
       "faltaAlgo": "Falta completar la ficha de {nome}.",
+      "faltaTitulo": "Falta completar la ficha de {nome}",
+      "falta": {
+        "peso": "Peso de entrada",
+        "porcao": "Porción por comida",
+        "horarios": "Horarios de comida",
+        "contatoNome": "Nombre del contacto de emergencia",
+        "contatoTelefone": "Teléfono del contacto de emergencia",
+        "remedios": "Medicamentos: nombre, dosis, horarios y la receta (o el motivo de no tenerla)",
+        "cuidados": "Cuidados: qué hacer y los horarios",
+        "veterinario": "Nombre del veterinario",
+        "pertences": "Pertenencias: descripción y cantidad"
+      },
       "feito": "Check-in hecho: la estadía comenzó."
     },
     "checkout": {

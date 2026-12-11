@@ -10395,6 +10395,10 @@
     "voltar": "Back",
     "tentarDeNovo": "Try again",
     "opcional": "(optional)",
+    "faltaPreencher": {
+      "texto": "To continue, fill in:",
+      "irAoCampo": "Go to the field"
+    },
     "naoInformado": "Not provided",
     "sim": "Yes",
     "nao": "No",
@@ -15907,7 +15911,8 @@
       "alimentacao": "Food",
       "racaoPropria": "Brought its own food",
       "marca": "Brand",
-      "porcao": "Portion",
+      "porcao": "Portion per meal",
+      "porcaoDica": "How much to serve at each time, with the hotel's food or its own.",
       "horarios": "Times",
       "horariosDica": "Separate with commas: 08:00, 18:00.",
       "restricoes": "Restrictions",
@@ -15941,6 +15946,18 @@
       "acrescentarPertence": "Add belonging",
       "observacao": "Internal note",
       "faltaAlgo": "{nome}'s record is incomplete.",
+      "faltaTitulo": "{nome}'s record is incomplete",
+      "falta": {
+        "peso": "Weight on arrival",
+        "porcao": "Portion per meal",
+        "horarios": "Feeding times",
+        "contatoNome": "Emergency contact name",
+        "contatoTelefone": "Emergency contact phone",
+        "remedios": "Medicine: name, dose, times and the prescription (or why there is none)",
+        "cuidados": "Care: what to do and the times",
+        "veterinario": "Vet's name",
+        "pertences": "Belongings: description and quantity"
+      },
       "feito": "Checked in: the stay has started."
     },
     "checkout": {
