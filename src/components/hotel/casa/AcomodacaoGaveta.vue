@@ -7,13 +7,16 @@
  * Só abre para quem edita, que sempre vê dinheiro (a tarifa é obrigatória). Com reserva viva em
  * cima, a API não deixa encolher (`ACOMODACAO_COM_RESERVAS`, com o motivo): a mensagem dela fica
  * na gaveta. O duplo toque ao criar devolve a mesma acomodação (Idempotency-Key).
+ *
+ * Salva, fecha e devolve a acomodação que a API respondeu (`salvo`): a planta muda na hora.
+ * Faltou um campo: ele fica vermelho, com o texto embaixo, e o cursor vai até ele.
  */
 import Button from 'primevue/button'
 import InputNumber from 'primevue/inputnumber'
 import InputText from 'primevue/inputtext'
 import Select from 'primevue/select'
 import SelectButton from 'primevue/selectbutton'
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import CadastroGaveta from '@/components/cadastro/CadastroGaveta.vue'
@@ -37,6 +40,7 @@ import {
   type RecursoDaCasa,
 } from '@/service/parceiro/hotel-casa-service'
 
+import { irAoCampo } from './useAvisosDaCasa'
 import { useRotulosDaCasa } from './useRotulosDaCasa'
 
 const props = defineProps<{
@@ -47,7 +51,7 @@ const props = defineProps<{
   blocoInicial: string | null
 }>()
 const aberta = defineModel<boolean>('visible', { default: false })
-const emit = defineEmits<{ salvo: [] }>()
+const emit = defineEmits<{ salvo: [acomodacao: AcomodacaoDaCasa] }>()
 
 const { t } = useI18n()
 const rotulos = useRotulosDaCasa()
@@ -118,11 +122,26 @@ const valido = computed(
     typeof higienizacao.value === 'number',
 )
 
+/** O primeiro campo que falta, na ordem da gaveta. */
+function primeiroInvalido() {
+  if (!nomeValido.value) return 'ac-nome'
+  if (!blocoId.value) return 'ac-bloco'
+  if (!tipoId.value) return 'ac-tipo'
+  if (!(typeof capacidade.value === 'number' && capacidade.value >= 1)) return 'ac-capacidade'
+  if (!especies.value.length) return 'ac-especies-campo'
+  if (typeof higienizacao.value !== 'number') return 'ac-higienizacao'
+  if (!tarifaId.value) return 'ac-tarifa'
+  return ''
+}
+
 async function salvar() {
   tentou.value = true
   erro.value = ''
   erroNoNome.value = ''
-  if (!valido.value) return
+  if (!valido.value) {
+    void irAoCampo(primeiroInvalido())
+    return
+  }
   const corpo = {
     nome: nome.value.trim(),
     blocoId: blocoId.value!,
@@ -136,15 +155,24 @@ async function salvar() {
   }
   salvando.value = true
   try {
-    if (props.acomodacao) await editarAcomodacao(props.acomodacao.id, corpo, parceiroQuery())
-    else await criarAcomodacao(corpo, chaveador.para(corpo), parceiroQuery())
+    const salva = props.acomodacao
+      ? await editarAcomodacao(props.acomodacao.id, corpo, parceiroQuery())
+      : await criarAcomodacao(corpo, chaveador.para(corpo), parceiroQuery())
     chaveador.concluir()
     aberta.value = false
-    emit('salvo')
+    emit('salvo', salva)
   } catch (err) {
     const lido = lerErroDoCadastro(err, t('cadastro.erros.salvar'))
-    if (lido.codigo === 'NOME_EM_USO') erroNoNome.value = lido.mensagem
-    else erro.value = lido.mensagem
+    if (lido.codigo === 'NOME_EM_USO') {
+      erroNoNome.value = lido.mensagem
+      void irAoCampo('ac-nome')
+    } else {
+      erro.value = lido.mensagem
+      await nextTick()
+      document
+        .querySelector('#acomodacao-da-casa .eg__erro')
+        ?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+    }
   } finally {
     salvando.value = false
   }
@@ -171,6 +199,9 @@ async function salvar() {
             :disabled="salvando"
           />
           <small v-if="erroNoNome" class="eg__invalido">{{ erroNoNome }}</small>
+          <small v-else-if="tentou && !nomeValido" class="eg__invalido">{{
+            t('casaDoHotel.campos.nome', { max: NOME_MAX })
+          }}</small>
         </div>
         <div class="eg__linha">
           <div class="eg__secao">
@@ -184,6 +215,9 @@ async function salvar() {
               :invalid="tentou && !blocoId"
               :disabled="salvando"
             />
+            <small v-if="tentou && !blocoId" class="eg__invalido">{{
+              t('casaDoHotel.campos.escolha')
+            }}</small>
           </div>
           <div class="eg__secao">
             <label class="eg__rotulo" for="ac-tipo">{{ t('casaDoHotel.acomodacao.tipo') }}</label>
@@ -196,6 +230,9 @@ async function salvar() {
               :invalid="tentou && !tipoId"
               :disabled="salvando"
             />
+            <small v-if="tentou && !tipoId" class="eg__invalido">{{
+              t('casaDoHotel.campos.escolha')
+            }}</small>
           </div>
         </div>
       </section>
@@ -216,6 +253,9 @@ async function salvar() {
               :invalid="tentou && !capacidade"
               :disabled="salvando"
             />
+            <small v-if="tentou && !capacidade" class="eg__invalido">{{
+              t('casaDoHotel.campos.obrigatorio')
+            }}</small>
           </div>
           <div class="eg__secao">
             <label class="eg__rotulo" for="ac-porte">{{ t('casaDoHotel.acomodacao.porte') }}</label>
@@ -240,6 +280,7 @@ async function salvar() {
             option-label="rotulo"
             option-value="valor"
             multiple
+            id="ac-especies-campo"
             aria-labelledby="ac-especies"
             :invalid="tentou && !especies.length"
             :disabled="salvando"
@@ -283,6 +324,9 @@ async function salvar() {
               :invalid="tentou && higienizacao === null"
               :disabled="salvando"
             />
+            <small v-if="tentou && higienizacao === null" class="eg__invalido">{{
+              t('casaDoHotel.campos.obrigatorio')
+            }}</small>
           </div>
           <div class="eg__secao">
             <label class="eg__rotulo" for="ac-tarifa">{{
@@ -297,6 +341,9 @@ async function salvar() {
               :invalid="tentou && !tarifaId"
               :disabled="salvando"
             />
+            <small v-if="tentou && !tarifaId" class="eg__invalido">{{
+              t('casaDoHotel.campos.escolha')
+            }}</small>
           </div>
         </div>
         <small class="eg__dica ac__dica">{{ t('casaDoHotel.acomodacao.higienizacaoDica') }}</small>

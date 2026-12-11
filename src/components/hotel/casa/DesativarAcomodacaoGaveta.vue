@@ -4,6 +4,9 @@
  * pede o detalhe. Quem tem `hotel.rotina` desativa (a baia quebrada às 3 da manhã); reativar e
  * apagar são de quem edita a casa. Hospedada agora (`ACOMODACAO_OCUPADA`) ou com reserva por
  * chegar (`ACOMODACAO_COM_RESERVAS`): a mensagem da API diz o que fazer antes.
+ *
+ * Feito, fecha e devolve a acomodação que a API respondeu (`desativada`): a planta muda na hora.
+ * Faltou o motivo ou o detalhe do "outro": o campo fica vermelho, com o texto, e recebe o cursor.
  */
 import Button from 'primevue/button'
 import Select from 'primevue/select'
@@ -21,11 +24,12 @@ import {
   type MotivoDeInativa,
 } from '@/service/parceiro/hotel-casa-service'
 
+import { irAoCampo } from './useAvisosDaCasa'
 import { useRotulosDaCasa } from './useRotulosDaCasa'
 
 const props = defineProps<{ acomodacao: AcomodacaoDaCasa | null }>()
 const aberta = defineModel<boolean>('visible', { default: false })
-const emit = defineEmits<{ desativada: [] }>()
+const emit = defineEmits<{ desativada: [acomodacao: AcomodacaoDaCasa] }>()
 
 const { t } = useI18n()
 const rotulos = useRotulosDaCasa()
@@ -56,10 +60,14 @@ const valido = computed(
 async function desativar() {
   tentou.value = true
   erro.value = ''
-  if (!props.acomodacao || !valido.value) return
+  if (!props.acomodacao) return
+  if (!valido.value) {
+    void irAoCampo(!motivo.value ? 'de-motivo' : 'de-detalhe')
+    return
+  }
   salvando.value = true
   try {
-    await desativarAcomodacao(
+    const parada = await desativarAcomodacao(
       props.acomodacao.id,
       {
         motivo: motivo.value!,
@@ -68,7 +76,7 @@ async function desativar() {
       parceiroQuery(),
     )
     aberta.value = false
-    emit('desativada')
+    emit('desativada', parada)
   } catch (err) {
     erro.value = lerErroDoCadastro(err, t('cadastro.erros.salvar')).mensagem
   } finally {
@@ -96,6 +104,9 @@ async function desativar() {
           :invalid="tentou && !motivo"
           :disabled="salvando"
         />
+        <small v-if="tentou && !motivo" class="eg__invalido">{{
+          t('casaDoHotel.campos.motivo')
+        }}</small>
       </section>
       <section v-if="motivo" class="eg__secao">
         <label class="eg__rotulo" for="de-detalhe">
@@ -110,9 +121,11 @@ async function desativar() {
           :invalid="tentou && motivo === 'OUTRO' && !detalhe.trim()"
           :disabled="salvando"
         />
-        <small v-if="motivo === 'OUTRO'" class="eg__dica">{{
-          t('casaDoHotel.desativar.detalheDica')
-        }}</small>
+        <small
+          v-if="motivo === 'OUTRO'"
+          :class="tentou && !detalhe.trim() ? 'eg__invalido' : 'eg__dica'"
+          >{{ t('casaDoHotel.desativar.detalheDica') }}</small
+        >
       </section>
       <p v-if="erro" class="eg__erro" role="alert">
         <i class="ph ph-warning-circle" aria-hidden="true" />

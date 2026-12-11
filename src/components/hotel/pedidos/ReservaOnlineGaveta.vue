@@ -15,7 +15,7 @@ import InputNumber from 'primevue/inputnumber'
 import SelectButton from 'primevue/selectbutton'
 import Textarea from 'primevue/textarea'
 import ToggleSwitch from 'primevue/toggleswitch'
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import CadastroGaveta from '@/components/cadastro/CadastroGaveta.vue'
@@ -105,10 +105,34 @@ const valido = computed(
     v.tipoIds.length <= TIPOS_ONLINE_MAX,
 )
 
+/** O primeiro campo que falta, na ordem da gaveta: o cursor vai até ele (e a gaveta rola). */
+function primeiroInvalido() {
+  if (v.antecedenciaMinimaHoras === null) return 'ro-antecedencia'
+  if (v.horizonteDias === null) return 'ro-horizonte'
+  if (v.prazoDeRespostaHoras === null) return 'ro-prazo'
+  if (!balcaoValido.value) return HORA.test(v.balcaoAbre) ? 'ro-fecha' : 'ro-abre'
+  return ''
+}
+
+const formulario = ref<HTMLFormElement | null>(null)
+
+async function irAoErro() {
+  await nextTick()
+  const id = primeiroInvalido()
+  const campo = id
+    ? document.getElementById(id)
+    : formulario.value?.querySelector<HTMLElement>('.eg__erro')
+  campo?.scrollIntoView({ block: id ? 'center' : 'nearest', behavior: 'smooth' })
+  if (id) campo?.focus()
+}
+
 async function salvar() {
   tentou.value = true
   erro.value = ''
-  if (!valido.value) return
+  if (!valido.value) {
+    void irAoErro()
+    return
+  }
   salvando.value = true
   try {
     const salva = await salvarReservaOnline(
@@ -132,6 +156,7 @@ async function salvar() {
     emit('salva', salva)
   } catch (err) {
     erro.value = lerErroDoCadastro(err, t('cadastro.erros.salvar')).mensagem
+    void irAoErro()
   } finally {
     salvando.value = false
   }
@@ -147,7 +172,7 @@ const desligado = computed(() => !props.podeSalvar || salvando.value)
     icone="ph ph-sliders-horizontal"
     largura="38rem"
   >
-    <form id="reserva-online" class="eg" novalidate @submit.prevent="salvar">
+    <form id="reserva-online" ref="formulario" class="eg" novalidate @submit.prevent="salvar">
       <p v-if="!configuracao.perfilPublicado" class="eg__aviso">
         <i class="ph ph-warning" aria-hidden="true" />
         <span>{{ t('pedidosDoHotel.config.semPagina') }}</span>

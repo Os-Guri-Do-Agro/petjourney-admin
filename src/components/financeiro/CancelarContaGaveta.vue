@@ -66,7 +66,11 @@ async function cancelar() {
   erro.value = ''
   dica.value = ''
   notaQueSegura.value = null
-  if (tamanho.value < MOTIVO_DO_CANCELAMENTO_MIN) return
+  if (tamanho.value < MOTIVO_DO_CANCELAMENTO_MIN) {
+    /* O motivo curto fica vermelho com a frase embaixo; o cursor vai para ele. */
+    document.getElementById('cn-motivo')?.focus()
+    return
+  }
 
   salvando.value = true
 

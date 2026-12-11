@@ -3,14 +3,16 @@
  * As tabelas de preço (E7-01, guia e7 4): a diária por porte e o segundo animal, com quantas
  * acomodações usam cada uma. Só quem vê dinheiro (`hotel.valores`) chega aqui. Apagar só a que
  * nenhuma acomodação usa (`TARIFA_EM_USO`).
+ *
+ * Cada ação devolve a mudança feita com a resposta da API (a lista muda junto com o fim do
+ * carregando do botão) e avisa o que aconteceu; o erro vem no aviso, com a frase da API.
  */
 import Button from 'primevue/button'
-import { useToast } from 'primevue/usetoast'
 import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
-import { lerErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
+import UiAtualizando from '@/components/ui/UiAtualizando.vue'
 import UiVazioIlustrado from '@/components/ui/UiVazioIlustrado.vue'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import {
@@ -20,19 +22,20 @@ import {
   type TarifaDaCasa,
 } from '@/service/parceiro/hotel-casa-service'
 
+import { salvarNaCasa, tirarDaCasa, type MudancaDaCasa } from './mudancas-da-casa'
 import TarifaGaveta from './TarifaGaveta.vue'
+import { useAvisosDaCasa } from './useAvisosDaCasa'
 import { useRotulosDaCasa } from './useRotulosDaCasa'
 import './casa.css'
 
 const props = defineProps<{ casa: CasaDoHotel; podeEditar: boolean }>()
-const emit = defineEmits<{ mudou: [] }>()
+const emit = defineEmits<{ mudou: [mudanca?: MudancaDaCasa] }>()
 
 const { t } = useI18n()
 const rotulos = useRotulosDaCasa()
-const toast = useToast()
+const { avisar, avisarErro } = useAvisosDaCasa()
 const { parceiroQuery } = useParceiroPortal()
 
-const erro = ref('')
 const mexendo = ref<string | null>(null)
 
 function precos(tarifa: TarifaDaCasa) {
@@ -45,20 +48,15 @@ function precos(tarifa: TarifaDaCasa) {
 }
 
 async function apagar(tarifa: TarifaDaCasa) {
-  erro.value = ''
   mexendo.value = tarifa.id
   try {
     await apagarTarifa(tarifa.id, parceiroQuery())
-    toast.add({
-      severity: 'success',
-      summary: t('casaDoHotel.apagado', { nome: tarifa.nome }),
-      life: 3000,
-    })
+    emit('mudou', tirarDaCasa('tarifas', tarifa.id))
+    avisar(t('casaDoHotel.avisos.tarifaApagada', { nome: tarifa.nome }))
   } catch (err) {
-    erro.value = lerErroDoCadastro(err, t('cadastro.erros.salvar')).mensagem
+    avisarErro(err)
   } finally {
     mexendo.value = null
-    emit('mudou')
   }
 }
 
@@ -68,6 +66,15 @@ const emEdicao = ref<TarifaDaCasa | null>(null)
 function abrir(tarifa: TarifaDaCasa | null) {
   emEdicao.value = tarifa
   aberta.value = true
+}
+
+function aoSalvar(tarifa: TarifaDaCasa) {
+  emit('mudou', salvarNaCasa('tarifas', tarifa))
+  avisar(
+    emEdicao.value
+      ? t('casaDoHotel.avisos.tarifaSalva', { nome: tarifa.nome })
+      : t('casaDoHotel.avisos.tarifaCriada', { nome: tarifa.nome }),
+  )
 }
 
 const noLimite = () => (props.casa.tarifas?.length ?? 0) >= props.casa.limites.tarifas
@@ -107,7 +114,6 @@ onMounted(() => {
       />
     </header>
 
-    <p v-if="erro" class="ca__erro" role="alert">{{ erro }}</p>
     <p v-if="(props.casa.tarifas?.length ?? 0) >= props.casa.limites.tarifas" class="ca__nota">
       {{ t('casaDoHotel.tarifa.noLimite', { limite: props.casa.limites.tarifas }) }}
     </p>
@@ -127,53 +133,55 @@ onMounted(() => {
       </template>
     </UiVazioIlustrado>
 
-    <ul v-else class="ui-lista">
-      <li v-for="tarifa in props.casa.tarifas" :key="tarifa.id" class="ui-linha">
-        <span class="ui-linha__texto">
-          <strong class="ui-linha__titulo">{{ tarifa.nome }}</strong>
-          <span class="ui-linha__meta">{{ precos(tarifa) }}</span>
-          <span class="ui-linha__meta">{{
-            t(
-              'casaDoHotel.tarifa.usos',
-              { total: tarifa.quantidadeDeAcomodacoes },
-              tarifa.quantidadeDeAcomodacoes,
-            )
-          }}</span>
-        </span>
-        <span v-if="podeEditar" class="ui-linha__fim ca__acoes">
-          <Button
-            type="button"
-            size="small"
-            severity="secondary"
-            outlined
-            icon="ph ph-pencil-simple"
-            :aria-label="t('casaDoHotel.planta.editarDe', { nome: tarifa.nome })"
-            @click="abrir(tarifa)"
-          />
-          <Button
-            type="button"
-            size="small"
-            severity="secondary"
-            outlined
-            icon="ph ph-trash"
-            :aria-label="t('casaDoHotel.planta.apagarDe', { nome: tarifa.nome })"
-            :title="
-              tarifa.quantidadeDeAcomodacoes
-                ? t(
-                    'casaDoHotel.tarifa.emUso',
-                    { total: tarifa.quantidadeDeAcomodacoes },
-                    tarifa.quantidadeDeAcomodacoes,
-                  )
-                : undefined
-            "
-            :disabled="tarifa.quantidadeDeAcomodacoes > 0 || mexendo !== null"
-            :loading="mexendo === tarifa.id"
-            @click="apagar(tarifa)"
-          />
-        </span>
-      </li>
-    </ul>
+    <UiAtualizando v-else :ativo="mexendo !== null">
+      <ul class="ui-lista">
+        <li v-for="tarifa in props.casa.tarifas" :key="tarifa.id" class="ui-linha" data-tarifa>
+          <span class="ui-linha__texto">
+            <strong class="ui-linha__titulo">{{ tarifa.nome }}</strong>
+            <span class="ui-linha__meta">{{ precos(tarifa) }}</span>
+            <span class="ui-linha__meta">{{
+              t(
+                'casaDoHotel.tarifa.usos',
+                { total: tarifa.quantidadeDeAcomodacoes },
+                tarifa.quantidadeDeAcomodacoes,
+              )
+            }}</span>
+          </span>
+          <span v-if="podeEditar" class="ui-linha__fim ca__acoes">
+            <Button
+              type="button"
+              size="small"
+              severity="secondary"
+              outlined
+              icon="ph ph-pencil-simple"
+              :aria-label="t('casaDoHotel.planta.editarDe', { nome: tarifa.nome })"
+              @click="abrir(tarifa)"
+            />
+            <Button
+              type="button"
+              size="small"
+              severity="secondary"
+              outlined
+              icon="ph ph-trash"
+              :aria-label="t('casaDoHotel.planta.apagarDe', { nome: tarifa.nome })"
+              :title="
+                tarifa.quantidadeDeAcomodacoes
+                  ? t(
+                      'casaDoHotel.tarifa.emUso',
+                      { total: tarifa.quantidadeDeAcomodacoes },
+                      tarifa.quantidadeDeAcomodacoes,
+                    )
+                  : undefined
+              "
+              :disabled="tarifa.quantidadeDeAcomodacoes > 0 || mexendo !== null"
+              :loading="mexendo === tarifa.id"
+              @click="apagar(tarifa)"
+            />
+          </span>
+        </li>
+      </ul>
+    </UiAtualizando>
 
-    <TarifaGaveta v-model:visible="aberta" :tarifa="emEdicao" @salvo="emit('mudou')" />
+    <TarifaGaveta v-model:visible="aberta" :tarifa="emEdicao" @salvo="aoSalvar" />
   </section>
 </template>

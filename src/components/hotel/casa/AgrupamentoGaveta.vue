@@ -3,11 +3,14 @@
  * Criar ou editar um corredor (bloco) ou um tipo de acomodação (E7-01, guia e7 3): o nome é da
  * casa ("Ala A", "Suíte"), o desenho ela escolhe entre os nove. Nome único na casa ignorando caixa,
  * acento e espaços das pontas: a API diz `NOME_EM_USO`, e o aviso fica no campo.
+ *
+ * Salvo, a gaveta fecha e devolve o que a API respondeu (`salvo`): a lista muda na hora. Nome
+ * faltando fica vermelho com a frase embaixo, e o cursor vai para ele.
  */
 import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
 import SelectButton from 'primevue/selectbutton'
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import CadastroGaveta from '@/components/cadastro/CadastroGaveta.vue'
@@ -32,7 +35,7 @@ const props = defineProps<{
   item: BlocoDaCasa | TipoDaCasa | null
 }>()
 const aberta = defineModel<boolean>('visible', { default: false })
-const emit = defineEmits<{ salvo: [] }>()
+const emit = defineEmits<{ salvo: [item: BlocoDaCasa | TipoDaCasa] }>()
 
 const { t } = useI18n()
 const rotulos = useRotulosDaCasa()
@@ -65,22 +68,33 @@ const opcoes = computed(() =>
   ICONES_DA_CASA.map((valor) => ({ valor, rotulo: rotulos.desenho(valor) })),
 )
 
+async function focarNome() {
+  await nextTick()
+  document.getElementById('ag-nome')?.focus()
+}
+
 async function salvar() {
   tentou.value = true
   erro.value = ''
   erroNoNome.value = ''
-  if (!nomeValido.value) return
+  if (!nomeValido.value) {
+    void focarNome()
+    return
+  }
   salvando.value = true
   try {
     const corpo = { nome: nome.value.trim(), icone: icone.value }
-    if (props.item) await editarAgrupamento(props.qual, props.item.id, corpo, parceiroQuery())
-    else await criarAgrupamento(props.qual, corpo, parceiroQuery())
+    const salvo = props.item
+      ? await editarAgrupamento(props.qual, props.item.id, corpo, parceiroQuery())
+      : await criarAgrupamento(props.qual, corpo, parceiroQuery())
     aberta.value = false
-    emit('salvo')
+    emit('salvo', salvo)
   } catch (err) {
     const lido = lerErroDoCadastro(err, t('cadastro.erros.salvar'))
-    if (lido.codigo === 'NOME_EM_USO') erroNoNome.value = lido.mensagem
-    else erro.value = lido.mensagem
+    if (lido.codigo === 'NOME_EM_USO') {
+      erroNoNome.value = lido.mensagem
+      void focarNome()
+    } else erro.value = lido.mensagem
   } finally {
     salvando.value = false
   }
@@ -105,6 +119,9 @@ async function salvar() {
           :disabled="salvando"
         />
         <small v-if="erroNoNome" class="eg__invalido">{{ erroNoNome }}</small>
+        <small v-else-if="tentou && !nomeValido" class="eg__invalido">{{
+          t('casaDoHotel.campos.nome', { max: NOME_MAX })
+        }}</small>
         <small v-else class="eg__dica">{{ t(`casaDoHotel.${chave}.nomeExplica`) }}</small>
       </section>
 

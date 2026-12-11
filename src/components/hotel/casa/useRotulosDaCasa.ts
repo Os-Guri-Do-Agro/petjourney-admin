@@ -10,6 +10,7 @@ import type {
   IconeDaCasa,
   KindDeExigencia,
   KindDeServico,
+  KindDeServicoComOutro,
   MotivoDeInativa,
   PorteDaCasa,
   RecursoDaCasa,
@@ -92,4 +93,28 @@ export function useRotulosDaCasa() {
     data,
     intl,
   }
+}
+
+/** O desenho de cada tipo de serviço (a escolha do tipo e a lista mostram o mesmo). */
+export const ICONE_DO_SERVICO: Record<KindDeServicoComOutro, string> = {
+  BANHO: 'ph ph-bathtub',
+  TOSA: 'ph ph-scissors',
+  PASSEIO_EXTRA: 'ph ph-person-simple-walk',
+  RECREACAO_INDIVIDUAL: 'ph ph-tennis-ball',
+  TRANSPORTE: 'ph ph-car',
+  ADESTRAMENTO: 'ph ph-graduation-cap',
+  MEDICACAO_ASSISTIDA: 'ph ph-pill',
+  OUTRO: 'ph ph-tag',
+}
+
+/**
+ * O nome do serviço na tela: o tipo fixo traduzido; o `OUTRO` (B7) com o nome que a casa
+ * escreveu, em qualquer idioma.
+ */
+export function useNomeDoServico() {
+  const { t } = useI18n()
+  return (servico: { kind: KindDeServicoComOutro; nome?: string | null }) =>
+    servico.kind === 'OUTRO'
+      ? servico.nome?.trim() || t('casaDoHotel.servicoKind.OUTRO')
+      : t(`casaDoHotel.servicoKind.${servico.kind}`)
 }

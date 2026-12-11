@@ -7,13 +7,16 @@
  * O corredor sobe, desce, muda de nome e sai (sem acomodação dentro; o último também pode sair).
  * A acomodação abre a gaveta, sai de operação (quem cuida da rotina também), volta e é apagada só
  * se nunca recebeu hóspede nem teve reserva (`podeApagar`).
+ *
+ * Cada ação devolve a mudança feita com a resposta da API (a planta muda junto com o fim do
+ * carregando do botão; teste do hotel, 1.1) e avisa o que aconteceu; o erro vem no aviso, com a
+ * frase da API. Subir e descer deslizam o corredor para o lugar novo.
  */
 import Button from 'primevue/button'
-import { useToast } from 'primevue/usetoast'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { lerErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
+import UiAtualizando from '@/components/ui/UiAtualizando.vue'
 import type { PassoDoGuia } from '@/components/ui/UiPassos.vue'
 import UiVazioIlustrado from '@/components/ui/UiVazioIlustrado.vue'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
@@ -30,7 +33,10 @@ import {
 import AcomodacaoGaveta from './AcomodacaoGaveta.vue'
 import AgrupamentoGaveta from './AgrupamentoGaveta.vue'
 import DesativarAcomodacaoGaveta from './DesativarAcomodacaoGaveta.vue'
+import { ordenarNaCasa, salvarNaCasa, tirarDaCasa, type MudancaDaCasa } from './mudancas-da-casa'
+import { useAvisosDaCasa } from './useAvisosDaCasa'
 import { ICONE_DA_CASA, useRotulosDaCasa } from './useRotulosDaCasa'
+import './casa.css'
 
 const props = defineProps<{
   casa: CasaDoHotel
@@ -39,15 +45,16 @@ const props = defineProps<{
   /** Tirar de operação: quem edita ou quem cuida da rotina (`hotel.rotina`). */
   podeDesativar: boolean
 }>()
-const emit = defineEmits<{ mudou: [] }>()
+const emit = defineEmits<{ mudou: [mudanca?: MudancaDaCasa] }>()
 
 const { t } = useI18n()
 const rotulos = useRotulosDaCasa()
-const toast = useToast()
+const { avisar, avisarErro } = useAvisosDaCasa()
 const { parceiroQuery } = useParceiroPortal()
 
-const erro = ref('')
+/** O botão clicado (`id:acao`): só ele carrega; os outros esperam. */
 const mexendo = ref<string | null>(null)
+const ocupado = (chave: string) => mexendo.value !== null && mexendo.value !== chave
 
 const porBloco = computed(() =>
   props.casa.blocos.map((bloco) => {
@@ -155,28 +162,58 @@ function inativa(a: AcomodacaoDaCasa) {
     .join(' · ')
 }
 
-function falhou(err: unknown) {
-  erro.value = lerErroDoCadastro(err, t('cadastro.erros.salvar')).mensagem
-}
-
-async function fazer(id: string, acao: () => Promise<unknown>, apagado?: string) {
-  erro.value = ''
-  mexendo.value = id
+/** Faz a ação do botão `chave`; o que ela devolve (a mudança e o aviso) entra na hora. */
+async function fazer(
+  chave: string,
+  acao: () => Promise<{ mudanca: MudancaDaCasa; aviso?: string }>,
+) {
+  mexendo.value = chave
   try {
-    await acao()
-    if (apagado)
-      toast.add({
-        severity: 'success',
-        summary: t('casaDoHotel.apagado', { nome: apagado }),
-        life: 3000,
-      })
-    emit('mudou')
+    const { mudanca, aviso } = await acao()
+    emit('mudou', mudanca)
+    if (aviso) avisar(aviso)
   } catch (err) {
-    falhou(err)
-    emit('mudou')
+    avisarErro(err)
   } finally {
     mexendo.value = null
   }
+}
+
+function moverBloco(bloco: BlocoDaCasa, direcao: 'SOBE' | 'DESCE') {
+  void fazer(`${bloco.id}:${direcao}`, async () => {
+    const { itens } = await moverAgrupamento('blocos', bloco.id, direcao, parceiroQuery())
+    return { mudanca: ordenarNaCasa('blocos', itens) }
+  })
+}
+
+function apagarBloco(bloco: BlocoDaCasa) {
+  void fazer(`${bloco.id}:APAGAR`, async () => {
+    await apagarAgrupamento('blocos', bloco.id, parceiroQuery())
+    return {
+      mudanca: tirarDaCasa('blocos', bloco.id),
+      aviso: t('casaDoHotel.avisos.corredorApagado', { nome: bloco.nome }),
+    }
+  })
+}
+
+function apagarUma(a: AcomodacaoDaCasa) {
+  void fazer(`${a.id}:APAGAR`, async () => {
+    await apagarAcomodacao(a.id, parceiroQuery())
+    return {
+      mudanca: tirarDaCasa('acomodacoes', a.id),
+      aviso: t('casaDoHotel.avisos.acomodacaoApagada', { nome: a.nome }),
+    }
+  })
+}
+
+function reativar(a: AcomodacaoDaCasa) {
+  void fazer(`${a.id}:REATIVAR`, async () => {
+    const voltou = await reativarAcomodacao(a.id, parceiroQuery())
+    return {
+      mudanca: salvarNaCasa('acomodacoes', voltou),
+      aviso: t('casaDoHotel.avisos.acomodacaoVoltou', { nome: voltou.nome }),
+    }
+  })
 }
 
 /* --------------------------------------------------------------------------- gavetas */
@@ -189,6 +226,15 @@ function abrirBloco(bloco: BlocoDaCasa | null) {
   blocoAberto.value = true
 }
 
+function aoSalvarBloco(bloco: BlocoDaCasa) {
+  emit('mudou', salvarNaCasa('blocos', bloco))
+  avisar(
+    blocoEmEdicao.value
+      ? t('casaDoHotel.avisos.corredorSalvo', { nome: bloco.nome })
+      : t('casaDoHotel.avisos.corredorCriado', { nome: bloco.nome }),
+  )
+}
+
 const acomodacaoAberta = ref(false)
 const acomodacaoEmEdicao = ref<AcomodacaoDaCasa | null>(null)
 const blocoInicial = ref<string | null>(null)
@@ -199,12 +245,26 @@ function abrirAcomodacao(a: AcomodacaoDaCasa | null, bloco: string | null = null
   acomodacaoAberta.value = true
 }
 
+function aoSalvarAcomodacao(a: AcomodacaoDaCasa) {
+  emit('mudou', salvarNaCasa('acomodacoes', a))
+  avisar(
+    acomodacaoEmEdicao.value
+      ? t('casaDoHotel.avisos.acomodacaoSalva', { nome: a.nome })
+      : t('casaDoHotel.avisos.acomodacaoCriada', { nome: a.nome }),
+  )
+}
+
 const desativarAberta = ref(false)
 const paraDesativar = ref<AcomodacaoDaCasa | null>(null)
 
 function abrirDesativar(a: AcomodacaoDaCasa) {
   paraDesativar.value = a
   desativarAberta.value = true
+}
+
+function aoDesativar(a: AcomodacaoDaCasa) {
+  emit('mudou', salvarNaCasa('acomodacoes', a))
+  avisar(t('casaDoHotel.avisos.acomodacaoParou', { nome: a.nome }))
 }
 </script>
 
@@ -229,7 +289,6 @@ function abrirDesativar(a: AcomodacaoDaCasa) {
       />
     </div>
 
-    <p v-if="erro" class="pl__erro" role="alert">{{ erro }}</p>
     <p
       v-if="
         podeEditar && casa.blocos.length && (!casa.tipos.length || !(casa.tarifas?.length ?? 0))
@@ -255,184 +314,182 @@ function abrirDesativar(a: AcomodacaoDaCasa) {
       :passos="passosDaCasa"
     />
 
-    <section
-      v-for="(grupo, indice) in porBloco"
-      :key="grupo.bloco.id"
-      class="ui-folha ui-cartao"
-      :aria-labelledby="`bloco-${grupo.bloco.id}`"
-    >
-      <header class="ui-cartao__cabeca">
-        <span class="ui-ladrilho" aria-hidden="true"
-          ><i :class="ICONE_DA_CASA[grupo.bloco.icone]"
-        /></span>
-        <span class="ui-cartao__titulos">
-          <h2 :id="`bloco-${grupo.bloco.id}`" class="ui-cartao__titulo">{{ grupo.bloco.nome }}</h2>
-          <p class="ui-cartao__descricao">
-            {{
-              grupo.ativas
-                ? t('casaDoHotel.planta.ocupadas', {
-                    ocupadas: grupo.ocupadas,
-                    ativas: grupo.ativas,
-                  })
-                : grupo.acomodacoes.length
-                  ? t('casaDoHotel.resumo.paradas', { total: grupo.acomodacoes.length })
-                  : t('casaDoHotel.planta.semAcomodacao')
-            }}
-          </p>
-        </span>
-        <span v-if="podeEditar" class="ui-cartao__acoes pl__acoes-do-bloco">
-          <Button
-            type="button"
-            size="small"
-            severity="secondary"
-            outlined
-            icon="ph ph-arrow-up"
-            :aria-label="t('casaDoHotel.planta.subir', { nome: grupo.bloco.nome })"
-            :disabled="indice === 0 || mexendo !== null"
-            @click="
-              fazer(grupo.bloco.id, () =>
-                moverAgrupamento('blocos', grupo.bloco.id, 'SOBE', parceiroQuery()),
-              )
-            "
-          />
-          <Button
-            type="button"
-            size="small"
-            severity="secondary"
-            outlined
-            icon="ph ph-arrow-down"
-            :aria-label="t('casaDoHotel.planta.descer', { nome: grupo.bloco.nome })"
-            :disabled="indice === porBloco.length - 1 || mexendo !== null"
-            @click="
-              fazer(grupo.bloco.id, () =>
-                moverAgrupamento('blocos', grupo.bloco.id, 'DESCE', parceiroQuery()),
-              )
-            "
-          />
-          <Button
-            type="button"
-            size="small"
-            severity="secondary"
-            outlined
-            icon="ph ph-pencil-simple"
-            :aria-label="t('casaDoHotel.planta.editarDe', { nome: grupo.bloco.nome })"
-            @click="abrirBloco(grupo.bloco)"
-          />
-          <Button
-            type="button"
-            size="small"
-            severity="secondary"
-            outlined
-            icon="ph ph-trash"
-            :aria-label="t('casaDoHotel.planta.apagarDe', { nome: grupo.bloco.nome })"
-            :title="
-              grupo.bloco.quantidadeDeAcomodacoes
-                ? t(
-                    'casaDoHotel.planta.blocoEmUso',
-                    { total: grupo.bloco.quantidadeDeAcomodacoes },
-                    grupo.bloco.quantidadeDeAcomodacoes,
-                  )
-                : undefined
-            "
-            :disabled="grupo.bloco.quantidadeDeAcomodacoes > 0 || mexendo !== null"
-            :loading="mexendo === grupo.bloco.id"
-            @click="
-              fazer(
-                grupo.bloco.id,
-                () => apagarAgrupamento('blocos', grupo.bloco.id, parceiroQuery()),
-                grupo.bloco.nome,
-              )
-            "
-          />
-        </span>
-      </header>
-
-      <ul v-if="grupo.acomodacoes.length" class="ui-lista">
-        <li
-          v-for="a in grupo.acomodacoes"
-          :key="a.id"
-          class="ui-linha"
-          :class="{ pl__inativa: !a.ativa }"
+    <UiAtualizando v-if="porBloco.length" :ativo="mexendo !== null">
+      <TransitionGroup tag="div" name="ca-mover" class="pl__blocos">
+        <section
+          v-for="(grupo, indice) in porBloco"
+          :key="grupo.bloco.id"
+          class="ui-folha ui-cartao"
+          :aria-labelledby="`bloco-${grupo.bloco.id}`"
+          data-corredor
         >
-          <span class="ui-linha__texto">
-            <span class="pl__nome">
-              <strong class="ui-linha__titulo">{{ a.nome }}</strong>
-              <span v-if="!a.ativa" class="ui-selo ui-selo--atencao">{{
-                t('casaDoHotel.planta.foraDeOperacao')
-              }}</span>
-              <span v-else-if="a.ocupadaAgora" class="ui-selo">{{
-                t('casaDoHotel.planta.ocupada')
-              }}</span>
+          <header class="ui-cartao__cabeca">
+            <span class="ui-ladrilho" aria-hidden="true"
+              ><i :class="ICONE_DA_CASA[grupo.bloco.icone]"
+            /></span>
+            <span class="ui-cartao__titulos">
+              <h2 :id="`bloco-${grupo.bloco.id}`" class="ui-cartao__titulo">
+                {{ grupo.bloco.nome }}
+              </h2>
+              <p class="ui-cartao__descricao">
+                {{
+                  grupo.ativas
+                    ? t('casaDoHotel.planta.ocupadas', {
+                        ocupadas: grupo.ocupadas,
+                        ativas: grupo.ativas,
+                      })
+                    : grupo.acomodacoes.length
+                      ? t('casaDoHotel.resumo.paradas', { total: grupo.acomodacoes.length })
+                      : t('casaDoHotel.planta.semAcomodacao')
+                }}
+              </p>
             </span>
-            <span class="ui-linha__meta">{{ meta(a) }}</span>
-            <span v-if="!a.ativa" class="ui-linha__meta">{{ inativa(a) }}</span>
-          </span>
-          <span v-if="podeEditar || podeDesativar" class="ui-linha__fim pl__acoes-da-linha">
-            <Button
-              v-if="podeEditar"
-              type="button"
-              size="small"
-              severity="secondary"
-              outlined
-              icon="ph ph-pencil-simple"
-              :aria-label="t('casaDoHotel.planta.editarDe', { nome: a.nome })"
-              @click="abrirAcomodacao(a)"
-            />
-            <Button
-              v-if="podeEditar && a.podeApagar"
-              type="button"
-              size="small"
-              severity="secondary"
-              outlined
-              icon="ph ph-trash"
-              :aria-label="t('casaDoHotel.planta.apagarDe', { nome: a.nome })"
-              :loading="mexendo === a.id"
-              :disabled="mexendo !== null"
-              @click="fazer(a.id, () => apagarAcomodacao(a.id, parceiroQuery()), a.nome)"
-            />
-            <Button
-              v-if="a.ativa && podeDesativar"
-              type="button"
-              size="small"
-              severity="secondary"
-              outlined
-              :label="t('casaDoHotel.planta.desativar')"
-              @click="abrirDesativar(a)"
-            />
-            <Button
-              v-else-if="!a.ativa && podeEditar"
-              type="button"
-              size="small"
-              severity="secondary"
-              outlined
-              icon="ph ph-arrow-counter-clockwise"
-              :label="t('casaDoHotel.planta.reativar')"
-              :loading="mexendo === a.id"
-              :disabled="mexendo !== null"
-              @click="fazer(a.id, () => reativarAcomodacao(a.id, parceiroQuery()))"
-            />
-          </span>
-        </li>
-      </ul>
-    </section>
+            <span v-if="podeEditar" class="ui-cartao__acoes pl__acoes-do-bloco">
+              <Button
+                type="button"
+                size="small"
+                severity="secondary"
+                outlined
+                icon="ph ph-arrow-up"
+                :aria-label="t('casaDoHotel.planta.subir', { nome: grupo.bloco.nome })"
+                :loading="mexendo === `${grupo.bloco.id}:SOBE`"
+                :disabled="indice === 0 || ocupado(`${grupo.bloco.id}:SOBE`)"
+                @click="moverBloco(grupo.bloco, 'SOBE')"
+              />
+              <Button
+                type="button"
+                size="small"
+                severity="secondary"
+                outlined
+                icon="ph ph-arrow-down"
+                :aria-label="t('casaDoHotel.planta.descer', { nome: grupo.bloco.nome })"
+                :loading="mexendo === `${grupo.bloco.id}:DESCE`"
+                :disabled="indice === porBloco.length - 1 || ocupado(`${grupo.bloco.id}:DESCE`)"
+                @click="moverBloco(grupo.bloco, 'DESCE')"
+              />
+              <Button
+                type="button"
+                size="small"
+                severity="secondary"
+                outlined
+                icon="ph ph-pencil-simple"
+                :aria-label="t('casaDoHotel.planta.editarDe', { nome: grupo.bloco.nome })"
+                @click="abrirBloco(grupo.bloco)"
+              />
+              <Button
+                type="button"
+                size="small"
+                severity="secondary"
+                outlined
+                icon="ph ph-trash"
+                :aria-label="t('casaDoHotel.planta.apagarDe', { nome: grupo.bloco.nome })"
+                :title="
+                  grupo.bloco.quantidadeDeAcomodacoes
+                    ? t(
+                        'casaDoHotel.planta.blocoEmUso',
+                        { total: grupo.bloco.quantidadeDeAcomodacoes },
+                        grupo.bloco.quantidadeDeAcomodacoes,
+                      )
+                    : undefined
+                "
+                :disabled="
+                  grupo.bloco.quantidadeDeAcomodacoes > 0 || ocupado(`${grupo.bloco.id}:APAGAR`)
+                "
+                :loading="mexendo === `${grupo.bloco.id}:APAGAR`"
+                @click="apagarBloco(grupo.bloco)"
+              />
+            </span>
+          </header>
+
+          <ul v-if="grupo.acomodacoes.length" class="ui-lista">
+            <li
+              v-for="a in grupo.acomodacoes"
+              :key="a.id"
+              class="ui-linha"
+              :class="{ pl__inativa: !a.ativa }"
+            >
+              <span class="ui-linha__texto">
+                <span class="pl__nome">
+                  <strong class="ui-linha__titulo">{{ a.nome }}</strong>
+                  <span v-if="!a.ativa" class="ui-selo ui-selo--atencao">{{
+                    t('casaDoHotel.planta.foraDeOperacao')
+                  }}</span>
+                  <span v-else-if="a.ocupadaAgora" class="ui-selo">{{
+                    t('casaDoHotel.planta.ocupada')
+                  }}</span>
+                </span>
+                <span class="ui-linha__meta">{{ meta(a) }}</span>
+                <span v-if="!a.ativa" class="ui-linha__meta">{{ inativa(a) }}</span>
+              </span>
+              <span v-if="podeEditar || podeDesativar" class="ui-linha__fim pl__acoes-da-linha">
+                <Button
+                  v-if="podeEditar"
+                  type="button"
+                  size="small"
+                  severity="secondary"
+                  outlined
+                  icon="ph ph-pencil-simple"
+                  :aria-label="t('casaDoHotel.planta.editarDe', { nome: a.nome })"
+                  @click="abrirAcomodacao(a)"
+                />
+                <Button
+                  v-if="podeEditar && a.podeApagar"
+                  type="button"
+                  size="small"
+                  severity="secondary"
+                  outlined
+                  icon="ph ph-trash"
+                  :aria-label="t('casaDoHotel.planta.apagarDe', { nome: a.nome })"
+                  :loading="mexendo === `${a.id}:APAGAR`"
+                  :disabled="ocupado(`${a.id}:APAGAR`)"
+                  @click="apagarUma(a)"
+                />
+                <Button
+                  v-if="a.ativa && podeDesativar"
+                  type="button"
+                  size="small"
+                  severity="secondary"
+                  outlined
+                  :label="t('casaDoHotel.planta.desativar')"
+                  @click="abrirDesativar(a)"
+                />
+                <Button
+                  v-else-if="!a.ativa && podeEditar"
+                  type="button"
+                  size="small"
+                  severity="secondary"
+                  outlined
+                  icon="ph ph-arrow-counter-clockwise"
+                  :label="t('casaDoHotel.planta.reativar')"
+                  :loading="mexendo === `${a.id}:REATIVAR`"
+                  :disabled="ocupado(`${a.id}:REATIVAR`)"
+                  data-reativar
+                  @click="reativar(a)"
+                />
+              </span>
+            </li>
+          </ul>
+        </section>
+      </TransitionGroup>
+    </UiAtualizando>
 
     <AgrupamentoGaveta
       v-model:visible="blocoAberto"
       qual="blocos"
       :item="blocoEmEdicao"
-      @salvo="emit('mudou')"
+      @salvo="(item) => aoSalvarBloco(item as BlocoDaCasa)"
     />
     <AcomodacaoGaveta
       v-model:visible="acomodacaoAberta"
       :casa="casa"
       :acomodacao="acomodacaoEmEdicao"
       :bloco-inicial="blocoInicial"
-      @salvo="emit('mudou')"
+      @salvo="aoSalvarAcomodacao"
     />
     <DesativarAcomodacaoGaveta
       v-model:visible="desativarAberta"
       :acomodacao="paraDesativar"
-      @desativada="emit('mudou')"
+      @desativada="aoDesativar"
     />
   </div>
 </template>
@@ -450,10 +507,9 @@ function abrirDesativar(a: AcomodacaoDaCasa) {
   gap: 10px;
 }
 
-.pl__erro {
-  margin: 0;
-  color: var(--risco-tinta);
-  font-size: 13.5px;
+.pl__blocos {
+  display: grid;
+  gap: 20px;
 }
 
 .pl__nota {

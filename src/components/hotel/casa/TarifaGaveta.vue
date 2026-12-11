@@ -3,6 +3,10 @@
  * Uma tabela de preço (E7-01, guia e7 4): a diária de cada porte, em reais na tela e em centavos
  * no corpo, e o percentual do segundo animal da mesma casa. Mudar a tabela em uso vale para os
  * orçamentos novos (a reserva congela o dela). Criar aceita o duplo toque (Idempotency-Key).
+ *
+ * Salva, fecha e devolve a tabela que a API respondeu (`salvo`): a lista muda na hora. Faltou um
+ * campo: ele fica vermelho, com o texto embaixo, e o cursor vai até ele. O erro da API fica escrito
+ * aqui dentro (o aviso do portal taparia o X da gaveta).
  */
 import Button from 'primevue/button'
 import InputNumber from 'primevue/inputnumber'
@@ -25,11 +29,12 @@ import {
   type TarifaDaCasa,
 } from '@/service/parceiro/hotel-casa-service'
 
+import { irAoCampo } from './useAvisosDaCasa'
 import { useRotulosDaCasa } from './useRotulosDaCasa'
 
 const props = defineProps<{ tarifa: TarifaDaCasa | null }>()
 const aberta = defineModel<boolean>('visible', { default: false })
-const emit = defineEmits<{ salvo: [] }>()
+const emit = defineEmits<{ salvo: [tarifa: TarifaDaCasa] }>()
 
 const { t } = useI18n()
 const rotulos = useRotulosDaCasa()
@@ -76,11 +81,25 @@ const valido = computed(
     typeof acompanhante.value === 'number',
 )
 
+/** O primeiro campo que falta, na ordem da gaveta. */
+function primeiroInvalido() {
+  if (!nomeValido.value) return 'tf-nome'
+  const porte = PORTES.find((p) => diarias.value[p] === null)
+  if (porte) return `tf-${porte}`
+  if (acompanhante.value === null) return 'tf-acompanhante'
+  return ''
+}
+
+const faltaDiaria = computed(() => tentou.value && PORTES.some((p) => diarias.value[p] === null))
+
 async function salvar() {
   tentou.value = true
   erro.value = ''
   erroNoNome.value = ''
-  if (!valido.value) return
+  if (!valido.value) {
+    void irAoCampo(primeiroInvalido())
+    return
+  }
   const corpo = {
     nome: nome.value.trim(),
     diariaPorPorte: Object.fromEntries(
@@ -90,15 +109,18 @@ async function salvar() {
   }
   salvando.value = true
   try {
-    if (props.tarifa) await editarTarifa(props.tarifa.id, corpo, parceiroQuery())
-    else await criarTarifa(corpo, chaveador.para(corpo), parceiroQuery())
+    const salva = props.tarifa
+      ? await editarTarifa(props.tarifa.id, corpo, parceiroQuery())
+      : await criarTarifa(corpo, chaveador.para(corpo), parceiroQuery())
     chaveador.concluir()
     aberta.value = false
-    emit('salvo')
+    emit('salvo', salva)
   } catch (err) {
     const lido = lerErroDoCadastro(err, t('cadastro.erros.salvar'))
-    if (lido.codigo === 'NOME_EM_USO') erroNoNome.value = lido.mensagem
-    else erro.value = lido.mensagem
+    if (lido.codigo === 'NOME_EM_USO') {
+      erroNoNome.value = lido.mensagem
+      void irAoCampo('tf-nome')
+    } else erro.value = lido.mensagem
   } finally {
     salvando.value = false
   }
@@ -123,6 +145,9 @@ async function salvar() {
           :disabled="salvando"
         />
         <small v-if="erroNoNome" class="eg__invalido">{{ erroNoNome }}</small>
+        <small v-else-if="tentou && !nomeValido" class="eg__invalido">{{
+          t('casaDoHotel.campos.nome', { max: NOME_MAX })
+        }}</small>
       </section>
 
       <section class="eg__grupo">
@@ -143,6 +168,7 @@ async function salvar() {
             />
           </div>
         </div>
+        <small v-if="faltaDiaria" class="eg__invalido">{{ t('casaDoHotel.campos.diarias') }}</small>
       </section>
 
       <section class="eg__secao">
@@ -158,7 +184,10 @@ async function salvar() {
           :invalid="tentou && acompanhante === null"
           :disabled="salvando"
         />
-        <small class="eg__dica">{{ t('casaDoHotel.tarifa.acompanhanteDica') }}</small>
+        <small v-if="tentou && acompanhante === null" class="eg__invalido">{{
+          t('casaDoHotel.campos.percentual')
+        }}</small>
+        <small v-else class="eg__dica">{{ t('casaDoHotel.tarifa.acompanhanteDica') }}</small>
       </section>
 
       <p v-if="tarifa" class="eg__aviso">

@@ -5,6 +5,9 @@
  * espécies (**nenhuma marcada vale para todas**, o contrário da acomodação), a validade (ou não
  * vence) e, nos tipos de vacina, a vacina do catálogo por onde a entrada lê a carteirinha e se
  * aceita a vacina que o responsável lançou no app.
+ *
+ * Salva, fecha e devolve a exigência que a API respondeu (`salvo`): a lista muda na hora. Faltou
+ * um campo: ele fica vermelho, com o texto embaixo, e o cursor vai até ele.
  */
 import Button from 'primevue/button'
 import Checkbox from 'primevue/checkbox'
@@ -29,6 +32,7 @@ import {
   type VacinaParaExigencia,
 } from '@/service/parceiro/hotel-casa-service'
 
+import { irAoCampo } from './useAvisosDaCasa'
 import { useRotulosDaCasa } from './useRotulosDaCasa'
 
 const props = defineProps<{
@@ -37,7 +41,7 @@ const props = defineProps<{
   vacinas: VacinaParaExigencia[]
 }>()
 const aberta = defineModel<boolean>('visible', { default: false })
-const emit = defineEmits<{ salvo: [] }>()
+const emit = defineEmits<{ salvo: [exigencia: ExigenciaDaCasa] }>()
 
 const { t } = useI18n()
 const rotulos = useRotulosDaCasa()
@@ -97,7 +101,10 @@ const opcoesDeVacina = computed(() =>
 async function salvar() {
   tentou.value = true
   erro.value = ''
-  if (!kind.value || (vence.value && meses.value === null)) return
+  if (!kind.value || (vence.value && meses.value === null)) {
+    void irAoCampo(!kind.value ? 'ex-kind' : 'ex-meses')
+    return
+  }
   const comum = {
     bloqueia: bloqueia.value,
     especies: especies.value,
@@ -108,10 +115,11 @@ async function salvar() {
   }
   salvando.value = true
   try {
-    if (props.exigencia) await editarExigencia(props.exigencia.id, comum, parceiroQuery())
-    else await criarExigencia({ kind: kind.value, ...comum }, parceiroQuery())
+    const salva = props.exigencia
+      ? await editarExigencia(props.exigencia.id, comum, parceiroQuery())
+      : await criarExigencia({ kind: kind.value, ...comum }, parceiroQuery())
     aberta.value = false
-    emit('salvo')
+    emit('salvo', salva)
   } catch (err) {
     erro.value = lerErroDoCadastro(err, t('cadastro.erros.salvar')).mensagem
   } finally {
@@ -142,6 +150,9 @@ async function salvar() {
           :invalid="tentou && !kind"
           :disabled="salvando"
         />
+        <small v-if="!exigencia && tentou && !kind" class="eg__invalido">{{
+          t('casaDoHotel.campos.tipoDaExigencia')
+        }}</small>
       </section>
 
       <section class="eg__secao">
@@ -186,6 +197,7 @@ async function salvar() {
         <InputNumber
           v-if="vence"
           v-model="meses"
+          input-id="ex-meses"
           :min="1"
           :max="VALIDADE_MAX_MESES"
           show-buttons
@@ -194,6 +206,9 @@ async function salvar() {
           :disabled="salvando"
           class="ex__meses"
         />
+        <small v-if="vence && tentou && meses === null" class="eg__invalido">{{
+          t('casaDoHotel.campos.meses')
+        }}</small>
       </section>
 
       <template v-if="ehVacina">

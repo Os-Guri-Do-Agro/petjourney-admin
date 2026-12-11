@@ -7,14 +7,17 @@
  * O `PUT` leva a política inteira (os 6 campos). Sem `hotel.valores` a API devolve só os horários,
  * e a tela mostra só eles (quem não vê dinheiro também não edita). A saída não passa do limite da
  * meia diária (`POLITICA_INVALIDA`). Mudar não reescreve reserva: a reserva congela a dela.
+ *
+ * Salva, a política que a API devolveu vai direto para a casa (`salva`) e o aviso diz "Política
+ * salva."; o erro vem no aviso, com a frase da API. Faltou um campo: ele fica vermelho e o cursor
+ * vai para ele.
  */
 import Button from 'primevue/button'
 import InputMask from 'primevue/inputmask'
 import InputNumber from 'primevue/inputnumber'
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { lerErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import {
   CANCELAMENTO_MAX_DIAS,
@@ -22,11 +25,14 @@ import {
   type PoliticaDaCasa,
 } from '@/service/parceiro/hotel-casa-service'
 
+import { useAvisosDaCasa } from './useAvisosDaCasa'
+
 const props = defineProps<{ politica: PoliticaDaCasa; podeEditar: boolean }>()
-const emit = defineEmits<{ salva: [] }>()
+const emit = defineEmits<{ salva: [politica: PoliticaDaCasa] }>()
 
 const { t } = useI18n()
 const { parceiroQuery } = useParceiroPortal()
+const { avisar, avisarErro } = useAvisosDaCasa()
 
 const valores = reactive({
   horarioDeEntrada: '',
@@ -37,8 +43,6 @@ const valores = reactive({
   cancelamentoSemCustoDias: null as number | null,
 })
 const salvando = ref(false)
-const erro = ref('')
-const recado = ref('')
 const tentou = ref(false)
 
 watch(
@@ -77,14 +81,30 @@ const valido = computed(
     valores.cancelamentoSemCustoDias !== null,
 )
 
+/** O primeiro campo que falta ou está errado, na ordem da tela. */
+function primeiroInvalido() {
+  const horas = ['horarioDeEntrada', 'horarioDeSaida', 'limiteMeiaDiaria'] as const
+  const hora = horas.find((campo) => !horaValida(valores[campo]))
+  if (hora) return `pc-${hora}`
+  if (saidaDepois.value) return 'pc-horarioDeSaida'
+  if (valores.meiaDiariaPercentual === null) return 'pc-meiaPercentual'
+  if (valores.sinalPercentual === null) return 'pc-sinalPercentual'
+  if (valores.cancelamentoSemCustoDias === null) return 'pc-cancelamentoDias'
+  return ''
+}
+
 async function salvar() {
   tentou.value = true
-  erro.value = ''
-  recado.value = ''
-  if (!valido.value) return
+  if (!valido.value) {
+    await nextTick()
+    const campo = document.getElementById(primeiroInvalido())
+    campo?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    campo?.focus()
+    return
+  }
   salvando.value = true
   try {
-    await salvarPolitica(
+    const nova = await salvarPolitica(
       {
         horarioDeEntrada: valores.horarioDeEntrada,
         horarioDeSaida: valores.horarioDeSaida,
@@ -95,10 +115,10 @@ async function salvar() {
       },
       parceiroQuery(),
     )
-    recado.value = t('casaDoHotel.politica.salva')
-    emit('salva')
+    emit('salva', nova)
+    avisar(t('casaDoHotel.politica.salva'))
   } catch (err) {
-    erro.value = lerErroDoCadastro(err, t('cadastro.erros.salvar')).mensagem
+    avisarErro(err)
   } finally {
     salvando.value = false
   }
@@ -241,15 +261,10 @@ const desligado = computed(() => !props.podeEditar || salvando.value)
         </section>
       </template>
 
-      <p v-if="erro" class="eg__erro" role="alert">
-        <i class="ph ph-warning-circle" aria-hidden="true" />
-        <span>{{ erro }}</span>
-      </p>
-
       <footer v-if="podeEditar && veDinheiro" class="pc__pe">
         <p class="pc__nota">
-          <i :class="recado ? 'ph ph-check-circle pc__ok' : 'ph ph-info'" aria-hidden="true" />
-          {{ recado || t('casaDoHotel.politica.naoReescreve') }}
+          <i class="ph ph-info" aria-hidden="true" />
+          {{ t('casaDoHotel.politica.naoReescreve') }}
         </p>
         <Button
           type="submit"
@@ -351,9 +366,5 @@ const desligado = computed(() => !props.podeEditar || salvando.value)
   margin: 0;
   color: var(--tinta-2);
   font-size: 13px;
-}
-
-.pc__ok {
-  color: var(--ok-tinta);
 }
 </style>

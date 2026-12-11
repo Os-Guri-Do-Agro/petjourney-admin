@@ -3,9 +3,11 @@
  * A conta do cliente (PJ-R0S6GP): `/clinica/caixa/conta/:id`.
  *
  * - **O que está na conta:** os itens com o preço da tabela, o animal e o total. Com a conta ABERTA,
- *   a quantidade muda ali mesmo (o total recalcula na hora), "Editar" abre preço, desconto e animal,
- *   e "Tirar" pede confirmação. "Lançar itens" abre a busca na tabela de preços.
- * - **Resumo:** subtotal, descontos, total, recebido e o que falta.
+ *   a quantidade muda ali mesmo sem esperar a API (`useQuantidadesDaConta`: cada clique muda na
+ *   hora, a gravação sai sozinha depois da pausa e o total acompanha), "Editar" abre preço,
+ *   desconto e animal, e "Tirar" pede confirmação. "Lançar itens" abre a busca na tabela de preços.
+ * - **Resumo:** subtotal, descontos, total, recebido e o que falta; embaixo, os botões que
+ *   encerram a conta no mesmo tamanho (receber, Pix, fechar e cancelar).
  * - **Pagamentos:** os que já entraram (o estornado aparece riscado).
  *
  * Conta fechada ou cancelada é só leitura (a API recusa com `COMANDA_NAO_ABERTA`). Outra pessoa
@@ -15,7 +17,7 @@ import Button from 'primevue/button'
 import InputNumber from 'primevue/inputnumber'
 import Skeleton from 'primevue/skeleton'
 import { useToast } from 'primevue/usetoast'
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 
@@ -37,6 +39,12 @@ import {
   nomeDoClienteDaConta,
   useDinheiro,
 } from '@/components/financeiro/regras-do-financeiro'
+import {
+  minimoDaQuantidade,
+  totalEstimadoDaLinha,
+  useQuantidadesDaConta,
+  valoresEstimados,
+} from '@/components/financeiro/useQuantidadesDaConta'
 import { useRotulosDoFinanceiro } from '@/components/financeiro/useRotulosDoFinanceiro'
 import UiPagina from '@/components/ui/UiPagina.vue'
 import UiVazioIlustrado from '@/components/ui/UiVazioIlustrado.vue'
@@ -67,16 +75,28 @@ const conta = ref<ContaDoCliente | null>(null)
 const carregando = ref(true)
 const erro = ref('')
 
+/*
+ * Cada leitura tem o seu número e cada mudança feita daqui (quantidade, tirar item) conta: a
+ * resposta de uma leitura que começou antes de uma mudança não passa por cima do que a tela já
+ * mostra (a conta da API de antes do clique trazia a quantidade velha de volta).
+ */
+let leitura = 0
+let mudancas = 0
+
 async function carregar() {
+  const minha = ++leitura
+  const marca = mudancas
   carregando.value = true
   erro.value = ''
 
   try {
-    conta.value = await obterConta(props.id, parceiroQuery())
+    const lida = await obterConta(props.id, parceiroQuery())
+    if (minha === leitura && (marca === mudancas || !conta.value)) conta.value = lida
   } catch (err) {
-    erro.value = lerErroDoFinanceiro(err, t('financeiro.contaDoCliente.erro')).mensagem
+    if (minha === leitura)
+      erro.value = lerErroDoFinanceiro(err, t('financeiro.contaDoCliente.erro')).mensagem
   } finally {
-    carregando.value = false
+    if (minha === leitura) carregando.value = false
   }
 }
 
@@ -152,74 +172,103 @@ function aplicarResumo(novo: ResumoDaConta) {
   conta.value = { ...conta.value, ...novo }
 }
 
-function tratarErro(err: unknown, generico: string) {
+function tratarErro(err: unknown, generico: string, detalhe?: string) {
   const lido = lerErroDoFinanceiro(err, generico)
   /* Tirar item ou baixar quantidade também passa pelo teto do desconto: o toast diz o quanto. */
   const detail =
-    lido.codigo === 'DESCONTO_ACIMA_DO_LIVRE' ? detalheDoTeto(lido.detalhes, t, intl()) : undefined
-  toast.add({ severity: 'error', summary: lido.mensagem, detail, life: 8000 })
+    lido.codigo === 'DESCONTO_ACIMA_DO_LIVRE' ? detalheDoTeto(lido.detalhes, t, intl()) : detalhe
+  toast.add({
+    severity: 'error',
+    summary: lido.mensagem,
+    detail,
+    life: 8000,
+  })
   if (lido.codigo === 'COMANDA_NAO_ABERTA' || lido.codigo === 'FINANCEIRO_ALTERADO') void carregar()
 }
 
 /* ----------------------------------------------------------------- quantidade na própria linha */
 
-const quantidades = ref<Record<string, number | null>>({})
+/** O item que está saindo da conta ("Tirar"): a linha dele esmaece e não aceita outro clique. */
 const salvandoItem = ref<string | null>(null)
-const esperas = new Map<string, ReturnType<typeof setTimeout>>()
-/** A última quantidade pedida de cada item: o mesmo valor não vai duas vezes (clique e saída do campo). */
-const pedidas = new Map<string, number>()
 
-watch(
-  conta,
-  (agora) => {
-    quantidades.value = Object.fromEntries((agora?.itens ?? []).map((i) => [i.id, i.quantidade]))
-    pedidas.clear()
+/*
+ * A quantidade muda na tela a cada clique e grava sozinha depois da pausa (teste do hotel, 16:
+ * "tenho que esperar a requisição para poder fazer novamente"). O total da linha e os valores
+ * acompanham na hora, estimados, e a resposta da API confirma; tudo gravado, a conta é relida sem
+ * pressa para trazer o resto (desconto, arredondamento).
+ */
+const quantidades = useQuantidadesDaConta({
+  linhas: () => conta.value?.itens ?? [],
+  async gravar(itemId, quantidade) {
+    mudancas += 1
+    const resumo = await editarItemDaConta(props.id, itemId, { quantidade }, parceiroQuery())
+    const item = conta.value?.itens.find((i) => i.id === itemId)
+    if (item) {
+      atualizarItem(itemId, {
+        quantidade,
+        totalCentavos: totalEstimadoDaLinha(item, quantidade),
+      })
+    }
+    aplicarResumo(resumo)
   },
-  { immediate: true },
+  falhou(itemId, err) {
+    /* A linha já voltou ao gravado: o aviso diz o motivo (da API) e para quanto ela voltou. */
+    const item = conta.value?.itens.find((i) => i.id === itemId)
+    tratarErro(
+      err,
+      t('financeiro.contaDoCliente.erroAoMudar'),
+      item
+        ? t('financeiro.contaDoCliente.quantidadeVoltou', {
+            item: item.descricao,
+            quantidade: quantidadeEscrita(item.quantidade),
+          })
+        : undefined,
+    )
+  },
+  sossegou: () => void carregar(),
+})
+
+/** Os valores com as quantidades da tela (estimados até a API confirmar). */
+const valores = computed(() =>
+  conta.value
+    ? valoresEstimados(conta.value, quantidades.naTela.value)
+    : { subtotalCentavos: 0, totalCentavos: 0, saldoCentavos: 0, estimado: false },
 )
 
-/** Espera a pessoa parar de clicar no − / + antes de mandar. */
-function mudarQuantidade(item: ItemDaConta, valor: number | null) {
-  quantidades.value[item.id] = valor
-  clearTimeout(esperas.get(item.id))
-  if (!valor || valor <= 0 || valor === (pedidas.get(item.id) ?? item.quantidade)) return
-  esperas.set(
-    item.id,
-    setTimeout(() => void salvarQuantidade(item, valor), 600),
-  )
-}
+/*
+ * Fechar, receber, dar desconto, lançar, cancelar, tirar ou abrir o recibo com uma quantidade
+ * ainda por gravar: grava primeiro (o botão fica carregando) e só então segue. Nada sai da tela
+ * com a quantidade velha.
+ */
+const aguardando = ref<string | null>(null)
 
-async function salvarQuantidade(item: ItemDaConta, quantidade: number) {
-  salvandoItem.value = item.id
-  pedidas.set(item.id, quantidade)
+async function depoisDeGravar(qual: string, seguir: () => void) {
+  if (aguardando.value) return
+  if (!quantidades.pendente.value) {
+    seguir()
+    return
+  }
+  aguardando.value = qual
   try {
-    const resumo = await editarItemDaConta(props.id, item.id, { quantidade }, parceiroQuery())
-    /* A linha muda junto com o total; a releitura traz o resto (desconto, arredondamento). */
-    atualizarItem(item.id, {
-      quantidade,
-      totalCentavos: Math.round(quantidade * item.precoUnitarioCentavos) - item.descontoCentavos,
-    })
-    aplicarResumo(resumo)
-    await carregar()
-  } catch (err) {
-    pedidas.delete(item.id)
-    quantidades.value[item.id] = item.quantidade
-    tratarErro(err, t('financeiro.contaDoCliente.erroAoMudar'))
+    if (await quantidades.gravarAgora()) seguir()
   } finally {
-    salvandoItem.value = null
+    aguardando.value = null
   }
 }
-
-onUnmounted(() => esperas.forEach((espera) => clearTimeout(espera)))
 
 /* --------------------------------------------------------------------------------- tirar item */
 
 const aTirar = ref<ItemDaConta | null>(null)
 const confirmacaoAberta = ref(false)
 
+/** O item como está na conta agora (depois de gravar a quantidade, a linha é outra). */
+const atual = (item: ItemDaConta) => conta.value?.itens.find((i) => i.id === item.id) ?? item
+
 function pedirParaTirar(item: ItemDaConta) {
-  aTirar.value = item
-  confirmacaoAberta.value = true
+  void depoisDeGravar(`tirar-${item.id}`, () => {
+    aTirar.value = atual(item)
+    confirmacaoAberta.value = true
+  })
 }
 
 async function tirar() {
@@ -228,13 +277,18 @@ async function tirar() {
   if (!item) return
 
   salvandoItem.value = item.id
+  mudancas += 1
   try {
     const resumo = await tirarItemDaConta(props.id, item.id, parceiroQuery())
     if (conta.value) {
       conta.value = { ...conta.value, itens: conta.value.itens.filter((i) => i.id !== item.id) }
     }
     aplicarResumo(resumo)
-    toast.add({ severity: 'success', summary: t('financeiro.contaDoCliente.tirado'), life: 3000 })
+    toast.add({
+      severity: 'success',
+      summary: t('financeiro.contaDoCliente.tirado'),
+      life: 3000,
+    })
     await carregar()
   } catch (err) {
     tratarErro(err, t('financeiro.contaDoCliente.erroAoTirar'))
@@ -250,8 +304,10 @@ const edicaoAberta = ref(false)
 const emEdicao = ref<ItemDaConta | null>(null)
 
 function editar(item: ItemDaConta) {
-  emEdicao.value = item
-  edicaoAberta.value = true
+  void depoisDeGravar(`editar-${item.id}`, () => {
+    emEdicao.value = atual(item)
+    edicaoAberta.value = true
+  })
 }
 
 const receberAberta = ref(false)
@@ -261,7 +317,11 @@ const pixAberto = ref(false)
 let reciboDoPixAMandar: RecebimentoDaConta | null = null
 
 function aoConfirmarPix() {
-  toast.add({ severity: 'success', summary: t('financeiro.confirmarPix.confirmado'), life: 3000 })
+  toast.add({
+    severity: 'success',
+    summary: t('financeiro.confirmarPix.confirmado'),
+    life: 3000,
+  })
   void carregar()
 }
 
@@ -295,7 +355,11 @@ function estornar(r: RecebimentoDaConta) {
 }
 
 function aoEstornar() {
-  toast.add({ severity: 'success', summary: t('financeiro.estorno.feito'), life: 3000 })
+  toast.add({
+    severity: 'success',
+    summary: t('financeiro.estorno.feito'),
+    life: 3000,
+  })
   void carregar()
 }
 
@@ -315,10 +379,12 @@ const cancelarAberta = ref(false)
 const { abrindo: abrindoRecibo, abrirRecibo } = useAbrirRecibo()
 
 function reciboDaConta() {
-  if (conta.value) {
-    const id = conta.value.id
-    void abrirRecibo(`conta-${id}`, () => baixarReciboDaConta(id, parceiroQuery()))
-  }
+  void depoisDeGravar('recibo', () => {
+    if (conta.value) {
+      const id = conta.value.id
+      void abrirRecibo(`conta-${id}`, () => baixarReciboDaConta(id, parceiroQuery()))
+    }
+  })
 }
 
 function reciboDoPagamento(r: RecebimentoDaConta) {
@@ -336,7 +402,11 @@ function mandarRecibo(r: RecebimentoDaConta | null = null) {
 
 /** A resposta já diz que cancelou: a tela muda na hora; a releitura traz o motivo e a data. */
 function aoCancelar(resumo: ResumoDaConta) {
-  toast.add({ severity: 'success', summary: t('financeiro.cancelarConta.feito'), life: 3000 })
+  toast.add({
+    severity: 'success',
+    summary: t('financeiro.cancelarConta.feito'),
+    life: 3000,
+  })
   aplicarResumo(resumo)
   void carregar()
 }
@@ -358,10 +428,8 @@ const noCrediario = computed(() =>
     .reduce((soma, p) => soma + p.restanteCentavos, 0),
 )
 
-/** O que ainda se recebe na própria conta: o saldo fora do crediário. */
-const aReceberNaConta = computed(() =>
-  Math.max((conta.value?.saldoCentavos ?? 0) - noCrediario.value, 0),
-)
+/** O que ainda se recebe na própria conta: o saldo fora do crediário (com a quantidade da tela). */
+const aReceberNaConta = computed(() => Math.max(valores.value.saldoCentavos - noCrediario.value, 0))
 
 /** Pode receber enquanto falta dinheiro fora do crediário e a conta não foi cancelada. */
 const podeReceber = computed(
@@ -412,7 +480,7 @@ function aoMudar(novo: ResumoDaConta) {
         severity="secondary"
         outlined
         :label="t('financeiro.recibo.botao')"
-        :loading="abrindoRecibo === `conta-${conta.id}`"
+        :loading="aguardando === 'recibo' || abrindoRecibo === `conta-${conta.id}`"
         data-recibo-conta
         @click="reciboDaConta"
       />
@@ -423,8 +491,9 @@ function aoMudar(novo: ResumoDaConta) {
         severity="secondary"
         outlined
         :label="t('financeiro.mandarRecibo.botao')"
+        :loading="aguardando === 'mandar'"
         data-mandar-recibo-conta
-        @click="mandarRecibo()"
+        @click="depoisDeGravar('mandar', () => mandarRecibo())"
       />
       <Button
         v-if="aberta && conta?.itens.length"
@@ -433,14 +502,16 @@ function aoMudar(novo: ResumoDaConta) {
         severity="secondary"
         outlined
         :label="t('financeiro.desconto.botao')"
-        @click="descontoAberto = true"
+        :loading="aguardando === 'desconto'"
+        @click="depoisDeGravar('desconto', () => (descontoAberto = true))"
       />
       <Button
         v-if="aberta"
         type="button"
         icon="ph ph-list-plus"
         :label="t('financeiro.contaDoCliente.lancar')"
-        @click="lancarAberta = true"
+        :loading="aguardando === 'lancar'"
+        @click="depoisDeGravar('lancar', () => (lancarAberta = true))"
       />
     </template>
 
@@ -495,27 +566,54 @@ function aoMudar(novo: ResumoDaConta) {
               <span class="ui-linha__meta">{{ metaDoItem(item) }}</span>
             </span>
 
+            <!--
+              O − / + nunca trava: cada clique muda na hora e a gravação sai sozinha depois da
+              pausa. O campo só nasce de novo quando ficou vazio (volta ao número de antes).
+              Nenhuma propriedade dele muda enquanto se digita (objeto novo a cada desenho, como
+              o antigo `input-props`, apagava o que estava sendo digitado): o rótulo vai em texto.
+            -->
             <InputNumber
               v-if="aberta"
-              :model-value="quantidades[item.id] ?? item.quantidade"
+              :key="`${item.id}:${quantidades.versaoDoCampo.value[item.id] ?? 0}`"
+              :model-value="quantidades.quantidade(item)"
               class="ct__quantidade"
+              :class="{
+                'ct__quantidade--no-minimo':
+                  quantidades.quantidade(item) <= minimoDaQuantidade(quantidades.quantidade(item)),
+              }"
               show-buttons
               button-layout="horizontal"
-              :min="0.001"
+              :min="minimoDaQuantidade(quantidades.quantidade(item))"
               :step="1"
               :max-fraction-digits="3"
               :locale="intl()"
               increment-button-icon="ph ph-plus"
               decrement-button-icon="ph ph-minus"
-              :input-props="{
-                'aria-label': t('financeiro.contaDoCliente.quantidadeDe', { item: item.descricao }),
-              }"
+              :aria-label="t('financeiro.contaDoCliente.quantidadeDe', { item: item.descricao })"
               :disabled="salvandoItem === item.id"
-              @update:model-value="(valor: number | null) => mudarQuantidade(item, valor)"
+              data-quantidade
+              @update:model-value="(valor: number | null) => quantidades.mudar(item, valor)"
+              @input="
+                (evento: { value: unknown }) =>
+                  quantidades.digitar(item, typeof evento.value === 'number' ? evento.value : null)
+              "
             />
             <span v-else class="ct__vezes">× {{ quantidadeEscrita(item.quantidade) }}</span>
 
-            <strong class="ui-num ct__total">{{ reais(item.totalCentavos) }}</strong>
+            <!-- O total acompanha o clique (estimado) e a resposta confirma; gravando, o sinal. -->
+            <span
+              class="ct__total"
+              :class="{ 'ct__total--estimado': item.id in quantidades.naTela.value }"
+              data-total-da-linha
+            >
+              <i
+                v-if="quantidades.gravando(item.id)"
+                class="ph ph-circle-notch ct__gravando"
+                role="status"
+                :aria-label="t('financeiro.contaDoCliente.gravandoQuantidade')"
+              />
+              <strong class="ui-num">{{ reais(quantidades.totalDaLinha(item)) }}</strong>
+            </span>
 
             <span v-if="aberta" class="ct__acoes">
               <Button
@@ -525,6 +623,7 @@ function aoMudar(novo: ResumoDaConta) {
                 outlined
                 icon="ph ph-pencil-simple"
                 :aria-label="t('financeiro.contaDoCliente.editarItem', { item: item.descricao })"
+                :loading="aguardando === `editar-${item.id}`"
                 :disabled="salvandoItem === item.id"
                 @click="editar(item)"
               />
@@ -535,6 +634,7 @@ function aoMudar(novo: ResumoDaConta) {
                 outlined
                 icon="ph ph-trash"
                 :aria-label="t('financeiro.contaDoCliente.tirarItem', { item: item.descricao })"
+                :loading="aguardando === `tirar-${item.id}`"
                 :disabled="salvandoItem === item.id"
                 @click="pedirParaTirar(item)"
               />
@@ -549,9 +649,24 @@ function aoMudar(novo: ResumoDaConta) {
           <header class="ui-cartao__cabeca">
             <span class="ui-ladrilho" aria-hidden="true"><i class="ph ph-calculator" /></span>
             <span class="ui-cartao__titulos">
-              <h2 id="ct-resumo" class="ui-cartao__titulo">
-                {{ t('financeiro.contaDoCliente.resumoTitulo') }}
-              </h2>
+              <span class="ct__titulo-dos-valores">
+                <h2 id="ct-resumo" class="ui-cartao__titulo">
+                  {{ t('financeiro.contaDoCliente.resumoTitulo') }}
+                </h2>
+                <!--
+                  Quantidade mudada e ainda não confirmada: os valores são a conta de cabeça. O
+                  selo vai ao lado do título (curto) para não quebrar a linha de baixo.
+                -->
+                <span
+                  v-if="quantidades.pendente.value"
+                  class="ui-selo ui-selo--contorno ct__atualizando"
+                  role="status"
+                  data-valores-atualizando
+                >
+                  <i class="ph ph-circle-notch ct__gravando" aria-hidden="true" />
+                  {{ t('financeiro.contaDoCliente.atualizandoValores') }}
+                </span>
+              </span>
               <p class="ui-cartao__descricao">
                 {{
                   conta.status === 'CANCELADA' && conta.canceladaEm
@@ -566,10 +681,10 @@ function aoMudar(novo: ResumoDaConta) {
             </span>
           </header>
 
-          <dl class="ct__valores">
+          <dl class="ct__valores" :class="{ 'ct__valores--estimados': valores.estimado }">
             <div>
               <dt>{{ t('financeiro.contaDoCliente.subtotal') }}</dt>
-              <dd class="ui-num">{{ reais(conta.subtotalCentavos) }}</dd>
+              <dd class="ui-num" data-subtotal>{{ reais(valores.subtotalCentavos) }}</dd>
             </div>
             <div v-if="conta.descontoCentavos > 0">
               <dt>{{ t('financeiro.contaDoCliente.descontos') }}</dt>
@@ -577,7 +692,7 @@ function aoMudar(novo: ResumoDaConta) {
             </div>
             <div class="ct__valores--total">
               <dt>{{ t('financeiro.contaDoCliente.total') }}</dt>
-              <dd class="ui-num">{{ reais(conta.totalCentavos) }}</dd>
+              <dd class="ui-num" data-total>{{ reais(valores.totalCentavos) }}</dd>
             </div>
             <div>
               <dt>{{ t('financeiro.contaDoCliente.recebido') }}</dt>
@@ -588,12 +703,12 @@ function aoMudar(novo: ResumoDaConta) {
               v-if="conta.status !== 'CANCELADA'"
               class="ct__valores--falta"
               :class="{
-                'ct__valores--quitada': conta.totalCentavos > 0 && conta.saldoCentavos <= 0,
-                'ct__valores--vazia': conta.totalCentavos <= 0,
+                'ct__valores--quitada': valores.totalCentavos > 0 && valores.saldoCentavos <= 0,
+                'ct__valores--vazia': valores.totalCentavos <= 0,
               }"
             >
               <dt>{{ t('financeiro.contaDoCliente.falta') }}</dt>
-              <dd class="ui-num">{{ reais(Math.max(conta.saldoCentavos, 0)) }}</dd>
+              <dd class="ui-num" data-falta>{{ reais(Math.max(valores.saldoCentavos, 0)) }}</dd>
             </div>
           </dl>
           <p v-if="noCrediario > 0" class="ct__no-crediario">
@@ -603,35 +718,60 @@ function aoMudar(novo: ResumoDaConta) {
             }}</span>
           </p>
 
-          <Button
-            v-if="podeReceber"
-            type="button"
-            class="ct__receber"
-            icon="ph ph-hand-coins"
-            :label="t('financeiro.receber.botao', { valor: reais(aReceberNaConta) })"
-            @click="receberAberta = true"
-          />
-          <Button
-            v-if="podeReceber"
-            type="button"
-            class="ct__fechar"
-            icon="ph ph-pix-logo"
-            severity="secondary"
-            outlined
-            :label="t('financeiro.cobrarPix.botao')"
-            data-cobrar-pix
-            @click="pixAberto = true"
-          />
-          <Button
-            v-if="aberta"
-            type="button"
-            class="ct__fechar"
-            icon="ph ph-lock-simple"
-            :severity="podeReceber ? 'secondary' : undefined"
-            :outlined="podeReceber"
-            :label="t('financeiro.fechar.botao')"
-            @click="fecharAberta = true"
-          />
+          <!--
+            O que encerra a conta, do mais comum ao mais raro, todos no mesmo tamanho: receber,
+            cobrar por Pix, fechar e, por último, cancelar (contornado em vermelho, como o
+            "Cancelar" da conta a pagar e da nota fiscal; a gaveta dele pede a confirmação). Antes
+            o cancelar era uma pílula pequena solta no pé do cartão (teste do hotel, 16:
+            "totalmente fora do padrão da tela").
+          -->
+          <div
+            v-if="podeReceber || aberta || podeCancelar"
+            class="ct__encerrar"
+            data-acoes-da-conta
+          >
+            <Button
+              v-if="podeReceber"
+              type="button"
+              icon="ph ph-hand-coins"
+              :label="t('financeiro.receber.botao', { valor: reais(aReceberNaConta) })"
+              :loading="aguardando === 'receber'"
+              @click="depoisDeGravar('receber', () => (receberAberta = true))"
+            />
+            <Button
+              v-if="podeReceber"
+              type="button"
+              icon="ph ph-pix-logo"
+              severity="secondary"
+              outlined
+              :label="t('financeiro.cobrarPix.botao')"
+              :loading="aguardando === 'pix'"
+              data-cobrar-pix
+              @click="depoisDeGravar('pix', () => (pixAberto = true))"
+            />
+            <Button
+              v-if="aberta"
+              type="button"
+              icon="ph ph-lock-simple"
+              :severity="podeReceber ? 'secondary' : undefined"
+              :outlined="podeReceber"
+              :label="t('financeiro.fechar.botao')"
+              :loading="aguardando === 'fechar'"
+              @click="depoisDeGravar('fechar', () => (fecharAberta = true))"
+            />
+            <Button
+              v-if="podeCancelar"
+              type="button"
+              severity="danger"
+              outlined
+              class="ct__cancelar"
+              icon="ph ph-prohibit"
+              :label="t('financeiro.cancelarConta.botao')"
+              :loading="aguardando === 'cancelar'"
+              data-cancelar-conta
+              @click="depoisDeGravar('cancelar', () => (cancelarAberta = true))"
+            />
+          </div>
 
           <p v-if="conta.descontoMotivo" class="ct__observacao">
             <i class="ph ph-percent" aria-hidden="true" />
@@ -647,19 +787,6 @@ function aoMudar(novo: ResumoDaConta) {
             <i class="ph ph-prohibit" aria-hidden="true" />
             <span>{{ conta.motivoCancelamento }}</span>
           </p>
-
-          <Button
-            v-if="podeCancelar"
-            type="button"
-            size="small"
-            severity="danger"
-            outlined
-            class="ct__cancelar"
-            icon="ph ph-prohibit"
-            :label="t('financeiro.cancelarConta.botao')"
-            data-cancelar-conta
-            @click="cancelarAberta = true"
-          />
         </section>
 
         <!-- A nota fiscal da conta fechada -->
@@ -875,6 +1002,8 @@ function aoMudar(novo: ResumoDaConta) {
       @salvo="aoMudar"
       @mudou="carregar"
     />
+
+    <!-- Os avisos da conta: ao lado da gaveta aberta, nunca por cima do X dela. -->
   </UiPagina>
 </template>
 
@@ -889,6 +1018,7 @@ function aoMudar(novo: ResumoDaConta) {
 .ct__itens {
   flex: 2 1 34rem;
   min-width: 0;
+  container-type: inline-size;
 }
 
 .ct__lado {
@@ -914,14 +1044,73 @@ function aoMudar(novo: ResumoDaConta) {
   text-align: center;
 }
 
+/* No 1, o − não desce mais (o passo para no 1): o botão fica apagado, sem sumir. */
+.ct__quantidade--no-minimo :deep(.p-inputnumber-decrement-button) {
+  opacity: 0.4;
+  cursor: default;
+}
+
 .ct__vezes {
   color: var(--tinta-2);
   white-space: nowrap;
 }
 
+/*
+ * A largura do total já guarda o lugar do sinal de "gravando" e de um total maior: o − / + não
+ * anda debaixo do dedo enquanto se clica.
+ */
 .ct__total {
-  min-width: 6.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  min-width: 7.5rem;
   text-align: end;
+}
+
+/* No cartão estreito (1024), o nome do item precisa do espaço: guarda só o de um total comum. */
+@container (max-width: 40rem) {
+  .ct__total {
+    min-width: 6.5rem;
+  }
+}
+
+/* O total que a API ainda vai confirmar: a mesma tinta, um tom mais leve. */
+.ct__total--estimado strong {
+  color: var(--tinta-2);
+}
+
+/* O sinal discreto de "gravando": um traço girando, do tamanho do texto, sem travar nada. */
+.ct__gravando {
+  color: var(--tinta-2);
+  font-size: 0.95rem;
+  animation: ct-girar 900ms linear infinite;
+}
+
+@keyframes ct-girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ct__gravando {
+    animation: none;
+  }
+}
+
+.ct__titulo-dos-valores {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+}
+
+.ct__atualizando {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  white-space: nowrap;
 }
 
 .ct__acoes {
@@ -948,6 +1137,11 @@ function aoMudar(novo: ResumoDaConta) {
 
 .ct__valores dd {
   margin: 0;
+}
+
+/* Subtotal e total ainda por confirmar: um tom mais leve, como o total da linha. */
+.ct__valores--estimados > div:not(.ct__valores--falta) dd {
+  color: var(--tinta-2);
 }
 
 .ct__valores--total {
@@ -988,14 +1182,20 @@ function aoMudar(novo: ResumoDaConta) {
   font-size: 0.875rem;
 }
 
-.ct__receber,
-.ct__fechar {
-  width: 100%;
+/* Os botões que encerram a conta: a mesma largura e a mesma altura, um embaixo do outro. */
+.ct__encerrar {
+  display: grid;
+  gap: 0.5rem;
   margin-top: 0.85rem;
 }
 
-.ct__receber + .ct__fechar {
-  margin-top: 0.5rem;
+.ct__encerrar :deep(.p-button) {
+  width: 100%;
+}
+
+/* O cancelar fica um pouco afastado: é a saída rara, depois de tudo o que fecha a conta. */
+.ct__encerrar .ct__cancelar {
+  margin-top: 0.35rem;
 }
 
 .ct__observacao {
@@ -1019,11 +1219,6 @@ function aoMudar(novo: ResumoDaConta) {
   flex-wrap: wrap;
   gap: 0.4rem;
   grid-column: 1;
-}
-
-.ct__cancelar {
-  justify-self: start;
-  margin-top: 0.25rem;
 }
 
 .ct__forma {

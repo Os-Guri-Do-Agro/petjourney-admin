@@ -14661,7 +14661,9 @@
       "temporadas": "Temporadas",
       "servicos": "Serviços",
       "politica": "Política",
-      "exigencias": "Exigências"
+      "exigencias": "Exigências",
+      "questionario": "Questionário",
+      "termos": "Termos"
     },
     "planta": {
       "novoBloco": "Novo corredor",
@@ -14811,7 +14813,19 @@
       "foraDeVenda": "Fora de venda",
       "tirarDeVenda": "Tirar de venda",
       "voltarAVender": "Voltar a vender",
-      "vazio": "Nenhum serviço cadastrado."
+      "vazio": "Nenhum serviço cadastrado.",
+      "escolha": "Escolha o serviço",
+      "escolhaOTipo": "Escolha qual serviço é.",
+      "jaTem": "A casa já tem",
+      "tipoDica": "Cada serviço entra uma vez. O que a casa já tem aparece apagado na lista.",
+      "tipoDicaComNome": "Os serviços da lista entram uma vez cada. Para vender outro, escolha \"Outro serviço (com nome)\" e dê o nome.",
+      "nome": "Nome do serviço",
+      "nomeExemplo": "Hidratação, Day care, Foto da estadia…",
+      "nomeDica": "É o nome que aparece na reserva, na conta e no pedido pelo app.",
+      "nomeTamanho": "O nome tem de {min} a {max} caracteres.",
+      "nomeRepetido": "A casa já tem um serviço com este nome.",
+      "precoFaltando": "Preencha o preço.",
+      "vazioTexto": "Banho, tosa, passeio extra: o que a casa vende além da diária aparece aqui, para a reserva e o pedido pelo app."
     },
     "politica": {
       "titulo": "Política da casa",
@@ -14895,7 +14909,8 @@
       "PASSEIO_EXTRA": "Passeio extra",
       "RECREACAO_INDIVIDUAL": "Recreação individual",
       "TOSA": "Tosa",
-      "TRANSPORTE": "Transporte"
+      "TRANSPORTE": "Transporte",
+      "OUTRO": "Outro serviço (com nome)"
     },
     "exigenciaKind": {
       "ANTIPULGAS": "Antipulgas",
@@ -15008,6 +15023,43 @@
         "titulo": "Prepare o hotel para receber hóspedes",
         "texto": "{total} passos rápidos: regras da casa, preço da diária, acomodações e vacinas exigidas."
       }
+    },
+    "tentarDeNovo": "Tentar de novo",
+    "campos": {
+      "nome": "Escreva o nome, com letras ou números, até {max} caracteres.",
+      "diarias": "Preencha a diária de todos os portes.",
+      "percentual": "Preencha o percentual.",
+      "meses": "Diga em quantos meses ela vence.",
+      "tipoDaExigencia": "Escolha qual é a exigência.",
+      "escolha": "Escolha uma opção.",
+      "obrigatorio": "Preencha este campo.",
+      "motivo": "Escolha o motivo."
+    },
+    "avisos": {
+      "tipoCriado": "Tipo {nome} criado.",
+      "tipoSalvo": "Tipo {nome} salvo.",
+      "tipoApagado": "Tipo {nome} apagado.",
+      "corredorCriado": "Corredor {nome} criado.",
+      "corredorSalvo": "Corredor {nome} salvo.",
+      "corredorApagado": "Corredor {nome} apagado.",
+      "acomodacaoCriada": "Acomodação {nome} criada.",
+      "acomodacaoSalva": "Acomodação {nome} salva.",
+      "acomodacaoApagada": "Acomodação {nome} apagada.",
+      "acomodacaoParou": "{nome} saiu de operação.",
+      "acomodacaoVoltou": "{nome} voltou à operação.",
+      "tarifaCriada": "Tabela {nome} criada.",
+      "tarifaSalva": "Tabela {nome} salva. Vale para os orçamentos novos.",
+      "tarifaApagada": "Tabela {nome} apagada.",
+      "temporadaCriada": "Temporada {nome} criada.",
+      "temporadaSalva": "Temporada {nome} salva.",
+      "temporadaApagada": "Temporada {nome} apagada.",
+      "servicoCriado": "Serviço {nome} criado e à venda.",
+      "servicoSalvo": "Serviço {nome} salvo.",
+      "servicoSaiu": "{nome} saiu de venda.",
+      "servicoVoltou": "{nome} voltou à venda.",
+      "exigenciaCriada": "Exigência {nome} criada.",
+      "exigenciaSalva": "Exigência {nome} salva.",
+      "exigenciaApagada": "Exigência {nome} apagada."
     }
   },
   "reservasDoHotel": {
@@ -15386,7 +15438,10 @@
       "dias": "dias",
       "horizonte": "Pedidos até",
       "balcaoAjuda": "O prazo de resposta conta só com o balcão aberto (pelo menos 1 hora).",
-      "semPagina": "Publique a página do hotel antes de ligar a reserva online."
+      "semPagina": "Publique a página do hotel antes de ligar a reserva online.",
+      "salva": "Como o hotel recebe pedidos: salvo.",
+      "ligada": "Pedidos pelo app e pelo link ligados.",
+      "pausada": "Pedidos pelo app e pelo link pausados."
     },
     "carregando": "Carregando o pedido…",
     "fechar": "Fechar",
@@ -15469,7 +15524,10 @@
       "ACEITOS": "Os pedidos aceitos ficam aqui, cada um com a reserva que nasceu dele.",
       "RECUSADOS": "Os pedidos recusados ficam aqui, com o motivo que o responsável recebeu.",
       "ENCERRADOS": "Ficam aqui os pedidos que perderam o prazo e os que o responsável desistiu de fazer."
-    }
+    },
+    "carregandoLista": "Carregando os pedidos",
+    "estimando": "Calculando o valor",
+    "mensagemObrigatoria": "Com o motivo \"outro\", escreva a mensagem para o responsável."
   },
   "estadiaDoHotel": {
     "titulo": "Estadia",
@@ -17112,7 +17170,10 @@
       "tirado": "Item tirado da conta",
       "erroAoMudar": "Não deu para mudar o item.",
       "erroAoTirar": "Não deu para tirar o item.",
-      "noCrediario": "{valor} estão no crediário: as parcelas se recebem em Caixa › A receber."
+      "noCrediario": "{valor} estão no crediário: as parcelas se recebem em Caixa › A receber.",
+      "quantidadeVoltou": "A quantidade de {item} voltou para {quantidade}.",
+      "gravandoQuantidade": "Gravando a quantidade",
+      "atualizandoValores": "Atualizando"
     },
     "lancar": {
       "titulo": "Lançar itens",
@@ -19875,6 +19936,207 @@
           "texto": "Começa nos últimos 30 dias até hoje e vai até {max} dias. Os atendimentos contam pelo dia em que foram finalizados, as reservas pelo dia da saída e os itens pelo dia em que saíram da conta. As falhas não dependem do período."
         }
       }
+    }
+  },
+  "questionarioDoHotel": {
+    "titulo": "Questionário do pedido",
+    "descricao": "As perguntas que o responsável responde ao pedir a hospedagem, pelo app ou pelo link. As respostas chegam no pedido e seguem para a reserva e a estadia.",
+    "carregando": "Carregando as perguntas",
+    "erro": "Não foi possível carregar o questionário.",
+    "semRota": {
+      "titulo": "O questionário acende quando a API chegar",
+      "texto": "A tela está pronta e espera a rota do questionário na API (PJ‑ATB8EB). Na produção, esta aba só aparece quando ela existir."
+    },
+    "nova": "Nova pergunta",
+    "escrever": "Escrever uma pergunta",
+    "noLimite": "A casa já tem {limite} perguntas ligadas, o máximo. Desligue uma para ligar ou acrescentar outra.",
+    "vazio": {
+      "titulo": "A casa ainda não faz perguntas antes do pedido",
+      "texto": "Pergunte o que adianta o atendimento: convivência, alimentação, medos. O responsável responde ao pedir a hospedagem, e a resposta chega antes do aceite.",
+      "leitura": "Quem edita a casa monta as perguntas que o responsável responde ao pedir a hospedagem.",
+      "exemplos": "Comece por um exemplo, com um clique:"
+    },
+    "exemplos": {
+      "convivencia": {
+        "texto": "Convive bem com outros animais?",
+        "ajuda": "Se não, conte o que costuma acontecer."
+      },
+      "refeicoes": {
+        "texto": "Quantas refeições por dia?",
+        "ajuda": "Como em casa, para manter a rotina.",
+        "unidade": "vezes ao dia"
+      },
+      "medo": {
+        "texto": "Tem medo de trovão ou fogos?",
+        "ajuda": "Se sim, conte como costuma reagir."
+      },
+      "maisAlgo": {
+        "texto": "Algo mais que a casa precisa saber?",
+        "ajuda": "Manias, cuidados, o que acalma."
+      }
+    },
+    "tipos": {
+      "SIM_NAO": "Sim ou não",
+      "NUMERO": "Número",
+      "TEXTO": "Texto livre"
+    },
+    "obrigatoria": "Obrigatória",
+    "opcional": "Opcional",
+    "desligada": "Desligada",
+    "desligar": "Desligar",
+    "ligar": "Ligar",
+    "apagar": "Apagar",
+    "apagarPergunta": "Apagar esta pergunta?",
+    "apagarDe": "Apagar a pergunta \"{texto}\"",
+    "editar": "Editar a pergunta \"{texto}\"",
+    "subir": "Subir a pergunta \"{texto}\"",
+    "descer": "Descer a pergunta \"{texto}\"",
+    "verPrevia": "Ver como o responsável vê",
+    "atualizado": "Atualizado em {quando}.",
+    "atualizadoPor": "Atualizado em {quando}, por {nome}.",
+    "notaDasRespostas": "Mudar ou apagar uma pergunta não mexe no que já foi respondido.",
+    "sim": "Sim",
+    "nao": "Não",
+    "faixa": {
+      "entre": "de {min} a {max}",
+      "aPartirDe": "a partir de {min}",
+      "ate": "até {max}"
+    },
+    "avisos": {
+      "acrescentada": "Pergunta acrescentada. O responsável já a vê ao pedir.",
+      "salva": "Pergunta salva.",
+      "desligada": "Pergunta desligada: o responsável não a vê mais.",
+      "ligada": "Pergunta ligada de novo.",
+      "apagada": "Pergunta apagada. O que já foi respondido continua nos pedidos."
+    },
+    "gaveta": {
+      "nova": "Nova pergunta",
+      "editar": "Editar pergunta",
+      "texto": "A pergunta",
+      "textoExemplo": "Ex.: Convive bem com outros animais?",
+      "textoDica": "O responsável responde uma vez por pedido, mesmo com mais de um animal: escreva pensando nisso (\"Algum deles toma remédio?\").",
+      "textoCurto": "Escreva a pergunta, com pelo menos {min} caracteres.",
+      "textoLongo": "A pergunta tem até {max} caracteres.",
+      "tipo": "Tipo de resposta",
+      "tipoDica": {
+        "SIM_NAO": "O responsável toca em \"Sim\" ou \"Não\".",
+        "NUMERO": "O responsável digita um número; a unidade aparece ao lado.",
+        "TEXTO": "O responsável escreve com as palavras dele, até 500 caracteres."
+      },
+      "unidade": "Unidade",
+      "unidadeExemplo": "vezes ao dia, kg, anos…",
+      "unidadeLonga": "A unidade tem até {max} caracteres.",
+      "minimo": "Mínimo",
+      "maximo": "Máximo",
+      "faixaDica": "Fora da faixa, o app não deixa enviar. Em branco, vale qualquer número.",
+      "maximoMenor": "O máximo não pode ser menor que o mínimo.",
+      "obrigatoria": "Resposta obrigatória",
+      "obrigatoriaSim": "Sem a resposta, o pedido não sai.",
+      "obrigatoriaNao": "O responsável pode deixar em branco.",
+      "ajuda": "Ajuda embaixo da pergunta",
+      "ajudaExemplo": "Ex.: Se não, conte o que costuma acontecer.",
+      "ajudaDica": "Aparece em letra menor, embaixo da pergunta.",
+      "ajudaLonga": "A ajuda tem até {max} caracteres."
+    },
+    "previa": {
+      "titulo": "Como o responsável vê",
+      "aviso": "Prévia: dá para responder para sentir a pergunta, e nada é enviado.",
+      "passo": "Perguntas da casa",
+      "nenhuma": "Nenhuma pergunta ligada: o pedido sai sem este passo.",
+      "fechar": "Fechar"
+    },
+    "respostas": {
+      "titulo": "Perguntas da casa",
+      "semResposta": "Sem resposta",
+      "termos": "Termos da casa",
+      "aceitou": "Aceitou a versão {versao} em {quando}, {canal}.",
+      "canal": {
+        "APP": "pelo app",
+        "LINK": "pelo link"
+      },
+      "lerVersao": "Ler esta versão"
+    }
+  },
+  "termosDoHotel": {
+    "titulo": "Termos da casa",
+    "descricao": "O que o responsável lê e aceita ao pedir a hospedagem. A casa vê no pedido e na reserva qual versão foi aceita e quando.",
+    "carregando": "Carregando os termos",
+    "erro": "Não foi possível carregar os termos.",
+    "fechar": "Fechar",
+    "semRota": {
+      "titulo": "Os termos acendem quando a API chegar",
+      "texto": "A tela está pronta e espera a rota dos termos na API (PJ‑7TH43K). Na produção, esta aba só aparece quando ela existir."
+    },
+    "vazio": {
+      "titulo": "A casa ainda não tem termos",
+      "texto": "Escreva as regras que o responsável aceita ao pedir a hospedagem: saúde e vacinas, pertences, alimentação, emergência, convivência, retirada e cancelamento. Comece do modelo e ajuste ao jeito da casa.",
+      "leitura": "Quem edita a casa escreve os termos que o responsável aceita ao pedir a hospedagem.",
+      "modelo": "Começar de um modelo",
+      "zero": "Escrever do zero"
+    },
+    "aceite": {
+      "titulo": "Pedir o aceite",
+      "descricao": "Ligado, o pedido pelo app e pelo link só sai depois que o responsável marca \"Li e aceito os termos da casa\".",
+      "chave": "Pedir o aceite no pedido de hospedagem",
+      "ligado": "O responsável aceita a versão em vigor ao pedir.",
+      "desligado": "Desligado, o pedido sai sem o passo dos termos.",
+      "antesDePublicar": "Publique os termos antes de ligar.",
+      "gravando": "Gravando"
+    },
+    "vigor": {
+      "selo": "Versão {versao} em vigor",
+      "nunca": "Ainda não publicados",
+      "publicada": "publicada em {quando}",
+      "publicadaPor": "publicada em {quando}, por {nome}"
+    },
+    "texto": {
+      "titulo": "O texto",
+      "descricao": "Frases curtas, um assunto por parágrafo. A linha em branco separa os parágrafos."
+    },
+    "campos": {
+      "titulo": "Título",
+      "texto": "Texto dos termos",
+      "textoExemplo": "Estes termos valem para toda hospedagem na casa…",
+      "textoDica": "Texto simples: sem negrito nem links.",
+      "contador": "{n} de {max} caracteres",
+      "tituloCurto": "Escreva o título, com pelo menos {min} caracteres.",
+      "tituloLongo": "O título tem até {max} caracteres.",
+      "textoVazio": "Escreva o texto dos termos antes de publicar.",
+      "textoLongo": "O texto tem até {max} caracteres."
+    },
+    "publicar": {
+      "botao": "Salvar e publicar",
+      "desfazer": "Desfazer as mudanças",
+      "nasce": "Ao publicar, nasce a versão {versao}. Quem já aceitou continua com a versão que aceitou.",
+      "semMudanca": "Nada mudou desde a versão {versao}.",
+      "primeira": "Ao publicar, nasce a versão 1. Depois, ligue \"Pedir o aceite\" para o responsável aceitar ao pedir."
+    },
+    "previa": {
+      "abrir": "Como o responsável lê",
+      "titulo": "Como o responsável lê",
+      "aviso": "Prévia do que está no editor, ainda sem publicar. Nada é enviado.",
+      "aceite": "Li e aceito os termos da casa"
+    },
+    "avisos": {
+      "publicados": "Termos publicados: versão {versao} em vigor.",
+      "aceiteLigado": "O pedido de hospedagem passa a pedir o aceite dos termos.",
+      "aceiteDesligado": "O pedido de hospedagem deixa de pedir o aceite dos termos."
+    },
+    "versoes": {
+      "titulo": "Versões anteriores",
+      "descricao": "Cada publicação guarda uma versão. Quem aceitou uma versão anterior continua com ela.",
+      "lendo": "Carregando as versões",
+      "erro": "Não foi possível carregar as versões.",
+      "versao": "Versão {versao}",
+      "ler": "Ler",
+      "lerDe": "Ler a versão {versao}"
+    },
+    "versao": {
+      "titulo": "Termos da casa, versão {versao}",
+      "lendo": "Carregando a versão",
+      "erro": "Não foi possível carregar esta versão dos termos.",
+      "meta": "Versão {versao} · publicada em {quando}",
+      "metaPor": "Versão {versao} · publicada em {quando}, por {nome}"
     }
   }
 }

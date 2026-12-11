@@ -30,3 +30,23 @@
   align-items: center;
   gap: 8px;
 }
+
+/* O que está parado (serviço fora de venda, pergunta desligada): o nome um tom mais leve. */
+.ca__linha--parada .ui-linha__titulo,
+.ca__linha--parada .ui-ladrilho {
+  color: var(--tinta-2);
+}
+
+/*
+ * Subir e descer (tipos, corredores, perguntas): a linha desliza para o lugar novo, e o movimento
+ * diz o que mudou de onde para onde (Regra 4). Sem movimento para quem pediu menos movimento.
+ */
+.ca-mover-move {
+  transition: transform 180ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ca-mover-move {
+    transition: none;
+  }
+}

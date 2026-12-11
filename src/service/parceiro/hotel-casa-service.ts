@@ -318,3 +318,40 @@ export function listarVacinasParaExigencia(especie?: EspecieDaCasa | null, param
     ),
   )
 }
+
+/* --------------------------------------------- serviço com nome próprio (B7, PJ-E5DF6B) */
+
+/**
+ * O tipo `OUTRO` com o nome que a casa escreve ("Hidratação", "Fisioterapia"), vários por casa
+ * (spec B7). A API passa a mandar `nome` em cada serviço (`null` nos tipos fixos): enquanto a
+ * lista não trouxer a chave, o portal não oferece o `OUTRO`.
+ */
+export type KindDeServicoComOutro = KindDeServico | 'OUTRO'
+export type ServicoComNome = Omit<ServicoDaCasa, 'kind'> & {
+  kind: KindDeServicoComOutro
+  nome?: string | null
+}
+export const SERVICO_NOME_MIN = 2
+export const SERVICO_NOME_MAX = 60
+
+/** A API já fala do nome próprio: algum serviço da lista trouxe a chave `nome`. */
+export function servicosTemNome(servicos: readonly object[]) {
+  return servicos.some((s) => 'nome' in s)
+}
+
+/** Criar com o `OUTRO` e o `nome` (409 `SERVICO_NOME_REPETIDO`, 422 `SERVICO_SEM_NOME`). */
+export function criarServicoComNome(
+  corpo: { kind: KindDeServicoComOutro; nome?: string; precoCentavos: number; porDiaria: boolean },
+  params?: ParceiroQuery,
+) {
+  return chamar<ServicoComNome>(`${BASE}/servicos`, json('POST', corpo), params)
+}
+
+/** Editar o serviço `OUTRO` também muda o nome. */
+export function editarServicoComNome(
+  id: string,
+  corpo: AtualizarServicoDto & { nome?: string },
+  params?: ParceiroQuery,
+) {
+  return chamar<ServicoComNome>(de('servicos', id), json('PATCH', corpo), params)
+}

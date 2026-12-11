@@ -17,6 +17,8 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import { lerErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
 import { useRotulosDasReservas } from '@/components/hotel/reservas/useRotulosDasReservas'
+import UiAtualizando from '@/components/ui/UiAtualizando.vue'
+import UiLinhasCarregando from '@/components/ui/UiLinhasCarregando.vue'
 import UiPagina from '@/components/ui/UiPagina.vue'
 import type { PassoDoGuia } from '@/components/ui/UiPassos.vue'
 import UiVazioIlustrado from '@/components/ui/UiVazioIlustrado.vue'
@@ -69,28 +71,40 @@ const opcoes = computed(() =>
 const itens = ref<PedidoDoHotel[]>([])
 const cursor = ref<string | null>(null)
 const carregando = ref(false)
+/** `Ver mais`: só o botão carrega; a lista na tela não esmaece. */
+const carregandoMais = ref(false)
 const erro = ref('')
 const recado = ref('')
 const reservaDoRecado = ref<string | null>(null)
 
+/** Cada leitura tem o seu número: a de uma aba anterior, que volta depois, não entra na tela. */
+let leitura = 0
+
 async function carregar(mais = false) {
+  const minha = ++leitura
   carregando.value = true
+  carregandoMais.value = mais
   erro.value = ''
   try {
     const pagina = await listarPedidosDoHotel(
       { status: aba.value, cursor: mais ? cursor.value : null },
       parceiroQuery(),
     )
+    if (minha !== leitura) return
     itens.value = mais ? [...itens.value, ...pagina.itens] : pagina.itens
     cursor.value = pagina.proximoCursor
   } catch (err) {
+    if (minha !== leitura) return
     if (mais && err instanceof ApiError && err.detalhes.errorKey === 'CURSOR_INVALIDO') {
       cursor.value = null
       return carregar()
     }
     erro.value = lerErroDoCadastro(err, t('pedidosDoHotel.erroLista')).mensagem
   } finally {
-    carregando.value = false
+    if (minha === leitura) {
+      carregando.value = false
+      carregandoMais.value = false
+    }
   }
 }
 
@@ -113,7 +127,15 @@ onMounted(async () => {
     if (config) configAberta.value = true
   }
 })
-watch(aba, () => void carregar())
+/*
+ * Outra situação é outra lista: a anterior sai na hora e o esqueleto fica até a nova chegar (antes
+ * os pedidos da aba anterior ficavam na tela, com o nome da aba nova, até a resposta voltar).
+ */
+watch(aba, () => {
+  itens.value = []
+  cursor.value = null
+  void carregar()
+})
 
 function quem(p: PedidoDoHotel) {
   return p.animais.map((a) => a.nome).join(' e ')
@@ -148,11 +170,34 @@ function abrir(p: PedidoDoHotel) {
   gavetaAberta.value = true
 }
 
+/**
+ * Respondido: o pedido sai da lista na hora (não espera a releitura), o aviso diz o que aconteceu
+ * e o recado fica no alto com o caminho para a reserva. A lista é relida por trás, esmaecida.
+ */
 function respondido(texto: string, reservaId: string | null) {
+  const id = pedidoAberto.value
+  if (aba.value === 'PENDENTES' && id) itens.value = itens.value.filter((p) => p.id !== id)
   recado.value = texto
   reservaDoRecado.value = reservaId
+  toast.add({ severity: 'success', summary: texto, life: 3500 })
   invalidarPendenciasDoPortal()
   void carregar()
+}
+
+/** A configuração salva: o aviso diz se os pedidos pela internet ficaram ligados ou pausados. */
+function configuracaoSalva(nova: ReservaOnline) {
+  const antes = configuracao.value
+  configuracao.value = nova
+  toast.add({
+    severity: 'success',
+    summary:
+      antes && antes.ativo !== nova.ativo
+        ? nova.ativo
+          ? t('pedidosDoHotel.config.ligada')
+          : t('pedidosDoHotel.config.pausada')
+        : t('pedidosDoHotel.config.salva'),
+    life: 3500,
+  })
 }
 
 /* ---------------------------------------------------------------------------- o vazio */
@@ -204,9 +249,17 @@ async function copiarLinkDePedidos() {
 
   try {
     await navigator.clipboard.writeText(linkDePedidos.value)
-    toast.add({ severity: 'success', summary: t('clinico.pedidos.link.copiado'), life: 2500 })
+    toast.add({
+      severity: 'success',
+      summary: t('clinico.pedidos.link.copiado'),
+      life: 2500,
+    })
   } catch {
-    toast.add({ severity: 'warn', summary: linkDePedidos.value, life: 8000 })
+    toast.add({
+      severity: 'warn',
+      summary: linkDePedidos.value,
+      life: 8000,
+    })
   }
 }
 
@@ -260,36 +313,42 @@ const resumo = computed(() => {
 
       <p v-if="erro" class="cx__erro" role="alert">{{ erro }}</p>
 
-      <section v-if="itens.length || carregando" class="ui-folha ui-lista" :aria-busy="carregando">
-        <ul v-if="itens.length" class="ui-lista">
-          <li v-for="p in itens" :key="p.id" class="ui-linha">
-            <span class="ui-linha__texto">
-              <span class="cx__nome">
-                <strong class="ui-linha__titulo">{{ quem(p) }}</strong>
-                <span v-if="p.prazo" class="ui-selo" :class="TOM_DO_PRAZO[p.prazo]">{{
-                  p.prazo === 'ATRASADO'
-                    ? t('pedidosDoHotel.prazoPassou')
-                    : t('pedidosDoHotel.responderAte', { quando: rotulos.quando(p.responderAte) })
-                }}</span>
+      <section v-if="carregando && !itens.length" class="ui-folha ui-lista" aria-busy="true">
+        <UiLinhasCarregando :linhas="4" com-acao :rotulo="t('pedidosDoHotel.carregandoLista')" />
+      </section>
+
+      <section v-else-if="itens.length" class="ui-folha ui-lista" :aria-busy="carregando">
+        <UiAtualizando :ativo="carregando && !carregandoMais">
+          <ul class="ui-lista">
+            <li v-for="p in itens" :key="p.id" class="ui-linha">
+              <span class="ui-linha__texto">
+                <span class="cx__nome">
+                  <strong class="ui-linha__titulo">{{ quem(p) }}</strong>
+                  <span v-if="p.prazo" class="ui-selo" :class="TOM_DO_PRAZO[p.prazo]">{{
+                    p.prazo === 'ATRASADO'
+                      ? t('pedidosDoHotel.prazoPassou')
+                      : t('pedidosDoHotel.responderAte', { quando: rotulos.quando(p.responderAte) })
+                  }}</span>
+                </span>
+                <span class="ui-linha__meta">{{ meta(p) }}</span>
               </span>
-              <span class="ui-linha__meta">{{ meta(p) }}</span>
-            </span>
-            <span class="ui-linha__fim">
-              <Button
-                type="button"
-                size="small"
-                :severity="p.status === 'PENDENTE' && podeResponder ? undefined : 'secondary'"
-                :outlined="!(p.status === 'PENDENTE' && podeResponder)"
-                :label="
-                  p.status === 'PENDENTE' && podeResponder
-                    ? t('pedidosDoHotel.responder')
-                    : t('pedidosDoHotel.ver')
-                "
-                @click="abrir(p)"
-              />
-            </span>
-          </li>
-        </ul>
+              <span class="ui-linha__fim">
+                <Button
+                  type="button"
+                  size="small"
+                  :severity="p.status === 'PENDENTE' && podeResponder ? undefined : 'secondary'"
+                  :outlined="!(p.status === 'PENDENTE' && podeResponder)"
+                  :label="
+                    p.status === 'PENDENTE' && podeResponder
+                      ? t('pedidosDoHotel.responder')
+                      : t('pedidosDoHotel.ver')
+                  "
+                  @click="abrir(p)"
+                />
+              </span>
+            </li>
+          </ul>
+        </UiAtualizando>
       </section>
 
       <UiVazioIlustrado
@@ -346,7 +405,8 @@ const resumo = computed(() => {
         outlined
         class="cx__mais"
         :label="t('reservasDoHotel.lista.verMais')"
-        :loading="carregando"
+        :loading="carregandoMais"
+        :disabled="carregando && !carregandoMais"
         @click="carregar(true)"
       />
     </div>
@@ -363,8 +423,10 @@ const resumo = computed(() => {
       :configuracao="configuracao"
       :tipos="tipos"
       :pode-salvar="podeConfigurar"
-      @salva="(nova) => (configuracao = nova)"
+      @salva="configuracaoSalva"
     />
+
+    <!-- Os avisos da caixa: ao lado da gaveta aberta (a do próximo pedido), nunca por cima do X. -->
   </UiPagina>
 </template>
 

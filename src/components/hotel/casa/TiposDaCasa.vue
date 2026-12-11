@@ -2,14 +2,16 @@
 /**
  * Os tipos de acomodação (E7-01, guia e7 3): como a casa chama cada tipo de vaga e o desenho dele,
  * na ordem do mapa. Apagar só o que nenhuma acomodação usa (o último também pode sair).
+ *
+ * Cada ação devolve a mudança feita com a resposta da API (a lista muda junto com o fim do
+ * carregando do botão) e avisa o que aconteceu; subir e descer deslizam a linha para o lugar novo.
  */
 import Button from 'primevue/button'
-import { useToast } from 'primevue/usetoast'
 import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
-import { lerErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
+import UiAtualizando from '@/components/ui/UiAtualizando.vue'
 import UiVazioIlustrado from '@/components/ui/UiVazioIlustrado.vue'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import {
@@ -21,34 +23,42 @@ import {
 
 import AgrupamentoGaveta from './AgrupamentoGaveta.vue'
 import './casa.css'
+import { ordenarNaCasa, salvarNaCasa, tirarDaCasa, type MudancaDaCasa } from './mudancas-da-casa'
+import { useAvisosDaCasa } from './useAvisosDaCasa'
 import { ICONE_DA_CASA } from './useRotulosDaCasa'
 
 const props = defineProps<{ casa: CasaDoHotel; podeEditar: boolean }>()
-const emit = defineEmits<{ mudou: [] }>()
+const emit = defineEmits<{ mudou: [mudanca?: MudancaDaCasa] }>()
 
 const { t } = useI18n()
-const toast = useToast()
+const { avisar, avisarErro } = useAvisosDaCasa()
 const { parceiroQuery } = useParceiroPortal()
 
-const erro = ref('')
+/** O botão clicado (`id:acao`): só ele carrega; os outros esperam. */
 const mexendo = ref<string | null>(null)
 
-async function fazer(id: string, acao: () => Promise<unknown>, apagado?: string) {
-  erro.value = ''
-  mexendo.value = id
+async function mover(tipo: TipoDaCasa, direcao: 'SOBE' | 'DESCE') {
+  mexendo.value = `${tipo.id}:${direcao}`
   try {
-    await acao()
-    if (apagado)
-      toast.add({
-        severity: 'success',
-        summary: t('casaDoHotel.apagado', { nome: apagado }),
-        life: 3000,
-      })
+    const { itens } = await moverAgrupamento('tipos', tipo.id, direcao, parceiroQuery())
+    emit('mudou', ordenarNaCasa('tipos', itens))
   } catch (err) {
-    erro.value = lerErroDoCadastro(err, t('cadastro.erros.salvar')).mensagem
+    avisarErro(err)
   } finally {
     mexendo.value = null
-    emit('mudou')
+  }
+}
+
+async function apagar(tipo: TipoDaCasa) {
+  mexendo.value = `${tipo.id}:APAGAR`
+  try {
+    await apagarAgrupamento('tipos', tipo.id, parceiroQuery())
+    emit('mudou', tirarDaCasa('tipos', tipo.id))
+    avisar(t('casaDoHotel.avisos.tipoApagado', { nome: tipo.nome }))
+  } catch (err) {
+    avisarErro(err)
+  } finally {
+    mexendo.value = null
   }
 }
 
@@ -58,6 +68,15 @@ const emEdicao = ref<TipoDaCasa | null>(null)
 function abrir(tipo: TipoDaCasa | null) {
   emEdicao.value = tipo
   aberta.value = true
+}
+
+function aoSalvar(tipo: TipoDaCasa) {
+  emit('mudou', salvarNaCasa('tipos', tipo))
+  avisar(
+    emEdicao.value
+      ? t('casaDoHotel.avisos.tipoSalvo', { nome: tipo.nome })
+      : t('casaDoHotel.avisos.tipoCriado', { nome: tipo.nome }),
+  )
 }
 
 const noLimite = () => props.casa.tipos.length >= props.casa.limites.tipos
@@ -97,7 +116,6 @@ onMounted(() => {
       />
     </header>
 
-    <p v-if="erro" class="ca__erro" role="alert">{{ erro }}</p>
     <p v-if="props.casa.tipos.length >= props.casa.limites.tipos" class="ca__nota">
       {{ t('casaDoHotel.tipo.noLimite', { limite: props.casa.limites.tipos }) }}
     </p>
@@ -118,86 +136,90 @@ onMounted(() => {
       </template>
     </UiVazioIlustrado>
 
-    <ul v-else class="ui-lista">
-      <li v-for="(tipo, indice) in props.casa.tipos" :key="tipo.id" class="ui-linha">
-        <span class="ui-ladrilho ui-ladrilho--p" aria-hidden="true">
-          <i :class="ICONE_DA_CASA[tipo.icone]" />
-        </span>
-        <span class="ui-linha__texto">
-          <strong class="ui-linha__titulo">{{ tipo.nome }}</strong>
-          <span class="ui-linha__meta">{{
-            t(
-              'casaDoHotel.tipo.usos',
-              { total: tipo.quantidadeDeAcomodacoes },
-              tipo.quantidadeDeAcomodacoes,
-            )
-          }}</span>
-        </span>
-        <span v-if="podeEditar" class="ui-linha__fim ca__acoes">
-          <Button
-            type="button"
-            size="small"
-            severity="secondary"
-            outlined
-            icon="ph ph-arrow-up"
-            :aria-label="t('casaDoHotel.planta.subir', { nome: tipo.nome })"
-            :disabled="indice === 0 || mexendo !== null"
-            @click="
-              fazer(tipo.id, () => moverAgrupamento('tipos', tipo.id, 'SOBE', parceiroQuery()))
-            "
-          />
-          <Button
-            type="button"
-            size="small"
-            severity="secondary"
-            outlined
-            icon="ph ph-arrow-down"
-            :aria-label="t('casaDoHotel.planta.descer', { nome: tipo.nome })"
-            :disabled="indice === props.casa.tipos.length - 1 || mexendo !== null"
-            @click="
-              fazer(tipo.id, () => moverAgrupamento('tipos', tipo.id, 'DESCE', parceiroQuery()))
-            "
-          />
-          <Button
-            type="button"
-            size="small"
-            severity="secondary"
-            outlined
-            icon="ph ph-pencil-simple"
-            :aria-label="t('casaDoHotel.planta.editarDe', { nome: tipo.nome })"
-            @click="abrir(tipo)"
-          />
-          <Button
-            type="button"
-            size="small"
-            severity="secondary"
-            outlined
-            icon="ph ph-trash"
-            :aria-label="t('casaDoHotel.planta.apagarDe', { nome: tipo.nome })"
-            :title="
-              tipo.quantidadeDeAcomodacoes
-                ? t(
-                    'casaDoHotel.tipo.emUso',
-                    { total: tipo.quantidadeDeAcomodacoes },
-                    tipo.quantidadeDeAcomodacoes,
-                  )
-                : undefined
-            "
-            :disabled="tipo.quantidadeDeAcomodacoes > 0 || mexendo !== null"
-            :loading="mexendo === tipo.id"
-            @click="
-              fazer(tipo.id, () => apagarAgrupamento('tipos', tipo.id, parceiroQuery()), tipo.nome)
-            "
-          />
-        </span>
-      </li>
-    </ul>
+    <UiAtualizando v-else :ativo="mexendo !== null">
+      <TransitionGroup tag="ul" name="ca-mover" class="ui-lista">
+        <li v-for="(tipo, indice) in props.casa.tipos" :key="tipo.id" class="ui-linha">
+          <span class="ui-ladrilho ui-ladrilho--p" aria-hidden="true">
+            <i :class="ICONE_DA_CASA[tipo.icone]" />
+          </span>
+          <span class="ui-linha__texto">
+            <strong class="ui-linha__titulo">{{ tipo.nome }}</strong>
+            <span class="ui-linha__meta">{{
+              t(
+                'casaDoHotel.tipo.usos',
+                { total: tipo.quantidadeDeAcomodacoes },
+                tipo.quantidadeDeAcomodacoes,
+              )
+            }}</span>
+          </span>
+          <span v-if="podeEditar" class="ui-linha__fim ca__acoes">
+            <Button
+              type="button"
+              size="small"
+              severity="secondary"
+              outlined
+              icon="ph ph-arrow-up"
+              :aria-label="t('casaDoHotel.planta.subir', { nome: tipo.nome })"
+              :loading="mexendo === `${tipo.id}:SOBE`"
+              :disabled="indice === 0 || (mexendo !== null && mexendo !== `${tipo.id}:SOBE`)"
+              @click="mover(tipo, 'SOBE')"
+            />
+            <Button
+              type="button"
+              size="small"
+              severity="secondary"
+              outlined
+              icon="ph ph-arrow-down"
+              :aria-label="t('casaDoHotel.planta.descer', { nome: tipo.nome })"
+              :loading="mexendo === `${tipo.id}:DESCE`"
+              :disabled="
+                indice === props.casa.tipos.length - 1 ||
+                (mexendo !== null && mexendo !== `${tipo.id}:DESCE`)
+              "
+              @click="mover(tipo, 'DESCE')"
+            />
+            <Button
+              type="button"
+              size="small"
+              severity="secondary"
+              outlined
+              icon="ph ph-pencil-simple"
+              :aria-label="t('casaDoHotel.planta.editarDe', { nome: tipo.nome })"
+              @click="abrir(tipo)"
+            />
+            <Button
+              type="button"
+              size="small"
+              severity="secondary"
+              outlined
+              icon="ph ph-trash"
+              :aria-label="t('casaDoHotel.planta.apagarDe', { nome: tipo.nome })"
+              :title="
+                tipo.quantidadeDeAcomodacoes
+                  ? t(
+                      'casaDoHotel.tipo.emUso',
+                      { total: tipo.quantidadeDeAcomodacoes },
+                      tipo.quantidadeDeAcomodacoes,
+                    )
+                  : undefined
+              "
+              :disabled="
+                tipo.quantidadeDeAcomodacoes > 0 ||
+                (mexendo !== null && mexendo !== `${tipo.id}:APAGAR`)
+              "
+              :loading="mexendo === `${tipo.id}:APAGAR`"
+              @click="apagar(tipo)"
+            />
+          </span>
+        </li>
+      </TransitionGroup>
+    </UiAtualizando>
 
     <AgrupamentoGaveta
       v-model:visible="aberta"
       qual="tipos"
       :item="emEdicao"
-      @salvo="emit('mudou')"
+      @salvo="(item) => aoSalvar(item as TipoDaCasa)"
     />
   </section>
 </template>

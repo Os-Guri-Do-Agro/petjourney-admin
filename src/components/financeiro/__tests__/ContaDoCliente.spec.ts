@@ -5,10 +5,13 @@
  */
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import PrimeVue from 'primevue/config'
+// @ts-expect-error -- o PrimeVue não publica os tipos do barramento do toast (só o .mjs)
+import ToastEventBus from 'primevue/toasteventbus'
 import ToastService from 'primevue/toastservice'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import i18n from '@/i18n'
+import { ApiError } from '@/service/api'
 import type {
   ContaDoCliente as Conta,
   ContaNaLista,
@@ -267,6 +270,253 @@ describe('a conta', () => {
   })
 })
 
+/*
+ * Teste do hotel, 16 (10/12): "Troco as quantidades e tenho que esperar a requisição para poder
+ * fazer novamente". Cada clique muda na hora, os cliques se somam, a gravação sai uma vez depois
+ * da pausa e o campo nunca trava; no erro, a linha volta e o aviso diz o motivo.
+ */
+describe('a quantidade na linha (teste do hotel, 16)', () => {
+  /** A conta com a vacina (R$ 90,00 cada) na quantidade pedida, ao lado da consulta (R$ 160,00). */
+  const contaCom = (quantidade: number) =>
+    conta({
+      itens: [
+        item({}),
+        item({
+          id: 'i2',
+          tipo: 'VACINA',
+          descricao: 'Vacina V10',
+          quantidade,
+          precoUnitarioCentavos: 9000,
+          totalCentavos: 9000 * quantidade,
+        }),
+      ],
+      subtotalCentavos: 16000 + 9000 * quantidade,
+      totalCentavos: 16000 + 9000 * quantidade,
+      saldoCentavos: 16000 + 9000 * quantidade,
+    })
+
+  const resumoCom = (quantidade: number) =>
+    naLista({
+      subtotalCentavos: 16000 + 9000 * quantidade,
+      totalCentavos: 16000 + 9000 * quantidade,
+      saldoCentavos: 16000 + 9000 * quantidade,
+    })
+
+  /** Monta com o relógio de verdade; o teste liga o relógio falso depois da primeira leitura. */
+  async function montarConta() {
+    servico.obterConta.mockResolvedValueOnce(contaCom(2))
+    const tela = mount(ContaDoCliente, { props: { id: 'c1' }, global })
+    montados.push(tela)
+    await flushPromises()
+    vi.useFakeTimers()
+
+    const linha = () => tela.findAll('.ct__item')[1]!
+    const campo = () => linha().find('input').element as HTMLInputElement
+    async function clicar(qual: 'increment' | 'decrement') {
+      const botao = linha().find(`.p-inputnumber-${qual}-button`)
+      await botao.trigger('mousedown')
+      await botao.trigger('mouseup')
+    }
+    return { tela, linha, campo, clicar }
+  }
+
+  it('cliques seguidos se somam na hora, o total acompanha e grava uma vez com o valor final', async () => {
+    const { tela, linha, campo, clicar } = await montarConta()
+    servico.editarItemDaConta.mockResolvedValue(resumoCom(5))
+    servico.obterConta.mockResolvedValue(contaCom(5))
+
+    await clicar('increment')
+    await clicar('increment')
+    await clicar('increment')
+
+    expect(campo().value).toBe('5')
+    expect(linha().find('[data-total-da-linha]').text()).toMatch(/R\$\s450,00/)
+    expect(tela.find('[data-total]').text()).toMatch(/R\$\s610,00/)
+    expect(tela.find('[data-falta]').text()).toMatch(/R\$\s610,00/)
+    expect(tela.find('[data-valores-atualizando]').exists()).toBe(true)
+    expect(servico.editarItemDaConta).not.toHaveBeenCalled()
+
+    await vi.advanceTimersByTimeAsync(600)
+
+    expect(servico.editarItemDaConta).toHaveBeenCalledTimes(1)
+    expect(servico.editarItemDaConta).toHaveBeenCalledWith(
+      'c1',
+      'i2',
+      { quantidade: 5 },
+      { parceiroId: 'p1' },
+    )
+    expect(tela.find('[data-valores-atualizando]').exists()).toBe(false)
+    expect(campo().value).toBe('5')
+    expect(tela.find('[data-total]').text()).toMatch(/R\$\s610,00/)
+    /* Tudo gravado: a conta é relida uma vez, sem pressa. */
+    expect(servico.obterConta).toHaveBeenCalledTimes(2)
+  })
+
+  it('o − para no 1 (não vira 0,001)', async () => {
+    const { campo, clicar } = await montarConta()
+    servico.editarItemDaConta.mockResolvedValue(resumoCom(1))
+    servico.obterConta.mockResolvedValue(contaCom(1))
+
+    await clicar('decrement')
+    await clicar('decrement')
+    await clicar('decrement')
+
+    expect(campo().value).toBe('1')
+    await vi.advanceTimersByTimeAsync(600)
+    expect(servico.editarItemDaConta).toHaveBeenCalledTimes(1)
+    expect(servico.editarItemDaConta).toHaveBeenCalledWith(
+      'c1',
+      'i2',
+      { quantidade: 1 },
+      { parceiroId: 'p1' },
+    )
+  })
+
+  it('o campo não trava enquanto grava: o sinal aparece na linha e o clique seguinte vale', async () => {
+    const { linha, campo, clicar } = await montarConta()
+    let soltar: (() => void) | null = null
+    servico.editarItemDaConta.mockImplementationOnce(
+      () => new Promise((resolver) => (soltar = () => resolver(resumoCom(3)))),
+    )
+    servico.editarItemDaConta.mockResolvedValue(resumoCom(4))
+    servico.obterConta.mockResolvedValue(contaCom(4))
+
+    await clicar('increment')
+    await vi.advanceTimersByTimeAsync(600)
+
+    expect(servico.editarItemDaConta).toHaveBeenCalledTimes(1)
+    expect(linha().find('.ct__gravando').exists()).toBe(true)
+    expect(linha().find('input').attributes('disabled')).toBeUndefined()
+
+    await clicar('increment')
+    expect(campo().value).toBe('4')
+
+    soltar!()
+    await vi.advanceTimersByTimeAsync(600)
+
+    expect(servico.editarItemDaConta).toHaveBeenCalledTimes(2)
+    expect(servico.editarItemDaConta).toHaveBeenLastCalledWith(
+      'c1',
+      'i2',
+      { quantidade: 4 },
+      { parceiroId: 'p1' },
+    )
+    expect(campo().value).toBe('4')
+  })
+
+  it('digitando, o que foi digitado fica no campo, o total acompanha e grava ao sair', async () => {
+    const { linha, campo } = await montarConta()
+    servico.editarItemDaConta.mockResolvedValue(resumoCom(7))
+    servico.obterConta.mockResolvedValue(contaCom(7))
+
+    const input = linha().find('input')
+    await input.trigger('focus')
+    campo().setSelectionRange(0, campo().value.length)
+    await input.trigger('keypress', { key: '7' })
+    await vi.advanceTimersByTimeAsync(0)
+
+    expect(campo().value).toBe('7')
+    expect(linha().find('[data-total-da-linha]').text()).toMatch(/R\$\s630,00/)
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(servico.editarItemDaConta).not.toHaveBeenCalled()
+    expect(campo().value).toBe('7')
+
+    await input.trigger('blur')
+    await vi.advanceTimersByTimeAsync(600)
+
+    expect(servico.editarItemDaConta).toHaveBeenCalledWith(
+      'c1',
+      'i2',
+      { quantidade: 7 },
+      { parceiroId: 'p1' },
+    )
+  })
+
+  it('a fração digitada (0,5) não vira 1 ao sair do campo', async () => {
+    const { linha, campo } = await montarConta()
+    servico.editarItemDaConta.mockResolvedValue(resumoCom(0.5))
+    servico.obterConta.mockResolvedValue(contaCom(0.5))
+
+    const input = linha().find('input')
+    await input.trigger('focus')
+    campo().setSelectionRange(0, campo().value.length)
+    await input.trigger('keypress', { key: '0' })
+    await input.trigger('keypress', { key: ',' })
+    await input.trigger('keypress', { key: '5' })
+    await input.trigger('blur')
+    await vi.advanceTimersByTimeAsync(0)
+
+    expect(campo().value).toBe('0,5')
+    await vi.advanceTimersByTimeAsync(600)
+    expect(servico.editarItemDaConta).toHaveBeenCalledWith(
+      'c1',
+      'i2',
+      { quantidade: 0.5 },
+      { parceiroId: 'p1' },
+    )
+  })
+
+  it('no erro, a linha volta ao gravado e o aviso traz a mensagem da API e o número de volta', async () => {
+    const avisos: { severity?: string; summary?: string; detail?: string }[] = []
+    const ouvir = (aviso: unknown) => avisos.push(aviso as (typeof avisos)[number])
+    ToastEventBus.on('add', ouvir)
+    try {
+      const { tela, linha, campo, clicar } = await montarConta()
+      servico.editarItemDaConta.mockRejectedValue(
+        new ApiError('A quantidade passa do estoque.', 422, undefined, undefined, {
+          codigo: 'ESTOQUE_INSUFICIENTE',
+        }),
+      )
+
+      await clicar('increment')
+      await clicar('increment')
+      await vi.advanceTimersByTimeAsync(600)
+
+      expect(servico.editarItemDaConta).toHaveBeenCalledTimes(1)
+      expect(campo().value).toBe('2')
+      expect(linha().find('[data-total-da-linha]').text()).toMatch(/R\$\s180,00/)
+      expect(tela.find('[data-total]').text()).toMatch(/R\$\s340,00/)
+      expect(tela.find('[data-valores-atualizando]').exists()).toBe(false)
+      expect(avisos).toEqual([
+        expect.objectContaining({
+          severity: 'error',
+          summary: 'A quantidade passa do estoque.',
+          detail: 'A quantidade de Vacina V10 voltou para 2.',
+        }),
+      ])
+    } finally {
+      ToastEventBus.off('add', ouvir)
+    }
+  })
+
+  it('"Fechar a conta" com a quantidade por gravar grava na hora e só então abre a gaveta', async () => {
+    const { tela, clicar } = await montarConta()
+    let soltar: (() => void) | null = null
+    servico.editarItemDaConta.mockImplementationOnce(
+      () => new Promise((resolver) => (soltar = () => resolver(resumoCom(3)))),
+    )
+    servico.obterConta.mockResolvedValue(contaCom(3))
+
+    await clicar('increment')
+    const fechar = tela.findAll('button').find((b) => b.text() === 'Fechar a conta')!
+    await fechar.trigger('click')
+
+    expect(servico.editarItemDaConta).toHaveBeenCalledWith(
+      'c1',
+      'i2',
+      { quantidade: 3 },
+      { parceiroId: 'p1' },
+    )
+    expect(tela.find('fechar-conta-gaveta-stub').attributes('visible')).toBe('false')
+
+    soltar!()
+    await vi.advanceTimersByTimeAsync(0)
+
+    expect(tela.find('fechar-conta-gaveta-stub').attributes('visible')).toBe('true')
+    expect(servico.editarItemDaConta).toHaveBeenCalledTimes(1)
+  })
+})
+
 describe('lançar itens', () => {
   it('manda o item da tabela com a quantidade e o animal da conta', async () => {
     const v10: ItemDePreco = {
@@ -419,6 +669,19 @@ describe('cancelar a conta (PJ-U19V0Y)', () => {
     const tela = await montarCom({})
 
     expect(tela.find('[data-cancelar-conta]').exists()).toBe(true)
+  })
+
+  it('o botão mora com os que encerram a conta: o mesmo formato, por último, contornado em vermelho', async () => {
+    const tela = await montarCom({})
+
+    const acoes = tela.find('[data-acoes-da-conta]')
+    const textos = acoes.findAll('button').map((b) => b.text())
+    expect(textos[textos.length - 1]).toBe('Cancelar a conta')
+    expect(textos).toContain('Fechar a conta')
+    const cancelar = acoes.find('[data-cancelar-conta]')
+    expect(cancelar.classes()).toContain('p-button-outlined')
+    expect(cancelar.classes()).toContain('p-button-danger')
+    expect(cancelar.classes()).not.toContain('p-button-sm')
   })
 
   it('a fechada só mostra o botão para quem gere o financeiro', async () => {

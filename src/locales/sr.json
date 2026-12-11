@@ -14661,7 +14661,9 @@
       "temporadas": "Sezone",
       "servicos": "Usluge",
       "politica": "Pravila",
-      "exigencias": "Uslovi"
+      "exigencias": "Uslovi",
+      "questionario": "Upitnik",
+      "termos": "Uslovi kuće"
     },
     "planta": {
       "novoBloco": "Novi hodnik",
@@ -14811,7 +14813,19 @@
       "foraDeVenda": "Van prodaje",
       "tirarDeVenda": "Izbaci iz prodaje",
       "voltarAVender": "Vrati u prodaju",
-      "vazio": "Nema upisanih usluga."
+      "vazio": "Nema upisanih usluga.",
+      "escolha": "Izaberite uslugu",
+      "escolhaOTipo": "Izaberite koja je usluga.",
+      "jaTem": "Već postoji",
+      "tipoDica": "Svaka usluga se dodaje jednom. One koje već postoje prikazane su bledo na listi.",
+      "tipoDicaComNome": "Usluge sa liste dodaju se po jednom. Da biste prodavali nešto drugo, izaberite \"Druga usluga (sa nazivom)\" i dajte joj naziv.",
+      "nome": "Naziv usluge",
+      "nomeExemplo": "Nega dlake, Dnevni boravak, Fotografije boravka…",
+      "nomeDica": "Ovo je naziv koji se vidi u rezervaciji, računu i zahtevu iz aplikacije.",
+      "nomeTamanho": "Naziv mora imati od {min} do {max} znakova.",
+      "nomeRepetido": "Već postoji usluga sa ovim nazivom.",
+      "precoFaltando": "Popunite cenu.",
+      "vazioTexto": "Kupanje, šišanje, dodatna šetnja: sve što se prodaje pored dnevne cene pojavljuje se ovde, za rezervacije i zahteve iz aplikacije."
     },
     "politica": {
       "titulo": "Pravila kuće",
@@ -14895,7 +14909,8 @@
       "PASSEIO_EXTRA": "Dodatna šetnja",
       "RECREACAO_INDIVIDUAL": "Individualna igra",
       "TOSA": "Šišanje",
-      "TRANSPORTE": "Prevoz"
+      "TRANSPORTE": "Prevoz",
+      "OUTRO": "Druga usluga (sa nazivom)"
     },
     "exigenciaKind": {
       "ANTIPULGAS": "Tretman protiv buva",
@@ -15008,6 +15023,43 @@
         "titulo": "Pripremite hotel za goste",
         "texto": "Kratki koraci, ukupno {total}: pravila kuće, cena noćenja, smeštaj i obavezne vakcine."
       }
+    },
+    "tentarDeNovo": "Pokušaj ponovo",
+    "campos": {
+      "nome": "Upišite naziv, slovima ili brojevima, do {max} znakova.",
+      "diarias": "Popunite dnevnu cenu za sve veličine.",
+      "percentual": "Popunite procenat.",
+      "meses": "Navedite za koliko meseci ističe.",
+      "tipoDaExigencia": "Izaberite koji je uslov.",
+      "escolha": "Izaberite opciju.",
+      "obrigatorio": "Popunite ovo polje.",
+      "motivo": "Izaberite razlog."
+    },
+    "avisos": {
+      "tipoCriado": "Tip {nome} je napravljen.",
+      "tipoSalvo": "Tip {nome} je sačuvan.",
+      "tipoApagado": "Tip {nome} je obrisan.",
+      "corredorCriado": "Hodnik {nome} je napravljen.",
+      "corredorSalvo": "Hodnik {nome} je sačuvan.",
+      "corredorApagado": "Hodnik {nome} je obrisan.",
+      "acomodacaoCriada": "Smeštaj {nome} je napravljen.",
+      "acomodacaoSalva": "Smeštaj {nome} je sačuvan.",
+      "acomodacaoApagada": "Smeštaj {nome} je obrisan.",
+      "acomodacaoParou": "{nome} je van upotrebe.",
+      "acomodacaoVoltou": "{nome} je ponovo u upotrebi.",
+      "tarifaCriada": "Cenovnik {nome} je napravljen.",
+      "tarifaSalva": "Cenovnik {nome} je sačuvan. Važi za nove ponude.",
+      "tarifaApagada": "Cenovnik {nome} je obrisan.",
+      "temporadaCriada": "Sezona {nome} je napravljena.",
+      "temporadaSalva": "Sezona {nome} je sačuvana.",
+      "temporadaApagada": "Sezona {nome} je obrisana.",
+      "servicoCriado": "Usluga {nome} je napravljena i u prodaji.",
+      "servicoSalvo": "Usluga {nome} je sačuvana.",
+      "servicoSaiu": "{nome} više nije u prodaji.",
+      "servicoVoltou": "{nome} je ponovo u prodaji.",
+      "exigenciaCriada": "Uslov {nome} je napravljen.",
+      "exigenciaSalva": "Uslov {nome} je sačuvan.",
+      "exigenciaApagada": "Uslov {nome} je obrisan."
     }
   },
   "reservasDoHotel": {
@@ -15386,7 +15438,10 @@
       "dias": "dana",
       "horizonte": "Zahtevi do",
       "balcaoAjuda": "Rok za odgovor teče samo dok je pult otvoren (najmanje 1 sat).",
-      "semPagina": "Objavite stranicu hotela pre uključivanja onlajn rezervacije."
+      "semPagina": "Objavite stranicu hotela pre uključivanja onlajn rezervacije.",
+      "salva": "Kako hotel prima zahteve: sačuvano.",
+      "ligada": "Zahtevi preko aplikacije i linka su uključeni.",
+      "pausada": "Zahtevi preko aplikacije i linka su pauzirani."
     },
     "carregando": "Učitavanje zahteva…",
     "fechar": "Zatvori",
@@ -15469,7 +15524,10 @@
       "ACEITOS": "Prihvaćeni zahtevi ostaju ovde, svaki sa rezervacijom koja je iz njega nastala.",
       "RECUSADOS": "Odbijeni zahtevi ostaju ovde, sa razlogom koji je staratelj dobio.",
       "ENCERRADOS": "Ovde ostaju zahtevi kojima je istekao rok i oni koje je staratelj povukao."
-    }
+    },
+    "carregandoLista": "Učitavanje zahteva",
+    "estimando": "Izračunavanje iznosa",
+    "mensagemObrigatoria": "Uz razlog \"drugo\", napišite poruku vlasniku."
   },
   "estadiaDoHotel": {
     "titulo": "Boravak",
@@ -17112,7 +17170,10 @@
       "tirado": "Stavka uklonjena sa računa",
       "erroAoMudar": "Stavka nije mogla da se izmeni.",
       "erroAoTirar": "Stavka nije mogla da se ukloni.",
-      "noCrediario": "{valor} je na odloženom plaćanju: rate se naplaćuju u Kasa › Potraživanja."
+      "noCrediario": "{valor} je na odloženom plaćanju: rate se naplaćuju u Kasa › Potraživanja.",
+      "quantidadeVoltou": "Količina za {item} vraćena je na {quantidade}.",
+      "gravandoQuantidade": "Čuvanje količine",
+      "atualizandoValores": "Ažuriranje"
     },
     "lancar": {
       "titulo": "Dodaj stavke",
@@ -19875,6 +19936,207 @@
           "texto": "Počinje od poslednjih 30 dana do danas i ide do {max} dana. Pregledi se računaju po danu završetka, rezervacije po danu odjave, a stavke po danu kada su skinute sa računa. Greške ne zavise od perioda."
         }
       }
+    }
+  },
+  "questionarioDoHotel": {
+    "titulo": "Upitnik uz zahtev",
+    "descricao": "Pitanja na koja vlasnik odgovara kada traži smeštaj, preko aplikacije ili linka. Odgovori stižu uz zahtev i prelaze u rezervaciju i boravak.",
+    "carregando": "Učitavanje pitanja",
+    "erro": "Upitnik nije mogao da se učita.",
+    "semRota": {
+      "titulo": "Upitnik se uključuje kada stigne API",
+      "texto": "Ekran je spreman i čeka rutu upitnika u API-ju (PJ‑ATB8EB). U produkciji se ova kartica pojavljuje tek kada ona postoji."
+    },
+    "nova": "Novo pitanje",
+    "escrever": "Napišite pitanje",
+    "noLimite": "Već je uključeno {limite} pitanja, što je maksimum. Isključite jedno da biste uključili ili dodali drugo.",
+    "vazio": {
+      "titulo": "Još nema pitanja pre zahteva",
+      "texto": "Pitajte ono što ubrzava brigu: slaganje sa drugima, ishrana, strahovi. Vlasnik odgovara kada traži smeštaj, a odgovor stiže pre prihvatanja.",
+      "leitura": "Ko uređuje kuću, sastavlja pitanja na koja vlasnik odgovara kada traži smeštaj.",
+      "exemplos": "Počnite od primera, jednim klikom:"
+    },
+    "exemplos": {
+      "convivencia": {
+        "texto": "Da li se dobro slaže sa drugim životinjama?",
+        "ajuda": "Ako ne, opišite šta se obično dešava."
+      },
+      "refeicoes": {
+        "texto": "Koliko obroka dnevno?",
+        "ajuda": "Kao kod kuće, da se zadrži rutina.",
+        "unidade": "puta dnevno"
+      },
+      "medo": {
+        "texto": "Da li se plaši grmljavine ili vatrometa?",
+        "ajuda": "Ako da, opišite kako obično reaguje."
+      },
+      "maisAlgo": {
+        "texto": "Još nešto što treba da znamo?",
+        "ajuda": "Navike, posebna nega, šta ga smiruje."
+      }
+    },
+    "tipos": {
+      "SIM_NAO": "Da ili ne",
+      "NUMERO": "Broj",
+      "TEXTO": "Slobodan tekst"
+    },
+    "obrigatoria": "Obavezno",
+    "opcional": "Neobavezno",
+    "desligada": "Isključeno",
+    "desligar": "Isključi",
+    "ligar": "Uključi",
+    "apagar": "Obriši",
+    "apagarPergunta": "Obrisati ovo pitanje?",
+    "apagarDe": "Obriši pitanje \"{texto}\"",
+    "editar": "Uredi pitanje \"{texto}\"",
+    "subir": "Pomeri gore pitanje \"{texto}\"",
+    "descer": "Pomeri dole pitanje \"{texto}\"",
+    "verPrevia": "Pogledajte kako vlasnik vidi",
+    "atualizado": "Ažurirano {quando}.",
+    "atualizadoPor": "Ažurirao/la {nome}, {quando}.",
+    "notaDasRespostas": "Izmena ili brisanje pitanja ne menja već date odgovore.",
+    "sim": "Da",
+    "nao": "Ne",
+    "faixa": {
+      "entre": "od {min} do {max}",
+      "aPartirDe": "od {min}",
+      "ate": "do {max}"
+    },
+    "avisos": {
+      "acrescentada": "Pitanje je dodato. Vlasnik ga već vidi kada šalje zahtev.",
+      "salva": "Pitanje je sačuvano.",
+      "desligada": "Pitanje je isključeno: vlasnik ga više ne vidi.",
+      "ligada": "Pitanje je ponovo uključeno.",
+      "apagada": "Pitanje je obrisano. Već dati odgovori ostaju u zahtevima."
+    },
+    "gaveta": {
+      "nova": "Novo pitanje",
+      "editar": "Uredi pitanje",
+      "texto": "Pitanje",
+      "textoExemplo": "Npr.: Da li se dobro slaže sa drugim životinjama?",
+      "textoDica": "Vlasnik odgovara jednom po zahtevu, čak i sa više životinja: pišite imajući to u vidu (\"Da li neka od njih pije lek?\").",
+      "textoCurto": "Napišite pitanje, sa najmanje {min} znaka.",
+      "textoLongo": "Pitanje može imati do {max} znakova.",
+      "tipo": "Vrsta odgovora",
+      "tipoDica": {
+        "SIM_NAO": "Vlasnik dodirne \"Da\" ili \"Ne\".",
+        "NUMERO": "Vlasnik upisuje broj; jedinica se prikazuje pored.",
+        "TEXTO": "Vlasnik piše svojim rečima, do 500 znakova."
+      },
+      "unidade": "Jedinica",
+      "unidadeExemplo": "puta dnevno, kg, godina…",
+      "unidadeLonga": "Jedinica može imati do {max} znakova.",
+      "minimo": "Najmanje",
+      "maximo": "Najviše",
+      "faixaDica": "Van opsega aplikacija ne dozvoljava slanje. Prazno znači bilo koji broj.",
+      "maximoMenor": "Najviše ne može biti manje od najmanje.",
+      "obrigatoria": "Obavezan odgovor",
+      "obrigatoriaSim": "Bez odgovora zahtev ne može da se pošalje.",
+      "obrigatoriaNao": "Vlasnik može da ostavi prazno.",
+      "ajuda": "Pomoć ispod pitanja",
+      "ajudaExemplo": "Npr.: Ako ne, opišite šta se obično dešava.",
+      "ajudaDica": "Prikazuje se sitnijim slovima, ispod pitanja.",
+      "ajudaLonga": "Pomoć može imati do {max} znakova."
+    },
+    "previa": {
+      "titulo": "Kako vlasnik vidi",
+      "aviso": "Pregled: možete odgovoriti da isprobate pitanje, i ništa se ne šalje.",
+      "passo": "Pitanja kuće",
+      "nenhuma": "Nijedno pitanje nije uključeno: zahtev ide bez ovog koraka.",
+      "fechar": "Zatvori"
+    },
+    "respostas": {
+      "titulo": "Pitanja kuće",
+      "semResposta": "Bez odgovora",
+      "termos": "Uslovi kuće",
+      "aceitou": "Prihvatio/la verziju {versao} {quando}, {canal}.",
+      "canal": {
+        "APP": "preko aplikacije",
+        "LINK": "preko linka"
+      },
+      "lerVersao": "Pročitaj ovu verziju"
+    }
+  },
+  "termosDoHotel": {
+    "titulo": "Uslovi kuće",
+    "descricao": "Ono što vlasnik čita i prihvata kada traži smeštaj. Kuća u zahtevu i rezervaciji vidi koja je verzija prihvaćena i kada.",
+    "carregando": "Učitavanje uslova",
+    "erro": "Uslovi nisu mogli da se učitaju.",
+    "fechar": "Zatvori",
+    "semRota": {
+      "titulo": "Uslovi se uključuju kada stigne API",
+      "texto": "Ekran je spreman i čeka rutu uslova u API-ju (PJ‑7TH43K). U produkciji se ova kartica pojavljuje tek kada ona postoji."
+    },
+    "vazio": {
+      "titulo": "Kuća još nema uslove",
+      "texto": "Napišite pravila koja vlasnik prihvata kada traži smeštaj: zdravlje i vakcine, stvari, ishrana, hitni slučajevi, suživot, preuzimanje i otkazivanje. Počnite od šablona i prilagodite ga kući.",
+      "leitura": "Ko uređuje kuću, piše uslove koje vlasnik prihvata kada traži smeštaj.",
+      "modelo": "Počnite od šablona",
+      "zero": "Pišite od početka"
+    },
+    "aceite": {
+      "titulo": "Traži prihvatanje",
+      "descricao": "Kada je uključeno, zahtev preko aplikacije i linka šalje se tek kada vlasnik označi \"Pročitao/la sam i prihvatam uslove kuće\".",
+      "chave": "Traži prihvatanje uz zahtev za smeštaj",
+      "ligado": "Vlasnik prihvata važeću verziju kada šalje zahtev.",
+      "desligado": "Kada je isključeno, zahtev ide bez koraka sa uslovima.",
+      "antesDePublicar": "Objavite uslove pre uključivanja.",
+      "gravando": "Čuvanje"
+    },
+    "vigor": {
+      "selo": "Verzija {versao} je na snazi",
+      "nunca": "Još nisu objavljeni",
+      "publicada": "objavljena {quando}",
+      "publicadaPor": "objavio/la {nome}, {quando}"
+    },
+    "texto": {
+      "titulo": "Tekst",
+      "descricao": "Kratke rečenice, jedna tema po pasusu. Prazan red razdvaja pasuse."
+    },
+    "campos": {
+      "titulo": "Naslov",
+      "texto": "Tekst uslova",
+      "textoExemplo": "Ovi uslovi važe za svaki boravak u kući…",
+      "textoDica": "Običan tekst: bez podebljanja i linkova.",
+      "contador": "{n} od {max} znakova",
+      "tituloCurto": "Napišite naslov, sa najmanje {min} znaka.",
+      "tituloLongo": "Naslov može imati do {max} znakova.",
+      "textoVazio": "Napišite tekst uslova pre objavljivanja.",
+      "textoLongo": "Tekst može imati do {max} znakova."
+    },
+    "publicar": {
+      "botao": "Sačuvaj i objavi",
+      "desfazer": "Poništi izmene",
+      "nasce": "Objavljivanjem nastaje verzija {versao}. Ko je već prihvatio, ostaje na verziji koju je prihvatio.",
+      "semMudanca": "Ništa se nije promenilo od verzije {versao}.",
+      "primeira": "Objavljivanjem nastaje verzija 1. Zatim uključite \"Traži prihvatanje\" da bi je odgovorna osoba prihvatila pri zahtevu."
+    },
+    "previa": {
+      "abrir": "Kako vlasnik čita",
+      "titulo": "Kako vlasnik čita",
+      "aviso": "Pregled onoga što je u uređivaču, još neobjavljeno. Ništa se ne šalje.",
+      "aceite": "Pročitao/la sam i prihvatam uslove kuće"
+    },
+    "avisos": {
+      "publicados": "Uslovi su objavljeni: verzija {versao} je na snazi.",
+      "aceiteLigado": "Zahtev za smeštaj sada traži prihvatanje uslova.",
+      "aceiteDesligado": "Zahtev za smeštaj više ne traži prihvatanje uslova."
+    },
+    "versoes": {
+      "titulo": "Prethodne verzije",
+      "descricao": "Svako objavljivanje čuva verziju. Ko je prihvatio raniju verziju, ostaje na njoj.",
+      "lendo": "Učitavanje verzija",
+      "erro": "Verzije nisu mogle da se učitaju.",
+      "versao": "Verzija {versao}",
+      "ler": "Pročitaj",
+      "lerDe": "Pročitaj verziju {versao}"
+    },
+    "versao": {
+      "titulo": "Uslovi kuće, verzija {versao}",
+      "lendo": "Učitavanje verzije",
+      "erro": "Ova verzija uslova nije mogla da se učita.",
+      "meta": "Verzija {versao} · objavljena {quando}",
+      "metaPor": "Verzija {versao} · objavio/la {nome}, {quando}"
     }
   }
 }

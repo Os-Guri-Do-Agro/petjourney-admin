@@ -14,14 +14,17 @@ import Button from 'primevue/button'
 import Checkbox from 'primevue/checkbox'
 import Listbox from 'primevue/listbox'
 import SelectButton from 'primevue/selectbutton'
+import Skeleton from 'primevue/skeleton'
 import Textarea from 'primevue/textarea'
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 
 import CadastroGaveta from '@/components/cadastro/CadastroGaveta.vue'
 import { lerErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
+import RespostasDoPedido from '@/components/hotel/questionario/RespostasDoPedido.vue'
 import { useRotulosDasReservas } from '@/components/hotel/reservas/useRotulosDasReservas'
+import UiAtualizando from '@/components/ui/UiAtualizando.vue'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import { criarChaveadorDeIdempotencia } from '@/service/idempotencia'
 import {
@@ -39,6 +42,7 @@ import {
   type NoiteDoPedido,
   type SugestaoDoPedido,
 } from '@/service/parceiro/hotel-pedidos-service'
+import type { PedidoComRespostas } from '@/service/parceiro/hotel-questionario-service'
 
 const props = defineProps<{ pedidoId: string | null; podeResponder: boolean }>()
 const aberta = defineModel<boolean>('visible', { default: false })
@@ -59,31 +63,53 @@ const modo = ref<'ACEITAR' | 'RECUSAR'>('ACEITAR')
 const sugestoes = ref<SugestaoDoPedido[]>([])
 const escolhida = ref<string | null>(null)
 const estimativa = ref<Estimativa | null>(null)
+/** A sugestão de quem a estimativa na tela é (`chave`), para não pedir de novo a mesma. */
+const estimativaDe = ref<string | null>(null)
+const estimando = ref(false)
+const atualizandoSugestoes = ref(false)
 const copiarObservacao = ref(false)
 const motivo = ref<MotivoDaRecusa>('SEM_VAGA')
 const mensagem = ref('')
 const noites = ref<NoiteDoPedido[]>([])
 const tentou = ref(false)
 const salvando = ref(false)
+const conteudo = ref<HTMLElement | null>(null)
+
+/** O pedido com as respostas (B2) e o aceite dos termos (B3), quando a API mandar as chaves. */
+const comRespostas = computed(() => pedido.value as PedidoComRespostas | null)
 
 const chave = (s: SugestaoDoPedido) => `${s.acomodacaoId}|${s.entradaData}|${s.saidaData}`
 
-async function carregarSugestoes() {
-  if (!props.pedidoId) return
-  sugestoes.value = (
-    await sugestoesDoPedido(props.pedidoId, parceiroQuery()).catch(() => ({ itens: [] }))
-  ).itens
-  escolhida.value = sugestoes.value[0] ? chave(sugestoes.value[0]) : null
+function lerEstimativa(id: string, s: SugestaoDoPedido) {
+  return estimativaDoPedido(
+    id,
+    { acomodacaoId: s.acomodacaoId, entradaData: s.entradaData, saidaData: s.saidaData },
+    parceiroQuery(),
+  ).catch(() => null)
 }
 
+/** Cada abertura tem o seu número: leitura de um pedido anterior não entra na tela. */
+let leitura = 0
+
+/*
+ * Teste do hotel (2.3, 10/12/2026): a gaveta mostrava o pedido, depois as sugestões, depois as
+ * noites e por fim a estimativa, pulando a cada uma. Agora o esqueleto fica até TODAS voltarem (o
+ * pedido; e, para responder, as sugestões, as noites livres do tipo e a estimativa da primeira
+ * sugestão), e tudo entra de uma vez, com o rodapé já pronto para responder.
+ */
 watch(aberta, async (agora) => {
   if (!agora || !props.pedidoId) return
+  const id = props.pedidoId
+  const minha = ++leitura
   pedido.value = null
   erro.value = ''
   modo.value = 'ACEITAR'
   sugestoes.value = []
   escolhida.value = null
   estimativa.value = null
+  estimativaDe.value = null
+  estimando.value = false
+  atualizandoSugestoes.value = false
   copiarObservacao.value = false
   motivo.value = 'SEM_VAGA'
   mensagem.value = ''
@@ -92,31 +118,74 @@ watch(aberta, async (agora) => {
   chaveador.concluir()
   carregando.value = true
   try {
-    pedido.value = await lerPedidoDoHotel(props.pedidoId, parceiroQuery())
-    if (pedido.value.status === 'PENDENTE' && props.podeResponder) {
-      void carregarSugestoes()
-      if (pedido.value.tipo?.id)
-        noites.value = (
-          await noitesDoPedido(props.pedidoId, parceiroQuery()).catch(() => ({ noites: [] }))
-        ).noites
+    const lido = await lerPedidoDoHotel(id, parceiroQuery())
+    let lidas: SugestaoDoPedido[] = []
+    let livres: NoiteDoPedido[] = []
+    let estimada: Estimativa | null = null
+    if (lido.status === 'PENDENTE' && props.podeResponder) {
+      const [s, n] = await Promise.all([
+        sugestoesDoPedido(id, parceiroQuery()).catch(() => ({ itens: [] })),
+        lido.tipo?.id
+          ? noitesDoPedido(id, parceiroQuery()).catch(() => ({ noites: [] }))
+          : Promise.resolve({ noites: [] }),
+      ])
+      lidas = s.itens
+      livres = n.noites
+      const primeira = lidas[0]
+      if (primeira && veDinheiro.value) estimada = await lerEstimativa(id, primeira)
     }
+    if (minha !== leitura) return
+    pedido.value = lido
+    sugestoes.value = lidas
+    noites.value = livres
+    const primeira = lidas[0]
+    escolhida.value = primeira ? chave(primeira) : null
+    estimativa.value = estimada
+    estimativaDe.value = primeira && estimada ? chave(primeira) : null
   } catch (err) {
-    erro.value = lerErroDoCadastro(err, t('pedidosDoHotel.erro')).mensagem
+    if (minha === leitura) erro.value = lerErroDoCadastro(err, t('pedidosDoHotel.erro')).mensagem
   } finally {
-    carregando.value = false
+    if (minha === leitura) carregando.value = false
   }
 })
 
+/** `SEM_VAGA_NO_ACEITE`: a lista se refaz, esmaecida, e a primeira livre já vem escolhida. */
+async function carregarSugestoes() {
+  if (!props.pedidoId) return
+  const minha = leitura
+  atualizandoSugestoes.value = true
+  try {
+    const lidas = (
+      await sugestoesDoPedido(props.pedidoId, parceiroQuery()).catch(() => ({ itens: [] }))
+    ).itens
+    if (minha !== leitura) return
+    sugestoes.value = lidas
+    escolhida.value = lidas[0] ? chave(lidas[0]) : null
+  } finally {
+    if (minha === leitura) atualizandoSugestoes.value = false
+  }
+}
+
 const sugestao = computed(() => sugestoes.value.find((s) => chave(s) === escolhida.value) ?? null)
 
+/* Outra acomodação escolhida: a estimativa dela (o botão de aceitar espera por ela). */
 watch(sugestao, async (s) => {
-  estimativa.value = null
-  if (!s || !veDinheiro.value || !props.pedidoId) return
-  estimativa.value = await estimativaDoPedido(
-    props.pedidoId,
-    { acomodacaoId: s.acomodacaoId, entradaData: s.entradaData, saidaData: s.saidaData },
-    parceiroQuery(),
-  ).catch(() => null)
+  if (!s || !veDinheiro.value || !props.pedidoId) {
+    estimativa.value = null
+    estimativaDe.value = null
+    return
+  }
+  const qual = chave(s)
+  if (estimativaDe.value === qual) {
+    estimando.value = false
+    return
+  }
+  estimando.value = true
+  const lida = await lerEstimativa(props.pedidoId, s)
+  if (chave(s) !== escolhida.value) return
+  estimativa.value = lida
+  estimativaDe.value = qual
+  estimando.value = false
 })
 
 const opcoesDeSugestao = computed(() =>
@@ -180,6 +249,7 @@ async function aceitar() {
   } catch (err) {
     const lido = lerErroDoCadastro(err, t('pedidosDoHotel.erroResponder'))
     erro.value = lido.mensagem
+    void mostrarErro()
     if (lido.codigo === 'SEM_VAGA_NO_ACEITE') void carregarSugestoes()
   } finally {
     salvando.value = false
@@ -189,7 +259,14 @@ async function aceitar() {
 async function recusar() {
   tentou.value = true
   erro.value = ''
-  if (!pedido.value || (motivo.value === 'OUTRO' && !mensagem.value.trim())) return
+  if (!pedido.value) return
+  if (motivo.value === 'OUTRO' && !mensagem.value.trim()) {
+    await nextTick()
+    const campo = document.getElementById('pd-mensagem')
+    campo?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    campo?.focus()
+    return
+  }
   salvando.value = true
   try {
     await recusarPedidoDoHotel(
@@ -201,12 +278,25 @@ async function recusar() {
     emit('respondido', t('pedidosDoHotel.recusado'), null)
   } catch (err) {
     erro.value = lerErroDoCadastro(err, t('pedidosDoHotel.erroResponder')).mensagem
+    void mostrarErro()
   } finally {
     salvando.value = false
   }
 }
 
 const respondendo = computed(() => pedido.value?.status === 'PENDENTE' && props.podeResponder)
+
+/** O erro de responder fica escrito no fim da gaveta (o aviso do portal taparia o X): rola até ele. */
+async function mostrarErro() {
+  await nextTick()
+  conteudo.value
+    ?.querySelector('.eg__erro')
+    ?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })
+}
+
+const faltaMensagem = computed(
+  () => tentou.value && motivo.value === 'OUTRO' && !mensagem.value.trim(),
+)
 </script>
 
 <template>
@@ -216,9 +306,24 @@ const respondendo = computed(() => pedido.value?.status === 'PENDENTE' && props.
     icone="ph ph-calendar-plus"
     largura="40rem"
   >
-    <div class="eg">
-      <p v-if="carregando" class="eg__dica">{{ t('pedidosDoHotel.carregando') }}</p>
-      <template v-if="pedido">
+    <div ref="conteudo" class="eg">
+      <div
+        v-if="carregando"
+        class="pd__esqueleto"
+        aria-busy="true"
+        :aria-label="t('pedidosDoHotel.carregando')"
+        data-pedido-carregando
+      >
+        <Skeleton width="6.5rem" height="0.75rem" />
+        <div v-for="n in 5" :key="n" class="pd__esqueleto-fato">
+          <Skeleton width="6rem" height="0.85rem" />
+          <Skeleton :width="n % 2 ? '72%' : '56%'" height="0.85rem" />
+        </div>
+        <Skeleton width="13rem" height="2.5rem" border-radius="10px" />
+        <Skeleton width="8rem" height="0.75rem" />
+        <Skeleton v-for="n in 3" :key="`s${n}`" width="100%" height="2.6rem" border-radius="8px" />
+      </div>
+      <template v-else-if="pedido">
         <section class="eg__grupo">
           <h3 class="eg__grupo-titulo">{{ t('pedidosDoHotel.oPedido') }}</h3>
           <dl class="pd__fatos">
@@ -316,6 +421,8 @@ const respondendo = computed(() => pedido.value?.status === 'PENDENTE' && props.
           <p class="eg__dica">{{ t('pedidosDoHotel.semGarantia') }}</p>
         </section>
 
+        <RespostasDoPedido :respostas="comRespostas?.respostas" :termos="comRespostas?.termos" />
+
         <section v-if="!respondendo && pedido.status !== 'PENDENTE'" class="eg__grupo">
           <h3 class="eg__grupo-titulo">{{ t('pedidosDoHotel.resposta') }}</h3>
           <p class="eg__dica">
@@ -350,21 +457,29 @@ const respondendo = computed(() => pedido.value?.status === 'PENDENTE' && props.
 
           <section v-if="modo === 'ACEITAR'" class="eg__grupo">
             <h3 class="eg__grupo-titulo">{{ t('pedidosDoHotel.onde') }}</h3>
-            <Listbox
-              v-if="opcoesDeSugestao.length"
-              v-model="escolhida"
-              :options="opcoesDeSugestao"
-              option-label="rotulo"
-              option-value="valor"
-              :aria-label="t('pedidosDoHotel.onde')"
-              :disabled="salvando"
-              class="pd__sugestoes"
-            />
-            <p v-else class="eg__aviso">
+            <UiAtualizando v-if="opcoesDeSugestao.length" :ativo="atualizandoSugestoes">
+              <Listbox
+                v-model="escolhida"
+                :options="opcoesDeSugestao"
+                option-label="rotulo"
+                option-value="valor"
+                :aria-label="t('pedidosDoHotel.onde')"
+                :disabled="salvando"
+                class="pd__sugestoes"
+              />
+            </UiAtualizando>
+            <p v-else-if="!atualizandoSugestoes" class="eg__aviso">
               <i class="ph ph-warning" aria-hidden="true" />
               <span>{{ t('pedidosDoHotel.semSugestao') }}</span>
             </p>
-            <p v-if="estimativa" class="pd__estimativa">
+            <Skeleton
+              v-if="estimando"
+              width="17rem"
+              height="1rem"
+              :aria-label="t('pedidosDoHotel.estimando')"
+              data-estimando
+            />
+            <p v-else-if="estimativa" class="pd__estimativa">
               <i class="ph ph-receipt" aria-hidden="true" />
               <span>{{
                 t('reservasDoHotel.nova.total', {
@@ -413,10 +528,16 @@ const respondendo = computed(() => pedido.value?.status === 'PENDENTE' && props.
                 rows="3"
                 auto-resize
                 :maxlength="MENSAGEM_MAX"
-                :invalid="tentou && motivo === 'OUTRO' && !mensagem.trim()"
+                :invalid="faltaMensagem"
                 :disabled="salvando"
+                aria-describedby="pd-mensagem-ajuda"
               />
-              <small class="eg__dica">{{ t('pedidosDoHotel.mensagemDica') }}</small>
+              <small v-if="faltaMensagem" id="pd-mensagem-ajuda" class="eg__invalido">{{
+                t('pedidosDoHotel.mensagemObrigatoria')
+              }}</small>
+              <small v-else id="pd-mensagem-ajuda" class="eg__dica">{{
+                t('pedidosDoHotel.mensagemDica')
+              }}</small>
             </div>
             <div v-if="noites.length" class="eg__secao">
               <span class="eg__rotulo">{{
@@ -456,7 +577,7 @@ const respondendo = computed(() => pedido.value?.status === 'PENDENTE' && props.
             ? t('pedidosDoHotel.reservarEm', { acomodacao: sugestao.nome })
             : t('pedidosDoHotel.aceitar')
         "
-        :disabled="!sugestao"
+        :disabled="!sugestao || estimando || atualizandoSugestoes"
         :loading="salvando"
         @click="aceitar"
       />
@@ -473,6 +594,18 @@ const respondendo = computed(() => pedido.value?.status === 'PENDENTE' && props.
 </template>
 
 <style scoped>
+/* O esqueleto no desenho da gaveta: o título do grupo, os fatos, a escolha e as acomodações. */
+.pd__esqueleto {
+  display: grid;
+  gap: 14px;
+}
+
+.pd__esqueleto-fato {
+  display: grid;
+  grid-template-columns: minmax(7rem, 9rem) 1fr;
+  gap: 12px;
+}
+
 .pd__fatos {
   display: grid;
   gap: 10px;

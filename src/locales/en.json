@@ -14661,7 +14661,9 @@
       "temporadas": "Seasons",
       "servicos": "Services",
       "politica": "Policy",
-      "exigencias": "Requirements"
+      "exigencias": "Requirements",
+      "questionario": "Questionnaire",
+      "termos": "Terms"
     },
     "planta": {
       "novoBloco": "New aisle",
@@ -14811,7 +14813,19 @@
       "foraDeVenda": "Off sale",
       "tirarDeVenda": "Take off sale",
       "voltarAVender": "Put back on sale",
-      "vazio": "No service yet."
+      "vazio": "No service yet.",
+      "escolha": "Choose the service",
+      "escolhaOTipo": "Choose which service it is.",
+      "jaTem": "Already offered",
+      "tipoDica": "Each service is added once. The ones the house already offers are greyed out in the list.",
+      "tipoDicaComNome": "Each service on the list is added once. To sell something else, choose \"Other service (with a name)\" and name it.",
+      "nome": "Service name",
+      "nomeExemplo": "Conditioning, Day care, Stay photos…",
+      "nomeDica": "This is the name shown on the booking, the bill and app requests.",
+      "nomeTamanho": "The name must have {min} to {max} characters.",
+      "nomeRepetido": "The house already has a service with this name.",
+      "precoFaltando": "Fill in the price.",
+      "vazioTexto": "Bath, grooming, extra walk: whatever the house sells besides the daily rate shows up here, for bookings and app requests."
     },
     "politica": {
       "titulo": "House policy",
@@ -14895,7 +14909,8 @@
       "PASSEIO_EXTRA": "Extra walk",
       "RECREACAO_INDIVIDUAL": "One-to-one play",
       "TOSA": "Grooming",
-      "TRANSPORTE": "Transport"
+      "TRANSPORTE": "Transport",
+      "OUTRO": "Other service (with a name)"
     },
     "exigenciaKind": {
       "ANTIPULGAS": "Flea treatment",
@@ -15008,6 +15023,43 @@
         "titulo": "Get the hotel ready for guests",
         "texto": "{total} quick steps: house rules, nightly rate, rooms and required vaccines."
       }
+    },
+    "tentarDeNovo": "Try again",
+    "campos": {
+      "nome": "Write the name, with letters or numbers, up to {max} characters.",
+      "diarias": "Fill in the daily rate for every size.",
+      "percentual": "Fill in the percentage.",
+      "meses": "Say after how many months it expires.",
+      "tipoDaExigencia": "Choose which requirement it is.",
+      "escolha": "Choose an option.",
+      "obrigatorio": "Fill in this field.",
+      "motivo": "Choose the reason."
+    },
+    "avisos": {
+      "tipoCriado": "Type {nome} created.",
+      "tipoSalvo": "Type {nome} saved.",
+      "tipoApagado": "Type {nome} deleted.",
+      "corredorCriado": "Aisle {nome} created.",
+      "corredorSalvo": "Aisle {nome} saved.",
+      "corredorApagado": "Aisle {nome} deleted.",
+      "acomodacaoCriada": "Accommodation {nome} created.",
+      "acomodacaoSalva": "Accommodation {nome} saved.",
+      "acomodacaoApagada": "Accommodation {nome} deleted.",
+      "acomodacaoParou": "{nome} is out of service.",
+      "acomodacaoVoltou": "{nome} is back in service.",
+      "tarifaCriada": "Rate card {nome} created.",
+      "tarifaSalva": "Rate card {nome} saved. It applies to new quotes.",
+      "tarifaApagada": "Rate card {nome} deleted.",
+      "temporadaCriada": "Season {nome} created.",
+      "temporadaSalva": "Season {nome} saved.",
+      "temporadaApagada": "Season {nome} deleted.",
+      "servicoCriado": "Service {nome} created and on sale.",
+      "servicoSalvo": "Service {nome} saved.",
+      "servicoSaiu": "{nome} was taken off sale.",
+      "servicoVoltou": "{nome} is on sale again.",
+      "exigenciaCriada": "Requirement {nome} created.",
+      "exigenciaSalva": "Requirement {nome} saved.",
+      "exigenciaApagada": "Requirement {nome} deleted."
     }
   },
   "reservasDoHotel": {
@@ -15386,7 +15438,10 @@
       "dias": "days",
       "horizonte": "Requests up to",
       "balcaoAjuda": "The reply deadline only counts while the desk is open (at least 1 hour).",
-      "semPagina": "Publish the hotel's page before turning on online booking."
+      "semPagina": "Publish the hotel's page before turning on online booking.",
+      "salva": "How the hotel receives requests: saved.",
+      "ligada": "Requests through the app and the link are on.",
+      "pausada": "Requests through the app and the link are paused."
     },
     "carregando": "Loading the request…",
     "fechar": "Close",
@@ -15469,7 +15524,10 @@
       "ACEITOS": "Accepted requests stay here, each with the booking it became.",
       "RECUSADOS": "Declined requests stay here, with the reason the pet parent received.",
       "ENCERRADOS": "Requests that missed the deadline and those the pet parent withdrew stay here."
-    }
+    },
+    "carregandoLista": "Loading requests",
+    "estimando": "Calculating the amount",
+    "mensagemObrigatoria": "With the reason \"other\", write the message to the guardian."
   },
   "estadiaDoHotel": {
     "titulo": "Stay",
@@ -17112,7 +17170,10 @@
       "tirado": "Item removed from the bill",
       "erroAoMudar": "Couldn't change the item.",
       "erroAoTirar": "Couldn't remove the item.",
-      "noCrediario": "{valor} is on store credit: the instalments are taken in Front desk › Receivables."
+      "noCrediario": "{valor} is on store credit: the instalments are taken in Front desk › Receivables.",
+      "quantidadeVoltou": "The quantity of {item} went back to {quantidade}.",
+      "gravandoQuantidade": "Saving the quantity",
+      "atualizandoValores": "Updating"
     },
     "lancar": {
       "titulo": "Add items",
@@ -19875,6 +19936,207 @@
           "texto": "It starts with the last 30 days up to today and goes up to {max} days. Visits count by the day they were finished, bookings by check-out day and items by the day they left the bill. Failures do not depend on the period."
         }
       }
+    }
+  },
+  "questionarioDoHotel": {
+    "titulo": "Request questionnaire",
+    "descricao": "The questions the guardian answers when requesting a stay, through the app or the link. The answers arrive with the request and carry over to the booking and the stay.",
+    "carregando": "Loading the questions",
+    "erro": "The questionnaire could not be loaded.",
+    "semRota": {
+      "titulo": "The questionnaire turns on when the API arrives",
+      "texto": "The screen is ready and waits for the questionnaire route in the API (PJ‑ATB8EB). In production, this tab only shows up once it exists."
+    },
+    "nova": "New question",
+    "escrever": "Write a question",
+    "noLimite": "The house already has {limite} questions on, the maximum. Turn one off to turn on or add another.",
+    "vazio": {
+      "titulo": "The house does not ask questions before the request yet",
+      "texto": "Ask what speeds up the care: getting along with others, feeding, fears. The guardian answers when requesting the stay, and the answer arrives before you accept.",
+      "leitura": "Whoever edits the house sets up the questions the guardian answers when requesting a stay.",
+      "exemplos": "Start from an example, in one click:"
+    },
+    "exemplos": {
+      "convivencia": {
+        "texto": "Does it get along with other animals?",
+        "ajuda": "If not, tell us what usually happens."
+      },
+      "refeicoes": {
+        "texto": "How many meals a day?",
+        "ajuda": "As at home, to keep the routine.",
+        "unidade": "times a day"
+      },
+      "medo": {
+        "texto": "Is it afraid of thunder or fireworks?",
+        "ajuda": "If so, tell us how it usually reacts."
+      },
+      "maisAlgo": {
+        "texto": "Anything else the house should know?",
+        "ajuda": "Habits, special care, what calms it down."
+      }
+    },
+    "tipos": {
+      "SIM_NAO": "Yes or no",
+      "NUMERO": "Number",
+      "TEXTO": "Free text"
+    },
+    "obrigatoria": "Required",
+    "opcional": "Optional",
+    "desligada": "Off",
+    "desligar": "Turn off",
+    "ligar": "Turn on",
+    "apagar": "Delete",
+    "apagarPergunta": "Delete this question?",
+    "apagarDe": "Delete the question \"{texto}\"",
+    "editar": "Edit the question \"{texto}\"",
+    "subir": "Move up the question \"{texto}\"",
+    "descer": "Move down the question \"{texto}\"",
+    "verPrevia": "See it as the guardian does",
+    "atualizado": "Updated on {quando}.",
+    "atualizadoPor": "Updated on {quando} by {nome}.",
+    "notaDasRespostas": "Changing or deleting a question does not touch answers already given.",
+    "sim": "Yes",
+    "nao": "No",
+    "faixa": {
+      "entre": "from {min} to {max}",
+      "aPartirDe": "from {min}",
+      "ate": "up to {max}"
+    },
+    "avisos": {
+      "acrescentada": "Question added. The guardian already sees it when requesting.",
+      "salva": "Question saved.",
+      "desligada": "Question turned off: the guardian no longer sees it.",
+      "ligada": "Question turned on again.",
+      "apagada": "Question deleted. Answers already given stay on the requests."
+    },
+    "gaveta": {
+      "nova": "New question",
+      "editar": "Edit question",
+      "texto": "The question",
+      "textoExemplo": "E.g.: Does it get along with other animals?",
+      "textoDica": "The guardian answers once per request, even with more than one animal: write with that in mind (\"Does any of them take medicine?\").",
+      "textoCurto": "Write the question, with at least {min} characters.",
+      "textoLongo": "The question can have up to {max} characters.",
+      "tipo": "Answer type",
+      "tipoDica": {
+        "SIM_NAO": "The guardian taps \"Yes\" or \"No\".",
+        "NUMERO": "The guardian types a number; the unit shows next to it.",
+        "TEXTO": "The guardian writes in their own words, up to 500 characters."
+      },
+      "unidade": "Unit",
+      "unidadeExemplo": "times a day, kg, years…",
+      "unidadeLonga": "The unit can have up to {max} characters.",
+      "minimo": "Minimum",
+      "maximo": "Maximum",
+      "faixaDica": "Outside the range, the app does not let it be sent. Left blank, any number is accepted.",
+      "maximoMenor": "The maximum cannot be lower than the minimum.",
+      "obrigatoria": "Answer required",
+      "obrigatoriaSim": "Without the answer, the request cannot be sent.",
+      "obrigatoriaNao": "The guardian may leave it blank.",
+      "ajuda": "Hint below the question",
+      "ajudaExemplo": "E.g.: If not, tell us what usually happens.",
+      "ajudaDica": "Shows in smaller print, below the question.",
+      "ajudaLonga": "The hint can have up to {max} characters."
+    },
+    "previa": {
+      "titulo": "As the guardian sees it",
+      "aviso": "Preview: you can answer to get a feel for the question, and nothing is sent.",
+      "passo": "Questions from the house",
+      "nenhuma": "No question is on: the request goes without this step.",
+      "fechar": "Close"
+    },
+    "respostas": {
+      "titulo": "Questions from the house",
+      "semResposta": "No answer",
+      "termos": "House terms",
+      "aceitou": "Accepted version {versao} on {quando}, {canal}.",
+      "canal": {
+        "APP": "through the app",
+        "LINK": "through the link"
+      },
+      "lerVersao": "Read this version"
+    }
+  },
+  "termosDoHotel": {
+    "titulo": "House terms",
+    "descricao": "What the guardian reads and accepts when requesting a stay. The house sees on the request and the booking which version was accepted and when.",
+    "carregando": "Loading the terms",
+    "erro": "The terms could not be loaded.",
+    "fechar": "Close",
+    "semRota": {
+      "titulo": "The terms turn on when the API arrives",
+      "texto": "The screen is ready and waits for the terms route in the API (PJ‑7TH43K). In production, this tab only shows up once it exists."
+    },
+    "vazio": {
+      "titulo": "The house has no terms yet",
+      "texto": "Write the rules the guardian accepts when requesting a stay: health and vaccines, belongings, feeding, emergencies, getting along, pick-up and cancellation. Start from the template and adapt it to the house.",
+      "leitura": "Whoever edits the house writes the terms the guardian accepts when requesting a stay.",
+      "modelo": "Start from a template",
+      "zero": "Write from scratch"
+    },
+    "aceite": {
+      "titulo": "Ask for acceptance",
+      "descricao": "When on, requests through the app and the link are only sent after the guardian ticks \"I have read and accept the house terms\".",
+      "chave": "Ask for acceptance on stay requests",
+      "ligado": "The guardian accepts the version in force when requesting.",
+      "desligado": "When off, requests go without the terms step.",
+      "antesDePublicar": "Publish the terms before turning this on.",
+      "gravando": "Saving"
+    },
+    "vigor": {
+      "selo": "Version {versao} in force",
+      "nunca": "Not published yet",
+      "publicada": "published on {quando}",
+      "publicadaPor": "published on {quando} by {nome}"
+    },
+    "texto": {
+      "titulo": "The text",
+      "descricao": "Short sentences, one topic per paragraph. A blank line separates paragraphs."
+    },
+    "campos": {
+      "titulo": "Title",
+      "texto": "Terms text",
+      "textoExemplo": "These terms apply to every stay at the house…",
+      "textoDica": "Plain text: no bold, no links.",
+      "contador": "{n} of {max} characters",
+      "tituloCurto": "Write the title, with at least {min} characters.",
+      "tituloLongo": "The title can have up to {max} characters.",
+      "textoVazio": "Write the terms text before publishing.",
+      "textoLongo": "The text can have up to {max} characters."
+    },
+    "publicar": {
+      "botao": "Save and publish",
+      "desfazer": "Undo the changes",
+      "nasce": "Publishing creates version {versao}. Anyone who already accepted keeps the version they accepted.",
+      "semMudanca": "Nothing changed since version {versao}.",
+      "primeira": "Publishing creates version 1. Then turn on \"Ask for acceptance\" so the guardian accepts it when requesting."
+    },
+    "previa": {
+      "abrir": "How the guardian reads it",
+      "titulo": "How the guardian reads it",
+      "aviso": "Preview of what is in the editor, not yet published. Nothing is sent.",
+      "aceite": "I have read and accept the house terms"
+    },
+    "avisos": {
+      "publicados": "Terms published: version {versao} in force.",
+      "aceiteLigado": "Stay requests now ask for acceptance of the terms.",
+      "aceiteDesligado": "Stay requests no longer ask for acceptance of the terms."
+    },
+    "versoes": {
+      "titulo": "Previous versions",
+      "descricao": "Each publication keeps a version. Anyone who accepted an earlier version keeps it.",
+      "lendo": "Loading the versions",
+      "erro": "The versions could not be loaded.",
+      "versao": "Version {versao}",
+      "ler": "Read",
+      "lerDe": "Read version {versao}"
+    },
+    "versao": {
+      "titulo": "House terms, version {versao}",
+      "lendo": "Loading the version",
+      "erro": "This version of the terms could not be loaded.",
+      "meta": "Version {versao} · published on {quando}",
+      "metaPor": "Version {versao} · published on {quando} by {nome}"
     }
   }
 }

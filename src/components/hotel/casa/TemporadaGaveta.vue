@@ -4,6 +4,9 @@
  * menor que o início atravessa a virada (20/12 a 05/01 é **uma** faixa, e o fim conta). A régua
  * embaixo desenha a faixa no ano enquanto a pessoa escolhe. O acréscimo é sobre a diária da
  * tabela; nos dias que duas temporadas dividem vale a de maior acréscimo, sem somar.
+ *
+ * Salva, fecha e devolve a temporada que a API respondeu (`salvo`): a lista muda na hora. Faltou
+ * um campo: ele fica vermelho, com o texto embaixo, e o cursor vai até ele.
  */
 import Button from 'primevue/button'
 import InputNumber from 'primevue/inputnumber'
@@ -25,11 +28,12 @@ import {
   type TemporadaDaCasa,
 } from '@/service/parceiro/hotel-casa-service'
 
+import { irAoCampo } from './useAvisosDaCasa'
 import { useRotulosDaCasa } from './useRotulosDaCasa'
 
 const props = defineProps<{ temporada: TemporadaDaCasa | null }>()
 const aberta = defineModel<boolean>('visible', { default: false })
-const emit = defineEmits<{ salvo: [] }>()
+const emit = defineEmits<{ salvo: [temporada: TemporadaDaCasa] }>()
 
 const { t } = useI18n()
 const rotulos = useRotulosDaCasa()
@@ -94,7 +98,10 @@ async function salvar() {
   tentou.value = true
   erro.value = ''
   campoInvalido.value = null
-  if (!nomeValido.value || acrescimo.value === null) return
+  if (!nomeValido.value || acrescimo.value === null) {
+    void irAoCampo(!nomeValido.value ? 'tp-nome' : 'tp-acrescimo')
+    return
+  }
   const corpo = {
     nome: nome.value.trim(),
     inicioMesDia: inicio.value,
@@ -103,10 +110,11 @@ async function salvar() {
   }
   salvando.value = true
   try {
-    if (props.temporada) await editarTemporada(props.temporada.id, corpo, parceiroQuery())
-    else await criarTemporada(corpo, parceiroQuery())
+    const salva = props.temporada
+      ? await editarTemporada(props.temporada.id, corpo, parceiroQuery())
+      : await criarTemporada(corpo, parceiroQuery())
     aberta.value = false
-    emit('salvo')
+    emit('salvo', salva)
   } catch (err) {
     const lido = lerErroDoCadastro(err, t('cadastro.erros.salvar'))
     if (
@@ -138,6 +146,9 @@ async function salvar() {
           :invalid="tentou && !nomeValido"
           :disabled="salvando"
         />
+        <small v-if="tentou && !nomeValido" class="eg__invalido">{{
+          t('casaDoHotel.campos.nome', { max: NOME_MAX })
+        }}</small>
       </section>
 
       <section class="eg__grupo">
@@ -214,7 +225,10 @@ async function salvar() {
           :invalid="tentou && acrescimo === null"
           :disabled="salvando"
         />
-        <small class="eg__dica">{{ t('casaDoHotel.temporada.acrescimoDica') }}</small>
+        <small v-if="tentou && acrescimo === null" class="eg__invalido">{{
+          t('casaDoHotel.campos.percentual')
+        }}</small>
+        <small v-else class="eg__dica">{{ t('casaDoHotel.temporada.acrescimoDica') }}</small>
       </section>
 
       <p v-if="temporada" class="eg__aviso">
