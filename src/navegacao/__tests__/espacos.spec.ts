@@ -149,6 +149,56 @@ describe('montarEspacos', () => {
     expect(clinica!.tom).toBe('risco')
   })
 
+  it('abre as Reservas do hotel na lista, com o mapa e os pedidos depois (10/12/2026)', () => {
+    const comHotel: AppNavigationSection[] = [
+      {
+        id: 'hotel',
+        label: 'Hotel',
+        icon: 'ph ph-bed',
+        /* A ordem do menu não decide: quem decide é a receita do destino. */
+        items: [item('/hotel/mapa'), item('/hotel/pedidos'), item('/hotel/reservas')],
+      },
+    ]
+    const reservas = montarEspacos(comHotel, t)[0]!.destinos.find(
+      (destino) => destino.id === 'reservas',
+    )!
+
+    expect(reservas.abas.map((aba) => aba.to)).toEqual([
+      '/hotel/reservas',
+      '/hotel/mapa',
+      '/hotel/pedidos',
+    ])
+    expect(reservas.to).toBe('/hotel/reservas')
+  })
+
+  it('abre o Hoje do hotel nos hóspedes, com a rotina e o painel depois (10/12/2026)', () => {
+    const doHoje = (rotas: string[]) =>
+      montarEspacos(
+        [
+          {
+            id: 'hotel',
+            label: 'Hotel',
+            icon: 'ph ph-bed',
+            items: rotas.map((rota) => item(rota)),
+          },
+        ],
+        t,
+      )[0]!.destinos.find((destino) => destino.id === 'hoje')!
+
+    const comPainel = doHoje(['/hotel/painel', '/hotel/rotina', '/hotel/hospedes'])
+    expect(comPainel.abas.map((aba) => aba.to)).toEqual([
+      '/hotel/hospedes',
+      '/hotel/rotina',
+      '/hotel/painel',
+    ])
+    expect(comPainel.to).toBe('/hotel/hospedes')
+
+    /* O painel ainda é protótipo e fica fora do menu: o Hoje abre nos hóspedes do mesmo jeito. */
+    const semPainel = doHoje(['/hotel/rotina', '/hotel/hospedes'])
+    expect(semPainel.abas.map((aba) => aba.to)).toEqual(['/hotel/hospedes', '/hotel/rotina'])
+    expect(semPainel.to).toBe('/hotel/hospedes')
+  })
+
   it('deixa de fora o destino cujas telas o menu não oferece', () => {
     const semHotel = montarEspacos(secoes, t)
 

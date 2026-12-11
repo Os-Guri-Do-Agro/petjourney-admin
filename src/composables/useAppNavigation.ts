@@ -85,8 +85,9 @@ const HOTEL_BLOCKS: readonly BlocoDeModulo[] = [
     id: 'hotel-vender',
     key: 'hotel.navegacao.vender',
     rotas: [
-      { key: 'hotel.mapa.titulo', to: '/hotel/mapa', icon: 'ph ph-squares-four' },
+      /* As reservas antes do mapa (10/12/2026): a lista é o que o balcão abre o dia todo. */
       { key: 'hotel.reservas.titulo', to: '/hotel/reservas', icon: 'ph ph-calendar-blank' },
+      { key: 'hotel.mapa.titulo', to: '/hotel/mapa', icon: 'ph ph-squares-four' },
       /* O pedido do app e do link é venda esperando o balcão dizer sim: mora junto da reserva. */
       { key: 'hotel.pedidos.titulo', to: '/hotel/pedidos', icon: 'ph ph-calendar-plus' },
     ],
@@ -96,9 +97,10 @@ const HOTEL_BLOCKS: readonly BlocoDeModulo[] = [
     id: 'hotel-dia',
     key: 'hotel.navegacao.dia',
     rotas: [
-      { key: 'hotel.painel.titulo', to: '/hotel/painel', icon: 'ph ph-sun' },
-      { key: 'hotel.rotina.titulo', to: '/hotel/rotina', icon: 'ph ph-list-checks' },
+      /* Os hóspedes antes da rotina (10/12/2026): o dia começa por quem está na casa. */
       { key: 'hotel.hospedes.titulo', to: '/hotel/hospedes', icon: 'ph ph-heart' },
+      { key: 'hotel.rotina.titulo', to: '/hotel/rotina', icon: 'ph ph-list-checks' },
+      { key: 'hotel.painel.titulo', to: '/hotel/painel', icon: 'ph ph-sun' },
     ],
   },
   {
