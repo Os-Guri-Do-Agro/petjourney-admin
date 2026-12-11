@@ -15289,14 +15289,67 @@
       "sinal": "sinal {p}%",
       "cancelada": "Cancelada",
       "responsavel": "Responsável",
-      "pendente": "Pendente há {n} hora, à espera do sinal. Não expira sozinha. | Pendente há {n} horas, à espera do sinal. Não expira sozinha.",
       "naoCompareceu": "Não compareceu",
       "naoCompareceuDica": "Só a partir do fim do dia da entrada. Solta a acomodação na hora.",
-      "naoCompareceuFeito": "Marcada como não compareceu; a acomodação ficou livre."
+      "naoCompareceuFeito": "Marcada como não compareceu; a acomodação ficou livre.",
+      "entrada": "Entrada",
+      "saida": "Saída",
+      "cada": "{valor} cada",
+      "semServicosDica": "Banho, transporte e outros serviços entram no orçamento quando você os acrescenta na reserva.",
+      "acrescentarServico": "Acrescentar serviço",
+      "falta": {
+        "titulo": "Não compareceu?",
+        "pergunta": "A entrada de {nomes} não aconteceu?",
+        "confirmar": "Sim, marcar que não compareceu"
+      },
+      "motivoFaltam": "Falta {n} caractere. | Faltam {n} caracteres.",
+      "motivoVazio": "Escreva o motivo (pelo menos {min} caracteres).",
+      "agora": {
+        "titulo": {
+          "PENDENTE": "Pendente, à espera do sinal",
+          "CONFIRMADA": "Confirmada",
+          "HOSPEDADO": "Na casa",
+          "ENCERRADA": "Estadia encerrada",
+          "CANCELADA": "Reserva cancelada",
+          "NAO_COMPARECEU": "Não compareceu"
+        },
+        "pendenteAgora": "Criada há menos de uma hora.",
+        "pendenteHa": "Criada há {n} hora. | Criada há {n} horas.",
+        "entraHoje": "Entra hoje, às {hora}.",
+        "entraAmanha": "Entra amanhã, às {hora}.",
+        "entraEm": "Entra em {n} dia, {dia}, às {hora}. | Entra em {n} dias, {dia}, às {hora}.",
+        "entraPassou": "A entrada era {quando}.",
+        "saiHoje": "Sai hoje, às {hora}.",
+        "saiAmanha": "Sai amanhã, às {hora}.",
+        "saiEm": "Sai em {n} dia, {dia}, às {hora}. | Sai em {n} dias, {dia}, às {hora}.",
+        "saiPassou": "A saída era {quando}: está atrasada.",
+        "saiu": "Saiu em {quando}.",
+        "canceladaPor": "Cancelada em {quando}. Motivo: {motivo}.",
+        "canceladaEm": "Cancelada em {quando}.",
+        "naoCompareceu": "Marcada em {quando}; a acomodação ficou livre.",
+        "nadaParaAEntrada": "Nada pendente para a entrada.",
+        "nadaParaASaida": "Nada pendente para a saída.",
+        "doAnimal": "{exigencia} de {animal}",
+        "falta": "O que falta",
+        "pendencia": {
+          "entradaPassou": "A entrada passou e o check-in não foi feito",
+          "entradaPassouMeta": "Se o animal não veio, marque que não compareceu para soltar a acomodação.",
+          "sinal": "Falta o sinal",
+          "sinalMeta": "Sinal de {sinal}; pago até agora {pago}. A reserva confirma quando o pago cobre o sinal.",
+          "envioMeta": "O responsável mandou {ha}. Confira antes de aceitar.",
+          "conferir": "Conferir",
+          "impede": "{situacao}: impede a entrada.",
+          "soAvisa": "{situacao}: só avisa, não impede a entrada.",
+          "saldo": "Saldo a pagar",
+          "saldoNaSaida": "Acerta na saída; não impede o check-out.",
+          "saldoAteASaida": "Pode ser pago até a saída."
+        }
+      },
+      "motivoObrigatorio": "Escreva o motivo.",
+      "respostasDaVenda": "Perguntas e termos do pedido"
     },
     "orcamento": {
       "titulo": "Orçamento",
-      "resumo": "Total {total} · sinal {sinal} · pago {pago} · saldo {saldo}",
       "abaixoDoSinal": "Pago abaixo do sinal",
       "diaria": "Diária",
       "acompanhante": "Acompanhante ({p}% da diária)",
@@ -15305,24 +15358,71 @@
       "pagamentos": "Pagamentos",
       "entrou": "Entrou {valor}",
       "baixou": "Baixou {valor}",
-      "totalDepois": "total pago {valor}"
+      "totalDepois": "total pago {valor}",
+      "total": "Total",
+      "totalFinal": "Total final",
+      "sinal": "Sinal",
+      "pago": "Pago",
+      "jaPago": "Já pago",
+      "falta": "Falta",
+      "sinalExplica": "O sinal é {p}% do total: o valor que confirma a reserva. O resto pode ser pago até a saída.",
+      "sinalExplicaSemPercentual": "O sinal é o valor que confirma a reserva. O resto pode ser pago até a saída.",
+      "fechadoNaSaida": "Fechado na saída com {diarias}.",
+      "calculo": "Cálculo",
+      "semPagamentos": "Nenhum pagamento ainda",
+      "semPagamentosPendente": "A reserva confirma quando o pago cobre o sinal.",
+      "semPagamentosDica": "Cada pagamento registrado aparece aqui, com o total pago depois dele."
     },
     "pagamento": {
       "titulo": "Registrar pagamento",
-      "contexto": "Total {total}, sinal {sinal}. Pago até agora: {pago}.",
-      "totalPago": "Total pago até agora",
-      "totalDica": "O total acumulado, não só o desta vez. A reserva confirma quando cobre o sinal.",
       "motivo": "Por que o total baixou",
       "motivoDica": "Pelo menos {min} caracteres.",
       "registrar": "Registrar",
-      "feito": "Pagamento registrado.",
       "alterada": "A reserva mudou desde que você abriu. O pago agora é {pago}: confira antes de continuar.",
       "abrirConta": "Abrir a conta da reserva",
       "erros": {
         "CAIXA_NAO_ABERTO": "Abra o seu caixa para receber em dinheiro.",
         "RESERVA_PAGAMENTO_NA_CONTA": "Esta reserva já tem conta no financeiro: para devolver, estorne o pagamento na conta da reserva.",
         "RECEBIMENTO_REPETIDO_DIVERGENTE": "Este pagamento já foi registrado com outros dados. A reserva foi relida: confira o pago."
-      }
+      },
+      "barra": {
+        "pago": "Pago {pago} de {total}.",
+        "agora": "Entrando agora {valor}.",
+        "sinal": "O sinal é {sinal}.",
+        "marco": "Sinal"
+      },
+      "atalho": {
+        "sinal": "O sinal",
+        "tudo": "Tudo o que falta",
+        "saldo": "Pagar o saldo",
+        "nada": "Nada agora",
+        "outro": "Outro valor"
+      },
+      "quanto": "Quanto está pagando agora",
+      "valorDeAgora": "Valor pago agora",
+      "faltaValor": "Digite quanto está entrando agora.",
+      "efeito": {
+        "semPagamento": "A estadia sai com {falta} em aberto. O saldo não impede a saída.",
+        "passa": "Passa do total da reserva ({total}). Confira o valor.",
+        "continuaPendente": "Ainda faltam {falta} para o sinal: a reserva continua Pendente.",
+        "confirma": "Com este pagamento, a reserva fica Confirmada. Depois, faltam {falta}.",
+        "confirmaEQuita": "Com este pagamento, a reserva fica Confirmada e paga.",
+        "falta": "Depois deste pagamento, faltam {falta}.",
+        "quita": "Com este pagamento, a reserva fica paga."
+      },
+      "corrigido": "Total pago corrigido para {pago}.",
+      "feitoValor": "Pagamento de {valor} registrado.",
+      "feitoConfirmada": "A reserva está Confirmada.",
+      "feitoFalta": "Faltam {falta}.",
+      "feitoQuitada": "Está tudo pago.",
+      "salvarCorrecao": "Salvar a correção",
+      "registrarValor": "Registrar {valor}",
+      "corrigirTitulo": "Corrigir o total pago",
+      "corrigirDica": "Use só para corrigir um lançamento errado. O total pago hoje é {pago}: digite o total certo, menor que ele.",
+      "totalCorrigido": "Total pago, corrigido",
+      "corrigirMenor": "Para corrigir, o total precisa ficar abaixo de {pago}. Para receber mais, volte ao pagamento.",
+      "corrigirAcao": "Corrigir o total pago",
+      "voltarAPagar": "Voltar ao pagamento"
     },
     "cancelar": {
       "acao": "Cancelar reserva",
@@ -15333,7 +15433,9 @@
       "confirmar": "Cancelar reserva",
       "reembolsavel": "Reserva cancelada a {n} dia da entrada: o sinal é reembolsável. Acerte no balcão. | Reserva cancelada a {n} dias da entrada: o sinal é reembolsável. Acerte no balcão.",
       "naoReembolsavel": "Reserva cancelada a {n} dia da entrada: fora do prazo, o sinal não é reembolsável. | Reserva cancelada a {n} dias da entrada: fora do prazo, o sinal não é reembolsável.",
-      "feito": "Reserva cancelada."
+      "feito": "Reserva cancelada.",
+      "escolhaOMotivo": "Escolha o motivo",
+      "faltaMotivo": "Escolha o motivo do cancelamento."
     },
     "editar": {
       "acao": "Editar",
@@ -15377,7 +15479,8 @@
       "dica": {
         "BALCAO_SEM_DOCUMENTO": "Visto no balcão, sem documento: anexe a foto ou o PDF, ou peça a dispensa à gestão.",
         "DECLARADA_NAO_ACEITA": "O responsável lançou no app, mas a casa não aceita a vacina lançada por ele: peça o comprovante ou a dispensa."
-      }
+      },
+      "semExigenciasDica": "Quando a casa pedir vacina ou documento, cada animal mostra aqui o que apresentou e o que falta."
     },
     "comprovante": {
       "titulo": "{exigencia} de {animal}",
@@ -15390,7 +15493,9 @@
       "fotoGrande": "A foto passa de 30 MB. Escolha uma menor.",
       "pdfGrande": "O PDF passa de 8 MB. Escolha um menor ou anexe uma foto do documento, que vai até 30 MB.",
       "referencia": "Referência (lote, número)",
-      "registrar": "Registrar"
+      "registrar": "Registrar",
+      "faltaData": "Escolha no calendário a data da aplicação ou da emissão.",
+      "faltaArquivo": "Anexe a foto ou o PDF: sem o arquivo, esta exigência impede a entrada."
     },
     "autorizados": {
       "titulo": "Quem pode buscar",
@@ -15404,9 +15509,14 @@
       "documentoDica": "A reserva guarda só os 4 últimos caracteres.",
       "acrescentar": "Acrescentar pessoa",
       "editar": "Editar",
-      "vazio": "Só o responsável pode buscar.",
       "final": "documento final {final}",
-      "salvos": "Lista de quem pode buscar salva."
+      "salvos": "Lista de quem pode buscar salva.",
+      "vazioTitulo": "Só o responsável pode buscar {nomes}",
+      "vazioDica": "Acrescente quem mais pode retirar na saída (até {max} pessoas). No check-out, o balcão confere o documento de quem está na lista.",
+      "ninguem": "Ninguém na lista",
+      "ninguemDica": "Salvar assim tira todo mundo da lista: só o responsável poderá buscar.",
+      "faltaNome": "Escreva o nome da pessoa.",
+      "limite": "A lista chegou ao limite de {max} pessoas."
     },
     "mapa": {
       "titulo": "Mapa",
@@ -15504,6 +15614,48 @@
       "OK": "Em dia",
       "VENCE_DURANTE": "Vence durante",
       "VENCIDO": "Vencido"
+    },
+    "envio": {
+      "titulo": "Enviado pelo responsável",
+      "emAnalise": "Em análise",
+      "canal": {
+        "APP": "pelo app",
+        "LINK": "pelo link"
+      },
+      "dataInformada": "data informada {data}",
+      "recusadoEm": "Envio recusado em {data}: {motivo}",
+      "motivo": {
+        "ILEGIVEL": "Ilegível",
+        "DOCUMENTO_ERRADO": "Documento errado",
+        "VENCIDO": "Vencido",
+        "OUTRO": "Outro motivo"
+      },
+      "motivoDica": {
+        "ILEGIVEL": "Não dá para ler a foto ou o PDF.",
+        "DOCUMENTO_ERRADO": "Não é o comprovante pedido.",
+        "VENCIDO": "A data não cobre a estadia.",
+        "OUTRO": "Explique na mensagem para o responsável."
+      },
+      "abrir": "Abrir o documento enviado",
+      "abrirPdf": "Abrir o PDF",
+      "abrirFoto": "Ver a foto",
+      "recusar": "Recusar",
+      "aceitar": "Aceitar",
+      "aceitarTitulo": "Aceitar: {exigencia} de {animal}",
+      "aceitoAte": "Comprovante aceito: {exigencia} de {animal}, vale até {data}",
+      "aceito": "Comprovante aceito: {exigencia} de {animal}.",
+      "jaRespondido": "Outra pessoa já respondeu este envio. A reserva foi lida de novo.",
+      "dataDica": "O responsável informou {data} como a data do documento. Confira e corrija se precisar.",
+      "aceitarConfirmar": "Aceitar o comprovante",
+      "recusarTitulo": "Recusar: {exigencia} de {animal}",
+      "recusarDica": "O responsável recebe o motivo e a mensagem e pode mandar de novo.",
+      "motivoRotulo": "Por que recusar",
+      "faltaMotivo": "Escolha o motivo da recusa.",
+      "mensagem": "Mensagem para o responsável",
+      "faltaMensagem": "Com \"Outro motivo\", escreva a mensagem para o responsável.",
+      "mensagemDica": "{n} de {max} caracteres.",
+      "recusado": "Envio recusado. O responsável vai ver o motivo.",
+      "recusarConfirmar": "Recusar o envio"
     }
   },
   "pedidosDoHotel": {
@@ -15656,8 +15808,6 @@
     "nao": "não",
     "racaoPropria": "ração própria",
     "racaoDaCasa": "ração da casa",
-    "semRemedios": "Nenhum remédio.",
-    "semCuidados": "Nenhum cuidado.",
     "suspensa": "Suspenso",
     "suspender": "Suspender",
     "encerrado": "Encerrado",
@@ -15806,7 +15956,6 @@
       "documento": "Documento",
       "final": "Últimos 4 caracteres",
       "finalDica": "O balcão confere o documento de quem leva o animal; a estadia guarda só o final.",
-      "pagoDica": "O total acumulado. O saldo não trava a saída.",
       "informar": "A saída já aconteceu e não foi registrada",
       "hora": "Hora da saída",
       "motivo": "Por que não foi registrada na hora",
@@ -15817,7 +15966,27 @@
         "PERTENCE": "pertence sem conferir",
         "PESO_DE_SAIDA": "sem o peso de saída",
         "OCORRENCIA_SEM_CONTATO": "ocorrência grave sem contato com o responsável"
-      }
+      },
+      "lendo": "Lendo a estadia…",
+      "pertenceDevolvido": "{item}: devolvido.",
+      "pertenceNaoDevolvido": "{item}: marcado como não devolvido.",
+      "pesadoIgual": "Pesou {kg} kg, o mesmo da entrada.",
+      "pesadoMenos": "Pesou {kg} kg, {p}% a menos que na entrada.",
+      "pesadoMais": "Pesou {kg} kg, {p}% a mais que na entrada.",
+      "faltaPeso": "Digite o peso para registrar.",
+      "pesoRegistrado": "Peso de {nome} registrado: {kg} kg.",
+      "semPesoFeito": "Saída de {nome} registrada sem peso.",
+      "salvarNaoDevolvido": "Salvar",
+      "entrouCom": "(entrou com {kg} kg)",
+      "corrigirPeso": "Corrigir",
+      "escolhaDaLista": "Escolha quem vai retirar",
+      "faltaAutorizado": "Escolha quem da lista vai retirar.",
+      "faltaNome": "Escreva o nome de quem vai retirar.",
+      "faltaFinal": "Digite os 4 últimos caracteres do documento.",
+      "pagamento": "Pagamento",
+      "faltaDia": "Escolha no calendário o dia da saída.",
+      "faltaHora": "Digite a hora da saída, de 00:00 a 23:59.",
+      "faltaMotivo": "Escreva por que a saída não foi registrada na hora."
     },
     "baia": {
       "titulo": "Mudar de baia",
@@ -15878,7 +16047,9 @@
       "ok": "Em dia",
       "vence-durante": "Vence durante",
       "vencido": "Vencido"
-    }
+    },
+    "semRemedios": "Nenhum remédio.",
+    "semCuidados": "Nenhum cuidado."
   },
   "resumoDoHotel": {
     "semDados": "Sem dados",

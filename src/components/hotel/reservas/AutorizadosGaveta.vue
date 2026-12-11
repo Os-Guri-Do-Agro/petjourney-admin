@@ -4,10 +4,14 @@
  * vai inteira no `PATCH` (sem ninguém, tira todos) e não muda o preço. Quem veio do cadastro do
  * cliente segue pelo `pessoaAutorizadaId`; quem foi escrito à mão leva nome, telefone, documento e
  * relação. O documento volta só com o final (os 4 últimos caracteres): a tela mostra "final 8901".
+ *
+ * Aberta com a lista vazia (o "Acrescentar pessoa" do detalhe), a gaveta já chega com a primeira
+ * pessoa para preencher, e o foco no nome. Tirando todos, ela diz o que salvar assim faz. Nome que
+ * falta se diz embaixo do campo, com o foco nele (10/12/2026).
  */
 import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
-import { ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import CadastroGaveta from '@/components/cadastro/CadastroGaveta.vue'
@@ -19,6 +23,8 @@ import {
   type AutorizadoNovo,
   type ReservaDetalhe,
 } from '@/service/parceiro/hotel-reservas-service'
+
+import { levarAoPrimeiroErro } from './levar-ao-campo'
 
 const props = defineProps<{ reserva: ReservaDetalhe }>()
 const aberta = defineModel<boolean>('visible', { default: false })
@@ -39,6 +45,8 @@ const linhas = ref<Linha[]>([])
 const tentou = ref(false)
 const salvando = ref(false)
 const erro = ref('')
+const formulario = ref<HTMLFormElement | null>(null)
+const tinhaAlguem = computed(() => Boolean(props.reserva.autorizados?.length))
 
 watch(aberta, (agora) => {
   if (!agora) return
@@ -51,18 +59,24 @@ watch(aberta, (agora) => {
   }))
   tentou.value = false
   erro.value = ''
+  if (!linhas.value.length) acrescentar()
 })
 
-function acrescentar() {
-  if (linhas.value.length < AUTORIZADOS_MAX)
-    linhas.value.push({
-      pessoaAutorizadaId: null,
-      nome: '',
-      telefone: '',
-      documento: '',
-      relacao: '',
-    })
+/** A pessoa nova entra no fim da lista, com o foco no nome dela. */
+async function acrescentar() {
+  if (linhas.value.length >= AUTORIZADOS_MAX) return
+  linhas.value.push({
+    pessoaAutorizadaId: null,
+    nome: '',
+    telefone: '',
+    documento: '',
+    relacao: '',
+  })
+  await nextTick()
+  window.setTimeout(() => document.getElementById(`au-nome-${linhas.value.length - 1}`)?.focus(), 0)
 }
+
+const faltaNome = (l: Linha) => tentou.value && !l.pessoaAutorizadaId && !l.nome.trim()
 
 function corpo(): AutorizadoNovo[] {
   return linhas.value.map((l) =>
@@ -80,7 +94,10 @@ function corpo(): AutorizadoNovo[] {
 async function salvar() {
   tentou.value = true
   erro.value = ''
-  if (linhas.value.some((l) => !l.pessoaAutorizadaId && !l.nome.trim())) return
+  if (linhas.value.some((l) => !l.pessoaAutorizadaId && !l.nome.trim())) {
+    await levarAoPrimeiroErro(formulario.value)
+    return
+  }
   salvando.value = true
   try {
     await editarReserva(
@@ -92,6 +109,8 @@ async function salvar() {
     emit('salvo')
   } catch (err) {
     erro.value = lerErroDoCadastro(err, t('cadastro.erros.salvar')).mensagem
+    await nextTick()
+    formulario.value?.querySelector('.eg__erro')?.scrollIntoView?.({ block: 'nearest' })
   } finally {
     salvando.value = false
   }
@@ -105,8 +124,27 @@ async function salvar() {
     icone="ph ph-users"
     largura="36rem"
   >
-    <form id="autorizados-da-reserva" class="eg" novalidate @submit.prevent="salvar">
+    <form
+      id="autorizados-da-reserva"
+      ref="formulario"
+      class="eg"
+      novalidate
+      @submit.prevent="salvar"
+    >
       <p class="eg__dica">{{ t('reservasDoHotel.autorizados.dica', { max: AUTORIZADOS_MAX }) }}</p>
+      <div v-if="!linhas.length" class="au__vazio">
+        <span class="ui-ladrilho ui-ladrilho--p ui-ladrilho--neutro" aria-hidden="true">
+          <i class="ph ph-user-minus" />
+        </span>
+        <span class="au__vazio-texto">
+          <strong>{{ t('reservasDoHotel.autorizados.ninguem') }}</strong>
+          <span>{{
+            tinhaAlguem
+              ? t('reservasDoHotel.autorizados.ninguemDica')
+              : t('reservasDoHotel.autorizados.vazioDica', { max: AUTORIZADOS_MAX })
+          }}</span>
+        </span>
+      </div>
       <section v-for="(l, i) in linhas" :key="i" class="eg__grupo au__pessoa">
         <div class="au__cabeca">
           <h3 class="eg__grupo-titulo">
@@ -128,16 +166,20 @@ async function salvar() {
           {{ [l.nome, l.relacao, l.telefone].filter(Boolean).join(' · ') }}
         </p>
         <template v-else>
-          <div class="eg__secao">
+          <div class="eg__secao" :data-campo-com-erro="faltaNome(l) ? '' : undefined">
             <label class="eg__rotulo" :for="`au-nome-${i}`">{{
               t('reservasDoHotel.autorizados.nome')
             }}</label>
             <InputText
               :id="`au-nome-${i}`"
               v-model="l.nome"
-              :invalid="tentou && !l.nome.trim()"
+              :invalid="faltaNome(l)"
               :disabled="salvando"
             />
+            <small v-if="faltaNome(l)" class="eg__invalido" role="alert">
+              <i class="ph ph-warning-circle au__icone" aria-hidden="true" />
+              {{ t('reservasDoHotel.autorizados.faltaNome') }}
+            </small>
           </div>
           <div class="eg__linha">
             <div class="eg__secao">
@@ -176,6 +218,9 @@ async function salvar() {
         class="au__mais"
         @click="acrescentar"
       />
+      <small v-if="linhas.length >= AUTORIZADOS_MAX" class="eg__dica">{{
+        t('reservasDoHotel.autorizados.limite', { max: AUTORIZADOS_MAX })
+      }}</small>
       <p v-if="erro" class="eg__erro" role="alert">
         <i class="ph ph-warning-circle" aria-hidden="true" />
         <span>{{ erro }}</span>
@@ -221,5 +266,33 @@ async function salvar() {
 
 .au__mais {
   justify-self: start;
+}
+
+.au__vazio {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--superficie-2);
+}
+
+.au__vazio-texto {
+  display: grid;
+  gap: 2px;
+  color: var(--tinta-2);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.au__vazio-texto strong {
+  color: var(--tinta);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.au__icone {
+  margin-inline-end: 4px;
+  vertical-align: -2px;
 }
 </style>

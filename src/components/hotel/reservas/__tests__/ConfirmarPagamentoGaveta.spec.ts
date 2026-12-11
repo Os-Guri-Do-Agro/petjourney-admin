@@ -3,6 +3,9 @@
  * com a `versao` lida, só para quem opera o caixa; a chave é a mesma no reenvio da queda de rede e
  * outra depois da recusa; RESERVA_ALTERADA relê a reserva e mostra o pago novo; baixar o total de
  * reserva com conta leva à conta; dinheiro sem caixa pede para abrir.
+ *
+ * Desde o teste do Luís (10/12/2026): a pessoa diz quanto está pagando agora (com os atalhos do
+ * sinal e do que falta), a gaveta diz o efeito antes de registrar e manda o acumulado para a API.
  */
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import PrimeVue from 'primevue/config'
@@ -60,6 +63,7 @@ function reserva(extra: Partial<ReservaDetalhe> = {}): ReservaDetalhe {
     status: 'PENDENTE',
     pagoCentavos: 0,
     orcamento: { totalCentavos: 50000, sinalCentavos: 15000, linhas: [] },
+    politica: { sinalPercentual: 30 },
     ...extra,
   } as unknown as ReservaDetalhe
 }
@@ -87,6 +91,12 @@ async function digitar(g: VueWrapper, seletor: string, valor: string) {
   await flushPromises()
 }
 
+async function atalho(g: VueWrapper, rotulo: string) {
+  const botao = g.findAll('.qp__atalhos button').find((b) => b.text().includes(rotulo))
+  await botao!.trigger('click')
+  await flushPromises()
+}
+
 async function escolherForma(g: VueWrapper, rotulo: string) {
   const botao = g.findAll('.fp__formas button').find((b) => b.text().includes(rotulo))
   await botao!.trigger('click')
@@ -99,6 +109,8 @@ async function registrar(g: VueWrapper) {
 }
 
 const corpoEnviado = (i = 0) => reservas.confirmarReserva.mock.calls[i]![1]
+const valorDe = (g: VueWrapper, seletor: string) =>
+  (g.find(seletor).element as HTMLInputElement).value
 
 beforeEach(() => {
   permissoes.lista = new Set(['caixa.operar', 'hotel.valores'])
@@ -110,18 +122,61 @@ beforeEach(() => {
     { id: 'b1', nome: 'Banco', tipo: 'BANCO', ativa: true, padrao: true },
   ] as never)
   financeiro.listarConvenios.mockResolvedValue([])
-  reservas.confirmarReserva.mockResolvedValue(reserva({ status: 'CONFIRMADA' }) as never)
+  reservas.confirmarReserva.mockResolvedValue(
+    reserva({ status: 'CONFIRMADA', pagoCentavos: 15000, saldoCentavos: 35000 }) as never,
+  )
 })
 
 afterEach(() => {
   while (montados.length) montados.pop()!.unmount()
 })
 
+describe('ConfirmarPagamentoGaveta: quanto está pagando agora', () => {
+  it('a pendente abre com o sinal escolhido e diz que a reserva fica confirmada', async () => {
+    const g = await gaveta()
+    expect(valorDe(g, '#pg-agora')).toContain('150,00')
+    const atalhos = g.find('.qp__atalhos').text()
+    expect(atalhos).toContain('O sinal')
+    expect(atalhos).toContain('Tudo o que falta')
+    expect(atalhos).toContain('500,00')
+    expect(g.find('[data-efeito-do-pagamento]').text()).toContain('a reserva fica Confirmada')
+  })
+
+  it('abaixo do sinal, avisa que a reserva continua pendente', async () => {
+    const g = await gaveta()
+    await atalho(g, 'Outro valor')
+    await digitar(g, '#pg-agora', '100')
+    expect(g.find('[data-efeito-do-pagamento]').text()).toContain('continua Pendente')
+    expect(g.find('[data-efeito-do-pagamento]').text()).toContain('50,00')
+  })
+
+  it('soma o que já tinha entrado: R$ 50,00 agora sobre R$ 150,00 vai como R$ 200,00', async () => {
+    permissoes.lista = new Set(['hotel.valores'])
+    const g = await gaveta({ reserva: reserva({ status: 'CONFIRMADA', pagoCentavos: 15000 }) })
+    await atalho(g, 'Outro valor')
+    await digitar(g, '#pg-agora', '50')
+    await registrar(g)
+
+    expect(corpoEnviado()).toEqual({ pagoCentavos: 20000, versao: 3 })
+    const [recado] = g.emitted('registrado')![0] as [string]
+    expect(recado).toContain('50,00')
+  })
+
+  it('sem valor, avisa no campo e não registra', async () => {
+    const g = await gaveta({ reserva: reserva({ status: 'CONFIRMADA', pagoCentavos: 15000 }) })
+    await atalho(g, 'Outro valor')
+    await digitar(g, '#pg-agora', '0')
+    await registrar(g)
+
+    expect(reservas.confirmarReserva).not.toHaveBeenCalled()
+    expect(g.find('[data-campo-com-erro]').text()).toContain('Digite quanto está entrando agora.')
+  })
+})
+
 describe('ConfirmarPagamentoGaveta com a forma', () => {
   it('o que entra agora vai em Pix, com a conta, a versão lida e uma chave que não é do hotel', async () => {
     const g = await gaveta()
-    await digitar(g, '#pg-total', '150')
-    expect(g.find('[data-forma-do-pagamento]').text()).toContain('Entra agora')
+    expect(g.find('[data-forma-do-pagamento]').text()).toContain('150,00')
     await escolherForma(g, 'Pix')
     await registrar(g)
 
@@ -135,21 +190,22 @@ describe('ConfirmarPagamentoGaveta com a forma', () => {
     const chave = corpo.pagamento!.chaveIdempotencia!
     expect(chave).toMatch(/^[A-Za-z0-9_-]{8,80}$/)
     expect(chave.startsWith('hotel-') || chave.startsWith('pix-')).toBe(false)
-    expect(g.emitted('registrado')).toHaveLength(1)
+    const [recado, nova] = g.emitted('registrado')![0] as [string, ReservaDetalhe]
+    expect(recado).toContain('Confirmada')
+    expect(nova.status).toBe('CONFIRMADA')
   })
 
   it('sem caixa.operar, a forma não aparece e nada de pagamento vai junto', async () => {
     permissoes.lista = new Set(['hotel.valores'])
     const g = await gaveta()
-    await digitar(g, '#pg-total', '150')
 
     expect(g.find('[data-forma-do-pagamento]').exists()).toBe(false)
     await registrar(g)
     expect(corpoEnviado()).toEqual({ pagoCentavos: 15000, versao: 3 })
   })
 
-  it('sem dinheiro novo, a forma não aparece', async () => {
-    const g = await gaveta({ reserva: reserva({ status: 'CONFIRMADA', pagoCentavos: 15000 }) })
+  it('reserva quitada abre sem valor, e a forma não aparece', async () => {
+    const g = await gaveta({ reserva: reserva({ status: 'CONFIRMADA', pagoCentavos: 50000 }) })
     expect(g.find('[data-forma-do-pagamento]').exists()).toBe(false)
   })
 
@@ -162,7 +218,6 @@ describe('ConfirmarPagamentoGaveta com a forma', () => {
         }),
       )
     const g = await gaveta()
-    await digitar(g, '#pg-total', '150')
     await escolherForma(g, 'Pix')
     await registrar(g)
     await registrar(g)
@@ -173,7 +228,7 @@ describe('ConfirmarPagamentoGaveta com a forma', () => {
     expect(chaves[2]).not.toBe(chaves[1])
   })
 
-  it('RESERVA_ALTERADA relê a reserva e mostra o pago novo', async () => {
+  it('RESERVA_ALTERADA relê a reserva e volta o valor ao pago novo', async () => {
     reservas.confirmarReserva.mockRejectedValueOnce(
       new ApiError('A reserva mudou.', 409, undefined, undefined, {
         codigo: 'RESERVA_ALTERADA',
@@ -181,7 +236,7 @@ describe('ConfirmarPagamentoGaveta com a forma', () => {
       }),
     )
     const g = await gaveta({ reserva: reserva({ status: 'CONFIRMADA', pagoCentavos: 15000 }) })
-    await digitar(g, '#pg-total', '300')
+    expect(valorDe(g, '#pg-agora')).toContain('350,00')
     await registrar(g)
     expect(g.emitted('alterada')).toHaveLength(1)
 
@@ -190,7 +245,7 @@ describe('ConfirmarPagamentoGaveta com a forma', () => {
     const aviso = g.find('[data-pago-mudou]').text()
     expect(aviso).toContain('O pago agora é')
     expect(aviso).toContain('0,00')
-    expect((g.find('#pg-total').element as HTMLInputElement).value).toContain('0,00')
+    expect(valorDe(g, '#pg-agora')).toContain('500,00')
   })
 
   it('baixar o total de reserva com conta leva à conta da reserva', async () => {
@@ -203,10 +258,17 @@ describe('ConfirmarPagamentoGaveta com a forma', () => {
       reserva: reserva({ status: 'CONFIRMADA', pagoCentavos: 15000 }),
       podeAbrirConta: true,
     })
+    await g.find('[data-corrigir-total]').trigger('click')
+    await flushPromises()
+    expect(valorDe(g, '#pg-total')).toContain('150,00')
     await digitar(g, '#pg-total', '100')
     await g.find('#pg-motivo').setValue('Devolução combinada com o tutor')
     await registrar(g)
 
+    expect(corpoEnviado()).toMatchObject({
+      pagoCentavos: 10000,
+      motivo: 'Devolução combinada com o tutor',
+    })
     expect(corpoEnviado().pagamento).toBeUndefined()
     expect(g.text()).toContain('Esta reserva já tem conta no financeiro')
     await g.find('[data-ir-para-a-conta]').trigger('click')
@@ -221,7 +283,6 @@ describe('ConfirmarPagamentoGaveta com a forma', () => {
       new ApiError('Caixa fechado.', 409, undefined, undefined, { codigo: 'CAIXA_NAO_ABERTO' }),
     )
     const g = await gaveta()
-    await digitar(g, '#pg-total', '150')
     await registrar(g)
 
     expect(corpoEnviado().pagamento).toMatchObject({ forma: 'DINHEIRO' })

@@ -15289,14 +15289,67 @@
       "sinal": "deposit {p}%",
       "cancelada": "Cancelled",
       "responsavel": "Owner",
-      "pendente": "Pending for {n} hour, waiting for the deposit. It does not expire on its own. | Pending for {n} hours, waiting for the deposit. It does not expire on its own.",
       "naoCompareceu": "No-show",
       "naoCompareceuDica": "Only after the end of the check-in day. Frees the accommodation right away.",
-      "naoCompareceuFeito": "Marked as no-show; the accommodation is free."
+      "naoCompareceuFeito": "Marked as no-show; the accommodation is free.",
+      "entrada": "Check-in",
+      "saida": "Check-out",
+      "cada": "{valor} each",
+      "semServicosDica": "Bath, transport and other services go into the quote when you add them to the booking.",
+      "acrescentarServico": "Add service",
+      "falta": {
+        "titulo": "No-show?",
+        "pergunta": "Did {nomes} not arrive?",
+        "confirmar": "Yes, mark as no-show"
+      },
+      "motivoFaltam": "{n} more character needed. | {n} more characters needed.",
+      "motivoVazio": "Write the reason (at least {min} characters).",
+      "agora": {
+        "titulo": {
+          "PENDENTE": "Pending, waiting for the deposit",
+          "CONFIRMADA": "Confirmed",
+          "HOSPEDADO": "In the house",
+          "ENCERRADA": "Stay closed",
+          "CANCELADA": "Booking cancelled",
+          "NAO_COMPARECEU": "No-show"
+        },
+        "pendenteAgora": "Created less than an hour ago.",
+        "pendenteHa": "Created {n} hour ago. | Created {n} hours ago.",
+        "entraHoje": "Arrives today at {hora}.",
+        "entraAmanha": "Arrives tomorrow at {hora}.",
+        "entraEm": "Arrives in {n} day, {dia}, at {hora}. | Arrives in {n} days, {dia}, at {hora}.",
+        "entraPassou": "Check-in was due {quando}.",
+        "saiHoje": "Leaves today at {hora}.",
+        "saiAmanha": "Leaves tomorrow at {hora}.",
+        "saiEm": "Leaves in {n} day, {dia}, at {hora}. | Leaves in {n} days, {dia}, at {hora}.",
+        "saiPassou": "Check-out was due {quando}: it is late.",
+        "saiu": "Left on {quando}.",
+        "canceladaPor": "Cancelled on {quando}. Reason: {motivo}.",
+        "canceladaEm": "Cancelled on {quando}.",
+        "naoCompareceu": "Marked on {quando}; the accommodation is free.",
+        "nadaParaAEntrada": "Nothing pending for check-in.",
+        "nadaParaASaida": "Nothing pending for check-out.",
+        "doAnimal": "{exigencia} for {animal}",
+        "falta": "What is missing",
+        "pendencia": {
+          "entradaPassou": "Check-in day has passed and check-in was not done",
+          "entradaPassouMeta": "If the animal did not come, mark it as a no-show to free the accommodation.",
+          "sinal": "Deposit missing",
+          "sinalMeta": "Deposit {sinal}; paid so far {pago}. The booking is confirmed once the payments cover the deposit.",
+          "envioMeta": "The owner sent it {ha}. Check it before accepting.",
+          "conferir": "Review",
+          "impede": "{situacao}: blocks check-in.",
+          "soAvisa": "{situacao}: a warning only, it does not block check-in.",
+          "saldo": "Balance due",
+          "saldoNaSaida": "Settled at check-out; it does not block check-out.",
+          "saldoAteASaida": "Can be paid up to check-out."
+        }
+      },
+      "motivoObrigatorio": "Write the reason.",
+      "respostasDaVenda": "Request questions and terms"
     },
     "orcamento": {
       "titulo": "Quote",
-      "resumo": "Total {total} · deposit {sinal} · paid {pago} · balance {saldo}",
       "abaixoDoSinal": "Paid below the deposit",
       "diaria": "Night",
       "acompanhante": "Companion ({p}% of the night)",
@@ -15305,24 +15358,71 @@
       "pagamentos": "Payments",
       "entrou": "{valor} in",
       "baixou": "{valor} lowered",
-      "totalDepois": "total paid {valor}"
+      "totalDepois": "total paid {valor}",
+      "total": "Total",
+      "totalFinal": "Final total",
+      "sinal": "Deposit",
+      "pago": "Paid",
+      "jaPago": "Already paid",
+      "falta": "Left to pay",
+      "sinalExplica": "The deposit is {p}% of the total: the amount that confirms the booking. The rest can be paid up to check-out.",
+      "sinalExplicaSemPercentual": "The deposit is the amount that confirms the booking. The rest can be paid up to check-out.",
+      "fechadoNaSaida": "Closed at check-out with {diarias}.",
+      "calculo": "Breakdown",
+      "semPagamentos": "No payments yet",
+      "semPagamentosPendente": "The booking is confirmed once the payments cover the deposit.",
+      "semPagamentosDica": "Each recorded payment shows up here, with the total paid after it."
     },
     "pagamento": {
       "titulo": "Record payment",
-      "contexto": "Total {total}, deposit {sinal}. Paid so far: {pago}.",
-      "totalPago": "Total paid so far",
-      "totalDica": "The running total, not just this payment. The booking is confirmed when it covers the deposit.",
       "motivo": "Why the total went down",
       "motivoDica": "At least {min} characters.",
       "registrar": "Record",
-      "feito": "Payment recorded.",
       "alterada": "The booking changed since you opened it. Paid so far is now {pago}: check it before going on.",
       "abrirConta": "Open the booking bill",
       "erros": {
         "CAIXA_NAO_ABERTO": "Open your till to take cash.",
         "RESERVA_PAGAMENTO_NA_CONTA": "This booking already has a bill in finance: to give money back, reverse the payment on the booking bill.",
         "RECEBIMENTO_REPETIDO_DIVERGENTE": "This payment was already recorded with other details. The booking was reloaded: check what was paid."
-      }
+      },
+      "barra": {
+        "pago": "Paid {pago} of {total}.",
+        "agora": "Coming in now {valor}.",
+        "sinal": "The deposit is {sinal}.",
+        "marco": "Deposit"
+      },
+      "atalho": {
+        "sinal": "The deposit",
+        "tudo": "Everything left",
+        "saldo": "Pay the balance",
+        "nada": "Nothing now",
+        "outro": "Other amount"
+      },
+      "quanto": "How much is being paid now",
+      "valorDeAgora": "Amount paid now",
+      "faltaValor": "Type how much is coming in now.",
+      "efeito": {
+        "semPagamento": "The stay leaves {falta} open. The balance does not block check-out.",
+        "passa": "This goes over the booking total ({total}). Check the amount.",
+        "continuaPendente": "Still {falta} short of the deposit: the booking stays Pending.",
+        "confirma": "With this payment, the booking becomes Confirmed. After it, {falta} is left.",
+        "confirmaEQuita": "With this payment, the booking becomes Confirmed and fully paid.",
+        "falta": "After this payment, {falta} is left.",
+        "quita": "With this payment, the booking is fully paid."
+      },
+      "corrigido": "Total paid corrected to {pago}.",
+      "feitoValor": "Payment of {valor} recorded.",
+      "feitoConfirmada": "The booking is Confirmed.",
+      "feitoFalta": "{falta} left to pay.",
+      "feitoQuitada": "Everything is paid.",
+      "salvarCorrecao": "Save the correction",
+      "registrarValor": "Record {valor}",
+      "corrigirTitulo": "Correct the total paid",
+      "corrigirDica": "Use this only to fix a wrong entry. The total paid today is {pago}: type the right total, lower than that.",
+      "totalCorrigido": "Total paid, corrected",
+      "corrigirMenor": "To correct, the total must be below {pago}. To take more money, go back to the payment.",
+      "corrigirAcao": "Correct the total paid",
+      "voltarAPagar": "Back to the payment"
     },
     "cancelar": {
       "acao": "Cancel booking",
@@ -15333,7 +15433,9 @@
       "confirmar": "Cancel booking",
       "reembolsavel": "Booking cancelled {n} day before check-in: the deposit is refundable. Settle it at the desk. | Booking cancelled {n} days before check-in: the deposit is refundable. Settle it at the desk.",
       "naoReembolsavel": "Booking cancelled {n} day before check-in: past the deadline, the deposit is not refundable. | Booking cancelled {n} days before check-in: past the deadline, the deposit is not refundable.",
-      "feito": "Booking cancelled."
+      "feito": "Booking cancelled.",
+      "escolhaOMotivo": "Choose the reason",
+      "faltaMotivo": "Choose the reason for cancelling."
     },
     "editar": {
       "acao": "Edit",
@@ -15377,7 +15479,8 @@
       "dica": {
         "BALCAO_SEM_DOCUMENTO": "Seen at the desk, no document: attach the photo or PDF, or ask management for a waiver.",
         "DECLARADA_NAO_ACEITA": "The owner entered it in the app, but the house doesn't accept owner entries: ask for proof or a waiver."
-      }
+      },
+      "semExigenciasDica": "When the house asks for vaccines or documents, each animal shows here what it presented and what is missing."
     },
     "comprovante": {
       "titulo": "{exigencia} for {animal}",
@@ -15390,7 +15493,9 @@
       "fotoGrande": "The photo is over 30 MB. Please choose a smaller one.",
       "pdfGrande": "The PDF is over 8 MB. Please choose a smaller one or attach a photo of the document, which can be up to 30 MB.",
       "referencia": "Reference (lot, number)",
-      "registrar": "Record"
+      "registrar": "Record",
+      "faltaData": "Pick the date given or issued on the calendar.",
+      "faltaArquivo": "Please attach the photo or the PDF: without the file, this requirement blocks check-in."
     },
     "autorizados": {
       "titulo": "Who can pick up",
@@ -15404,9 +15509,14 @@
       "documentoDica": "The booking keeps only the last 4 characters.",
       "acrescentar": "Add person",
       "editar": "Edit",
-      "vazio": "Only the owner can pick up.",
       "final": "document ending {final}",
-      "salvos": "Pick-up list saved."
+      "salvos": "Pick-up list saved.",
+      "vazioTitulo": "Only the owner can pick up {nomes}",
+      "vazioDica": "Add who else can pick up at check-out (up to {max} people). At check-out, the desk checks the ID of whoever is on the list.",
+      "ninguem": "Nobody on the list",
+      "ninguemDica": "Saving like this removes everyone from the list: only the owner will be able to pick up.",
+      "faltaNome": "Write the person's name.",
+      "limite": "The list has reached the limit of {max} people."
     },
     "mapa": {
       "titulo": "Map",
@@ -15504,6 +15614,48 @@
       "OK": "Valid",
       "VENCE_DURANTE": "Expires mid-stay",
       "VENCIDO": "Expired"
+    },
+    "envio": {
+      "titulo": "Sent by the owner",
+      "emAnalise": "Under review",
+      "canal": {
+        "APP": "through the app",
+        "LINK": "through the link"
+      },
+      "dataInformada": "date given {data}",
+      "recusadoEm": "Submission declined on {data}: {motivo}",
+      "motivo": {
+        "ILEGIVEL": "Unreadable",
+        "DOCUMENTO_ERRADO": "Wrong document",
+        "VENCIDO": "Expired",
+        "OUTRO": "Other reason"
+      },
+      "motivoDica": {
+        "ILEGIVEL": "The photo or the PDF cannot be read.",
+        "DOCUMENTO_ERRADO": "It is not the proof that was asked for.",
+        "VENCIDO": "The date does not cover the stay.",
+        "OUTRO": "Explain it in the message to the owner."
+      },
+      "abrir": "Open the document sent",
+      "abrirPdf": "Open the PDF",
+      "abrirFoto": "See the photo",
+      "recusar": "Decline",
+      "aceitar": "Accept",
+      "aceitarTitulo": "Accept: {exigencia} for {animal}",
+      "aceitoAte": "Proof accepted: {exigencia} for {animal}, valid until {data}",
+      "aceito": "Proof accepted: {exigencia} for {animal}.",
+      "jaRespondido": "Someone else has already answered this submission. The booking was loaded again.",
+      "dataDica": "The owner gave {data} as the document date. Check it and correct it if needed.",
+      "aceitarConfirmar": "Accept the proof",
+      "recusarTitulo": "Decline: {exigencia} for {animal}",
+      "recusarDica": "The owner gets the reason and the message and can send it again.",
+      "motivoRotulo": "Why decline",
+      "faltaMotivo": "Choose why you are declining.",
+      "mensagem": "Message to the owner",
+      "faltaMensagem": "With \"Other reason\", write the message to the owner.",
+      "mensagemDica": "{n} of {max} characters.",
+      "recusado": "Submission declined. The owner will see the reason.",
+      "recusarConfirmar": "Decline the submission"
     }
   },
   "pedidosDoHotel": {
@@ -15656,8 +15808,6 @@
     "nao": "no",
     "racaoPropria": "own food",
     "racaoDaCasa": "house's food",
-    "semRemedios": "No medicine.",
-    "semCuidados": "No care.",
     "suspensa": "Suspended",
     "suspender": "Suspend",
     "encerrado": "Ended",
@@ -15806,7 +15956,6 @@
       "documento": "Document",
       "final": "Last 4 characters",
       "finalDica": "The desk checks the document of whoever takes the animal; the stay keeps only the ending.",
-      "pagoDica": "The running total. The balance doesn't block check-out.",
       "informar": "Check-out already happened and wasn't recorded",
       "hora": "Check-out time",
       "motivo": "Why it wasn't recorded at the time",
@@ -15817,7 +15966,27 @@
         "PERTENCE": "belonging not checked",
         "PESO_DE_SAIDA": "no check-out weight",
         "OCORRENCIA_SEM_CONTATO": "serious incident without contacting the owner"
-      }
+      },
+      "lendo": "Loading the stay…",
+      "pertenceDevolvido": "{item}: returned.",
+      "pertenceNaoDevolvido": "{item}: marked as not returned.",
+      "pesadoIgual": "Weighed {kg} kg, the same as on arrival.",
+      "pesadoMenos": "Weighed {kg} kg, {p}% less than on arrival.",
+      "pesadoMais": "Weighed {kg} kg, {p}% more than on arrival.",
+      "faltaPeso": "Type the weight to record it.",
+      "pesoRegistrado": "{nome}'s weight recorded: {kg} kg.",
+      "semPesoFeito": "{nome}'s check-out recorded without a weight.",
+      "salvarNaoDevolvido": "Save",
+      "entrouCom": "(arrived at {kg} kg)",
+      "corrigirPeso": "Correct",
+      "escolhaDaLista": "Choose who is picking up",
+      "faltaAutorizado": "Choose who from the list is picking up.",
+      "faltaNome": "Write the name of who is picking up.",
+      "faltaFinal": "Type the last 4 characters of the document.",
+      "pagamento": "Payment",
+      "faltaDia": "Pick the check-out day on the calendar.",
+      "faltaHora": "Type the check-out time, from 00:00 to 23:59.",
+      "faltaMotivo": "Write why the check-out wasn't recorded at the time."
     },
     "baia": {
       "titulo": "Change spot",
@@ -15878,7 +16047,9 @@
       "ok": "Valid",
       "vence-durante": "Expires mid-stay",
       "vencido": "Expired"
-    }
+    },
+    "semRemedios": "No medicine.",
+    "semCuidados": "No care."
   },
   "resumoDoHotel": {
     "semDados": "No data",

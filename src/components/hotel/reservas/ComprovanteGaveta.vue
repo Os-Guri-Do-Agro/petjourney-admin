@@ -6,13 +6,17 @@
  * balcão" sem arquivo não conta: a API recusa com
  * `COMPROVANTE_EXIGE_DOCUMENTO`, e a gaveta diz para anexar ou pedir a dispensa à gestão. O
  * comprovante é do animal: vale também para as próximas estadias.
+ *
+ * O que falta se diz no campo (teste do Luís, 10/12/2026: sem o dia escolhido, "Registrar" não
+ * fazia nada e não avisava): a frase embaixo do campo, a borda do calendário em risco e a gaveta
+ * rolando até o primeiro que falta, com o foco nele.
  */
 import Button from 'primevue/button'
 import DatePicker from 'primevue/datepicker'
 import FileUpload from 'primevue/fileupload'
 import InputText from 'primevue/inputtext'
 import Textarea from 'primevue/textarea'
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import CadastroGaveta from '@/components/cadastro/CadastroGaveta.vue'
@@ -26,6 +30,7 @@ import {
   type ItemDaAdmissao,
 } from '@/service/parceiro/hotel-reservas-service'
 
+import { levarAoPrimeiroErro } from './levar-ao-campo'
 import { useRotulosDasReservas } from './useRotulosDasReservas'
 
 const props = defineProps<{
@@ -50,6 +55,7 @@ const tetoPassado = ref<'FOTO' | 'PDF' | null>(null)
 const tentou = ref(false)
 const salvando = ref(false)
 const erro = ref('')
+const formulario = ref<HTMLFormElement | null>(null)
 
 watch(aberta, (agora) => {
   if (!agora) return
@@ -69,6 +75,8 @@ const iso = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
 const exigeDocumento = computed(() => Boolean(props.item?.bloqueia))
+const faltaData = computed(() => tentou.value && !apresentadoEm.value)
+const faltaArquivo = computed(() => tentou.value && exigeDocumento.value && !arquivo.value)
 
 /** O teto vai pelo tipo (foto 30 MB, PDF 8 MB): o que passa não fica escolhido. */
 function escolher(evento: { files: File[] }) {
@@ -85,6 +93,7 @@ function escolher(evento: { files: File[] }) {
 const dicaDoArquivo = computed(() => {
   if (tetoPassado.value === 'PDF') return t('reservasDoHotel.comprovante.pdfGrande')
   if (tetoPassado.value === 'FOTO') return t('reservasDoHotel.comprovante.fotoGrande')
+  if (faltaArquivo.value) return t('reservasDoHotel.comprovante.faltaArquivo')
   return exigeDocumento.value
     ? t('reservasDoHotel.comprovante.exige')
     : t('reservasDoHotel.comprovante.arquivoDica')
@@ -93,7 +102,11 @@ const dicaDoArquivo = computed(() => {
 async function registrar() {
   tentou.value = true
   erro.value = ''
-  if (!props.item || !apresentadoEm.value) return
+  if (!props.item) return
+  if (!apresentadoEm.value || (exigeDocumento.value && !arquivo.value)) {
+    await levarAoPrimeiroErro(formulario.value)
+    return
+  }
   const corpo = {
     kind: props.item.kind,
     apresentadoEm: iso(apresentadoEm.value),
@@ -110,6 +123,8 @@ async function registrar() {
     emit('registrado')
   } catch (err) {
     erro.value = lerErroDoCadastro(err, t('cadastro.erros.salvar')).mensagem
+    await nextTick()
+    formulario.value?.querySelector('.eg__erro')?.scrollIntoView?.({ block: 'nearest' })
   } finally {
     salvando.value = false
   }
@@ -129,8 +144,18 @@ async function registrar() {
     "
     icone="ph ph-file-arrow-up"
   >
-    <form id="comprovante-da-reserva" class="eg" novalidate @submit.prevent="registrar">
-      <section class="eg__secao">
+    <form
+      id="comprovante-da-reserva"
+      ref="formulario"
+      class="eg"
+      novalidate
+      @submit.prevent="registrar"
+    >
+      <section
+        class="eg__secao"
+        :class="{ 'cp__secao--erro': faltaData }"
+        :data-campo-com-erro="faltaData ? '' : undefined"
+      >
         <span id="cp-data" class="eg__rotulo">{{ t('reservasDoHotel.comprovante.data') }}</span>
         <DatePicker
           v-model="apresentadoEm"
@@ -138,12 +163,21 @@ async function registrar() {
           :min-date="cincoAnos"
           :max-date="hoje"
           aria-labelledby="cp-data"
-          :invalid="tentou && !apresentadoEm"
+          :aria-invalid="faltaData || undefined"
+          :aria-describedby="faltaData ? 'cp-data-erro' : undefined"
           :disabled="salvando"
         />
-        <small class="eg__dica">{{ t('reservasDoHotel.comprovante.dataDica') }}</small>
+        <small v-if="faltaData" id="cp-data-erro" class="eg__invalido" role="alert">
+          <i class="ph ph-warning-circle" aria-hidden="true" />
+          {{ t('reservasDoHotel.comprovante.faltaData') }}
+        </small>
+        <small v-else class="eg__dica">{{ t('reservasDoHotel.comprovante.dataDica') }}</small>
       </section>
-      <section class="eg__secao">
+      <section
+        class="eg__secao"
+        :class="{ 'cp__secao--erro': faltaArquivo }"
+        :data-campo-com-erro="faltaArquivo ? '' : undefined"
+      >
         <span class="eg__rotulo">
           {{ t('reservasDoHotel.comprovante.arquivo') }}
           <span v-if="!exigeDocumento" class="eg__opcional">{{ t('cadastro.opcional') }}</span>
@@ -159,10 +193,12 @@ async function registrar() {
           @select="escolher"
         />
         <small
-          :class="tetoPassado ? 'eg__invalido' : 'eg__dica'"
-          :role="tetoPassado ? 'alert' : undefined"
-          >{{ dicaDoArquivo }}</small
+          :class="tetoPassado || faltaArquivo ? 'eg__invalido' : 'eg__dica'"
+          :role="tetoPassado || faltaArquivo ? 'alert' : undefined"
         >
+          <i v-if="faltaArquivo" class="ph ph-warning-circle" aria-hidden="true" />
+          {{ dicaDoArquivo }}
+        </small>
       </section>
       <section class="eg__secao">
         <label class="eg__rotulo" for="cp-ref">
@@ -202,3 +238,17 @@ async function registrar() {
     </template>
   </CadastroGaveta>
 </template>
+
+<style scoped>
+/* O calendário e o botão de arquivo que faltam ganham a borda de risco, além da frase embaixo. */
+.cp__secao--erro :deep(.p-datepicker-panel),
+.cp__secao--erro :deep(.p-fileupload-choose-button) {
+  border-color: var(--risco-tinta);
+  box-shadow: 0 0 0 1px var(--risco-tinta);
+}
+
+.eg__invalido i {
+  margin-inline-end: 4px;
+  vertical-align: -2px;
+}
+</style>

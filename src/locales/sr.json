@@ -15289,14 +15289,67 @@
       "sinal": "kapara {p}%",
       "cancelada": "Otkazano",
       "responsavel": "Vlasnik",
-      "pendente": "Na čekanju {n} sat, čeka kaparu. Ne ističe sama. | Na čekanju {n} sata, čeka kaparu. Ne ističe sama. | Na čekanju {n} sati, čeka kaparu. Ne ističe sama.",
       "naoCompareceu": "Nije se pojavio",
       "naoCompareceuDica": "Tek posle kraja dana dolaska. Odmah oslobađa smeštaj.",
-      "naoCompareceuFeito": "Označeno kao nepojavljivanje; smeštaj je slobodan."
+      "naoCompareceuFeito": "Označeno kao nepojavljivanje; smeštaj je slobodan.",
+      "entrada": "Dolazak",
+      "saida": "Odlazak",
+      "cada": "{valor} po komadu",
+      "semServicosDica": "Kupanje, prevoz i druge usluge ulaze u ponudu kada ih dodate u rezervaciju.",
+      "acrescentarServico": "Dodaj uslugu",
+      "falta": {
+        "titulo": "Nije se pojavio?",
+        "pergunta": "Nema dolaska za {nomes}?",
+        "confirmar": "Da, označi da se nije pojavio"
+      },
+      "motivoFaltam": "Nedostaje još {n} znak. | Nedostaju još {n} znaka. | Nedostaje još {n} znakova.",
+      "motivoVazio": "Napišite razlog (najmanje {min} znakova).",
+      "agora": {
+        "titulo": {
+          "PENDENTE": "Na čekanju, čeka se kapara",
+          "CONFIRMADA": "Potvrđena",
+          "HOSPEDADO": "U kući",
+          "ENCERRADA": "Boravak je završen",
+          "CANCELADA": "Rezervacija je otkazana",
+          "NAO_COMPARECEU": "Nije se pojavio"
+        },
+        "pendenteAgora": "Napravljena pre manje od sat vremena.",
+        "pendenteHa": "Napravljena pre {n} sat. | Napravljena pre {n} sata. | Napravljena pre {n} sati.",
+        "entraHoje": "Dolazi danas u {hora}.",
+        "entraAmanha": "Dolazi sutra u {hora}.",
+        "entraEm": "Dolazi za {n} dan, {dia}, u {hora}. | Dolazi za {n} dana, {dia}, u {hora}. | Dolazi za {n} dana, {dia}, u {hora}.",
+        "entraPassou": "Dolazak je bio predviđen za {quando}.",
+        "saiHoje": "Odlazi danas u {hora}.",
+        "saiAmanha": "Odlazi sutra u {hora}.",
+        "saiEm": "Odlazi za {n} dan, {dia}, u {hora}. | Odlazi za {n} dana, {dia}, u {hora}. | Odlazi za {n} dana, {dia}, u {hora}.",
+        "saiPassou": "Odlazak je bio predviđen za {quando}: kasni.",
+        "saiu": "Otišao je {quando}.",
+        "canceladaPor": "Otkazana {quando}. Razlog: {motivo}.",
+        "canceladaEm": "Otkazana {quando}.",
+        "naoCompareceu": "Označeno {quando}; smeštaj je slobodan.",
+        "nadaParaAEntrada": "Ništa ne čeka za dolazak.",
+        "nadaParaASaida": "Ništa ne čeka za odlazak.",
+        "doAnimal": "{exigencia} za {animal}",
+        "falta": "Šta nedostaje",
+        "pendencia": {
+          "entradaPassou": "Dan dolaska je prošao, a prijem nije urađen",
+          "entradaPassouMeta": "Ako životinja nije došla, označite da se nije pojavila da biste oslobodili smeštaj.",
+          "sinal": "Nedostaje kapara",
+          "sinalMeta": "Kapara {sinal}; do sada plaćeno {pago}. Rezervacija se potvrđuje kada uplate pokriju kaparu.",
+          "envioMeta": "Vlasnik je poslao {ha}. Proverite pre nego što prihvatite.",
+          "conferir": "Proveri",
+          "impede": "{situacao}: sprečava dolazak.",
+          "soAvisa": "{situacao}: samo upozorenje, ne sprečava dolazak.",
+          "saldo": "Preostalo za plaćanje",
+          "saldoNaSaida": "Plaća se pri odlasku; ne sprečava odjavu.",
+          "saldoAteASaida": "Može se platiti do odlaska."
+        }
+      },
+      "motivoObrigatorio": "Napišite razlog.",
+      "respostasDaVenda": "Pitanja i uslovi iz zahteva"
     },
     "orcamento": {
       "titulo": "Ponuda",
-      "resumo": "Ukupno {total} · kapara {sinal} · plaćeno {pago} · saldo {saldo}",
       "abaixoDoSinal": "Plaćeno ispod kapare",
       "diaria": "Noćenje",
       "acompanhante": "Pratilac ({p}% noćenja)",
@@ -15305,24 +15358,71 @@
       "pagamentos": "Uplate",
       "entrou": "Uplaćeno {valor}",
       "baixou": "Umanjeno {valor}",
-      "totalDepois": "ukupno plaćeno {valor}"
+      "totalDepois": "ukupno plaćeno {valor}",
+      "total": "Ukupno",
+      "totalFinal": "Konačno ukupno",
+      "sinal": "Kapara",
+      "pago": "Plaćeno",
+      "jaPago": "Već plaćeno",
+      "falta": "Preostalo",
+      "sinalExplica": "Kapara je {p}% od ukupnog iznosa: iznos koji potvrđuje rezervaciju. Ostatak se može platiti do odlaska.",
+      "sinalExplicaSemPercentual": "Kapara je iznos koji potvrđuje rezervaciju. Ostatak se može platiti do odlaska.",
+      "fechadoNaSaida": "Zatvoreno pri odlasku: {diarias}.",
+      "calculo": "Obračun",
+      "semPagamentos": "Još nema uplata",
+      "semPagamentosPendente": "Rezervacija se potvrđuje kada uplate pokriju kaparu.",
+      "semPagamentosDica": "Svaka evidentirana uplata pojavljuje se ovde, sa ukupno plaćenim posle nje."
     },
     "pagamento": {
       "titulo": "Evidentiraj uplatu",
-      "contexto": "Ukupno {total}, kapara {sinal}. Plaćeno do sada: {pago}.",
-      "totalPago": "Ukupno plaćeno do sada",
-      "totalDica": "Ukupan iznos, ne samo ova uplata. Rezervacija se potvrđuje kada pokrije kaparu.",
       "motivo": "Zašto je ukupan iznos smanjen",
       "motivoDica": "Najmanje {min} znakova.",
       "registrar": "Evidentiraj",
-      "feito": "Uplata je evidentirana.",
       "alterada": "Rezervacija se promenila otkako ste je otvorili. Plaćeno je sada {pago}: proverite pre nego što nastavite.",
       "abrirConta": "Otvori račun rezervacije",
       "erros": {
         "CAIXA_NAO_ABERTO": "Otvorite svoju kasu da biste naplatili gotovinom.",
         "RESERVA_PAGAMENTO_NA_CONTA": "Ova rezervacija već ima račun u finansijama: da biste vratili novac, stornirajte uplatu na računu rezervacije.",
         "RECEBIMENTO_REPETIDO_DIVERGENTE": "Ova uplata je već zabeležena sa drugim podacima. Rezervacija je ponovo učitana: proverite plaćeno."
-      }
+      },
+      "barra": {
+        "pago": "Plaćeno {pago} od {total}.",
+        "agora": "Sada se uplaćuje {valor}.",
+        "sinal": "Kapara je {sinal}.",
+        "marco": "Kapara"
+      },
+      "atalho": {
+        "sinal": "Kapara",
+        "tudo": "Sve preostalo",
+        "saldo": "Plati preostalo",
+        "nada": "Ništa sada",
+        "outro": "Drugi iznos"
+      },
+      "quanto": "Koliko se sada plaća",
+      "valorDeAgora": "Iznos plaćen sada",
+      "faltaValor": "Unesite koliko se sada uplaćuje.",
+      "efeito": {
+        "semPagamento": "Boravak se zatvara sa {falta} neplaćeno. Preostali iznos ne sprečava odlazak.",
+        "passa": "Prelazi ukupan iznos rezervacije ({total}). Proverite iznos.",
+        "continuaPendente": "Do kapare još nedostaje {falta}: rezervacija ostaje na čekanju.",
+        "confirma": "Ovom uplatom rezervacija postaje potvrđena. Posle nje preostaje {falta}.",
+        "confirmaEQuita": "Ovom uplatom rezervacija postaje potvrđena i plaćena.",
+        "falta": "Posle ove uplate preostaje {falta}.",
+        "quita": "Ovom uplatom rezervacija je plaćena."
+      },
+      "corrigido": "Ukupno plaćeno ispravljeno na {pago}.",
+      "feitoValor": "Uplata od {valor} je evidentirana.",
+      "feitoConfirmada": "Rezervacija je potvrđena.",
+      "feitoFalta": "Preostaje {falta}.",
+      "feitoQuitada": "Sve je plaćeno.",
+      "salvarCorrecao": "Sačuvaj ispravku",
+      "registrarValor": "Evidentiraj {valor}",
+      "corrigirTitulo": "Ispravi ukupno plaćeno",
+      "corrigirDica": "Koristite samo za ispravku pogrešnog unosa. Ukupno plaćeno danas je {pago}: unesite tačan iznos, manji od toga.",
+      "totalCorrigido": "Ukupno plaćeno, ispravljeno",
+      "corrigirMenor": "Za ispravku, iznos mora biti manji od {pago}. Da biste primili više, vratite se na uplatu.",
+      "corrigirAcao": "Ispravi ukupno plaćeno",
+      "voltarAPagar": "Nazad na uplatu"
     },
     "cancelar": {
       "acao": "Otkaži rezervaciju",
@@ -15333,7 +15433,9 @@
       "confirmar": "Otkaži rezervaciju",
       "reembolsavel": "Rezervacija otkazana {n} dan pre dolaska: kapara se vraća. Uredite to na pultu. | Rezervacija otkazana {n} dana pre dolaska: kapara se vraća. Uredite to na pultu. | Rezervacija otkazana {n} dana pre dolaska: kapara se vraća. Uredite to na pultu.",
       "naoReembolsavel": "Rezervacija otkazana {n} dan pre dolaska: posle roka, kapara se ne vraća. | Rezervacija otkazana {n} dana pre dolaska: posle roka, kapara se ne vraća. | Rezervacija otkazana {n} dana pre dolaska: posle roka, kapara se ne vraća.",
-      "feito": "Rezervacija je otkazana."
+      "feito": "Rezervacija je otkazana.",
+      "escolhaOMotivo": "Izaberite razlog",
+      "faltaMotivo": "Izaberite razlog otkazivanja."
     },
     "editar": {
       "acao": "Izmeni",
@@ -15377,7 +15479,8 @@
       "dica": {
         "BALCAO_SEM_DOCUMENTO": "Viđeno na pultu, bez dokumenta: priložite fotografiju ili PDF, ili tražite oslobađanje od uprave.",
         "DECLARADA_NAO_ACEITA": "Vlasnik je upisao u aplikaciji, ali kuća ne prihvata njegov upis: tražite dokaz ili oslobađanje."
-      }
+      },
+      "semExigenciasDica": "Kada kuća traži vakcine ili dokumente, svaka životinja ovde pokazuje šta je predato i šta nedostaje."
     },
     "comprovante": {
       "titulo": "{exigencia}: {animal}",
@@ -15390,7 +15493,9 @@
       "fotoGrande": "Fotografija je veća od 30 MB. Izaberite manju.",
       "pdfGrande": "PDF je veći od 8 MB. Izaberite manji ili priložite fotografiju dokumenta, koja može imati do 30 MB.",
       "referencia": "Oznaka (serija, broj)",
-      "registrar": "Upiši"
+      "registrar": "Upiši",
+      "faltaData": "Izaberite u kalendaru datum primene ili izdavanja.",
+      "faltaArquivo": "Priložite fotografiju ili PDF: bez datoteke ovaj zahtev sprečava dolazak."
     },
     "autorizados": {
       "titulo": "Ko može da preuzme",
@@ -15404,9 +15509,14 @@
       "documentoDica": "Rezervacija čuva samo poslednja 4 znaka.",
       "acrescentar": "Dodaj osobu",
       "editar": "Izmeni",
-      "vazio": "Samo vlasnik može da preuzme.",
       "final": "dokument se završava na {final}",
-      "salvos": "Lista onih koji mogu da preuzmu je sačuvana."
+      "salvos": "Lista onih koji mogu da preuzmu je sačuvana.",
+      "vazioTitulo": "Samo vlasnik može da preuzme: {nomes}",
+      "vazioDica": "Dodajte ko još može da preuzme pri odlasku (do {max} osoba). Pri odjavi, recepcija proverava dokument osobe sa liste.",
+      "ninguem": "Niko nije na listi",
+      "ninguemDica": "Ako sačuvate ovako, svi se uklanjaju sa liste: samo vlasnik će moći da preuzme.",
+      "faltaNome": "Napišite ime osobe.",
+      "limite": "Lista je dostigla ograničenje od {max} osoba."
     },
     "mapa": {
       "titulo": "Mapa",
@@ -15504,6 +15614,48 @@
       "OK": "Važi",
       "VENCE_DURANTE": "Ističe tokom boravka",
       "VENCIDO": "Isteklo"
+    },
+    "envio": {
+      "titulo": "Poslao vlasnik",
+      "emAnalise": "Na proveri",
+      "canal": {
+        "APP": "preko aplikacije",
+        "LINK": "preko linka"
+      },
+      "dataInformada": "navedeni datum {data}",
+      "recusadoEm": "Slanje odbijeno {data}: {motivo}",
+      "motivo": {
+        "ILEGIVEL": "Nečitljivo",
+        "DOCUMENTO_ERRADO": "Pogrešan dokument",
+        "VENCIDO": "Isteklo",
+        "OUTRO": "Drugi razlog"
+      },
+      "motivoDica": {
+        "ILEGIVEL": "Fotografija ili PDF ne mogu da se pročitaju.",
+        "DOCUMENTO_ERRADO": "To nije traženi dokaz.",
+        "VENCIDO": "Datum ne pokriva boravak.",
+        "OUTRO": "Objasnite u poruci vlasniku."
+      },
+      "abrir": "Otvori poslati dokument",
+      "abrirPdf": "Otvori PDF",
+      "abrirFoto": "Pogledaj fotografiju",
+      "recusar": "Odbij",
+      "aceitar": "Prihvati",
+      "aceitarTitulo": "Prihvati: {exigencia} za {animal}",
+      "aceitoAte": "Dokaz prihvaćen: {exigencia} za {animal}, važi do {data}",
+      "aceito": "Dokaz prihvaćen: {exigencia} za {animal}.",
+      "jaRespondido": "Neko drugi je već odgovorio na ovo slanje. Rezervacija je ponovo učitana.",
+      "dataDica": "Vlasnik je naveo {data} kao datum dokumenta. Proverite i ispravite ako treba.",
+      "aceitarConfirmar": "Prihvati dokaz",
+      "recusarTitulo": "Odbij: {exigencia} za {animal}",
+      "recusarDica": "Vlasnik dobija razlog i poruku i može ponovo da pošalje.",
+      "motivoRotulo": "Zašto odbiti",
+      "faltaMotivo": "Izaberite razlog odbijanja.",
+      "mensagem": "Poruka vlasniku",
+      "faltaMensagem": "Uz \"Drugi razlog\" napišite poruku vlasniku.",
+      "mensagemDica": "{n} od {max} znakova.",
+      "recusado": "Slanje je odbijeno. Vlasnik će videti razlog.",
+      "recusarConfirmar": "Odbij slanje"
     }
   },
   "pedidosDoHotel": {
@@ -15656,8 +15808,6 @@
     "nao": "ne",
     "racaoPropria": "sopstvena hrana",
     "racaoDaCasa": "hrana kuće",
-    "semRemedios": "Nema lekova.",
-    "semCuidados": "Nema nege.",
     "suspensa": "Obustavljeno",
     "suspender": "Obustavi",
     "encerrado": "Završeno",
@@ -15806,7 +15956,6 @@
       "documento": "Dokument",
       "final": "Poslednja 4 znaka",
       "finalDica": "Pult proverava dokument onoga ko odvodi životinju; boravak čuva samo kraj.",
-      "pagoDica": "Ukupan iznos. Saldo ne sprečava odlazak.",
       "informar": "Odlazak se već dogodio i nije upisan",
       "hora": "Vreme odlaska",
       "motivo": "Zašto nije upisan u tom trenutku",
@@ -15817,7 +15966,27 @@
         "PERTENCE": "neproverena stvar",
         "PESO_DE_SAIDA": "bez težine pri odlasku",
         "OCORRENCIA_SEM_CONTATO": "ozbiljan događaj bez kontakta sa vlasnikom"
-      }
+      },
+      "lendo": "Učitavanje boravka…",
+      "pertenceDevolvido": "{item}: vraćeno.",
+      "pertenceNaoDevolvido": "{item}: označeno kao nevraćeno.",
+      "pesadoIgual": "Izmereno {kg} kg, isto kao pri dolasku.",
+      "pesadoMenos": "Izmereno {kg} kg, {p}% manje nego pri dolasku.",
+      "pesadoMais": "Izmereno {kg} kg, {p}% više nego pri dolasku.",
+      "faltaPeso": "Unesite težinu da biste je evidentirali.",
+      "pesoRegistrado": "Težina za {nome} je evidentirana: {kg} kg.",
+      "semPesoFeito": "Odlazak za {nome} je evidentiran bez težine.",
+      "salvarNaoDevolvido": "Sačuvaj",
+      "entrouCom": "(pri dolasku {kg} kg)",
+      "corrigirPeso": "Ispravi",
+      "escolhaDaLista": "Izaberite ko preuzima",
+      "faltaAutorizado": "Izaberite ko sa liste preuzima.",
+      "faltaNome": "Napišite ime osobe koja preuzima.",
+      "faltaFinal": "Unesite poslednja 4 znaka dokumenta.",
+      "pagamento": "Uplata",
+      "faltaDia": "Izaberite u kalendaru dan odlaska.",
+      "faltaHora": "Unesite vreme odlaska, od 00:00 do 23:59.",
+      "faltaMotivo": "Napišite zašto odlazak nije evidentiran na vreme."
     },
     "baia": {
       "titulo": "Promeni boks",
@@ -15878,7 +16047,9 @@
       "ok": "Važi",
       "vence-durante": "Ističe tokom boravka",
       "vencido": "Isteklo"
-    }
+    },
+    "semRemedios": "Nema lekova.",
+    "semCuidados": "Nema nege."
   },
   "resumoDoHotel": {
     "semDados": "Nema podataka",

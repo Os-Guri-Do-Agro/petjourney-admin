@@ -3,6 +3,9 @@
  * Uma ação que só pede o porquê (E7-02b, guia e7 30): anular o comprovante errado (10 a 300) ou
  * dispensar uma exigência para um animal. A gaveta escreve o motivo e chama a ação que recebeu; a
  * mensagem da API, se recusar, fica aqui dentro.
+ *
+ * Motivo curto demais não some em silêncio (10/12/2026): a frase embaixo do campo diz quantos
+ * caracteres faltam e o foco vai nele.
  */
 import Button from 'primevue/button'
 import Textarea from 'primevue/textarea'
@@ -11,6 +14,8 @@ import { useI18n } from 'vue-i18n'
 
 import CadastroGaveta from '@/components/cadastro/CadastroGaveta.vue'
 import { lerErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
+
+import { levarAoPrimeiroErro } from './levar-ao-campo'
 
 const props = withDefaults(
   defineProps<{
@@ -34,6 +39,7 @@ const motivo = ref('')
 const tentou = ref(false)
 const salvando = ref(false)
 const erro = ref('')
+const formulario = ref<HTMLFormElement | null>(null)
 
 watch(aberta, (agora) => {
   if (!agora) return
@@ -46,11 +52,15 @@ const valido = computed(() => {
   const n = motivo.value.trim().length
   return n >= props.min && n <= props.max
 })
+const invalido = computed(() => tentou.value && !valido.value)
 
 async function enviar() {
   tentou.value = true
   erro.value = ''
-  if (!valido.value) return
+  if (!valido.value) {
+    await levarAoPrimeiroErro(formulario.value)
+    return
+  }
   salvando.value = true
   try {
     await props.acao(motivo.value.trim())
@@ -66,9 +76,9 @@ async function enviar() {
 
 <template>
   <CadastroGaveta v-model:visible="aberta" :titulo="titulo" :icone="icone">
-    <form id="motivo-da-reserva" class="eg" novalidate @submit.prevent="enviar">
+    <form id="motivo-da-reserva" ref="formulario" class="eg" novalidate @submit.prevent="enviar">
       <p class="eg__dica">{{ dica }}</p>
-      <section class="eg__secao">
+      <section class="eg__secao" :data-campo-com-erro="invalido ? '' : undefined">
         <label class="eg__rotulo" for="mo-motivo">{{ rotulo }}</label>
         <Textarea
           id="mo-motivo"
@@ -76,10 +86,24 @@ async function enviar() {
           rows="3"
           auto-resize
           :maxlength="max"
-          :invalid="tentou && !valido"
+          :invalid="invalido"
           :disabled="salvando"
         />
-        <small v-if="min > 1" class="eg__dica">{{
+        <small v-if="invalido" class="eg__invalido" role="alert">
+          <i class="ph ph-warning-circle mo__icone" aria-hidden="true" />
+          {{
+            motivo.trim().length
+              ? t(
+                  'reservasDoHotel.detalhe.motivoFaltam',
+                  { n: Math.max(0, min - motivo.trim().length) },
+                  Math.max(0, min - motivo.trim().length),
+                )
+              : min > 1
+                ? t('reservasDoHotel.detalhe.motivoVazio', { min })
+                : t('reservasDoHotel.detalhe.motivoObrigatorio')
+          }}
+        </small>
+        <small v-else-if="min > 1" class="eg__dica">{{
           t('reservasDoHotel.motivoMinimo', { min })
         }}</small>
       </section>
@@ -107,3 +131,10 @@ async function enviar() {
     </template>
   </CadastroGaveta>
 </template>
+
+<style scoped>
+.mo__icone {
+  margin-inline-end: 4px;
+  vertical-align: -2px;
+}
+</style>
