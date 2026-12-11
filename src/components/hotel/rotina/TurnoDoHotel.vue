@@ -362,6 +362,17 @@ function statusAgora(valor: string) {
   padding: 0 10px 12px;
 }
 
+/*
+ * O primeiro do corpo desce do fio embaixo do título (teste do Luís, 11/12/2026: o "Passar o turno"
+ * colava nele). Vale para o que vier primeiro: os botões, o aviso, a trava ou as pendências.
+ */
+.tn__acoes:first-child,
+.tn__nota:first-child,
+.tn__trava:first-child,
+.tn__mais:first-child {
+  margin-top: 14px;
+}
+
 .tn__trava {
   display: flex;
   align-items: flex-start;
