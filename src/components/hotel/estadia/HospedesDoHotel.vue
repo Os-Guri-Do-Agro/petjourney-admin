@@ -415,18 +415,20 @@ const passosDoHospede = computed<PassoDoGuia[]>(() => {
   position: relative;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 19.5rem), 1fr));
-  gap: 14px;
+  gap: 16px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* O esqueleto tem a mesma beira do cartão (`CartaoDoHospede`): carregado, nada muda de lugar. */
 .hh__esqueleto {
   display: grid;
   gap: 16px;
   padding: 16px 18px 18px 20px;
   border-radius: 20px;
   background: var(--app-veu, var(--superficie-2));
+  box-shadow: inset 0 0 0 1px var(--app-regua, var(--linha-suave));
   pointer-events: none;
 }
 

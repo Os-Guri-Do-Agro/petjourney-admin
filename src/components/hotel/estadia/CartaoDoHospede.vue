@@ -284,6 +284,12 @@ const emDia = computed(() => {
   padding: 16px 18px 16px 20px;
   border-radius: 20px;
   background: var(--app-veu, var(--superficie-2));
+  /*
+   * A borda fecha o cartão (teste do Luís, 11/12/2026: "não consigo diferenciar quando começa e
+   * termina cada card"). O véu sozinho mal aparece no branco, e o fio de dentro, mais forte que a
+   * beira, emendava com o do vizinho numa linha só.
+   */
+  box-shadow: inset 0 0 0 1px var(--app-regua, var(--linha-suave));
   color: var(--tinta);
   transition: background-color var(--pj-tempo-curto, 140ms) ease-out;
 }
