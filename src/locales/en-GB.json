@@ -15502,6 +15502,7 @@
       "dica": "Up to {max} people. Changing the list doesn't change the price.",
       "pessoa": "Person {n}",
       "tirar": "Remove {nome}",
+      "tirarRotulo": "Remove",
       "nome": "Name",
       "telefone": "Phone",
       "relacao": "Relationship",

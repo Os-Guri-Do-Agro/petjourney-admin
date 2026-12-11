@@ -15502,6 +15502,7 @@
       "dica": "Hasta {max} personas. Cambiar la lista no cambia el precio.",
       "pessoa": "Persona {n}",
       "tirar": "Quitar a {nome}",
+      "tirarRotulo": "Quitar",
       "nome": "Nombre",
       "telefone": "Teléfono",
       "relacao": "Relación",

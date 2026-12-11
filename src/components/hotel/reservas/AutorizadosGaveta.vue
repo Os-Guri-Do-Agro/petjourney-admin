@@ -146,22 +146,9 @@ async function salvar() {
         </span>
       </div>
       <section v-for="(l, i) in linhas" :key="i" class="eg__grupo au__pessoa">
-        <div class="au__cabeca">
-          <h3 class="eg__grupo-titulo">
-            {{ t('reservasDoHotel.autorizados.pessoa', { n: i + 1 }) }}
-          </h3>
-          <Button
-            type="button"
-            icon="ph ph-x"
-            severity="secondary"
-            outlined
-            rounded
-            size="small"
-            :aria-label="t('reservasDoHotel.autorizados.tirar', { nome: l.nome || i + 1 })"
-            :disabled="salvando"
-            @click="linhas.splice(i, 1)"
-          />
-        </div>
+        <h3 class="eg__grupo-titulo">
+          {{ t('reservasDoHotel.autorizados.pessoa', { n: i + 1 }) }}
+        </h3>
         <p v-if="l.pessoaAutorizadaId" class="au__fixo">
           {{ [l.nome, l.relacao, l.telefone].filter(Boolean).join(' · ') }}
         </p>
@@ -206,6 +193,27 @@ async function salvar() {
             <small class="eg__dica">{{ t('reservasDoHotel.autorizados.documentoDica') }}</small>
           </div>
         </template>
+        <!--
+          Tirar a pessoa vai no pé do bloco dela, com a lixeira e o nome da ação (teste do Luís,
+          11/12/2026): o X redondo no canto ficava embaixo do X da gaveta, e quem queria fechar
+          tirava a pessoa. O padrão é o da gaveta do remédio ("Tirar" a espécie).
+        -->
+        <Button
+          type="button"
+          icon="ph ph-trash"
+          severity="secondary"
+          outlined
+          size="small"
+          class="au__tirar"
+          :label="t('reservasDoHotel.autorizados.tirarRotulo')"
+          :aria-label="
+            t('reservasDoHotel.autorizados.tirar', {
+              nome: l.nome.trim() || t('reservasDoHotel.autorizados.pessoa', { n: i + 1 }),
+            })
+          "
+          :disabled="salvando"
+          @click="linhas.splice(i, 1)"
+        />
       </section>
       <Button
         type="button"
@@ -252,10 +260,10 @@ async function salvar() {
   border-bottom: 1px solid var(--linha);
 }
 
-.au__cabeca {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+/* No fim da linha (à esquerda no árabe), do tamanho do rótulo. */
+.au__tirar {
+  align-self: flex-end;
+  justify-self: end;
 }
 
 .au__fixo {

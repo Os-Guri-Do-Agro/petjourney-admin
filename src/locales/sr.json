@@ -15502,6 +15502,7 @@
       "dica": "Do {max} osoba. Izmena liste ne menja cenu.",
       "pessoa": "Osoba {n}",
       "tirar": "Ukloni {nome}",
+      "tirarRotulo": "Ukloni",
       "nome": "Ime",
       "telefone": "Telefon",
       "relacao": "Odnos",
