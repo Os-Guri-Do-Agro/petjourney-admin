@@ -435,13 +435,18 @@ const faltaMensagem = computed(
             >
           </p>
           <p v-if="pedido.recusa?.mensagem" class="pd__mensagem">{{ pedido.recusa.mensagem }}</p>
-          <RouterLink
+          <!-- Botão com borda, não texto solto (teste do Luís, 11/12/2026: "botão muito escondido"). -->
+          <Button
             v-if="pedido.reservaId"
+            :as="RouterLink"
             :to="`/hotel/reserva/${pedido.reservaId}`"
-            class="pd__link"
-          >
-            {{ t('pedidosDoHotel.verReserva') }}
-          </RouterLink>
+            size="small"
+            severity="secondary"
+            outlined
+            icon="ph ph-calendar-check"
+            :label="t('pedidosDoHotel.verReserva')"
+            class="pd__ver"
+          />
         </section>
 
         <template v-if="respondendo">
@@ -700,9 +705,8 @@ const faltaMensagem = computed(
   font-size: 14px;
 }
 
-.pd__link {
-  color: var(--tinta);
-  font-size: 14px;
-  font-weight: 600;
+.pd__ver {
+  align-self: flex-start;
+  justify-self: start;
 }
 </style>
