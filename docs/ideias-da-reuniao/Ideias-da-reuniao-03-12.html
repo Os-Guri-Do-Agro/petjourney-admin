@@ -1,0 +1,1387 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>PetJourney · Ideias da reunião de 03/12/2026</title>
+    <link rel="stylesheet" href="../venda/phosphor/phosphor.css" />
+    <style>
+      /*
+       * As quatro ideias da reunião de 03/12/2026, explicadas para a equipe (sócios, API, produto).
+       * Quem lê esteve na reunião ou vai decidir: o texto diz o que existe hoje, a proposta, o que
+       * não muda, o que falta decidir e o que precisa ser feito.
+       *
+       * Texto: português escrito por extenso, sem "num", "numa", "pra", "pro", "tá", "a gente".
+       *
+       * O PDF é gerado daqui pelo Edge (ver README.md), nunca editado à mão. Fonte em pesos FIXOS
+       * (400 e 600, de ../venda/fontes), nunca a variável: o Edge embute fonte variável como Type 3,
+       * que o iPhone desenha mal. Nada de sombra desfocada nem fundo semitransparente.
+       */
+
+      @font-face {
+        font-family: 'Readex Pro';
+        src: url('../venda/fontes/readex-pro-latin-400-normal.woff2') format('woff2');
+        font-weight: 400;
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+          U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+          U+FEFF, U+FFFD;
+      }
+
+      @font-face {
+        font-family: 'Readex Pro';
+        src: url('../venda/fontes/readex-pro-latin-ext-400-normal.woff2') format('woff2');
+        font-weight: 400;
+        unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+          U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0,
+          U+2113, U+2C60-2C7F, U+A720-A7FF;
+      }
+
+      @font-face {
+        font-family: 'Readex Pro';
+        src: url('../venda/fontes/readex-pro-latin-600-normal.woff2') format('woff2');
+        font-weight: 600;
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+          U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+          U+FEFF, U+FFFD;
+      }
+
+      @font-face {
+        font-family: 'Readex Pro';
+        src: url('../venda/fontes/readex-pro-latin-ext-600-normal.woff2') format('woff2');
+        font-weight: 600;
+        unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+          U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0,
+          U+2113, U+2C60-2C7F, U+A720-A7FF;
+      }
+
+      @page {
+        size: A4;
+        margin: 17mm 16mm 18mm;
+
+        @bottom-left {
+          content: 'PetJourney · Ideias da reunião de 03/12/2026';
+          color: #7a838c;
+          font-family: 'Readex Pro', sans-serif;
+          font-size: 7.5pt;
+        }
+
+        @bottom-right {
+          content: counter(page) ' de ' counter(pages);
+          color: #7a838c;
+          font-family: 'Readex Pro', sans-serif;
+          font-size: 7.5pt;
+        }
+      }
+
+      @page capa {
+        margin: 0;
+
+        @bottom-left {
+          content: none;
+        }
+
+        @bottom-right {
+          content: none;
+        }
+      }
+
+      :root {
+        --tinta: #1d3557;
+        --texto: #2a3446;
+        --suave: #5f6670;
+        --papel: #ffffff;
+        --destaque: #76938d;
+        --salvia: #84c1b4;
+        --salvia-tinta: #10302a;
+        --salvia-texto: #4f6862;
+        --veu: #f3f7f6;
+        --veu-forte: #e9f0ee;
+        --regua: #dfe8e5;
+
+        /* Pastel de "falta decidir" e a tinta que lê por cima. */
+        --decidir-fundo: #ffedd8;
+        --decidir-tinta: #6e4317;
+        --decidir-fio: #f2cfa6;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: var(--papel);
+      }
+
+      body {
+        color: var(--texto);
+        font-family: 'Readex Pro', system-ui, sans-serif;
+        font-size: 9.3pt;
+        font-weight: 400;
+        line-height: 1.46;
+      }
+
+      b,
+      strong {
+        color: var(--tinta);
+        font-weight: 600;
+      }
+
+      p {
+        margin: 0 0 2mm;
+      }
+
+      ul,
+      ol {
+        margin: 0 0 2.4mm;
+        padding-inline-start: 5mm;
+      }
+
+      li {
+        margin-bottom: 1.1mm;
+      }
+
+      li::marker {
+        color: var(--salvia-texto);
+      }
+
+      /* ------------------------------------------------------------ capa */
+
+      .capa {
+        page: capa;
+        display: flex;
+        flex-direction: column;
+        width: 210mm;
+        height: 297mm;
+        overflow: hidden;
+      }
+
+      .faixa {
+        position: relative;
+        flex: none;
+        height: 108mm;
+        border-radius: 0 0 9mm 9mm;
+        background: var(--destaque) url('../apresentacao/faixa-capa.png') center bottom / cover
+          no-repeat;
+      }
+
+      .abertura {
+        position: absolute;
+        top: 14mm;
+        left: 16mm;
+        right: 16mm;
+        color: #fff;
+      }
+
+      .abertura__logo {
+        display: block;
+        width: 36mm;
+        margin-bottom: 9mm;
+      }
+
+      .etiqueta {
+        display: inline-block;
+        padding: 1.3mm 3.2mm;
+        border-radius: 99px;
+        background: #657e79;
+        font-size: 7.5pt;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        max-width: 150mm;
+        margin: 4mm 0 3.4mm;
+        color: #fff;
+        font-size: 25pt;
+        font-weight: 600;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+      }
+
+      .abertura__sub {
+        max-width: 150mm;
+        font-size: 11pt;
+        line-height: 1.45;
+      }
+
+      .resumo {
+        flex: 1;
+        padding: 11mm 16mm 12mm;
+      }
+
+      .rotulo {
+        margin: 0 0 3mm;
+        color: var(--salvia-texto);
+        font-size: 7.8pt;
+        font-weight: 600;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+      }
+
+      .resumo__lista {
+        display: grid;
+        gap: 3.4mm;
+        margin: 0 0 7mm;
+        padding: 0;
+        list-style: none;
+      }
+
+      .resumo__item {
+        display: grid;
+        grid-template-columns: 11mm 1fr;
+        gap: 4mm;
+        align-items: start;
+        margin: 0;
+        padding: 4mm 5mm 4mm 4mm;
+        border: 0.3mm solid var(--regua);
+        border-radius: 3.4mm;
+        background: var(--veu);
+      }
+
+      .numero {
+        display: grid;
+        place-items: center;
+        width: 11mm;
+        height: 11mm;
+        border-radius: 99px;
+        background: var(--salvia);
+        color: var(--salvia-tinta);
+        font-size: 11pt;
+        font-weight: 600;
+      }
+
+      .resumo__item h3 {
+        margin: 0.6mm 0 1mm;
+        color: var(--tinta);
+        font-size: 11pt;
+        font-weight: 600;
+        line-height: 1.25;
+      }
+
+      .resumo__item p {
+        margin: 0;
+        color: var(--texto);
+      }
+
+      .como-ler {
+        color: var(--suave);
+        font-size: 8.6pt;
+      }
+
+      /* ----------------------------------------------------------- ideias */
+
+      .ideia {
+        break-before: page;
+      }
+
+      .ideia__topo {
+        display: grid;
+        grid-template-columns: 13mm 1fr;
+        gap: 4mm;
+        align-items: center;
+        margin-bottom: 4.4mm;
+        padding-bottom: 3.6mm;
+        border-bottom: 0.5mm solid var(--salvia);
+      }
+
+      .ideia__topo .numero {
+        width: 13mm;
+        height: 13mm;
+        font-size: 14pt;
+      }
+
+      h2 {
+        margin: 0;
+        color: var(--tinta);
+        font-size: 17pt;
+        font-weight: 600;
+        line-height: 1.15;
+        letter-spacing: -0.01em;
+      }
+
+      .ideia__frase {
+        margin: 1.2mm 0 0;
+        color: var(--suave);
+        font-size: 10pt;
+      }
+
+      h3 {
+        margin: 0 0 2.4mm;
+        color: var(--tinta);
+        font-size: 11pt;
+        font-weight: 600;
+      }
+
+      h4 {
+        margin: 2.8mm 0 1.4mm;
+        color: var(--tinta);
+        font-size: 9.8pt;
+        font-weight: 600;
+      }
+
+      /* Um assunto, uma caixa: título com fio embaixo, véu por trás. */
+      .caixa {
+        margin: 0 0 3.8mm;
+        padding: 3.6mm 4.6mm 2.2mm;
+        border: 0.3mm solid var(--regua);
+        border-radius: 3.4mm;
+        background: var(--veu);
+      }
+
+      .caixa > h3 {
+        display: flex;
+        align-items: center;
+        gap: 2mm;
+        padding-bottom: 2mm;
+        border-bottom: 0.3mm solid var(--regua);
+      }
+
+      .caixa > h3 .ph {
+        color: var(--salvia-texto);
+        font-size: 12pt;
+      }
+
+      .caixa--papel {
+        background: var(--papel);
+      }
+
+      .caixa--decidir {
+        border-color: var(--decidir-fio);
+        background: var(--decidir-fundo);
+      }
+
+      .caixa--decidir > h3 {
+        border-bottom-color: var(--decidir-fio);
+        color: var(--decidir-tinta);
+      }
+
+      .caixa--decidir b,
+      .caixa--decidir strong {
+        color: var(--decidir-tinta);
+      }
+
+      .sem-quebra {
+        break-inside: avoid;
+      }
+
+      .recomendo {
+        color: var(--salvia-texto);
+        font-weight: 600;
+      }
+
+      table {
+        width: 100%;
+        margin: 0 0 3mm;
+        border-collapse: collapse;
+        font-size: 8.9pt;
+        line-height: 1.4;
+      }
+
+      th {
+        padding: 1.8mm 2.4mm;
+        border-bottom: 0.4mm solid var(--salvia);
+        color: var(--salvia-texto);
+        font-size: 7.6pt;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-align: start;
+        text-transform: uppercase;
+      }
+
+      td {
+        padding: 2mm 2.4mm;
+        border-bottom: 0.3mm solid var(--regua);
+        vertical-align: top;
+      }
+
+      tr:last-child td {
+        border-bottom: 0;
+      }
+
+      td:first-child {
+        color: var(--tinta);
+        font-weight: 600;
+      }
+
+      /* Antes e depois do menu: duas colunas lado a lado. */
+      .lado-a-lado {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4mm;
+        margin: 0 0 3mm;
+      }
+
+      .menu {
+        padding: 3.4mm 4mm 2.4mm;
+        border: 0.3mm solid var(--regua);
+        border-radius: 3mm;
+        background: var(--papel);
+      }
+
+      .menu__titulo {
+        margin: 0 0 0.6mm;
+        color: var(--tinta);
+        font-weight: 600;
+      }
+
+      .menu__conta {
+        margin: 0 0 2.4mm;
+        color: var(--suave);
+        font-size: 8.4pt;
+      }
+
+      .menu ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        font-size: 8.6pt;
+      }
+
+      .menu li {
+        margin: 0;
+        padding: 1mm 0;
+        border-top: 0.3mm solid var(--veu-forte);
+      }
+
+      .menu li span {
+        color: var(--suave);
+      }
+
+      .menu li.fora {
+        color: #9aa1a8;
+        text-decoration: line-through;
+      }
+
+      .menu li.fora span {
+        color: #9aa1a8;
+      }
+
+      /* Passos do link: uma linha por tela. */
+      .passos {
+        margin: 0 0 3mm;
+        padding: 0;
+        list-style: none;
+        counter-reset: passo;
+      }
+
+      .passos li {
+        position: relative;
+        margin: 0;
+        padding: 1.8mm 0 1.8mm 9mm;
+        border-top: 0.3mm solid var(--regua);
+        counter-increment: passo;
+      }
+
+      .passos li:first-child {
+        border-top: 0;
+      }
+
+      .passos li::before {
+        content: counter(passo);
+        position: absolute;
+        top: 1.7mm;
+        left: 0;
+        display: grid;
+        place-items: center;
+        width: 6mm;
+        height: 6mm;
+        border-radius: 99px;
+        background: var(--veu-forte);
+        color: var(--salvia-texto);
+        font-size: 8pt;
+        font-weight: 600;
+      }
+
+      table.compacta {
+        font-size: 8.4pt;
+      }
+
+      table.compacta td {
+        padding: 1.1mm 2.2mm;
+      }
+
+      table.compacta td.fora {
+        color: #8a9198;
+      }
+
+      table.compacta tr.total td {
+        border-top: 0.4mm solid var(--salvia);
+        color: var(--tinta);
+        font-weight: 600;
+      }
+
+      .conta-exemplo {
+        margin: 0 0 3mm;
+        padding: 3mm 4mm;
+        border-inline-start: 1mm solid var(--salvia);
+        background: var(--papel);
+        font-size: 9pt;
+      }
+
+      .nota {
+        color: var(--suave);
+        font-size: 8.4pt;
+      }
+
+      .fechamento {
+        break-before: page;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ============================================================ capa -->
+    <section class="capa">
+      <div class="faixa">
+        <div class="abertura">
+          <img class="abertura__logo" src="../apresentacao/logo-branca.png" alt="PetJourney" />
+          <span class="etiqueta">Reunião de 03/12/2026 · Para discutir</span>
+          <h1>Quatro ideias para a PetJourney mostrar menos e servir melhor</h1>
+          <p class="abertura__sub">
+            O portal e o app passam a mostrar só o que cada pessoa usa, o primeiro contato com quem
+            não tem cadastro fica leve, e a receita deixa de depender de o profissional vender
+            assinaturas.
+          </p>
+        </div>
+      </div>
+
+      <div class="resumo">
+        <p class="rotulo">As quatro ideias em uma página</p>
+        <ol class="resumo__lista">
+          <li class="resumo__item">
+            <span class="numero">1</span>
+            <div>
+              <h3>O portal se monta pelo jeito de atender</h3>
+              <p>
+                No cadastro, quatro perguntas simples decidem o que o portal mostra. A veterinária
+                que atende sozinha deixa de ver telas de clínica com equipe e internação. Ela pode
+                mudar as respostas quando quiser.
+              </p>
+            </div>
+          </li>
+          <li class="resumo__item">
+            <span class="numero">2</span>
+            <div>
+              <h3>O app do responsável com menos coisa</h3>
+              <p>
+                Hoje são cerca de 135 telas e 25 coisas para tocar no Início. A proposta: quatro
+                abas, um Início com o pet, o que fazer hoje e a próxima consulta, e cada coisa em
+                um lugar só.
+              </p>
+            </div>
+          </li>
+          <li class="resumo__item">
+            <span class="numero">3</span>
+            <div>
+              <h3>Pré-atendimento por link, sem precisar de cadastro</h3>
+              <p>
+                Pelo navegador, sem conta e sem senha, a pessoa responde as perguntas da consulta e
+                deixa o e-mail. A clínica recebe as respostas antes, e a PetJourney pode chamar essa
+                pessoa depois.
+              </p>
+            </div>
+          </li>
+          <li class="resumo__item">
+            <span class="numero">4</span>
+            <div>
+              <h3>Ganhar com o financeiro, não com a indicação</h3>
+              <p>
+                Encerrar o "indique e ganhe" para profissionais, que passa a impressão de que os
+                usamos como vendedores. No lugar, uma porcentagem pequena do dinheiro que a clínica
+                recebe pela plataforma, só quando ela escolher receber por ela.
+              </p>
+            </div>
+          </li>
+        </ol>
+        <p class="como-ler">
+          Cada ideia segue a mesma ordem: o que existe hoje, a proposta, o que não muda, o que falta
+          decidir e o que precisa ser feito. O que está em "Hoje" foi conferido no portal e no app
+          em 03/12/2026.
+        </p>
+      </div>
+    </section>
+
+    <!-- ========================================================== ideia 1 -->
+    <section class="ideia">
+      <header class="ideia__topo">
+        <span class="numero">1</span>
+        <div>
+          <h2>O portal se monta pelo jeito de atender</h2>
+          <p class="ideia__frase">
+            Quatro perguntas no cadastro decidem o que aparece. O profissional pode mudar depois.
+          </p>
+        </div>
+      </header>
+
+      <div class="caixa">
+        <h3><i class="ph ph-monitor"></i>Hoje</h3>
+        <ul>
+          <li>
+            O cadastro do parceiro pede nome, categorias (até oito: clínica veterinária, veterinário
+            autônomo, pet shop, banho e tosa, adestramento, hotel e creche, farmácia, ONG), CNPJ,
+            telefone e, para o veterinário autônomo, o CRMV.
+          </li>
+          <li>
+            Depois da aprovação, o que aparece depende só dos módulos ligados (Clínica, Hotel, ONG)
+            e do papel de cada pessoa da equipe. <b>Ninguém pergunta como o profissional trabalha.</b>
+          </li>
+          <li>
+            Quem liga a Clínica recebe a clínica inteira: <b>14 áreas no menu e 43 abas</b>, pensadas
+            para uma casa com recepção, equipe, internação, caixa dividido entre várias pessoas e
+            repasse a profissionais. Uma veterinária que atende sozinha na casa do responsável vê o
+            mesmo menu de uma clínica com vinte pessoas.
+          </li>
+        </ul>
+      </div>
+
+      <div class="caixa caixa--papel">
+        <h3><i class="ph ph-check-circle"></i>A proposta</h3>
+        <p>
+          No fim do cadastro, quatro perguntas respondidas com botões, sem nada para digitar. As
+          respostas formam o <b>perfil de uso</b> da empresa, e o portal lê esse perfil para montar
+          o menu, o Início e algumas palavras das telas.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 23%">Pergunta</th>
+              <th style="width: 35%">Respostas</th>
+              <th>O que muda no portal</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>O que você faz?</td>
+              <td>As categorias de hoje (já existe)</td>
+              <td>Quais módulos são oferecidos: Clínica, Hotel, ONG.</td>
+            </tr>
+            <tr>
+              <td>Onde você atende?</td>
+              <td>
+                No meu endereço · Na casa do responsável · Na clínica de outro profissional ·
+                Online (pode marcar mais de uma)
+              </td>
+              <td>
+                Na casa do responsável, o agendamento pede o endereço; o mapa da página pública só
+                aparece com endereço próprio; "sua clínica" vira "seu atendimento".
+              </td>
+            </tr>
+            <tr>
+              <td>Você trabalha sozinho ou com equipe?</td>
+              <td>Sozinho · Com equipe</td>
+              <td>
+                Equipe, fila da recepção, repasses, conferência dos caixas e auditoria só aparecem
+                com equipe.
+              </td>
+            </tr>
+            <tr>
+              <td>O que você quer organizar?</td>
+              <td>
+                Agenda e atendimentos · Prontuário e vacinas · Dinheiro · Internação · Hospedagem ·
+                Adoção
+              </td>
+              <td>
+                As marcadas aparecem; as outras ficam desligadas, prontas para ligar.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="sem-quebra">
+          <h4>Exemplo: o mesmo módulo Clínica, dois perfis</h4>
+          <table class="compacta">
+            <thead>
+              <tr>
+                <th style="width: 30%">Área do menu</th>
+                <th style="width: 35%">Clínica com equipe e internação</th>
+                <th>Veterinária autônoma, sozinha, atende em casa</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Hoje, pacientes, prontuários, pendências, configuração</td><td>Sim</td><td>Sim</td></tr>
+              <tr><td>Agenda</td><td>Calendário, pedidos, fila</td><td>Calendário, pedidos</td></tr>
+              <tr><td>Caixa</td><td>Contas, meu caixa, a receber, Pix, preços</td><td>Contas, a receber, Pix, preços</td></tr>
+              <tr><td>Vacinas</td><td>Reforços, estoque</td><td>Reforços</td></tr>
+              <tr><td>Notas fiscais</td><td>Sim</td><td>Se tiver CNPJ</td></tr>
+              <tr><td>Internação</td><td>Leitos, plantão, boletins, vagas</td><td class="fora">Escondida</td></tr>
+              <tr><td>Financeiro de gestão, repasses, recebíveis, relatórios</td><td>Sim</td><td class="fora">Escondidos</td></tr>
+              <tr class="total"><td>No total</td><td>14 áreas, 43 abas (hoje, para todos)</td><td>9 áreas, cerca de 18 abas</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Mudar depois</h4>
+        <p>
+          Em Configurações › Empresa, a tela "O que aparece no portal" traz as mesmas perguntas e a
+          lista das áreas com liga e desliga; vale na hora, para toda a equipe. Quem já tem cadastro
+          responde em um cartão no Início no primeiro acesso. Pode pular, e tudo fica como está.
+        </p>
+      </div>
+
+      <div class="caixa sem-quebra">
+        <h3><i class="ph ph-users-three"></i>O que não muda</h3>
+        <ul>
+          <li>
+            <b>Esconder não apaga nada.</b> Dados e histórico continuam guardados e voltam quando a
+            área volta.
+          </li>
+          <li>
+            <b>O perfil só esconde, nunca libera.</b> Quem decide o acesso continua sendo o papel de
+            cada pessoa (dono, gestão, recepção, veterinário).
+          </li>
+          <li>
+            Se algo de uma área escondida pedir atenção (uma conta vencida, uma nota rejeitada), o
+            Início avisa e oferece mostrar a área de novo.
+          </li>
+        </ul>
+      </div>
+
+      <div class="caixa caixa--decidir sem-quebra">
+        <h3>Para decidir</h3>
+        <ul>
+          <li>
+            Quem muda o perfil: só o dono, ou a gestão também?
+            <span class="recomendo">Sugestão: dono e gestão.</span>
+          </li>
+          <li>
+            O perfil vale para a empresa inteira, ou cada pessoa pode esconder mais para si?
+            <span class="recomendo">Sugestão: começar pela empresa; o papel já filtra por pessoa.</span>
+          </li>
+          <li>
+            Pet shop, banho e tosa e adestramento entram agora ou depois da Clínica?
+            <span class="recomendo">Sugestão: Clínica primeiro, onde o menu é maior.</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="caixa caixa--papel sem-quebra">
+        <h3>O que precisa ser feito</h3>
+        <ul>
+          <li><b>API:</b> guardar o perfil de uso de cada parceiro e devolvê-lo junto dos dados da conta.</li>
+          <li>
+            <b>Portal:</b> as perguntas no cadastro, a tela "O que aparece no portal", o menu e o
+            Início lendo o perfil, o cartão para quem já tem cadastro.
+          </li>
+          <li><b>Site:</b> as mesmas perguntas, se o cadastro do parceiro começar por lá.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ========================================================== ideia 2 -->
+    <section class="ideia" id="ideia-2">
+      <header class="ideia__topo">
+        <span class="numero">2</span>
+        <div>
+          <h2>O app do responsável com menos coisa</h2>
+          <p class="ideia__frase">Ficar com o que ele usa com o pet. O resto sai da frente ou sai do app.</p>
+        </div>
+      </header>
+      <div class="caixa">
+        <h3><i class="ph ph-device-mobile"></i>Hoje</h3>
+        <ul>
+          <li>
+            O lado do responsável tem <b>cerca de 135 telas</b>. Só a saúde do pet tem 37; as
+            clínicas, 23; indicação e afiliados, 11.
+          </li>
+          <li>
+            A barra de baixo tem Início, <b>Artigos</b>, o botão da pata (os pets), Saúde e uma
+            quarta aba que muda com o plano (Plano ou Família).
+          </li>
+          <li>
+            O Início pode mostrar 9 blocos. No caso comum são <b>cerca de 25 coisas para tocar</b>:
+            3 botões do pet, até 3 lembretes, 5 atalhos, até 4 dicas, até 4 artigos, o sino e a
+            foto do perfil.
+          </li>
+          <li>
+            <b>A mesma coisa em vários lugares:</b> Família em 4 (aba, menu, atalho do Início, Meu
+            plano), lembretes em 4, prontuário em 3, acessos temporários em 3, artigos em 2.
+          </li>
+          <li>
+            <b>Cerca de dez telas não têm nenhuma entrada:</b> uma saúde antiga com dados de
+            mentira, duas listas de clínicas e veterinários, hotel, endereço e cupons.
+          </li>
+          <li>Não há nenhuma forma de o responsável escolher o que aparece, fora as notificações.</li>
+        </ul>
+      </div>
+
+      <div class="caixa caixa--papel">
+        <h3><i class="ph ph-check-circle"></i>A proposta</h3>
+        <p>
+          O app responde a três perguntas do responsável: <b>como está o meu pet</b>, <b>o que eu
+          preciso fazer</b> e <b>como falo com a clínica</b>. O que não responde a nenhuma das três
+          sai da frente: vai para o menu, ou sai do app.
+        </p>
+
+        <h4>Barra e Início, antes e depois</h4>
+        <div class="lado-a-lado sem-quebra">
+          <div class="menu">
+            <p class="menu__titulo">Hoje</p>
+            <p class="menu__conta">5 posições na barra, cerca de 25 toques no Início</p>
+            <ul>
+              <li>Barra <span>· Início, Artigos, pata, Saúde, Plano ou Família</span></li>
+              <li>O pet <span>· seletor, Saúde, Carteirinha, Lembrete</span></li>
+              <li>Receitas pendentes</li>
+              <li>Avisos do plano</li>
+              <li>Aviso da família</li>
+              <li>Pets da família</li>
+              <li>Próximos lembretes</li>
+              <li>5 atalhos <span>· clínicas, eBooks, Família, acessos, ajuda</span></li>
+              <li>Dicas de saúde <span>· até 4</span></li>
+              <li>Artigos <span>· até 4</span></li>
+            </ul>
+          </div>
+          <div class="menu">
+            <p class="menu__titulo">Proposta</p>
+            <p class="menu__conta">4 abas, cerca de 11 toques no Início</p>
+            <ul>
+              <li>Barra <span>· Início, Saúde, Clínica, Menu</span></li>
+              <li>
+                O pet <span>· seletor, foto, o próximo cuidado em uma linha, Saúde e
+                  Carteirinha</span>
+              </li>
+              <li>
+                Para fazer <span>· uma lista só: receita pendente, lembrete do dia, pré-consulta
+                  aberta, vacina vencendo, aviso do plano que pede ação</span>
+              </li>
+              <li>Próxima consulta <span>· ou "Agendar", se tiver clínica</span></li>
+              <li>Uma leitura <span>· escolhida pela espécie e idade do pet, no pé</span></li>
+              <li class="fora">Atalhos <span>· vão para o menu</span></li>
+              <li class="fora">Artigos na barra e no Início</li>
+            </ul>
+          </div>
+        </div>
+
+        <h4>Os cortes, do mais fácil ao que pede decisão</h4>
+        <ol>
+          <li>
+            <b>Tirar as telas sem entrada.</b> Ninguém chega nelas, então nada muda para o
+            responsável; o app fica mais leve para manter.
+          </li>
+          <li>
+            <b>Cada coisa em um lugar só.</b> Prontuário e lembretes pela aba Saúde. Família e
+            acessos temporários juntos no menu, em "Quem cuida do pet". Trocar de conta e sair só
+            no menu.
+          </li>
+          <li>
+            <b>Um Início de quatro blocos</b>, como no quadro acima. As receitas, os lembretes e os
+            avisos viram uma lista só, "Para fazer", em vez de quatro blocos.
+          </li>
+          <li>
+            <b>Conteúdo para ler fora da barra.</b> Artigos, eBooks e dicas viram uma entrada só no
+            menu, e o Início mostra uma leitura por vez, ligada ao pet.
+          </li>
+          <li>
+            <b>Indicação sai junto da ideia 4.</b> O código do parceiro, o leitor de QR de
+            indicação e a faixa de desconto deixam de fazer sentido.
+          </li>
+        </ol>
+        <p class="nota">
+          Depois, se fizer sentido, o app pode usar a mesma lógica da ideia 1: uma ou duas
+          perguntas no primeiro acesso ("O seu pet é atendido em alguma clínica?") para decidir o
+          que aparece.
+        </p>
+      </div>
+
+      <div class="caixa sem-quebra">
+        <h3><i class="ph ph-users-three"></i>O que não muda</h3>
+        <ul>
+          <li>
+            Nenhuma função que o responsável usa some: o que sai da frente continua pelo menu ou
+            pela página do pet.
+          </li>
+          <li>O que cada plano inclui continua igual (diário no Premium, limite de pets).</li>
+          <li>Os dados do pet, da família e das clínicas não mudam.</li>
+        </ul>
+      </div>
+
+      <div class="caixa caixa--decidir sem-quebra">
+        <h3>Para decidir</h3>
+        <ul>
+          <li>
+            Artigos e eBooks ficam no app, em uma entrada só, ou vão para o site?
+            <span class="recomendo">Sugestão: uma entrada no menu; medir o uso por um mês.</span>
+          </li>
+          <li>
+            O botão da pata no meio da barra fica?
+            <span class="recomendo">Sugestão: sair; o seletor do pet já está no alto do Início e da
+              Saúde.</span>
+          </li>
+          <li>
+            Antes de cortar, olhar quais telas são abertas de verdade.
+            <span class="recomendo">Se o app ainda não registra isso, registrar por duas semanas
+              antes de decidir.</span>
+          </li>
+          <li>
+            O programa de influenciadores, que hoje fica escondido no app, segue ou sai com a
+            indicação?
+          </li>
+        </ul>
+      </div>
+
+      <div class="caixa caixa--papel sem-quebra">
+        <h3>O que precisa ser feito</h3>
+        <ul>
+          <li>
+            <b>App:</b> a barra nova, o Início de quatro blocos, a lista "Para fazer", o menu
+            reorganizado e a remoção das telas sem entrada.
+          </li>
+          <li>
+            <b>API:</b> quase nada; a lista "Para fazer" junta o que o app já recebe. Talvez uma
+            rota que entregue tudo pronto, para o Início abrir mais rápido.
+          </li>
+          <li><b>CMS:</b> só se os artigos mudarem de lugar.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ========================================================== ideia 3 -->
+    <section class="ideia">
+      <header class="ideia__topo">
+        <span class="numero">3</span>
+        <div>
+          <h2>Pré-atendimento por link, sem precisar de cadastro</h2>
+          <p class="ideia__frase">
+            A pessoa responde as perguntas da consulta no navegador e deixa o e-mail. Criar a conta
+            é um convite, não uma condição.
+          </p>
+        </div>
+      </header>
+
+      <div class="caixa">
+        <h3><i class="ph ph-link"></i>Hoje</h3>
+        <ul>
+          <li>
+            <b>O app já tem a pré-consulta.</b> O responsável com conta e com consulta marcada
+            responde motivo, queixa, sintomas, desde quando, se está melhorando ou piorando,
+            alimentação, água, fezes, urina, disposição, peso de casa e até três fotos. A clínica
+            vê antes da consulta, e as respostas entram na anamnese.
+          </li>
+          <li>
+            <b>O link público de agendamento</b> já deixa pedir horário sem conta, com nome,
+            telefone e os dados do pet.
+          </li>
+          <li>
+            <b>Falta o meio do caminho:</b> quem não tem o app não responde a pré-consulta, e quem
+            chega à clínica sem marcar não deixa nenhum contato para a PetJourney.
+          </li>
+        </ul>
+      </div>
+
+      <div class="caixa caixa--papel">
+        <h3><i class="ph ph-check-circle"></i>A proposta</h3>
+        <h4>Três portas para o mesmo pré-atendimento</h4>
+        <ul>
+          <li>
+            <b>QR code no balcão e na sala de espera:</b> chegou sem marcar, responde enquanto
+            espera.
+          </li>
+          <li>
+            <b>Link junto da confirmação do agendamento:</b> a clínica manda e a pessoa responde em
+            casa, antes da consulta.
+          </li>
+          <li>
+            <b>No fim do link de agendamento:</b> "Quer adiantar o pré-atendimento?"
+          </li>
+        </ul>
+
+        <h4>O caminho da pessoa, uma pergunta por tela, cerca de dois minutos</h4>
+        <ol class="passos">
+          <li><b>Quem é o pet:</b> nome, espécie (qualquer uma) e idade aproximada.</li>
+          <li><b>O que está acontecendo:</b> o motivo, em botões, e a queixa em uma frase.</li>
+          <li>
+            <b>Perguntas de escolha:</b> desde quando, se está melhorando ou piorando, se come, se
+            bebe água, fezes, urina, disposição. São as mesmas da pré-consulta do app.
+          </li>
+          <li><b>Fotos,</b> se quiser.</li>
+          <li><b>Seu contato:</b> nome e e-mail. Telefone opcional.</li>
+          <li>
+            <b>Pronto:</b> "A clínica recebeu as suas respostas." Embaixo, sem insistir, o convite
+            para criar a conta.
+          </li>
+        </ol>
+        <p>
+          Botões grandes; só a queixa é escrita; dá para voltar e parar no meio sem perder o que
+          respondeu. Sem senha e sem baixar o app.
+        </p>
+
+        <h4>Por que a pessoa dá o e-mail</h4>
+        <p>
+          Porque o e-mail serve a ela: é por ele que chega a cópia do que respondeu e, se a clínica
+          quiser, o resumo da consulta. O pedido aparece com duas caixas separadas:
+        </p>
+        <ul>
+          <li>"Enviar minhas respostas para a clínica", necessária para o atendimento;</li>
+          <li>
+            "Quero receber lembretes e novidades da PetJourney por e-mail", opcional e
+            <b>desmarcada</b>: a LGPD não aceita a caixa já marcada.
+          </li>
+        </ul>
+        <p>O campo do e-mail corrige erro comum de digitação ("gmial.com? Você quis dizer gmail.com?").</p>
+
+        <h4>Depois: chamar sem incomodar</h4>
+        <ul>
+          <li>
+            <b>Na hora:</b> a cópia das respostas e "Guarde o histórico do Bento no app: falta só a
+            senha".
+          </li>
+          <li>
+            <b>Depois da consulta:</b> "A receita e os documentos da consulta estão no app", se a
+            clínica compartilhar.
+          </li>
+          <li><b>Mais adiante:</b> lembrete de vacina ou de retorno, se a pessoa aceitou.</li>
+          <li>
+            <b>Criar a conta com o mesmo e-mail</b> já traz o pet e as respostas, com a confirmação
+            da pessoa.
+          </li>
+        </ul>
+
+        <h4>Do lado da clínica</h4>
+        <p>
+          A agenda e a fila mostram "Pré-atendimento respondido". Quem chegou pelo QR aparece na
+          fila com um cadastro em rascunho, que a recepção confirma. O veterinário abre o
+          atendimento com a anamnese já preenchida, marcada como "relatado pelo responsável", e
+          revisa em vez de digitar.
+        </p>
+      </div>
+
+      <div class="caixa sem-quebra">
+        <h3><i class="ph ph-users-three"></i>O que não muda</h3>
+        <ul>
+          <li>Nada entra no prontuário sem a revisão do veterinário.</li>
+          <li>O link só pergunta: ele nunca mostra dados de ninguém.</li>
+          <li>A verificação contra robôs continua, como no link de agendamento.</li>
+        </ul>
+      </div>
+
+      <div class="caixa caixa--decidir sem-quebra">
+        <h3>Para decidir</h3>
+        <ul>
+          <li>
+            E-mail obrigatório ou opcional?
+            <span class="recomendo">Sugestão: obrigatório, porque é ele que leva a cópia e permite o
+              retorno. Telefone opcional.</span>
+          </li>
+          <li>
+            Quem pode falar com a pessoa depois: a PetJourney, a clínica ou as duas?
+            <span class="recomendo">Sugestão: as duas, cada uma com a sua caixa de aceite.</span>
+          </li>
+          <li>
+            Por quanto tempo guardar o contato de quem não criou conta?
+            <span class="recomendo">Sugestão: 12 meses sem nenhuma interação, depois apagar.</span>
+          </li>
+          <li>
+            Link fixo por clínica ou link único por consulta?
+            <span class="recomendo">Sugestão: os dois. O fixo para o QR, o único para quem
+              marcou.</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="caixa caixa--papel sem-quebra">
+        <h3>O que precisa ser feito</h3>
+        <ul>
+          <li>
+            <b>API:</b> responder a pré-consulta pelo link, sem conta; guardar o contato e os dois
+            aceites; ligar as respostas à consulta ou à chegada; os e-mails; juntar tudo à conta
+            quando ela for criada.
+          </li>
+          <li><b>Página pública,</b> ao lado do link de agendamento: as telas do pré-atendimento.</li>
+          <li><b>Portal:</b> o selo na agenda e na fila, a chegada pelo QR e o QR para imprimir.</li>
+          <li><b>App:</b> criar a conta com o pet e as respostas já trazidas.</li>
+          <li>
+            <b>Medir:</b> links abertos, respondidos, com e-mail, com aceite de novidades e contas
+            criadas em 30 dias.
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ========================================================== ideia 4 -->
+    <section class="ideia">
+      <header class="ideia__topo">
+        <span class="numero">4</span>
+        <div>
+          <h2>Ganhar com o financeiro, não com a indicação</h2>
+          <p class="ideia__frase">
+            O profissional deixa de ser vendedor de assinatura. A PetJourney ganha quando ajuda a
+            clínica a receber.
+          </p>
+        </div>
+      </header>
+
+      <div class="caixa">
+        <h3><i class="ph ph-chart-line-up"></i>Hoje</h3>
+        <ul>
+          <li>
+            <b>O cadastro do parceiro já vem com o Programa de Afiliados marcado.</b> O profissional
+            recebe 5% de cada assinatura nascida da indicação dele, todo mês, por até 18 meses, com
+            carteira e saque por Pix.
+          </li>
+          <li>
+            O portal tem código, link e QR code de indicação, a área Divulgação ("Cada conversa no
+            balcão pode virar um assinante PetJourney") e a Carteira.
+          </li>
+          <li>
+            Em novembro, o código e os ganhos já tinham saído do destaque no Início, porque
+            pareciam esquema de pirâmide. A reunião vai além: <b>o profissional sente que está
+            sendo usado como vendedor da plataforma.</b>
+          </li>
+          <li>
+            Do outro lado, o financeiro da Clínica está quase pronto: caixa, contas do cliente, Pix,
+            crediário, contas a pagar, repasses, recebíveis do cartão, notas fiscais e resultado do
+            mês. <b>Mas o dinheiro não passa pela PetJourney:</b> o Pix vai direto para a chave da
+            clínica, e o cartão passa na maquininha dela. Hoje não há sobre o que cobrar uma
+            porcentagem.
+          </li>
+        </ul>
+      </div>
+
+      <div class="caixa caixa--papel">
+        <h3><i class="ph ph-check-circle"></i>A proposta</h3>
+        <h4>Porcentagem do que a clínica recebe, não do lucro</h4>
+        <p>
+          O lucro depende de lançamentos que a própria clínica faz: o resultado cai só porque uma
+          despesa foi lançada, e a conta vira discussão todo mês. Para quem vê de fora, "a
+          PetJourney fica com parte do meu lucro" soa como sócio, não como ferramenta. Uma
+          porcentagem do valor recebido é fácil de explicar, igual para todos, e só existe quando
+          a clínica recebeu.
+        </p>
+
+        <h4>Onde o dinheiro pode passar pela plataforma</h4>
+        <p>Cada um é uma escolha da clínica, ligada na configuração do financeiro. Nada é obrigatório.</p>
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 26%">O quê</th>
+              <th style="width: 37%">Como funciona</th>
+              <th>O que a clínica ganha</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Cobrar pelo link ou pelo app</td>
+              <td>Pix com confirmação automática e cartão online na conta do cliente.</td>
+              <td>
+                A recepção para de conferir o extrato para saber se o Pix caiu; hoje ela confirma à
+                mão.
+              </td>
+            </tr>
+            <tr>
+              <td>Sinal no agendamento</td>
+              <td>O responsável paga uma parte ao marcar pelo app ou pelo link público.</td>
+              <td>Menos faltas, que o portal já conta em Pendências.</td>
+            </tr>
+            <tr>
+              <td>Antecipar o cartão</td>
+              <td>
+                A tela Recebíveis já mostra o que vai cair e quando. Com um parceiro financeiro, a
+                clínica antecipa com um toque.
+              </td>
+              <td>Dinheiro antes, sem ir ao banco.</td>
+            </tr>
+            <tr>
+              <td>Emissor de nota incluso (talvez)</td>
+              <td>Valor por nota emitida, para quem não quer contratar o próprio emissor.</td>
+              <td>Nota fiscal sem mais um contrato.</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          O pagamento passa por um provedor com <b>divisão automática</b>: no momento do pagamento,
+          o provedor separa a parte da clínica e a da PetJourney. A PetJourney não segura o dinheiro
+          da clínica em nenhum momento.
+        </p>
+
+        <div class="conta-exemplo sem-quebra">
+          <b>Para dimensionar</b> (números hipotéticos, sem nenhuma taxa decidida): uma clínica que
+          recebe R$ 40.000 por mês pela plataforma, com 1% para a PetJourney além do custo do
+          provedor, rende R$ 400 por mês. Com 100 clínicas assim, R$ 40.000 por mês.
+        </div>
+
+        <p>
+          <b>A frase para o profissional:</b> "O portal continua gratuito. A PetJourney só ganha
+          quando você recebe pela plataforma."
+        </p>
+
+        <h4>A saída do programa de afiliados</h4>
+        <ul>
+          <li>
+            Sai do cadastro a etapa de programas, e sai do portal o kit de indicação (código, QR,
+            Divulgação).
+          </li>
+          <li>
+            Quem já tem indicados: o combinado vale até o fim de cada janela de 18 meses; carteira e
+            saque continuam até o saldo zerar. Aviso com antecedência, por e-mail e no portal.
+          </li>
+          <li>
+            O Programa Participativo (selo, benefícios, comunidade) pode continuar, porque não
+            envolve dinheiro.
+          </li>
+          <li>
+            Convidar o cliente para o app continua, como serviço e sem comissão: é pelo app que ele
+            recebe receita, carteira de vacina e o pré-atendimento da ideia 3.
+          </li>
+        </ul>
+      </div>
+
+      <div class="caixa sem-quebra">
+        <h3><i class="ph ph-users-three"></i>O que não muda</h3>
+        <ul>
+          <li>
+            O Pix direto na chave da clínica e a maquininha própria continuam funcionando para quem
+            não quiser receber pela plataforma.
+          </li>
+          <li>As assinaturas do responsável continuam; quem vende é a PetJourney, no app e no site.</li>
+          <li>
+            A entrada de novos responsáveis, que a indicação deveria trazer, passa a vir do uso: cada
+            pré-atendimento da ideia 3 deixa um e-mail com aceite.
+          </li>
+        </ul>
+      </div>
+
+      <div class="caixa caixa--decidir sem-quebra">
+        <h3>Para decidir</h3>
+        <ul>
+          <li>A taxa, e se ela é a mesma para Pix, cartão, sinal e antecipação.</li>
+          <li>
+            O provedor de pagamento: ele precisa ter divisão automática e o cadastro da clínica
+            feito dentro dele.
+          </li>
+          <li>
+            O prazo e a forma do aviso aos afiliados, conferindo o que os termos do programa dizem
+            sobre encerramento.
+          </li>
+          <li>Se houver plano pago para o parceiro, como ele convive com a taxa.</li>
+          <li>Com o contador: como a PetJourney fatura a parte dela.</li>
+        </ul>
+      </div>
+
+      <div class="caixa caixa--papel sem-quebra">
+        <h3>O que precisa ser feito</h3>
+        <ul>
+          <li>
+            <b>API:</b> a integração com o provedor (cadastro da clínica, cobrança com divisão,
+            confirmação automática, estorno) e o encerramento do programa de afiliados.
+          </li>
+          <li>
+            <b>Portal:</b> a opção "receber pela PetJourney" na configuração do financeiro; a
+            cobrança online na conta; o sinal no agendamento; a antecipação em Recebíveis; a
+            indicação fora do cadastro e do menu.
+          </li>
+          <li><b>App e link público:</b> pagar a conta e o sinal.</li>
+          <li><b>CMS:</b> volume e taxa por parceiro; o encerramento dos afiliados.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ======================================================= fechamento -->
+    <section class="fechamento">
+      <header class="ideia__topo">
+        <span class="numero"><i class="ph ph-arrow-right"></i></span>
+        <div>
+          <h2>Por onde começar</h2>
+          <p class="ideia__frase">Uma ordem possível, do que tira incômodo mais rápido ao que leva mais tempo.</p>
+        </div>
+      </header>
+      <div class="caixa caixa--papel">
+        <h3>Uma ordem possível</h3>
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 5%">#</th>
+              <th style="width: 30%">O quê</th>
+              <th style="width: 37%">Por que nesta posição</th>
+              <th style="width: 12%">Tamanho</th>
+              <th>Depende de</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td>Ideia 4, primeira parte: sair do programa de afiliados</td>
+              <td>
+                Tira o incômodo do profissional logo, e não espera provedor de pagamento. É tirar a
+                etapa do cadastro, o kit de indicação e avisar.
+              </td>
+              <td>Pequeno</td>
+              <td>Decisão e termos do programa</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>Ideia 2: o app mais enxuto</td>
+              <td>
+                Começa pela limpeza (telas sem entrada, atalhos repetidos), que não tira nada de
+                ninguém, e segue para o Início novo.
+              </td>
+              <td>Médio</td>
+              <td>Quase só o app</td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td>Ideia 1: o portal pelo jeito de atender</td>
+              <td>
+                O menu da Clínica é o maior do portal; o veterinário autônomo sente a diferença na
+                hora.
+              </td>
+              <td>Médio</td>
+              <td>API guardar o perfil</td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td>Ideia 3: pré-atendimento por link</td>
+              <td>
+                Reaproveita as perguntas e a anamnese da pré-consulta que já existe, e passa a
+                trazer os responsáveis que a indicação deixa de trazer.
+              </td>
+              <td>Médio</td>
+              <td>API para responder sem conta; e-mails</td>
+            </tr>
+            <tr>
+              <td>5</td>
+              <td>Ideia 4, segunda parte: receber pela plataforma</td>
+              <td>
+                É a que mais muda a receita e a que mais depende de terceiros.
+              </td>
+              <td>Grande</td>
+              <td>Provedor, taxa, contador</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="nota">Tamanho comparando uma ideia com a outra, sem prazo; o prazo sai dos cards.</p>
+      </div>
+
+      <div class="caixa sem-quebra">
+        <h3>Como as ideias se ajudam</h3>
+        <ul>
+          <li>
+            <b>1 e 2 seguem a mesma regra:</b> mostrar o que a pessoa usa. No portal, quem decide
+            é o profissional, com as quatro perguntas; no app, o corte já deixa o mesmo para
+            todos.
+          </li>
+          <li>
+            <b>3 cobre o que 4 tira:</b> sem a indicação, os novos responsáveis chegam pelo uso, com
+            o e-mail e o aceite deixados no pré-atendimento.
+          </li>
+          <li>
+            <b>2 abre espaço para 3 e 4:</b> com o Início enxuto, a pré-consulta, a próxima consulta
+            e o pagamento da conta aparecem sem disputar lugar.
+          </li>
+        </ul>
+      </div>
+
+      <div class="caixa caixa--decidir sem-quebra">
+        <h3>Próximo passo</h3>
+        <p>
+          Responder os quadros "Para decidir" de cada ideia. Com as respostas, cada ideia vira cards
+          no quadro de tarefas, com a parte da API, do portal, do app e do site separadas.
+        </p>
+      </div>
+    </section>
+  </body>
