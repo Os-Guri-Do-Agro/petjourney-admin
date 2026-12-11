@@ -47,7 +47,11 @@ export type PedidoDeMarcacao = {
 
 const props = defineProps<{ pedido: PedidoDeMarcacao | null }>()
 const aberta = defineModel<boolean>('visible', { default: false })
-const emit = defineEmits<{ marcada: []; recado: [texto: string, recarregar: boolean] }>()
+const emit = defineEmits<{
+  /** A tarefa como a API a devolveu: a tela relê e avisa com ela. */
+  marcada: [tarefa: TarefaDaPrancheta]
+  recado: [texto: string, recarregar: boolean]
+}>()
 
 const { t } = useI18n()
 const { parceiroQuery } = useParceiroPortal()
@@ -144,10 +148,15 @@ async function registrar() {
   }
   salvando.value = true
   try {
-    await marcarTarefa(pedido.tarefa.id, corpo, chaveador.para(corpo), parceiroQuery())
+    const marcada = await marcarTarefa(
+      pedido.tarefa.id,
+      corpo,
+      chaveador.para(corpo),
+      parceiroQuery(),
+    )
     chaveador.concluir()
     aberta.value = false
-    emit('marcada')
+    emit('marcada', marcada)
   } catch (err) {
     const lido = lerErroDoCadastro(err, t('rotinaDoHotel.tarefa.erro'))
     const detalhes = err instanceof ApiError ? err.detalhes : {}

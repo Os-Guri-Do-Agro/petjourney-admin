@@ -18,12 +18,13 @@
 import { PhCat, PhDog, PhPawPrint } from '@phosphor-icons/vue'
 import Button from 'primevue/button'
 import SelectButton from 'primevue/selectbutton'
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 
 import { lerErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
 import { useRotulosDasReservas } from '@/components/hotel/reservas/useRotulosDasReservas'
+import UiAtualizando from '@/components/ui/UiAtualizando.vue'
 import UiPagina from '@/components/ui/UiPagina.vue'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import { invalidarPendenciasDoPortal } from '@/composables/usePendenciasDoPortal'
@@ -41,29 +42,39 @@ import {
 import MarcarTarefaGaveta from './MarcarTarefaGaveta.vue'
 import RondaDaPrancheta from './RondaDaPrancheta.vue'
 import {
+  atrasadasPorHospede,
+  comTarefaTrocada,
   diaDaParede,
   diasEntre,
   esperaAntesDeTentarDeNovo,
   horaDaParede,
   linhasDaRonda,
+  primeirasAtrasadas,
   recorteDasProximasHoras,
   rondasPorTempo,
   somarDias,
   tarefasPorId,
   tomDoHospede,
 } from './rotina-do-hotel'
+import TarefasAtrasadasGaveta, { type HospedeDasAtrasadas } from './TarefasAtrasadasGaveta.vue'
 import TurnoDoHotel from './TurnoDoHotel.vue'
 import { useMarcacaoDaTarefa } from './useMarcacaoDaTarefa'
+import { useRotulosDaRotina } from './useRotulosDaRotina'
 
 /** O tablet se relê a cada minuto, com a aba visível. */
 const RELER_MS = 60_000
 
 const { t } = useI18n()
 const rotulos = useRotulosDasReservas()
+const rotulosDaRotina = useRotulosDaRotina()
 const { store, parceiroQuery } = useParceiroPortal()
 
 const prancheta = ref<Prancheta | null>(null)
 const carregando = ref(false)
+/** Trocar o dia, o recorte ou tentar de novo: a lista fica "Atualizando" até a nova chegar. */
+const trocandoAVisao = ref(false)
+/** A releitura depois de uma marcação: a linha que mudou de parte sai escorregando. */
+const animarMudanca = ref(false)
 const erro = ref('')
 const erroAoReler = ref('')
 /** `null`: hoje na casa (o servidor decide). */
@@ -72,9 +83,12 @@ const modo = ref<'PROXIMAS' | 'DIA'>('PROXIMAS')
 const passadoAberto = ref(false)
 const turnoRef = ref<InstanceType<typeof TurnoDoHotel> | null>(null)
 
-let tentativasSilenciosas = 0
-let espera: ReturnType<typeof setTimeout> | null = null
 let relendo: ReturnType<typeof setInterval> | null = null
+let desmontada = false
+/* A leitura mais nova é a que vale: a de 60 s não sobrescreve a que a marcação pediu depois. */
+let leituraAtual = 0
+
+const esperar = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
 const hoje = computed(() => (prancheta.value ? diaDaParede(prancheta.value.agora) : null))
 const ehHoje = computed(() => !dia.value || dia.value === hoje.value)
@@ -91,37 +105,66 @@ function recorte(): RecorteDaPrancheta {
   return { ...doDia, ...recorteDasProximasHoras(horaDaCasa()) }
 }
 
-async function carregar() {
-  if (espera) {
-    clearTimeout(espera)
-    espera = null
-  }
+/**
+ * Lê a prancheta. Ocupada (503 `ROTINA_OCUPADA`), espera o tempo pedido e tenta de novo em silêncio
+ * uma vez, **dentro da mesma promessa**: quem espera a leitura (o botão de uma marcação, o
+ * "Atualizando") só solta quando a lista nova chegou ou o erro apareceu. Devolve se leu.
+ */
+async function carregar(): Promise<boolean> {
+  const esta = ++leituraAtual
   carregando.value = true
   try {
-    prancheta.value = await lerPrancheta(recorte(), parceiroQuery())
-    erro.value = ''
-    erroAoReler.value = ''
-    tentativasSilenciosas = 0
-  } catch (err) {
-    const esperar = esperaAntesDeTentarDeNovo(err, tentativasSilenciosas)
-    if (esperar !== null) {
-      tentativasSilenciosas += 1
-      espera = setTimeout(() => void carregar(), esperar)
-      return
+    for (let tentativa = 0; ; tentativa += 1) {
+      try {
+        const lida = await lerPrancheta(recorte(), parceiroQuery())
+        if (esta !== leituraAtual) return true
+        prancheta.value = lida
+        erro.value = ''
+        erroAoReler.value = ''
+        return true
+      } catch (err) {
+        const espera = esperaAntesDeTentarDeNovo(err, tentativa)
+        if (espera !== null && !desmontada) {
+          await esperar(espera)
+          if (desmontada || esta !== leituraAtual) return false
+          continue
+        }
+        if (esta !== leituraAtual) return false
+        const lido = lerErroDoCadastro(err, t('rotinaDoHotel.prancheta.erro'))
+        const texto =
+          lido.codigo === 'ROTINA_OCUPADA' ? t('rotinaDoHotel.prancheta.ocupada') : lido.mensagem
+        if (prancheta.value) erroAoReler.value = texto
+        else erro.value = texto
+        return false
+      }
     }
-    tentativasSilenciosas = 0
-    const lido = lerErroDoCadastro(err, t('rotinaDoHotel.prancheta.erro'))
-    const texto =
-      lido.codigo === 'ROTINA_OCUPADA' ? t('rotinaDoHotel.prancheta.ocupada') : lido.mensagem
-    if (prancheta.value) erroAoReler.value = texto
-    else erro.value = texto
   } finally {
-    carregando.value = false
+    if (esta === leituraAtual) carregando.value = false
   }
 }
 
-const marcacao = useMarcacaoDaTarefa(() => {
-  void carregar()
+/** Trocar o que a lista mostra (dia, recorte, tentar de novo): "Atualizando" até a nova chegar. */
+async function trocarAVisao() {
+  trocandoAVisao.value = true
+  try {
+    await carregar()
+  } finally {
+    trocandoAVisao.value = false
+  }
+}
+
+/** As atrasadas de um hóspede, na gaveta aberta pela lista de hóspedes ao lado. */
+const hospedeDasAtrasadas = ref<HospedeDasAtrasadas | null>(null)
+const gavetaDasAtrasadas = ref(false)
+
+const marcacao = useMarcacaoDaTarefa(async (tarefa) => {
+  animarMudanca.value = true
+  const releu = await carregar()
+  /* Não releu: a linha muda pelo que a API devolveu, e o aviso de "não foi atualizada" fica. */
+  if (!releu && tarefa && prancheta.value)
+    prancheta.value = comTarefaTrocada(prancheta.value, tarefa)
+  await nextTick()
+  animarMudanca.value = false
   void turnoRef.value?.carregar()
   invalidarPendenciasDoPortal()
 })
@@ -130,13 +173,13 @@ onMounted(() => {
   void carregar()
   relendo = setInterval(() => {
     if (document.visibilityState !== 'visible') return
-    if (marcacao.gavetaAberta.value || marcacao.ocupada.value) return
+    if (marcacao.gavetaAberta.value || marcacao.ocupada.value || carregando.value) return
     void carregar()
   }, RELER_MS)
 })
 onBeforeUnmount(() => {
+  desmontada = true
   if (relendo) clearInterval(relendo)
-  if (espera) clearTimeout(espera)
 })
 
 /* ------------------------------------------------------------------------------- o dia */
@@ -157,12 +200,12 @@ function nomeDoDia(valor: string) {
 function irPara(passo: number) {
   if (!diaMostrado.value) return
   dia.value = somarDias(diaMostrado.value, passo)
-  void carregar()
+  void trocarAVisao()
 }
 
 function voltarParaHoje() {
   dia.value = null
-  void carregar()
+  void trocarAVisao()
 }
 
 const opcoesDeModo = computed(() => [
@@ -172,7 +215,7 @@ const opcoesDeModo = computed(() => [
 
 function trocarModo(novo: 'PROXIMAS' | 'DIA') {
   modo.value = novo
-  void carregar()
+  void trocarAVisao()
 }
 
 /* ------------------------------------------------------------------------------- as rondas */
@@ -273,6 +316,49 @@ function foco(hospede: HospedeDaPrancheta) {
   return t(chave, { tarefa: t(`rotinaDoHotel.kind.${tarefa.kind}`), hora: tarefa.hora })
 }
 
+/*
+ * As atrasadas de cada hóspede, pelo nome (item 0.0 do teste de 10/12/2026): "Atrasadas: Água
+ * 07:00, Refeição 07:00 e mais 3", com o "Ver" que abre a gaveta delas. Só no dia de hoje: em
+ * outro dia a prancheta não traz o atraso inteiro.
+ */
+const atrasadas = computed(() =>
+  ehHoje.value
+    ? atrasadasPorHospede(prancheta.value?.rondas ?? [])
+    : new Map<string, TarefaDaPrancheta[]>(),
+)
+
+function atrasadasDe(hospede: HospedeDaPrancheta) {
+  return atrasadas.value.get(hospede.hospedagemId) ?? []
+}
+
+function fraseDasAtrasadas(hospede: HospedeDaPrancheta) {
+  const lista = atrasadasDe(hospede)
+  if (!lista.length) return ''
+  const { mostradas, resto } = primeirasAtrasadas(lista)
+  const nomes = mostradas.map((tarefa) => rotulosDaRotina.tarefa(tarefa, hoje.value ?? undefined))
+  return resto
+    ? t('rotinaDoHotel.atrasadas.fraseComResto', { tarefas: nomes.join(', '), n: resto }, resto)
+    : t('rotinaDoHotel.atrasadas.frase', { tarefas: nomes.join(', ') })
+}
+
+const remedioAtrasado = (hospede: HospedeDaPrancheta) =>
+  atrasadasDe(hospede).some((tarefa) => tarefa.kind === 'MEDICACAO')
+
+function abrirAtrasadas(hospede: HospedeDaPrancheta) {
+  hospedeDasAtrasadas.value = {
+    hospedagemId: hospede.hospedagemId,
+    pacienteNome: hospede.pacienteNome,
+    acomodacaoNome: hospede.acomodacaoNome,
+  }
+  gavetaDasAtrasadas.value = true
+}
+
+const tarefasDaGaveta = computed(() =>
+  hospedeDasAtrasadas.value
+    ? (atrasadas.value.get(hospedeDasAtrasadas.value.hospedagemId) ?? [])
+    : [],
+)
+
 function metaDoHospede(hospede: HospedeDaPrancheta) {
   return [
     hospede.acomodacaoNome,
@@ -282,7 +368,8 @@ function metaDoHospede(hospede: HospedeDaPrancheta) {
           total: hospede.progresso.total,
         })
       : '',
-    foco(hospede),
+    /* Com atrasadas, a frase delas vem na linha de baixo: o foco repetiria a primeira. */
+    atrasadasDe(hospede).length ? '' : foco(hospede),
   ]
     .filter(Boolean)
     .join(' · ')
@@ -308,23 +395,6 @@ function metaDoHospede(hospede: HospedeDaPrancheta) {
           )
         }}</span>
       </p>
-      <p
-        v-if="marcacao.recado.value"
-        class="ui-folha pr__recado"
-        :role="marcacao.recado.value.tom === 'erro' ? 'alert' : 'status'"
-      >
-        <i
-          :class="
-            marcacao.recado.value.tom === 'ok'
-              ? 'ph ph-check-circle pr__icone--ok'
-              : marcacao.recado.value.tom === 'erro'
-                ? 'ph ph-warning-circle pr__icone--risco'
-                : 'ph ph-info pr__icone--atencao'
-          "
-          aria-hidden="true"
-        />
-        <span>{{ marcacao.recado.value.texto }}</span>
-      </p>
       <p v-if="erroAoReler" class="ui-folha pr__recado" role="alert">
         <i class="ph ph-cloud-slash pr__icone--atencao" aria-hidden="true" />
         <span>{{ t('rotinaDoHotel.prancheta.naoReleu', { motivo: erroAoReler }) }}</span>
@@ -334,8 +404,8 @@ function metaDoHospede(hospede: HospedeDaPrancheta) {
           severity="secondary"
           outlined
           :label="t('rotinaDoHotel.prancheta.tentarDeNovo')"
-          :loading="carregando"
-          @click="carregar"
+          :loading="trocandoAVisao"
+          @click="trocarAVisao"
         />
       </p>
 
@@ -387,30 +457,84 @@ function metaDoHospede(hospede: HospedeDaPrancheta) {
       </div>
 
       <div class="pr__grade">
-        <div class="pr__principal">
-          <section class="ui-folha ui-cartao" aria-labelledby="pr-agora">
-            <header class="ui-cartao__cabeca">
-              <span class="ui-ladrilho" aria-hidden="true"><i class="ph ph-clock" /></span>
-              <span class="ui-cartao__titulos">
-                <h2 id="pr-agora" class="ui-cartao__titulo">
-                  {{ t('rotinaDoHotel.prancheta.paraAgora') }}
-                </h2>
-                <p class="ui-cartao__descricao">
-                  {{
-                    pendentesEm(partes.AGORA)
-                      ? t(
-                          'rotinaDoHotel.prancheta.pendentes',
-                          { n: pendentesEm(partes.AGORA) },
-                          pendentesEm(partes.AGORA),
-                        )
-                      : t('rotinaDoHotel.prancheta.emDia')
-                  }}
-                </p>
-              </span>
-            </header>
-            <template v-if="partes.AGORA.length">
+        <UiAtualizando
+          :ativo="marcacao.atualizando.value || trocandoAVisao"
+          :rotulo="t('rotinaDoHotel.prancheta.atualizando')"
+          class="pr__coluna"
+        >
+          <div class="pr__principal">
+            <section class="ui-folha ui-cartao" aria-labelledby="pr-agora">
+              <header class="ui-cartao__cabeca">
+                <span class="ui-ladrilho" aria-hidden="true"><i class="ph ph-clock" /></span>
+                <span class="ui-cartao__titulos">
+                  <h2 id="pr-agora" class="ui-cartao__titulo">
+                    {{ t('rotinaDoHotel.prancheta.paraAgora') }}
+                  </h2>
+                  <p class="ui-cartao__descricao">
+                    {{
+                      pendentesEm(partes.AGORA)
+                        ? t(
+                            'rotinaDoHotel.prancheta.pendentes',
+                            { n: pendentesEm(partes.AGORA) },
+                            pendentesEm(partes.AGORA),
+                          )
+                        : t('rotinaDoHotel.prancheta.emDia')
+                    }}
+                  </p>
+                </span>
+              </header>
+              <TransitionGroup
+                v-if="partes.AGORA.length"
+                tag="div"
+                :name="animarMudanca ? 'pr-ronda' : 'pr-quieta'"
+                class="pr__rondas"
+              >
+                <RondaDaPrancheta
+                  v-for="item in partes.AGORA"
+                  :key="item.chave"
+                  :ronda="item"
+                  :outro-dia="outroDia(item)"
+                  :pode-marcar="podeMarcar"
+                  :meu-id="meuId"
+                  :agora-ms="agoraMs"
+                  :ocupada="marcacao.ocupada.value"
+                  :animar="animarMudanca"
+                  @feito="marcacao.feito"
+                  @nao-feito="marcacao.naoFeito"
+                  @desfazer="marcacao.desfazer"
+                  @ronda="(ids) => ronda(item.chave, ids)"
+                />
+              </TransitionGroup>
+              <p v-else class="pr__nota">
+                {{ t('rotinaDoHotel.prancheta.nadaAgora')
+                }}<template v-if="proxima"> {{ proxima }}</template>
+              </p>
+            </section>
+
+            <section
+              v-if="partes.ADIANTE.length"
+              class="ui-folha ui-cartao"
+              aria-labelledby="pr-adiante"
+            >
+              <header class="ui-cartao__cabeca">
+                <span class="ui-ladrilho" aria-hidden="true"><i class="ph ph-fast-forward" /></span>
+                <span class="ui-cartao__titulos">
+                  <h2 id="pr-adiante" class="ui-cartao__titulo">
+                    {{ t('rotinaDoHotel.prancheta.maisTarde') }}
+                  </h2>
+                  <p class="ui-cartao__descricao">
+                    {{
+                      t(
+                        'rotinaDoHotel.prancheta.pendentes',
+                        { n: pendentesEm(partes.ADIANTE) },
+                        pendentesEm(partes.ADIANTE),
+                      )
+                    }}
+                  </p>
+                </span>
+              </header>
               <RondaDaPrancheta
-                v-for="item in partes.AGORA"
+                v-for="item in partes.ADIANTE"
                 :key="item.chave"
                 :ronda="item"
                 :outro-dia="outroDia(item)"
@@ -418,116 +542,82 @@ function metaDoHospede(hospede: HospedeDaPrancheta) {
                 :meu-id="meuId"
                 :agora-ms="agoraMs"
                 :ocupada="marcacao.ocupada.value"
+                :animar="animarMudanca"
                 @feito="marcacao.feito"
                 @nao-feito="marcacao.naoFeito"
                 @desfazer="marcacao.desfazer"
                 @ronda="(ids) => ronda(item.chave, ids)"
               />
-            </template>
-            <p v-else class="pr__nota">
-              {{ t('rotinaDoHotel.prancheta.nadaAgora')
-              }}<template v-if="proxima"> {{ proxima }}</template>
+            </section>
+
+            <section
+              v-if="partes.PASSADO.length"
+              class="ui-folha ui-cartao"
+              aria-labelledby="pr-passado"
+            >
+              <header class="ui-cartao__cabeca">
+                <span class="ui-ladrilho" aria-hidden="true"><i class="ph ph-check-circle" /></span>
+                <span class="ui-cartao__titulos">
+                  <h2 id="pr-passado" class="ui-cartao__titulo">
+                    {{ t('rotinaDoHotel.prancheta.resolvidas') }}
+                  </h2>
+                  <p class="ui-cartao__descricao">
+                    {{
+                      t(
+                        'rotinaDoHotel.prancheta.resolvidasConta',
+                        { n: resolvidasNoPassado },
+                        resolvidasNoPassado,
+                      )
+                    }}
+                  </p>
+                </span>
+                <Button
+                  type="button"
+                  size="small"
+                  severity="secondary"
+                  outlined
+                  :icon="passadoAberto ? 'ph ph-caret-up' : 'ph ph-caret-down'"
+                  :label="passadoAberto ? t('rotinaDoHotel.ocultar') : t('rotinaDoHotel.ver')"
+                  :aria-expanded="passadoAberto"
+                  aria-controls="pr-passado-lista"
+                  @click="passadoAberto = !passadoAberto"
+                />
+              </header>
+              <TransitionGroup
+                v-if="passadoAberto"
+                id="pr-passado-lista"
+                tag="div"
+                :name="animarMudanca ? 'pr-ronda' : 'pr-quieta'"
+                class="pr__rondas"
+              >
+                <RondaDaPrancheta
+                  v-for="item in partes.PASSADO"
+                  :key="item.chave"
+                  :ronda="item"
+                  :outro-dia="outroDia(item)"
+                  :pode-marcar="podeMarcar"
+                  :meu-id="meuId"
+                  :agora-ms="agoraMs"
+                  :ocupada="marcacao.ocupada.value"
+                  :animar="animarMudanca"
+                  @feito="marcacao.feito"
+                  @nao-feito="marcacao.naoFeito"
+                  @desfazer="marcacao.desfazer"
+                  @ronda="(ids) => ronda(item.chave, ids)"
+                />
+              </TransitionGroup>
+            </section>
+
+            <p v-if="prancheta.truncado" class="pr__dica">
+              <i class="ph ph-scissors" aria-hidden="true" />
+              {{ t('rotinaDoHotel.prancheta.truncado') }}
             </p>
-          </section>
-
-          <section
-            v-if="partes.ADIANTE.length"
-            class="ui-folha ui-cartao"
-            aria-labelledby="pr-adiante"
-          >
-            <header class="ui-cartao__cabeca">
-              <span class="ui-ladrilho" aria-hidden="true"><i class="ph ph-fast-forward" /></span>
-              <span class="ui-cartao__titulos">
-                <h2 id="pr-adiante" class="ui-cartao__titulo">
-                  {{ t('rotinaDoHotel.prancheta.maisTarde') }}
-                </h2>
-                <p class="ui-cartao__descricao">
-                  {{
-                    t(
-                      'rotinaDoHotel.prancheta.pendentes',
-                      { n: pendentesEm(partes.ADIANTE) },
-                      pendentesEm(partes.ADIANTE),
-                    )
-                  }}
-                </p>
-              </span>
-            </header>
-            <RondaDaPrancheta
-              v-for="item in partes.ADIANTE"
-              :key="item.chave"
-              :ronda="item"
-              :outro-dia="outroDia(item)"
-              :pode-marcar="podeMarcar"
-              :meu-id="meuId"
-              :agora-ms="agoraMs"
-              :ocupada="marcacao.ocupada.value"
-              @feito="marcacao.feito"
-              @nao-feito="marcacao.naoFeito"
-              @desfazer="marcacao.desfazer"
-              @ronda="(ids) => ronda(item.chave, ids)"
-            />
-          </section>
-
-          <section
-            v-if="partes.PASSADO.length"
-            class="ui-folha ui-cartao"
-            aria-labelledby="pr-passado"
-          >
-            <header class="ui-cartao__cabeca">
-              <span class="ui-ladrilho" aria-hidden="true"><i class="ph ph-check-circle" /></span>
-              <span class="ui-cartao__titulos">
-                <h2 id="pr-passado" class="ui-cartao__titulo">
-                  {{ t('rotinaDoHotel.prancheta.resolvidas') }}
-                </h2>
-                <p class="ui-cartao__descricao">
-                  {{
-                    t(
-                      'rotinaDoHotel.prancheta.resolvidasConta',
-                      { n: resolvidasNoPassado },
-                      resolvidasNoPassado,
-                    )
-                  }}
-                </p>
-              </span>
-              <Button
-                type="button"
-                size="small"
-                severity="secondary"
-                outlined
-                :icon="passadoAberto ? 'ph ph-caret-up' : 'ph ph-caret-down'"
-                :label="passadoAberto ? t('rotinaDoHotel.ocultar') : t('rotinaDoHotel.ver')"
-                :aria-expanded="passadoAberto"
-                aria-controls="pr-passado-lista"
-                @click="passadoAberto = !passadoAberto"
-              />
-            </header>
-            <div v-if="passadoAberto" id="pr-passado-lista">
-              <RondaDaPrancheta
-                v-for="item in partes.PASSADO"
-                :key="item.chave"
-                :ronda="item"
-                :outro-dia="outroDia(item)"
-                :pode-marcar="podeMarcar"
-                :meu-id="meuId"
-                :agora-ms="agoraMs"
-                :ocupada="marcacao.ocupada.value"
-                @feito="marcacao.feito"
-                @nao-feito="marcacao.naoFeito"
-                @desfazer="marcacao.desfazer"
-                @ronda="(ids) => ronda(item.chave, ids)"
-              />
-            </div>
-          </section>
-
-          <p v-if="prancheta.truncado" class="pr__dica">
-            <i class="ph ph-scissors" aria-hidden="true" />
-            {{ t('rotinaDoHotel.prancheta.truncado') }}
-          </p>
-          <p v-if="prancheta.atrasoTruncado" class="pr__dica">
-            <i class="ph ph-scissors" aria-hidden="true" />
-            {{ t('rotinaDoHotel.prancheta.atrasoTruncado') }}
-          </p>
-        </div>
+            <p v-if="prancheta.atrasoTruncado" class="pr__dica">
+              <i class="ph ph-scissors" aria-hidden="true" />
+              {{ t('rotinaDoHotel.prancheta.atrasoTruncado') }}
+            </p>
+          </div>
+        </UiAtualizando>
 
         <div class="pr__lateral">
           <TurnoDoHotel
@@ -553,7 +643,7 @@ function metaDoHospede(hospede: HospedeDaPrancheta) {
               <li
                 v-for="hospede in hospedes"
                 :key="hospede.hospedagemId"
-                class="ui-linha ui-linha--clicavel"
+                class="ui-linha ui-linha--clicavel pr__linha-do-hospede"
                 :class="{
                   'ui-marca ui-marca--risco': tomDoHospede(hospede) === 'risco',
                   'ui-marca ui-marca--atencao': tomDoHospede(hospede) === 'atencao',
@@ -589,6 +679,24 @@ function metaDoHospede(hospede: HospedeDaPrancheta) {
                   </span>
                   <i class="ph ph-caret-right ui-linha__seta" aria-hidden="true" />
                 </RouterLink>
+                <!-- Quais estão atrasadas, pelo nome, e o atalho para marcá-las ali mesmo. -->
+                <p
+                  v-if="atrasadasDe(hospede).length"
+                  class="pr__atrasadas"
+                  :class="{ 'pr__atrasadas--risco': remedioAtrasado(hospede) }"
+                >
+                  <i class="ph ph-clock-countdown" aria-hidden="true" />
+                  <span>{{ fraseDasAtrasadas(hospede) }}</span>
+                  <Button
+                    type="button"
+                    size="small"
+                    severity="secondary"
+                    outlined
+                    :label="t('rotinaDoHotel.atrasadas.ver')"
+                    :aria-label="t('rotinaDoHotel.atrasadas.verDe', { nome: hospede.pacienteNome })"
+                    @click="abrirAtrasadas(hospede)"
+                  />
+                </p>
               </li>
             </ul>
             <p v-else class="pr__nota">{{ t('rotinaDoHotel.hospedes.vazio') }}</p>
@@ -597,16 +705,23 @@ function metaDoHospede(hospede: HospedeDaPrancheta) {
       </div>
     </div>
 
+    <TarefasAtrasadasGaveta
+      v-model:visible="gavetaDasAtrasadas"
+      :hospede="hospedeDasAtrasadas"
+      :tarefas="tarefasDaGaveta"
+      :pode-marcar="podeMarcar"
+      :ocupada="marcacao.ocupada.value"
+      :atualizando="marcacao.atualizando.value"
+      :hoje="hoje"
+      @feito="marcacao.feito"
+      @nao-feito="marcacao.naoFeito"
+      @fechou="hospedeDasAtrasadas = null"
+    />
     <MarcarTarefaGaveta
       v-model:visible="marcacao.gavetaAberta.value"
       :pedido="marcacao.pedido.value"
-      @marcada="(carregar(), turnoRef?.carregar(), invalidarPendenciasDoPortal())"
-      @recado="
-        (texto, reler) => {
-          marcacao.recado.value = { texto, tom: 'erro' }
-          if (reler) carregar()
-        }
-      "
+      @marcada="marcacao.registradaNaGaveta"
+      @recado="marcacao.recadoDaGaveta"
     />
   </UiPagina>
 </template>
@@ -731,6 +846,73 @@ function metaDoHospede(hospede: HospedeDaPrancheta) {
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 8px;
+}
+
+.pr__coluna {
+  min-width: 0;
+}
+
+.pr__rondas {
+  position: relative;
+  display: grid;
+}
+
+/* A linha do hóspede ganha uma segunda fila, fora do link: as atrasadas e o "Ver". */
+.pr__linha-do-hospede {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+
+.pr__atrasadas {
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding-inline-start: 34px;
+  color: var(--atencao-tinta);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.pr__atrasadas > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.pr__atrasadas--risco {
+  color: var(--risco-tinta);
+}
+
+/*
+ * A ronda que ficou toda resolvida sai de "Para agora" quando a releitura chega: esmaece, e as de
+ * baixo sobem. Só na releitura de uma marcação; nada com o "reduzir movimento".
+ */
+.pr-ronda-move,
+.pr-ronda-leave-active,
+.pr-ronda-enter-active {
+  transition:
+    opacity var(--pj-tempo-medio, 200ms) ease-out,
+    transform var(--pj-tempo-medio, 200ms) ease-out;
+}
+
+.pr-ronda-leave-active {
+  position: absolute;
+  inset-inline: 0;
+}
+
+.pr-ronda-leave-to,
+.pr-ronda-enter-from {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pr-ronda-move,
+  .pr-ronda-leave-active,
+  .pr-ronda-enter-active {
+    transition: none;
+  }
 }
 
 .pr__parada {

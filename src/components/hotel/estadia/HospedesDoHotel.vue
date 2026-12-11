@@ -1,94 +1,247 @@
 <script setup lang="ts">
 /**
- * Quem está na casa pela API (E7-04a, guia e7 27): o animal, a baia, a entrada e a saída prevista,
- * a adaptação e os alertas (passou da saída, estressado, medicação, tarefas atrasadas), com o tom
- * da API (o que pede atenção primeiro). A linha abre a estadia.
+ * Quem está na casa pela API (E7-04a, guia e7 27), em cartões (teste do Luís, 10/12/2026): é a
+ * primeira aba do Hoje e onde o menu "Hoje" abre (item 8.7).
  *
- * O hóspede com boletim do dia esperando a casa (`boletimRetido`, N39, o mesmo critério do selo de
- * boletins retidos do menu) ganha a marca "Boletim esperando"; os outros, não.
+ * Três leituras ao mesmo tempo, e os cartões só aparecem quando todas voltam (o esqueleto segura
+ * a tela até lá, para nada pular de lugar):
+ *
+ * - **Os hóspedes** (`GET /hospedes`): o animal, a acomodação, a entrada, a saída, a adaptação e o
+ *   boletim esperando a casa (N39).
+ * - **A prancheta** das próximas horas: as tarefas atrasadas **pelo nome**, por hóspede (item 0.0,
+ *   "o usuário não sabe quais são"), a internação e a rotina parada. Sem ela, o cartão mostra só a
+ *   conta que a lista traz e leva à Rotina.
+ * - **O turno** (com `hotel.rotina`): as ocorrências graves sem contato com o responsável.
+ *
+ * O "Ver" das atrasadas abre a gaveta delas, com o "Feito" e o "Não feito" ali mesmo; a marcação
+ * segue o padrão das telas (o botão gira e a lista fica "Atualizando" até a prancheta se reler, e
+ * o aviso vem no pé da gaveta, sem tapar o X). Enquanto a gaveta está aberta, os cartões não trocam
+ * de lugar; ao fechar, quem ficou em dia desce, com um movimento curto que mostra a troca.
  */
 import Button from 'primevue/button'
+import Skeleton from 'primevue/skeleton'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RouterLink } from 'vue-router'
 
 import { lerErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
-import { iniciais } from '@/components/cadastro/useRotulosDoCadastro'
-import { useRotulosDasReservas } from '@/components/hotel/reservas/useRotulosDasReservas'
+import MarcarTarefaGaveta from '@/components/hotel/rotina/MarcarTarefaGaveta.vue'
+import {
+  atrasadasPorHospede,
+  comTarefaTrocada,
+  diaDaParede,
+  lerComUmaEspera,
+  paredeAgora,
+} from '@/components/hotel/rotina/rotina-do-hotel'
+import TarefasAtrasadasGaveta, {
+  type HospedeDasAtrasadas,
+} from '@/components/hotel/rotina/TarefasAtrasadasGaveta.vue'
+import { useMarcacaoDaTarefa } from '@/components/hotel/rotina/useMarcacaoDaTarefa'
 import UiPagina from '@/components/ui/UiPagina.vue'
 import type { PassoDoGuia } from '@/components/ui/UiPassos.vue'
 import UiVazioIlustrado from '@/components/ui/UiVazioIlustrado.vue'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
-import PetAvatar from '@/features/hotel/components/base/PetAvatar.vue'
+import { invalidarPendenciasDoPortal } from '@/composables/usePendenciasDoPortal'
 import { listarHospedes, type Hospede } from '@/service/parceiro/hotel-estadia-service'
-import { ESPECIE_DO_AVATAR } from '@/utils/parceiro/acesso-na-lista'
+import {
+  lerPrancheta,
+  lerTurnoAtual,
+  type Prancheta,
+  type TarefaDaPrancheta,
+} from '@/service/parceiro/hotel-rotina-service'
+
+import CartaoDoHospede from './CartaoDoHospede.vue'
 
 const { t } = useI18n()
-const rotulos = useRotulosDasReservas()
 const { store, parceiroQuery } = useParceiroPortal()
 
 /* Reservar e fazer o check-in: o balcão do hotel (`hotel.reserva`), com o Hotel para escrever. */
-const reserva = computed(
-  () => Boolean(store.modulo('HOTEL')?.podeEscrever) && store.temPermissao('hotel.reserva'),
-)
+const escreve = computed(() => Boolean(store.modulo('HOTEL')?.podeEscrever))
+const reserva = computed(() => escreve.value && store.temPermissao('hotel.reserva'))
+const daRotina = computed(() => store.temPermissao('hotel.rotina'))
+/* Marcar a prancheta: quem cuida da rotina, com o Hotel para escrever (a ficha a API confere). */
+const podeMarcar = computed(() => escreve.value && daRotina.value)
 
 const hospedes = ref<Hospede[]>([])
 const cursor = ref<string | null>(null)
+const carregado = ref(false)
 const carregando = ref(false)
+const carregandoMais = ref(false)
 const erro = ref('')
 
-async function carregar(mais = false) {
+const prancheta = ref<Prancheta | null>(null)
+/** As ocorrências graves sem contato, por estadia (do turno). */
+const ocorrencias = ref(new Map<string, number>())
+
+/** O dia e a hora da casa: o relógio da prancheta; antes dela, o offset das datas da lista. */
+const parede = computed(() =>
+  prancheta.value
+    ? { dia: diaDaParede(prancheta.value.agora), hora: prancheta.value.agora.slice(11, 16) }
+    : paredeAgora(hospedes.value[0]?.saidaPrevista, Date.now()),
+)
+
+/**
+ * Só as atrasadas: a prancheta traz sempre as pendentes atrasadas de antes do recorte (até 7 dias),
+ * então o recorte da última hora do dia (`de: 23:00`) devolve todas elas e quase nada mais, sem
+ * depender do relógio do aparelho bater com o da casa. Falhou, o cartão fica com a conta da lista.
+ */
+const RECORTE_DAS_ATRASADAS = { de: '23:00' } as const
+
+async function lerAsAtrasadas() {
+  try {
+    prancheta.value = await lerComUmaEspera(() =>
+      lerPrancheta(RECORTE_DAS_ATRASADAS, parceiroQuery()),
+    )
+    return true
+  } catch {
+    return false
+  }
+}
+
+async function lerAsOcorrencias() {
+  if (!daRotina.value) return
+  try {
+    const turno = await lerComUmaEspera(() => lerTurnoAtual(parceiroQuery()))
+    const porEstadia = new Map<string, number>()
+    for (const ocorrencia of turno.ocorrenciasSemContato)
+      porEstadia.set(ocorrencia.hospedagemId, (porEstadia.get(ocorrencia.hospedagemId) ?? 0) + 1)
+    ocorrencias.value = porEstadia
+  } catch {
+    /* sem o turno, o cartão fica sem a linha da ocorrência (a estadia mostra) */
+  }
+}
+
+async function carregar() {
   carregando.value = true
   erro.value = ''
   try {
-    const pagina = await listarHospedes(mais ? cursor.value : null, parceiroQuery())
-    hospedes.value = mais ? [...hospedes.value, ...pagina.hospedes] : pagina.hospedes
+    const [pagina] = await Promise.all([
+      listarHospedes(null, parceiroQuery()),
+      lerAsAtrasadas(),
+      lerAsOcorrencias(),
+    ])
+    hospedes.value = pagina.hospedes
     cursor.value = pagina.proximoCursor
   } catch (err) {
     erro.value = lerErroDoCadastro(err, t('estadiaDoHotel.hospedes.erro')).mensagem
   } finally {
     carregando.value = false
+    carregado.value = true
+  }
+}
+
+async function verMais() {
+  carregandoMais.value = true
+  try {
+    const pagina = await listarHospedes(cursor.value, parceiroQuery())
+    hospedes.value = [...hospedes.value, ...pagina.hospedes]
+    cursor.value = pagina.proximoCursor
+  } catch (err) {
+    erro.value = lerErroDoCadastro(err, t('estadiaDoHotel.hospedes.erro')).mensagem
+  } finally {
+    carregandoMais.value = false
   }
 }
 
 onMounted(() => void carregar())
 
-const ORDEM = { RISCO: 0, ATENCAO: 1, OK: 2 } as const
+/* ----------------------------------------------------------------------------- os cartões */
+
+const porId = computed(
+  () => new Map((prancheta.value?.hospedes ?? []).map((h) => [h.hospedagemId, h])),
+)
+const atrasadas = computed(() =>
+  prancheta.value ? atrasadasPorHospede(prancheta.value.rondas) : null,
+)
 /*
- * O selo de boletins retidos do menu traz para cá (N39: não há lista de boletins da casa): no mesmo
- * tom, quem tem boletim esperando vem antes, com a marca na linha.
+ * Com o atraso cortado (mais de 500), a lista da prancheta não é inteira: o cartão fica com a
+ * conta da lista e leva à Rotina.
  */
-const ordenados = computed(() =>
-  [...hospedes.value].sort(
-    (a, b) => ORDEM[a.tom] - ORDEM[b.tom] || Number(b.boletimRetido) - Number(a.boletimRetido),
-  ),
+const atrasadasConfiaveis = computed(() =>
+  prancheta.value?.atrasoTruncado ? null : atrasadas.value,
 )
 
+function atrasadasDe(hospede: Hospede): TarefaDaPrancheta[] | null {
+  const mapa = atrasadasConfiaveis.value
+  return mapa ? (mapa.get(hospede.hospedagemId) ?? []) : null
+}
+
+/** Do mais urgente para o mais calmo; no mesmo peso, a ordem da API (quem entrou primeiro). */
+function peso(hospede: Hospede) {
+  const lista = atrasadasDe(hospede)
+  if (ocorrencias.value.get(hospede.hospedagemId)) return 0
+  if (lista?.some((tarefa) => tarefa.kind === 'MEDICACAO')) return 1
+  if (porId.value.get(hospede.hospedagemId)?.alertas.includes('ROTINA_PARADA_SAIDA_VENCIDA'))
+    return 1
+  if (hospede.atrasado) return 2
+  if (lista ? lista.length : (hospede.tarefas?.atrasadas ?? 0) > 0) return 3
+  if (hospede.boletimRetido) return 4
+  if (hospede.adaptacao === 'ESTRESSADO') return 5
+  return 6
+}
+
+/*
+ * A ordem congela enquanto a gaveta das atrasadas está aberta: o cartão não foge de baixo de quem
+ * está marcando. Ao fechar, a lista se reordena (com o movimento curto da grade).
+ */
+const ordemCongelada = ref<string[] | null>(null)
+
+const ordenados = computed(() => {
+  const congelada = ordemCongelada.value
+  if (congelada) {
+    const posicao = new Map(congelada.map((id, indice) => [id, indice]))
+    return [...hospedes.value].sort(
+      (a, b) =>
+        (posicao.get(a.hospedagemId) ?? Number.MAX_SAFE_INTEGER) -
+        (posicao.get(b.hospedagemId) ?? Number.MAX_SAFE_INTEGER),
+    )
+  }
+  return hospedes.value
+    .map((hospede, indice) => ({ hospede, indice, peso: peso(hospede) }))
+    .sort((a, b) => a.peso - b.peso || a.indice - b.indice)
+    .map(({ hospede }) => hospede)
+})
+
 const resumo = computed(() =>
-  carregando.value && !hospedes.value.length
+  !carregado.value || carregando.value
     ? ''
     : t('estadiaDoHotel.hospedes.resumo', { n: hospedes.value.length }, hospedes.value.length),
 )
 
-function meta(h: Hospede) {
-  return [
-    h.acomodacaoNome,
-    rotulos.especie(h.especie),
-    t('estadiaDoHotel.hospedes.saida', { quando: rotulos.quando(h.saidaPrevista) }),
-    t(`estadiaDoHotel.adaptacao.${h.adaptacao}`),
-    h.tarefas?.atrasadas
-      ? t(
-          'estadiaDoHotel.hospedes.tarefasAtrasadas',
-          { n: h.tarefas.atrasadas },
-          h.tarefas.atrasadas,
-        )
-      : '',
-  ]
-    .filter(Boolean)
-    .join(' · ')
+/* --------------------------------------------------------------------- a gaveta das atrasadas */
+
+const hospedeDasAtrasadas = ref<HospedeDasAtrasadas | null>(null)
+const gavetaDasAtrasadas = ref(false)
+
+function verAtrasadas(hospede: Hospede) {
+  ordemCongelada.value = ordenados.value.map((h) => h.hospedagemId)
+  hospedeDasAtrasadas.value = {
+    hospedagemId: hospede.hospedagemId,
+    pacienteNome: hospede.pacienteNome,
+    acomodacaoNome: hospede.acomodacaoNome,
+  }
+  gavetaDasAtrasadas.value = true
 }
 
-const TOM = { RISCO: 'ui-selo--risco', ATENCAO: 'ui-selo--atencao', OK: '' } as const
+function fechouAsAtrasadas() {
+  hospedeDasAtrasadas.value = null
+  ordemCongelada.value = null
+}
+
+const tarefasDaGaveta = computed(() =>
+  hospedeDasAtrasadas.value
+    ? (atrasadas.value?.get(hospedeDasAtrasadas.value.hospedagemId) ?? [])
+    : [],
+)
+
+const marcacao = useMarcacaoDaTarefa(async (tarefa) => {
+  const releu = await lerAsAtrasadas()
+  /* Não releu: a tarefa muda pelo que a API devolveu (a gaveta não volta a oferecer o "Feito"). */
+  if (!releu && tarefa && prancheta.value)
+    prancheta.value = comTarefaTrocada(prancheta.value, tarefa)
+  invalidarPendenciasDoPortal()
+})
+
+/* ------------------------------------------------------------------------------- o vazio */
 
 /*
  * O vazio que ensina (o desenho de Acessos, 17/11/2026): ninguém na casa, como um hóspede chega
@@ -130,42 +283,65 @@ const passosDoHospede = computed<PassoDoGuia[]>(() => {
 <template>
   <UiPagina :titulo="t('estadiaDoHotel.hospedes.titulo')" :resumo="resumo" icone="ph ph-heart">
     <div class="hh">
-      <p v-if="erro" class="hh__erro" role="alert">{{ erro }}</p>
-      <section
-        v-if="ordenados.length || carregando"
-        class="ui-folha ui-lista"
-        :aria-busy="carregando"
+      <p v-if="erro" class="ui-folha hh__erro" role="alert">
+        <i class="ph ph-warning-circle" aria-hidden="true" />
+        <span>{{ erro }}</span>
+        <Button
+          type="button"
+          size="small"
+          severity="secondary"
+          outlined
+          :label="t('rotinaDoHotel.prancheta.tentarDeNovo')"
+          :loading="carregando"
+          @click="carregar"
+        />
+      </p>
+
+      <!-- A primeira leitura: cartões em cinza, no mesmo desenho, até as três leituras voltarem. -->
+      <ul
+        v-if="!carregado || (carregando && !hospedes.length)"
+        class="hh__grade"
+        aria-busy="true"
+        :aria-label="t('estadiaDoHotel.hospedes.carregando')"
       >
-        <ul v-if="ordenados.length" class="ui-lista">
-          <li v-for="h in ordenados" :key="h.hospedagemId">
-            <RouterLink :to="`/hotel/hospedagem/${h.hospedagemId}`" class="ui-linha hh__linha">
-              <PetAvatar
-                :nome="h.pacienteNome"
-                :iniciais="iniciais(h.pacienteNome)"
-                :especie="ESPECIE_DO_AVATAR[h.especie] ?? null"
-                :foto-url="h.fotoUrl"
-                tamanho="md"
-              />
-              <span class="ui-linha__texto">
-                <span class="hh__nome">
-                  <strong class="ui-linha__titulo">{{ h.pacienteNome }}</strong>
-                  <span v-for="a in h.alertas" :key="a" class="ui-selo" :class="TOM[h.tom]">{{
-                    t(`estadiaDoHotel.alerta.${a}`)
-                  }}</span>
-                  <span
-                    v-if="h.boletimRetido"
-                    class="ui-selo ui-selo--risco"
-                    :title="t('estadiaDoHotel.hospedes.boletimRetidoDica')"
-                    >{{ t('estadiaDoHotel.hospedes.boletimRetido') }}</span
-                  >
-                </span>
-                <span class="ui-linha__meta">{{ meta(h) }}</span>
-              </span>
-              <i class="ph ph-caret-right ui-linha__fim" aria-hidden="true" />
-            </RouterLink>
-          </li>
-        </ul>
-      </section>
+        <li v-for="n in 6" :key="n" class="hh__esqueleto">
+          <span class="hh__esqueleto-quem">
+            <Skeleton shape="circle" size="3.25rem" />
+            <span class="hh__esqueleto-titulos">
+              <Skeleton :width="n % 2 ? '7rem' : '5.5rem'" height="1.05rem" />
+              <Skeleton width="9rem" height="0.8rem" />
+            </span>
+          </span>
+          <span class="hh__esqueleto-fatos">
+            <Skeleton width="6rem" height="2.1rem" />
+            <Skeleton width="6rem" height="2.1rem" />
+          </span>
+          <Skeleton :width="n % 3 ? '80%' : '60%'" height="0.9rem" />
+        </li>
+      </ul>
+
+      <TransitionGroup
+        v-else-if="ordenados.length"
+        tag="ul"
+        name="hh-cartao"
+        class="hh__grade"
+        :aria-label="t('estadiaDoHotel.hospedes.titulo')"
+      >
+        <CartaoDoHospede
+          v-for="hospede in ordenados"
+          :key="hospede.hospedagemId"
+          :hospede="hospede"
+          :hoje="parede.dia"
+          :atrasadas="atrasadasDe(hospede)"
+          :ocorrencias="ocorrencias.get(hospede.hospedagemId) ?? 0"
+          :na-internacao="porId.get(hospede.hospedagemId)?.naInternacao ?? false"
+          :rotina-parada="
+            porId.get(hospede.hospedagemId)?.alertas.includes('ROTINA_PARADA_SAIDA_VENCIDA') ??
+            false
+          "
+          @ver-atrasadas="verAtrasadas(hospede)"
+        />
+      </TransitionGroup>
 
       <UiVazioIlustrado
         v-else-if="!erro"
@@ -175,17 +351,37 @@ const passosDoHospede = computed<PassoDoGuia[]>(() => {
         :guia-titulo="t('estadiaDoHotel.hospedes.guia.titulo')"
         :passos="passosDoHospede"
       />
+
       <Button
-        v-if="cursor"
+        v-if="cursor && carregado"
         type="button"
         severity="secondary"
         outlined
         class="hh__mais"
         :label="t('reservasDoHotel.lista.verMais')"
-        :loading="carregando"
-        @click="carregar(true)"
+        :loading="carregandoMais"
+        @click="verMais"
       />
     </div>
+
+    <TarefasAtrasadasGaveta
+      v-model:visible="gavetaDasAtrasadas"
+      :hospede="hospedeDasAtrasadas"
+      :tarefas="tarefasDaGaveta"
+      :pode-marcar="podeMarcar"
+      :ocupada="marcacao.ocupada.value"
+      :atualizando="marcacao.atualizando.value"
+      :hoje="parede.dia"
+      @feito="marcacao.feito"
+      @nao-feito="marcacao.naoFeito"
+      @fechou="fechouAsAtrasadas"
+    />
+    <MarcarTarefaGaveta
+      v-model:visible="marcacao.gavetaAberta.value"
+      :pedido="marcacao.pedido.value"
+      @marcada="marcacao.registradaNaGaveta"
+      @recado="marcacao.recadoDaGaveta"
+    />
   </UiPagina>
 </template>
 
@@ -196,24 +392,72 @@ const passosDoHospede = computed<PassoDoGuia[]>(() => {
 }
 
 .hh__erro {
-  margin: 0;
-  color: var(--risco-tinta);
-  font-size: 13.5px;
-}
-
-.hh__linha {
-  color: inherit;
-  text-decoration: none;
-}
-
-.hh__nome {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 14px 20px;
+  color: var(--risco-tinta);
+  font-size: 14px;
+}
+
+.hh__erro > span {
+  flex: 1;
+  min-width: 12rem;
+}
+
+/*
+ * A grade dos cartões: três colunas a 1440, duas a 1024, uma no estreito. A altura vem do conteúdo
+ * de cada fila; o cartão mais baixo fica com a sobra embaixo, nunca no meio.
+ */
+.hh__grade {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19.5rem), 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hh__esqueleto {
+  display: grid;
+  gap: 16px;
+  padding: 16px 18px 18px 20px;
+  border-radius: 20px;
+  background: var(--app-veu, var(--superficie-2));
+  pointer-events: none;
+}
+
+.hh__esqueleto-quem {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.hh__esqueleto-titulos {
+  display: grid;
   gap: 8px;
+}
+
+.hh__esqueleto-fatos {
+  display: flex;
+  gap: 24px;
 }
 
 .hh__mais {
   justify-self: start;
+}
+
+/* Ao fechar a gaveta, quem ficou em dia troca de lugar: um deslize curto mostra para onde foi. */
+.hh-cartao-move {
+  transition: transform var(--pj-tempo-medio, 200ms) ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hh-cartao-move {
+    transition: none;
+  }
 }
 </style>

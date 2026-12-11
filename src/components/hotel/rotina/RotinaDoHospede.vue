@@ -6,13 +6,24 @@
  * sugestão e só grava o que for aprovado.
  *
  * Ler é de quem lê a casa; ajustar, revogar e a proposta, de quem cuida da rotina.
+ *
+ * O padrão de resposta (teste do Luís, 10/12/2026): ajustar e aprovar devolvem a rotina nova, que
+ * entra na hora; "Voltar à da casa" gira e deixa a lista "Atualizando" até ela se reler. O aviso
+ * (toast) diz o que foi feito ou o erro. Antes da primeira leitura, esqueleto.
+ *
+ * Sem nada ligado e sem ajuste (item 8.5 do mesmo teste), no lugar de quatro "Desligado", uma linha
+ * só diz que não há tarefa de rotina para o hóspede; os botões do título ajustam ou abrem a proposta.
  */
 import Button from 'primevue/button'
+import { useToast } from 'primevue/usetoast'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { lerErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
+import VazioDaSecao from '@/components/hotel/estadia/VazioDaSecao.vue'
 import { useRotulosDasReservas } from '@/components/hotel/reservas/useRotulosDasReservas'
+import UiAtualizando from '@/components/ui/UiAtualizando.vue'
+import UiLinhasCarregando from '@/components/ui/UiLinhasCarregando.vue'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import {
   KINDS_DA_CASA,
@@ -26,30 +37,40 @@ import {
 import AjusteGaveta from './AjusteGaveta.vue'
 import PropostaGaveta from './PropostaGaveta.vue'
 
-const props = defineProps<{ hospedagemId: string; podeEscrever: boolean }>()
+const props = defineProps<{ hospedagemId: string; paciente: string; podeEscrever: boolean }>()
 
 const { t } = useI18n()
 const rotulos = useRotulosDasReservas()
 const { parceiroQuery } = useParceiroPortal()
+const toast = useToast()
 
 const rotina = ref<AjustesDoHospede | null>(null)
 const erro = ref('')
-const recado = ref('')
+const carregando = ref(false)
 const revogando = ref<string | null>(null)
 
+/** Lê a rotina do hóspede; devolve se leu. */
 async function carregar() {
+  carregando.value = true
   try {
     rotina.value = await lerAjustes(props.hospedagemId, parceiroQuery())
     erro.value = ''
+    return true
   } catch (err) {
     erro.value = lerErroDoCadastro(err, t('rotinaDoHotel.ajuste.erroAoCarregar')).mensagem
+    return false
+  } finally {
+    carregando.value = false
   }
 }
 
 onMounted(() => void carregar())
 watch(
   () => props.hospedagemId,
-  () => void carregar(),
+  () => {
+    rotina.value = null
+    void carregar()
+  },
 )
 
 type LinhaDaRotina = {
@@ -73,6 +94,14 @@ const linhas = computed<LinhaDaRotina[]>(() =>
   }),
 )
 
+/** Nada ligado e nenhum ajuste: a rotina deste hóspede não gera tarefa nenhuma. */
+const semRotina = computed(
+  () =>
+    Boolean(rotina.value) &&
+    !rotina.value?.ajustes.length &&
+    linhas.value.every((linha) => !linha.ativo || !linha.horarios.length),
+)
+
 function valor(linha: LinhaDaRotina) {
   if (linha.ajuste?.acao === 'SUSPENDE') return t('rotinaDoHotel.ajuste.suspenso')
   if (!linha.ativo || !linha.horarios.length) return t('rotinaDoHotel.casa.desligado')
@@ -91,15 +120,24 @@ function deQuem(ajuste: Ajuste) {
     .join(' · ')
 }
 
+/** O botão gira e a lista fica "Atualizando" da chamada até a rotina se reler. */
 async function revogar(ajuste: Ajuste) {
+  if (revogando.value) return
   revogando.value = ajuste.id
-  erro.value = ''
   try {
     await revogarAjuste(props.hospedagemId, ajuste.id, parceiroQuery())
-    recado.value = t('rotinaDoHotel.ajuste.revogado')
-    await carregar()
+    const releu = await carregar()
+    toast.add(
+      releu
+        ? { severity: 'success', summary: t('rotinaDoHotel.ajuste.revogado'), life: 3000 }
+        : { severity: 'warn', summary: t('rotinaDoHotel.ajuste.naoReleu'), life: 6000 },
+    )
   } catch (err) {
-    erro.value = lerErroDoCadastro(err, t('rotinaDoHotel.ajuste.erro')).mensagem
+    toast.add({
+      severity: 'error',
+      summary: lerErroDoCadastro(err, t('rotinaDoHotel.ajuste.erro')).mensagem,
+      life: 6000,
+    })
   } finally {
     revogando.value = null
   }
@@ -113,13 +151,18 @@ const horariosEscolhidos = ref<string[]>([])
 function ajustar(linha: LinhaDaRotina | null) {
   kindEscolhido.value = linha?.kind ?? null
   horariosEscolhidos.value = linha?.horarios ?? []
-  recado.value = ''
   ajusteAberto.value = true
 }
 
+/** A rotina nova vem na resposta: entra na hora, com o aviso. */
 function salvo(nova: AjustesDoHospede, texto = '') {
   rotina.value = nova
-  recado.value = texto || t('rotinaDoHotel.ajuste.salvo')
+  erro.value = ''
+  toast.add({
+    severity: 'success',
+    summary: texto || t('rotinaDoHotel.ajuste.salvo'),
+    life: 3000,
+  })
 }
 </script>
 
@@ -151,54 +194,77 @@ function salvo(nova: AjustesDoHospede, texto = '') {
       </span>
     </header>
 
-    <p v-if="recado" class="eg__aviso rh__nota" role="status">
-      <i class="ph ph-check-circle" aria-hidden="true" />
-      <span>{{ recado }}</span>
-    </p>
     <p v-if="erro" class="eg__erro rh__nota" role="alert">
       <i class="ph ph-warning-circle" aria-hidden="true" />
       <span>{{ erro }}</span>
+      <Button
+        type="button"
+        size="small"
+        severity="secondary"
+        outlined
+        :label="t('common.tryAgain')"
+        :loading="carregando"
+        @click="carregar"
+      />
     </p>
 
-    <ul v-if="rotina" class="ui-lista">
-      <li v-for="linha in linhas" :key="linha.kind" class="ui-linha">
-        <span class="ui-linha__texto">
-          <strong class="ui-linha__titulo rh__nome">
-            {{ t(`rotinaDoHotel.kind.${linha.kind}`) }}
-            <span v-if="linha.ajuste" class="ui-selo ui-selo--lugar">{{
-              t('rotinaDoHotel.ajuste.proprio')
+    <UiLinhasCarregando
+      v-if="!rotina && !erro"
+      :linhas="4"
+      :com-acao="podeEscrever"
+      :rotulo="t('rotinaDoHotel.ajuste.carregando')"
+    />
+    <UiAtualizando
+      v-else-if="rotina"
+      :ativo="Boolean(revogando)"
+      :rotulo="t('rotinaDoHotel.ajuste.atualizando')"
+    >
+      <VazioDaSecao
+        v-if="semRotina"
+        icone="ph ph-timer"
+        :frase="t('rotinaDoHotel.ajuste.vazioFrase', { nome: paciente })"
+        :chamada="podeEscrever ? t('rotinaDoHotel.ajuste.vazioChamada', { nome: paciente }) : ''"
+      />
+      <ul v-else class="ui-lista">
+        <li v-for="linha in linhas" :key="linha.kind" class="ui-linha">
+          <span class="ui-linha__texto">
+            <strong class="ui-linha__titulo rh__nome">
+              {{ t(`rotinaDoHotel.kind.${linha.kind}`) }}
+              <span v-if="linha.ajuste" class="ui-selo ui-selo--lugar">{{
+                t('rotinaDoHotel.ajuste.proprio')
+              }}</span>
+            </strong>
+            <span class="ui-linha__meta rh__valor">{{ valor(linha) }}</span>
+            <span v-if="linha.ajuste" class="ui-linha__meta">{{ deQuem(linha.ajuste) }}</span>
+            <span v-else-if="linha.passeio && linha.ativo" class="ui-linha__meta">{{
+              t('rotinaDoHotel.casa.sobre.PASSEIO')
             }}</span>
-          </strong>
-          <span class="ui-linha__meta rh__valor">{{ valor(linha) }}</span>
-          <span v-if="linha.ajuste" class="ui-linha__meta">{{ deQuem(linha.ajuste) }}</span>
-          <span v-else-if="linha.passeio && linha.ativo" class="ui-linha__meta">{{
-            t('rotinaDoHotel.casa.sobre.PASSEIO')
-          }}</span>
-        </span>
-        <span v-if="podeEscrever" class="ui-linha__fim rh__acoes">
-          <Button
-            v-if="linha.ajuste"
-            type="button"
-            size="small"
-            severity="secondary"
-            outlined
-            :label="t('rotinaDoHotel.ajuste.voltar')"
-            :loading="revogando === linha.ajuste.id"
-            @click="revogar(linha.ajuste)"
-          />
-          <Button
-            type="button"
-            size="small"
-            severity="secondary"
-            outlined
-            icon="ph ph-pencil-simple"
-            :aria-label="t('rotinaDoHotel.ajuste.titulo')"
-            :title="t('rotinaDoHotel.ajuste.titulo')"
-            @click="ajustar(linha)"
-          />
-        </span>
-      </li>
-    </ul>
+          </span>
+          <span v-if="podeEscrever" class="ui-linha__fim rh__acoes">
+            <Button
+              v-if="linha.ajuste"
+              type="button"
+              size="small"
+              severity="secondary"
+              outlined
+              :label="t('rotinaDoHotel.ajuste.voltar')"
+              :loading="revogando === linha.ajuste.id"
+              @click="revogar(linha.ajuste)"
+            />
+            <Button
+              type="button"
+              size="small"
+              severity="secondary"
+              outlined
+              icon="ph ph-pencil-simple"
+              :aria-label="t('rotinaDoHotel.ajuste.titulo')"
+              :title="t('rotinaDoHotel.ajuste.titulo')"
+              @click="ajustar(linha)"
+            />
+          </span>
+        </li>
+      </ul>
+    </UiAtualizando>
 
     <AjusteGaveta
       v-model:visible="ajusteAberto"

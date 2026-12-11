@@ -7,14 +7,21 @@
  * Na GRAVE ainda sem contato: "Registrar a ligação" (o telefone só depois de um toque, lá dentro),
  * o "sem resposta" do gestor e, antes da primeira tentativa, o "rebaixar" do gestor. As leves e
  * moderadas também aparecem no diário (uma fonte por fato).
+ *
+ * O padrão de resposta (teste do Luís, 10/12/2026): a gaveta gira até a API responder; a ocorrência
+ * que a API devolve entra na lista na hora (o estado novo junto com o fim do carregando), o aviso
+ * (toast) diz o que foi feito, e a lista se relê por baixo, "Atualizando", para pegar o resto.
  */
 import Button from 'primevue/button'
+import { useToast } from 'primevue/usetoast'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { lerErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
+import VazioDaSecao from '@/components/hotel/estadia/VazioDaSecao.vue'
 import { useRotulosDasReservas } from '@/components/hotel/reservas/useRotulosDasReservas'
-import UiVazioIlustrado from '@/components/ui/UiVazioIlustrado.vue'
+import UiAtualizando from '@/components/ui/UiAtualizando.vue'
+import UiLinhasCarregando from '@/components/ui/UiLinhasCarregando.vue'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import { invalidarPendenciasDoPortal } from '@/composables/usePendenciasDoPortal'
 import {
@@ -30,17 +37,19 @@ import OcorrenciaGaveta from './OcorrenciaGaveta.vue'
 import { ocorrenciasNaOrdem, pedeLigacao, podeRebaixarGrave } from './rotina-do-hotel'
 import SemRespostaGaveta from './SemRespostaGaveta.vue'
 
-const props = defineProps<{ hospedagemId: string; podeEscrever: boolean }>()
+const props = defineProps<{ hospedagemId: string; paciente: string; podeEscrever: boolean }>()
 const emit = defineEmits<{ mudou: [] }>()
 
 const { t } = useI18n()
 const rotulos = useRotulosDasReservas()
 const { store, parceiroQuery } = useParceiroPortal()
+const toast = useToast()
 
 const ocorrencias = ref<Ocorrencia[]>([])
 const carregado = ref(false)
+const carregando = ref(false)
+const atualizando = ref(false)
 const erro = ref('')
-const recado = ref('')
 const profissionais = ref<Profissional[]>([])
 /**
  * O telefone já lido de cada ocorrência, só na memória desta tela: visto, fica até a ligação ser
@@ -48,14 +57,19 @@ const profissionais = ref<Profissional[]>([])
  */
 const telefones = ref(new Map<string, ContatoDoResponsavel>())
 
+/** Lê as ocorrências; devolve se leu. */
 async function carregar() {
+  carregando.value = true
   try {
     ocorrencias.value = await listarOcorrencias(props.hospedagemId, parceiroQuery())
     erro.value = ''
+    return true
   } catch (err) {
     erro.value = lerErroDoCadastro(err, t('rotinaDoHotel.ocorrencia.erroAoCarregar')).mensagem
+    return false
   } finally {
     carregado.value = true
+    carregando.value = false
   }
 }
 
@@ -72,6 +86,7 @@ watch(
   () => props.hospedagemId,
   () => {
     telefones.value = new Map()
+    carregado.value = false
     void carregar()
   },
 )
@@ -138,7 +153,6 @@ const telefoneDaEscolhida = computed({
 
 function abrir(item: Ocorrencia, qual: 'ligacao' | 'semResposta' | 'gravidade') {
   escolhida.value = item
-  recado.value = ''
   if (qual === 'ligacao') ligacaoAberta.value = true
   if (qual === 'semResposta') semRespostaAberta.value = true
   if (qual === 'gravidade') gravidadeAberta.value = true
@@ -149,18 +163,32 @@ function podeMudarGravidade(item: Ocorrencia) {
   return gestor.value && podeRebaixarGrave(item)
 }
 
-function mudou(texto = '') {
-  recado.value = texto
+/**
+ * A gaveta gravou: a ocorrência devolvida entra na lista na hora, o aviso vem, e a lista se relê
+ * "Atualizando" (a passagem, o boletim e o diário da estadia também se releem).
+ */
+async function mudou(salva: Ocorrencia, texto: string, grave = false) {
+  const outras = ocorrencias.value.filter((item) => item.id !== salva.id)
+  ocorrencias.value = [salva, ...outras]
+  toast.add({ severity: grave ? 'warn' : 'success', summary: texto, life: grave ? 8000 : 3000 })
   invalidarPendenciasDoPortal()
-  void carregar()
   emit('mudou')
+  atualizando.value = true
+  try {
+    await carregar()
+  } finally {
+    atualizando.value = false
+  }
 }
 
 function registrada(item: Ocorrencia) {
-  mudou(
-    item.gravidade === 'GRAVE'
+  const grave = item.gravidade === 'GRAVE'
+  void mudou(
+    item,
+    grave
       ? t('rotinaDoHotel.ocorrencia.registradaGrave')
       : t('rotinaDoHotel.ocorrencia.registrada'),
+    grave,
   )
 }
 </script>
@@ -189,98 +217,109 @@ function registrada(item: Ocorrencia) {
       />
     </header>
 
-    <p v-if="recado" class="eg__aviso oe__nota" role="status">
-      <i class="ph ph-check-circle" aria-hidden="true" />
-      <span>{{ recado }}</span>
-    </p>
     <p v-if="erro" class="eg__erro oe__nota" role="alert">
       <i class="ph ph-warning-circle" aria-hidden="true" />
       <span>{{ erro }}</span>
+      <Button
+        type="button"
+        size="small"
+        severity="secondary"
+        outlined
+        :label="t('common.tryAgain')"
+        :loading="carregando"
+        @click="carregar"
+      />
     </p>
 
-    <ul v-if="lista.length" class="ui-lista">
-      <li
-        v-for="item in lista"
-        :key="item.id"
-        class="ui-linha oe__item"
-        :class="{
-          'ui-marca ui-marca--risco': item.travaAPassagem,
-          'ui-marca ui-marca--atencao': !item.travaAPassagem && item.semContato,
-        }"
-      >
-        <span class="ui-linha__texto">
-          <strong class="ui-linha__titulo oe__nome">
-            {{ t(`rotinaDoHotel.ocorrencia.kind.${item.kind}`) }}
-            <span class="ui-selo" :class="`ui-selo--${TOM_DA_GRAVIDADE[item.gravidade]}`">{{
-              t(`rotinaDoHotel.ocorrencia.gravidade.${item.gravidade}`)
-            }}</span>
-            <span
-              v-if="situacao(item)"
-              class="ui-selo"
-              :class="`ui-selo--${situacao(item)!.tom}`"
-              >{{ situacao(item)!.texto }}</span
-            >
-          </strong>
-          <span class="oe__texto">{{ item.descricao }}</span>
-          <span class="ui-linha__meta">{{
-            t('rotinaDoHotel.ocorrencia.condutaFeita', { conduta: item.conduta })
-          }}</span>
-          <span class="ui-linha__meta">{{ meta(item) }}</span>
-          <span v-if="contato(item)" class="ui-linha__meta">{{ contato(item) }}</span>
-          <span
-            v-if="podeEscrever && pedeLigacao(item) && telefones.get(item.id)"
-            class="oe__telefone"
-          >
-            <i class="ph ph-phone" aria-hidden="true" />
-            {{
-              [
-                telefones.get(item.id)!.responsavel.nome,
-                telefones.get(item.id)!.responsavel.telefone ?? '',
-              ]
-                .filter(Boolean)
-                .join(' · ')
-            }}
-          </span>
-          <span v-if="podeEscrever" class="oe__acoes">
-            <Button
-              v-if="pedeLigacao(item)"
-              type="button"
-              size="small"
-              icon="ph ph-phone-call"
-              :label="t('rotinaDoHotel.ligacao.titulo')"
-              @click="abrir(item, 'ligacao')"
-            />
-            <Button
-              v-if="gestor && item.travaAPassagem && item.tentativas > 0"
-              type="button"
-              size="small"
-              severity="secondary"
-              outlined
-              :label="t('rotinaDoHotel.semResposta.titulo')"
-              @click="abrir(item, 'semResposta')"
-            />
-            <Button
-              v-if="podeMudarGravidade(item)"
-              type="button"
-              size="small"
-              severity="secondary"
-              outlined
-              icon="ph ph-arrows-down-up"
-              :aria-label="t('rotinaDoHotel.gravidade.titulo')"
-              :title="t('rotinaDoHotel.gravidade.titulo')"
-              @click="abrir(item, 'gravidade')"
-            />
-          </span>
-        </span>
-      </li>
-    </ul>
-    <UiVazioIlustrado
-      v-else-if="carregado && !erro"
-      aninhado
-      icone="ph ph-warning-diamond"
-      :titulo="t('rotinaDoHotel.ocorrencia.vazio')"
-      :texto="t('rotinaDoHotel.ocorrencia.vazioTexto')"
+    <UiLinhasCarregando
+      v-if="!carregado"
+      :linhas="2"
+      :rotulo="t('rotinaDoHotel.ocorrencia.carregando')"
     />
+    <UiAtualizando v-else :ativo="atualizando" :rotulo="t('rotinaDoHotel.ocorrencia.atualizando')">
+      <ul v-if="lista.length" class="ui-lista">
+        <li
+          v-for="item in lista"
+          :key="item.id"
+          class="ui-linha oe__item"
+          :class="{
+            'ui-marca ui-marca--risco': item.travaAPassagem,
+            'ui-marca ui-marca--atencao': !item.travaAPassagem && item.semContato,
+          }"
+        >
+          <span class="ui-linha__texto">
+            <strong class="ui-linha__titulo oe__nome">
+              {{ t(`rotinaDoHotel.ocorrencia.kind.${item.kind}`) }}
+              <span class="ui-selo" :class="`ui-selo--${TOM_DA_GRAVIDADE[item.gravidade]}`">{{
+                t(`rotinaDoHotel.ocorrencia.gravidade.${item.gravidade}`)
+              }}</span>
+              <span
+                v-if="situacao(item)"
+                class="ui-selo"
+                :class="`ui-selo--${situacao(item)!.tom}`"
+                >{{ situacao(item)!.texto }}</span
+              >
+            </strong>
+            <span class="oe__texto">{{ item.descricao }}</span>
+            <span class="ui-linha__meta">{{
+              t('rotinaDoHotel.ocorrencia.condutaFeita', { conduta: item.conduta })
+            }}</span>
+            <span class="ui-linha__meta">{{ meta(item) }}</span>
+            <span v-if="contato(item)" class="ui-linha__meta">{{ contato(item) }}</span>
+            <span
+              v-if="podeEscrever && pedeLigacao(item) && telefones.get(item.id)"
+              class="oe__telefone"
+            >
+              <i class="ph ph-phone" aria-hidden="true" />
+              {{
+                [
+                  telefones.get(item.id)!.responsavel.nome,
+                  telefones.get(item.id)!.responsavel.telefone ?? '',
+                ]
+                  .filter(Boolean)
+                  .join(' · ')
+              }}
+            </span>
+            <span v-if="podeEscrever" class="oe__acoes">
+              <Button
+                v-if="pedeLigacao(item)"
+                type="button"
+                size="small"
+                icon="ph ph-phone-call"
+                :label="t('rotinaDoHotel.ligacao.titulo')"
+                @click="abrir(item, 'ligacao')"
+              />
+              <Button
+                v-if="gestor && item.travaAPassagem && item.tentativas > 0"
+                type="button"
+                size="small"
+                severity="secondary"
+                outlined
+                :label="t('rotinaDoHotel.semResposta.titulo')"
+                @click="abrir(item, 'semResposta')"
+              />
+              <Button
+                v-if="podeMudarGravidade(item)"
+                type="button"
+                size="small"
+                severity="secondary"
+                outlined
+                icon="ph ph-arrows-down-up"
+                :aria-label="t('rotinaDoHotel.gravidade.titulo')"
+                :title="t('rotinaDoHotel.gravidade.titulo')"
+                @click="abrir(item, 'gravidade')"
+              />
+            </span>
+          </span>
+        </li>
+      </ul>
+      <VazioDaSecao
+        v-else-if="!erro"
+        icone="ph ph-warning-diamond"
+        :frase="t('rotinaDoHotel.ocorrencia.vazioFrase', { nome: paciente })"
+        :chamada="podeEscrever ? t('rotinaDoHotel.ocorrencia.vazioChamada') : ''"
+      />
+    </UiAtualizando>
 
     <OcorrenciaGaveta
       v-model:visible="novaAberta"
@@ -292,19 +331,19 @@ function registrada(item: Ocorrencia) {
       v-model:telefone="telefoneDaEscolhida"
       :ocorrencia="escolhida"
       :profissionais="profissionais"
-      @registrada="mudou(t('rotinaDoHotel.ligacao.registrada'))"
+      @registrada="(salva) => mudou(salva, t('rotinaDoHotel.ligacao.registrada'))"
       @releia="carregar"
     />
     <SemRespostaGaveta
       v-model:visible="semRespostaAberta"
       :ocorrencia="escolhida"
-      @registrada="mudou(t('rotinaDoHotel.semResposta.registrado'))"
+      @registrada="(salva) => mudou(salva, t('rotinaDoHotel.semResposta.registrado'))"
     />
     <GravidadeGaveta
       v-model:visible="gravidadeAberta"
       :ocorrencia="escolhida"
       :pode-rebaixar-grave="Boolean(escolhida && gestor && podeRebaixarGrave(escolhida))"
-      @mudada="mudou(t('rotinaDoHotel.gravidade.mudada'))"
+      @mudada="(salva) => mudou(salva, t('rotinaDoHotel.gravidade.mudada'))"
     />
   </section>
 </template>

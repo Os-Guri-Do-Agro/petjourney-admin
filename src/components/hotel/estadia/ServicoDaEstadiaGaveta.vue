@@ -3,10 +3,14 @@
  * Acrescentar um serviço durante a estadia (E7-04a, guia e7 27): o serviço à venda, a quantidade e
  * a observação, com a versão da RESERVA (outra pessoa no meio: `RESERVA_ALTERADA`, a gaveta relê).
  * O preço novo entra pelo de hoje; a diferença só aparece para quem vê dinheiro.
+ *
+ * Até a casa e a reserva chegarem, esqueleto no lugar dos campos: a lista de serviços aberta antes
+ * da leitura aparecia vazia (teste do Luís, 10/12/2026).
  */
 import Button from 'primevue/button'
 import InputNumber from 'primevue/inputnumber'
 import Select from 'primevue/select'
+import Skeleton from 'primevue/skeleton'
 import Textarea from 'primevue/textarea'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -41,6 +45,7 @@ const observacao = ref('')
 const versao = ref(0)
 const tentou = ref(false)
 const salvando = ref(false)
+const lendo = ref(false)
 const erro = ref('')
 
 async function ler() {
@@ -65,9 +70,10 @@ watch(aberta, async (agora) => {
   observacao.value = ''
   tentou.value = false
   erro.value = ''
-  await ler().catch(
-    (err) => (erro.value = lerErroDoCadastro(err, t('cadastro.erros.salvar')).mensagem),
-  )
+  lendo.value = true
+  await ler()
+    .catch((err) => (erro.value = lerErroDoCadastro(err, t('cadastro.erros.salvar')).mensagem))
+    .finally(() => (lendo.value = false))
 })
 
 const opcoes = computed(() =>
@@ -117,7 +123,22 @@ async function salvar() {
     icone="ph ph-sparkle"
   >
     <form id="servico-da-estadia" class="eg" novalidate @submit.prevent="salvar">
-      <div class="eg__linha">
+      <div
+        v-if="lendo"
+        class="eg__linha"
+        aria-busy="true"
+        :aria-label="t('estadiaDoHotel.servico.carregando')"
+      >
+        <div class="eg__secao">
+          <Skeleton width="5rem" height="0.85rem" />
+          <Skeleton width="100%" height="2.6rem" border-radius="12px" />
+        </div>
+        <div class="eg__secao">
+          <Skeleton width="6rem" height="0.85rem" />
+          <Skeleton width="100%" height="2.6rem" border-radius="12px" />
+        </div>
+      </div>
+      <div v-else class="eg__linha">
         <div class="eg__secao">
           <label class="eg__rotulo" for="se-servico">{{ t('reservasDoHotel.nova.servico') }}</label>
           <Select
@@ -183,7 +204,7 @@ async function salvar() {
         icon="ph ph-check"
         :label="t('cadastro.salvar')"
         :loading="salvando"
-        :disabled="daCasa !== null && !opcoes.length"
+        :disabled="lendo || (daCasa !== null && !opcoes.length)"
       />
     </template>
   </CadastroGaveta>

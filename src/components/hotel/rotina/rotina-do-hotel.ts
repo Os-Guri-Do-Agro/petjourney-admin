@@ -7,6 +7,7 @@
 import { ApiError } from '@/service/api'
 import type {
   HospedeDaPrancheta,
+  Prancheta,
   RondaDaPrancheta,
   TarefaDaPrancheta,
 } from '@/service/parceiro/hotel-rotina-service'
@@ -29,6 +30,23 @@ export function esperaAntesDeTentarDeNovo(err: unknown, tentativasSilenciosas: n
   const pedido = Number(err.detalhes.tenteDeNovoEmSegundos)
   const segundos = Number.isFinite(pedido) && pedido > 0 ? pedido : ESPERA_PADRAO_S
   return Math.min(segundos, ESPERA_MAX_S) * 1000
+}
+
+const dormir = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+
+/**
+ * Uma leitura da rotina com a mesma paciência da prancheta: ocupada (503 `ROTINA_OCUPADA`), espera
+ * o tempo que a API pediu e tenta de novo uma vez, em silêncio; o segundo erro sobe.
+ */
+export async function lerComUmaEspera<T>(ler: () => Promise<T>, esperar = dormir): Promise<T> {
+  try {
+    return await ler()
+  } catch (err) {
+    const espera = esperaAntesDeTentarDeNovo(err, 0)
+    if (espera === null) throw err
+    await esperar(espera)
+    return ler()
+  }
 }
 
 /* -------------------------------------------------------------------------------- o recorte */
@@ -79,6 +97,27 @@ export function diasEntre(hoje: string, dia: string) {
   return Math.round((outro - um) / 86_400_000)
 }
 
+/** O deslocamento de um ISO em minutos (`-03:00` → -180; `Z` → 0); `null` quando não tem. */
+export function deslocamentoDoIso(iso: string) {
+  const achado = /(?:([+-])(\d{2}):?(\d{2})|Z)$/.exec(iso.trim())
+  if (!achado) return null
+  if (!achado[1]) return 0
+  const minutos = Number(achado[2]) * 60 + Number(achado[3])
+  return achado[1] === '-' ? -minutos : minutos
+}
+
+/**
+ * A parede da casa agora (`dia` `AAAA-MM-DD` e `hora` `HH:mm`), pelo deslocamento de um ISO que a
+ * API escreveu com o offset da casa (a saída prevista de um hóspede, o `agora` da prancheta). Sem
+ * offset no ISO, vale o relógio do aparelho.
+ */
+export function paredeAgora(isoDaCasa: string | null | undefined, agoraMs: number) {
+  const deslocamento = isoDaCasa ? deslocamentoDoIso(isoDaCasa) : null
+  const minutos = deslocamento ?? -new Date(agoraMs).getTimezoneOffset()
+  const texto = new Date(agoraMs + minutos * 60_000).toISOString()
+  return { dia: texto.slice(0, 10), hora: texto.slice(11, 16) }
+}
+
 /* -------------------------------------------------------------------------------- as rondas */
 
 export type TempoDaRonda = 'AGORA' | 'ADIANTE' | 'PASSADO'
@@ -87,10 +126,7 @@ export function linhasDaRonda(ronda: RondaDaPrancheta) {
   return ronda.grupos.flatMap((grupo) => grupo.linhas)
 }
 
-/**
- * Em que parte da tela a ronda mora. Uma ronda com alguma linha da vez fica em "agora" inteira:
- * a linha que acabou de ser marcada continua no lugar e não some debaixo do dedo.
- */
+/** Em que parte da tela a ronda inteira moraria: a parte da linha mais urgente dela. */
 export function tempoDaRonda(ronda: RondaDaPrancheta): TempoDaRonda {
   const linhas = linhasDaRonda(ronda)
   if (linhas.some((linha) => linha.tempo === 'AGORA')) return 'AGORA'
@@ -98,10 +134,105 @@ export function tempoDaRonda(ronda: RondaDaPrancheta): TempoDaRonda {
   return 'PASSADO'
 }
 
+/**
+ * As rondas repartidas pelo tempo de **cada linha** (teste do Luís, 10/12/2026): a tarefa marcada
+ * sai de "Para agora" e vai para "Já resolvidas" quando a releitura chega, em vez de ficar cinza no
+ * lugar. A ronda que tem linhas nas duas partes aparece nas duas, cada uma só com as suas linhas; o
+ * `total` e as `pendentes` continuam os da ronda inteira (o "2 de 5 resolvidas" do cabeçalho).
+ */
 export function rondasPorTempo(rondas: readonly RondaDaPrancheta[]) {
   const partes: Record<TempoDaRonda, RondaDaPrancheta[]> = { AGORA: [], ADIANTE: [], PASSADO: [] }
-  for (const ronda of rondas) partes[tempoDaRonda(ronda)].push(ronda)
+  for (const ronda of rondas) {
+    const tempos = new Set(linhasDaRonda(ronda).map((linha) => linha.tempo))
+    if (tempos.size <= 1) {
+      partes[tempoDaRonda(ronda)].push(ronda)
+      continue
+    }
+    for (const tempo of ['AGORA', 'ADIANTE', 'PASSADO'] as const) {
+      if (!tempos.has(tempo)) continue
+      const grupos = ronda.grupos
+        .map((grupo) => ({ ...grupo, linhas: grupo.linhas.filter((l) => l.tempo === tempo) }))
+        .filter((grupo) => grupo.linhas.length > 0)
+      partes[tempo].push({ ...ronda, grupos })
+    }
+  }
   return partes
+}
+
+/* ------------------------------------------------------------------------- as atrasadas */
+
+/** O remédio atrasado vem primeiro (é o único atraso em vermelho); depois, a mais antiga. */
+function ordemDasAtrasadas(a: TarefaDaPrancheta, b: TarefaDaPrancheta) {
+  const remedio = Number(b.kind === 'MEDICACAO') - Number(a.kind === 'MEDICACAO')
+  return (
+    remedio || Date.parse(a.previstaPara) - Date.parse(b.previstaPara) || a.id.localeCompare(b.id)
+  )
+}
+
+/**
+ * As atrasadas pendentes de cada hóspede (item 0.0 do teste de 10/12/2026: o cartão diz quais são,
+ * "Água 18:00, Refeição 18:00", e leva até elas). Vêm da prancheta, que traz sempre as pendentes
+ * atrasadas de antes do recorte; o remédio primeiro, depois da mais antiga para a mais nova.
+ */
+export function atrasadasPorHospede(rondas: readonly RondaDaPrancheta[]) {
+  const porHospede = new Map<string, TarefaDaPrancheta[]>()
+  for (const linha of rondas.flatMap((ronda) => linhasDaRonda(ronda))) {
+    if (linha.status !== 'PENDENTE' || linha.situacao !== 'ATRASADA') continue
+    const lista = porHospede.get(linha.hospedagemId)
+    if (lista) lista.push(linha)
+    else porHospede.set(linha.hospedagemId, [linha])
+  }
+  for (const lista of porHospede.values()) lista.sort(ordemDasAtrasadas)
+  return porHospede
+}
+
+/** As primeiras para a frase do cartão ("Água 07:00, Refeição 07:00 e mais 3"). */
+export function primeirasAtrasadas<T>(tarefas: readonly T[], quantas = 2) {
+  return { mostradas: tarefas.slice(0, quantas), resto: Math.max(0, tarefas.length - quantas) }
+}
+
+/**
+ * A prancheta com a linha trocada pela que a API devolveu (marcar ou desfazer), com as contas da
+ * ronda, do hóspede e do dia refeitas. Serve quando a releitura depois da marcação falha: a tela
+ * não volta a oferecer o "Feito" de uma tarefa que o servidor já registrou.
+ */
+export function comTarefaTrocada(prancheta: Prancheta, nova: TarefaDaPrancheta): Prancheta {
+  const antiga = tarefasPorId(prancheta.rondas).get(nova.id)
+  if (!antiga) return prancheta
+  const resolveu = Number(pedeRegistro(antiga)) - Number(pedeRegistro(nova))
+  const atrasou = Number(nova.situacao === 'ATRASADA') - Number(antiga.situacao === 'ATRASADA')
+  const remedio = nova.kind === 'MEDICACAO' ? atrasou : 0
+  const rondas = prancheta.rondas.map((ronda) => {
+    if (!linhasDaRonda(ronda).some((linha) => linha.id === nova.id)) return ronda
+    const grupos = ronda.grupos.map((grupo) => ({
+      ...grupo,
+      linhas: grupo.linhas.map((linha) => (linha.id === nova.id ? nova : linha)),
+    }))
+    const pendentes = grupos.flatMap((grupo) => grupo.linhas).filter(pedeRegistro).length
+    return { ...ronda, grupos, pendentes }
+  })
+  const hospedes = prancheta.hospedes.map((hospede) =>
+    hospede.hospedagemId === nova.hospedagemId
+      ? {
+          ...hospede,
+          progresso: {
+            ...hospede.progresso,
+            resolvidas: hospede.progresso.resolvidas + resolveu,
+          },
+        }
+      : hospede,
+  )
+  return {
+    ...prancheta,
+    rondas,
+    hospedes,
+    progresso: {
+      ...prancheta.progresso,
+      resolvidas: prancheta.progresso.resolvidas + resolveu,
+    },
+    atrasadas: Math.max(0, prancheta.atrasadas + atrasou),
+    medicacoesAtrasadas: Math.max(0, prancheta.medicacoesAtrasadas + remedio),
+  }
 }
 
 /**

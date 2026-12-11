@@ -15841,11 +15841,26 @@
         },
         "estadia": {
           "titulo": "The stay begins",
-          "texto": "The pet shows up here with the room, the expected departure and the alerts. The row opens the stay."
+          "texto": "The pet shows up here with the room, the expected departure and what needs attention. The card opens the stay."
         }
       },
       "boletimRetido": "Update waiting",
-      "boletimRetidoDica": "Today's update is waiting on the team: the call to the owner or sending it."
+      "boletimRetidoDica": "Today's update is waiting on the team: the call to the owner or sending it.",
+      "carregando": "Loading the guests",
+      "cartao": {
+        "chegou": "Arrived",
+        "sai": "Leaves",
+        "saidaPrevista": "Expected departure",
+        "hojeAs": "today, {hora}",
+        "ontemAs": "yesterday, {hora}",
+        "amanhaAs": "tomorrow, {hora}",
+        "ocorrencia": "Serious incident without a call to the owner | {n} serious incidents without a call to the owner",
+        "passouDaSaida": "Past the expected departure",
+        "boletim": "Today's update is waiting on the team",
+        "emDia": "Nothing overdue",
+        "emDiaProxima": "Nothing overdue · next task {quando}",
+        "abrir": "Open the stay of {nome}"
+      }
     },
     "alerta": {
       "ATRASADO": "Past check-out",
@@ -16007,7 +16022,8 @@
       "titulo": "Add service",
       "feito": "Service added.",
       "semServicos": "The house sells no services.",
-      "todosNaReserva": "Every service the house offers is already in this booking."
+      "todosNaReserva": "Every service the house offers is already in this booking.",
+      "carregando": "Loading the services"
     },
     "fotos": {
       "titulo": "Photos",
@@ -16017,7 +16033,6 @@
       "legenda": "Caption",
       "dica": "JPG, PNG or WebP, up to 30 MB. Up to 6 per moment.",
       "grande": "The photo is over 30 MB. Please choose a smaller one.",
-      "vazio": "No photos.",
       "ver": "See the photo",
       "apagar": "Delete the photo"
     },
@@ -16048,8 +16063,42 @@
       "vence-durante": "Expires mid-stay",
       "vencido": "Expired"
     },
-    "semRemedios": "No medicine.",
-    "semCuidados": "No care."
+    "fichaDaEntrada": {
+      "salvandoAdaptacao": "Saving the settling-in status",
+      "racaoPropria": "Own food",
+      "racaoDaCasa": "House food",
+      "porcao": "{gramas} g per meal",
+      "horarios": "at {horarios}",
+      "restricoes": "Restrictions:",
+      "petiscos": "Treats:",
+      "semAutorizacoes": "No authorisation recorded at check-in.",
+      "autorizado": "Authorised",
+      "naoAutorizado": "Not authorised",
+      "limite": "up to {valor}",
+      "plantao": "Out of hours:"
+    },
+    "avisos": {
+      "naoReleu": "The stay was not updated. Reload the page to see what changed.",
+      "adaptacao": "Settling in: {adaptacao}",
+      "remedioSuspenso": "Medicine suspended",
+      "cuidadoEncerrado": "Care ended",
+      "fotoApagada": "Photo deleted",
+      "remedioAcrescentado": "Medicine added",
+      "cuidadoAcrescentado": "Care added",
+      "fotoEnviada": "Photo uploaded",
+      "fotoErro": "Could not open the photo."
+    },
+    "vazio": {
+      "remedios": "{nome} didn't bring any medication from home.",
+      "remediosChamada": "If they take any, add it with the dose and time: the routine will start reminding the team.",
+      "cuidados": "{nome} has no special care during this stay.",
+      "cuidadosChamada": "If they need a dressing, eye drops or other care at a set time, add it with the time: it goes onto the team's board.",
+      "pertences": "{nome} arrived without belongings.",
+      "pertencesChamada": "At check-out, there is nothing to check or return.",
+      "fotos": "No photos of {nome} during this stay.",
+      "fotosChamada": "Upload the check-in photo: it records how {nome} arrived and helps at check-out."
+    },
+    "respostasDoPedido": "Request answers"
   },
   "resumoDoHotel": {
     "semDados": "No data",
@@ -16243,7 +16292,8 @@
       "nadaAgora": "Nothing due now.",
       "proxima": "Next: {tarefa} at {hora} ({nome}).",
       "truncado": "The day went over the board limit and was cut at the end. Use next hours to see the rest.",
-      "atrasoTruncado": "There are more than 500 overdue tasks: medications and the most recent came first. The total is in the menu."
+      "atrasoTruncado": "There are more than 500 overdue tasks: medications and the most recent came first. The total is in the menu.",
+      "atualizando": "Updating the board"
     },
     "ronda": {
       "resolvidas": "{feitas} of {total}",
@@ -16329,7 +16379,10 @@
       "quemRecebe": "Who takes the shift",
       "nota": "Handover note",
       "vaoJunto": "Nothing overdue or due now goes with the handover. | {n} overdue or due task goes with the handover to whoever takes over. | {n} overdue or due tasks go with the handover to whoever takes over.",
-      "grandeDemais": "Record the overdue tasks before handing over the shift."
+      "grandeDemais": "Record the overdue tasks before handing over the shift.",
+      "carregando": "Loading the shift",
+      "atualizando": "Updating the shift",
+      "assumido": "Shift taken over"
     },
     "casa": {
       "titulo": "House routine",
@@ -16395,7 +16448,12 @@
       "revogado": "The item is back to the house routine.",
       "salvo": "Guest's routine adjusted.",
       "erro": "Could not adjust the routine.",
-      "erroAoCarregar": "Could not load this guest's routine."
+      "erroAoCarregar": "Could not load this guest's routine.",
+      "carregando": "Loading this guest's routine",
+      "atualizando": "Updating this guest's routine",
+      "naoReleu": "The item went back to the house routine, but the list was not updated. Reload the page.",
+      "vazioFrase": "No routine tasks for {nome}: the house routine is switched off.",
+      "vazioChamada": "Adjust it just for {nome} or see the proposal: whatever you save becomes a task on the board."
     },
     "proposta": {
       "ver": "See the proposal",
@@ -16422,7 +16480,9 @@
       "aprovadas": "Nothing new: the selected suggestions were already in effect. | {n} suggestion approved. | {n} suggestions approved.",
       "mudou": "The proposal changed since it was opened and nothing was saved. Check the current suggestions.",
       "erro": "Could not load the proposal.",
-      "erroAprovar": "Could not approve the proposal."
+      "erroAprovar": "Could not approve the proposal.",
+      "carregando": "Loading the proposal",
+      "nadaPorque": "The proposal looks at the check-in inspection, the settling-in status, the length of the stay and the house routine. None of them calls for a change right now."
     },
     "diario": {
       "titulo": "Diary",
@@ -16450,11 +16510,53 @@
       "enviarFoto": "Send the photo",
       "semFoto": "Close without the photo",
       "verFoto": "View the photo",
-      "vazio": "Nothing in the diary yet.",
       "erro": "Could not write in the diary.",
       "erroAoCarregar": "Could not load the diary.",
       "erroFoto": "Could not open the photo.",
-      "vazioTexto": "Meals, walks, sleep and the minor and moderate incidents of the stay show up here, newest first."
+      "fotoOuVideo": "Photo or video",
+      "escolherFotoOuVideo": "Choose the photo or video",
+      "escrito": "Added to the diary",
+      "atualizando": "Updating the diary",
+      "carregando": "Loading the diary",
+      "naoReleu": "The diary was not updated. Reload the page to see what changed.",
+      "abrirFoto": "Open the photo: {legenda}",
+      "video": {
+        "titulo": "Diary video",
+        "tituloDeNovo": "Send the video again",
+        "rotulo": "Video",
+        "escolher": "Choose the video",
+        "enviar": "Send the video",
+        "semVideo": "Close without the video",
+        "textoGravado": "The text is already in the diary. Send the video again or close without it.",
+        "enviarDeNovo": "Send again",
+        "enviado": "Video sent. It shows up in the diary when it is ready.",
+        "abrir": "Watch the video: {legenda}",
+        "preparando": "Preparing the video",
+        "preparoDemorou": "The video is still being prepared. Reload the page in a little while.",
+        "falhou": "The video could not be prepared",
+        "semSom": "No sound",
+        "tirarSom": "Remove the sound",
+        "tirarSomDica": "The sound is removed from the file: the team's conversation does not reach the owner.",
+        "tirarSomConfirmar": "The sound is removed from the file for good. The video takes a few moments to be prepared again.",
+        "apagar": "Delete the video",
+        "apagarConfirmar": "The video leaves the diary. The entry's text stays.",
+        "voltar": "Back",
+        "erro": "Could not open the video.",
+        "erroAcao": "Could not change the video.",
+        "somTirado": "The sound is being removed from the video",
+        "apagado": "Video deleted",
+        "limites": "MP4, MOV or WebM video, up to 100 MB and 60 seconds.",
+        "conferindo": "Checking the video…",
+        "naoLido": "The browser could not open this video to show a preview (this happens with iPhone videos). The server checks the length when it receives it.",
+        "falhouEnvio": "The text was saved, but the video was not: {motivo}",
+        "recusado": {
+          "TIPO": "This file is not an MP4, MOV or WebM video.",
+          "TAMANHO": "The video is over 100 MB. Choose a smaller one.",
+          "DURACAO": "The video is over 60 seconds. Trim it before sending."
+        }
+      },
+      "vazioFrase": "Nothing written in {nome}'s diary.",
+      "vazioChamada": "Note meals, sleep, play or anything that stands out, with a photo if you like: diary photos can go into the update to the owner."
     },
     "ocorrencia": {
       "titulo": "Incidents",
@@ -16496,10 +16598,12 @@
       "tentativasSemResposta": "No calls recorded. | {n} call, {m} unanswered. | {n} calls, {m} unanswered.",
       "registrada": "Incident recorded.",
       "registradaGrave": "Serious incident recorded. Call the owner and record the call.",
-      "vazio": "No incidents in this stay.",
       "erro": "Could not record the incident.",
       "erroAoCarregar": "Could not load the incidents.",
-      "vazioTexto": "Anything off routine, like vomiting, a fight or refused food, is recorded here with its severity."
+      "carregando": "Loading the incidents",
+      "atualizando": "Updating the incidents",
+      "vazioFrase": "No incidents with {nome} during this stay.",
+      "vazioChamada": "If something goes off routine, like vomiting, a fight or refused food, log it with its severity: minor and moderate ones also go into the diary."
     },
     "ligacao": {
       "titulo": "Record the call",
@@ -16547,6 +16651,27 @@
       "motivo": "Why lower it",
       "mudada": "Severity changed.",
       "erro": "Could not change the severity."
+    },
+    "atrasadas": {
+      "ontemAs": "yesterday, {hora}",
+      "item": "{tarefa} {quando}",
+      "frase": "Overdue: {tarefas}",
+      "fraseComResto": "Overdue: {tarefas} and {n} more | Overdue: {tarefas} and {n} more",
+      "titulo": "Overdue · {nome}",
+      "resumo": "{lugar} · {n} overdue task | {lugar} · {n} overdue tasks",
+      "soLeitura": "You can see the overdue tasks, but marking them is for the hotel routine team.",
+      "vazio": "Nothing overdue for {nome} right now.",
+      "vazioTexto": "The next tasks show up in the Routine when they are due.",
+      "verRotina": "See the routine",
+      "fechar": "Close",
+      "abrirEstadia": "Open the stay",
+      "ver": "View",
+      "verDe": "View the overdue tasks of {nome}"
+    },
+    "aviso": {
+      "feita": "Task done",
+      "naoFeita": "Task marked as not done",
+      "desfeita": "Record undone"
     }
   },
   "boletimDoHotel": {
@@ -16614,7 +16739,6 @@
     "enviado": "Update sent.",
     "descartar": "Discard",
     "foto": "Photo {n}",
-    "vazio": "No updates in this stay yet.",
     "aCada": "Every {n} h",
     "proximo": "next {quando}",
     "definidaPor": {
@@ -16631,7 +16755,23 @@
     },
     "fotoSempre": "Photo when available",
     "fotoSempreDica": "The owner's wish, never an obligation of the house.",
-    "vazioTexto": "Updates to the owner stay here, the ones written by the team and the automatic ones, with the delivery of each."
+    "naoReleu": "The conversation was not updated. Reload the page to see what changed.",
+    "descartado": "Update discarded",
+    "gravado": "Update saved. Review it and send it.",
+    "gravadoRetido": "Update saved. It goes out once the call to the owner is recorded.",
+    "preferenciaSalva": "Update preference saved",
+    "carregando": "Loading the updates",
+    "atualizando": "Updating the updates",
+    "abrirFoto": "Open photo {n} of the update",
+    "carregandoPeriodo": "Loading the period",
+    "fotosNoLimite": "{max} photos chosen, the maximum. Deselect one to swap it.",
+    "fotosEscolhidas": "Tap a photo to choose it: {n} of {max}.",
+    "semFotos": "No diary photo from this period can go. To include one, write in the diary with the photo and leave “The update to the owner may mention this entry” ticked.",
+    "videos": "Diary video (up to {n})",
+    "semVideos": "No ready video in the diary for this period.",
+    "videosDemais": "The update takes up to {n} video. Deselect the others to save.",
+    "vazioFrase": "No updates about {nome} during this stay.",
+    "vazioChamada": "Tell the owner how the stay is going, with photos from the diary: the update arrives through the app."
   },
   "avisosDaClinica": {
     "tipo": {

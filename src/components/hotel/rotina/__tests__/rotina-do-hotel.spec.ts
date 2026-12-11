@@ -1,19 +1,29 @@
 import { describe, expect, it } from 'vitest'
 
 import { ApiError } from '@/service/api'
-import type { RondaDaPrancheta, TarefaDaPrancheta } from '@/service/parceiro/hotel-rotina-service'
+import type {
+  Prancheta,
+  RondaDaPrancheta,
+  TarefaDaPrancheta,
+} from '@/service/parceiro/hotel-rotina-service'
 
 import {
+  atrasadasPorHospede,
+  comTarefaTrocada,
+  deslocamentoDoIso,
   diasEntre,
   emLotes,
   esperaAntesDeTentarDeNovo,
   horaDaParede,
   idsParaARonda,
+  lerComUmaEspera,
   lerHorarios,
   ocorrenciasNaOrdem,
+  paredeAgora,
   pedeLigacao,
   podeDesfazerTarefa,
   podeRebaixarGrave,
+  primeirasAtrasadas,
   recorteDasProximasHoras,
   rondasPorTempo,
   somarDias,
@@ -263,5 +273,157 @@ describe('ocorrências e a R3', () => {
       { id: 'trava', travaAPassagem: true, semContato: true },
     ]
     expect(ocorrenciasNaOrdem(lista).map((item) => item.id)).toEqual(['trava', 'retém', 'leve'])
+  })
+})
+
+describe('a ronda repartida pelo tempo de cada linha (10/12/2026)', () => {
+  it('a ronda com linhas nas duas partes aparece nas duas, cada uma com as suas linhas', () => {
+    const feita = tarefa({ id: 'feita', status: 'FEITA', situacao: 'FEITA', tempo: 'PASSADO' })
+    const pendente = tarefa({ id: 'pendente' })
+    const r = ronda([feita, pendente])
+    const partes = rondasPorTempo([r])
+    expect(partes.AGORA).toHaveLength(1)
+    expect(partes.PASSADO).toHaveLength(1)
+    expect(partes.AGORA[0]!.grupos[0]!.linhas.map((l) => l.id)).toEqual(['pendente'])
+    expect(partes.PASSADO[0]!.grupos[0]!.linhas.map((l) => l.id)).toEqual(['feita'])
+    /* O cabeçalho continua o da ronda inteira: "1 de 2 resolvidas". */
+    expect(partes.AGORA[0]!.total).toBe(2)
+    expect(partes.PASSADO[0]!.pendentes).toBe(1)
+  })
+
+  it('o grupo que fica sem linha naquela parte sai', () => {
+    const r = ronda([tarefa({ id: 'a' })], {
+      grupos: [
+        { blocoId: 'b1', nome: 'Bloco A', linhas: [tarefa({ id: 'a' })] },
+        {
+          blocoId: 'b2',
+          nome: 'Bloco B',
+          linhas: [tarefa({ id: 'b', status: 'FEITA', situacao: 'FEITA', tempo: 'PASSADO' })],
+        },
+      ],
+    } as Partial<RondaDaPrancheta>)
+    const partes = rondasPorTempo([r])
+    expect(partes.AGORA[0]!.grupos.map((g) => g.blocoId)).toEqual(['b1'])
+    expect(partes.PASSADO[0]!.grupos.map((g) => g.blocoId)).toEqual(['b2'])
+  })
+})
+
+describe('as atrasadas de cada hóspede (item 0.0)', () => {
+  const atrasada = (parcial: Partial<TarefaDaPrancheta>) =>
+    tarefa({ situacao: 'ATRASADA', ...parcial })
+
+  it('junta as pendentes atrasadas por estadia, o remédio primeiro e depois a mais antiga', () => {
+    const r = ronda([
+      atrasada({ id: 'agua-18', previstaPara: '2026-11-09T18:00:00-03:00' }),
+      atrasada({ id: 'agua-12', previstaPara: '2026-11-09T12:00:00-03:00' }),
+      atrasada({ id: 'remedio', kind: 'MEDICACAO', previstaPara: '2026-11-09T20:00:00-03:00' }),
+      atrasada({ id: 'outro', hospedagemId: 'h2' }),
+      tarefa({ id: 'na-janela' }),
+      atrasada({ id: 'feita', status: 'FEITA' }),
+    ])
+    const mapa = atrasadasPorHospede([r])
+    expect(mapa.get('h1')!.map((t) => t.id)).toEqual(['remedio', 'agua-12', 'agua-18'])
+    expect(mapa.get('h2')!.map((t) => t.id)).toEqual(['outro'])
+  })
+
+  it('a frase mostra as duas primeiras e conta o resto', () => {
+    expect(primeirasAtrasadas(['a', 'b', 'c', 'd'])).toEqual({ mostradas: ['a', 'b'], resto: 2 })
+    expect(primeirasAtrasadas(['a'])).toEqual({ mostradas: ['a'], resto: 0 })
+  })
+})
+
+describe('a prancheta com a tarefa que a API devolveu', () => {
+  function prancheta(linhas: TarefaDaPrancheta[]): Prancheta {
+    const resolvidas = linhas.filter((l) => l.status !== 'PENDENTE').length
+    return {
+      rondas: [ronda(linhas)],
+      hospedes: [{ hospedagemId: 'h1', progresso: { resolvidas, total: linhas.length } }],
+      progresso: { resolvidas, total: linhas.length },
+      atrasadas: linhas.filter((l) => l.situacao === 'ATRASADA').length,
+      medicacoesAtrasadas: linhas.filter((l) => l.situacao === 'ATRASADA' && l.kind === 'MEDICACAO')
+        .length,
+    } as unknown as Prancheta
+  }
+
+  it('marcar a atrasada refaz as contas da ronda, do hóspede e do dia', () => {
+    const antes = prancheta([
+      tarefa({ id: 'a', kind: 'MEDICACAO', situacao: 'ATRASADA' }),
+      tarefa({ id: 'b' }),
+    ])
+    const feita = tarefa({ id: 'a', kind: 'MEDICACAO', status: 'FEITA', situacao: 'FEITA' })
+    const depois = comTarefaTrocada(antes, feita)
+    expect(depois.rondas[0]!.pendentes).toBe(1)
+    expect(depois.hospedes[0]!.progresso.resolvidas).toBe(1)
+    expect(depois.progresso.resolvidas).toBe(1)
+    expect(depois.atrasadas).toBe(0)
+    expect(depois.medicacoesAtrasadas).toBe(0)
+    expect(depois.rondas[0]!.grupos[0]!.linhas[0]).toBe(feita)
+  })
+
+  it('desfazer volta as contas; tarefa que a prancheta não tem não muda nada', () => {
+    const marcada = prancheta([tarefa({ id: 'a', status: 'FEITA', situacao: 'FEITA' })])
+    const desfeita = comTarefaTrocada(marcada, tarefa({ id: 'a' }))
+    expect(desfeita.rondas[0]!.pendentes).toBe(1)
+    expect(desfeita.progresso.resolvidas).toBe(0)
+    expect(desfeita.hospedes[0]!.progresso.resolvidas).toBe(0)
+    expect(comTarefaTrocada(marcada, tarefa({ id: 'outra' }))).toBe(marcada)
+  })
+})
+
+describe('a parede da casa', () => {
+  it('lê o deslocamento do ISO', () => {
+    expect(deslocamentoDoIso('2026-12-10T07:00:00-03:00')).toBe(-180)
+    expect(deslocamentoDoIso('2026-12-10T07:00:00+0530')).toBe(330)
+    expect(deslocamentoDoIso('2026-12-10T10:00:00Z')).toBe(0)
+    expect(deslocamentoDoIso('2026-12-10T10:00:00')).toBeNull()
+  })
+
+  it('dá o dia e a hora da casa pelo offset, e não pelo do aparelho', () => {
+    const agora = Date.UTC(2026, 11, 10, 2, 30) /* 02:30 UTC = 23:30 do dia 9 em -03:00 */
+    expect(paredeAgora('2026-12-14T12:00:00-03:00', agora)).toEqual({
+      dia: '2026-12-09',
+      hora: '23:30',
+    })
+    expect(paredeAgora('2026-12-14T12:00:00Z', agora)).toEqual({ dia: '2026-12-10', hora: '02:30' })
+  })
+})
+
+describe('uma leitura com uma espera', () => {
+  const ocupada = () =>
+    new ApiError('ocupada', 503, undefined, undefined, {
+      codigo: 'ROTINA_OCUPADA',
+      detalhes: { tenteDeNovoEmSegundos: 2 },
+    })
+
+  it('ocupada, espera o pedido e tenta de novo uma vez, em silêncio', async () => {
+    const esperas: number[] = []
+    let vezes = 0
+    const lida = await lerComUmaEspera(
+      async () => {
+        vezes += 1
+        if (vezes === 1) throw ocupada()
+        return 'ok'
+      },
+      async (ms) => void esperas.push(ms),
+    )
+    expect(lida).toBe('ok')
+    expect(esperas).toEqual([2000])
+  })
+
+  it('o segundo erro sobe; outro erro sobe na hora', async () => {
+    const esperar = async () => {}
+    await expect(
+      lerComUmaEspera(async () => {
+        throw ocupada()
+      }, esperar),
+    ).rejects.toBeInstanceOf(ApiError)
+    let vezes = 0
+    await expect(
+      lerComUmaEspera(async () => {
+        vezes += 1
+        throw new Error('rede')
+      }, esperar),
+    ).rejects.toThrow('rede')
+    expect(vezes).toBe(1)
   })
 })

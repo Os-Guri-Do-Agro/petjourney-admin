@@ -15841,11 +15841,26 @@
         },
         "estadia": {
           "titulo": "A estadia começa",
-          "texto": "O pet aparece aqui com a acomodação, a saída prevista e os alertas. A linha abre a estadia."
+          "texto": "O pet aparece aqui com a acomodação, a saída prevista e o que pede atenção. O cartão abre a estadia."
         }
       },
       "boletimRetido": "Boletim esperando",
-      "boletimRetidoDica": "O boletim do dia espera a casa: o contato com o responsável ou o envio."
+      "boletimRetidoDica": "O boletim do dia espera a casa: o contato com o responsável ou o envio.",
+      "carregando": "Carregando os hóspedes",
+      "cartao": {
+        "chegou": "Chegou",
+        "sai": "Sai",
+        "saidaPrevista": "Saída prevista",
+        "hojeAs": "hoje, {hora}",
+        "ontemAs": "ontem, {hora}",
+        "amanhaAs": "amanhã, {hora}",
+        "ocorrencia": "Ocorrência grave sem ligação ao responsável | {n} ocorrências graves sem ligação ao responsável",
+        "passouDaSaida": "Passou da saída prevista",
+        "boletim": "Boletim do dia esperando a casa",
+        "emDia": "Nada atrasado",
+        "emDiaProxima": "Nada atrasado · próxima tarefa {quando}",
+        "abrir": "Abrir a estadia de {nome}"
+      }
     },
     "alerta": {
       "ATRASADO": "Passou da saída",
@@ -16007,7 +16022,8 @@
       "titulo": "Acrescentar serviço",
       "feito": "Serviço acrescentado.",
       "semServicos": "Nenhum serviço à venda na casa.",
-      "todosNaReserva": "Os serviços da casa já estão todos nesta reserva."
+      "todosNaReserva": "Os serviços da casa já estão todos nesta reserva.",
+      "carregando": "Carregando os serviços"
     },
     "fotos": {
       "titulo": "Fotos",
@@ -16017,7 +16033,6 @@
       "legenda": "Legenda",
       "dica": "JPG, PNG ou WebP, até 30 MB. Até 6 por momento.",
       "grande": "A foto passa de 30 MB. Escolha uma menor.",
-      "vazio": "Nenhuma foto.",
       "ver": "Ver a foto",
       "apagar": "Apagar a foto"
     },
@@ -16048,8 +16063,42 @@
       "vence-durante": "Vence durante",
       "vencido": "Vencido"
     },
-    "semRemedios": "Nenhum remédio.",
-    "semCuidados": "Nenhum cuidado."
+    "fichaDaEntrada": {
+      "salvandoAdaptacao": "Salvando a adaptação",
+      "racaoPropria": "Ração própria",
+      "racaoDaCasa": "Ração da casa",
+      "porcao": "{gramas} g por refeição",
+      "horarios": "às {horarios}",
+      "restricoes": "Restrições:",
+      "petiscos": "Petiscos:",
+      "semAutorizacoes": "Nenhuma autorização registrada no check-in.",
+      "autorizado": "Autorizado",
+      "naoAutorizado": "Não autorizado",
+      "limite": "até {valor}",
+      "plantao": "Plantão:"
+    },
+    "avisos": {
+      "naoReleu": "A estadia não foi atualizada. Recarregue a página para ver o que mudou.",
+      "adaptacao": "Adaptação: {adaptacao}",
+      "remedioSuspenso": "Remédio suspenso",
+      "cuidadoEncerrado": "Cuidado encerrado",
+      "fotoApagada": "Foto apagada",
+      "remedioAcrescentado": "Remédio acrescentado",
+      "cuidadoAcrescentado": "Cuidado acrescentado",
+      "fotoEnviada": "Foto enviada",
+      "fotoErro": "Não foi possível abrir a foto."
+    },
+    "vazio": {
+      "remedios": "{nome} não trouxe remédio de casa.",
+      "remediosChamada": "Se toma algum, acrescente com a dose e o horário: a rotina passa a lembrar a equipe.",
+      "cuidados": "{nome} não tem cuidado especial nesta estadia.",
+      "cuidadosChamada": "Se precisa de curativo, colírio ou outro cuidado com hora marcada, acrescente com o horário: ele entra na prancheta da equipe.",
+      "pertences": "{nome} chegou sem pertences.",
+      "pertencesChamada": "Na saída, não há nada para conferir nem devolver.",
+      "fotos": "Nenhuma foto de {nome} nesta estadia.",
+      "fotosChamada": "Envie a foto da chegada: ela guarda como {nome} entrou e ajuda a conferir a saída."
+    },
+    "respostasDoPedido": "Respostas do pedido"
   },
   "resumoDoHotel": {
     "semDados": "Sem dados",
@@ -16243,7 +16292,8 @@
       "nadaAgora": "Nada para agora.",
       "proxima": "Próxima: {tarefa} às {hora} ({nome}).",
       "truncado": "O dia passou do limite da prancheta e veio cortado no fim. Use as próximas horas para ver o resto.",
-      "atrasoTruncado": "Há mais de 500 tarefas atrasadas: vieram as medicações e as mais recentes. O total está no menu."
+      "atrasoTruncado": "Há mais de 500 tarefas atrasadas: vieram as medicações e as mais recentes. O total está no menu.",
+      "atualizando": "Atualizando a prancheta"
     },
     "ronda": {
       "resolvidas": "{feitas} de {total}",
@@ -16329,7 +16379,10 @@
       "quemRecebe": "Quem recebe o turno",
       "nota": "Nota da passagem",
       "vaoJunto": "Nada atrasado ou na hora vai com a passagem. | {n} tarefa atrasada ou na hora vai com a passagem para quem recebe. | {n} tarefas atrasadas ou na hora vão com a passagem para quem recebe.",
-      "grandeDemais": "Registre as tarefas atrasadas antes de passar o turno."
+      "grandeDemais": "Registre as tarefas atrasadas antes de passar o turno.",
+      "carregando": "Carregando o turno",
+      "atualizando": "Atualizando o turno",
+      "assumido": "Turno assumido"
     },
     "casa": {
       "titulo": "Rotina da casa",
@@ -16395,7 +16448,12 @@
       "revogado": "O item voltou à rotina da casa.",
       "salvo": "Rotina do hóspede ajustada.",
       "erro": "Não foi possível ajustar a rotina.",
-      "erroAoCarregar": "Não foi possível carregar a rotina deste hóspede."
+      "erroAoCarregar": "Não foi possível carregar a rotina deste hóspede.",
+      "carregando": "Carregando a rotina deste hóspede",
+      "atualizando": "Atualizando a rotina deste hóspede",
+      "naoReleu": "O item voltou à rotina da casa, mas a lista não foi atualizada. Recarregue a página.",
+      "vazioFrase": "Nenhuma tarefa de rotina para {nome}: a rotina da casa está desligada.",
+      "vazioChamada": "Ajuste só para {nome} ou veja a proposta: o que for gravado vira tarefa na prancheta."
     },
     "proposta": {
       "ver": "Ver a proposta",
@@ -16422,7 +16480,9 @@
       "aprovadas": "Nada novo: as sugestões marcadas já valiam. | {n} sugestão aprovada. | {n} sugestões aprovadas.",
       "mudou": "A proposta mudou desde que foi aberta e nada foi gravado. Confira as sugestões de agora.",
       "erro": "Não foi possível carregar a proposta.",
-      "erroAprovar": "Não foi possível aprovar a proposta."
+      "erroAprovar": "Não foi possível aprovar a proposta.",
+      "carregando": "Carregando a proposta",
+      "nadaPorque": "A proposta olha a inspeção de entrada, a adaptação, o tamanho da estadia e a rotina da casa. Nada disso pede mudança agora."
     },
     "diario": {
       "titulo": "Diário",
@@ -16450,11 +16510,53 @@
       "enviarFoto": "Enviar a foto",
       "semFoto": "Fechar sem a foto",
       "verFoto": "Ver a foto",
-      "vazio": "Nada no diário ainda.",
       "erro": "Não foi possível escrever no diário.",
       "erroAoCarregar": "Não foi possível carregar o diário.",
       "erroFoto": "Não foi possível abrir a foto.",
-      "vazioTexto": "Refeições, passeios, sono e as ocorrências leves e moderadas da estadia aparecem aqui, da mais recente."
+      "fotoOuVideo": "Foto ou vídeo",
+      "escolherFotoOuVideo": "Escolher a foto ou o vídeo",
+      "escrito": "Escrito no diário",
+      "atualizando": "Atualizando o diário",
+      "carregando": "Carregando o diário",
+      "naoReleu": "O diário não foi atualizado. Recarregue a página para ver o que mudou.",
+      "abrirFoto": "Abrir a foto: {legenda}",
+      "video": {
+        "titulo": "Vídeo do diário",
+        "tituloDeNovo": "Enviar o vídeo de novo",
+        "rotulo": "Vídeo",
+        "escolher": "Escolher o vídeo",
+        "enviar": "Enviar o vídeo",
+        "semVideo": "Fechar sem o vídeo",
+        "textoGravado": "O texto já está no diário. Envie o vídeo de novo ou feche sem ele.",
+        "enviarDeNovo": "Enviar de novo",
+        "enviado": "Vídeo enviado. Ele aparece no diário quando ficar pronto.",
+        "abrir": "Assistir ao vídeo: {legenda}",
+        "preparando": "Preparando o vídeo",
+        "preparoDemorou": "O vídeo ainda está sendo preparado. Recarregue a página daqui a pouco.",
+        "falhou": "Não deu para preparar o vídeo",
+        "semSom": "Sem som",
+        "tirarSom": "Tirar o som",
+        "tirarSomDica": "O som sai do arquivo: a conversa da equipe não chega ao responsável.",
+        "tirarSomConfirmar": "O som sai do arquivo e não volta. O vídeo fica alguns instantes sendo preparado de novo.",
+        "apagar": "Apagar o vídeo",
+        "apagarConfirmar": "O vídeo sai do diário. O texto do registro continua.",
+        "voltar": "Voltar",
+        "erro": "Não foi possível abrir o vídeo.",
+        "erroAcao": "Não foi possível mudar o vídeo.",
+        "somTirado": "O som está saindo do vídeo",
+        "apagado": "Vídeo apagado",
+        "limites": "Vídeo em MP4, MOV ou WebM, até 100 MB e 60 segundos.",
+        "conferindo": "Conferindo o vídeo…",
+        "naoLido": "O navegador não abriu este vídeo para mostrar a prévia (acontece com o do iPhone). O servidor confere a duração ao receber.",
+        "falhouEnvio": "O texto foi gravado, mas o vídeo não: {motivo}",
+        "recusado": {
+          "TIPO": "Esse arquivo não é um vídeo em MP4, MOV ou WebM.",
+          "TAMANHO": "O vídeo passa de 100 MB. Escolha um menor.",
+          "DURACAO": "O vídeo passa de 60 segundos. Corte antes de enviar."
+        }
+      },
+      "vazioFrase": "Nada anotado no diário de {nome}.",
+      "vazioChamada": "Anote refeição, sono, brincadeira ou o que chamar a atenção, com foto se quiser: as fotos do diário podem ir no boletim ao responsável."
     },
     "ocorrencia": {
       "titulo": "Ocorrências",
@@ -16496,10 +16598,12 @@
       "tentativasSemResposta": "Nenhuma ligação registrada. | {n} ligação, {m} sem resposta. | {n} ligações, {m} sem resposta.",
       "registrada": "Ocorrência registrada.",
       "registradaGrave": "Ocorrência grave registrada. Ligue para o responsável e registre a ligação.",
-      "vazio": "Nenhuma ocorrência nesta estadia.",
       "erro": "Não foi possível registrar a ocorrência.",
       "erroAoCarregar": "Não foi possível carregar as ocorrências.",
-      "vazioTexto": "O que fugir da rotina, como vômito, briga ou recusa alimentar, fica registrado aqui com a gravidade."
+      "carregando": "Carregando as ocorrências",
+      "atualizando": "Atualizando as ocorrências",
+      "vazioFrase": "Nenhuma ocorrência com {nome} nesta estadia.",
+      "vazioChamada": "Se algo fugir da rotina, como vômito, briga ou recusa de comida, registre com a gravidade: a leve e a moderada também entram no diário."
     },
     "ligacao": {
       "titulo": "Registrar a ligação",
@@ -16547,6 +16651,27 @@
       "motivo": "Por que descer",
       "mudada": "Gravidade mudada.",
       "erro": "Não foi possível mudar a gravidade."
+    },
+    "atrasadas": {
+      "ontemAs": "ontem, {hora}",
+      "item": "{tarefa} {quando}",
+      "frase": "Atrasadas: {tarefas}",
+      "fraseComResto": "Atrasadas: {tarefas} e mais {n} | Atrasadas: {tarefas} e mais {n}",
+      "titulo": "Atrasadas · {nome}",
+      "resumo": "{lugar} · {n} tarefa atrasada | {lugar} · {n} tarefas atrasadas",
+      "soLeitura": "Você vê as atrasadas, mas marcar é de quem cuida da rotina do hotel.",
+      "vazio": "Nada atrasado para {nome} agora.",
+      "vazioTexto": "As próximas tarefas aparecem na Rotina, na hora delas.",
+      "verRotina": "Ver a rotina",
+      "fechar": "Fechar",
+      "abrirEstadia": "Abrir a estadia",
+      "ver": "Ver",
+      "verDe": "Ver as tarefas atrasadas de {nome}"
+    },
+    "aviso": {
+      "feita": "Tarefa feita",
+      "naoFeita": "Tarefa marcada como não feita",
+      "desfeita": "Registro desfeito"
     }
   },
   "boletimDoHotel": {
@@ -16614,7 +16739,6 @@
     "enviado": "Boletim enviado.",
     "descartar": "Descartar",
     "foto": "Foto {n}",
-    "vazio": "Nenhum boletim nesta estadia ainda.",
     "aCada": "A cada {n} h",
     "proximo": "próximo {quando}",
     "definidaPor": {
@@ -16631,7 +16755,23 @@
     },
     "fotoSempre": "Foto quando houver",
     "fotoSempreDica": "Um desejo do responsável, nunca uma obrigação da casa.",
-    "vazioTexto": "Os boletins ao responsável ficam aqui, os escritos pela equipe e os automáticos, com a entrega de cada um."
+    "naoReleu": "A conversa não foi atualizada. Recarregue a página para ver o que mudou.",
+    "descartado": "Boletim descartado",
+    "gravado": "Boletim gravado. Confira e envie.",
+    "gravadoRetido": "Boletim gravado. Ele sai depois que a ligação ao responsável for registrada.",
+    "preferenciaSalva": "Preferência do boletim salva",
+    "carregando": "Carregando os boletins",
+    "atualizando": "Atualizando os boletins",
+    "abrirFoto": "Abrir a foto {n} do boletim",
+    "carregandoPeriodo": "Carregando o período",
+    "fotosNoLimite": "{max} fotos escolhidas, o máximo. Desmarque uma para trocar.",
+    "fotosEscolhidas": "Toque na foto para escolher: {n} de {max}.",
+    "semFotos": "Nenhuma foto do diário deste período pode ir. Para levar uma, escreva no diário com a foto e deixe marcado “O boletim ao responsável pode citar esta entrada”.",
+    "videos": "Vídeo do diário (até {n})",
+    "semVideos": "Nenhum vídeo pronto no diário deste período.",
+    "videosDemais": "O boletim leva até {n} vídeo. Desmarque os outros para gravar.",
+    "vazioFrase": "Nenhum boletim sobre {nome} nesta estadia.",
+    "vazioChamada": "Conte ao responsável como vai a estadia, com fotos do diário: o boletim chega pelo app."
   },
   "avisosDaClinica": {
     "tipo": {

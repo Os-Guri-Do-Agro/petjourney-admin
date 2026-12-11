@@ -8,9 +8,14 @@
  *
  * Aprovar manda os ids marcados; o servidor recalcula, e uma sugestão que deixou de valer (409
  * `SUGESTAO_DESCONHECIDA`) não grava nada: a gaveta relê a proposta.
+ *
+ * Até a proposta chegar, esqueleto no lugar das listas (item 10.5 do teste de 10/12/2026: "Ver a
+ * proposta" abria vazio). Sem sugestão, a gaveta diz de onde elas viriam, para ninguém achar que
+ * falhou.
  */
 import Button from 'primevue/button'
 import Checkbox from 'primevue/checkbox'
+import Skeleton from 'primevue/skeleton'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
@@ -126,6 +131,31 @@ async function aprovar() {
     <div class="pp">
       <p class="eg__dica">{{ t('rotinaDoHotel.proposta.recusas') }}</p>
 
+      <div
+        v-if="!proposta && lendo"
+        class="pp__esqueleto"
+        aria-busy="true"
+        :aria-label="t('rotinaDoHotel.proposta.carregando')"
+      >
+        <Skeleton width="5rem" height="0.9rem" />
+        <span v-for="n in 2" :key="`ja-${n}`" class="pp__esqueleto-linha">
+          <Skeleton :width="n % 2 ? '12rem' : '9rem'" height="0.95rem" />
+          <Skeleton width="8rem" height="0.8rem" />
+        </span>
+        <Skeleton width="6rem" height="0.9rem" class="pp__esqueleto-titulo" />
+        <span
+          v-for="n in 3"
+          :key="`su-${n}`"
+          class="pp__esqueleto-linha pp__esqueleto-linha--marca"
+        >
+          <Skeleton width="1.25rem" height="1.25rem" border-radius="6px" />
+          <span>
+            <Skeleton :width="n % 2 ? '11rem' : '13rem'" height="0.95rem" />
+            <Skeleton width="16rem" height="0.8rem" />
+          </span>
+        </span>
+      </div>
+
       <section v-if="proposta?.jaNaRotina.length" class="eg__secao">
         <span class="eg__rotulo">{{ t('rotinaDoHotel.proposta.jaVale') }}</span>
         <ul class="pp__lista">
@@ -136,13 +166,17 @@ async function aprovar() {
         </ul>
       </section>
 
-      <section class="eg__secao">
+      <section v-if="proposta" class="eg__secao">
         <span class="eg__rotulo">{{ t('rotinaDoHotel.proposta.sugestoes') }}</span>
-        <p v-if="proposta && !proposta.sugestoes.length" class="eg__dica">
-          {{ t('rotinaDoHotel.proposta.nada') }}
-        </p>
+        <div v-if="!proposta.sugestoes.length" class="pp__vazio">
+          <i class="ph ph-check-circle" aria-hidden="true" />
+          <span>
+            <strong>{{ t('rotinaDoHotel.proposta.nada') }}</strong>
+            <small>{{ t('rotinaDoHotel.proposta.nadaPorque') }}</small>
+          </span>
+        </div>
         <ul v-else class="pp__lista">
-          <li v-for="item in proposta?.sugestoes ?? []" :key="item.id" class="pp__item">
+          <li v-for="item in proposta.sugestoes" :key="item.id" class="pp__item">
             <label class="pp__marcar" :for="`pp-${item.id}`">
               <Checkbox
                 v-model="marcadas"
@@ -165,6 +199,16 @@ async function aprovar() {
       <p v-if="erro" class="eg__erro" role="alert">
         <i class="ph ph-warning-circle" aria-hidden="true" />
         <span>{{ erro }}</span>
+        <Button
+          v-if="!proposta"
+          type="button"
+          size="small"
+          severity="secondary"
+          outlined
+          :label="t('common.tryAgain')"
+          :loading="lendo"
+          @click="ler"
+        />
       </p>
     </div>
     <template #pe>
@@ -231,6 +275,60 @@ async function aprovar() {
 .pp__marcar span {
   display: grid;
   gap: 2px;
+}
+
+.pp__esqueleto {
+  display: grid;
+  gap: 12px;
+}
+
+.pp__esqueleto-titulo {
+  margin-top: 8px;
+}
+
+.pp__esqueleto-linha {
+  display: grid;
+  gap: 6px;
+}
+
+.pp__esqueleto-linha--marca {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.pp__esqueleto-linha--marca > span {
+  display: grid;
+  gap: 6px;
+}
+
+/* Sem sugestão: o que a gaveta olhou, para ninguém achar que a proposta falhou. */
+.pp__vazio {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--neutro-fundo);
+  color: var(--tinta);
+  font-size: 14px;
+}
+
+.pp__vazio > i {
+  margin-top: 2px;
+  color: var(--ok-tinta);
+  font-size: 18px;
+}
+
+.pp__vazio span {
+  display: grid;
+  gap: 2px;
+}
+
+.pp__vazio small {
+  color: var(--tinta-2);
+  font-size: 13px;
+  line-height: 1.45;
 }
 
 .pp__ja {

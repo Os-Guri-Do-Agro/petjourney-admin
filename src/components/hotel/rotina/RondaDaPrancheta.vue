@@ -15,7 +15,7 @@ import IconeDeTarefa from '@/features/hotel/components/base/IconeDeTarefa.vue'
 import type { TarefaKind as KindLocal } from '@/features/hotel/data/types'
 import type { RondaDaPrancheta, TarefaDaPrancheta } from '@/service/parceiro/hotel-rotina-service'
 
-import { idsParaARonda, linhasDaRonda, pedeRegistro, podeDesfazerTarefa } from './rotina-do-hotel'
+import { idsParaARonda, pedeRegistro, podeDesfazerTarefa } from './rotina-do-hotel'
 
 const props = defineProps<{
   ronda: RondaDaPrancheta
@@ -26,6 +26,8 @@ const props = defineProps<{
   meuId: string | null
   agoraMs: number
   ocupada: string | null
+  /** A releitura depois de uma marcação: a linha que mudou de parte sai escorregando (Regra 4). */
+  animar?: boolean
 }>()
 const emit = defineEmits<{
   feito: [tarefa: TarefaDaPrancheta]
@@ -37,8 +39,11 @@ const emit = defineEmits<{
 const { t } = useI18n()
 
 const kindLocal = computed(() => props.ronda.kind.toLowerCase() as KindLocal)
-const linhas = computed(() => linhasDaRonda(props.ronda))
-const resolvidas = computed(() => linhas.value.filter((linha) => !pedeRegistro(linha)).length)
+/*
+ * As contas da ronda inteira: desde 10/12/2026 a linha resolvida sai de "Para agora" e vai para
+ * "Já resolvidas" (rondasPorTempo), e o "2 de 5" continua dizendo quanto da ronda já foi.
+ */
+const resolvidas = computed(() => props.ronda.total - props.ronda.pendentes)
 const idsDaRonda = computed(() => (props.podeMarcar ? idsParaARonda(props.ronda) : []))
 const rotuloDoKind = computed(() => t(`rotinaDoHotel.kind.${props.ronda.kind}`))
 /** "ontem 22:00": o dia só aparece quando a ronda não é do dia da prancheta. */
@@ -102,7 +107,7 @@ function meta(linha: TarefaDaPrancheta) {
         <strong class="rd__titulo">{{ rotuloDoKind }}</strong>
         <span class="ui-hora rd__hora">{{ quando }}</span>
         <span class="rd__conta ui-num">{{
-          t('rotinaDoHotel.ronda.resolvidas', { feitas: resolvidas, total: linhas.length })
+          t('rotinaDoHotel.ronda.resolvidas', { feitas: resolvidas, total: ronda.total })
         }}</span>
       </span>
       <Button
@@ -119,7 +124,11 @@ function meta(linha: TarefaDaPrancheta) {
 
     <template v-for="grupo in ronda.grupos" :key="grupo.blocoId">
       <p v-if="ronda.grupos.length > 1" class="rd__bloco">{{ grupo.nome }}</p>
-      <ul class="ui-lista rd__lista">
+      <TransitionGroup
+        tag="ul"
+        :name="animar ? 'rd-linha' : 'rd-quieta'"
+        class="ui-lista rd__lista"
+      >
         <li
           v-for="linha in grupo.linhas"
           :key="linha.id"
@@ -180,7 +189,7 @@ function meta(linha: TarefaDaPrancheta) {
             />
           </span>
         </li>
-      </ul>
+      </TransitionGroup>
     </template>
   </div>
 </template>
@@ -252,10 +261,53 @@ function meta(linha: TarefaDaPrancheta) {
   color: var(--tinta-2);
 }
 
+.rd__lista {
+  position: relative;
+}
+
 .rd__acoes {
   display: inline-flex;
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 6px;
+}
+
+/*
+ * A linha marcada sai de "Para agora" quando a releitura chega: esmaece e escorrega para o lado, e
+ * as de baixo sobem no lugar. Só na releitura de uma marcação (`animar`): trocar o dia ou o recorte
+ * troca a lista inteira, sem movimento. Nada com o "reduzir movimento".
+ */
+.rd-linha-move,
+.rd-linha-leave-active,
+.rd-linha-enter-active {
+  transition:
+    opacity var(--pj-tempo-medio, 200ms) ease-out,
+    transform var(--pj-tempo-medio, 200ms) ease-out;
+}
+
+.rd-linha-leave-active {
+  position: absolute;
+  inset-inline: 0;
+}
+
+.rd-linha-leave-to {
+  opacity: 0;
+  transform: translateX(16px);
+}
+
+.rd-linha-enter-from {
+  opacity: 0;
+}
+
+:dir(rtl) .rd-linha-leave-to {
+  transform: translateX(-16px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rd-linha-move,
+  .rd-linha-leave-active,
+  .rd-linha-enter-active {
+    transition: none;
+  }
 }
 </style>

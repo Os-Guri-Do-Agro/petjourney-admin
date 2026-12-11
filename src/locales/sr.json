@@ -15841,11 +15841,26 @@
         },
         "estadia": {
           "titulo": "Boravak počinje",
-          "texto": "Ljubimac se pojavljuje ovde sa smeštajem, planiranim odlaskom i upozorenjima. Red otvara boravak."
+          "texto": "Ljubimac se ovde pojavljuje sa smeštajem, predviđenim odlaskom i onim što traži pažnju. Kartica otvara boravak."
         }
       },
       "boletimRetido": "Izveštaj čeka",
-      "boletimRetidoDica": "Dnevni izveštaj čeka hotel: kontakt sa vlasnikom ili slanje."
+      "boletimRetidoDica": "Dnevni izveštaj čeka hotel: kontakt sa vlasnikom ili slanje.",
+      "carregando": "Učitavanje gostiju",
+      "cartao": {
+        "chegou": "Stigao",
+        "sai": "Odlazi",
+        "saidaPrevista": "Predviđen odlazak",
+        "hojeAs": "danas, {hora}",
+        "ontemAs": "juče, {hora}",
+        "amanhaAs": "sutra, {hora}",
+        "ocorrencia": "{n} ozbiljan incident bez poziva vlasniku | {n} ozbiljna incidenta bez poziva vlasniku | {n} ozbiljnih incidenata bez poziva vlasniku",
+        "passouDaSaida": "Prošao predviđeni odlazak",
+        "boletim": "Dnevni izveštaj čeka hotel",
+        "emDia": "Ništa ne kasni",
+        "emDiaProxima": "Ništa ne kasni · sledeći zadatak {quando}",
+        "abrir": "Otvori boravak za {nome}"
+      }
     },
     "alerta": {
       "ATRASADO": "Prošao odlazak",
@@ -16007,7 +16022,8 @@
       "titulo": "Dodaj uslugu",
       "feito": "Usluga je dodata.",
       "semServicos": "Kuća ne prodaje nijednu uslugu.",
-      "todosNaReserva": "Sve usluge kuće su već u ovoj rezervaciji."
+      "todosNaReserva": "Sve usluge kuće su već u ovoj rezervaciji.",
+      "carregando": "Učitavanje usluga"
     },
     "fotos": {
       "titulo": "Fotografije",
@@ -16017,7 +16033,6 @@
       "legenda": "Opis",
       "dica": "JPG, PNG ili WebP, do 30 MB. Do 6 po trenutku.",
       "grande": "Fotografija je veća od 30 MB. Izaberite manju.",
-      "vazio": "Nema fotografija.",
       "ver": "Pogledaj fotografiju",
       "apagar": "Obriši fotografiju"
     },
@@ -16048,8 +16063,42 @@
       "vence-durante": "Ističe tokom boravka",
       "vencido": "Isteklo"
     },
-    "semRemedios": "Nema lekova.",
-    "semCuidados": "Nema nege."
+    "fichaDaEntrada": {
+      "salvandoAdaptacao": "Čuvanje prilagođavanja",
+      "racaoPropria": "Sopstvena hrana",
+      "racaoDaCasa": "Hrana hotela",
+      "porcao": "{gramas} g po obroku",
+      "horarios": "u {horarios}",
+      "restricoes": "Ograničenja:",
+      "petiscos": "Poslastice:",
+      "semAutorizacoes": "Nijedna dozvola nije upisana pri prijavi.",
+      "autorizado": "Dozvoljeno",
+      "naoAutorizado": "Nije dozvoljeno",
+      "limite": "do {valor}",
+      "plantao": "Dežurstvo:"
+    },
+    "avisos": {
+      "naoReleu": "Boravak nije ažuriran. Ponovo učitajte stranicu da vidite šta se promenilo.",
+      "adaptacao": "Prilagođavanje: {adaptacao}",
+      "remedioSuspenso": "Lek obustavljen",
+      "cuidadoEncerrado": "Nega završena",
+      "fotoApagada": "Fotografija obrisana",
+      "remedioAcrescentado": "Lek dodat",
+      "cuidadoAcrescentado": "Nega dodata",
+      "fotoEnviada": "Fotografija poslata",
+      "fotoErro": "Fotografija nije mogla da se otvori."
+    },
+    "vazio": {
+      "remedios": "{nome}: nema lekova donetih od kuće.",
+      "remediosChamada": "Ako uzima neki lek, dodajte ga sa dozom i vremenom: rutina će na to podsećati tim.",
+      "cuidados": "{nome}: nema posebne nege u ovom boravku.",
+      "cuidadosChamada": "Ako su potrebni previjanje, kapi za oči ili druga nega u tačno vreme, dodajte je sa vremenom: ulazi na tablu tima.",
+      "pertences": "{nome}: na dolasku nisu ostavljene nikakve stvari.",
+      "pertencesChamada": "Na odlasku nema ničega što treba proveriti ili vratiti.",
+      "fotos": "{nome}: nema fotografija u ovom boravku.",
+      "fotosChamada": "Pošaljite fotografiju sa dolaska: beleži stanje ljubimca ({nome}) na dolasku i pomaže pri proveri na odlasku."
+    },
+    "respostasDoPedido": "Odgovori iz zahteva"
   },
   "resumoDoHotel": {
     "semDados": "Nema podataka",
@@ -16243,7 +16292,8 @@
       "nadaAgora": "Ništa za sada.",
       "proxima": "Sledeće: {tarefa} u {hora} ({nome}).",
       "truncado": "Dan je prešao ograničenje table i odsečen je na kraju. Koristite sledeće sate da vidite ostatak.",
-      "atrasoTruncado": "Ima više od 500 zadataka koji kasne: stigli su lekovi i najnoviji. Ukupan broj je u meniju."
+      "atrasoTruncado": "Ima više od 500 zadataka koji kasne: stigli su lekovi i najnoviji. Ukupan broj je u meniju.",
+      "atualizando": "Ažuriranje table"
     },
     "ronda": {
       "resolvidas": "{feitas} od {total}",
@@ -16329,7 +16379,10 @@
       "quemRecebe": "Ko preuzima smenu",
       "nota": "Napomena za predaju",
       "vaoJunto": "Ništa zakasnelo ili na redu ne ide uz predaju. | {n} zadatak koji kasni ili je na redu ide uz predaju onome ko preuzima. | {n} zadatka koji kasne ili su na redu idu uz predaju onome ko preuzima. | {n} zadataka koji kasne ili su na redu ide uz predaju onome ko preuzima.",
-      "grandeDemais": "Upišite zadatke koji kasne pre predaje smene."
+      "grandeDemais": "Upišite zadatke koji kasne pre predaje smene.",
+      "carregando": "Učitavanje smene",
+      "atualizando": "Ažuriranje smene",
+      "assumido": "Smena je preuzeta"
     },
     "casa": {
       "titulo": "Rutina kuće",
@@ -16395,7 +16448,12 @@
       "revogado": "Stavka se vratila na rutinu kuće.",
       "salvo": "Rutina gosta je podešena.",
       "erro": "Rutina nije mogla da se podesi.",
-      "erroAoCarregar": "Rutina ovog gosta nije mogla da se učita."
+      "erroAoCarregar": "Rutina ovog gosta nije mogla da se učita.",
+      "carregando": "Učitavanje rutine ovog gosta",
+      "atualizando": "Ažuriranje rutine ovog gosta",
+      "naoReleu": "Stavka se vratila na rutinu kuće, ali lista nije ažurirana. Ponovo učitajte stranicu.",
+      "vazioFrase": "{nome}: nema zadataka rutine, rutina kuće je isključena.",
+      "vazioChamada": "Prilagodite rutinu samo za ovog gosta ({nome}) ili pogledajte predlog: ono što sačuvate postaje zadatak na tabli."
     },
     "proposta": {
       "ver": "Pogledaj predlog",
@@ -16422,7 +16480,9 @@
       "aprovadas": "Ništa novo: označeni predlozi su već važili. | Odobren {n} predlog. | Odobrena {n} predloga. | Odobreno {n} predloga.",
       "mudou": "Predlog se promenio od otvaranja i ništa nije sačuvano. Proverite trenutne predloge.",
       "erro": "Predlog nije mogao da se učita.",
-      "erroAprovar": "Predlog nije mogao da se odobri."
+      "erroAprovar": "Predlog nije mogao da se odobri.",
+      "carregando": "Učitavanje predloga",
+      "nadaPorque": "Predlog gleda prijemni pregled, prilagođavanje, dužinu boravka i rutinu kuće. Ništa od toga sada ne traži promenu."
     },
     "diario": {
       "titulo": "Dnevnik",
@@ -16450,11 +16510,53 @@
       "enviarFoto": "Pošalji fotografiju",
       "semFoto": "Zatvori bez fotografije",
       "verFoto": "Pogledaj fotografiju",
-      "vazio": "U dnevniku još nema ničega.",
       "erro": "Upis u dnevnik nije uspeo.",
       "erroAoCarregar": "Dnevnik nije mogao da se učita.",
       "erroFoto": "Fotografija nije mogla da se otvori.",
-      "vazioTexto": "Obroci, šetnje, spavanje i laki i umereni incidenti boravka pojavljuju se ovde, od najnovijeg."
+      "fotoOuVideo": "Fotografija ili video",
+      "escolherFotoOuVideo": "Izaberite fotografiju ili video",
+      "escrito": "Upisano u dnevnik",
+      "atualizando": "Ažuriranje dnevnika",
+      "carregando": "Učitavanje dnevnika",
+      "naoReleu": "Dnevnik nije ažuriran. Ponovo učitajte stranicu da vidite šta se promenilo.",
+      "abrirFoto": "Otvorite fotografiju: {legenda}",
+      "video": {
+        "titulo": "Video iz dnevnika",
+        "tituloDeNovo": "Pošaljite video ponovo",
+        "rotulo": "Video",
+        "escolher": "Izaberite video",
+        "enviar": "Pošaljite video",
+        "semVideo": "Zatvorite bez videa",
+        "textoGravado": "Tekst je već u dnevniku. Pošaljite video ponovo ili zatvorite bez njega.",
+        "enviarDeNovo": "Pošaljite ponovo",
+        "enviado": "Video je poslat. Pojaviće se u dnevniku kada bude spreman.",
+        "abrir": "Pogledajte video: {legenda}",
+        "preparando": "Video se priprema",
+        "preparoDemorou": "Video se još priprema. Ponovo učitajte stranicu malo kasnije.",
+        "falhou": "Video nije mogao da se pripremi",
+        "semSom": "Bez zvuka",
+        "tirarSom": "Uklonite zvuk",
+        "tirarSomDica": "Zvuk se uklanja iz datoteke: razgovor tima ne stiže do vlasnika.",
+        "tirarSomConfirmar": "Zvuk se trajno uklanja iz datoteke. Video se nekoliko trenutaka ponovo priprema.",
+        "apagar": "Obrišite video",
+        "apagarConfirmar": "Video izlazi iz dnevnika. Tekst unosa ostaje.",
+        "voltar": "Nazad",
+        "erro": "Video nije mogao da se otvori.",
+        "erroAcao": "Video nije mogao da se promeni.",
+        "somTirado": "Zvuk se uklanja iz videa",
+        "apagado": "Video je obrisan",
+        "limites": "Video u formatu MP4, MOV ili WebM, do 100 MB i 60 sekundi.",
+        "conferindo": "Provera videa…",
+        "naoLido": "Pregledač nije otvorio ovaj video za pregled (dešava se sa videom sa iPhone-a). Server proverava trajanje kada ga primi.",
+        "falhouEnvio": "Tekst je sačuvan, ali video nije: {motivo}",
+        "recusado": {
+          "TIPO": "Ova datoteka nije video u formatu MP4, MOV ili WebM.",
+          "TAMANHO": "Video je veći od 100 MB. Izaberite manji.",
+          "DURACAO": "Video traje duže od 60 sekundi. Skratite ga pre slanja."
+        }
+      },
+      "vazioFrase": "{nome}: u dnevniku nema zapisa.",
+      "vazioChamada": "Upišite obrok, spavanje, igru ili ono što privlači pažnju, uz fotografiju ako želite: fotografije iz dnevnika mogu ići u izveštaj vlasniku."
     },
     "ocorrencia": {
       "titulo": "Incidenti",
@@ -16496,10 +16598,12 @@
       "tentativasSemResposta": "Nijedan poziv nije upisan. | {n} poziv, {m} bez odgovora. | {n} poziva, {m} bez odgovora. | {n} poziva, {m} bez odgovora.",
       "registrada": "Incident je upisan.",
       "registradaGrave": "Ozbiljan incident je upisan. Pozovite vlasnika i upišite poziv.",
-      "vazio": "Nema incidenata u ovom boravku.",
       "erro": "Incident nije mogao da se upiše.",
       "erroAoCarregar": "Incidenti nisu mogli da se učitaju.",
-      "vazioTexto": "Ono što izađe iz rutine, kao povraćanje, tuča ili odbijanje hrane, beleži se ovde sa ozbiljnošću."
+      "carregando": "Učitavanje incidenata",
+      "atualizando": "Ažuriranje incidenata",
+      "vazioFrase": "{nome}: nema incidenata u ovom boravku.",
+      "vazioChamada": "Ako nešto izađe iz rutine, kao povraćanje, tuča ili odbijanje hrane, upišite to sa ozbiljnošću: laki i umereni incidenti ulaze i u dnevnik."
     },
     "ligacao": {
       "titulo": "Upiši poziv",
@@ -16547,6 +16651,27 @@
       "motivo": "Zašto se smanjuje",
       "mudada": "Ozbiljnost je promenjena.",
       "erro": "Ozbiljnost nije mogla da se promeni."
+    },
+    "atrasadas": {
+      "ontemAs": "juče, {hora}",
+      "item": "{tarefa} {quando}",
+      "frase": "Kasne: {tarefas}",
+      "fraseComResto": "Kasne: {tarefas} i još {n} | Kasne: {tarefas} i još {n} | Kasne: {tarefas} i još {n}",
+      "titulo": "Kasne · {nome}",
+      "resumo": "{lugar} · {n} zadatak kasni | {lugar} · {n} zadatka kasne | {lugar} · {n} zadataka kasni",
+      "soLeitura": "Vidite zadatke koji kasne, ali njih označava tim koji vodi rutinu hotela.",
+      "vazio": "Ništa ne kasni za {nome} trenutno.",
+      "vazioTexto": "Sledeći zadaci se pojavljuju u Rutini, u svoje vreme.",
+      "verRotina": "Pogledaj rutinu",
+      "fechar": "Zatvori",
+      "abrirEstadia": "Otvori boravak",
+      "ver": "Pogledaj",
+      "verDe": "Pogledaj zadatke koji kasne za {nome}"
+    },
+    "aviso": {
+      "feita": "Zadatak urađen",
+      "naoFeita": "Zadatak označen kao neurađen",
+      "desfeita": "Upis poništen"
     }
   },
   "boletimDoHotel": {
@@ -16614,7 +16739,6 @@
     "enviado": "Izveštaj je poslat.",
     "descartar": "Odbaci",
     "foto": "Fotografija {n}",
-    "vazio": "Još nema izveštaja u ovom boravku.",
     "aCada": "Na svakih {n} h",
     "proximo": "sledeći {quando}",
     "definidaPor": {
@@ -16631,7 +16755,23 @@
     },
     "fotoSempre": "Fotografija kada je ima",
     "fotoSempreDica": "Želja vlasnika, nikad obaveza kuće.",
-    "vazioTexto": "Izveštaji vlasniku ostaju ovde, oni koje piše tim i automatski, sa isporukom svakog."
+    "naoReleu": "Razgovor nije ažuriran. Ponovo učitajte stranicu da vidite šta se promenilo.",
+    "descartado": "Izveštaj je odbačen",
+    "gravado": "Izveštaj je sačuvan. Proverite ga i pošaljite.",
+    "gravadoRetido": "Izveštaj je sačuvan. Biće poslat kada se upiše poziv vlasniku.",
+    "preferenciaSalva": "Podešavanje izveštaja je sačuvano",
+    "carregando": "Učitavanje izveštaja",
+    "atualizando": "Ažuriranje izveštaja",
+    "abrirFoto": "Otvorite fotografiju {n} iz izveštaja",
+    "carregandoPeriodo": "Učitavanje perioda",
+    "fotosNoLimite": "Izabrano je {max} fotografije, najviše što može. Poništite jednu da biste je zamenili.",
+    "fotosEscolhidas": "Dodirnite fotografiju da je izaberete: {n} od {max}.",
+    "semFotos": "Nijedna fotografija iz dnevnika za ovaj period ne može da ide. Da biste dodali jednu, upišite u dnevnik sa fotografijom i ostavite označeno „Izveštaj vlasniku može da navede ovaj unos”.",
+    "videos": "Video iz dnevnika (do {n})",
+    "semVideos": "Nema spremnog videa u dnevniku za ovaj period.",
+    "videosDemais": "Izveštaj nosi najviše {n} video. Poništite ostale da biste sačuvali.",
+    "vazioFrase": "{nome}: nema izveštaja u ovom boravku.",
+    "vazioChamada": "Javite vlasniku kako protiče boravak, uz fotografije iz dnevnika: izveštaj stiže kroz aplikaciju."
   },
   "avisosDaClinica": {
     "tipo": {
