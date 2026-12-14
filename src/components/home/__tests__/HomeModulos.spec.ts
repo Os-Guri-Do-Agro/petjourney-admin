@@ -261,6 +261,18 @@ describe('linha de cada módulo', () => {
     expect(hotel.text()).not.toContain('Combina com o seu cadastro')
   })
 
+  it('módulo que o portal ainda não tem (Banho e tosa, 14/12/2026): fica fora, sem a chave crua', () => {
+    const banho = modulo('BANHO_TOSA' as ModuloDoPortal['modulo'], {
+      podeSolicitar: true,
+      bloqueioAoLigar: 'MODULO_FORA_DA_CATEGORIA',
+    })
+    const wrapper = montar([...SEM_MODULO, banho], { elegiveis: [] })
+
+    expect(wrapper.findAll('li.modulo')).toHaveLength(2)
+    expect(wrapper.text()).not.toContain('inicio.modulos')
+    expect(wrapper.text()).not.toContain('BANHO_TOSA')
+  })
+
   it('aprovado antes da identidade: a frase da categoria e o atalho para a identidade', () => {
     const semLinha = modulo('CLINICA', { bloqueioAoLigar: 'MODULO_SEM_TESTE' })
     const wrapper = montar([semLinha], { identidade: null })

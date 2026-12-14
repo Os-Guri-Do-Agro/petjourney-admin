@@ -57,10 +57,19 @@ type Linha = {
   identidade: 'verificar' | 'enviarDeNovo' | null
 }
 
-/** O módulo ONG vem ligado com a categoria ONG e não se pede, liga nem desliga aqui: a lista mostra os outros. */
-type ModuloDaLista = Exclude<NomeDoModulo, 'ONG'>
+/**
+ * A lista é da Clínica e do Hotel. O ONG vem ligado com a categoria ONG e não se pede, liga nem
+ * desliga aqui. Módulo que o portal ainda não tem fica de fora: o Banho e tosa, que a API passou a
+ * mandar em 10/12/2026, aparecia com a chave crua do texto e um "Pedir ao suporte" de algo que o
+ * portal não mostra (14/12/2026).
+ */
+type ModuloDaLista = Extract<NomeDoModulo, 'CLINICA' | 'HOTEL'>
 
 const ICONE: Record<ModuloDaLista, Component> = { CLINICA: PhStethoscope, HOTEL: PhBed }
+
+function ehDaLista(modulo: string): modulo is ModuloDaLista {
+  return modulo in ICONE
+}
 
 type ItemDoEfeito =
   | 'agendamentosFuturos'
@@ -149,7 +158,7 @@ function atalhoDaIdentidade(): Linha['identidade'] {
 }
 
 function linhaDe(modulo: ModuloDoPortal): Linha | null {
-  if (modulo.modulo === 'ONG') {
+  if (!ehDaLista(modulo.modulo)) {
     return null
   }
 
