@@ -108,13 +108,13 @@ const { t } = useI18n()
 }
 
 /*
- * A altura de cada ladrilho vem do que ele tem: uma livre ao lado de uma com três estadias não
- * estica (o vão dentro do cartão lia como erro).
+ * Os ladrilhos do corredor do mesmo tamanho (pedido do Luís, 14/12/2026): toda linha da grade tem
+ * a altura do maior ladrilho, e o que falta em cada um vira aviso (`VagaNoMapa`), não vão.
  */
 .cm__vagas {
   display: grid;
-  align-items: start;
   gap: 10px;
+  grid-auto-rows: 1fr;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--ladrilho, 212px)), 1fr));
 }
 </style>

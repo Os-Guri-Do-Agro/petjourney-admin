@@ -10,9 +10,12 @@
  * Quem opera o caixa vê a conta de cada reserva (PJ-BJO56S): a situação e o saldo, como na agenda
  * do dia, lidos numa chamada de lote para a tela inteira; a pendente não tem conta ("–").
  *
- * A API só responde o mapa com o animal (guia do hotel, `GET /mapa`: "`pacienteId` OU `porte` +
- * `especie`, os dois ou nenhum: 400"). Sem porte e espécie escolhidos, a tela não pergunta nada e
- * pede o animal.
+ * Sem porte e espécie (pedido do Luís, 14/12/2026: "uma opção de limpar filtro que mostra todas as
+ * acomodações"), o mapa é a casa inteira: as livres no alto e a planta na ordem da casa, sem o "não
+ * serve". A API só responde o mapa com um animal (guia do hotel, `GET /mapa`: "`pacienteId` OU
+ * `porte` + `especie`, os dois ou nenhum: 400"), então a tela pede com um e tira os limites dele
+ * (`ANIMAL_DA_CASA_INTEIRA`, lacuna D1). "Limpar filtro" volta a esse mapa; só o porte ou só a
+ * espécie também, com o aviso do que falta.
  *
  * Teste do Luís, 10/12/2026 (0.0, "o mapa está feio"): o filtro mora à vista no alto (o período, o
  * porte e a espécie, lembrados no endereço e neste navegador); a planta vem por corredor, em
@@ -62,7 +65,14 @@ import {
 import CorredorDoMapa from './CorredorDoMapa.vue'
 import './estados-do-mapa.css'
 import { diasEntre, isoDoDia, somarDias } from './lista-de-reservas'
-import { livreParaOAnimal, ordemDaProcura, porCorredor, tipoQueAcrescenta } from './mapa-do-hotel'
+import {
+  ANIMAL_DA_CASA_INTEIRA,
+  livreParaOAnimal,
+  ordemDaProcura,
+  porCorredor,
+  semOsLimitesDoAnimal,
+  tipoQueAcrescenta,
+} from './mapa-do-hotel'
 import NovaReservaGaveta, { type VagaEscolhidaNoMapa } from './NovaReservaGaveta.vue'
 import PeriodoDaGaveta from './PeriodoDaGaveta.vue'
 import { datasDoPeriodo } from './periodo-da-reserva'
@@ -136,7 +146,18 @@ const de = ref(inicial.de)
 const ate = ref(inicial.ate)
 const porte = ref<PorteDaCasa | null>(inicial.porte)
 const especie = ref<EspecieDaCasa | null>(inicial.especie)
-const filtrando = computed(() => Boolean(porte.value && especie.value))
+
+/** O animal do filtro, com os dois escolhidos; só um deles ainda é a casa inteira. */
+function animalDoFiltro() {
+  return porte.value && especie.value ? { porte: porte.value, especie: especie.value } : null
+}
+
+/** Só o porte ou só a espécie: o mapa segue o da casa inteira, e a tela diz o que falta. */
+const faltaNoFiltro = computed(() => {
+  if (porte.value && !especie.value) return t('reservasDoHotel.mapa.faltaEspecie')
+  if (!porte.value && especie.value) return t('reservasDoHotel.mapa.faltaPorte')
+  return ''
+})
 
 const opcoesDePorte = computed(() =>
   PORTES.map((valor) => ({ valor, rotulo: rotulos.porte(valor) })),
@@ -155,15 +176,18 @@ const periodoPorExtenso = computed(() =>
       }),
 )
 
-/** Grava o filtro no endereço (voltar da reserva reabre o mesmo mapa) e o animal no navegador. */
+/**
+ * Grava o filtro no endereço (voltar da reserva reabre o mesmo mapa) e o animal no navegador. O
+ * porte e a espécie limpos saem do endereço (o roteador descarta o `undefined`).
+ */
 function guardar() {
   void router.replace({
     query: {
       ...route.query,
       de: de.value,
       ate: ate.value,
-      ...(porte.value ? { porte: porte.value } : {}),
-      ...(especie.value ? { especie: especie.value } : {}),
+      porte: porte.value ?? undefined,
+      especie: especie.value ?? undefined,
     },
   })
   try {
@@ -183,7 +207,22 @@ function aoMudarOAnimal() {
   verOsOutros.value = false
   todasAsLivres.value = false
   guardar()
+  /* Da casa inteira para só o porte (ou de volta), o mapa na tela já é o certo. */
+  const animal = animalDoFiltro()
+  const naTela = animalDoMapa.value
+  const mesmo =
+    animal && naTela
+      ? animal.porte === naTela.porte && animal.especie === naTela.especie
+      : !animal && !naTela
+  if (mesmo && mapa.value && !carregando.value && !erro.value) return
   void carregar()
+}
+
+/** "Limpar filtro": sem porte nem espécie, o mapa volta a ser a casa inteira. */
+function limparFiltro() {
+  porte.value = null
+  especie.value = null
+  aoMudarOAnimal()
 }
 
 /* O período num balão com o calendário: um toque é um dia, dois são o intervalo. */
@@ -209,7 +248,7 @@ function aplicarPeriodo() {
   void carregar()
 }
 
-/* Escolher o porte pelo vazio "Para que animal é a vaga?": abre a lista do campo do alto. */
+/* Escolher o porte pelo guia da casa sem acomodação: abre a lista do campo do alto. */
 const campoDoPorte = ref<InstanceType<typeof Select> | null>(null)
 function escolherOPorte() {
   const campo = campoDoPorte.value as unknown as { show?: () => void } | null
@@ -220,38 +259,36 @@ function escolherOPorte() {
 /* ------------------------------------------------------------------------------- a leitura */
 
 const mapa = ref<MapaDoHotel | null>(null)
-/** O animal do mapa que está na tela (o filtro pode já ter mudado enquanto o novo carrega). */
+/**
+ * O animal do mapa que está na tela (o filtro pode já ter mudado enquanto o novo carrega); `null`
+ * é a casa inteira.
+ */
 const animalDoMapa = ref<{ porte: PorteDaCasa; especie: EspecieDaCasa } | null>(null)
 const casa = ref<CasaDoHotel | null>(null)
 const nomes = ref<Map<string, string> | null>(null)
-const carregando = ref(false)
+/* A tela abre lendo: o esqueleto aparece desde o primeiro quadro. */
+const carregando = ref(true)
 const erro = ref('')
 let rodada = 0
 
 async function carregar() {
   const minha = ++rodada
   erro.value = ''
-  if (!porte.value || !especie.value) {
-    mapa.value = null
-    carregando.value = false
-    return
-  }
   carregando.value = true
-  const pedido = { de: de.value, ate: ate.value, porte: porte.value, especie: especie.value }
+  const pedido = { de: de.value, ate: ate.value, animal: animalDoFiltro() }
   void lerNomes(minha, pedido.de, pedido.ate)
   try {
     const lido = await lerMapa(
       {
         entradaData: pedido.de,
         saidaData: pedido.ate,
-        porte: pedido.porte,
-        especie: pedido.especie,
+        ...(pedido.animal ?? ANIMAL_DA_CASA_INTEIRA),
       },
       parceiroQuery(),
     )
     if (minha === rodada) {
       mapa.value = lido
-      animalDoMapa.value = { porte: pedido.porte, especie: pedido.especie }
+      animalDoMapa.value = pedido.animal
     }
   } catch (err) {
     if (minha === rodada)
@@ -322,9 +359,18 @@ onMounted(() => {
 
 const acomodacoes = computed(() => new Map((casa.value?.acomodacoes ?? []).map((a) => [a.id, a])))
 
+/** O mapa na tela é de um animal; sem ele, é a casa inteira. */
+const comAnimal = computed(() => Boolean(animalDoMapa.value))
+
+/** As vagas na tela: da casa inteira, sem os limites do animal que a tela mandou à API. */
+const vagasDoMapa = computed(() => {
+  const vagas = mapa.value?.vagas ?? []
+  return comAnimal.value ? vagas : vagas.map(semOsLimitesDoAnimal)
+})
+
 /** Os corredores com o nome e o ícone da casa, na ordem da casa. */
 const corredores = computed(() =>
-  porCorredor(mapa.value?.vagas ?? [], casa.value?.blocos ?? []).map((c) => ({
+  porCorredor(vagasDoMapa.value, casa.value?.blocos ?? []).map((c) => ({
     ...c,
     nome: c.bloco?.nome || t('reservasDoHotel.mapa.semBloco'),
     icone: c.bloco ? ICONE_DA_CASA[c.bloco.icone] : 'ph ph-door',
@@ -334,13 +380,16 @@ const corredores = computed(() =>
 /*
  * A ordem da procura: os corredores com livre para o animal na frente, depois os que servem mas
  * estão cheios; os que não servem para ele ficam recolhidos no fim, com "Mostrar". Quando nenhum
- * serve, não há o que recolher: a planta mostra todos, na ordem da casa.
+ * serve, não há o que recolher: a planta mostra todos, na ordem da casa. A casa inteira (sem
+ * animal) é a planta na ordem da casa, sem nada recolhido: quem procura a livre tem a caixa do alto.
  */
 const procura = computed(() => ordemDaProcura(corredores.value))
 const naFrente = computed(() =>
-  procura.value.naFrente.length ? procura.value.naFrente : corredores.value,
+  comAnimal.value && procura.value.naFrente.length ? procura.value.naFrente : corredores.value,
 )
-const recolhidos = computed(() => (procura.value.naFrente.length ? procura.value.semLugar : []))
+const recolhidos = computed(() =>
+  comAnimal.value && procura.value.naFrente.length ? procura.value.semLugar : [],
+)
 
 /** "Canil, Gatil e Ala VIP · 19 acomodações": o que o grupo recolhido guarda. */
 const oQueEstaRecolhido = computed(() => {
@@ -358,9 +407,12 @@ const semAcomodacao = computed(() =>
 
 /* ------------------------------------------------------------------------------ a resposta */
 
-/** As livres para o animal, na ordem da procura: a resposta do alto, cada uma com o "Reservar". */
+/**
+ * As livres para o animal (ou da casa inteira), na ordem da planta: a resposta do alto, cada uma
+ * com o "Reservar". Sem nenhum corredor que sirva, nenhuma é livre para o animal.
+ */
 const livres = computed(() =>
-  procura.value.naFrente.flatMap((c) =>
+  naFrente.value.flatMap((c) =>
     c.vagas.filter(livreParaOAnimal).map((vaga) => ({ vaga, corredor: c })),
   ),
 )
@@ -379,20 +431,29 @@ const doAnimal = computed(() => ({
   especie: animalDoMapa.value ? rotulos.especie(animalDoMapa.value.especie) : '',
 }))
 
-/** "1 acomodação livre para Mini, Roedor" ou "Nenhuma acomodação livre para Médio, Cachorro". */
+/**
+ * "1 acomodação livre para Mini, Roedor" ou "Nenhuma acomodação livre para Médio, Cachorro"; na
+ * casa inteira, "12 acomodações livres".
+ */
 const tituloDaResposta = computed(() => {
   const n = livres.value.length
+  if (!comAnimal.value)
+    return n
+      ? t('reservasDoHotel.mapa.livresTituloCasa', { n }, n)
+      : t('reservasDoHotel.mapa.nenhumaLivreCasa')
   return n
     ? t('reservasDoHotel.mapa.livresTitulo', { n, ...doAnimal.value }, n)
     : t('reservasDoHotel.mapa.nenhumaLivre', doAnimal.value)
 })
 
 /** Sem livre: o período está cheio, ou nada na casa aceita este animal. */
-const semLivreTexto = computed(() =>
-  servemNaCasa.value
-    ? t('reservasDoHotel.mapa.cheiasTexto', { n: servemNaCasa.value }, servemNaCasa.value)
-    : t('reservasDoHotel.mapa.nenhumaServe', doAnimal.value),
-)
+const semLivreTexto = computed(() => {
+  const n = servemNaCasa.value
+  if (!comAnimal.value) return t('reservasDoHotel.mapa.cheiasTextoCasa', { n }, n)
+  return n
+    ? t('reservasDoHotel.mapa.cheiasTexto', { n }, n)
+    : t('reservasDoHotel.mapa.nenhumaServe', doAnimal.value)
+})
 
 /** "Roedores · Suíte · Cabe 1 animal": onde fica a livre e o que ela é. */
 function sobreALivre(v: VagaDoMapa, corredor: string) {
@@ -493,6 +554,10 @@ function criada(r: Reserva) {
 
 /** A legenda: a borda de cada estado (`estados-do-mapa.css`) com o nome dele. */
 const LEGENDA = ['serve', 'reservada', 'ocupada', 'higienizacao', 'fora', 'naoServe'] as const
+/** Na casa inteira nada deixa de servir: a legenda não tem o "Não serve". */
+const legenda = computed(() =>
+  comAnimal.value ? LEGENDA : LEGENDA.filter((chave) => chave !== 'naoServe'),
+)
 </script>
 
 <template>
@@ -538,6 +603,19 @@ const LEGENDA = ['serve', 'reservada', 'ocupada', 'higienizacao', 'fora', 'naoSe
           class="mh__campo"
           @change="aoMudarOAnimal"
         />
+        <Button
+          v-if="porte || especie"
+          type="button"
+          severity="secondary"
+          outlined
+          icon="ph ph-funnel-x"
+          :label="t('reservasDoHotel.mapa.limparFiltro')"
+          @click="limparFiltro"
+        />
+        <p v-if="faltaNoFiltro" class="mh__falta">
+          <i class="ph ph-info" aria-hidden="true" />
+          {{ faltaNoFiltro }}
+        </p>
         <p class="sr-only" aria-live="polite">{{ anuncio }}</p>
       </div>
 
@@ -577,31 +655,17 @@ const LEGENDA = ['serve', 'reservada', 'ocupada', 'higienizacao', 'fora', 'naoSe
         :passos="passosDoMapa"
       />
 
-      <UiVazioIlustrado
-        v-else-if="!filtrando"
-        icone="ph ph-paw-print"
-        :titulo="t('reservasDoHotel.mapa.semAnimal')"
-        :texto="t('reservasDoHotel.mapa.semAnimalTexto')"
-        data-mapa-sem-animal
-      >
-        <template #acao>
-          <Button
-            type="button"
-            icon="ph ph-funnel"
-            :label="t('reservasDoHotel.mapa.escolherAnimal')"
-            @click="escolherOPorte"
-          />
-        </template>
-      </UiVazioIlustrado>
-
-      <!-- A primeira leitura (o mapa e a casa): o esqueleto da resposta e de um corredor. -->
+      <!--
+        A primeira leitura (o mapa e a casa): o esqueleto no desenho do mapa, com os mesmos
+        respiros: a resposta com as livres, e a planta com a legenda, um corredor e os ladrilhos.
+      -->
       <div
         v-else-if="(!mapa && carregando) || (mapa && !casaLida)"
         class="mh__resultado"
         aria-busy="true"
         :aria-label="t('reservasDoHotel.mapa.carregando')"
       >
-        <section class="ui-folha ui-cartao" aria-hidden="true">
+        <section class="ui-folha ui-cartao mh__caixa" aria-hidden="true">
           <header class="ui-cartao__cabeca">
             <Skeleton width="36px" height="36px" border-radius="11px" />
             <span class="mh__esqueleto-titulos">
@@ -610,22 +674,42 @@ const LEGENDA = ['serve', 'reservada', 'ocupada', 'higienizacao', 'fora', 'naoSe
             </span>
           </header>
           <div class="mh__livres">
-            <Skeleton height="4rem" border-radius="14px" />
+            <div v-for="n in 2" :key="n" class="mh__livre mh__livre--esqueleto">
+              <Skeleton width="30px" height="30px" border-radius="9px" />
+              <span class="mh__esqueleto-titulos mh__livre-textos">
+                <Skeleton width="5rem" height="0.95rem" />
+                <Skeleton width="11rem" height="0.75rem" />
+              </span>
+              <Skeleton width="6.5rem" height="2.25rem" border-radius="10px" />
+            </div>
           </div>
         </section>
-        <section class="ui-folha ui-cartao" aria-hidden="true">
-          <header class="ui-cartao__cabeca">
+        <section class="ui-folha ui-cartao mh__caixa" aria-hidden="true">
+          <header class="ui-cartao__cabeca mh__planta-cabeca">
             <Skeleton width="36px" height="36px" border-radius="11px" />
             <span class="mh__esqueleto-titulos">
               <Skeleton width="9rem" height="1rem" />
               <Skeleton width="11rem" height="0.8rem" />
             </span>
+            <span class="mh__legenda">
+              <Skeleton v-for="n in 5" :key="n" width="5.5rem" height="0.8rem" />
+            </span>
           </header>
-          <div class="mh__vagas-esqueleto">
-            <div v-for="n in 6" :key="n" class="mh__vaga-esqueleto">
+          <div class="mh__corredor-esqueleto">
+            <span class="mh__corredor-esqueleto-cabeca">
+              <Skeleton width="30px" height="30px" border-radius="9px" />
               <Skeleton width="5rem" height="0.95rem" />
-              <Skeleton width="6rem" height="1.4rem" border-radius="999px" />
-              <Skeleton width="80%" height="0.75rem" />
+              <Skeleton width="8rem" height="0.8rem" />
+            </span>
+            <div class="mh__vagas-esqueleto">
+              <div v-for="n in 8" :key="n" class="mh__vaga-esqueleto">
+                <span class="mh__vaga-esqueleto-topo">
+                  <Skeleton width="4.5rem" height="0.95rem" />
+                  <Skeleton width="5.5rem" height="1.4rem" border-radius="999px" />
+                </span>
+                <Skeleton width="75%" height="0.75rem" />
+                <span class="mh__vaga-esqueleto-aviso" />
+              </div>
             </div>
           </div>
         </section>
@@ -674,7 +758,11 @@ const LEGENDA = ['serve', 'reservada', 'ocupada', 'higienizacao', 'fora', 'naoSe
             />
           </p>
           <!-- A resposta: onde o animal cabe no período, com o "Reservar" de cada livre. -->
-          <section class="ui-folha ui-cartao" aria-labelledby="mh-resposta" data-mapa-resposta>
+          <section
+            class="ui-folha ui-cartao mh__caixa"
+            aria-labelledby="mh-resposta"
+            data-mapa-resposta
+          >
             <header class="ui-cartao__cabeca">
               <span
                 class="ui-ladrilho"
@@ -754,7 +842,7 @@ const LEGENDA = ['serve', 'reservada', 'ocupada', 'higienizacao', 'fora', 'naoSe
           </section>
 
           <!-- A planta: os corredores na ordem da procura, a borda de cada ladrilho no estado dele. -->
-          <section class="ui-folha ui-cartao" aria-labelledby="mh-planta">
+          <section class="ui-folha ui-cartao mh__caixa" aria-labelledby="mh-planta">
             <header class="ui-cartao__cabeca mh__planta-cabeca">
               <span class="ui-ladrilho" aria-hidden="true"><i class="ph ph-squares-four" /></span>
               <span class="ui-cartao__titulos">
@@ -764,7 +852,7 @@ const LEGENDA = ['serve', 'reservada', 'ocupada', 'higienizacao', 'fora', 'naoSe
                 <p class="ui-cartao__descricao ui-num">{{ resumoDaPlanta }}</p>
               </span>
               <ul class="mh__legenda" :aria-label="t('reservasDoHotel.mapa.legenda.titulo')">
-                <li v-for="chave in LEGENDA" :key="chave">
+                <li v-for="chave in legenda" :key="chave">
                   <span
                     class="mh__amostra"
                     :class="`estado-do-mapa--${chave}`"
@@ -883,10 +971,33 @@ const LEGENDA = ['serve', 'reservada', 'ocupada', 'higienizacao', 'fora', 'naoSe
   min-width: 9.5rem;
 }
 
+/* Só o porte ou só a espécie: o que falta para o mapa ser do animal. */
+.mh__falta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--tinta-2);
+  font-size: 13px;
+}
+
+.mh__falta i {
+  flex: none;
+  font-size: 15px;
+}
+
 /* O que mostra o mapa (a resposta e a planta), uma caixa embaixo da outra. */
 .mh__resultado {
   display: grid;
   min-width: 0;
+  gap: 16px;
+}
+
+/*
+ * Dentro de cada caixa, o mesmo respiro entre o fio do título e o conteúdo e entre as partes (a
+ * Política da agenda é o modelo): o tema dá o fio, mas não o espaço depois dele.
+ */
+.mh__caixa {
   gap: 16px;
 }
 
@@ -911,7 +1022,7 @@ const LEGENDA = ['serve', 'reservada', 'ocupada', 'higienizacao', 'fora', 'naoSe
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 10px;
-  margin: 0 0 12px;
+  margin: 0;
   color: var(--tinta);
   font-size: 13.5px;
 }
@@ -926,7 +1037,7 @@ const LEGENDA = ['serve', 'reservada', 'ocupada', 'higienizacao', 'fora', 'naoSe
 }
 
 .mh__nota {
-  margin: 0 0 14px;
+  margin: 0;
   color: var(--tinta-2);
   font-size: 14px;
 }
@@ -982,7 +1093,6 @@ const LEGENDA = ['serve', 'reservada', 'ocupada', 'higienizacao', 'fora', 'naoSe
 
 .mh__mais {
   justify-self: start;
-  margin-top: 12px;
 }
 
 .mh__sem-livre {
@@ -1049,27 +1159,22 @@ const LEGENDA = ['serve', 'reservada', 'ocupada', 'higienizacao', 'fora', 'naoSe
 .mh__corredores {
   display: grid;
   min-width: 0;
-  gap: 18px;
+  gap: 16px;
 }
 
 .mh__corredores > * + * {
-  padding-top: 18px;
+  padding-top: 16px;
   border-top: 1px solid var(--app-regua, var(--linha));
 }
 
-/* O grupo recolhido: a linha que diz o que ele guarda, e o "Mostrar". */
+/* O grupo recolhido: a linha que diz o que ele guarda, e o "Mostrar" (o respiro vem da caixa). */
 .mh__outros {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 10px 12px;
-  margin-top: 18px;
   padding-top: 16px;
   border-top: 1px solid var(--app-regua, var(--linha));
-}
-
-.mh__outros + .mh__corredores {
-  margin-top: 18px;
 }
 
 .mh__outros-icone {
@@ -1115,21 +1220,55 @@ const LEGENDA = ['serve', 'reservada', 'ocupada', 'higienizacao', 'fora', 'naoSe
   gap: 8px;
 }
 
+/* A livre que ainda vem: o cartão baixo da resposta, sem a cor do estado. */
+.mh__livre--esqueleto {
+  border-color: var(--linha);
+  background: var(--superficie);
+}
+
+/* Um corredor que ainda vem: o título dele e os ladrilhos, na grade do `CorredorDoMapa`. */
+.mh__corredor-esqueleto {
+  display: grid;
+  gap: 12px;
+}
+
+.mh__corredor-esqueleto-cabeca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .mh__vagas-esqueleto {
   display: grid;
   gap: 10px;
+  grid-auto-rows: 1fr;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 212px), 1fr));
 }
 
+/* O ladrilho que ainda vem, na anatomia do `VagaNoMapa`: o nome e o selo, a linha, o aviso. */
 .mh__vaga-esqueleto {
-  display: grid;
-  min-height: 104px;
-  align-content: start;
+  display: flex;
+  min-height: 140px;
+  flex-direction: column;
   gap: 10px;
-  padding: 12px 14px;
+  padding: 12px 14px 13px;
   border: 1.5px solid var(--linha);
   border-radius: var(--raio-cartao-pequeno, 14px);
   background: var(--superficie);
+}
+
+.mh__vaga-esqueleto-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mh__vaga-esqueleto-aviso {
+  min-height: 44px;
+  flex: 1;
+  border-radius: 10px;
+  background: color-mix(in oklab, var(--linha) 45%, var(--superficie));
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -14,6 +14,12 @@
  * ler de relance; e o ladrilho ficou mais enxuto. Cada estadia é uma linha com o nome e a conta
  * lado a lado (a conta no tamanho do selo, não mais uma faixa na largura toda), o "até quando"
  * embaixo e um fio entre uma estadia e outra.
+ *
+ * Pedido do Luís, 14/12/2026 ("os cards do mesmo tamanho; mantém as informações, mas se não tem,
+ * põe aviso no lugar, que assim não fica espaço em branco"): os ladrilhos de um corredor têm a
+ * altura do maior (`CorredorDoMapa`), e o que sobra embaixo das estadias é um aviso no tom do
+ * estado: "Nenhuma reserva no período", "Nenhuma outra reserva no período" ou, fora de operação,
+ * "Não aceita reservas no período". Na livre, o "Reservar aqui" fica dentro dele.
  */
 import Button from 'primevue/button'
 import { computed } from 'vue'
@@ -27,7 +33,12 @@ import type { AcomodacaoDaCasa } from '@/service/parceiro/hotel-casa-service'
 import type { VagaDoMapa } from '@/service/parceiro/hotel-reservas-service'
 
 import './estados-do-mapa.css'
-import { LIMITES_DO_ANIMAL, serveAoAnimal, tipoQueAcrescenta } from './mapa-do-hotel'
+import {
+  LIMITES_DO_ANIMAL,
+  RESERVAS_NO_LADRILHO,
+  serveAoAnimal,
+  tipoQueAcrescenta,
+} from './mapa-do-hotel'
 import { useRotulosDasReservas } from './useRotulosDasReservas'
 
 const props = defineProps<{
@@ -136,6 +147,19 @@ const motivoDaParada = computed(() => {
   if (estado.value !== 'fora' || !a?.motivoInativa) return ''
   return [casa.motivo(a.motivoInativa), a.detalheInativa ?? ''].filter(Boolean).join(' · ')
 })
+
+/**
+ * O aviso no lugar do que o ladrilho não tem, para a altura igual à dos outros não virar vão. Com
+ * 3 reservas não há aviso: a API manda só as 3 primeiras, e pode haver outra.
+ */
+const aviso = computed(() => {
+  const n = props.vaga.conflitos.length
+  if (n >= RESERVAS_NO_LADRILHO) return null
+  if (n) return { icone: 'ph ph-calendar-blank', texto: t('reservasDoHotel.mapa.aviso.semOutra') }
+  if (estado.value === 'fora')
+    return { icone: 'ph ph-calendar-x', texto: t('reservasDoHotel.mapa.aviso.fora') }
+  return { icone: 'ph ph-calendar-blank', texto: t('reservasDoHotel.mapa.aviso.semReserva') }
+})
 </script>
 
 <template>
@@ -188,16 +212,21 @@ const motivoDaParada = computed(() => {
       </li>
     </ul>
 
-    <Button
-      v-if="estado === 'serve' && podeReservar"
-      type="button"
-      size="small"
-      icon="ph ph-calendar-plus"
-      :label="t('reservasDoHotel.mapa.reservarAqui')"
-      :aria-label="t('reservasDoHotel.mapa.reservarAquiNome', { acomodacao: vaga.nome })"
-      class="vm__reservar"
-      @click="emit('reservar', vaga)"
-    />
+    <div v-if="aviso" class="vm__aviso">
+      <p class="vm__aviso-texto">
+        <i :class="aviso.icone" aria-hidden="true" />
+        {{ aviso.texto }}
+      </p>
+      <Button
+        v-if="estado === 'serve' && podeReservar"
+        type="button"
+        size="small"
+        icon="ph ph-calendar-plus"
+        :label="t('reservasDoHotel.mapa.reservarAqui')"
+        :aria-label="t('reservasDoHotel.mapa.reservarAquiNome', { acomodacao: vaga.nome })"
+        @click="emit('reservar', vaga)"
+      />
+    </div>
   </article>
 </template>
 
@@ -371,8 +400,40 @@ const motivoDaParada = computed(() => {
   font-weight: 600;
 }
 
-.vm__reservar {
-  align-self: flex-start;
+/*
+ * O aviso ocupa o resto da altura (o ladrilho tem a do maior do corredor), num poço no tom do
+ * estado: lê como "aqui não tem mais nada", e não como vão.
+ */
+.vm__aviso {
+  display: flex;
+  min-height: 44px;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: color-mix(in oklab, var(--estado-borda, var(--linha)) 10%, transparent);
+  text-align: center;
+}
+
+/* Na hachura do fora de operação, o poço é chão liso: o texto não briga com as listras. */
+.vm--fora .vm__aviso {
+  background: color-mix(in oklab, var(--estado-borda, var(--linha)) 10%, var(--superficie));
+}
+
+.vm__aviso-texto {
+  margin: 0;
+  color: var(--tinta-2);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+.vm__aviso-texto i {
+  margin-inline-end: 4px;
+  font-size: 14px;
+  vertical-align: -2px;
 }
 
 @media (prefers-reduced-motion: reduce) {

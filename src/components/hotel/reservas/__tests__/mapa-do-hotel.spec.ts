@@ -11,6 +11,7 @@ import {
   livreParaOAnimal,
   ordemDaProcura,
   porCorredor,
+  semOsLimitesDoAnimal,
   serveAoAnimal,
   tipoQueAcrescenta,
 } from '../mapa-do-hotel'
@@ -130,6 +131,33 @@ describe('ordemDaProcura', () => {
     )
     expect(naFrente).toEqual([])
     expect(nomes(semLugar)).toEqual(['canil', 'gatil'])
+  })
+})
+
+describe('semOsLimitesDoAnimal (o filtro limpo, a casa inteira)', () => {
+  it('tira o porte, a espécie e a capacidade; a ocupação e a parada ficam', () => {
+    expect(semOsLimitesDoAnimal(vaga('a', 'b', ['ESPECIE', 'OCUPADA'])).impedimentos).toEqual([
+      'OCUPADA',
+    ])
+    expect(semOsLimitesDoAnimal(vaga('a', 'b', ['PORTE', 'CAPACIDADE'])).impedimentos).toEqual([])
+    expect(semOsLimitesDoAnimal(vaga('a', 'b', ['INATIVA', 'ESPECIE'])).impedimentos).toEqual([
+      'INATIVA',
+    ])
+  })
+
+  it('a vaga sem limite do animal volta a mesma, sem cópia', () => {
+    const v = vaga('a', 'b', ['HIGIENIZACAO'])
+    expect(semOsLimitesDoAnimal(v)).toBe(v)
+  })
+
+  it('o Canil que não servia para Mini, Gato volta a contar a livre dele', () => {
+    const [canil] = porCorredor(
+      [vaga('Baia 1', 'canil', ['ESPECIE', 'OCUPADA']), vaga('Suíte 2', 'canil', ['ESPECIE'])].map(
+        semOsLimitesDoAnimal,
+      ),
+      BLOCOS,
+    )
+    expect(canil).toMatchObject({ livres: 1, servem: 2 })
   })
 })
 

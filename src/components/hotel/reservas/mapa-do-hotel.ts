@@ -7,7 +7,11 @@
  * os corredores com acomodação livre para o animal do filtro, depois os que servem para ele mas
  * estão cheios no período, e por último, à parte, os que não servem para ele de jeito nenhum
  * (porte ou espécie). Dentro de cada grupo vale a ordem da casa.
+ *
+ * Com o filtro limpo (pedido do Luís, 14/12/2026: "uma opção de limpar filtro que mostra todas as
+ * acomodações"), o mapa é a casa inteira, na ordem dela, sem o "serve" e o "não serve".
  */
+import type { EspecieDaCasa, PorteDaCasa } from '@/service/parceiro/hotel-casa-service'
 import type { Impedimento, VagaDoMapa } from '@/service/parceiro/hotel-reservas-service'
 
 /** O que é limite do animal (porte, espécie, quantos cabem), e não da ocupação no período. */
@@ -23,8 +27,30 @@ type ComImpedimentos = Pick<VagaDoMapa, 'impedimentos'>
 export const serveAoAnimal = (v: ComImpedimentos) =>
   !v.impedimentos.some((i) => LIMITES_DO_ANIMAL.has(i))
 
+/** A API manda até 3 reservas de cada acomodação no período (`conflitos`): com 3, pode haver mais. */
+export const RESERVAS_NO_LADRILHO = 3
+
 /** Livre no período e serve para o animal: é onde ele pode ficar. */
 export const livreParaOAnimal = (v: ComImpedimentos) => v.impedimentos.length === 0
+
+/**
+ * O animal que a tela manda com o filtro limpo. A API só responde o mapa com um animal
+ * (`pacienteId` OU `porte` + `especie`, senão 400), mas a situação de cada acomodação (livre,
+ * reservada, ocupada, parada) não depende dele: o animal só acrescenta os impedimentos de porte,
+ * espécie e capacidade (`regras/disponibilidade.ts` da API), que a tela tira
+ * (`semOsLimitesDoAnimal`). Lacuna D1 de dezembro: a API aceitar o mapa sem animal.
+ */
+export const ANIMAL_DA_CASA_INTEIRA: Readonly<{ porte: PorteDaCasa; especie: EspecieDaCasa }> = {
+  porte: 'MINI',
+  especie: 'CACHORRO',
+}
+
+/** A vaga sem os limites do animal: com o filtro limpo, só a ocupação no período conta. */
+export function semOsLimitesDoAnimal<V extends ComImpedimentos>(v: V): V {
+  return v.impedimentos.some((i) => LIMITES_DO_ANIMAL.has(i))
+    ? { ...v, impedimentos: v.impedimentos.filter((i) => !LIMITES_DO_ANIMAL.has(i)) }
+    : v
+}
 
 /**
  * O tipo da acomodação quando ele acrescenta algo ao nome: "Baia 1" já diz que é baia, "Gaiola 1"
