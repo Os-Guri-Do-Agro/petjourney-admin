@@ -15309,7 +15309,14 @@
         "pronta": {
           "completar": "Ostatak podataka, kao što je adresa, dopunjuje se u kartonu.",
           "abrirFicha": "Otvori karton",
-          "verReserva": "Pogledajte rezervaciju"
+          "verReserva": "Pogledajte rezervaciju",
+          "resumo": "Pregled rezervacije",
+          "sinalDe": "Kapara {sinal}",
+          "proximos": "Sledeći koraci",
+          "receberSinal": "Naplatite kaparu",
+          "sinalTexto": "Uz kaparu od {sinal} rezervacija postaje Potvrđena. Uplata se evidentira u rezervaciji.",
+          "sinalTextoSemValor": "Uz kaparu rezervacija postaje Potvrđena. Uplata se evidentira u rezervaciji.",
+          "completarCadastro": "Dopunite podatke"
         }
       }
     },

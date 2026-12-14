@@ -415,4 +415,60 @@ describe('NovaReservaGaveta: hóspede novo', () => {
     )
     expect(g.emitted('criada')?.[0]?.[0]).toMatchObject({ id: 'r1' })
   })
+
+  /* A confirmação (pedido do Luís, 14/12/2026): o estado, o resumo da reserva e o que falta. */
+  const pendente = () =>
+    criada({
+      status: 'PENDENTE',
+      acomodacaoId: 'a1',
+      diarias: 3,
+      orcamento: { linhas: [], totalCentavos: 45000, sinalCentavos: 13500 },
+      hospedeCadastrado: { clienteId: 'c10', pacienteId: 'p10', clienteNovo: true },
+    } as Partial<ReservaCriada>)
+  const texto = (g: VueWrapper, seletor: string) =>
+    g.find(seletor).exists() ? g.find(seletor).text().replace(/\s+/g, ' ') : ''
+
+  it('a confirmação resume a reserva e diz o que falta: o sinal e a ficha', async () => {
+    permissoes.lista.add('hotel.valores')
+    const g = await gaveta()
+    await ateAReserva(g)
+    reservas.criarReserva.mockResolvedValue(pendente())
+    await enviar(g)
+
+    expect(texto(g, '.nr__pronta-topo')).toContain('Pendente')
+    const resumo = texto(g, '.nr__dados')
+    for (const trecho of [
+      'Bolota',
+      'Cachorro · Médio',
+      'Ana Souza',
+      '(65) 99988-7766',
+      'Baia 1',
+      'Canil',
+      '3 diárias',
+      'R$ 450,00',
+      'Sinal de R$ 135,00',
+    ])
+      expect(resumo).toContain(trecho)
+
+    const passos = texto(g, '.nr__proximos')
+    expect(passos).toContain('Receber o sinal')
+    expect(passos).toContain('Com o sinal de R$ 135,00, a reserva fica Confirmada.')
+    expect(passos).toContain('Completar o cadastro')
+    expect(botao(g, 'Abrir a ficha')).toBeTruthy()
+  })
+
+  it('sem ver dinheiro nem a ficha: sem o total, o sinal sem valor e sem o passo da ficha', async () => {
+    permissoes.lista.delete('paciente.ler')
+    const g = await gaveta()
+    await ateAReserva(g)
+    reservas.criarReserva.mockResolvedValue(pendente())
+    await enviar(g)
+
+    expect(texto(g, '.nr__dados')).not.toContain('R$')
+    const passos = texto(g, '.nr__proximos')
+    expect(passos).toContain('Com o sinal, a reserva fica Confirmada.')
+    expect(passos).not.toContain('Completar o cadastro')
+    expect(botao(g, 'Abrir a ficha')).toBeFalsy()
+    expect(botao(g, 'Ver a reserva')).toBeTruthy()
+  })
 })

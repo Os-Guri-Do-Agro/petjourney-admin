@@ -30,6 +30,12 @@
  * pessoa" manda de novo com `confirmarNovo`. Criada, a gaveta fica com a confirmação e "Abrir a
  * ficha" do pet novo (o `hospedeCadastrado`), onde o resto do cadastro se completa. Pede
  * `paciente.escrever`.
+ *
+ * A confirmação (pedido do Luís, 14/12/2026: "muito feio e simples isso", com a frase solta no alto
+ * e a gaveta vazia até o pé): no alto, o visto com o estado da reserva; embaixo, o resumo do que
+ * nasceu (o hóspede, quem responde, a acomodação, o período e, para quem vê dinheiro, o total e o
+ * sinal) e os próximos passos: o sinal, que confirma a reserva (o pagamento se registra nela, pelo
+ * "Ver a reserva" do pé), e o resto do cadastro, com o "Abrir a ficha" ali na linha.
  */
 import AutoComplete from 'primevue/autocomplete'
 import Button from 'primevue/button'
@@ -93,9 +99,10 @@ import {
 
 import { levarAoPrimeiroErro } from './levar-ao-campo'
 import LinhaDoServico, { type OpcaoDeServico } from './LinhaDoServico.vue'
+import { tipoQueAcrescenta } from './mapa-do-hotel'
 import PeriodoDaGaveta from './PeriodoDaGaveta.vue'
 import { datasDoPeriodo, horasDoDiaServem } from './periodo-da-reserva'
-import { useRotulosDasReservas } from './useRotulosDasReservas'
+import { SELO_DO_STATUS, useRotulosDasReservas } from './useRotulosDasReservas'
 
 /** O que a lista de espera traz para a reserva nascer preenchida. */
 export type InicioDaReserva = {
@@ -209,10 +216,20 @@ const confirmarNovo = ref(false)
 
 /**
  * Criada com o hóspede novo: no lugar do formulário, a confirmação e a ficha do pet novo. Fechar
- * (o X ou "Ver a reserva") segue para a reserva, como a reserva de sempre.
+ * (o X ou "Ver a reserva") segue para a reserva, como a reserva de sempre. O pet e quem responde
+ * ficam guardados como estavam na hora de criar, para o resumo.
  */
-type Pronta = { reserva: Reserva; pacienteId: string; pet: string; texto: string }
+type Pronta = {
+  reserva: Reserva
+  pacienteId: string
+  pet: string
+  /** "Cachorro · Médio": a espécie e o porte do pet novo. */
+  doPet: string
+  responsavel: { nome: string; telefone: string } | null
+  texto: string
+}
 const pronta = ref<Pronta | null>(null)
+const secaoDaPronta = ref<HTMLElement | null>(null)
 /** "Abrir a ficha" fecha a gaveta sem ir para a reserva. */
 let indoParaAFicha = false
 const podeVerFicha = computed(() => store.temPermissao('paciente.ler'))
@@ -882,6 +899,8 @@ async function criar() {
         reserva,
         pacienteId: cadastrado.pacienteId,
         pet: nomes.value,
+        doPet: resumoDoPet.value,
+        responsavel: responsavelAgora(),
         texto: cadastrado.clienteNovo
           ? t('reservasDoHotel.nova.novo.cadastradoComResponsavel', {
               pet: nomes.value,
@@ -890,6 +909,8 @@ async function criar() {
           : t('reservasDoHotel.nova.novo.cadastrado', { pet: nomes.value }),
       }
       await nextTick()
+      /* O formulário era mais comprido: a confirmação começa do alto da gaveta. */
+      secaoDaPronta.value?.closest('.p-drawer-content')?.scrollTo?.({ top: 0 })
       document.getElementById('nr-ver-reserva')?.focus({ preventScroll: true })
       return
     }
@@ -928,6 +949,147 @@ async function criar() {
     salvando.value = false
   }
 }
+
+/**
+ * Quem responde pelo pet novo, como foi para a reserva: o cliente da casa (com o telefone já
+ * formatado pela busca) ou o novo, com o telefone como foi digitado (quem normaliza é a API).
+ */
+function responsavelAgora(): Pronta['responsavel'] {
+  if (quemResponde.value === 'existente') {
+    const quem = clienteEscolhido.value
+    return quem ? { nome: quem.nome, telefone: quem.telefone } : null
+  }
+  const nome = cliente.value.nome.trim()
+  return nome ? { nome, telefone: cliente.value.telefone.trim() } : null
+}
+
+type LinhaDoResumo = { id: string; icone: string; rotulo: string; valor: string; detalhe: string }
+
+/**
+ * O resumo da reserva criada, uma linha por assunto: o hóspede, quem responde, a acomodação (com o
+ * corredor e o tipo, como no mapa), o período com as diárias, os serviços e, para quem vê
+ * dinheiro, o total com o sinal.
+ */
+const linhasDaPronta = computed<LinhaDoResumo[]>(() => {
+  const feita = pronta.value
+  if (!feita) return []
+  const r = feita.reserva
+  const linhas: LinhaDoResumo[] = [
+    {
+      id: 'hospede',
+      icone: 'ph ph-paw-print',
+      rotulo: t('reservasDoHotel.nova.hospede'),
+      valor: feita.pet,
+      detalhe: feita.doPet,
+    },
+  ]
+  if (feita.responsavel)
+    linhas.push({
+      id: 'responsavel',
+      icone: 'ph ph-user',
+      rotulo: t('reservasDoHotel.nova.novo.passos.responsavel'),
+      valor: feita.responsavel.nome,
+      detalhe: feita.responsavel.telefone,
+    })
+  const acomodacao = daCasa.value.get(r.acomodacaoId)
+  const nomeDaAcomodacao =
+    acomodacao?.nome ??
+    (props.doMapa?.acomodacaoId === r.acomodacaoId ? props.doMapa.acomodacaoNome : '')
+  if (nomeDaAcomodacao)
+    linhas.push({
+      id: 'acomodacao',
+      icone: 'ph ph-door',
+      rotulo: t('reservasDoHotel.nova.onde'),
+      valor: nomeDaAcomodacao,
+      detalhe: acomodacao
+        ? [
+            acomodacao.blocoNome || nomeDoBloco.value.get(acomodacao.blocoId),
+            tipoQueAcrescenta(acomodacao.nome, acomodacao.tipoNome, rotulos.intl()),
+          ]
+            .filter(Boolean)
+            .join(' · ')
+        : '',
+    })
+  if (r.entradaPrevista && r.saidaPrevista)
+    linhas.push({
+      id: 'periodo',
+      icone: 'ph ph-calendar-blank',
+      rotulo: t('reservasDoHotel.nova.quando'),
+      valor: rotulos.periodo(r.entradaPrevista, r.saidaPrevista),
+      detalhe: r.diarias ? rotulos.diarias(r.diarias) : '',
+    })
+  if (r.servicos?.length)
+    linhas.push({
+      id: 'servicos',
+      icone: 'ph ph-sparkle',
+      rotulo: t('reservasDoHotel.nova.servicos'),
+      valor: r.servicos
+        .map((s) =>
+          s.quantidade > 1
+            ? `${rotulos.servico(s.servico)} × ${s.quantidade}`
+            : rotulos.servico(s.servico),
+        )
+        .join(', '),
+      detalhe: '',
+    })
+  if (veDinheiro.value && r.orcamento)
+    linhas.push({
+      id: 'total',
+      icone: 'ph ph-receipt',
+      rotulo: t('reservasDoHotel.orcamento.total'),
+      valor: rotulos.dinheiro(r.orcamento.totalCentavos),
+      detalhe: r.orcamento.sinalCentavos
+        ? t('reservasDoHotel.nova.novo.pronta.sinalDe', {
+            sinal: rotulos.dinheiro(r.orcamento.sinalCentavos),
+          })
+        : '',
+    })
+  return linhas
+})
+
+/** O selo do estado em que a reserva nasceu (Pendente, à espera do sinal, ou já Confirmada). */
+const seloDaPronta = computed(() => {
+  const status = pronta.value?.reserva.status
+  return status ? { ...SELO_DO_STATUS[status], texto: rotulos.status(status) } : null
+})
+
+/**
+ * O que falta depois de criar: o sinal, que tira a reserva do Pendente (o pagamento se registra
+ * nela, pelo "Ver a reserva"), e o resto do cadastro, na ficha do pet novo.
+ */
+const passosDaPronta = computed(() => {
+  const feita = pronta.value
+  if (!feita) return []
+  const passos: {
+    id: 'sinal' | 'ficha'
+    icone: string
+    tom: string
+    titulo: string
+    texto: string
+  }[] = []
+  if (feita.reserva.status === 'PENDENTE') {
+    const sinal = feita.reserva.orcamento?.sinalCentavos
+    passos.push({
+      id: 'sinal',
+      icone: 'ph ph-hand-coins',
+      tom: 'atencao',
+      titulo: t('reservasDoHotel.nova.novo.pronta.receberSinal'),
+      texto:
+        veDinheiro.value && sinal
+          ? t('reservasDoHotel.nova.novo.pronta.sinalTexto', { sinal: rotulos.dinheiro(sinal) })
+          : t('reservasDoHotel.nova.novo.pronta.sinalTextoSemValor'),
+    })
+  }
+  if (podeVerFicha.value)
+    passos.push({
+      id: 'ficha',
+      icone: 'ph ph-identification-card',
+      tom: '',
+      titulo: t('reservasDoHotel.nova.novo.pronta.completarCadastro'),
+      texto: t('reservasDoHotel.nova.novo.pronta.completar'),
+    })
+  return passos
+})
 
 /** A ficha do pet novo (e do responsável dele), onde o resto do cadastro se completa. */
 function abrirAFicha() {
@@ -975,16 +1137,85 @@ function abrirAFicha() {
       </li>
     </ol>
 
-    <!-- Criada com o hóspede novo: a confirmação no lugar do formulário; a ficha fica no pé. -->
-    <section v-if="pronta" class="nr__pronta" role="status" aria-labelledby="nr-pronta-titulo">
-      <span class="ui-ladrilho ui-ladrilho--ok" aria-hidden="true">
-        <i class="ph ph-check" />
-      </span>
-      <div class="nr__pronta-texto">
-        <h3 id="nr-pronta-titulo">{{ t('reservasDoHotel.nova.criada', { nome: pronta.pet }) }}</h3>
-        <p>{{ pronta.texto }}</p>
-        <p v-if="podeVerFicha">{{ t('reservasDoHotel.nova.novo.pronta.completar') }}</p>
-      </div>
+    <!--
+      Criada com o hóspede novo: no lugar do formulário, o visto com o estado, o resumo da reserva e
+      os próximos passos. "Ver a reserva" fica no pé.
+    -->
+    <section
+      v-if="pronta"
+      ref="secaoDaPronta"
+      class="nr__pronta"
+      aria-labelledby="nr-pronta-titulo"
+    >
+      <header class="nr__pronta-topo" role="status">
+        <span class="ui-ladrilho ui-ladrilho--ok nr__pronta-visto" aria-hidden="true">
+          <i class="ph ph-check-fat" />
+        </span>
+        <div class="nr__pronta-titulos">
+          <h3 id="nr-pronta-titulo">
+            {{ t('reservasDoHotel.nova.criada', { nome: pronta.pet }) }}
+          </h3>
+          <p>{{ pronta.texto }}</p>
+        </div>
+        <span
+          v-if="seloDaPronta"
+          class="ui-selo nr__pronta-selo"
+          :class="seloDaPronta.tom ? `ui-selo--${seloDaPronta.tom}` : ''"
+        >
+          <i :class="seloDaPronta.icone" aria-hidden="true" />
+          {{ seloDaPronta.texto }}
+        </span>
+      </header>
+
+      <section class="eg__grupo" aria-labelledby="nr-pronta-resumo">
+        <h4 id="nr-pronta-resumo" class="eg__grupo-titulo">
+          {{ t('reservasDoHotel.nova.novo.pronta.resumo') }}
+        </h4>
+        <dl class="nr__dados">
+          <div v-for="linha in linhasDaPronta" :key="linha.id" class="nr__dado">
+            <dt>
+              <i :class="linha.icone" aria-hidden="true" />
+              <span>{{ linha.rotulo }}</span>
+            </dt>
+            <dd>
+              <span class="nr__dado-valor">{{ linha.valor }}</span>
+              <span v-if="linha.detalhe" class="nr__dado-detalhe">{{ linha.detalhe }}</span>
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <section v-if="passosDaPronta.length" class="eg__grupo" aria-labelledby="nr-pronta-passos">
+        <h4 id="nr-pronta-passos" class="eg__grupo-titulo">
+          {{ t('reservasDoHotel.nova.novo.pronta.proximos') }}
+        </h4>
+        <ul class="nr__proximos">
+          <li v-for="item in passosDaPronta" :key="item.id" class="nr__proximo">
+            <span
+              class="ui-ladrilho ui-ladrilho--p"
+              :class="item.tom ? `ui-ladrilho--${item.tom}` : ''"
+              aria-hidden="true"
+            >
+              <i :class="item.icone" />
+            </span>
+            <span class="nr__proximo-texto">
+              <span class="nr__proximo-titulo">{{ item.titulo }}</span>
+              <span>{{ item.texto }}</span>
+            </span>
+            <Button
+              v-if="item.id === 'ficha'"
+              type="button"
+              size="small"
+              severity="secondary"
+              outlined
+              icon="ph ph-identification-card"
+              :label="t('reservasDoHotel.nova.novo.pronta.abrirFicha')"
+              class="nr__proximo-acao"
+              @click="abrirAFicha"
+            />
+          </li>
+        </ul>
+      </section>
     </section>
 
     <form
@@ -1431,17 +1662,8 @@ function abrirAFicha() {
       </template>
     </form>
     <template #pe>
-      <!-- Criada com o hóspede novo: a ficha dele ou a reserva (o X também vai para a reserva). -->
+      <!-- Criada com o hóspede novo: a reserva (o X também vai para ela); a ficha fica no passo dela. -->
       <template v-if="pronta">
-        <Button
-          v-if="podeVerFicha"
-          type="button"
-          severity="secondary"
-          outlined
-          icon="ph ph-identification-card"
-          :label="t('reservasDoHotel.nova.novo.pronta.abrirFicha')"
-          @click="abrirAFicha"
-        />
         <Button
           id="nr-ver-reserva"
           type="button"
@@ -1645,31 +1867,182 @@ function abrirAFicha() {
   padding-inline-start: 24px;
 }
 
-/* Criada com o hóspede novo: o visto, o que nasceu e onde o cadastro se completa. */
+/*
+ * Criada com o hóspede novo: o visto num cartão em toque de verde (o papel com o pastel, a cor
+ * cheia só no ladrilho), o resumo em linhas com fio e os próximos passos. Entra num fade curto,
+ * que diz que o formulário virou a confirmação.
+ */
 .nr__pronta {
+  display: grid;
+  gap: 24px;
+  animation: nr-aparece 180ms ease-out;
+}
+
+.nr__pronta-topo {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
+  gap: 14px;
+  padding: 16px 18px;
+  border: 1px solid color-mix(in oklab, var(--ok) 55%, transparent);
+  border-radius: 16px;
+  background: color-mix(in oklab, var(--ok-fundo) 38%, var(--superficie));
 }
 
-.nr__pronta-texto {
+.app-dark .nr__pronta-topo {
+  border-color: color-mix(in oklab, var(--ok) 40%, transparent);
+  background: color-mix(in oklab, var(--ok-fundo) 45%, var(--superficie));
+}
+
+.nr__pronta-visto {
+  background: var(--ok);
+  color: color-mix(in oklab, var(--ok-tinta) 80%, #000);
+  font-size: 18px;
+}
+
+.app-dark .nr__pronta-visto {
+  color: #0f2a17;
+}
+
+.nr__pronta-titulos {
   display: grid;
-  gap: 4px;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+  padding-top: 1px;
+}
+
+.nr__pronta-titulos h3 {
+  margin: 0;
+  color: var(--tinta);
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.nr__pronta-titulos p {
+  margin: 0;
+  color: var(--tinta-2);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.nr__pronta-selo {
+  flex: none;
+  margin-top: 2px;
+}
+
+/* O resumo: o assunto à esquerda, com o ícone; o valor e o detalhe dele à direita. */
+.nr__dados {
+  display: grid;
+  margin: 0;
+}
+
+.nr__dado {
+  display: grid;
+  grid-template-columns: minmax(8rem, 27%) minmax(0, 1fr);
+  align-items: start;
+  gap: 4px 14px;
+  padding: 11px 0;
+  border-top: 1px solid var(--linha);
+}
+
+.nr__dado:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.nr__dado:last-child {
+  padding-bottom: 0;
+}
+
+.nr__dado dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 21px;
+  color: var(--tinta-2);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.nr__dado dt i {
+  flex: none;
+  color: var(--tinta-3);
+  font-size: 16px;
+}
+
+.nr__dado dd {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  margin: 0;
+}
+
+.nr__dado-valor {
+  color: var(--tinta);
+  font-size: 14.5px;
+  font-weight: 650;
+  line-height: 21px;
+  overflow-wrap: anywhere;
+}
+
+.nr__dado-detalhe {
+  color: var(--tinta-2);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* Os próximos passos: o ladrilho do assunto, o que fazer e, na ficha, o botão ali na linha. */
+.nr__proximos {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nr__proximo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--linha);
+}
+
+.nr__proximo:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.nr__proximo:last-child {
+  padding-bottom: 0;
+}
+
+.nr__proximo-texto {
+  display: grid;
+  flex: 1;
+  gap: 2px;
   min-width: 0;
   color: var(--tinta-2);
-  font-size: 14px;
-  line-height: 1.5;
+  font-size: 13px;
+  line-height: 1.45;
 }
 
-.nr__pronta-texto h3 {
-  margin: 0 0 2px;
+.nr__proximo-titulo {
   color: var(--tinta);
-  font-size: 16px;
-  font-weight: 700;
+  font-size: 14.5px;
+  font-weight: 650;
 }
 
-.nr__pronta-texto p {
-  margin: 0;
+.nr__proximo-acao {
+  flex: none;
+}
+
+@keyframes nr-aparece {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 }
 
 /* O pet novo no passo da reserva: o nome, a espécie e o porte, quem responde, e "Editar". */
@@ -1758,7 +2131,8 @@ function abrirAFicha() {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nr__calculando i {
+  .nr__calculando i,
+  .nr__pronta {
     animation: none;
   }
 }

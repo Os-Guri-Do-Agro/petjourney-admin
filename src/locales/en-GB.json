@@ -15309,7 +15309,14 @@
         "pronta": {
           "completar": "The rest of the details, such as the address, can be filled in on the record.",
           "abrirFicha": "Open the record",
-          "verReserva": "View the booking"
+          "verReserva": "View the booking",
+          "resumo": "Booking summary",
+          "sinalDe": "Deposit of {sinal}",
+          "proximos": "Next steps",
+          "receberSinal": "Take the deposit",
+          "sinalTexto": "Once the {sinal} deposit is paid, the booking becomes Confirmed. Record the payment on the booking.",
+          "sinalTextoSemValor": "Once the deposit is paid, the booking becomes Confirmed. Record the payment on the booking.",
+          "completarCadastro": "Complete the details"
         }
       }
     },

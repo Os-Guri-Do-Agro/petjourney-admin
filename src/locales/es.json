@@ -15309,7 +15309,14 @@
         "pronta": {
           "completar": "El resto del registro, como la dirección, se completa en la ficha.",
           "abrirFicha": "Abrir la ficha",
-          "verReserva": "Ver la reserva"
+          "verReserva": "Ver la reserva",
+          "resumo": "Resumen de la reserva",
+          "sinalDe": "Seña de {sinal}",
+          "proximos": "Próximos pasos",
+          "receberSinal": "Cobrar la seña",
+          "sinalTexto": "Con la seña de {sinal}, la reserva queda Confirmada. El pago se registra en la reserva.",
+          "sinalTextoSemValor": "Con la seña, la reserva queda Confirmada. El pago se registra en la reserva.",
+          "completarCadastro": "Completar el registro"
         }
       }
     },
