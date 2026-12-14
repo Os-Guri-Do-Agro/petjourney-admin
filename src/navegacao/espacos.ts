@@ -3,6 +3,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 
 import {
+  ehRotaDoFinanceiro,
   useAppNavigation,
   type AppNavigationItem,
   type AppNavigationSection,
@@ -25,7 +26,15 @@ import type { LugarDoTrilha } from '@/theme/trilha/rotas'
  * pendência —, e este arquivo só reorganiza.
  */
 
-export type IdDoEspaco = 'inicio' | 'clinica' | 'hotel' | 'ong' | 'portal' | 'saude' | 'conta'
+export type IdDoEspaco =
+  | 'inicio'
+  | 'clinica'
+  | 'hotel'
+  | 'ong'
+  | 'financeiro'
+  | 'portal'
+  | 'saude'
+  | 'conta'
 
 export type TomDoSelo = 'neutro' | 'atencao' | 'risco'
 
@@ -33,7 +42,8 @@ export type TomDoSelo = 'neutro' | 'atencao' | 'risco'
  * As seções de um espaço: o título diz o que mora embaixo dele antes de a pessoa ler a lista
  * (pedido do Luís, 16/11/2026: "seções onde o usuário olhe e já saiba o que vai ter dentro").
  * Clínica e Hotel: o **dia a dia** (o que se abre toda hora), o **atendimento** (o paciente e o
- * cuidado) e a **gestão** (números e ajustes). Portal: os **clientes** (os pets compartilhados e o
+ * cuidado) e a **gestão** (números e ajustes). Financeiro: o balcão no **dia a dia** e o resto na
+ * **gestão**. Portal: os **clientes** (os pets compartilhados e o
  * convite a quem ainda não usa) e a **empresa** (programas, carteira, equipe, estabelecimento). Até
  * 17/11/2026 havia a seção "Parceria"; com Programas fora do menu quando os dois estão ativos e
  * Indicados virando aba da Divulgação, ela e Clientes ficavam com um item cada.
@@ -108,6 +118,22 @@ type ReceitaDeDestino = {
 }
 
 /*
+ * Pacientes é da casa: abre com a Clínica ou com o Hotel. Mora no Atendimento da Clínica e, na casa
+ * sem Clínica, no Dia a dia do Hotel (14/12/2026), com as mesmas abas e o mesmo nome.
+ */
+const PACIENTES: Omit<ReceitaDeDestino, 'secao'> = {
+  id: 'pacientes',
+  chave: 'espacos.clinica.pacientes',
+  icone: 'ph ph-paw-print',
+  abas: [
+    { rota: '/clinica/pacientes', chave: 'espacos.abas.cadastros' },
+    { rota: '/clinica/correcoes', chave: 'espacos.abas.correcoes' },
+    { rota: '/clinica/historico-liberado', chave: 'espacos.abas.historicoLiberado' },
+  ],
+  prefixos: ['/clinica/paciente/', '/clinica/ficha/'],
+}
+
+/*
  * A Clínica por trabalho, não por tipo de lista (análise de usabilidade de 16/11/2026,
  * `docs/clinico/usabilidade/ANALISE.md`). Antes, prontuários, bulário e cópias eram abas de
  * "Pacientes" (três de cinco não eram da recepção), vacinas e estoque eram abas de "Pendências", e
@@ -146,41 +172,7 @@ const RECEITA_DA_CLINICA: ReceitaDeDestino[] = [
       { rota: '/clinica/tratamentos', chave: 'espacos.abas.tratamentos' },
     ],
   },
-  {
-    /*
-     * O caixa do balcão (financeiro pela API, dezembro de 2026): receber, o caixa de cada um e a
-     * tabela de preços. É trabalho de todo dia da recepção, por isso mora no Dia a dia; a gestão do
-     * dinheiro (resumo, contas a pagar, banco, relatórios) é o destino Financeiro, na Gestão.
-     */
-    id: 'caixa',
-    chave: 'espacos.clinica.caixa',
-    icone: 'ph ph-cash-register',
-    secao: 'dia',
-    abas: [
-      { rota: '/clinica/caixa', chave: 'espacos.abas.contasDoCaixa', exata: true },
-      { rota: '/clinica/caixa/sessao', chave: 'espacos.abas.meuCaixa' },
-      { rota: '/clinica/caixa/a-receber', chave: 'espacos.abas.aReceber' },
-      { rota: '/clinica/caixa/pix', chave: 'espacos.abas.pix' },
-      { rota: '/clinica/caixa/precos', chave: 'espacos.abas.precos' },
-      {
-        rota: '/clinica/caixa/precos-do-atendimento',
-        chave: 'espacos.abas.precosDoAtendimento',
-      },
-    ],
-    prefixos: ['/clinica/caixa/'],
-  },
-  {
-    id: 'pacientes',
-    chave: 'espacos.clinica.pacientes',
-    icone: 'ph ph-paw-print',
-    secao: 'atendimento',
-    abas: [
-      { rota: '/clinica/pacientes', chave: 'espacos.abas.cadastros' },
-      { rota: '/clinica/correcoes', chave: 'espacos.abas.correcoes' },
-      { rota: '/clinica/historico-liberado', chave: 'espacos.abas.historicoLiberado' },
-    ],
-    prefixos: ['/clinica/paciente/', '/clinica/ficha/'],
-  },
+  { ...PACIENTES, secao: 'atendimento' },
   {
     /* O prontuário é a consulta, não o cadastro: quem não lê prontuário nem vê este destino. */
     id: 'prontuarios',
@@ -224,12 +216,58 @@ const RECEITA_DA_CLINICA: ReceitaDeDestino[] = [
     ],
   },
   {
+    id: 'relatorios',
+    chave: 'espacos.clinica.relatorios',
+    icone: 'ph ph-chart-line-up',
+    secao: 'gestao',
+    abas: [{ rota: '/clinica/resumo', chave: 'espacos.clinica.relatorios' }],
+  },
+  {
+    id: 'configuracao',
+    chave: 'espacos.clinica.configuracao',
+    icone: 'ph ph-sliders-horizontal',
+    secao: 'gestao',
+    abas: [{ rota: '/clinica/configuracao', chave: 'espacos.clinica.configuracao' }],
+  },
+]
+
+/*
+ * O Financeiro (14/12/2026): o dinheiro da casa que tem Clínica, Hotel ou os dois. Morava na Gestão
+ * da Clínica e, na casa só de Hotel, fazia aparecer uma Clínica que ela não tem. O balcão (Caixa) é
+ * o Dia a dia; financeiro, repasses, recebíveis e notas fiscais, a Gestão. As rotas continuam em
+ * `/clinica/...`: link salvo e favorito caem no mesmo lugar.
+ */
+const RECEITA_DO_FINANCEIRO: ReceitaDeDestino[] = [
+  {
     /*
-     * A gestão do dinheiro da clínica pela API (financeiro de dezembro de 2026): o caixa e o banco,
+     * O caixa do balcão (financeiro pela API, dezembro de 2026): receber, o caixa de cada um e a
+     * tabela de preços. É trabalho de todo dia da recepção, por isso mora no Dia a dia; a gestão do
+     * dinheiro (resumo, contas a pagar, banco, relatórios) é o destino Financeiro, na Gestão.
+     */
+    id: 'caixa',
+    chave: 'espacos.financeiro.caixa',
+    icone: 'ph ph-cash-register',
+    secao: 'dia',
+    abas: [
+      { rota: '/clinica/caixa', chave: 'espacos.abas.contasDoCaixa', exata: true },
+      { rota: '/clinica/caixa/sessao', chave: 'espacos.abas.meuCaixa' },
+      { rota: '/clinica/caixa/a-receber', chave: 'espacos.abas.aReceber' },
+      { rota: '/clinica/caixa/pix', chave: 'espacos.abas.pix' },
+      { rota: '/clinica/caixa/precos', chave: 'espacos.abas.precos' },
+      {
+        rota: '/clinica/caixa/precos-do-atendimento',
+        chave: 'espacos.abas.precosDoAtendimento',
+      },
+    ],
+    prefixos: ['/clinica/caixa/'],
+  },
+  {
+    /*
+     * A gestão do dinheiro da casa pela API (financeiro de dezembro de 2026): o caixa e o banco,
      * e depois o resumo, as contas a pagar e os relatórios. O balcão é o destino Caixa, no Dia a dia.
      */
     id: 'financeiro',
-    chave: 'espacos.clinica.financeiro',
+    chave: 'espacos.financeiro.financeiro',
     icone: 'ph ph-coins',
     secao: 'gestao',
     abas: [
@@ -249,7 +287,7 @@ const RECEITA_DA_CLINICA: ReceitaDeDestino[] = [
      * regras de participação e, depois, os fechamentos e o "Meu repasse".
      */
     id: 'repasses',
-    chave: 'espacos.clinica.repasses',
+    chave: 'espacos.financeiro.repasses',
     icone: 'ph ph-handshake',
     secao: 'gestao',
     abas: [
@@ -267,7 +305,7 @@ const RECEITA_DA_CLINICA: ReceitaDeDestino[] = [
      * caiu no banco. Só `financeiro.ler` (dar baixa e desfazer pedem `financeiro.gerir`).
      */
     id: 'recebiveis',
-    chave: 'espacos.clinica.recebiveis',
+    chave: 'espacos.financeiro.recebiveis',
     icone: 'ph ph-credit-card',
     secao: 'gestao',
     abas: [
@@ -283,7 +321,7 @@ const RECEITA_DA_CLINICA: ReceitaDeDestino[] = [
      * Só `fiscal.emitir`.
      */
     id: 'notas-fiscais',
-    chave: 'espacos.clinica.notasFiscais',
+    chave: 'espacos.financeiro.notasFiscais',
     icone: 'ph ph-invoice',
     secao: 'gestao',
     abas: [
@@ -291,20 +329,6 @@ const RECEITA_DA_CLINICA: ReceitaDeDestino[] = [
       { rota: '/clinica/notas-fiscais/configuracao', chave: 'espacos.abas.configuracaoFiscal' },
     ],
     prefixos: ['/clinica/notas-fiscais/'],
-  },
-  {
-    id: 'relatorios',
-    chave: 'espacos.clinica.relatorios',
-    icone: 'ph ph-chart-line-up',
-    secao: 'gestao',
-    abas: [{ rota: '/clinica/resumo', chave: 'espacos.clinica.relatorios' }],
-  },
-  {
-    id: 'configuracao',
-    chave: 'espacos.clinica.configuracao',
-    icone: 'ph ph-sliders-horizontal',
-    secao: 'gestao',
-    abas: [{ rota: '/clinica/configuracao', chave: 'espacos.clinica.configuracao' }],
   },
 ]
 
@@ -342,6 +366,8 @@ const RECEITA_DO_HOTEL: ReceitaDeDestino[] = [
     ],
     prefixos: ['/hotel/reserva/'],
   },
+  /* Só na casa sem Clínica: com ela, Pacientes mora no Atendimento de lá (`montarEspacos`). */
+  { ...PACIENTES, secao: 'dia' },
   {
     id: 'casa',
     chave: 'espacos.hotel.casa',
@@ -608,32 +634,33 @@ export function montarEspacos(
   const espacos: Espaco[] = []
 
   const clinica = secao('clinical')
+  const pacientes = secao('patients')?.items ?? []
 
   if (clinica) {
-    const itens = [...clinica.items, ...(secao('patients')?.items ?? [])]
-
     espacos.push(
       espacoDe(
         'clinica',
         t('espacos.clinica.rotulo'),
         'ph ph-stethoscope',
         'clinica',
-        montarPelaReceita(RECEITA_DA_CLINICA, itens, t),
+        montarPelaReceita(RECEITA_DA_CLINICA, [...clinica.items, ...pacientes], t),
         t,
       ),
     )
   }
 
+  /* Sem a Clínica, Pacientes vai para o Hotel: é o módulo que abre a tela nesta casa. */
   const hotel = secao('hotel')
+  const itensDoHotel = [...(hotel?.items ?? []), ...(clinica ? [] : pacientes)]
 
-  if (hotel) {
+  if (itensDoHotel.length) {
     espacos.push(
       espacoDe(
         'hotel',
         t('espacos.hotel.rotulo'),
         'ph ph-bed',
         'hotel',
-        montarPelaReceita(RECEITA_DO_HOTEL, hotel.items, t),
+        montarPelaReceita(RECEITA_DO_HOTEL, itensDoHotel, t),
         t,
       ),
     )
@@ -649,6 +676,25 @@ export function montarEspacos(
         'ph ph-hand-heart',
         'pets',
         montarPelaReceita(RECEITA_DA_ONG, ong.items, t),
+        t,
+      ),
+    )
+  }
+
+  /*
+   * O dinheiro da casa depois dos módulos de trabalho e antes do Portal, com o verde da casa: não é
+   * um módulo, e cor nova sem significado próprio não entra.
+   */
+  const financeiro = secao('financeiro')
+
+  if (financeiro) {
+    espacos.push(
+      espacoDe(
+        'financeiro',
+        t('espacos.financeiro.rotulo'),
+        'ph ph-money',
+        'pets',
+        montarPelaReceita(RECEITA_DO_FINANCEIRO, financeiro.items, t),
         t,
       ),
     )
@@ -729,6 +775,11 @@ export function localizar(espacos: Espaco[], caminho: string): Localizacao {
 
 /** O lugar (cor) de uma rota que não está no mapa: Início e Conta são neutros. */
 export function lugarDaRota(caminho: string): LugarDoTrilha {
+  /* Antes da Clínica: o dinheiro mora em `/clinica/...`, mas veste o verde do espaço Financeiro. */
+  if (ehRotaDoFinanceiro(caminho)) {
+    return 'pets'
+  }
+
   if (caminho.startsWith('/clinica')) {
     return 'clinica'
   }

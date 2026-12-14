@@ -17,6 +17,7 @@ describe('lugarDaSecao', () => {
     expect(lugarDaSecao('clinical')).toBe('clinica')
     expect(lugarDaSecao('patients')).toBe('pets')
     expect(lugarDaSecao('hotel')).toBe('hotel')
+    expect(lugarDaSecao('financeiro')).toBe('pets')
     expect(lugarDaSecao('portal')).toBe('portal')
     expect(lugarDaSecao('account')).toBe('conta')
     expect(lugarDaSecao('overview')).toBe('inicio')

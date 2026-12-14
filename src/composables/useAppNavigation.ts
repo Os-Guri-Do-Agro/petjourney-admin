@@ -254,13 +254,36 @@ const CLINICAL_BLOCKS: readonly BlocoDeModulo[] = [
     key: 'clinico.navegacao.analise',
     rotas: [{ key: 'clinico.resumo.titulo', to: '/clinica/resumo', icon: 'ph ph-chart-bar' }],
   },
+  /* Salas, tipos de atendimento, bloqueios e política da agenda (E3-01). */
+  {
+    id: 'configuracao',
+    key: 'agenda.config.titulo',
+    rotas: [
+      {
+        key: 'agenda.config.titulo',
+        to: '/clinica/configuracao',
+        icon: 'ph ph-sliders-horizontal',
+      },
+    ],
+  },
+]
+
+/*
+ * O dinheiro da casa: caixa, financeiro, repasses, recebíveis e notas fiscais. As rotas moram em
+ * `/clinica/...` porque nasceram com a Clínica (financeiro de dezembro de 2026), mas abrem com a
+ * Clínica ou o Hotel (`QUALQUER` em `rotas-dos-modulos.ts`): são da casa, não do módulo clínico.
+ * Desde 14/12/2026 (pedido do Luís: "se o financeiro não for vinculado à clínica, não tem por que
+ * pôr nele") elas formam o espaço Financeiro, e a casa só de Hotel deixou de ver uma Clínica feita
+ * só delas.
+ */
+const FINANCE_BLOCKS: readonly BlocoDeModulo[] = [
   /*
    * O caixa do balcão pela API (financeiro de dezembro de 2026): o que a recepção abre todo dia.
    * Aparece com `caixa.operar` (recepção, financeiro, gestão e dono), na Clínica ou no Hotel.
    */
   {
     id: 'caixa',
-    key: 'clinico.navegacao.caixa',
+    key: 'espacos.financeiro.caixa',
     rotas: [
       { key: 'espacos.abas.contasDoCaixa', to: '/clinica/caixa', icon: 'ph ph-receipt' },
       { key: 'espacos.abas.meuCaixa', to: '/clinica/caixa/sessao', icon: 'ph ph-cash-register' },
@@ -281,7 +304,7 @@ const CLINICAL_BLOCKS: readonly BlocoDeModulo[] = [
    */
   {
     id: 'financeiro',
-    key: 'clinico.navegacao.financeiro',
+    key: 'espacos.financeiro.financeiro',
     rotas: [
       {
         key: 'espacos.abas.resumoDoDia',
@@ -323,7 +346,7 @@ const CLINICAL_BLOCKS: readonly BlocoDeModulo[] = [
   /* O repasse por profissional pela API: as regras de participação (financeiro.ler). */
   {
     id: 'repasses',
-    key: 'espacos.clinica.repasses',
+    key: 'espacos.financeiro.repasses',
     rotas: [
       {
         key: 'espacos.abas.fechamentosDeRepasse',
@@ -346,7 +369,7 @@ const CLINICAL_BLOCKS: readonly BlocoDeModulo[] = [
   /* O dinheiro do cartão e do convênio: a agenda e a conciliação (financeiro.ler). */
   {
     id: 'recebiveis',
-    key: 'espacos.clinica.recebiveis',
+    key: 'espacos.financeiro.recebiveis',
     rotas: [
       {
         key: 'espacos.abas.agendaDeRecebiveis',
@@ -363,7 +386,7 @@ const CLINICAL_BLOCKS: readonly BlocoDeModulo[] = [
   /* A nota fiscal de serviço: as notas emitidas e a configuração fiscal (fiscal.emitir). */
   {
     id: 'notas-fiscais',
-    key: 'espacos.clinica.notasFiscais',
+    key: 'espacos.financeiro.notasFiscais',
     rotas: [
       {
         key: 'espacos.abas.notasEmitidas',
@@ -377,19 +400,26 @@ const CLINICAL_BLOCKS: readonly BlocoDeModulo[] = [
       },
     ],
   },
-  /* Salas, tipos de atendimento, bloqueios e política da agenda (E3-01). */
-  {
-    id: 'configuracao',
-    key: 'agenda.config.titulo',
-    rotas: [
-      {
-        key: 'agenda.config.titulo',
-        to: '/clinica/configuracao',
-        icon: 'ph ph-sliders-horizontal',
-      },
-    ],
-  },
 ]
+
+/**
+ * O começo do caminho de cada tela do dinheiro (`/clinica/caixa`, `/clinica/financeiro`...), tirado
+ * dos próprios blocos: tela nova num bloco do Financeiro já marca o trilho e a cor certos.
+ */
+const PREFIXOS_DO_FINANCEIRO = [
+  ...new Set(
+    FINANCE_BLOCKS.flatMap((bloco) =>
+      bloco.rotas.map((rota) => rota.to.split('/').slice(0, 3).join('/')),
+    ),
+  ),
+]
+
+/** Se o caminho é de uma tela do dinheiro da casa (o espaço Financeiro). */
+export function ehRotaDoFinanceiro(caminho: string) {
+  return PREFIXOS_DO_FINANCEIRO.some(
+    (prefixo) => caminho === prefixo || caminho.startsWith(`${prefixo}/`),
+  )
+}
 
 const PATIENT_ROUTES = [
   { key: 'clinico.pacientes.titulo', to: '/clinica/pacientes', icon: 'ph ph-users' },
@@ -431,7 +461,7 @@ export function useAppNavigation() {
    * tela já integrada à API (`navegacao/rotas-dos-modulos.ts`). Uma casa pode ter os dois módulos,
    * um só, ou nenhum: os portões são independentes.
    */
-  const { podeAbrir } = useAcessoAosModulos()
+  const { acesso, podeAbrir } = useAcessoAosModulos()
 
   /** Os blocos de um módulo só com os destinos que esta conta abre; bloco vazio sai. */
   function blocosVisiveis(blocos: readonly BlocoDeModulo[]): AppNavigationBloco[] {
@@ -455,11 +485,16 @@ export function useAppNavigation() {
   /*
    * Se o módulo aparece decide-se pelas rotas, e não pelos itens já decorados: os itens levam os
    * selos, os selos vêm das pendências, e as pendências perguntam se o módulo aparece.
+   *
+   * A Clínica só existe com o módulo clínico lendo. Pacientes e Correções abrem também pelo Hotel
+   * (`QUALQUER`): sem a condição do módulo, a casa só de Hotel ganhava um espaço Clínica com eles
+   * (14/12/2026). Nessa casa, Pacientes mora no Hotel (`navegacao/espacos.ts`).
    */
   const hasClinicalProfile = computed(
     () =>
-      CLINICAL_BLOCKS.some((bloco) => bloco.rotas.some((rota) => podeAbrir(rota.to))) ||
-      PATIENT_ROUTES.some((rota) => podeAbrir(rota.to)),
+      acesso.value.podeLer('CLINICA') &&
+      (CLINICAL_BLOCKS.some((bloco) => bloco.rotas.some((rota) => podeAbrir(rota.to))) ||
+        PATIENT_ROUTES.some((rota) => podeAbrir(rota.to))),
   )
 
   const hasHotelProfile = computed(() =>
@@ -581,6 +616,16 @@ export function useAppNavigation() {
     return PATIENT_ROUTES.filter((rota) => podeAbrir(rota.to)).map(decorarRota)
   })
 
+  const financeBlocos = computed<AppNavigationBloco[]>(() => {
+    void locale.value
+
+    return blocosVisiveis(FINANCE_BLOCKS)
+  })
+
+  const financeItems = computed<AppNavigationItem[]>(() =>
+    financeBlocos.value.flatMap((bloco) => bloco.items),
+  )
+
   const portalItems = computed<AppNavigationItem[]>(() => {
     void locale.value
     const items: AppNavigationItem[] = []
@@ -677,26 +722,32 @@ export function useAppNavigation() {
     ]
 
     if (hasClinicalProfile.value) {
-      sections.push(
-        {
-          id: 'clinical',
-          /*
-           * `clinico.modulo` é um objeto — `{ visivel, oculto }`, as duas frases do interruptor
-           * do módulo. Usado como rótulo, `t()` não achava texto e devolvia o próprio caminho:
-           * a seção clínica se chamava **"clinico.modulo"** no trilho e no cabeçalho da página.
-           */
-          label: t('clinico.navegacao.secao'),
-          icon: 'ph ph-calendar-blank',
-          items: clinicalItems.value,
-          blocos: clinicalBlocos.value,
-        },
-        {
-          id: 'patients',
-          label: t('nav.groups.pets'),
-          icon: 'ph ph-heart',
-          items: patientItems.value,
-        },
-      )
+      sections.push({
+        id: 'clinical',
+        /*
+         * `clinico.modulo` é um objeto — `{ visivel, oculto }`, as duas frases do interruptor
+         * do módulo. Usado como rótulo, `t()` não achava texto e devolvia o próprio caminho:
+         * a seção clínica se chamava **"clinico.modulo"** no trilho e no cabeçalho da página.
+         */
+        label: t('clinico.navegacao.secao'),
+        icon: 'ph ph-calendar-blank',
+        items: clinicalItems.value,
+        blocos: clinicalBlocos.value,
+      })
+    }
+
+    /*
+     * Pacientes abre com a Clínica ou com o Hotel: a seção vem sempre que a conta abre alguma tela
+     * dela, e o mapa (`navegacao/espacos.ts`) escolhe o espaço, a Clínica quando ela existe e o
+     * Hotel quando não.
+     */
+    if (patientItems.value.length) {
+      sections.push({
+        id: 'patients',
+        label: t('nav.groups.pets'),
+        icon: 'ph ph-heart',
+        items: patientItems.value,
+      })
     }
 
     if (hasHotelProfile.value) {
@@ -706,6 +757,17 @@ export function useAppNavigation() {
         icon: 'ph ph-building',
         items: hotelItems.value,
         blocos: hotelBlocos.value,
+      })
+    }
+
+    /* O dinheiro da casa, com a Clínica ou o Hotel: espaço próprio desde 14/12/2026. */
+    if (financeItems.value.length) {
+      sections.push({
+        id: 'financeiro',
+        label: t('espacos.financeiro.rotulo'),
+        icon: 'ph ph-money',
+        items: financeItems.value,
+        blocos: financeBlocos.value,
       })
     }
 
@@ -776,6 +838,11 @@ export function resolveActiveSectionId(path: string, hasClinical: boolean) {
 
   if (path.startsWith('/parceiro')) {
     return 'portal'
+  }
+
+  /* O dinheiro da casa mora em `/clinica/...`, mas é do espaço Financeiro, não da Clínica. */
+  if (ehRotaDoFinanceiro(path)) {
+    return 'financeiro'
   }
 
   /*

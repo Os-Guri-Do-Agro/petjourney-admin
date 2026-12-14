@@ -25,6 +25,8 @@ const LUGAR_DA_SECAO: Record<string, LugarDoTrilha> = {
   hotel: 'hotel',
   /* A ONG (PJ-TJ07TW) veste a cor de Pets: o trabalho dela é o animal. */
   ong: 'pets',
+  /* O dinheiro da casa (14/12/2026) não é módulo: o verde da casa, sem cor nova. */
+  financeiro: 'pets',
   account: 'conta',
 }
 

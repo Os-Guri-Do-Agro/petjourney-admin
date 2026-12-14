@@ -577,6 +577,16 @@ function abasDe(destino: Destino) {
   }
 }
 
+/*
+ * Sem a seta abaixo de 1240 px: com o Financeiro (14/12/2026) a fileira chega a cinco espaços (seis
+ * fora da produção, com a Saúde pública) e passava por cima do sino entre 1024 e 1220 px.
+ */
+@media (max-width: 1240px) {
+  .topo-app__seta {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .topo-app__item,
   .topo-app__seta,

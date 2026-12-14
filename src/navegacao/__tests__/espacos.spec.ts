@@ -289,6 +289,10 @@ describe('tomMaisGrave e lugarDaRota', () => {
 
   it('dá a cor do lugar pela rota', () => {
     expect(lugarDaRota('/clinica/agenda')).toBe('clinica')
+    /* O dinheiro mora em `/clinica/...`, mas é do espaço Financeiro (14/12/2026). */
+    expect(lugarDaRota('/clinica/financeiro/a-pagar')).toBe('pets')
+    expect(lugarDaRota('/clinica/caixa/sessao')).toBe('pets')
+    expect(lugarDaRota('/clinica/notas-fiscais')).toBe('pets')
     expect(lugarDaRota('/hotel/mapa')).toBe('hotel')
     expect(lugarDaRota('/parceiro/carteira')).toBe('portal')
     expect(lugarDaRota('/settings')).toBe('conta')

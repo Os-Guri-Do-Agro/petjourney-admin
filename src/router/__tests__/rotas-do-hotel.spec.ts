@@ -71,6 +71,9 @@ describe('rotas do hotel', () => {
 
   it('e nenhuma outra seção rouba as rotas do hotel', () => {
     expect(resolveActiveSectionId('/clinica/agenda', true)).toBe('clinical')
+    /* O dinheiro da casa mora em `/clinica/...`, mas é da seção Financeiro (14/12/2026). */
+    expect(resolveActiveSectionId('/clinica/financeiro/a-pagar', true)).toBe('financeiro')
+    expect(resolveActiveSectionId('/clinica/caixa/sessao', false)).toBe('financeiro')
     expect(resolveActiveSectionId('/parceiro/carteira', true)).toBe('portal')
     expect(resolveActiveSectionId('/inicio', true)).toBe('overview')
   })

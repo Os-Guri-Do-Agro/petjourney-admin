@@ -10,7 +10,11 @@ Conta de teste dos cards: `portal-demo@petjourney.test` (DONO da Clínica e Hote
 visão da recepção, o membro `qa-vacina-enfermagem@petjourney.test` ganha o papel RECEPÇÃO só
 durante o teste (e perde no fim). O hotel da conta demo está desligado (só consulta).
 
-## Onde mora cada coisa (menu da Clínica)
+## Onde mora cada coisa (espaço Financeiro)
+
+Desde 14/12/2026 o dinheiro tem espaço próprio no menu, o **Financeiro**, depois dos módulos e antes
+do Portal: ele é da casa que tem Clínica, Hotel ou os dois, e na Gestão da Clínica fazia a casa só
+de Hotel ver uma Clínica que ela não tem (lacuna D3 de `docs/integracao-portal-parceiro/dezembro`).
 
 | Destino | Seção | Quem vê | Abas |
 |---|---|---|---|

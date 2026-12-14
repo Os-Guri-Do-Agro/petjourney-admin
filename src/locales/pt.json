@@ -3705,9 +3705,7 @@
         "estoque": "{total} vacina abaixo do mínimo | {total} vacinas abaixo do mínimo",
         "faltas": "{total} paciente com falta sem motivo | {total} pacientes com falta sem motivo",
         "pedidos": "{total} pedido de horário esperando resposta | {total} pedidos de horário esperando resposta"
-      },
-      "financeiro": "Financeiro",
-      "caixa": "Caixa"
+      }
     },
     "busca": {
       "abrir": "Buscar paciente ou tela do módulo clínico",
@@ -10255,12 +10253,7 @@
       "relatorios": "Relatórios",
       "configuracao": "Configuração",
       "prontuarios": "Prontuários",
-      "vacinas": "Vacinas",
-      "financeiro": "Financeiro",
-      "caixa": "Caixa",
-      "repasses": "Repasses",
-      "notasFiscais": "Notas fiscais",
-      "recebiveis": "Recebíveis"
+      "vacinas": "Vacinas"
     },
     "hotel": {
       "rotulo": "Hotel",
@@ -10268,6 +10261,14 @@
       "reservas": "Reservas",
       "casa": "A casa",
       "relatorios": "Relatórios"
+    },
+    "financeiro": {
+      "rotulo": "Financeiro",
+      "caixa": "Caixa",
+      "financeiro": "Financeiro",
+      "repasses": "Repasses",
+      "recebiveis": "Recebíveis",
+      "notasFiscais": "Notas fiscais"
     },
     "portal": {
       "rotulo": "Portal"

@@ -3705,9 +3705,7 @@
         "estoque": "{total} vaccine below minimum | {total} vaccines below minimum",
         "faltas": "{total} patient with an unexplained no-show | {total} patients with unexplained no-shows",
         "pedidos": "{total} appointment request awaiting a reply | {total} appointment requests awaiting a reply"
-      },
-      "financeiro": "Finance",
-      "caixa": "Front desk"
+      }
     },
     "busca": {
       "abrir": "Search for a patient or a clinical screen",
@@ -10255,12 +10253,7 @@
       "relatorios": "Reports",
       "configuracao": "Settings",
       "prontuarios": "Medical records",
-      "vacinas": "Vaccines",
-      "financeiro": "Finance",
-      "caixa": "Front desk",
-      "repasses": "Payouts",
-      "notasFiscais": "Invoices",
-      "recebiveis": "Receivables"
+      "vacinas": "Vaccines"
     },
     "hotel": {
       "rotulo": "Hotel",
@@ -10268,6 +10261,14 @@
       "reservas": "Bookings",
       "casa": "The house",
       "relatorios": "Reports"
+    },
+    "financeiro": {
+      "rotulo": "Finance",
+      "caixa": "Front desk",
+      "financeiro": "Finance",
+      "repasses": "Payouts",
+      "recebiveis": "Receivables",
+      "notasFiscais": "Invoices"
     },
     "portal": {
       "rotulo": "Portal"

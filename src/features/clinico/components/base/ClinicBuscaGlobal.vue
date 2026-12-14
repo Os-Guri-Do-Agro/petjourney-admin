@@ -124,10 +124,10 @@ function normalizar(texto: string) {
     .toLowerCase()
 }
 
-/** Todas as telas do módulo, achatadas — clínicas e de pacientes. */
+/** Todas as telas do módulo, achatadas: clínicas, de pacientes e do dinheiro da casa. */
 const telas = computed<Destino[]>(() =>
   props.secoes
-    .filter((secao) => secao.id === 'clinical' || secao.id === 'patients')
+    .filter((secao) => ['clinical', 'patients', 'financeiro'].includes(secao.id))
     .flatMap((secao) =>
       (secao.blocos ?? [{ id: secao.id, label: secao.label, items: secao.items }]).flatMap(
         (bloco) =>
