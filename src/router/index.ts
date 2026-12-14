@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 
+import { saudePublicaFechada } from '@/features/saude-publica/prototipo'
 import { podeAbrirCaminho, rotaDoModulo } from '@/navegacao/rotas-dos-modulos'
 import { isAuthenticated } from '@/service/auth/auth-session'
 import { useParceiroStore } from '@/stores/parceiro'
@@ -122,6 +123,14 @@ router.beforeEach(async (to) => {
    * abrem. Ver `paginas-abertas.ts`.
    */
   if (moduloDaPaginaAberta(to.path)) {
+    return hasActiveSession ? getDefaultLandingPath() : { path: '/auth/login' }
+  }
+
+  /*
+   * A Saúde pública é protótipo só fora da produção (pedido do Luís, 14/12/2026): no build da
+   * `main`, o endereço volta ao Início, como o menu, que já não mostra o espaço.
+   */
+  if (saudePublicaFechada(to.path)) {
     return hasActiveSession ? getDefaultLandingPath() : { path: '/auth/login' }
   }
 

@@ -1,17 +1,23 @@
 import { describe, expect, it } from 'vitest'
 
-import { noPrototipoDeSaudePublica, saudePublicaNoMenu } from '../prototipo'
+import { noPrototipoDeSaudePublica, saudePublicaFechada, saudePublicaNoMenu } from '../prototipo'
 
-describe('Saúde pública no menu', () => {
-  it('fora da produção, fica no menu em qualquer tela', () => {
-    expect(saudePublicaNoMenu('/inicio', true)).toBe(true)
-    expect(saudePublicaNoMenu('/clinica/agenda', true)).toBe(true)
+describe('Saúde pública só fora da produção (14/12/2026)', () => {
+  it('fora da produção, fica no menu e as telas abrem', () => {
+    expect(saudePublicaNoMenu(true)).toBe(true)
+    expect(saudePublicaFechada('/saude-publica', true)).toBe(false)
+    expect(saudePublicaFechada('/saude-publica/piloto', true)).toBe(false)
   })
 
-  it('em produção, só enquanto se está numa tela do protótipo', () => {
-    expect(saudePublicaNoMenu('/inicio', false)).toBe(false)
-    expect(saudePublicaNoMenu('/saude-publica', false)).toBe(true)
-    expect(saudePublicaNoMenu('/saude-publica/piloto', false)).toBe(true)
+  it('em produção, nem no menu nem pelo endereço', () => {
+    expect(saudePublicaNoMenu(false)).toBe(false)
+    expect(saudePublicaFechada('/saude-publica', false)).toBe(true)
+    expect(saudePublicaFechada('/saude-publica/piloto', false)).toBe(true)
+  })
+
+  it('em produção, as outras telas seguem abrindo', () => {
+    expect(saudePublicaFechada('/inicio', false)).toBe(false)
+    expect(saudePublicaFechada('/saude-publica-x', false)).toBe(false)
   })
 
   it('reconhece só as telas do protótipo', () => {

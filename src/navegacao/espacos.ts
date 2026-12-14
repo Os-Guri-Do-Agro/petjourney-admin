@@ -816,8 +816,8 @@ function criarEspacos() {
     void locale.value
 
     return montarEspacos(navegacao.navigationSections.value, t, {
-      /* Aberto fora da produção; em produção, só enquanto se está numa tela do protótipo. */
-      saudePublica: saudePublicaNoMenu(route.path),
+      /* Só fora da produção: na `main` o protótipo nem aparece nem abre (14/12/2026). */
+      saudePublica: saudePublicaNoMenu(),
     })
   })
 
