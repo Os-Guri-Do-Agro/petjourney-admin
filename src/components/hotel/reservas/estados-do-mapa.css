@@ -1,0 +1,38 @@
+/*
+ * A cor de cada situação no mapa do hotel (pedido do Luís, 14/12/2026: "colocar borda com status da
+ * reserva no card da acomodação para facilitar a visualização"). A borda do ladrilho
+ * (`VagaNoMapa`), a da livre no alto do mapa e a amostra da legenda saem daqui, para não
+ * desencontrar.
+ *
+ * A cor é a da família do estado, um pouco mais funda que o pastel (o pastel puro some no branco):
+ * livre em verde, reservada no lilás do hotel, ocupada no neutro, em higienização em atenção. Fora
+ * de operação e "não serve" ficam tracejadas. O estado também vem escrito no selo, com ícone: a
+ * cor nunca é a única pista.
+ */
+.estado-do-mapa--serve {
+  --estado-borda: color-mix(in oklab, var(--ok) 70%, var(--ok-tinta));
+  --estado-fundo: color-mix(in oklab, var(--ok-fundo) 34%, var(--superficie));
+}
+
+.estado-do-mapa--reservada {
+  --estado-borda: color-mix(in oklab, var(--hotel) 78%, var(--hotel-tinta));
+}
+
+.estado-do-mapa--ocupada {
+  --estado-borda: color-mix(in oklab, var(--neutro-tinta) 40%, var(--linha-media));
+}
+
+.estado-do-mapa--higienizacao {
+  --estado-borda: color-mix(in oklab, var(--atencao) 78%, var(--atencao-tinta));
+}
+
+.estado-do-mapa--fora,
+.estado-do-mapa--naoServe {
+  --estado-borda: color-mix(in oklab, var(--neutro-tinta) 22%, var(--linha-media));
+  --estado-traco: dashed;
+}
+
+/* No escuro o fundo da família já é escuro: a mistura precisa de mais dele para aparecer. */
+.app-dark .estado-do-mapa--serve {
+  --estado-fundo: color-mix(in oklab, var(--ok-fundo) 62%, var(--superficie));
+}

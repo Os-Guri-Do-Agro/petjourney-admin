@@ -15,11 +15,17 @@
  * pede o animal.
  *
  * Teste do Luís, 10/12/2026 (0.0, "o mapa está feio"): o filtro mora à vista no alto (o período, o
- * porte e a espécie, lembrados no endereço e neste navegador) com o resumo ao lado ("3 livres de 19
- * para Médio, Cachorro, de 9 a 10 de dez."); a planta vem por corredor, em ladrilhos
- * (`VagaNoMapa`, no desenho do mapa da internação) com o estado em pastel e o ícone, e a legenda
- * embaixo. A livre que serve tem "Reservar aqui", que abre a Nova reserva com ela e o período. O
- * nome do animal só aparece para quem lê o cadastro do paciente (o cuidador vê o estado e a data).
+ * porte e a espécie, lembrados no endereço e neste navegador); a planta vem por corredor, em
+ * ladrilhos (`VagaNoMapa`, no desenho do mapa da internação) com o estado em pastel e o ícone. A
+ * livre que serve tem "Reservar aqui", que abre a Nova reserva com ela e o período. O nome do
+ * animal só aparece para quem lê o cadastro do paciente (o cuidador vê o estado e a data).
+ *
+ * Pedido do Luís, 14/12/2026 ("a acomodação disponível deveria aparecer com mais importância; tem
+ * uma ala disponível, mas ela está no fim da fila"): a resposta vem primeiro, numa caixa só dela,
+ * com as livres para o animal e o "Reservar" de cada uma (ou, sem nenhuma, o porquê e "Mudar o
+ * período"). A planta vem depois, na ordem da procura (`mapa-do-hotel.ts`): os corredores com
+ * livre na frente, os cheios atrás, e os que não servem para o animal recolhidos no fim. A borda
+ * de cada ladrilho tem a cor do estado, com a legenda no alto da planta.
  */
 import Button from 'primevue/button'
 import Popover from 'primevue/popover'
@@ -53,12 +59,14 @@ import {
   type VagaDoMapa,
 } from '@/service/parceiro/hotel-reservas-service'
 
+import CorredorDoMapa from './CorredorDoMapa.vue'
+import './estados-do-mapa.css'
 import { diasEntre, isoDoDia, somarDias } from './lista-de-reservas'
+import { livreParaOAnimal, ordemDaProcura, porCorredor, tipoQueAcrescenta } from './mapa-do-hotel'
 import NovaReservaGaveta, { type VagaEscolhidaNoMapa } from './NovaReservaGaveta.vue'
 import PeriodoDaGaveta from './PeriodoDaGaveta.vue'
 import { datasDoPeriodo } from './periodo-da-reserva'
 import { useRotulosDasReservas } from './useRotulosDasReservas'
-import VagaNoMapa from './VagaNoMapa.vue'
 
 const { t } = useI18n()
 const rotulos = useRotulosDasReservas()
@@ -165,7 +173,15 @@ function guardar() {
   }
 }
 
+/** Os corredores que não servem para o animal, recolhidos no fim da planta, abertos? */
+const verOsOutros = ref(false)
+/** Todas as livres na resposta do alto, ou só as primeiras? */
+const todasAsLivres = ref(false)
+
 function aoMudarOAnimal() {
+  /* Outro animal, outros corredores que não servem: o grupo recolhido volta a fechar. */
+  verOsOutros.value = false
+  todasAsLivres.value = false
   guardar()
   void carregar()
 }
@@ -204,6 +220,8 @@ function escolherOPorte() {
 /* ------------------------------------------------------------------------------- a leitura */
 
 const mapa = ref<MapaDoHotel | null>(null)
+/** O animal do mapa que está na tela (o filtro pode já ter mudado enquanto o novo carrega). */
+const animalDoMapa = ref<{ porte: PorteDaCasa; especie: EspecieDaCasa } | null>(null)
 const casa = ref<CasaDoHotel | null>(null)
 const nomes = ref<Map<string, string> | null>(null)
 const carregando = ref(false)
@@ -231,7 +249,10 @@ async function carregar() {
       },
       parceiroQuery(),
     )
-    if (minha === rodada) mapa.value = lido
+    if (minha === rodada) {
+      mapa.value = lido
+      animalDoMapa.value = { porte: pedido.porte, especie: pedido.especie }
+    }
   } catch (err) {
     if (minha === rodada)
       erro.value = lerErroDoCadastro(err, t('reservasDoHotel.mapa.erro')).mensagem
@@ -301,49 +322,102 @@ onMounted(() => {
 
 const acomodacoes = computed(() => new Map((casa.value?.acomodacoes ?? []).map((a) => [a.id, a])))
 
-const porBloco = computed(() => {
-  const blocos = casa.value?.blocos ?? []
-  const ordem = new Map(blocos.map((b) => [b.id, b.ordem]))
-  const grupos = new Map<string, VagaDoMapa[]>()
-  for (const v of mapa.value?.vagas ?? [])
-    grupos.set(v.blocoId, [...(grupos.get(v.blocoId) ?? []), v])
-  return [...grupos.entries()]
-    .sort(([a], [b]) => (ordem.get(a) ?? 999) - (ordem.get(b) ?? 999))
-    .map(([id, vagas]) => {
-      const bloco = blocos.find((b) => b.id === id)
-      return {
-        id,
-        nome: bloco?.nome || t('reservasDoHotel.mapa.semBloco'),
-        icone: bloco ? ICONE_DA_CASA[bloco.icone] : 'ph ph-door',
-        vagas,
-        servem: vagas.filter((v) => !v.impedimentos.length).length,
-      }
-    })
+/** Os corredores com o nome e o ícone da casa, na ordem da casa. */
+const corredores = computed(() =>
+  porCorredor(mapa.value?.vagas ?? [], casa.value?.blocos ?? []).map((c) => ({
+    ...c,
+    nome: c.bloco?.nome || t('reservasDoHotel.mapa.semBloco'),
+    icone: c.bloco ? ICONE_DA_CASA[c.bloco.icone] : 'ph ph-door',
+  })),
+)
+
+/*
+ * A ordem da procura: os corredores com livre para o animal na frente, depois os que servem mas
+ * estão cheios; os que não servem para ele ficam recolhidos no fim, com "Mostrar". Quando nenhum
+ * serve, não há o que recolher: a planta mostra todos, na ordem da casa.
+ */
+const procura = computed(() => ordemDaProcura(corredores.value))
+const naFrente = computed(() =>
+  procura.value.naFrente.length ? procura.value.naFrente : corredores.value,
+)
+const recolhidos = computed(() => (procura.value.naFrente.length ? procura.value.semLugar : []))
+
+/** "Canil, Gatil e Ala VIP · 19 acomodações": o que o grupo recolhido guarda. */
+const oQueEstaRecolhido = computed(() => {
+  const nomes = new Intl.ListFormat(rotulos.intl(), { style: 'long', type: 'conjunction' }).format(
+    recolhidos.value.map((c) => c.nome),
+  )
+  const n = recolhidos.value.reduce((soma, c) => soma + c.vagas.length, 0)
+  return `${nomes} · ${t('reservasDoHotel.mapa.acomodacoes', { n }, n)}`
 })
 
 /** A casa sem acomodação mostra o guia de como o mapa se forma, com ou sem o animal escolhido. */
 const semAcomodacao = computed(() =>
   mapa.value ? !mapa.value.vagas.length : casa.value?.acomodacoes.length === 0,
 )
-const servem = computed(
-  () => (mapa.value?.vagas ?? []).filter((v) => !v.impedimentos.length).length,
+
+/* ------------------------------------------------------------------------------ a resposta */
+
+/** As livres para o animal, na ordem da procura: a resposta do alto, cada uma com o "Reservar". */
+const livres = computed(() =>
+  procura.value.naFrente.flatMap((c) =>
+    c.vagas.filter(livreParaOAnimal).map((vaga) => ({ vaga, corredor: c })),
+  ),
 )
 
-const resumo = computed(() => {
-  if (!filtrando.value) return t('reservasDoHotel.mapa.resumoSemAnimal')
-  if (!mapa.value) return ''
-  return t(
-    'reservasDoHotel.mapa.resumo',
-    {
-      n: servem.value,
-      total: mapa.value.vagas.length,
-      porte: rotulos.porte(porte.value!),
-      especie: rotulos.especie(especie.value!),
-      periodo: periodoPorExtenso.value,
-    },
-    servem.value,
-  )
+/** Uma casa grande vazia não empurra a planta para longe: as primeiras, e "Mostrar mais". */
+const PRIMEIRAS_LIVRES = 6
+const livresNaTela = computed(() =>
+  todasAsLivres.value ? livres.value : livres.value.slice(0, PRIMEIRAS_LIVRES),
+)
+
+/** Quantas servem para o animal, livres ou não: diz se falta vaga no período ou na casa. */
+const servemNaCasa = computed(() => corredores.value.reduce((soma, c) => soma + c.servem, 0))
+
+const doAnimal = computed(() => ({
+  porte: animalDoMapa.value ? rotulos.porte(animalDoMapa.value.porte) : '',
+  especie: animalDoMapa.value ? rotulos.especie(animalDoMapa.value.especie) : '',
+}))
+
+/** "1 acomodação livre para Mini, Roedor" ou "Nenhuma acomodação livre para Médio, Cachorro". */
+const tituloDaResposta = computed(() => {
+  const n = livres.value.length
+  return n
+    ? t('reservasDoHotel.mapa.livresTitulo', { n, ...doAnimal.value }, n)
+    : t('reservasDoHotel.mapa.nenhumaLivre', doAnimal.value)
 })
+
+/** Sem livre: o período está cheio, ou nada na casa aceita este animal. */
+const semLivreTexto = computed(() =>
+  servemNaCasa.value
+    ? t('reservasDoHotel.mapa.cheiasTexto', { n: servemNaCasa.value }, servemNaCasa.value)
+    : t('reservasDoHotel.mapa.nenhumaServe', doAnimal.value),
+)
+
+/** "Roedores · Suíte · Cabe 1 animal": onde fica a livre e o que ela é. */
+function sobreALivre(v: VagaDoMapa, corredor: string) {
+  const a = acomodacoes.value.get(v.acomodacaoId)
+  return [
+    corredor,
+    tipoQueAcrescenta(v.nome, a?.tipoNome, rotulos.intl()),
+    a ? t('reservasDoHotel.mapa.limite.capacidade', { n: a.capacidade }, a.capacidade) : '',
+  ]
+    .filter(Boolean)
+    .join(' · ')
+}
+
+/** "20 acomodações em 4 corredores". */
+const resumoDaPlanta = computed(() => {
+  const n = mapa.value?.vagas.length ?? 0
+  const c = corredores.value.length
+  return t('reservasDoHotel.mapa.plantaResumo', {
+    acomodacoes: t('reservasDoHotel.mapa.acomodacoes', { n }, n),
+    corredores: t('reservasDoHotel.mapa.corredores', { n: c }, c),
+  })
+})
+
+/** O que o leitor de tela ouve quando o mapa chega: a resposta, como o título da caixa do alto. */
+const anuncio = computed(() => (mapa.value && !carregando.value ? tituloDaResposta.value : ''))
 
 /*
  * O vazio que ensina (o desenho de Acessos, 17/11/2026): a casa sem acomodação não tem mapa.
@@ -417,14 +491,8 @@ function criada(r: Reserva) {
   void router.push(`/hotel/reserva/${r.id}`)
 }
 
-const LEGENDA = [
-  { chave: 'serve', tom: 'ok', icone: 'ph ph-check-circle' },
-  { chave: 'reservada', tom: 'lugar', icone: 'ph ph-calendar-check' },
-  { chave: 'ocupada', tom: '', icone: 'ph ph-paw-print' },
-  { chave: 'higienizacao', tom: 'atencao', icone: 'ph ph-broom' },
-  { chave: 'fora', tom: 'contorno', icone: 'ph ph-wrench' },
-  { chave: 'naoServe', tom: 'contorno', icone: 'ph ph-prohibit' },
-] as const
+/** A legenda: a borda de cada estado (`estados-do-mapa.css`) com o nome dele. */
+const LEGENDA = ['serve', 'reservada', 'ocupada', 'higienizacao', 'fora', 'naoServe'] as const
 </script>
 
 <template>
@@ -470,7 +538,7 @@ const LEGENDA = [
           class="mh__campo"
           @change="aoMudarOAnimal"
         />
-        <p v-if="resumo" class="mh__resumo" aria-live="polite">{{ resumo }}</p>
+        <p class="sr-only" aria-live="polite">{{ anuncio }}</p>
       </div>
 
       <Popover ref="balao" class="mh__balao">
@@ -526,29 +594,42 @@ const LEGENDA = [
         </template>
       </UiVazioIlustrado>
 
-      <!-- A primeira leitura (o mapa e a casa): o esqueleto da planta, dois corredores de ladrilhos. -->
-      <section
+      <!-- A primeira leitura (o mapa e a casa): o esqueleto da resposta e de um corredor. -->
+      <div
         v-else-if="(!mapa && carregando) || (mapa && !casaLida)"
-        class="ui-folha ui-cartao"
+        class="mh__resultado"
         aria-busy="true"
         :aria-label="t('reservasDoHotel.mapa.carregando')"
       >
-        <div class="mh__planta" aria-hidden="true">
-          <section v-for="b in 2" :key="b" class="mh__bloco" :style="{ '--bloco-vagas': 4 }">
-            <header class="mh__bloco-cabeca">
-              <Skeleton shape="circle" size="2rem" />
-              <Skeleton width="7rem" height="0.9rem" />
-            </header>
-            <div class="mh__vagas">
-              <div v-for="n in 4" :key="n" class="mh__vaga-esqueleto">
-                <Skeleton width="5rem" height="0.95rem" />
-                <Skeleton width="6rem" height="1.4rem" border-radius="999px" />
-                <Skeleton width="80%" height="0.75rem" />
-              </div>
+        <section class="ui-folha ui-cartao" aria-hidden="true">
+          <header class="ui-cartao__cabeca">
+            <Skeleton width="36px" height="36px" border-radius="11px" />
+            <span class="mh__esqueleto-titulos">
+              <Skeleton width="16rem" height="1rem" />
+              <Skeleton width="12rem" height="0.8rem" />
+            </span>
+          </header>
+          <div class="mh__livres">
+            <Skeleton height="4rem" border-radius="14px" />
+          </div>
+        </section>
+        <section class="ui-folha ui-cartao" aria-hidden="true">
+          <header class="ui-cartao__cabeca">
+            <Skeleton width="36px" height="36px" border-radius="11px" />
+            <span class="mh__esqueleto-titulos">
+              <Skeleton width="9rem" height="1rem" />
+              <Skeleton width="11rem" height="0.8rem" />
+            </span>
+          </header>
+          <div class="mh__vagas-esqueleto">
+            <div v-for="n in 6" :key="n" class="mh__vaga-esqueleto">
+              <Skeleton width="5rem" height="0.95rem" />
+              <Skeleton width="6rem" height="1.4rem" border-radius="999px" />
+              <Skeleton width="80%" height="0.75rem" />
             </div>
-          </section>
-        </div>
-      </section>
+          </div>
+        </section>
+      </div>
 
       <section v-else-if="!mapa && erro" class="ui-folha ui-vazio mh__falha" role="alert">
         <strong>{{ t('reservasDoHotel.mapa.erro') }}</strong>
@@ -565,98 +646,211 @@ const LEGENDA = [
       </section>
 
       <UiAtualizando v-else-if="mapa" :ativo="carregando">
-        <p v-if="erro" class="mh__erro" role="alert">
-          <i class="ph ph-warning-circle" aria-hidden="true" />
-          <span>{{ erro }}</span>
-          <Button
-            type="button"
-            size="small"
-            severity="secondary"
-            outlined
-            icon="ph ph-arrow-clockwise"
-            :label="t('common.tryAgain')"
-            @click="carregar"
-          />
-        </p>
-        <p v-if="erroDaCasa" class="mh__erro" role="alert">
-          <i class="ph ph-warning-circle" aria-hidden="true" />
-          <span>{{ erroDaCasa }}</span>
-          <Button
-            type="button"
-            size="small"
-            severity="secondary"
-            outlined
-            icon="ph ph-arrow-clockwise"
-            :label="t('common.tryAgain')"
-            @click="lerACasa"
-          />
-        </p>
-        <section class="ui-folha ui-cartao" aria-labelledby="mh-planta">
-          <header class="ui-cartao__cabeca">
-            <span class="ui-ladrilho" aria-hidden="true"><i class="ph ph-squares-four" /></span>
-            <span class="ui-cartao__titulos">
-              <h2 id="mh-planta" class="ui-cartao__titulo">
-                {{ t('reservasDoHotel.mapa.planta') }}
-              </h2>
-              <p class="ui-cartao__descricao">
-                {{ rotulos.periodo(mapa.entrada, mapa.saida) }} ·
-                {{ rotulos.diarias(mapa.diarias) }}
-              </p>
-            </span>
-          </header>
+        <div class="mh__resultado">
+          <p v-if="erro" class="mh__erro" role="alert">
+            <i class="ph ph-warning-circle" aria-hidden="true" />
+            <span>{{ erro }}</span>
+            <Button
+              type="button"
+              size="small"
+              severity="secondary"
+              outlined
+              icon="ph ph-arrow-clockwise"
+              :label="t('common.tryAgain')"
+              @click="carregar"
+            />
+          </p>
+          <p v-if="erroDaCasa" class="mh__erro" role="alert">
+            <i class="ph ph-warning-circle" aria-hidden="true" />
+            <span>{{ erroDaCasa }}</span>
+            <Button
+              type="button"
+              size="small"
+              severity="secondary"
+              outlined
+              icon="ph ph-arrow-clockwise"
+              :label="t('common.tryAgain')"
+              @click="lerACasa"
+            />
+          </p>
+          <!-- A resposta: onde o animal cabe no período, com o "Reservar" de cada livre. -->
+          <section class="ui-folha ui-cartao" aria-labelledby="mh-resposta" data-mapa-resposta>
+            <header class="ui-cartao__cabeca">
+              <span
+                class="ui-ladrilho"
+                :class="{ 'ui-ladrilho--ok': livres.length }"
+                aria-hidden="true"
+              >
+                <i :class="livres.length ? 'ph ph-check-circle' : 'ph ph-calendar-x'" />
+              </span>
+              <span class="ui-cartao__titulos">
+                <h2 id="mh-resposta" class="ui-cartao__titulo">{{ tituloDaResposta }}</h2>
+                <p class="ui-cartao__descricao">
+                  {{ rotulos.periodo(mapa.entrada, mapa.saida) }} ·
+                  {{ rotulos.diarias(mapa.diarias) }}
+                </p>
+              </span>
+            </header>
 
-          <p v-if="mapa.truncado" class="mh__nota">{{ t('reservasDoHotel.mapa.truncado') }}</p>
+            <template v-if="livres.length">
+              <ul class="mh__livres">
+                <li
+                  v-for="l in livresNaTela"
+                  :key="l.vaga.acomodacaoId"
+                  class="mh__livre estado-do-mapa--serve"
+                >
+                  <span class="ui-ladrilho ui-ladrilho--p" aria-hidden="true">
+                    <i :class="l.corredor.icone" />
+                  </span>
+                  <span class="mh__livre-textos">
+                    <strong class="mh__livre-nome ui-num">{{ l.vaga.nome }}</strong>
+                    <small class="mh__livre-sobre">{{
+                      sobreALivre(l.vaga, l.corredor.nome)
+                    }}</small>
+                  </span>
+                  <Button
+                    v-if="podeReservar && casa"
+                    type="button"
+                    icon="ph ph-calendar-plus"
+                    :label="t('reservasDoHotel.mapa.reservar')"
+                    :aria-label="
+                      t('reservasDoHotel.mapa.reservarAquiNome', { acomodacao: l.vaga.nome })
+                    "
+                    class="mh__livre-acao"
+                    @click="reservar(l.vaga)"
+                  />
+                </li>
+              </ul>
+              <Button
+                v-if="livres.length > PRIMEIRAS_LIVRES"
+                type="button"
+                size="small"
+                severity="secondary"
+                outlined
+                :icon="todasAsLivres ? 'ph ph-caret-up' : 'ph ph-caret-down'"
+                :label="
+                  todasAsLivres
+                    ? t('reservasDoHotel.mapa.mostrarMenos')
+                    : t('reservasDoHotel.mapa.mostrarMais', { n: livres.length - PRIMEIRAS_LIVRES })
+                "
+                class="mh__mais"
+                @click="todasAsLivres = !todasAsLivres"
+              />
+            </template>
 
-          <div class="mh__planta">
-            <section
-              v-for="grupo in porBloco"
-              :key="grupo.id"
-              class="mh__bloco"
-              :style="{ '--bloco-vagas': grupo.vagas.length }"
-              :aria-labelledby="`mh-${grupo.id}`"
-            >
-              <header class="mh__bloco-cabeca">
-                <span class="ui-ladrilho ui-ladrilho--p" aria-hidden="true">
-                  <i :class="grupo.icone" />
+            <div v-else class="mh__sem-livre">
+              <p>{{ semLivreTexto }}</p>
+              <Button
+                v-if="servemNaCasa"
+                type="button"
+                severity="secondary"
+                outlined
+                icon="ph ph-calendar-blank"
+                :label="t('reservasDoHotel.mapa.outroPeriodo')"
+                aria-haspopup="dialog"
+                @click="abrirPeriodo"
+              />
+            </div>
+          </section>
+
+          <!-- A planta: os corredores na ordem da procura, a borda de cada ladrilho no estado dele. -->
+          <section class="ui-folha ui-cartao" aria-labelledby="mh-planta">
+            <header class="ui-cartao__cabeca mh__planta-cabeca">
+              <span class="ui-ladrilho" aria-hidden="true"><i class="ph ph-squares-four" /></span>
+              <span class="ui-cartao__titulos">
+                <h2 id="mh-planta" class="ui-cartao__titulo">
+                  {{ t('reservasDoHotel.mapa.planta') }}
+                </h2>
+                <p class="ui-cartao__descricao ui-num">{{ resumoDaPlanta }}</p>
+              </span>
+              <ul class="mh__legenda" :aria-label="t('reservasDoHotel.mapa.legenda.titulo')">
+                <li v-for="chave in LEGENDA" :key="chave">
+                  <span
+                    class="mh__amostra"
+                    :class="`estado-do-mapa--${chave}`"
+                    aria-hidden="true"
+                  />
+                  {{ t(`reservasDoHotel.mapa.legenda.${chave}`) }}
+                </li>
+              </ul>
+            </header>
+
+            <p v-if="mapa.truncado" class="mh__nota">{{ t('reservasDoHotel.mapa.truncado') }}</p>
+
+            <div class="mh__corredores">
+              <CorredorDoMapa
+                v-for="c in naFrente"
+                :id="c.id"
+                :key="c.id"
+                :nome="c.nome"
+                :icone="c.icone"
+                :vagas="c.vagas"
+                :livres="c.livres"
+                :servem="c.servem"
+                :sem-lugar="c.servem === 0"
+                :acomodacoes="acomodacoes"
+                :hoje="hoje"
+                :nomes="nomes"
+                :contas="contasNoMapa"
+                :pode-reservar="podeReservar && Boolean(casa)"
+                @reservar="reservar"
+              />
+            </div>
+
+            <!-- Os corredores que não servem para o animal: recolhidos, com o que eles guardam. -->
+            <template v-if="recolhidos.length">
+              <div class="mh__outros">
+                <span class="ui-ladrilho ui-ladrilho--p mh__outros-icone" aria-hidden="true">
+                  <i class="ph ph-prohibit" />
                 </span>
-                <span class="mh__bloco-titulos">
-                  <h3 :id="`mh-${grupo.id}`" class="mh__bloco-nome">{{ grupo.nome }}</h3>
-                  <span class="mh__bloco-conta ui-num">{{
-                    t(
-                      'reservasDoHotel.mapa.servemNoBloco',
-                      { n: grupo.servem, total: grupo.vagas.length },
-                      grupo.servem,
-                    )
-                  }}</span>
+                <span class="mh__outros-textos">
+                  <strong id="mh-outros-titulo">{{
+                    t('reservasDoHotel.mapa.naoServemTitulo', doAnimal)
+                  }}</strong>
+                  <small class="ui-num">{{ oQueEstaRecolhido }}</small>
                 </span>
-              </header>
-              <div class="mh__vagas">
-                <VagaNoMapa
-                  v-for="v in grupo.vagas"
-                  :key="v.acomodacaoId"
-                  :vaga="v"
-                  :acomodacao="acomodacoes.get(v.acomodacaoId) ?? null"
-                  :hoje="hoje"
-                  :nomes="nomes"
-                  :contas="contasNoMapa"
-                  :pode-reservar="podeReservar && Boolean(casa)"
-                  @reservar="reservar"
+                <Button
+                  type="button"
+                  size="small"
+                  severity="secondary"
+                  outlined
+                  :icon="verOsOutros ? 'ph ph-caret-up' : 'ph ph-caret-down'"
+                  icon-pos="right"
+                  :label="
+                    verOsOutros
+                      ? t('reservasDoHotel.mapa.esconder')
+                      : t('reservasDoHotel.mapa.mostrar')
+                  "
+                  :aria-expanded="verOsOutros"
+                  aria-controls="mh-outros"
+                  aria-describedby="mh-outros-titulo"
+                  @click="verOsOutros = !verOsOutros"
                 />
               </div>
-            </section>
-          </div>
-
-          <!-- A legenda: o pastel e o ícone de cada estado, e o que é "não serve". -->
-          <ul class="mh__legenda" :aria-label="t('reservasDoHotel.mapa.legenda.titulo')">
-            <li v-for="item in LEGENDA" :key="item.chave">
-              <span class="ui-selo" :class="item.tom ? `ui-selo--${item.tom}` : ''">
-                <i :class="item.icone" aria-hidden="true" />
-                {{ t(`reservasDoHotel.mapa.legenda.${item.chave}`) }}
-              </span>
-              <small>{{ t(`reservasDoHotel.mapa.legenda.${item.chave}Dica`) }}</small>
-            </li>
-          </ul>
-        </section>
+              <Transition name="mh-abre">
+                <div v-show="verOsOutros" id="mh-outros" class="mh__corredores">
+                  <CorredorDoMapa
+                    v-for="c in recolhidos"
+                    :id="c.id"
+                    :key="c.id"
+                    :nome="c.nome"
+                    :icone="c.icone"
+                    :vagas="c.vagas"
+                    :livres="c.livres"
+                    :servem="c.servem"
+                    sem-lugar
+                    :acomodacoes="acomodacoes"
+                    :hoje="hoje"
+                    :nomes="nomes"
+                    :contas="contasNoMapa"
+                    :pode-reservar="podeReservar && Boolean(casa)"
+                    @reservar="reservar"
+                  />
+                </div>
+              </Transition>
+            </template>
+          </section>
+        </div>
       </UiAtualizando>
     </div>
 
@@ -689,13 +883,11 @@ const LEGENDA = [
   min-width: 9.5rem;
 }
 
-.mh__resumo {
-  margin: 0;
-  margin-inline-start: 6px;
-  color: var(--tinta);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.4;
+/* O que mostra o mapa (a resposta e a planta), uma caixa embaixo da outra. */
+.mh__resultado {
+  display: grid;
+  min-width: 0;
+  gap: 16px;
 }
 
 .mh__balao-corpo {
@@ -734,107 +926,216 @@ const LEGENDA = [
 }
 
 .mh__nota {
-  margin: 0;
-  padding: 0 24px 12px;
+  margin: 0 0 14px;
   color: var(--tinta-2);
   font-size: 14px;
 }
 
-/* A planta: os corredores lado a lado quando cabem, cada um um cômodo de chão tingido. */
-.mh__planta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
-  gap: 16px;
-  padding: 4px 20px 8px;
-}
+/* ------------------------------------------------------------------------------ a resposta */
 
-.mh__bloco {
-  --ladrilho: 200px;
-  --vao: 10px;
-
+/* As livres: cartões baixos com a borda verde da livre, o "Reservar" à mão em cada um. */
+.mh__livres {
   display: grid;
-  min-width: min(100%, 260px);
-  flex: var(--bloco-vagas) 1 calc(var(--bloco-vagas) * (var(--ladrilho) + var(--vao)) + 24px);
-  align-content: start;
-  gap: 14px;
-  padding: 14px 14px 16px;
-  border: 1px solid var(--linha-suave);
-  border-radius: var(--raio-painel, 22px);
-  background: color-mix(in oklab, var(--superficie-3) 50%, transparent);
-}
-
-.app-dark .mh__bloco {
-  background: color-mix(in oklab, var(--superficie-2) 40%, transparent);
-}
-
-.mh__bloco-cabeca {
-  display: flex;
-  align-items: center;
   gap: 10px;
+  margin: 0;
+  padding: 0;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 25rem), 1fr));
+  list-style: none;
 }
 
-.mh__bloco-titulos {
+.mh__livre {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px 12px 14px;
+  border: 2px solid var(--estado-borda);
+  border-radius: var(--raio-cartao-pequeno, 14px);
+  background: var(--estado-fundo);
+}
+
+.mh__livre-textos {
   display: grid;
   min-width: 0;
+  flex: 1;
   gap: 2px;
 }
 
-.mh__bloco-nome {
-  margin: 0;
+.mh__livre-nome {
+  overflow: hidden;
   color: var(--tinta);
-  font-size: 15px;
+  font-size: 15.5px;
   font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.mh__bloco-conta {
+.mh__livre-sobre {
   color: var(--tinta-2);
   font-size: 12.5px;
+  line-height: 1.35;
 }
 
-.mh__vagas {
-  display: grid;
-  gap: var(--vao);
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--ladrilho)), 1fr));
+.mh__livre-acao {
+  flex: none;
 }
 
-.mh__vaga-esqueleto {
-  display: grid;
-  min-height: 118px;
-  align-content: start;
-  gap: 10px;
-  padding: 12px 14px;
-  border: 1px solid var(--linha);
-  border-radius: var(--raio-cartao-pequeno, 14px);
-  background: var(--superficie);
+.mh__mais {
+  justify-self: start;
+  margin-top: 12px;
 }
 
+.mh__sem-livre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.mh__sem-livre p {
+  max-width: 46rem;
+  margin: 0;
+  color: var(--tinta-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ------------------------------------------------------------------------------- a planta */
+
+.mh__planta-cabeca {
+  flex-wrap: wrap;
+  container-type: inline-size;
+}
+
+/* A legenda no alto da planta: a borda de cada estado, como no ladrilho, com o nome dele. */
 .mh__legenda {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 22px;
+  align-items: center;
+  gap: 8px 16px;
   margin: 0;
-  padding: 14px 24px 20px;
-  border-top: 1px solid var(--linha-suave);
+  margin-inline-start: auto;
+  padding: 0;
+  color: var(--tinta-2);
+  font-size: 12.5px;
   list-style: none;
 }
 
 .mh__legenda li {
-  display: grid;
-  justify-items: start;
-  gap: 4px;
-  max-width: 15rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
-.mh__legenda small {
-  color: var(--tinta-2);
-  font-size: 12px;
-  line-height: 1.35;
-}
-
-@media (max-width: 900px) {
-  .mh__bloco {
+/* Sem lugar ao lado do título (tablet, menu aberto), a legenda desce e se alinha com ele. */
+@container (max-width: 60rem) {
+  .mh__legenda {
     flex-basis: 100%;
+    margin-inline-start: 50px;
+  }
+}
+
+.mh__amostra {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border: 2px var(--estado-traco, solid) var(--estado-borda, var(--linha));
+  border-radius: 4px;
+  background: var(--estado-fundo, var(--superficie));
+}
+
+/* Os corredores um embaixo do outro, com um fio entre eles: os ladrilhos caem na mesma grade. */
+.mh__corredores {
+  display: grid;
+  min-width: 0;
+  gap: 18px;
+}
+
+.mh__corredores > * + * {
+  padding-top: 18px;
+  border-top: 1px solid var(--app-regua, var(--linha));
+}
+
+/* O grupo recolhido: a linha que diz o que ele guarda, e o "Mostrar". */
+.mh__outros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--app-regua, var(--linha));
+}
+
+.mh__outros + .mh__corredores {
+  margin-top: 18px;
+}
+
+.mh__outros-icone {
+  background: var(--neutro-fundo);
+  color: var(--neutro-tinta);
+}
+
+.mh__outros-textos {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 2px;
+}
+
+.mh__outros-textos strong {
+  color: var(--tinta);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.mh__outros-textos small {
+  color: var(--tinta-2);
+  font-size: 12.5px;
+}
+
+.mh-abre-enter-active,
+.mh-abre-leave-active {
+  transition:
+    opacity 160ms ease-out,
+    transform 160ms ease-out;
+}
+
+.mh-abre-enter-from,
+.mh-abre-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+/* ------------------------------------------------------------------------------ o esqueleto */
+
+.mh__esqueleto-titulos {
+  display: grid;
+  gap: 8px;
+}
+
+.mh__vagas-esqueleto {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 212px), 1fr));
+}
+
+.mh__vaga-esqueleto {
+  display: grid;
+  min-height: 104px;
+  align-content: start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--linha);
+  border-radius: var(--raio-cartao-pequeno, 14px);
+  background: var(--superficie);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mh-abre-enter-active,
+  .mh-abre-leave-active {
+    transition: none;
   }
 }
 </style>

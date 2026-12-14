@@ -1,15 +1,19 @@
 <script setup lang="ts">
 /**
- * Uma acomodação no mapa do hotel (teste do Luís, 10/12/2026, 0.0: "o mapa está feio"), no desenho
- * do ladrilho do mapa da internação (`LeitoDoMapa`): o nome, o estado em pastel com o ícone e, no
- * corpo, o que o balcão precisa:
+ * Uma acomodação no mapa do hotel, no desenho do ladrilho do mapa da internação (`LeitoDoMapa`): o
+ * nome, o estado num selo com ícone e, no corpo, o que o balcão precisa:
  *
- * - **livre e serve** para o animal do filtro: contorno tracejado em verde e "Reservar aqui", que
- *   abre a Nova reserva já com ela e o período;
- * - **não serve**: o porquê com o limite dela ("porte até Pequeno", "só Gato", "cabe 1 animal");
+ * - **livre e serve** para o animal do filtro: "Reservar aqui", que abre a Nova reserva já com ela
+ *   e o período;
+ * - **não serve**: o porquê com o limite dela ("Porte até Pequeno", "Só Gato", "Cabe 1 animal");
  * - **reservada** ou **ocupada**: quem (o nome só para quem lê o cadastro do paciente) e até quando,
  *   cada um abrindo a reserva, com a conta para quem opera o caixa;
  * - **parada**: em higienização ou fora de operação, com o motivo.
+ *
+ * Pedido do Luís, 14/12/2026: a borda tem a cor do estado (`estados-do-mapa.css`), para o mapa se
+ * ler de relance; e o ladrilho ficou mais enxuto. Cada estadia é uma linha com o nome e a conta
+ * lado a lado (a conta no tamanho do selo, não mais uma faixa na largura toda), o "até quando"
+ * embaixo e um fio entre uma estadia e outra.
  */
 import Button from 'primevue/button'
 import { computed } from 'vue'
@@ -22,6 +26,8 @@ import type { ContaResumo } from '@/service/parceiro/financeiro-integracoes-serv
 import type { AcomodacaoDaCasa } from '@/service/parceiro/hotel-casa-service'
 import type { VagaDoMapa } from '@/service/parceiro/hotel-reservas-service'
 
+import './estados-do-mapa.css'
+import { LIMITES_DO_ANIMAL, serveAoAnimal, tipoQueAcrescenta } from './mapa-do-hotel'
 import { useRotulosDasReservas } from './useRotulosDasReservas'
 
 const props = defineProps<{
@@ -35,6 +41,11 @@ const props = defineProps<{
   /** As contas das reservas, para quem opera o caixa (PJ-BJO56S); `null` esconde. */
   contas: Record<string, ContaResumo | null> | null
   podeReservar: boolean
+  /**
+   * Num corredor que serve para o animal, a ocupada que não serviria diz por quê. No grupo dos
+   * corredores que não servem, o título do grupo já diz.
+   */
+  avisarLimite?: boolean
 }>()
 const emit = defineEmits<{ reservar: [vaga: VagaDoMapa] }>()
 
@@ -45,16 +56,17 @@ const casa = useRotulosDaCasa()
 
 type Estado = 'serve' | 'naoServe' | 'reservada' | 'ocupada' | 'higienizacao' | 'fora'
 
-const LIMITES = new Set(['PORTE', 'ESPECIE', 'CAPACIDADE'])
-
 const estado = computed<Estado>(() => {
   const v = props.vaga
   if (v.situacao === 'FORA_DE_OPERACAO') return 'fora'
   if (v.situacao === 'OCUPADA') return 'ocupada'
   if (v.situacao === 'RESERVADA') return 'reservada'
   if (v.situacao === 'HIGIENIZACAO') return 'higienizacao'
-  return v.impedimentos.some((i) => LIMITES.has(i)) ? 'naoServe' : 'serve'
+  return serveAoAnimal(v) ? 'serve' : 'naoServe'
 })
+
+/** Ocupada, reservada ou parada, e também fora do porte ou da espécie do filtro. */
+const naoServeAlemDisso = computed(() => estado.value !== 'naoServe' && !serveAoAnimal(props.vaga))
 
 const SELO: Record<Estado, { tom: string; icone: string }> = {
   serve: { tom: 'ok', icone: 'ph ph-check-circle' },
@@ -74,15 +86,30 @@ const palavra = computed(() =>
       : rotulos.vaga(props.vaga.situacao),
 )
 
+/** O tipo embaixo do nome, menos quando o nome já começa por ele ("Baia 1", do tipo Baia). */
+const tipo = computed(() =>
+  tipoQueAcrescenta(props.vaga.nome, props.acomodacao?.tipoNome, casa.intl()),
+)
+
 /** Por que não serve, com o limite dela: "Porte até Pequeno · Só Gato". */
 const porQueNaoServe = computed(() =>
   rotulos
     .porQueNaoServe(
-      props.vaga.impedimentos.filter((i) => LIMITES.has(i)),
+      props.vaga.impedimentos.filter((i) => LIMITES_DO_ANIMAL.has(i)),
       props.acomodacao,
     )
     .join(' · '),
 )
+
+/** "de 14 de dez. a 19 de dez.": a reserva que ainda vai chegar, sem as horas (a ficha tem). */
+function periodoCurto(entrada: string, saida: string) {
+  return entrada.slice(0, 10) === saida.slice(0, 10)
+    ? t('reservasDoHotel.mapa.periodoUmDia', { dia: rotulos.dia(entrada) })
+    : t('reservasDoHotel.mapa.periodoDias', {
+        de: rotulos.dia(entrada),
+        ate: rotulos.dia(saida),
+      })
+}
 
 /** Quem ocupa ou reservou, e até quando: uma linha por reserva (a API manda até 3). */
 const quem = computed(() =>
@@ -91,11 +118,14 @@ const quem = computed(() =>
     return {
       id: c.reservaId,
       nome: nome || rotulos.status(c.status),
+      /* A pendente não tem conta: no lugar dela, o selo diz que falta confirmar. */
+      pendente: Boolean(nome) && c.status === 'PENDENTE',
+      /* Quem está na casa sai "até" um dia; a próxima reserva da mesma acomodação ainda chega. */
       quando: c.soHigienizacao
         ? t('reservasDoHotel.mapa.soHigienizacao')
-        : estado.value === 'ocupada' || c.status === 'HOSPEDADO'
+        : c.status === 'HOSPEDADO'
           ? t('reservasDoHotel.mapa.ate', { quando: rotulos.quandoPerto(c.saida, props.hoje) })
-          : rotulos.periodo(c.entrada, c.saida),
+          : periodoCurto(c.entrada, c.saida),
       atrasada: c.atrasada,
     }
   }),
@@ -109,13 +139,20 @@ const motivoDaParada = computed(() => {
 </script>
 
 <template>
-  <article class="vm" :class="`vm--${estado}`">
+  <article
+    class="vm"
+    :class="[
+      `vm--${estado}`,
+      `estado-do-mapa--${estado}`,
+      { 'vm--nao-serve-alem': naoServeAlemDisso },
+    ]"
+  >
     <header class="vm__topo">
       <span class="vm__nomes">
         <strong class="vm__nome ui-num">{{ vaga.nome }}</strong>
-        <small v-if="acomodacao" class="vm__tipo">{{ acomodacao.tipoNome }}</small>
+        <small v-if="tipo" class="vm__tipo">{{ tipo }}</small>
       </span>
-      <span class="ui-selo" :class="selo.tom ? `ui-selo--${selo.tom}` : ''">
+      <span class="ui-selo vm__selo" :class="selo.tom ? `ui-selo--${selo.tom}` : ''">
         <i :class="selo.icone" aria-hidden="true" />
         {{ palavra }}
       </span>
@@ -125,18 +162,29 @@ const motivoDaParada = computed(() => {
 
     <p v-else-if="estado === 'fora' && motivoDaParada" class="vm__porque">{{ motivoDaParada }}</p>
 
-    <ul v-if="quem.length" class="vm__quem">
+    <p v-if="avisarLimite && naoServeAlemDisso && porQueNaoServe" class="vm__porque vm__limite">
+      <i class="ph ph-prohibit" aria-hidden="true" />
+      {{ t('reservasDoHotel.mapa.naoServe', { motivos: porQueNaoServe }) }}
+    </p>
+
+    <ul v-if="quem.length" class="vm__estadias">
       <li v-for="q in quem" :key="q.id">
         <RouterLink :to="`/hotel/reserva/${q.id}`" class="vm__reserva">
-          <strong>{{ q.nome }}</strong>
-          <span>{{ q.quando }}</span>
+          <span class="vm__reserva-topo">
+            <strong class="vm__pet">{{ q.nome }}</strong>
+            <!-- No quadro, sem conta não há o que dizer: o "–" da coluna da lista aqui vira ruído. -->
+            <ContaNaLinha v-if="contas?.[q.id]" :conta="contas[q.id] ?? null" class="vm__conta" />
+            <span v-else-if="q.pendente" class="ui-selo ui-selo--atencao vm__conta">
+              <i class="ph ph-hourglass-medium" aria-hidden="true" />
+              {{ rotulos.status('PENDENTE') }}
+            </span>
+          </span>
+          <span class="vm__quando">{{ q.quando }}</span>
           <span v-if="q.atrasada" class="vm__atrasada">
             <i class="ph ph-warning" aria-hidden="true" />
             {{ t('reservasDoHotel.grade.atrasada') }}
           </span>
         </RouterLink>
-        <!-- No quadro, sem conta não há o que dizer: o "–" da coluna da lista aqui vira ruído. -->
-        <ContaNaLinha v-if="contas?.[q.id]" :conta="contas[q.id] ?? null" />
       </li>
     </ul>
 
@@ -144,8 +192,6 @@ const motivoDaParada = computed(() => {
       v-if="estado === 'serve' && podeReservar"
       type="button"
       size="small"
-      severity="secondary"
-      outlined
       icon="ph ph-calendar-plus"
       :label="t('reservasDoHotel.mapa.reservarAqui')"
       :aria-label="t('reservasDoHotel.mapa.reservarAquiNome', { acomodacao: vaga.nome })"
@@ -159,41 +205,27 @@ const motivoDaParada = computed(() => {
 .vm {
   display: flex;
   min-width: 0;
-  min-height: 118px;
   flex-direction: column;
   gap: 10px;
-  padding: 12px 14px;
-  border: 1px solid var(--linha);
+  padding: 12px 14px 13px;
+  border: 1.5px var(--estado-traco, solid) var(--estado-borda, var(--linha));
   border-radius: var(--raio-cartao-pequeno, 14px);
-  background: var(--superficie);
-  box-shadow: var(--sombra-cartao);
+  background: var(--estado-fundo, var(--superficie));
   color: var(--tinta);
 }
 
-/* Livre e serve: o contorno tracejado em verde, como o leito vago da internação. */
+/* A livre que serve é a que se procura: a borda um pouco mais grossa e o chão tingido. */
 .vm--serve {
-  border-style: dashed;
-  border-color: color-mix(in oklab, var(--ok) 50%, var(--linha-media));
-  background: color-mix(in oklab, var(--ok-fundo) 22%, var(--superficie));
-  box-shadow: none;
+  border-width: 2px;
 }
 
 /* Não serve para este animal: apagada, com o porquê. */
 .vm--naoServe {
-  border-style: dashed;
-  border-color: var(--linha-media);
   background: color-mix(in oklab, var(--superficie) 60%, transparent);
-  box-shadow: none;
-}
-
-.vm--naoServe .vm__nome {
-  color: var(--tinta-2);
 }
 
 /* Fora de operação: no lugar, hachurada. */
 .vm--fora {
-  border-style: dashed;
-  border-color: var(--linha-media);
   background:
     repeating-linear-gradient(
       -45deg,
@@ -201,9 +233,14 @@ const motivoDaParada = computed(() => {
       color-mix(in oklab, var(--linha) 75%, transparent) 9px 10px
     ),
     color-mix(in oklab, var(--superficie) 55%, transparent);
-  box-shadow: none;
 }
 
+/* Ocupada ou reservada que também não serviria para o animal: a borda da situação, tracejada. */
+.vm--nao-serve-alem {
+  border-style: dashed;
+}
+
+.vm--naoServe .vm__nome,
 .vm--fora .vm__nome {
   color: var(--tinta-2);
 }
@@ -226,6 +263,7 @@ const motivoDaParada = computed(() => {
   overflow: hidden;
   font-size: 15px;
   font-weight: 650;
+  line-height: 1.3;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -238,6 +276,10 @@ const motivoDaParada = computed(() => {
   white-space: nowrap;
 }
 
+.vm__selo {
+  flex: none;
+}
+
 .vm__porque {
   margin: 0;
   color: var(--tinta-2);
@@ -245,34 +287,47 @@ const motivoDaParada = computed(() => {
   line-height: 1.4;
 }
 
-.vm__quem {
+.vm__limite {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+
+.vm__limite i {
+  flex: none;
+  transform: translateY(1px);
+}
+
+/* As estadias: uma linha cada, com um fio entre elas. */
+.vm__estadias {
   display: grid;
-  gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.vm__quem li {
-  display: grid;
-  gap: 4px;
+.vm__estadias li + li {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--linha);
 }
 
 .vm__reserva {
   display: grid;
   min-width: 0;
-  gap: 1px;
-  padding: 6px 8px;
+  gap: 2px;
+  padding: 5px 8px;
   margin-inline: -8px;
-  border-radius: 8px;
+  border-radius: 9px;
   color: inherit;
   font-size: 12.5px;
+  line-height: 1.35;
   text-decoration: none;
   transition: background-color 150ms ease-out;
 }
 
 .vm__reserva:hover {
-  background: var(--superficie-2);
+  background: color-mix(in oklab, var(--superficie-3) 75%, transparent);
 }
 
 .vm__reserva:focus-visible {
@@ -280,19 +335,35 @@ const motivoDaParada = computed(() => {
   outline-offset: -2px;
 }
 
-.vm__reserva strong {
+.vm__reserva-topo {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px 6px;
+}
+
+.vm__pet {
+  min-width: 0;
   overflow: hidden;
+  color: var(--tinta);
   font-size: 13.5px;
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.vm__reserva span {
+.vm__conta {
+  flex: none;
+  font-size: 11.5px;
+}
+
+.vm__quando {
   color: var(--tinta-2);
 }
 
-.vm__reserva .vm__atrasada {
+.vm__atrasada {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -302,7 +373,6 @@ const motivoDaParada = computed(() => {
 
 .vm__reservar {
   align-self: flex-start;
-  margin-top: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {
