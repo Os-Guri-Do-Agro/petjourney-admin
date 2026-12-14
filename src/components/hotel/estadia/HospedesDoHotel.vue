@@ -27,10 +27,12 @@ import { lerErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
 import MarcarTarefaGaveta from '@/components/hotel/rotina/MarcarTarefaGaveta.vue'
 import {
   atrasadasPorHospede,
+  atrasoRecenteInteiro,
   comTarefaTrocada,
   diaDaParede,
   lerComUmaEspera,
   paredeAgora,
+  separarSemRegistro,
 } from '@/components/hotel/rotina/rotina-do-hotel'
 import TarefasAtrasadasGaveta, {
   type HospedeDasAtrasadas,
@@ -149,15 +151,23 @@ onMounted(() => void carregar())
 const porId = computed(
   () => new Map((prancheta.value?.hospedes ?? []).map((h) => [h.hospedagemId, h])),
 )
+const agoraMs = computed(() => (prancheta.value ? Date.parse(prancheta.value.agora) : Date.now()))
+/*
+ * Só as que ainda dá para registrar (14/12/2026): a que passou das 12 horas ficou sem registro e
+ * mora em "Sem registro", na Rotina.
+ */
 const atrasadas = computed(() =>
-  prancheta.value ? atrasadasPorHospede(prancheta.value.rondas) : null,
+  prancheta.value
+    ? atrasadasPorHospede(separarSemRegistro(prancheta.value.rondas, agoraMs.value).rondas)
+    : null,
 )
 /*
- * Com o atraso cortado (mais de 500), a lista da prancheta não é inteira: o cartão fica com a
+ * Com o atraso cortado (mais de 500), a API manda as medicações e as mais recentes. Se o corte só
+ * pegou o que já ficou sem registro, a lista do que vale está inteira; senão, o cartão fica com a
  * conta da lista e leva à Rotina.
  */
 const atrasadasConfiaveis = computed(() =>
-  prancheta.value?.atrasoTruncado ? null : atrasadas.value,
+  prancheta.value && atrasoRecenteInteiro(prancheta.value, agoraMs.value) ? atrasadas.value : null,
 )
 
 function atrasadasDe(hospede: Hospede): TarefaDaPrancheta[] | null {

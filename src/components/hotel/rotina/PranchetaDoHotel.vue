@@ -11,14 +11,18 @@
  *   quando a pessoa pede. As pendentes atrasadas de antes do recorte vêm sempre.
  * - Prancheta ocupada (503 `ROTINA_OCUPADA`): espera o tempo pedido e tenta de novo, sem mostrar
  *   erro na primeira vez.
+ * - **Sem registro** (14/12/2026, a Rotina lotou depois de dias sem uso): a pendente que passou das
+ *   12 horas sai de "Para agora" e fica, por dia e recolhida, só para consulta. O resumo, as rondas e
+ *   o cartão de cada hóspede não contam mais com ela. É a regra que a API vai gravar como
+ *   `NAO_REGISTRADA` (lacuna D2); até lá, a separação é daqui (`separarSemRegistro`).
  *
- * A situação de cada tarefa vem pronta do servidor: nenhuma regra de atraso mora aqui. O veterinário
- * lê; marcar é de quem cuida da rotina, com ficha de profissional.
+ * A situação de cada tarefa vem pronta do servidor: além das 12 horas, nenhuma regra de atraso mora
+ * aqui. O veterinário lê; marcar é de quem cuida da rotina, com ficha de profissional.
  */
 import { PhCat, PhDog, PhPawPrint } from '@phosphor-icons/vue'
 import Button from 'primevue/button'
 import SelectButton from 'primevue/selectbutton'
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 
@@ -27,7 +31,7 @@ import { useRotulosDasReservas } from '@/components/hotel/reservas/useRotulosDas
 import UiAtualizando from '@/components/ui/UiAtualizando.vue'
 import UiPagina from '@/components/ui/UiPagina.vue'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
-import { invalidarPendenciasDoPortal } from '@/composables/usePendenciasDoPortal'
+import { invalidarPendenciasDoPortal, valorConferido } from '@/composables/usePendenciasDoPortal'
 import {
   DIAS_PARA_FRENTE,
   DIAS_PARA_TRAS,
@@ -43,15 +47,19 @@ import MarcarTarefaGaveta from './MarcarTarefaGaveta.vue'
 import RondaDaPrancheta from './RondaDaPrancheta.vue'
 import {
   atrasadasPorHospede,
+  atrasoRecenteInteiro,
   comTarefaTrocada,
   diaDaParede,
   diasEntre,
   esperaAntesDeTentarDeNovo,
+  ficouSemRegistro,
+  focoQueAindaVale,
   horaDaParede,
   linhasDaRonda,
   primeirasAtrasadas,
   recorteDasProximasHoras,
   rondasPorTempo,
+  separarSemRegistro,
   somarDias,
   tarefasPorId,
   tomDoHospede,
@@ -92,6 +100,8 @@ const esperar = (ms: number) => new Promise<void>((resolve) => setTimeout(resolv
 
 const hoje = computed(() => (prancheta.value ? diaDaParede(prancheta.value.agora) : null))
 const ehHoje = computed(() => !dia.value || dia.value === hoje.value)
+/** O relógio do servidor na última leitura (a prancheta se relê a cada minuto). */
+const agoraMs = computed(() => (prancheta.value ? Date.parse(prancheta.value.agora) : Date.now()))
 
 /** O relógio da casa: o da última leitura; antes dela, o do turno; sem os dois, o do aparelho. */
 function horaDaCasa() {
@@ -220,7 +230,12 @@ function trocarModo(novo: 'PROXIMAS' | 'DIA') {
 
 /* ------------------------------------------------------------------------------- as rondas */
 
-const partes = computed(() => rondasPorTempo(prancheta.value?.rondas ?? []))
+/*
+ * O que passou das 12 horas sai das listas de trabalho e vai para "Sem registro" (14/12/2026). As
+ * partes da tela, as atrasadas de cada hóspede e as contas do resumo vêm do que sobrou.
+ */
+const separado = computed(() => separarSemRegistro(prancheta.value?.rondas ?? [], agoraMs.value))
+const partes = computed(() => rondasPorTempo(separado.value.rondas))
 const porId = computed(() => tarefasPorId(prancheta.value?.rondas ?? []))
 const nomes = computed(
   () => new Map([...porId.value.values()].map((tarefa) => [tarefa.id, tarefa.pacienteNome])),
@@ -239,7 +254,6 @@ const resolvidasNoPassado = computed(() =>
 const escreve = computed(() => Boolean(store.modulo('HOTEL')?.podeEscrever))
 const podeMarcar = computed(() => escreve.value && store.temPermissao('hotel.rotina'))
 const meuId = computed(() => store.eu?.profissional?.id ?? null)
-const agoraMs = computed(() => (prancheta.value ? Date.parse(prancheta.value.agora) : Date.now()))
 
 function ronda(chave: string, ids: string[]) {
   void marcacao.ronda(chave, ids, nomes.value)
@@ -259,30 +273,117 @@ function diaPorExtenso(valor: string) {
   return texto.charAt(0).toLocaleUpperCase(rotulos.intl()) + texto.slice(1)
 }
 
+/*
+ * As contas da API são feitas sobre as linhas que vieram, e cada uma que ficou sem registro entra
+ * nelas uma vez (pendente e vencida: no total e nas atrasadas). Tiradas essas, sobra o trabalho.
+ */
+const contas = computed(() => {
+  const lida = prancheta.value
+  if (!lida) return null
+  const sem = separado.value
+  return {
+    resolvidas: lida.progresso.resolvidas,
+    total: Math.max(lida.progresso.resolvidas, lida.progresso.total - sem.tarefas),
+    atrasadas: Math.max(0, lida.atrasadas - sem.tarefas),
+    medicacoesAtrasadas: Math.max(0, lida.medicacoesAtrasadas - sem.medicacoes),
+  }
+})
+
 const resumo = computed(() => {
   const lida = prancheta.value
-  if (!lida) return ''
-  const partesDoResumo = [
-    t(
-      'rotinaDoHotel.prancheta.progresso',
-      { feitas: lida.progresso.resolvidas, total: lida.progresso.total },
-      lida.progresso.total,
-    ),
-  ]
-  if (lida.atrasadas)
+  const conta = contas.value
+  if (!lida || !conta) return ''
+  const partesDoResumo: string[] = []
+  /* Um dia em que tudo ficou sem registro não diz "0 de 0 resolvidas". */
+  if (conta.total || !separado.value.tarefas)
     partesDoResumo.push(
-      t('rotinaDoHotel.prancheta.atrasadas', { n: lida.atrasadas }, lida.atrasadas),
+      t(
+        'rotinaDoHotel.prancheta.progresso',
+        { feitas: conta.resolvidas, total: conta.total },
+        conta.total,
+      ),
     )
-  if (lida.medicacoesAtrasadas)
+  if (conta.atrasadas)
+    partesDoResumo.push(
+      t('rotinaDoHotel.prancheta.atrasadas', { n: conta.atrasadas }, conta.atrasadas),
+    )
+  if (conta.medicacoesAtrasadas)
     partesDoResumo.push(
       t(
         'rotinaDoHotel.prancheta.medicacoesAtrasadas',
-        { n: lida.medicacoesAtrasadas },
-        lida.medicacoesAtrasadas,
+        { n: conta.medicacoesAtrasadas },
+        conta.medicacoesAtrasadas,
       ),
     )
-  return `${diaPorExtenso(lida.dia)}. ${partesDoResumo.join(' · ')}`
+  return partesDoResumo.length
+    ? `${diaPorExtenso(lida.dia)}. ${partesDoResumo.join(' · ')}`
+    : `${diaPorExtenso(lida.dia)}.`
 })
+
+/* ---------------------------------------------------------------------------- sem registro */
+
+const semRegistroAberto = ref(false)
+/** O dia aberto em "Sem registro": um por vez, porque um dia esquecido passa de cem linhas. */
+const diaAbertoSemRegistro = ref<string | null>(null)
+
+/*
+ * Num dia que já passou, "Sem registro" é o registro daquele dia: a caixa abre nele. De volta a
+ * hoje, recolhe. A releitura de cada minuto (o mesmo dia) não mexe no que a pessoa abriu.
+ */
+watch(
+  () => prancheta.value?.dia,
+  (novo, antigo) => {
+    if (!novo || novo === antigo) return
+    const passado = hoje.value !== null && novo < hoje.value
+    semRegistroAberto.value = passado
+    diaAbertoSemRegistro.value = passado ? novo : null
+  },
+)
+
+/**
+ * Quantas ficaram sem registro e não vieram na prancheta. Com mais de 500 atrasadas, a API corta as
+ * mais antigas (`atrasoTruncado`). No dia de hoje, a prancheta tem todo o atraso que ainda vale (se
+ * ele veio inteiro), e o contador do menu (`tarefasAtrasadas`: 7 dias, sem teto) tem tudo: a
+ * diferença é o que ficou de fora. `null`: cortado, mas sem como contar (outro dia, ou sem o número
+ * do menu).
+ */
+const foraDaPrancheta = computed(() => {
+  const lida = prancheta.value
+  const conta = contas.value
+  if (!lida?.atrasoTruncado || !conta) return 0
+  if (!ehHoje.value || !atrasoRecenteInteiro(lida, agoraMs.value)) return null
+  const doMenu = valorConferido('tarefasAtrasadas')
+  if (doMenu === null) return null
+  const fora = doMenu - conta.atrasadas - separado.value.tarefas
+  return fora > 0 ? fora : null
+})
+
+const totalSemRegistro = computed(
+  () => separado.value.tarefas + Math.max(0, foraDaPrancheta.value ?? 0),
+)
+
+const descricaoSemRegistro = computed(() => {
+  const n = totalSemRegistro.value
+  const remedios = separado.value.medicacoes
+  return [
+    t('rotinaDoHotel.semRegistro.descricao', { n }, n),
+    remedios ? t('rotinaDoHotel.semRegistro.medicacoes', { n: remedios }, remedios) : '',
+  ]
+    .filter(Boolean)
+    .join(' · ')
+})
+
+/** "Ontem", "Hoje" ou o dia por extenso ("Sábado, 12 de dezembro"). */
+function nomeDoDiaSemRegistro(valor: string) {
+  const distancia = hoje.value ? diasEntre(hoje.value, valor) : null
+  if (distancia === 0) return t('rotinaDoHotel.dia.hoje')
+  if (distancia === -1) return t('rotinaDoHotel.dia.ontem')
+  return diaPorExtenso(valor)
+}
+
+function abrirDiaSemRegistro(valor: string) {
+  diaAbertoSemRegistro.value = diaAbertoSemRegistro.value === valor ? null : valor
+}
 
 const proxima = computed(() => {
   const tarefa = prancheta.value?.proxima
@@ -304,10 +405,27 @@ function iconeDaEspecie(hospede: HospedeDaPrancheta) {
   return PhPawPrint
 }
 
+/** As linhas de cada estadia que ainda dá para registrar (para achar o foco do cartão). */
+const linhasPorHospede = computed(() => {
+  const mapa = new Map<string, TarefaDaPrancheta[]>()
+  for (const linha of separado.value.rondas.flatMap((ronda) => linhasDaRonda(ronda))) {
+    const lista = mapa.get(linha.hospedagemId)
+    if (lista) lista.push(linha)
+    else mapa.set(linha.hospedagemId, [linha])
+  }
+  return mapa
+})
+
+/**
+ * O foco que a API escolheu é a atrasada mais antiga: com atraso de dias, uma que ficou sem
+ * registro. Nesse caso, o foco é refeito com a mesma regra, só entre as que ainda valem.
+ */
 function foco(hospede: HospedeDaPrancheta) {
-  const tarefa: TarefaDaPrancheta | undefined = hospede.focoId
-    ? porId.value.get(hospede.focoId)
-    : undefined
+  const daApi = hospede.focoId ? porId.value.get(hospede.focoId) : undefined
+  const tarefa =
+    daApi && !ficouSemRegistro(daApi, agoraMs.value)
+      ? daApi
+      : focoQueAindaVale(linhasPorHospede.value.get(hospede.hospedagemId) ?? [], agoraMs.value)
   if (!tarefa) return ''
   const chave =
     tarefa.situacao === 'ATRASADA'
@@ -319,11 +437,11 @@ function foco(hospede: HospedeDaPrancheta) {
 /*
  * As atrasadas de cada hóspede, pelo nome (item 0.0 do teste de 10/12/2026): "Atrasadas: Água
  * 07:00, Refeição 07:00 e mais 3", com o "Ver" que abre a gaveta delas. Só no dia de hoje: em
- * outro dia a prancheta não traz o atraso inteiro.
+ * outro dia a prancheta não traz o atraso inteiro. E só as que ainda dá para registrar.
  */
 const atrasadas = computed(() =>
   ehHoje.value
-    ? atrasadasPorHospede(prancheta.value?.rondas ?? [])
+    ? atrasadasPorHospede(separado.value.rondas)
     : new Map<string, TarefaDaPrancheta[]>(),
 )
 
@@ -360,14 +478,15 @@ const tarefasDaGaveta = computed(() =>
 )
 
 function metaDoHospede(hospede: HospedeDaPrancheta) {
+  /* O progresso do cartão sem as que ficaram sem registro, como o do resumo. */
+  const { resolvidas } = hospede.progresso
+  const total = Math.max(
+    resolvidas,
+    hospede.progresso.total - (separado.value.porHospede.get(hospede.hospedagemId) ?? 0),
+  )
   return [
     hospede.acomodacaoNome,
-    hospede.progresso.total
-      ? t('rotinaDoHotel.hospedes.progresso', {
-          feitas: hospede.progresso.resolvidas,
-          total: hospede.progresso.total,
-        })
-      : '',
+    total ? t('rotinaDoHotel.hospedes.progresso', { feitas: resolvidas, total }, total) : '',
     /* Com atrasadas, a frase delas vem na linha de baixo: o foco repetiria a primeira. */
     atrasadasDe(hospede).length ? '' : foco(hospede),
   ]
@@ -470,9 +589,10 @@ function metaDoHospede(hospede: HospedeDaPrancheta) {
                   <h2 id="pr-agora" class="ui-cartao__titulo">
                     {{ t('rotinaDoHotel.prancheta.paraAgora') }}
                   </h2>
+                  <!-- Com tarefas sem registro, nada por fazer não é "Tudo em dia". -->
                   <p class="ui-cartao__descricao">
                     {{
-                      pendentesEm(partes.AGORA)
+                      pendentesEm(partes.AGORA) || separado.tarefas
                         ? t(
                             'rotinaDoHotel.prancheta.pendentes',
                             { n: pendentesEm(partes.AGORA) },
@@ -509,6 +629,133 @@ function metaDoHospede(hospede: HospedeDaPrancheta) {
                 {{ t('rotinaDoHotel.prancheta.nadaAgora')
                 }}<template v-if="proxima"> {{ proxima }}</template>
               </p>
+            </section>
+
+            <!--
+              O que passou das 12 horas, recolhido: por dia, só para consulta. O remédio que ficou
+              sem registro pinta o ícone da caixa e a conta do dia.
+            -->
+            <section
+              v-if="separado.dias.length"
+              class="ui-folha ui-cartao"
+              aria-labelledby="pr-sem-registro"
+            >
+              <header class="ui-cartao__cabeca">
+                <span
+                  class="ui-ladrilho"
+                  :class="{ 'ui-ladrilho--risco': separado.medicacoes }"
+                  aria-hidden="true"
+                  ><i class="ph ph-clock-counter-clockwise"
+                /></span>
+                <span class="ui-cartao__titulos">
+                  <h2 id="pr-sem-registro" class="ui-cartao__titulo">
+                    {{ t('rotinaDoHotel.semRegistro.titulo') }}
+                  </h2>
+                  <p class="ui-cartao__descricao">{{ descricaoSemRegistro }}</p>
+                </span>
+                <Button
+                  type="button"
+                  size="small"
+                  severity="secondary"
+                  outlined
+                  :icon="semRegistroAberto ? 'ph ph-caret-up' : 'ph ph-caret-down'"
+                  :label="semRegistroAberto ? t('rotinaDoHotel.ocultar') : t('rotinaDoHotel.ver')"
+                  :aria-expanded="semRegistroAberto"
+                  aria-controls="pr-sem-registro-dias"
+                  @click="semRegistroAberto = !semRegistroAberto"
+                />
+              </header>
+              <div v-if="semRegistroAberto" id="pr-sem-registro-dias" class="pr__sem-registro">
+                <p class="pr__explica">{{ t('rotinaDoHotel.semRegistro.explica') }}</p>
+                <ul class="ui-lista">
+                  <li v-for="item in separado.dias" :key="item.dia">
+                    <div class="ui-linha pr__dia-sem-registro">
+                      <span class="ui-linha__texto">
+                        <strong class="ui-linha__titulo">{{
+                          nomeDoDiaSemRegistro(item.dia)
+                        }}</strong>
+                        <span class="ui-linha__meta pr__conta-do-dia">
+                          <span>{{
+                            t(
+                              'rotinaDoHotel.semRegistro.tarefas',
+                              { n: item.tarefas },
+                              item.tarefas,
+                            )
+                          }}</span>
+                          <span v-if="item.medicacoes" class="pr__remedio">
+                            <i class="ph ph-pill" aria-hidden="true" />
+                            {{
+                              t(
+                                'rotinaDoHotel.semRegistro.medicacoes',
+                                { n: item.medicacoes },
+                                item.medicacoes,
+                              )
+                            }}
+                          </span>
+                        </span>
+                      </span>
+                      <span class="ui-linha__fim">
+                        <Button
+                          type="button"
+                          size="small"
+                          severity="secondary"
+                          outlined
+                          :icon="
+                            diaAbertoSemRegistro === item.dia
+                              ? 'ph ph-caret-up'
+                              : 'ph ph-caret-down'
+                          "
+                          :label="
+                            diaAbertoSemRegistro === item.dia
+                              ? t('rotinaDoHotel.ocultar')
+                              : t('rotinaDoHotel.ver')
+                          "
+                          :aria-label="
+                            t(
+                              diaAbertoSemRegistro === item.dia
+                                ? 'rotinaDoHotel.semRegistro.ocultarDia'
+                                : 'rotinaDoHotel.semRegistro.verDia',
+                              { dia: nomeDoDiaSemRegistro(item.dia) },
+                            )
+                          "
+                          :aria-expanded="diaAbertoSemRegistro === item.dia"
+                          :aria-controls="`pr-sem-registro-${item.dia}`"
+                          @click="abrirDiaSemRegistro(item.dia)"
+                        />
+                      </span>
+                    </div>
+                    <div
+                      v-if="diaAbertoSemRegistro === item.dia"
+                      :id="`pr-sem-registro-${item.dia}`"
+                      class="pr__rondas pr__rondas-sem-registro"
+                    >
+                      <RondaDaPrancheta
+                        v-for="daquele in item.rondas"
+                        :key="daquele.chave"
+                        :ronda="daquele"
+                        outro-dia=""
+                        :pode-marcar="false"
+                        :meu-id="meuId"
+                        :agora-ms="agoraMs"
+                        :ocupada="null"
+                        sem-registro
+                      />
+                    </div>
+                  </li>
+                </ul>
+                <p v-if="foraDaPrancheta !== 0" class="pr__dica">
+                  <i class="ph ph-scissors" aria-hidden="true" />
+                  {{
+                    foraDaPrancheta
+                      ? t(
+                          'rotinaDoHotel.semRegistro.foraDaPrancheta',
+                          { n: foraDaPrancheta },
+                          foraDaPrancheta,
+                        )
+                      : t('rotinaDoHotel.semRegistro.foraDaPranchetaSemNumero')
+                  }}
+                </p>
+              </div>
             </section>
 
             <section
@@ -612,7 +859,8 @@ function metaDoHospede(hospede: HospedeDaPrancheta) {
               <i class="ph ph-scissors" aria-hidden="true" />
               {{ t('rotinaDoHotel.prancheta.truncado') }}
             </p>
-            <p v-if="prancheta.atrasoTruncado" class="pr__dica">
+            <!-- O corte que pegou só o que ficou sem registro é dito dentro de "Sem registro". -->
+            <p v-if="!atrasoRecenteInteiro(prancheta, agoraMs)" class="pr__dica">
               <i class="ph ph-scissors" aria-hidden="true" />
               {{ t('rotinaDoHotel.prancheta.atrasoTruncado') }}
             </p>
@@ -822,6 +1070,47 @@ function metaDoHospede(hospede: HospedeDaPrancheta) {
   margin: 0;
   color: var(--tinta-2);
   font-size: 13px;
+}
+
+/* "Sem registro" aberta: a regra em uma frase, um dia por linha e, aberto, as rondas dele. */
+.pr__sem-registro {
+  display: grid;
+  gap: 6px;
+  padding-top: 14px;
+}
+
+.pr__explica {
+  margin: 0;
+  padding: 0 10px 4px;
+  color: var(--tinta-2);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.pr__dia-sem-registro {
+  padding-inline: 10px;
+}
+
+.pr__conta-do-dia {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+}
+
+.pr__remedio {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--risco-tinta);
+  font-weight: 600;
+}
+
+.pr__rondas-sem-registro {
+  padding-bottom: 10px;
+}
+
+.pr__sem-registro > .pr__dica {
+  padding: 6px 10px 0;
 }
 
 .pr__hospede {

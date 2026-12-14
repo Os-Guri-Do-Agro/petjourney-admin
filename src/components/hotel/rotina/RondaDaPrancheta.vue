@@ -6,6 +6,9 @@
  * Cada linha mostra a situação que o servidor calculou (na hora, atrasada, feita por quem e quando)
  * e, enquanto pede registro, "Não feito" e "Feito". "Marcar as N" manda só os ids que a tela
  * mostrou, já na janela, e nunca aparece na medicação. Desfazer só na linha de quem registrou.
+ *
+ * Em "Sem registro" (`semRegistro`, 14/12/2026), a ronda é só para ler: a pendente que passou das
+ * 12 horas diz "Sem registro", sem botão, e só o remédio leva a marca vermelha.
  */
 import Button from 'primevue/button'
 import { computed } from 'vue'
@@ -28,6 +31,8 @@ const props = defineProps<{
   ocupada: string | null
   /** A releitura depois de uma marcação: a linha que mudou de parte sai escorregando (Regra 4). */
   animar?: boolean
+  /** As pendentes passaram das 12 horas: a ronda é só para ler, e cada uma diz "Sem registro". */
+  semRegistro?: boolean
 }>()
 const emit = defineEmits<{
   feito: [tarefa: TarefaDaPrancheta]
@@ -44,7 +49,8 @@ const kindLocal = computed(() => props.ronda.kind.toLowerCase() as KindLocal)
  * "Já resolvidas" (rondasPorTempo), e o "2 de 5" continua dizendo quanto da ronda já foi.
  */
 const resolvidas = computed(() => props.ronda.total - props.ronda.pendentes)
-const idsDaRonda = computed(() => (props.podeMarcar ? idsParaARonda(props.ronda) : []))
+const marca = computed(() => props.podeMarcar && !props.semRegistro)
+const idsDaRonda = computed(() => (marca.value ? idsParaARonda(props.ronda) : []))
 const rotuloDoKind = computed(() => t(`rotinaDoHotel.kind.${props.ronda.kind}`))
 /** "ontem 22:00": o dia só aparece quando a ronda não é do dia da prancheta. */
 const quando = computed(() =>
@@ -61,8 +67,12 @@ const TOM: Record<TarefaDaPrancheta['situacao'], string> = {
   SUSPENSA: 'contorno',
 }
 
+/** Em "Sem registro", a pendente não é mais trabalho: diz que ficou sem registro. */
+const semRegistroNa = (linha: TarefaDaPrancheta) => props.semRegistro && pedeRegistro(linha)
+
 /** A medicação atrasada é o único atraso em vermelho; o resto atrasado é âmbar. */
 function tom(linha: TarefaDaPrancheta) {
+  if (semRegistroNa(linha)) return linha.kind === 'MEDICACAO' ? 'risco' : 'contorno'
   if (linha.situacao === 'ATRASADA' && linha.kind === 'MEDICACAO') return 'risco'
   return TOM[linha.situacao]
 }
@@ -70,6 +80,7 @@ function tom(linha: TarefaDaPrancheta) {
 const hora = (iso: string | null) => (iso ? iso.slice(11, 16) : '')
 
 function situacao(linha: TarefaDaPrancheta) {
+  if (semRegistroNa(linha)) return t('rotinaDoHotel.situacao.NAO_REGISTRADA')
   switch (linha.situacao) {
     case 'FUTURA':
       return ''
@@ -136,7 +147,7 @@ function meta(linha: TarefaDaPrancheta) {
           :class="{
             'ui-marca ui-marca--risco': tom(linha) === 'risco',
             'ui-marca ui-marca--atencao': tom(linha) === 'atencao',
-            'rd__linha--resolvida': !pedeRegistro(linha),
+            'rd__linha--resolvida': !pedeRegistro(linha) || semRegistro,
           }"
         >
           <span class="ui-linha__texto">
@@ -152,7 +163,7 @@ function meta(linha: TarefaDaPrancheta) {
             <span class="ui-linha__meta">{{ meta(linha) }}</span>
             <span v-if="linha.observacao" class="ui-linha__meta">{{ linha.observacao }}</span>
           </span>
-          <span v-if="podeMarcar && pedeRegistro(linha)" class="ui-linha__fim rd__acoes">
+          <span v-if="marca && pedeRegistro(linha)" class="ui-linha__fim rd__acoes">
             <Button
               type="button"
               size="small"
@@ -173,7 +184,7 @@ function meta(linha: TarefaDaPrancheta) {
             />
           </span>
           <span
-            v-else-if="podeMarcar && podeDesfazerTarefa(linha, meuId, agoraMs)"
+            v-else-if="marca && podeDesfazerTarefa(linha, meuId, agoraMs)"
             class="ui-linha__fim"
           >
             <Button

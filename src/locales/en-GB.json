@@ -16333,7 +16333,8 @@
       "feitaPor": "Done by {nome} at {hora}",
       "RECUSADA": "Refused",
       "PULADA": "Skipped",
-      "SUSPENSA": "Suspended"
+      "SUSPENSA": "Suspended",
+      "NAO_REGISTRADA": "No record"
     },
     "dia": {
       "rotulo": "Board day",
@@ -16367,6 +16368,17 @@
       "truncado": "The day went over the board limit and was cut at the end. Use next hours to see the rest.",
       "atrasoTruncado": "There are more than 500 overdue tasks: medications and the most recent came first. The total is in the menu.",
       "atualizando": "Updating the board"
+    },
+    "semRegistro": {
+      "titulo": "No record",
+      "descricao": "{n} task went past 12 hours with no record | {n} tasks went past 12 hours with no record",
+      "medicacoes": "{n} medication | {n} medications",
+      "explica": "After 12 hours, the time a task was done can no longer be recorded: it stays here, by day, for reference only.",
+      "tarefas": "{n} task | {n} tasks",
+      "verDia": "Show the unrecorded tasks of {dia}",
+      "ocultarDia": "Hide the unrecorded tasks of {dia}",
+      "foraDaPrancheta": "One more, older, was left out of this list: the board brings up to 500 overdue tasks at a time. | {n} more, older, were left out of this list: the board brings up to 500 overdue tasks at a time.",
+      "foraDaPranchetaSemNumero": "The oldest ones were left out of this list: the board brings up to 500 overdue tasks at a time."
     },
     "ronda": {
       "resolvidas": "{feitas} of {total}",
@@ -16409,7 +16421,7 @@
       "naInternacao": "In hospital care",
       "saidaVencida": "Past expected check-out",
       "rotinaParada": "This animal's routine has stopped. Extend the booking or check out.",
-      "progresso": "{feitas} of {total} resolved",
+      "progresso": "{feitas} of {total} resolved | {feitas} of {total} resolved",
       "atrasada": "overdue: {tarefa} at {hora}",
       "proxima": "next: {tarefa} at {hora}"
     },
@@ -16433,6 +16445,7 @@
       "travas": "{n} serious incident waiting for the call to the owner | {n} serious incidents waiting for the call to the owner",
       "travaPassagem": "{n} serious incident still without a call to the owner holds the handover. Record the call before handing over the shift. | {n} serious incidents still without a call to the owner hold the handover. Record the calls before handing over the shift.",
       "pendencias": "{n} pending task until the end of the shift | {n} pending tasks until the end of the shift",
+      "listaCheia": "The shift list went over the limit with the unrecorded tasks. What can still be done is under Due now.",
       "situacao": {
         "futura": "later",
         "na-janela": "due now",
@@ -16452,7 +16465,7 @@
       "quemRecebe": "Who takes the shift",
       "nota": "Handover note",
       "vaoJunto": "Nothing overdue or due now goes with the handover. | {n} overdue or due task goes with the handover to whoever takes over. | {n} overdue or due tasks go with the handover to whoever takes over.",
-      "grandeDemais": "Record the overdue tasks before handing over the shift.",
+      "grandeDemais": "The handover accepts up to {n} pending tasks until the end of the shift, and unrecorded tasks still count towards that.",
       "carregando": "Loading the shift",
       "atualizando": "Updating the shift",
       "assumido": "Shift taken over"

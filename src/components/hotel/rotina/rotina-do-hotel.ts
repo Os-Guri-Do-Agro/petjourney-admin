@@ -191,6 +191,138 @@ export function primeirasAtrasadas<T>(tarefas: readonly T[], quantas = 2) {
   return { mostradas: tarefas.slice(0, quantas), resto: Math.max(0, tarefas.length - quantas) }
 }
 
+/* ------------------------------------------------------------- o atraso que ficou sem registro */
+
+/**
+ * Doze horas (decisão do Luís, 14/12/2026, depois de a Rotina lotar com dias sem uso): é até onde a
+ * API aceita o `executadaEm` de uma marcação. Passado isso, não há como registrar a hora verdadeira,
+ * e a pendente deixa de ser trabalho. Até a API fechar essas tarefas como `NAO_REGISTRADA` (lacuna
+ * D2, `docs/integracao-portal-parceiro/dezembro/spec-rotina-nao-registrada.md`), o portal as tira
+ * das listas de trabalho e as mostra por dia, só para leitura, em "Sem registro".
+ */
+export const HORAS_PARA_REGISTRAR = 12
+const PRAZO_PARA_REGISTRAR_MS = HORAS_PARA_REGISTRAR * 3_600_000
+
+/** A hora prevista passou há mais de 12 horas. */
+export function passouDoPrazoDeRegistro(previstaPara: string, agoraMs: number) {
+  const prevista = Date.parse(previstaPara)
+  return Number.isFinite(prevista) && agoraMs - prevista > PRAZO_PARA_REGISTRAR_MS
+}
+
+/** A pendente que passou das 12 horas: fica sem registro (a registrada nunca). */
+export function ficouSemRegistro(
+  tarefa: Pick<TarefaDaPrancheta, 'status' | 'previstaPara'>,
+  agoraMs: number,
+) {
+  return tarefa.status === 'PENDENTE' && passouDoPrazoDeRegistro(tarefa.previstaPara, agoraMs)
+}
+
+export type DiaSemRegistro = {
+  /** `AAAA-MM-DD` na parede da casa. */
+  dia: string
+  tarefas: number
+  medicacoes: number
+  /** As rondas do dia só com as linhas sem registro, na ordem do relógio. */
+  rondas: RondaDaPrancheta[]
+}
+
+export type AtrasoSeparado = {
+  /** As rondas sem as linhas que ficaram sem registro; a ronda que fica sem linha sai. */
+  rondas: RondaDaPrancheta[]
+  /** As que ficaram sem registro, por dia, do mais recente para o mais antigo. */
+  dias: DiaSemRegistro[]
+  tarefas: number
+  medicacoes: number
+  /** Quantas de cada estadia: saem do progresso do cartão do hóspede. */
+  porHospede: Map<string, number>
+}
+
+/**
+ * Tira da prancheta o atraso que passou das 12 horas. A ronda guarda o `total` e as `pendentes` da
+ * ronda inteira (o "0 de 17" do cabeçalho continua dizendo quanto dela foi registrado). Numa ronda,
+ * as pendentes têm a mesma hora: ou todas ficaram sem registro, ou nenhuma; o que resta dela são as
+ * registradas, que seguem para "Já resolvidas".
+ */
+export function separarSemRegistro(
+  rondas: readonly RondaDaPrancheta[],
+  agoraMs: number,
+): AtrasoSeparado {
+  const ficam: RondaDaPrancheta[] = []
+  const porDia = new Map<string, DiaSemRegistro>()
+  const porHospede = new Map<string, number>()
+  let tarefas = 0
+  let medicacoes = 0
+  for (const ronda of rondas) {
+    const semRegistro = linhasDaRonda(ronda).filter((linha) => ficouSemRegistro(linha, agoraMs))
+    if (!semRegistro.length) {
+      ficam.push(ronda)
+      continue
+    }
+    const parte = (sem: boolean) =>
+      ronda.grupos
+        .map((grupo) => ({
+          ...grupo,
+          linhas: grupo.linhas.filter((linha) => ficouSemRegistro(linha, agoraMs) === sem),
+        }))
+        .filter((grupo) => grupo.linhas.length > 0)
+    const resto = parte(false)
+    if (resto.length) ficam.push({ ...ronda, grupos: resto })
+
+    let doDia = porDia.get(ronda.dia)
+    if (!doDia) {
+      doDia = { dia: ronda.dia, tarefas: 0, medicacoes: 0, rondas: [] }
+      porDia.set(ronda.dia, doDia)
+    }
+    doDia.rondas.push({ ...ronda, grupos: parte(true) })
+    doDia.tarefas += semRegistro.length
+    tarefas += semRegistro.length
+    if (ronda.kind === 'MEDICACAO') {
+      doDia.medicacoes += semRegistro.length
+      medicacoes += semRegistro.length
+    }
+    for (const linha of semRegistro)
+      porHospede.set(linha.hospedagemId, (porHospede.get(linha.hospedagemId) ?? 0) + 1)
+  }
+  const dias = [...porDia.values()].sort((a, b) => b.dia.localeCompare(a.dia))
+  return { rondas: ficam, dias, tarefas, medicacoes, porHospede }
+}
+
+/**
+ * O atraso que ainda dá para registrar veio inteiro? Com mais de 500 pendentes atrasadas
+ * (`atrasoTruncado`), a API manda as medicações e, depois delas, as outras da mais recente para a
+ * mais antiga. Se alguma dessas outras já passou das 12 horas, todas as mais novas que ela vieram.
+ */
+export function atrasoRecenteInteiro(
+  prancheta: Pick<Prancheta, 'atrasoTruncado' | 'rondas'>,
+  agoraMs: number,
+) {
+  if (!prancheta.atrasoTruncado) return true
+  return prancheta.rondas.some(
+    (ronda) =>
+      ronda.kind !== 'MEDICACAO' &&
+      linhasDaRonda(ronda).some((linha) => ficouSemRegistro(linha, agoraMs)),
+  )
+}
+
+/**
+ * A tarefa que decide o cartão do hóspede pela regra da API (`focoDoHospede`: a atrasada mais
+ * antiga; sem atraso, a próxima), só entre as que ainda dá para registrar.
+ */
+export function focoQueAindaVale(linhas: readonly TarefaDaPrancheta[], agoraMs: number) {
+  let atrasada: TarefaDaPrancheta | null = null
+  let proxima: TarefaDaPrancheta | null = null
+  for (const linha of linhas) {
+    if (linha.status !== 'PENDENTE' || ficouSemRegistro(linha, agoraMs)) continue
+    const quando = Date.parse(linha.previstaPara)
+    if (linha.situacao === 'ATRASADA') {
+      if (!atrasada || quando < Date.parse(atrasada.previstaPara)) atrasada = linha
+    } else if (quando > agoraMs && (!proxima || quando < Date.parse(proxima.previstaPara))) {
+      proxima = linha
+    }
+  }
+  return atrasada ?? proxima
+}
+
 /**
  * A prancheta com a linha trocada pela que a API devolveu (marcar ou desfazer), com as contas da
  * ronda, do hóspede e do dia refeitas. Serve quando a releitura depois da marcação falha: a tela

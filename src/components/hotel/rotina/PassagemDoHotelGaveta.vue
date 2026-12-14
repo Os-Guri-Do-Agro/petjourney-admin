@@ -87,9 +87,17 @@ async function entregar() {
         emit('releu')
         break
       }
-      case 'PASSAGEM_DO_HOTEL_GRANDE_DEMAIS':
-        erro.value = t('rotinaDoHotel.turno.grandeDemais')
+      case 'PASSAGEM_DO_HOTEL_GRANDE_DEMAIS': {
+        /*
+         * Até a API fechar o que passou das 12 horas (lacuna D2), as tarefas sem registro contam
+         * aqui e a tela não deixa registrá-las: o aviso diz isso, em vez de pedir o impossível.
+         */
+        const limite = Number(detalhes.limite)
+        erro.value = t('rotinaDoHotel.turno.grandeDemais', {
+          n: Number.isFinite(limite) && limite > 0 ? limite : 600,
+        })
         break
+      }
       case 'PROFISSIONAL_OBRIGATORIO':
         erro.value = t('rotinaDoHotel.semFicha')
         break

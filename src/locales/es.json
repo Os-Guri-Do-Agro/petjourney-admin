@@ -16333,7 +16333,8 @@
       "feitaPor": "Hecha por {nome} a las {hora}",
       "RECUSADA": "Rechazó",
       "PULADA": "Omitida",
-      "SUSPENSA": "Suspendida"
+      "SUSPENSA": "Suspendida",
+      "NAO_REGISTRADA": "Sin registro"
     },
     "dia": {
       "rotulo": "Día de la planilla",
@@ -16367,6 +16368,17 @@
       "truncado": "El día superó el límite de la planilla y llegó cortado al final. Use las próximas horas para ver el resto.",
       "atrasoTruncado": "Hay más de 500 tareas atrasadas: llegaron las medicaciones y las más recientes. El total está en el menú.",
       "atualizando": "Actualizando la planilla"
+    },
+    "semRegistro": {
+      "titulo": "Sin registro",
+      "descricao": "{n} tarea pasó de 12 horas sin registro | {n} tareas pasaron de 12 horas sin registro",
+      "medicacoes": "{n} de medicación | {n} de medicación",
+      "explica": "Pasadas 12 horas, ya no se puede registrar la hora en que se hizo la tarea: queda aquí, por día, solo para consulta.",
+      "tarefas": "{n} tarea | {n} tareas",
+      "verDia": "Ver las tareas sin registro de {dia}",
+      "ocultarDia": "Ocultar las tareas sin registro de {dia}",
+      "foraDaPrancheta": "Otra, más antigua, quedó fuera de esta lista: la planilla trae hasta 500 tareas atrasadas a la vez. | Otras {n}, más antiguas, quedaron fuera de esta lista: la planilla trae hasta 500 tareas atrasadas a la vez.",
+      "foraDaPranchetaSemNumero": "Las más antiguas quedaron fuera de esta lista: la planilla trae hasta 500 tareas atrasadas a la vez."
     },
     "ronda": {
       "resolvidas": "{feitas} de {total}",
@@ -16409,7 +16421,7 @@
       "naInternacao": "En internación",
       "saidaVencida": "Pasó de la salida prevista",
       "rotinaParada": "La rutina de este animal se detuvo. Prorrogue la reserva o haga el check-out.",
-      "progresso": "{feitas} de {total} resueltas",
+      "progresso": "{feitas} de {total} resuelta | {feitas} de {total} resueltas",
       "atrasada": "atrasada: {tarefa} de las {hora}",
       "proxima": "siguiente: {tarefa} a las {hora}"
     },
@@ -16433,6 +16445,7 @@
       "travas": "{n} ocurrencia grave esperando la llamada al responsable | {n} ocurrencias graves esperando la llamada al responsable",
       "travaPassagem": "{n} ocurrencia grave aún sin llamada al responsable detiene la entrega. Registre la llamada antes de entregar el turno. | {n} ocurrencias graves aún sin llamada al responsable detienen la entrega. Registre las llamadas antes de entregar el turno.",
       "pendencias": "{n} pendiente hasta el fin del turno | {n} pendientes hasta el fin del turno",
+      "listaCheia": "La lista del turno pasó del límite con las tareas que quedaron sin registro. Lo que aún se puede hacer está en Para ahora.",
       "situacao": {
         "futura": "más adelante",
         "na-janela": "a la hora",
@@ -16452,7 +16465,7 @@
       "quemRecebe": "Quién recibe el turno",
       "nota": "Nota de la entrega",
       "vaoJunto": "Nada atrasado o a la hora va con la entrega. | {n} tarea atrasada o a la hora va con la entrega para quien recibe. | {n} tareas atrasadas o a la hora van con la entrega para quien recibe.",
-      "grandeDemais": "Registre las tareas atrasadas antes de entregar el turno.",
+      "grandeDemais": "La entrega acepta hasta {n} pendientes hasta el fin del turno, y las tareas que quedaron sin registro todavía entran en esa cuenta.",
       "carregando": "Cargando el turno",
       "atualizando": "Actualizando el turno",
       "assumido": "Turno asumido"

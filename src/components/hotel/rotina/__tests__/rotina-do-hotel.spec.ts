@@ -9,11 +9,14 @@ import type {
 
 import {
   atrasadasPorHospede,
+  atrasoRecenteInteiro,
   comTarefaTrocada,
   deslocamentoDoIso,
   diasEntre,
   emLotes,
   esperaAntesDeTentarDeNovo,
+  ficouSemRegistro,
+  focoQueAindaVale,
   horaDaParede,
   idsParaARonda,
   lerComUmaEspera,
@@ -26,6 +29,7 @@ import {
   primeirasAtrasadas,
   recorteDasProximasHoras,
   rondasPorTempo,
+  separarSemRegistro,
   somarDias,
   tarefasPorId,
   tempoDaRonda,
@@ -367,6 +371,146 @@ describe('a prancheta com a tarefa que a API devolveu', () => {
     expect(desfeita.progresso.resolvidas).toBe(0)
     expect(desfeita.hospedes[0]!.progresso.resolvidas).toBe(0)
     expect(comTarefaTrocada(marcada, tarefa({ id: 'outra' }))).toBe(marcada)
+  })
+})
+
+describe('o atraso que ficou sem registro (14/12/2026)', () => {
+  /* 14/12 às 17:30 na casa: o prazo de 12 horas vai até 05:30 do mesmo dia. */
+  const agora = Date.parse('2026-12-14T17:30:00-03:00')
+  const naHora = (dia: string, hora: string) => ({
+    previstaPara: `${dia}T${hora}:00-03:00`,
+    dia,
+    hora,
+  })
+  const atrasada = (parcial: Partial<TarefaDaPrancheta>) =>
+    tarefa({ situacao: 'ATRASADA', ...parcial })
+  const rondaDe = (
+    dia: string,
+    hora: string,
+    kind: TarefaDaPrancheta['kind'],
+    linhas: TarefaDaPrancheta[],
+  ) => ronda(linhas, { chave: `${dia}|${hora}|${kind}`, dia, hora, kind })
+
+  it('a pendente fica sem registro só depois de 12 horas; a registrada, nunca', () => {
+    expect(ficouSemRegistro(tarefa(naHora('2026-12-14', '05:29')), agora)).toBe(true)
+    expect(ficouSemRegistro(tarefa(naHora('2026-12-14', '05:30')), agora)).toBe(false)
+    expect(ficouSemRegistro(tarefa(naHora('2026-12-14', '07:00')), agora)).toBe(false)
+    expect(
+      ficouSemRegistro(tarefa({ ...naHora('2026-12-10', '07:00'), status: 'FEITA' }), agora),
+    ).toBe(false)
+    expect(ficouSemRegistro(tarefa({ previstaPara: 'lixo' }), agora)).toBe(false)
+  })
+
+  it('tira as que passaram das rondas e as junta por dia, do mais recente para o mais antigo', () => {
+    const velha = (id: string, dia: string, hora: string, h = 'h1') =>
+      atrasada({ id, hospedagemId: h, ...naHora(dia, hora) })
+    const doDia13 = rondaDe('2026-12-13', '07:00', 'AGUA', [
+      velha('a13', '2026-12-13', '07:00'),
+      velha('b13', '2026-12-13', '07:00', 'h2'),
+    ])
+    const remedio12 = rondaDe('2026-12-12', '08:00', 'MEDICACAO', [
+      atrasada({ id: 'r12', kind: 'MEDICACAO', ...naHora('2026-12-12', '08:00') }),
+    ])
+    const deHoje = rondaDe('2026-12-14', '07:00', 'AGUA', [
+      atrasada({ id: 'hoje', ...naHora('2026-12-14', '07:00') }),
+    ])
+    const separado = separarSemRegistro([remedio12, doDia13, deHoje], agora)
+
+    expect(separado.rondas).toEqual([deHoje])
+    expect(separado.rondas[0]).toBe(deHoje)
+    expect(separado.dias.map((d) => d.dia)).toEqual(['2026-12-13', '2026-12-12'])
+    expect(separado.dias[0]).toMatchObject({ tarefas: 2, medicacoes: 0 })
+    expect(separado.dias[1]).toMatchObject({ tarefas: 1, medicacoes: 1 })
+    expect(separado.tarefas).toBe(3)
+    expect(separado.medicacoes).toBe(1)
+    expect(separado.porHospede.get('h1')).toBe(2)
+    expect(separado.porHospede.get('h2')).toBe(1)
+  })
+
+  it('a ronda velha com registradas deixa as registradas, com a conta da ronda inteira', () => {
+    const feita = tarefa({
+      id: 'feita',
+      ...naHora('2026-12-13', '07:00'),
+      status: 'FEITA',
+      situacao: 'FEITA',
+      tempo: 'PASSADO',
+    })
+    const esquecida = atrasada({ id: 'esquecida', ...naHora('2026-12-13', '07:00') })
+    const r = rondaDe('2026-12-13', '07:00', 'AGUA', [feita, esquecida])
+    const separado = separarSemRegistro([r], agora)
+
+    expect(separado.rondas).toHaveLength(1)
+    expect(separado.rondas[0]!.grupos[0]!.linhas.map((l) => l.id)).toEqual(['feita'])
+    expect(separado.dias[0]!.rondas[0]!.grupos[0]!.linhas.map((l) => l.id)).toEqual(['esquecida'])
+    /* "1 de 2 resolvidas" nas duas partes: o cabeçalho é o da ronda inteira. */
+    expect(separado.rondas[0]!.total).toBe(2)
+    expect(separado.dias[0]!.rondas[0]!.pendentes).toBe(1)
+    expect(rondasPorTempo(separado.rondas).PASSADO).toHaveLength(1)
+  })
+
+  it('sem nada velho, devolve as mesmas rondas e nenhum dia', () => {
+    const r = rondaDe('2026-12-14', '17:00', 'AGUA', [tarefa(naHora('2026-12-14', '17:00'))])
+    const separado = separarSemRegistro([r], agora)
+    expect(separado.rondas[0]).toBe(r)
+    expect(separado.dias).toEqual([])
+    expect(separado.tarefas).toBe(0)
+  })
+
+  it('as atrasadas de cada hóspede ficam só com as que ainda dá para registrar', () => {
+    const separado = separarSemRegistro(
+      [
+        rondaDe('2026-12-12', '07:00', 'AGUA', [
+          atrasada({ id: 'velha', ...naHora('2026-12-12', '07:00') }),
+        ]),
+        rondaDe('2026-12-14', '12:00', 'AGUA', [
+          atrasada({ id: 'recente', ...naHora('2026-12-14', '12:00') }),
+        ]),
+      ],
+      agora,
+    )
+    expect(
+      atrasadasPorHospede(separado.rondas)
+        .get('h1')!
+        .map((t) => t.id),
+    ).toEqual(['recente'])
+  })
+
+  describe('o atraso recente veio inteiro?', () => {
+    const prancheta = (atrasoTruncado: boolean, rondas: RondaDaPrancheta[]) => ({
+      atrasoTruncado,
+      rondas,
+    })
+    const recente = rondaDe('2026-12-14', '12:00', 'AGUA', [
+      atrasada({ id: 'recente', ...naHora('2026-12-14', '12:00') }),
+    ])
+    const velhaAgua = rondaDe('2026-12-12', '07:00', 'AGUA', [
+      atrasada({ id: 'velha', ...naHora('2026-12-12', '07:00') }),
+    ])
+    const velhoRemedio = rondaDe('2026-12-12', '08:00', 'MEDICACAO', [
+      atrasada({ id: 'remedio', kind: 'MEDICACAO', ...naHora('2026-12-12', '08:00') }),
+    ])
+
+    it('sem corte, sim', () => {
+      expect(atrasoRecenteInteiro(prancheta(false, [recente]), agora)).toBe(true)
+    })
+
+    it('com corte, só se veio alguma das outras que já passou das 12 horas', () => {
+      expect(atrasoRecenteInteiro(prancheta(true, [velhaAgua, recente]), agora)).toBe(true)
+      expect(atrasoRecenteInteiro(prancheta(true, [recente]), agora)).toBe(false)
+      /* Remédio velho não prova nada: ele vem antes das outras, inteiro ou cortado. */
+      expect(atrasoRecenteInteiro(prancheta(true, [velhoRemedio, recente]), agora)).toBe(false)
+    })
+  })
+
+  it('o foco do cartão pula a que ficou sem registro: a atrasada mais antiga que vale, ou a próxima', () => {
+    const velha = atrasada({ id: 'velha', ...naHora('2026-12-12', '07:00') })
+    const das12 = atrasada({ id: 'das-12', ...naHora('2026-12-14', '12:00') })
+    const das09 = atrasada({ id: 'das-09', ...naHora('2026-12-14', '09:00') })
+    const das18 = tarefa({ id: 'das-18', situacao: 'NA_JANELA', ...naHora('2026-12-14', '18:00') })
+    const das20 = tarefa({ id: 'das-20', situacao: 'FUTURA', ...naHora('2026-12-14', '20:00') })
+    expect(focoQueAindaVale([velha, das12, das09, das20, das18], agora)?.id).toBe('das-09')
+    expect(focoQueAindaVale([velha, das20, das18], agora)?.id).toBe('das-18')
+    expect(focoQueAindaVale([velha], agora)).toBeNull()
   })
 })
 

@@ -16333,7 +16333,8 @@
       "feitaPor": "Uradio/la {nome} u {hora}",
       "RECUSADA": "Odbio",
       "PULADA": "Preskočeno",
-      "SUSPENSA": "Obustavljeno"
+      "SUSPENSA": "Obustavljeno",
+      "NAO_REGISTRADA": "Bez upisa"
     },
     "dia": {
       "rotulo": "Dan na tabli",
@@ -16367,6 +16368,17 @@
       "truncado": "Dan je prešao ograničenje table i odsečen je na kraju. Koristite sledeće sate da vidite ostatak.",
       "atrasoTruncado": "Ima više od 500 zadataka koji kasne: stigli su lekovi i najnoviji. Ukupan broj je u meniju.",
       "atualizando": "Ažuriranje table"
+    },
+    "semRegistro": {
+      "titulo": "Bez upisa",
+      "descricao": "{n} zadatak je prešao 12 sati bez upisa | {n} zadatka su prešla 12 sati bez upisa | {n} zadataka je prešlo 12 sati bez upisa",
+      "medicacoes": "{n} lek | {n} leka | {n} lekova",
+      "explica": "Posle 12 sati više ne može da se upiše kada je zadatak urađen: ostaje ovde, po danima, samo za uvid.",
+      "tarefas": "{n} zadatak | {n} zadatka | {n} zadataka",
+      "verDia": "Prikaži zadatke bez upisa za {dia}",
+      "ocultarDia": "Sakrij zadatke bez upisa za {dia}",
+      "foraDaPrancheta": "Još {n}, stariji, ostao je van ove liste: tabla donosi najviše 500 zadataka koji kasne odjednom. | Još {n}, stariji, ostala su van ove liste: tabla donosi najviše 500 zadataka koji kasne odjednom. | Još {n}, starijih, ostalo je van ove liste: tabla donosi najviše 500 zadataka koji kasne odjednom.",
+      "foraDaPranchetaSemNumero": "Najstariji su ostali van ove liste: tabla donosi najviše 500 zadataka koji kasne odjednom."
     },
     "ronda": {
       "resolvidas": "{feitas} od {total}",
@@ -16409,7 +16421,7 @@
       "naInternacao": "Na hospitalizaciji",
       "saidaVencida": "Prošao predviđeni odlazak",
       "rotinaParada": "Rutina ove životinje je stala. Produžite rezervaciju ili uradite odjavu.",
-      "progresso": "Rešeno {feitas} od {total}",
+      "progresso": "Rešeno {feitas} od {total} | Rešeno {feitas} od {total} | Rešeno {feitas} od {total}",
       "atrasada": "kasni: {tarefa} u {hora}",
       "proxima": "sledeće: {tarefa} u {hora}"
     },
@@ -16433,6 +16445,7 @@
       "travas": "{n} ozbiljan incident čeka poziv vlasniku | {n} ozbiljna incidenta čekaju poziv vlasniku | {n} ozbiljnih incidenata čeka poziv vlasniku",
       "travaPassagem": "{n} ozbiljan incident još bez poziva vlasniku zadržava predaju. Upišite poziv pre predaje smene. | {n} ozbiljna incidenta još bez poziva vlasniku zadržavaju predaju. Upišite pozive pre predaje smene. | {n} ozbiljnih incidenata još bez poziva vlasniku zadržava predaju. Upišite pozive pre predaje smene.",
       "pendencias": "{n} zadatak na čekanju do kraja smene | {n} zadatka na čekanju do kraja smene | {n} zadataka na čekanju do kraja smene",
+      "listaCheia": "Lista smene je prešla granicu zbog zadataka bez upisa. Ono što još može da se uradi je u Za sada.",
       "situacao": {
         "futura": "kasnije",
         "na-janela": "sada na redu",
@@ -16452,7 +16465,7 @@
       "quemRecebe": "Ko preuzima smenu",
       "nota": "Napomena za predaju",
       "vaoJunto": "Ništa zakasnelo ili na redu ne ide uz predaju. | {n} zadatak koji kasni ili je na redu ide uz predaju onome ko preuzima. | {n} zadatka koji kasne ili su na redu idu uz predaju onome ko preuzima. | {n} zadataka koji kasne ili su na redu ide uz predaju onome ko preuzima.",
-      "grandeDemais": "Upišite zadatke koji kasne pre predaje smene.",
+      "grandeDemais": "Predaja prima najviše {n} zadataka na čekanju do kraja smene, a zadaci bez upisa se i dalje računaju.",
       "carregando": "Učitavanje smene",
       "atualizando": "Ažuriranje smene",
       "assumido": "Smena je preuzeta"

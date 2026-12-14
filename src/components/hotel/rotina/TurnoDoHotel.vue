@@ -11,6 +11,10 @@
  * O padrão de resposta (teste do Luís, 10/12/2026): assumir e passar o turno deixam a caixa
  * "Atualizando" até ela se reler, com o estado novo na tela; o aviso (toast) diz o que foi feito ou o
  * erro. Antes da primeira leitura, esqueleto.
+ *
+ * As pendências não mostram o que passou das 12 horas (14/12/2026): ficou sem registro e mora em
+ * "Sem registro", na prancheta. Acima de 600, a API corta a lista pelas mais antigas, e as de agora
+ * podem não ter vindo: em vez de listar só as velhas, a caixa diz que a lista não coube.
  */
 import Button from 'primevue/button'
 import Skeleton from 'primevue/skeleton'
@@ -34,7 +38,7 @@ import {
 import { listarProfissionais, type Profissional } from '@/service/parceiro/profissionais-service'
 
 import PassagemDoHotelGaveta from './PassagemDoHotelGaveta.vue'
-import { diaDaParede, diasEntre } from './rotina-do-hotel'
+import { diaDaParede, diasEntre, passouDoPrazoDeRegistro } from './rotina-do-hotel'
 
 const props = defineProps<{ podeExecutar: boolean }>()
 const emit = defineEmits<{ mudou: [] }>()
@@ -169,7 +173,14 @@ async function entregue(entrega: EntregaDoTurno) {
 
 const travas = computed(() => turno.value?.ocorrenciasSemContato ?? [])
 const totalDeTravas = computed(() => turno.value?.ocorrenciasSemContatoTotal ?? 0)
-const pendencias = computed(() => turno.value?.pendencias ?? [])
+/** A API cortou a lista (mais de 600, das mais antigas para as mais novas). */
+const listaCheia = computed(() => Boolean(turno.value?.pendenciasTruncado))
+const pendencias = computed(() => {
+  const lido = turno.value
+  if (!lido || listaCheia.value) return []
+  const agora = Date.parse(lido.agora)
+  return lido.pendencias.filter((item) => !passouDoPrazoDeRegistro(item.previstaPara, agora))
+})
 const recebida = computed(() => turno.value?.passagemRecebida ?? null)
 
 const deQuem = computed(() => {
@@ -264,6 +275,10 @@ function statusAgora(valor: string) {
         </ul>
       </template>
 
+      <p v-if="listaCheia" class="eg__aviso tn__nota">
+        <i class="ph ph-list-dashes" aria-hidden="true" />
+        <span>{{ t('rotinaDoHotel.turno.listaCheia') }}</span>
+      </p>
       <Button
         v-if="pendencias.length"
         type="button"
@@ -272,10 +287,7 @@ function statusAgora(valor: string) {
         outlined
         class="tn__mais"
         :icon="pendenciasAbertas ? 'ph ph-caret-up' : 'ph ph-caret-down'"
-        :label="
-          t('rotinaDoHotel.turno.pendencias', { n: pendencias.length }, pendencias.length) +
-          (turno?.pendenciasTruncado ? '+' : '')
-        "
+        :label="t('rotinaDoHotel.turno.pendencias', { n: pendencias.length }, pendencias.length)"
         :aria-expanded="pendenciasAbertas"
         @click="pendenciasAbertas = !pendenciasAbertas"
       />
