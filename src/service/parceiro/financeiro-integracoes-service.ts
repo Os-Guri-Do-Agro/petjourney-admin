@@ -147,7 +147,11 @@ export function listarContasEmLote(
 
 export type PendenciaDoRelatorio = PendenciaDoRelatorioDto
 export type PaginaDePendencias = PaginaDePendenciasDto
-export type TipoDePendencia = PendenciaDoRelatorioDto['tipo']
+/**
+ * As abas que o portal mostra. `DUPLICIDADES` (a cobrança em dobro do orçamento, contrato de 15/12)
+ * entra com o card do orçamento.
+ */
+export type TipoDePendencia = Exclude<PendenciaDoRelatorioDto['tipo'], 'DUPLICIDADES'>
 export type SituacaoDaPendencia = NonNullable<PendenciaDoRelatorioDto['situacao']>
 export type FonteDaPendencia = NonNullable<PendenciaDoRelatorioDto['fonte']>
 

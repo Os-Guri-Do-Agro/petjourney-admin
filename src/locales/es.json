@@ -12729,7 +12729,9 @@
         "VACINA": "Vacunas",
         "FALTA": "Inasistencias",
         "INTERNACAO": "Internaciones",
-        "IMPORTADO": "Historial importado"
+        "IMPORTADO": "Historial importado",
+        "EXAME": "Exámenes",
+        "ACOMPANHAMENTO": "Seguimientos"
       },
       "vazio": "Nada registrado todavía.",
       "verMais": "Ver más",
@@ -17617,7 +17619,8 @@
         "MANUAL": "Manual",
         "ATENDIMENTO": "Atención",
         "VACINA": "Vacuna",
-        "HOTEL": "Hotel"
+        "HOTEL": "Hotel",
+        "ORCAMENTO": "Presupuesto"
       },
       "vazio": {
         "titulo": "Ninguna cuenta abierta",
@@ -20427,7 +20430,8 @@
         "fontes": {
           "atendimento": "La cuenta de la atención no se actualizó",
           "vacina": "La vacuna aplicada no entró en la cuenta",
-          "reserva": "La cuenta de la reserva no se actualizó"
+          "reserva": "La cuenta de la reserva no se actualizó",
+          "orcamento": "La cuenta del presupuesto aprobado no se actualizó"
         },
         "codigos": {
           "FINANCEIRO_CLIENTE_INDISPONIVEL": "El cliente está inactivo, anonimizado o fusionado: corrige el registro.",

@@ -131,7 +131,16 @@ describe('tabela de preços', () => {
     permissoes.lista = new Set(['caixa.operar', 'precos.gerir'])
     servico.listarPrecos.mockResolvedValue(
       pagina([item()], {
-        doHotel: [{ id: 'h1', kind: 'BANHO', precoCentavos: 6000, porDiaria: false, ativo: true }],
+        doHotel: [
+          {
+            id: 'h1',
+            kind: 'BANHO',
+            nome: null,
+            precoCentavos: 6000,
+            porDiaria: false,
+            ativo: true,
+          },
+        ],
       }),
     )
 

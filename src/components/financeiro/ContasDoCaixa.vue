@@ -58,6 +58,8 @@ const ICONE_DA_ORIGEM: Record<OrigemDaConta, string> = {
   ATENDIMENTO: 'ph ph-stethoscope',
   VACINA: 'ph ph-syringe',
   HOTEL: 'ph ph-bed',
+  /* A conta aberta pelo orçamento aprovado (contrato de 15/12). */
+  ORCAMENTO: 'ph ph-clipboard-text',
 }
 
 const status = ref<StatusDaConta>('ABERTA')

@@ -249,6 +249,7 @@ const FONTE: Record<FonteDaPendencia, string> = {
   ATENDIMENTO: 'atendimento',
   APLICACAO_DE_VACINA: 'vacina',
   RESERVA_DE_HOTEL: 'reserva',
+  ORCAMENTO: 'orcamento',
 }
 const FALHAS_CONHECIDAS = ['FINANCEIRO_CLIENTE_INDISPONIVEL', 'TRAVA_OCUPADA']
 

@@ -1226,6 +1226,8 @@ function documentoBase(
     anulacao: null,
     pdfDisponivel: false,
     aceiteStatus: 'NAO_SE_APLICA',
+    /* Quem respondeu, quando e por onde: preenchido só no aceite (contrato de 15/12). */
+    aceite: { em: null, por: null, canal: null },
     aceitePeloApp: false,
     salvoNoApp: false,
     criadoEm,

@@ -380,7 +380,9 @@ const fraseDoEfeito = computed(() => {
     return ''
   }
 
-  const partes = (efeito.modulo === 'ONG' ? ([] as ItemDoEfeito[]) : ITENS_DO_EFEITO[efeito.modulo])
+  const partes = (
+    ehDaLista(efeito.modulo) ? ITENS_DO_EFEITO[efeito.modulo] : ([] as ItemDoEfeito[])
+  )
     .filter((campo) => efeito[campo] > 0)
     .map((campo) =>
       t(`inicio.modulos.confirmarDesligar.itens.${campo}`, { n: efeito[campo] }, efeito[campo]),

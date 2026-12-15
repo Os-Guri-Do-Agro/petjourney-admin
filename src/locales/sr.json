@@ -12729,7 +12729,9 @@
         "VACINA": "Vakcine",
         "FALTA": "Izostanci",
         "INTERNACAO": "Hospitalizacije",
-        "IMPORTADO": "Uvezena istorija"
+        "IMPORTADO": "Uvezena istorija",
+        "EXAME": "Analize",
+        "ACOMPANHAMENTO": "Praćenja"
       },
       "vazio": "Još ništa nije zabeleženo.",
       "verMais": "Prikaži još",
@@ -17617,7 +17619,8 @@
         "MANUAL": "Ručno",
         "ATENDIMENTO": "Pregled",
         "VACINA": "Vakcina",
-        "HOTEL": "Hotel"
+        "HOTEL": "Hotel",
+        "ORCAMENTO": "Predračun"
       },
       "vazio": {
         "titulo": "Nema otvorenih računa",
@@ -20427,7 +20430,8 @@
         "fontes": {
           "atendimento": "Račun pregleda nije ažuriran",
           "vacina": "Data vakcina nije ušla u račun",
-          "reserva": "Račun rezervacije nije ažuriran"
+          "reserva": "Račun rezervacije nije ažuriran",
+          "orcamento": "Račun odobrenog predračuna nije ažuriran"
         },
         "codigos": {
           "FINANCEIRO_CLIENTE_INDISPONIVEL": "Klijent je neaktivan, anonimizovan ili spojen: ispravi podatke.",

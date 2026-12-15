@@ -5,7 +5,14 @@ import type { Pendencia } from '@/service/parceiro/pendencias-service'
 import { pendenciasComValor, selosPorRota, tomDaPendencia } from '../usePendenciasDoPortal'
 
 function pendencia(extra: Partial<Pendencia> & Pick<Pendencia, 'chave'>): Pendencia {
-  return { modulo: 'PORTAL', valor: 1, tom: 'NEUTRO', rota: '/parceiro/equipe', ...extra }
+  return {
+    modulo: 'PORTAL',
+    valor: 1,
+    tom: 'NEUTRO',
+    rota: '/parceiro/equipe',
+    destinosDoMenu: [],
+    ...extra,
+  }
 }
 
 describe('usePendenciasDoPortal', () => {

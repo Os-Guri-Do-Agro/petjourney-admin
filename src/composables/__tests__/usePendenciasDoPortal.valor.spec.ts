@@ -23,7 +23,14 @@ import {
 } from '../usePendenciasDoPortal'
 
 function pendencia(extra: Partial<Pendencia> & Pick<Pendencia, 'chave'>): Pendencia {
-  return { modulo: 'CLINICA', valor: 1, tom: 'ATENCAO', rota: '/clinica/pedidos', ...extra }
+  return {
+    modulo: 'CLINICA',
+    valor: 1,
+    tom: 'ATENCAO',
+    rota: '/clinica/pedidos',
+    destinosDoMenu: [],
+    ...extra,
+  }
 }
 
 let escopo: EffectScope

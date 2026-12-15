@@ -65,9 +65,14 @@ function porGravidade(linhas: LinhaDaPauta[]) {
   return [...linhas].sort((uma, outra) => PESO_DO_TOM[uma.tom] - PESO_DO_TOM[outra.tom])
 }
 
-/** Os módulos dos contadores do servidor, na ordem da barra, e o grupo de cada um na pauta. */
+/**
+ * Os módulos dos contadores do servidor, na ordem da barra, e o grupo de cada um na pauta. O Banho e
+ * tosa (API desde 10/12) não tem tela no portal: os contadores dele ficam fora da pauta.
+ */
+type ModuloNaPauta = Exclude<ModuloDaPendencia, 'BANHO_TOSA'>
+
 const GRUPO_DO_MODULO: Record<
-  ModuloDaPendencia,
+  ModuloNaPauta,
   { id: ModuloDaPauta['id']; chave: string; icone: Component }
 > = {
   CLINICA: { id: 'clinica', chave: 'clinico.navegacao.secao', icone: PhStethoscope },
@@ -104,7 +109,7 @@ export function usePautaDaHome() {
     const lista = pendenciasDoPortal.lista.value
     const comValor = pendenciasComValor(lista)
 
-    return (Object.keys(GRUPO_DO_MODULO) as ModuloDaPendencia[]).flatMap((modulo) => {
+    return (Object.keys(GRUPO_DO_MODULO) as ModuloNaPauta[]).flatMap((modulo) => {
       const grupo = GRUPO_DO_MODULO[modulo]
       const linhas = comValor
         .filter((item) => item.modulo === modulo && destinos.value.has(telaDaRota(item.rota)))

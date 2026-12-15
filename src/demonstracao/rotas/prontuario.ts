@@ -419,6 +419,7 @@ function registrarAtendimentos() {
       ok<IntegridadeDto>({
         id: r.id,
         confere: r.status === 'RASCUNHO' ? null : true,
+        motivo: null,
         verificadoEm: agoraIso(),
       }),
     ),

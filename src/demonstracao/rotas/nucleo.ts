@@ -47,13 +47,32 @@ export function registrarNucleo() {
       papeisOperacionais: ['VETERINARIO', 'GESTOR'],
       profissional: profissional('demo-prof-marina'),
       permissoes: PERMISSOES,
+      permissoesNaAgendaDoBanho: [],
       aguardandoCrmv: [],
       aguardandoConferencia: [],
       atosAguardandoConferencia: [],
       motivoDaConferencia: null,
       identidade: { status: 'APROVADA' },
+      /* A clínica de exemplo já aceitou os termos e é verificada: nenhum aviso do auto-cadastro. */
+      termos: {
+        versaoAtual: '2026-12-10',
+        url: 'https://petjourney.health/termos-do-parceiro',
+        aceita: true,
+        aceitoEm: '2026-12-10T09:00:00-03:00',
+      },
+      verificado: { ok: true, comoResolver: null },
       modulos: modulos(),
       elegiveis: ['CLINICA'],
+      /* O assistente do primeiro acesso já foi feito, sem áreas escolhidas: o menu inteiro. */
+      onboarding: {
+        estado: 'CONCLUIDO',
+        concluido: true,
+        passoAtual: null,
+        pendentes: [],
+        areas: [],
+        podeGerir: true,
+      },
+      menu: { versaoDoCatalogo: 1, personalizado: false },
     }),
   )
 

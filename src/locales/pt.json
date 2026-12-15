@@ -12729,7 +12729,9 @@
         "VACINA": "Vacinas",
         "FALTA": "Faltas",
         "INTERNACAO": "Internações",
-        "IMPORTADO": "Histórico importado"
+        "IMPORTADO": "Histórico importado",
+        "EXAME": "Exames",
+        "ACOMPANHAMENTO": "Acompanhamentos"
       },
       "vazio": "Nada registrado ainda.",
       "verMais": "Ver mais",
@@ -17617,7 +17619,8 @@
         "MANUAL": "Manual",
         "ATENDIMENTO": "Atendimento",
         "VACINA": "Vacina",
-        "HOTEL": "Hotel"
+        "HOTEL": "Hotel",
+        "ORCAMENTO": "Orçamento"
       },
       "vazio": {
         "titulo": "Nenhuma conta aberta",
@@ -20427,7 +20430,8 @@
         "fontes": {
           "atendimento": "A conta do atendimento não foi atualizada",
           "vacina": "A vacina aplicada não entrou na conta",
-          "reserva": "A conta da reserva não foi atualizada"
+          "reserva": "A conta da reserva não foi atualizada",
+          "orcamento": "A conta do orçamento aprovado não foi atualizada"
         },
         "codigos": {
           "FINANCEIRO_CLIENTE_INDISPONIVEL": "O cliente está inativo, anonimizado ou mesclado: corrija o cadastro.",

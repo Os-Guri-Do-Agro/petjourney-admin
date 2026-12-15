@@ -44,6 +44,9 @@ const ICONE: Record<TipoNaLinhaDoTempo, string> = {
   INTERNACAO: 'ph ph-bed',
   /* O histórico que a clínica trouxe de outro sistema (contrato de 01/12; a tela dele é outro card). */
   IMPORTADO: 'ph ph-clock-counter-clockwise',
+  /* Contrato de 15/12: o exame com resultado e o acompanhamento depois do atendimento (as telas deles são outros cards). */
+  EXAME: 'ph ph-flask',
+  ACOMPANHAMENTO: 'ph ph-heartbeat',
 }
 
 /* O SelectButton não marca a opção de valor `null`: "Tudo" tem um valor próprio. */

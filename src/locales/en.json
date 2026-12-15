@@ -12729,7 +12729,9 @@
         "VACINA": "Vaccines",
         "FALTA": "No-shows",
         "INTERNACAO": "Hospital stays",
-        "IMPORTADO": "Imported history"
+        "IMPORTADO": "Imported history",
+        "EXAME": "Lab tests",
+        "ACOMPANHAMENTO": "Follow-ups"
       },
       "vazio": "Nothing recorded yet.",
       "verMais": "Show more",
@@ -17617,7 +17619,8 @@
         "MANUAL": "Manual",
         "ATENDIMENTO": "Visit",
         "VACINA": "Vaccine",
-        "HOTEL": "Hotel"
+        "HOTEL": "Hotel",
+        "ORCAMENTO": "Estimate"
       },
       "vazio": {
         "titulo": "No open bills",
@@ -20427,7 +20430,8 @@
         "fontes": {
           "atendimento": "The visit bill was not updated",
           "vacina": "The given vaccine did not enter the bill",
-          "reserva": "The booking bill was not updated"
+          "reserva": "The booking bill was not updated",
+          "orcamento": "The approved estimate bill was not updated"
         },
         "codigos": {
           "FINANCEIRO_CLIENTE_INDISPONIVEL": "The client is inactive, anonymised or merged: fix the record.",

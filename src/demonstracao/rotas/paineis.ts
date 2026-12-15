@@ -125,6 +125,8 @@ function meuDia(query: URLSearchParams): MeuDiaDaClinica {
       internados: bloco(internados),
     },
     blocosIndisponiveis: [],
+    /* A clínica de exemplo não escolheu áreas no assistente: nenhum bloco sai. */
+    blocosForaDasAreas: [],
     geradoEm: agoraIso(),
   }
 }
@@ -148,6 +150,7 @@ function atividades(): AtividadesDaClinica {
       resumosNaoPublicados: pilha(fontes.resumosNaoPublicados()),
     },
     pilhasIndisponiveis: [],
+    pilhasForaDasAreas: [],
     geradoEm: agoraIso(),
   }
 }
@@ -429,7 +432,7 @@ function pendencias(query: URLSearchParams): Pendencia[] {
   /* Os da agenda vêm prontos da área: pedidos, fila, faltas sem contato, retornos, confirmação. */
   const daAgenda: Pendencia[] = fontes
     .contadoresDaAgenda()
-    .map((c) => ({ ...c, modulo: 'CLINICA' as const }))
+    .map((c) => ({ ...c, modulo: 'CLINICA' as const, destinosDoMenu: [] }))
 
   const lista: Pendencia[] = [
     ...daAgenda,
@@ -439,6 +442,7 @@ function pendencias(query: URLSearchParams): Pendencia[] {
       valor: fontes.convitesPendentes(),
       tom: 'NEUTRO',
       rota: '/parceiro/equipe',
+      destinosDoMenu: [],
     },
     {
       chave: 'acessosTemporariosAtivos',
@@ -446,6 +450,7 @@ function pendencias(query: URLSearchParams): Pendencia[] {
       valor: fontes.acessosAtivos(),
       tom: 'NEUTRO',
       rota: '/parceiro/acessos',
+      destinosDoMenu: [],
     },
     {
       chave: 'vacinasAtrasadas',
@@ -453,6 +458,7 @@ function pendencias(query: URLSearchParams): Pendencia[] {
       valor: fontes.vacinasAtrasadas().length,
       tom: 'ATENCAO',
       rota: '/clinica/vacinas',
+      destinosDoMenu: [],
     },
     {
       chave: 'vacinasAbaixoDoMinimo',
@@ -460,6 +466,7 @@ function pendencias(query: URLSearchParams): Pendencia[] {
       valor: fontes.vacinasAbaixoDoMinimo(),
       tom: 'RISCO',
       rota: '/clinica/estoque',
+      destinosDoMenu: [],
     },
     {
       chave: 'tratamentosEmQueda',
@@ -467,6 +474,7 @@ function pendencias(query: URLSearchParams): Pendencia[] {
       valor: fontes.tratamentosEmQueda(),
       tom: 'ATENCAO',
       rota: '/clinica/tratamentos',
+      destinosDoMenu: [],
     },
     {
       chave: 'copiasDoProntuario',
@@ -474,6 +482,7 @@ function pendencias(query: URLSearchParams): Pendencia[] {
       valor: fontes.copiasPendentes(),
       tom: 'ATENCAO',
       rota: '/clinica/copias-do-prontuario',
+      destinosDoMenu: [],
     },
     {
       chave: 'termosPendentes',
@@ -481,6 +490,7 @@ function pendencias(query: URLSearchParams): Pendencia[] {
       valor: fontes.termosPendentes(),
       tom: 'NEUTRO',
       rota: '/clinica/documentos?aceite=PENDENTE',
+      destinosDoMenu: [],
     },
     {
       chave: 'dosesAtrasadasInternacao',
@@ -488,6 +498,7 @@ function pendencias(query: URLSearchParams): Pendencia[] {
       valor: fontes.dosesAtrasadas(),
       tom: 'RISCO',
       rota: '/clinica/internacao/plantao',
+      destinosDoMenu: [],
     },
     {
       chave: 'boletinsRetidos',
@@ -495,6 +506,7 @@ function pendencias(query: URLSearchParams): Pendencia[] {
       valor: fontes.boletinsPendentes(),
       tom: 'ATENCAO',
       rota: '/clinica/internacao/boletins-pendentes',
+      destinosDoMenu: [],
     },
     {
       chave: 'importacoesPausadas',
@@ -502,6 +514,7 @@ function pendencias(query: URLSearchParams): Pendencia[] {
       valor: fontes.importacoesPausadas(),
       tom: 'ATENCAO',
       rota: '/clinica/pacientes',
+      destinosDoMenu: [],
     },
   ]
 
