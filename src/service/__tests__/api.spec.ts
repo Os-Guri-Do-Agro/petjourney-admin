@@ -255,6 +255,35 @@ describe('apiFetch', () => {
 
     await expect(apiFetch('/parceiro/portal/x')).rejects.toMatchObject({ message: 'Aguarde.' })
   })
+
+  it('espera de uma hora ou mais vai em horas: o teto de upload do dia espera até a meia-noite', async () => {
+    const { apiFetch } = await loadApi('https://api.exemplo.test')
+    const mensagem =
+      'O estabelecimento chegou ao limite de arquivos enviados hoje. Tente de novo amanhã.'
+    mockFetch(
+      new Response(
+        JSON.stringify({
+          statusCode: 429,
+          message: mensagem,
+          codigo: 'PARCEIRO_UPLOAD_TETO_DIARIO',
+          limiteMb: 200,
+          tenteDeNovoEmSegundos: 32_000,
+        }),
+        { status: 429, headers: JSON_HEADERS },
+      ),
+    )
+
+    const error = await apiFetch('/parceiro/portal/clinica/documentos').catch((e: unknown) => e)
+    const texto = (error as Error).message
+
+    expect(error).toMatchObject({
+      codigo: 'PARCEIRO_UPLOAD_TETO_DIARIO',
+      detalhes: { limiteMb: 200 },
+    })
+    expect(texto.startsWith(mensagem)).toBe(true)
+    expect(texto).toContain('9')
+    expect(texto).not.toContain('534')
+  })
 })
 
 describe('apiFetch — 401 com sessão aberta', () => {

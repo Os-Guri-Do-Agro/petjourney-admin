@@ -103,7 +103,8 @@ function mensagemDoErro(status: number, corpo: Record<string, unknown> | null) {
 
 /**
  * O 429 do portal (`ErroDeTaxaDto`, N51b) pode trazer `tenteDeNovoEmSegundos`: a frase da API diz
- * "aguarde alguns minutos", e a tela diz quanto. Sem o número, fica a frase como veio.
+ * "aguarde alguns minutos", e a tela diz quanto. Sem o número, fica a frase como veio. Uma hora ou mais
+ * vai em horas: o teto de upload do dia (`PARCEIRO_UPLOAD_TETO_DIARIO`) espera até a meia-noite.
  */
 function comAEspera(mensagem: string, segundos: unknown) {
   const n = Number(segundos)
@@ -111,11 +112,17 @@ function comAEspera(mensagem: string, segundos: unknown) {
   const espera =
     n < 60
       ? i18n.global.t('errors.api.tenteDeNovoEmSegundos', { n: Math.ceil(n) }, Math.ceil(n))
-      : i18n.global.t(
-          'errors.api.tenteDeNovoEmMinutos',
-          { n: Math.ceil(n / 60) },
-          Math.ceil(n / 60),
-        )
+      : n < 3600
+        ? i18n.global.t(
+            'errors.api.tenteDeNovoEmMinutos',
+            { n: Math.ceil(n / 60) },
+            Math.ceil(n / 60),
+          )
+        : i18n.global.t(
+            'errors.api.tenteDeNovoEmHoras',
+            { n: Math.ceil(n / 3600) },
+            Math.ceil(n / 3600),
+          )
   return `${mensagem} ${String(espera)}`
 }
 

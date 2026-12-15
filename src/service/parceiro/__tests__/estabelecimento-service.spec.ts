@@ -158,3 +158,63 @@ describe('estabelecimento-service', () => {
     expect(resultado.erro).toMatchObject({ codigo: 'ESTABELECIMENTO_APENAS_DONO' })
   })
 })
+
+describe('o que a página precisa para ir ao ar (auto-cadastro, PJ-CDAZ5T)', () => {
+  const VERIFICADO = { ok: true, comoResolver: null }
+  const SEM_VERIFICACAO = { ok: false, comoResolver: 'IDENTIDADE' as const }
+
+  it('sem a identidade do dono aprovada, a verificação falta e a aprovação não aparece', async () => {
+    const { requisitosParaPublicar } = await loadService()
+
+    expect(
+      requisitosParaPublicar({
+        pendenciasParaPublicar: ['VERIFICACAO', 'telefone'],
+        verificacao: SEM_VERIFICACAO,
+      }),
+    ).toEqual([
+      { id: 'VERIFICACAO', feito: false },
+      { id: 'nomePublico', feito: true },
+      { id: 'fusoHorario', feito: true },
+      { id: 'telefone', feito: false },
+    ])
+  })
+
+  it('verificado: a verificação ganha o visto', async () => {
+    const { requisitosParaPublicar } = await loadService()
+
+    expect(
+      requisitosParaPublicar({ pendenciasParaPublicar: [], verificacao: VERIFICADO }).map(
+        (requisito) => [requisito.id, requisito.feito],
+      ),
+    ).toEqual([
+      ['VERIFICACAO', true],
+      ['nomePublico', true],
+      ['fusoHorario', true],
+      ['telefone', true],
+    ])
+  })
+
+  it('o parceiro que não opera (pendente antigo, suspenso) mostra a aprovação que falta', async () => {
+    const { requisitosParaPublicar } = await loadService()
+
+    expect(
+      requisitosParaPublicar({
+        pendenciasParaPublicar: ['APROVACAO', 'VERIFICACAO'],
+        verificacao: SEM_VERIFICACAO,
+      }).slice(0, 2),
+    ).toEqual([
+      { id: 'APROVACAO', feito: false },
+      { id: 'VERIFICACAO', feito: false },
+    ])
+  })
+
+  it('a API antiga, sem o campo verificacao, fica com a lista de antes', async () => {
+    const { requisitosParaPublicar } = await loadService()
+
+    expect(
+      requisitosParaPublicar({ pendenciasParaPublicar: ['APROVACAO'] }).map(
+        (requisito) => requisito.id,
+      ),
+    ).toEqual(['APROVACAO', 'nomePublico', 'fusoHorario', 'telefone'])
+  })
+})

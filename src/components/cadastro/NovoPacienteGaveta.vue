@@ -46,6 +46,7 @@ import ConviteParaOApp from '@/components/cadastro/ConviteParaOApp.vue'
 import { lerErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
 import PacienteCampos from '@/components/cadastro/PacienteCampos.vue'
 import { iniciais } from '@/components/cadastro/useRotulosDoCadastro'
+import { useAutoCadastro } from '@/composables/useAutoCadastro'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import PetAvatar from '@/features/hotel/components/base/PetAvatar.vue'
 import { criarChaveadorDeIdempotencia } from '@/service/idempotencia'
@@ -67,6 +68,8 @@ const { t } = useI18n()
 const toast = useToast()
 const router = useRouter()
 const { parceiroQuery } = useParceiroPortal()
+/* Sem a verificação, o convite vira o aviso dela: a pergunta "convidar agora?" e o "Agora não" saem. */
+const { verificado } = useAutoCadastro()
 const chaveador = criarChaveadorDeIdempotencia()
 
 /* -------------------------------------------------------------------------------- passos */
@@ -399,8 +402,14 @@ function irPara(indice: number) {
     largura="34rem"
   >
     <!-- Cadastrado: o convite para o app, no lugar dos passos e do formulário. -->
-    <section v-if="criado" class="np__convite" aria-labelledby="np-convite-titulo">
-      <h3 id="np-convite-titulo" class="np__convite-titulo">{{ t('cadastro.convite.agora') }}</h3>
+    <section
+      v-if="criado"
+      class="np__convite"
+      :aria-labelledby="verificado ? 'np-convite-titulo' : 'verificacao-titulo'"
+    >
+      <h3 v-if="verificado" id="np-convite-titulo" class="np__convite-titulo">
+        {{ t('cadastro.convite.agora') }}
+      </h3>
       <ConviteParaOApp :paciente="criado" @mudou="convidou = true" />
     </section>
 
@@ -586,9 +595,9 @@ function irPara(indice: number) {
       <Button
         v-if="criado"
         type="button"
-        :severity="convidou ? undefined : 'secondary'"
-        :outlined="!convidou"
-        :label="convidou ? t('cadastro.fechar') : t('cadastro.convite.agoraNao')"
+        :severity="convidou || !verificado ? undefined : 'secondary'"
+        :outlined="!convidou && verificado"
+        :label="convidou || !verificado ? t('cadastro.fechar') : t('cadastro.convite.agoraNao')"
         @click="concluir"
       />
       <template v-else>

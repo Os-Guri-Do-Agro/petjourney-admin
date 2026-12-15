@@ -37,6 +37,7 @@ import {
   cancelarConvite,
   convidarParaEquipe,
   definirFuncoesDoMembro,
+  limiteDiarioDeConvites,
   listarEquipe,
   reenviarConvite,
   removerDaEquipe,
@@ -120,10 +121,17 @@ const CODIGOS_DE_LISTA_VELHA = new Set([
 ])
 
 function avisarErro(err: unknown) {
+  const limite = limiteDiarioDeConvites(err)
+
   toast.add({
     severity: 'error',
     summary: t('parceiro.equipe.toast.erro'),
-    detail: err instanceof Error ? err.message : undefined,
+    detail:
+      err instanceof Error
+        ? [err.message, limite ? t('parceiro.equipe.limiteDoDia', { n: limite }, limite) : '']
+            .filter(Boolean)
+            .join(' ')
+        : undefined,
     life: 6000,
   })
 

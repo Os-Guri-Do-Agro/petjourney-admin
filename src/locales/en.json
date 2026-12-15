@@ -474,6 +474,14 @@
         "frase": "The number and state go on your team profile. Without them, you cannot issue prescriptions or finalize records.",
         "acao": "Open team profiles"
       }
+    },
+    "termos": {
+      "rotulo": "Partner terms",
+      "pedido": "Read and accept the partner terms.",
+      "pedidoAoDono": "The business owner needs to accept the partner terms.",
+      "ler": "Read the terms",
+      "novaAba": "(opens in a new tab)",
+      "aceitar": "Accept"
     }
   },
   "frame": {
@@ -550,7 +558,8 @@
       "semConexao": "No connection to the server. Check your internet and try again.",
       "dadosRecusados": "The server didn't accept the data sent. Please check it and try again.",
       "tenteDeNovoEmSegundos": "You can try again in {n} second. | You can try again in {n} seconds.",
-      "tenteDeNovoEmMinutos": "You can try again in {n} minute. | You can try again in {n} minutes."
+      "tenteDeNovoEmMinutos": "You can try again in {n} minute. | You can try again in {n} minutes.",
+      "tenteDeNovoEmHoras": "You can try again in {n} hour. | You can try again in {n} hours."
     },
     "notFound": {
       "brandAlt": "PetJourney",
@@ -2617,7 +2626,8 @@
           "titulo": "Set the roles",
           "texto": "Front desk, veterinarian, caregiver: the role decides what each person sees in the menu."
         }
-      }
+      },
+      "limiteDoDia": "The limit is {n} invitation a day. | The limit is {n} invitations a day."
     },
     "profissionais": {
       "titulo": "Professionals",
@@ -2807,18 +2817,23 @@
       },
       "requisito": {
         "APROVACAO": "Registration approved by PetJourney",
+        "VERIFICACAO": "Owner's identity verified",
         "nomePublico": "Public name",
         "fusoHorario": "Time zone",
         "telefone": "A contact phone",
         "feito": "(done)",
         "falta": "(missing)",
         "emAnalise": "Under review",
-        "preencher": "Fill in"
+        "preencher": "Fill in",
+        "verificacaoDica": "Unlocks the public page and inviting clients to the app.",
+        "verificar": "Verify identity",
+        "comODono": "Up to the business owner"
       },
       "slug": {
         "rotulo": "Page address",
         "trocar": "Change address",
         "depoisDaAprovacao": "The page address becomes available once the registration is approved.",
+        "depoisDaVerificacao": "The page address becomes available once the owner's identity is verified.",
         "nasceDoNome": "The address is created from the public name the first time you save.",
         "invalido": "Use 3 to 60 lowercase letters, numbers and hyphens, with no hyphen at the start, at the end or twice in a row.",
         "regras": "Lowercase letters, numbers and hyphens, 3 to 60 characters.",
@@ -10858,6 +10873,13 @@
       "deCasa": "at home, {data}",
       "deCasaSemData": "at home",
       "deCasaDica": "Weight the owner logged in the app, not measured at the clinic. It is not used for doses or prescriptions."
+    },
+    "verificacao": {
+      "titulo": "The owner's identity still needs verifying",
+      "frase": "To link clients to the app, the business owner's identity must be verified. The rest of the record works as usual.",
+      "emAnalise": "The owner's identity is under review. Invitations become available as soon as it is approved.",
+      "comODono": "The business owner does the verification, in Settings.",
+      "verificar": "Verify identity"
     }
   },
   "agenda": {

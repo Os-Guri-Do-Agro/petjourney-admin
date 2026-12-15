@@ -29,7 +29,7 @@ import Skeleton from 'primevue/skeleton'
 import { useToast } from 'primevue/usetoast'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import ConfirmActionDialog from '@/components/common/ConfirmActionDialog.vue'
 import EstabelecimentoDiaGaveta from '@/components/parceiro/estabelecimento/EstabelecimentoDiaGaveta.vue'
@@ -53,7 +53,9 @@ import {
 import UiPagina from '@/components/ui/UiPagina.vue'
 import UiSecao from '@/components/ui/UiSecao.vue'
 import UiVazioIlustrado from '@/components/ui/UiVazioIlustrado.vue'
+import { useAutoCadastro } from '@/composables/useAutoCadastro'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
+import { ROTA_DA_IDENTIDADE } from '@/composables/useSeloDeAssinatura'
 import { INTL_LOCALE, type Locale } from '@/i18n/locales'
 import type { Aba } from '@/navegacao/espacos'
 import { ApiError } from '@/service/api'
@@ -65,6 +67,7 @@ import {
   publicarEstabelecimento,
   removerDiaEspecial,
   removerDiasEspeciais,
+  requisitosParaPublicar,
   salvarHorarios,
   salvarPerfil,
   trocarSlug,
@@ -130,7 +133,12 @@ onMounted(async () => {
 })
 
 /** Erros em que a tela na frente ficou velha: o papel ou o cadastro mudou. */
-const CODIGOS_DE_TELA_VELHA = new Set(['ESTABELECIMENTO_APENAS_DONO', 'PARCEIRO_CADASTRO_SUSPENSO'])
+const CODIGOS_DE_TELA_VELHA = new Set([
+  'ESTABELECIMENTO_APENAS_DONO',
+  'PARCEIRO_CADASTRO_SUSPENSO',
+  /* A verificação caiu (identidade revogada) depois que a tela carregou: o que falta volta. */
+  'PARCEIRO_NAO_VERIFICADO',
+])
 
 function seATelaFicouVelha(err: unknown) {
   if (err instanceof ApiError && err.codigo && CODIGOS_DE_TELA_VELHA.has(err.codigo)) {
@@ -248,16 +256,16 @@ const publicadaEm = computed(() =>
 )
 
 const aguardandoAprovacao = computed(() => pendencias.value.includes('APROVACAO'))
+const aguardandoVerificacao = computed(() => pendencias.value.includes('VERIFICACAO'))
+
+const { caminhoDaVerificacao } = useAutoCadastro()
 
 /**
  * O que a página precisa para ir ao ar, inteiro: o que já está feito ganha o visto, o que falta
- * (a lista da API) ganha o atalho para a gaveta onde se preenche. A aprovação é da equipe
- * PetJourney: ela não tem atalho.
+ * ganha o atalho (a gaveta do perfil, ou a verificação da identidade). A lista sai do serviço.
  */
-const REQUISITOS = ['APROVACAO', 'nomePublico', 'fusoHorario', 'telefone'] as const
-
 const requisitos = computed(() =>
-  REQUISITOS.map((id) => ({ id, feito: !pendencias.value.includes(id) })),
+  estabelecimento.value ? requisitosParaPublicar(estabelecimento.value) : [],
 )
 
 function resolver() {
@@ -278,6 +286,7 @@ async function publicar() {
 
     /* Faltou alguma coisa (a API diz o quê): a lista do que falta volta atualizada. */
     if (err instanceof ApiError && err.codigo === 'ESTABELECIMENTO_INCOMPLETO') void carregar()
+    seATelaFicouVelha(err)
   } finally {
     acao.value = null
   }
@@ -699,6 +708,13 @@ async function salvarSlug(slug: string) {
                         : t('parceiro.estabelecimento.requisito.falta')
                     }}
                   </span>
+                  <!-- O que a verificação libera, dito só enquanto ela falta. -->
+                  <small
+                    v-if="!requisito.feito && requisito.id === 'VERIFICACAO'"
+                    class="requisito__dica"
+                  >
+                    {{ t('parceiro.estabelecimento.requisito.verificacaoDica') }}
+                  </small>
                 </span>
                 <span
                   v-if="!requisito.feito && requisito.id === 'APROVACAO'"
@@ -706,6 +722,22 @@ async function salvarSlug(slug: string) {
                 >
                   {{ t('parceiro.estabelecimento.requisito.emAnalise') }}
                 </span>
+                <template v-else-if="!requisito.feito && requisito.id === 'VERIFICACAO'">
+                  <Button
+                    v-if="caminhoDaVerificacao === 'verificar'"
+                    :as="RouterLink"
+                    :to="ROTA_DA_IDENTIDADE"
+                    :label="t('parceiro.estabelecimento.requisito.verificar')"
+                    icon="ph ph-arrow-right"
+                    icon-pos="right"
+                    severity="secondary"
+                    outlined
+                    size="small"
+                  />
+                  <span v-else class="requisito__estado">
+                    {{ t(`parceiro.estabelecimento.requisito.${caminhoDaVerificacao}`) }}
+                  </span>
+                </template>
                 <Button
                   v-else-if="!requisito.feito && podeEditar"
                   :label="t('parceiro.estabelecimento.requisito.preencher')"
@@ -744,7 +776,9 @@ async function salvarSlug(slug: string) {
                 {{
                   aguardandoAprovacao
                     ? t('parceiro.estabelecimento.slug.depoisDaAprovacao')
-                    : t('parceiro.estabelecimento.slug.nasceDoNome')
+                    : aguardandoVerificacao
+                      ? t('parceiro.estabelecimento.slug.depoisDaVerificacao')
+                      : t('parceiro.estabelecimento.slug.nasceDoNome')
                 }}
               </span>
             </div>
@@ -1209,6 +1243,14 @@ async function salvarSlug(slug: string) {
 .requisito__estado {
   color: var(--tinta-2);
   font-size: 13px;
+}
+
+.requisito__dica {
+  display: block;
+  margin-top: 2px;
+  color: var(--tinta-2);
+  font-size: 13px;
+  line-height: 1.4;
 }
 
 .endereco-da-pagina {

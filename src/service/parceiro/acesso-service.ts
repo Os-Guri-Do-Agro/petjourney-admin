@@ -9,11 +9,13 @@
 import { apiFetch } from '../api'
 import type { ApiEnvelope } from '../api-envelope'
 import type {
+  AceitarTermosDoParceiroDto,
   EfeitoDoDesligarDto,
   EuNoParceiroDto,
   ModuloDesligadoDto,
   ModuloDoPortalDto,
   ModuloLigadoDto,
+  TermosAceitosDto,
 } from '../contrato/openapi'
 
 type ParceiroQuery = {
@@ -39,6 +41,22 @@ function buildParceiroQuery(params?: ParceiroQuery) {
 export async function obterEuNoParceiro(params?: ParceiroQuery) {
   const resposta = await apiFetch<ApiEnvelope<EuNoParceiroDto>>(
     `/parceiro/portal/eu${buildParceiroQuery(params)}`,
+  )
+
+  return resposta.data
+}
+
+/** Os termos do parceiro no `/eu` (auto-cadastro, D12): a versão vigente e se um DONO aceitou. */
+export type TermosDoParceiro = EuNoParceiroDto['termos']
+
+/**
+ * O aceite dos termos na versão que a tela mostrou (só o DONO; aceitar de novo a mesma versão
+ * devolve o primeiro aceite). Versão velha na tela: 409 `PARCEIRO_TERMOS_VERSAO_DESATUALIZADA`.
+ */
+export async function aceitarTermosDoParceiro(versao: string, params?: ParceiroQuery) {
+  const resposta = await apiFetch<ApiEnvelope<TermosAceitosDto>>(
+    `/parceiro/portal/termos/aceitar${buildParceiroQuery(params)}`,
+    { method: 'POST', body: JSON.stringify({ versao } satisfies AceitarTermosDoParceiroDto) },
   )
 
   return resposta.data

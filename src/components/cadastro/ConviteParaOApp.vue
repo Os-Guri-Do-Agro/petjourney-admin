@@ -15,6 +15,11 @@
  *   (`resolverCarteirinha`, N19), e o slug segue para a proposta pelo QR.
  *
  * Erros: a `message` da API, que já vem traduzida; o `codigo` só decide o que fazer.
+ *
+ * Sem a verificação do estabelecimento (auto-cadastro, PJ-CDAZ5T: a identidade de um dono
+ * aprovada), toda proposta responde 409 `PARCEIRO_NAO_VERIFICADO`: o convite inteiro dá lugar ao
+ * `AvisoDaVerificacao`, e nenhum convite nasce ao abrir. O `/eu` diz isso antes; o 409 cobre o `/eu`
+ * que ficou velho (identidade revogada com a tela aberta) e relê o contexto.
  */
 import Button from 'primevue/button'
 import Drawer from 'primevue/drawer'
@@ -24,9 +29,11 @@ import { useToast } from 'primevue/usetoast'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import AvisoDaVerificacao from '@/components/cadastro/AvisoDaVerificacao.vue'
 import { lerErroDoCadastro, type ErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
 import { useRotulosDoCadastro } from '@/components/cadastro/useRotulosDoCadastro'
 import { imagemDoQr } from '@/components/parceiro/estabelecimento/qr-da-pagina'
+import { useAutoCadastro } from '@/composables/useAutoCadastro'
 import { useLeitorDeQr } from '@/composables/useLeitorDeQr'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import { ApiError } from '@/service/api'
@@ -49,8 +56,13 @@ const emit = defineEmits<{ mudou: [] }>()
 
 const { t } = useI18n()
 const toast = useToast()
-const { store, parceiroQuery } = useParceiroPortal()
+const { store, parceiroQuery, ensureContext } = useParceiroPortal()
 const rotulos = useRotulosDoCadastro()
+const { verificado } = useAutoCadastro()
+
+/* A API recusou por falta de verificação, mesmo com o `/eu` dizendo o contrário. */
+const recusadoSemVerificacao = ref(false)
+const semVerificacao = computed(() => !verificado.value || recusadoSemVerificacao.value)
 
 /**
  * O paciente mudou na API desde que a tela abriu: a lista de quem entra precisa ser lida de novo. O
@@ -102,6 +114,12 @@ const esperando = ref<'whatsapp' | 'qr' | 'copiar' | null>(null)
 let criacao: Promise<PropostaCriada | null> | null = null
 
 function avisarSeMudou(lido: ErroDoCadastro) {
+  if (lido.codigo === 'PARCEIRO_NAO_VERIFICADO') {
+    recusadoSemVerificacao.value = true
+    void ensureContext(true)
+    return
+  }
+
   if (!CODIGOS_DE_DADO_MUDADO.has(lido.codigo)) return
   leitura = null
   emit('mudou')
@@ -153,6 +171,8 @@ async function comConvite(acao: NonNullable<typeof esperando.value>) {
 }
 
 onMounted(() => {
+  if (semVerificacao.value) return
+
   void quemEntra()
   if (props.criarAoAbrir) void garantir()
 })
@@ -374,225 +394,229 @@ watch(outrasAbertas, (abertas) => {
 
 <template>
   <div class="cv">
-    <p class="eg__dica">{{ t('cadastro.convite.lede', { pets: nomes }) }}</p>
-
-    <!-- Foi por e-mail: o link desta tela deixou de valer, então as ações dele saem. -->
-    <template v-if="porEmail">
-      <p class="cv__feito" role="status">
-        <i class="ph ph-check-circle" aria-hidden="true" />
-        <span>{{ t('cadastro.vinculo.emailEnviado', { email }) }}</span>
-      </p>
-      <p class="cv__info">
-        <i class="ph ph-clock" aria-hidden="true" />
-        <span>{{ validade(porEmail) }}</span>
-      </p>
-      <p v-if="porEmail.canceladas > 0" class="eg__aviso">
-        <i class="ph ph-info" aria-hidden="true" />
-        <span>{{ t('cadastro.convite.anteriorCancelado') }}</span>
-      </p>
-    </template>
+    <AvisoDaVerificacao v-if="semVerificacao" />
 
     <template v-else>
-      <div v-if="erro" class="cv__erro" role="alert">
-        <p class="eg__erro">
-          <i class="ph ph-warning-circle" aria-hidden="true" />
-          <span>{{ erro.mensagem }}</span>
+      <p class="eg__dica">{{ t('cadastro.convite.lede', { pets: nomes }) }}</p>
+
+      <!-- Foi por e-mail: o link desta tela deixou de valer, então as ações dele saem. -->
+      <template v-if="porEmail">
+        <p class="cv__feito" role="status">
+          <i class="ph ph-check-circle" aria-hidden="true" />
+          <span>{{ t('cadastro.vinculo.emailEnviado', { email }) }}</span>
         </p>
-        <Button
-          v-if="podeTentarDeNovo"
-          type="button"
-          size="small"
-          severity="secondary"
-          outlined
-          icon="ph ph-arrow-clockwise"
-          :label="t('cadastro.tentarDeNovo')"
-          :loading="criando"
-          @click="garantir"
-        />
-      </div>
+        <p class="cv__info">
+          <i class="ph ph-clock" aria-hidden="true" />
+          <span>{{ validade(porEmail) }}</span>
+        </p>
+        <p v-if="porEmail.canceladas > 0" class="eg__aviso">
+          <i class="ph ph-info" aria-hidden="true" />
+          <span>{{ t('cadastro.convite.anteriorCancelado') }}</span>
+        </p>
+      </template>
 
-      <div v-else class="cv__acoes" :aria-busy="criando">
-        <Button
-          type="button"
-          icon="ph ph-whatsapp-logo"
-          :label="t('cadastro.convite.whatsapp')"
-          class="cv__principal"
-          :disabled="ocupado && esperando !== 'whatsapp'"
-          :loading="esperando === 'whatsapp'"
-          @click="whatsapp"
-        />
-        <Button
-          type="button"
-          severity="secondary"
-          outlined
-          icon="ph ph-qr-code"
-          :label="t('cadastro.convite.mostrarQr')"
-          :disabled="ocupado && esperando !== 'qr'"
-          :loading="esperando === 'qr'"
-          @click="mostrarQr"
-        />
-        <div class="cv__secundarias">
-          <Button
-            type="button"
-            size="small"
-            severity="secondary"
-            outlined
-            icon="ph ph-copy"
-            :label="t('cadastro.convite.copiar')"
-            :disabled="ocupado && esperando !== 'copiar'"
-            :loading="esperando === 'copiar'"
-            @click="copiar"
-          />
-          <Button
-            v-if="email && !semEmail"
-            type="button"
-            size="small"
-            severity="secondary"
-            outlined
-            icon="ph ph-envelope-simple"
-            :label="t('cadastro.convite.email')"
-            :disabled="ocupado"
-            :loading="enviandoEmail"
-            @click="enviarEmail"
-          />
-        </div>
-      </div>
-
-      <p v-if="proposta" class="cv__info">
-        <i class="ph ph-clock" aria-hidden="true" />
-        <span>{{ validade(proposta) }}</span>
-      </p>
-      <Skeleton v-else-if="criarAoAbrir && criando" width="14rem" height="1.1rem" />
-
-      <p v-if="proposta && proposta.canceladas > 0" class="eg__aviso">
-        <i class="ph ph-info" aria-hidden="true" />
-        <span>{{ t('cadastro.convite.anteriorCancelado') }}</span>
-      </p>
-
-      <p v-if="erroDoEmail" class="eg__erro" role="alert">
-        <i class="ph ph-warning-circle" aria-hidden="true" />
-        <span>{{ erroDoEmail }}</span>
-      </p>
-    </template>
-
-    <!-- Outras formas, recolhidas: o QR da carteirinha do pet. -->
-    <section class="cv__outras">
-      <Button
-        type="button"
-        size="small"
-        severity="secondary"
-        outlined
-        class="cv__recolher"
-        :icon="outrasAbertas ? 'ph ph-caret-up' : 'ph ph-caret-down'"
-        :label="t('cadastro.convite.outrasFormas')"
-        :aria-expanded="outrasAbertas"
-        aria-controls="cv-outras"
-        @click="outrasAbertas = !outrasAbertas"
-      />
-
-      <div v-if="outrasAbertas" id="cv-outras" class="eg__secao">
-        <label class="eg__rotulo" for="cv-qr">{{ t('cadastro.vinculo.qrRotulo') }}</label>
-        <div class="cv__qr-campo">
-          <!-- O leitor de QR de mão digita o texto e um Enter: o Enter manda o pedido. -->
-          <InputText
-            id="cv-qr"
-            v-model="qr"
-            autocomplete="off"
-            spellcheck="false"
-            :invalid="tentouQr && qrVazio"
-            :disabled="enviandoQr || qrEnviado"
-            @keydown.enter.prevent="enviarPeloQr"
-          />
-          <Button
-            v-if="cameraDisponivel && !qrEnviado"
-            type="button"
-            severity="secondary"
-            outlined
-            icon="ph ph-camera"
-            :label="t('cadastro.vinculo.camera.ler')"
-            :loading="cameraAbrindo"
-            :disabled="enviandoQr || cameraLigada"
-            @click="ligarCamera"
-          />
-        </div>
-        <small v-if="tentouQr && qrVazio" class="eg__invalido">
-          {{ t('acessos.emergencia.qrProblema.vazio') }}
-        </small>
-        <small v-else class="eg__dica">{{
-          cameraDisponivel ? t('cadastro.vinculo.qrDicaCamera') : t('cadastro.vinculo.qrDica')
-        }}</small>
-
-        <div v-if="cameraLigada" class="cv__camera">
-          <video
-            ref="videoDaCamera"
-            class="cv__video"
-            muted
-            playsinline
-            :aria-label="t('cadastro.vinculo.camera.mire')"
-          />
-          <p class="cv__mire">
-            <i class="ph ph-scan" aria-hidden="true" />
-            <span>{{ t('cadastro.vinculo.camera.mire') }}</span>
+      <template v-else>
+        <div v-if="erro" class="cv__erro" role="alert">
+          <p class="eg__erro">
+            <i class="ph ph-warning-circle" aria-hidden="true" />
+            <span>{{ erro.mensagem }}</span>
           </p>
           <Button
+            v-if="podeTentarDeNovo"
             type="button"
             size="small"
             severity="secondary"
             outlined
-            icon="ph ph-x"
-            :label="t('cadastro.vinculo.camera.fechar')"
-            @click="desligarCamera"
+            icon="ph ph-arrow-clockwise"
+            :label="t('cadastro.tentarDeNovo')"
+            :loading="criando"
+            @click="garantir"
           />
         </div>
-        <p v-if="problemaDaCamera" class="eg__aviso" role="status">
-          <i class="ph ph-video-camera-slash" aria-hidden="true" />
-          <span>{{ t(`cadastro.vinculo.camera.${problemaDaCamera}`) }}</span>
+
+        <div v-else class="cv__acoes" :aria-busy="criando">
+          <Button
+            type="button"
+            icon="ph ph-whatsapp-logo"
+            :label="t('cadastro.convite.whatsapp')"
+            class="cv__principal"
+            :disabled="ocupado && esperando !== 'whatsapp'"
+            :loading="esperando === 'whatsapp'"
+            @click="whatsapp"
+          />
+          <Button
+            type="button"
+            severity="secondary"
+            outlined
+            icon="ph ph-qr-code"
+            :label="t('cadastro.convite.mostrarQr')"
+            :disabled="ocupado && esperando !== 'qr'"
+            :loading="esperando === 'qr'"
+            @click="mostrarQr"
+          />
+          <div class="cv__secundarias">
+            <Button
+              type="button"
+              size="small"
+              severity="secondary"
+              outlined
+              icon="ph ph-copy"
+              :label="t('cadastro.convite.copiar')"
+              :disabled="ocupado && esperando !== 'copiar'"
+              :loading="esperando === 'copiar'"
+              @click="copiar"
+            />
+            <Button
+              v-if="email && !semEmail"
+              type="button"
+              size="small"
+              severity="secondary"
+              outlined
+              icon="ph ph-envelope-simple"
+              :label="t('cadastro.convite.email')"
+              :disabled="ocupado"
+              :loading="enviandoEmail"
+              @click="enviarEmail"
+            />
+          </div>
+        </div>
+
+        <p v-if="proposta" class="cv__info">
+          <i class="ph ph-clock" aria-hidden="true" />
+          <span>{{ validade(proposta) }}</span>
+        </p>
+        <Skeleton v-else-if="criarAoAbrir && criando" width="14rem" height="1.1rem" />
+
+        <p v-if="proposta && proposta.canceladas > 0" class="eg__aviso">
+          <i class="ph ph-info" aria-hidden="true" />
+          <span>{{ t('cadastro.convite.anteriorCancelado') }}</span>
         </p>
 
-        <p v-if="qrEnviado" class="cv__feito" role="status">
-          <i class="ph ph-check-circle" aria-hidden="true" />
-          <span>{{ t('cadastro.vinculo.qrEnviado') }}</span>
+        <p v-if="erroDoEmail" class="eg__erro" role="alert">
+          <i class="ph ph-warning-circle" aria-hidden="true" />
+          <span>{{ erroDoEmail }}</span>
         </p>
+      </template>
+
+      <!-- Outras formas, recolhidas: o QR da carteirinha do pet. -->
+      <section class="cv__outras">
         <Button
-          v-else
           type="button"
           size="small"
           severity="secondary"
           outlined
-          icon="ph ph-paper-plane-tilt"
-          class="cv__enviar-qr"
-          :label="t('cadastro.vinculo.enviarPedido')"
-          :loading="enviandoQr"
-          @click="enviarPeloQr"
+          class="cv__recolher"
+          :icon="outrasAbertas ? 'ph ph-caret-up' : 'ph ph-caret-down'"
+          :label="t('cadastro.convite.outrasFormas')"
+          :aria-expanded="outrasAbertas"
+          aria-controls="cv-outras"
+          @click="outrasAbertas = !outrasAbertas"
         />
-        <p v-if="erroDoQr" class="eg__erro" role="alert">
-          <i class="ph ph-warning-circle" aria-hidden="true" />
-          <span>{{ erroDoQr }}</span>
-        </p>
-      </div>
-    </section>
 
-    <!-- O QR em tela cheia, para virar a tela para o responsável no balcão. -->
-    <Drawer v-model:visible="qrAberto" position="full" class="cv-qr" :header="store.parceiroNome">
-      <div v-if="proposta" class="cv-qr__corpo">
-        <div class="cv-qr__cartao">
-          <img :src="qrImagem" alt="" class="cv-qr__imagem" />
+        <div v-if="outrasAbertas" id="cv-outras" class="eg__secao">
+          <label class="eg__rotulo" for="cv-qr">{{ t('cadastro.vinculo.qrRotulo') }}</label>
+          <div class="cv__qr-campo">
+            <!-- O leitor de QR de mão digita o texto e um Enter: o Enter manda o pedido. -->
+            <InputText
+              id="cv-qr"
+              v-model="qr"
+              autocomplete="off"
+              spellcheck="false"
+              :invalid="tentouQr && qrVazio"
+              :disabled="enviandoQr || qrEnviado"
+              @keydown.enter.prevent="enviarPeloQr"
+            />
+            <Button
+              v-if="cameraDisponivel && !qrEnviado"
+              type="button"
+              severity="secondary"
+              outlined
+              icon="ph ph-camera"
+              :label="t('cadastro.vinculo.camera.ler')"
+              :loading="cameraAbrindo"
+              :disabled="enviandoQr || cameraLigada"
+              @click="ligarCamera"
+            />
+          </div>
+          <small v-if="tentouQr && qrVazio" class="eg__invalido">
+            {{ t('acessos.emergencia.qrProblema.vazio') }}
+          </small>
+          <small v-else class="eg__dica">{{
+            cameraDisponivel ? t('cadastro.vinculo.qrDicaCamera') : t('cadastro.vinculo.qrDica')
+          }}</small>
+
+          <div v-if="cameraLigada" class="cv__camera">
+            <video
+              ref="videoDaCamera"
+              class="cv__video"
+              muted
+              playsinline
+              :aria-label="t('cadastro.vinculo.camera.mire')"
+            />
+            <p class="cv__mire">
+              <i class="ph ph-scan" aria-hidden="true" />
+              <span>{{ t('cadastro.vinculo.camera.mire') }}</span>
+            </p>
+            <Button
+              type="button"
+              size="small"
+              severity="secondary"
+              outlined
+              icon="ph ph-x"
+              :label="t('cadastro.vinculo.camera.fechar')"
+              @click="desligarCamera"
+            />
+          </div>
+          <p v-if="problemaDaCamera" class="eg__aviso" role="status">
+            <i class="ph ph-video-camera-slash" aria-hidden="true" />
+            <span>{{ t(`cadastro.vinculo.camera.${problemaDaCamera}`) }}</span>
+          </p>
+
+          <p v-if="qrEnviado" class="cv__feito" role="status">
+            <i class="ph ph-check-circle" aria-hidden="true" />
+            <span>{{ t('cadastro.vinculo.qrEnviado') }}</span>
+          </p>
+          <Button
+            v-else
+            type="button"
+            size="small"
+            severity="secondary"
+            outlined
+            icon="ph ph-paper-plane-tilt"
+            class="cv__enviar-qr"
+            :label="t('cadastro.vinculo.enviarPedido')"
+            :loading="enviandoQr"
+            @click="enviarPeloQr"
+          />
+          <p v-if="erroDoQr" class="eg__erro" role="alert">
+            <i class="ph ph-warning-circle" aria-hidden="true" />
+            <span>{{ erroDoQr }}</span>
+          </p>
         </div>
-        <strong class="cv-qr__codigo ui-num"
-          ><bdi dir="ltr">{{ codigo }}</bdi></strong
-        >
-        <p class="cv-qr__como">{{ t('cadastro.convite.folha', { codigo }) }}</p>
-        <p class="cv-qr__validade">{{ validade(proposta) }}</p>
-        <Button
-          type="button"
-          severity="secondary"
-          outlined
-          icon="ph ph-printer"
-          :label="t('cadastro.convite.imprimir')"
-          @click="imprimir"
-        />
-      </div>
-    </Drawer>
+      </section>
+
+      <!-- O QR em tela cheia, para virar a tela para o responsável no balcão. -->
+      <Drawer v-model:visible="qrAberto" position="full" class="cv-qr" :header="store.parceiroNome">
+        <div v-if="proposta" class="cv-qr__corpo">
+          <div class="cv-qr__cartao">
+            <img :src="qrImagem" alt="" class="cv-qr__imagem" />
+          </div>
+          <strong class="cv-qr__codigo ui-num"
+            ><bdi dir="ltr">{{ codigo }}</bdi></strong
+          >
+          <p class="cv-qr__como">{{ t('cadastro.convite.folha', { codigo }) }}</p>
+          <p class="cv-qr__validade">{{ validade(proposta) }}</p>
+          <Button
+            type="button"
+            severity="secondary"
+            outlined
+            icon="ph ph-printer"
+            :label="t('cadastro.convite.imprimir')"
+            @click="imprimir"
+          />
+        </div>
+      </Drawer>
+    </template>
   </div>
 </template>
 

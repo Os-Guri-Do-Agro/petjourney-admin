@@ -474,6 +474,14 @@
         "frase": "O número e a UF vão na sua ficha da equipe. Sem eles, não dá para emitir receitas nem finalizar prontuários.",
         "acao": "Abrir as fichas"
       }
+    },
+    "termos": {
+      "rotulo": "Termos do parceiro",
+      "pedido": "Leia e aceite os termos do parceiro.",
+      "pedidoAoDono": "O dono da empresa precisa aceitar os termos do parceiro.",
+      "ler": "Ler os termos",
+      "novaAba": "(abre em outra aba)",
+      "aceitar": "Aceitar"
     }
   },
   "frame": {
@@ -550,7 +558,8 @@
       "semConexao": "Sem conexão com o servidor. Confira a internet e tente de novo.",
       "dadosRecusados": "O servidor não aceitou os dados enviados. Confira e tente de novo.",
       "tenteDeNovoEmSegundos": "Dá para tentar de novo em {n} segundo. | Dá para tentar de novo em {n} segundos.",
-      "tenteDeNovoEmMinutos": "Dá para tentar de novo em {n} minuto. | Dá para tentar de novo em {n} minutos."
+      "tenteDeNovoEmMinutos": "Dá para tentar de novo em {n} minuto. | Dá para tentar de novo em {n} minutos.",
+      "tenteDeNovoEmHoras": "Dá para tentar de novo em {n} hora. | Dá para tentar de novo em {n} horas."
     },
     "notFound": {
       "brandAlt": "PetJourney",
@@ -2617,7 +2626,8 @@
           "titulo": "Defina as funções",
           "texto": "Recepção, veterinário, cuidador: a função decide o que cada pessoa vê no menu."
         }
-      }
+      },
+      "limiteDoDia": "O limite é de {n} convite por dia. | O limite é de {n} convites por dia."
     },
     "profissionais": {
       "titulo": "Profissionais",
@@ -2807,18 +2817,23 @@
       },
       "requisito": {
         "APROVACAO": "Cadastro aprovado pela PetJourney",
+        "VERIFICACAO": "Identidade do dono verificada",
         "nomePublico": "Nome público",
         "fusoHorario": "Fuso horário",
         "telefone": "Um telefone de contato",
         "feito": "(pronto)",
         "falta": "(falta)",
         "emAnalise": "Em análise",
-        "preencher": "Preencher"
+        "preencher": "Preencher",
+        "verificacaoDica": "Libera a página pública e os convites de clientes para o app.",
+        "verificar": "Verificar identidade",
+        "comODono": "Com o dono da empresa"
       },
       "slug": {
         "rotulo": "Endereço da página",
         "trocar": "Trocar endereço",
         "depoisDaAprovacao": "O endereço da página fica disponível depois que o cadastro for aprovado.",
+        "depoisDaVerificacao": "O endereço da página fica disponível depois que a identidade do dono for verificada.",
         "nasceDoNome": "O endereço nasce do nome público no primeiro salvamento.",
         "invalido": "Use de 3 a 60 letras minúsculas, números e hífen, sem hífen no começo, no fim ou dois seguidos.",
         "regras": "Letras minúsculas, números e hífen, de 3 a 60 caracteres.",
@@ -10858,6 +10873,13 @@
       "deCasa": "de casa, {data}",
       "deCasaSemData": "de casa",
       "deCasaDica": "Peso que o responsável registrou no app, não aferido na clínica. Não entra na dose nem na receita."
+    },
+    "verificacao": {
+      "titulo": "Falta verificar a identidade do dono",
+      "frase": "Para ligar clientes ao app, a identidade do dono da empresa precisa estar verificada. O resto da ficha funciona normalmente.",
+      "emAnalise": "A identidade do dono está em análise. Os convites ficam disponíveis assim que ela for aprovada.",
+      "comODono": "Quem verifica é o dono da empresa, em Configurações.",
+      "verificar": "Verificar identidade"
     }
   },
   "agenda": {

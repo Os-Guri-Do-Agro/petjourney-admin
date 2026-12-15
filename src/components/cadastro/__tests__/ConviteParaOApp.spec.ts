@@ -27,6 +27,12 @@ const carteirinha = vi.hoisted(() => ({
     vi.fn<typeof import('@/service/parceiro/carteirinha-service').resolverCarteirinha>(),
 }))
 const toast = vi.hoisted(() => ({ add: vi.fn() }))
+const contexto = vi.hoisted(() => ({ ensureContext: vi.fn(() => Promise.resolve()) }))
+/* O que o `/eu` diz da verificação (auto-cadastro, PJ-CDAZ5T); lido ao montar. */
+const verificacao = vi.hoisted(() => ({
+  ok: true,
+  caminho: 'verificar' as 'verificar' | 'emAnalise' | 'comODono',
+}))
 
 /* Só as idas à rede viram dublê; o código em dois blocos continua o de verdade. */
 vi.mock('@/service/parceiro/vinculo-service', async (importOriginal) => ({
@@ -37,8 +43,19 @@ vi.mock('@/composables/useParceiroPortal', () => ({
   useParceiroPortal: () => ({
     store: { parceiroNome: 'Clínica Demo' },
     parceiroQuery: () => ({ parceiroId: 'p1' }),
+    ensureContext: contexto.ensureContext,
   }),
 }))
+vi.mock('@/composables/useAutoCadastro', async () => {
+  const { computed } = await import('vue')
+
+  return {
+    useAutoCadastro: () => ({
+      verificado: computed(() => verificacao.ok),
+      caminhoDaVerificacao: computed(() => verificacao.caminho),
+    }),
+  }
+})
 vi.mock('@/service/parceiro/carteirinha-service', () => carteirinha)
 vi.mock('primevue/usetoast', () => ({ useToast: () => toast }))
 
@@ -68,7 +85,7 @@ const montados: VueWrapper[] = []
 function montar(props: { criarAoAbrir?: boolean; paciente?: Paciente } = {}) {
   const wrapper = mount(ConviteParaOApp, {
     props: { paciente: PACIENTE, ...props },
-    global: { plugins: [i18n, PrimeVue], stubs: { Teleport: true } },
+    global: { plugins: [i18n, PrimeVue], stubs: { Teleport: true, RouterLink: true } },
   })
   montados.push(wrapper)
 
@@ -88,6 +105,9 @@ beforeEach(() => {
   servico.proporPorQr.mockReset()
   carteirinha.resolverCarteirinha.mockReset()
   toast.add.mockReset()
+  contexto.ensureContext.mockClear()
+  verificacao.ok = true
+  verificacao.caminho = 'verificar'
   servico.pacientesDoConvite.mockResolvedValue([
     { id: 'pac1', nome: 'Bolota' },
     { id: 'pac2', nome: 'Tofu' },
@@ -516,5 +536,55 @@ describe('QR da carteirinha, em "Outras formas"', () => {
 
     expect(wrapper.text()).not.toContain('Ler com a câmera')
     expect(wrapper.text()).toContain('Cole o endereço que o QR da coleira traz')
+  })
+})
+
+describe('convite sem a verificação do estabelecimento (PJ-CDAZ5T)', () => {
+  it('o /eu diz que falta: o aviso toma o lugar do convite, e nenhum convite nasce ao abrir', async () => {
+    verificacao.ok = false
+
+    const wrapper = montar({ criarAoAbrir: true })
+    await flushPromises()
+
+    expect(servico.proporVinculo).not.toHaveBeenCalled()
+    expect(servico.pacientesDoConvite).not.toHaveBeenCalled()
+    expect(wrapper.text()).toContain('Falta verificar a identidade do dono')
+    /* "Verificar identidade" é um link para a identidade (o RouterLink fica no dublê). */
+    expect(wrapper.find('router-link-stub').exists()).toBe(true)
+    expect(wrapper.text()).not.toContain('Enviar pelo WhatsApp')
+    expect(wrapper.text()).not.toContain('Outras formas')
+  })
+
+  it('com a identidade em análise, diz que espera, sem o botão', async () => {
+    verificacao.ok = false
+    verificacao.caminho = 'emAnalise'
+
+    const wrapper = montar({ criarAoAbrir: true })
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('A identidade do dono está em análise.')
+    expect(wrapper.find('router-link-stub').exists()).toBe(false)
+  })
+
+  it('a API recusa com 409 PARCEIRO_NAO_VERIFICADO: o aviso aparece e o contexto é relido', async () => {
+    servico.proporVinculo.mockRejectedValue(
+      new ApiError(
+        'Para convidar clientes, a identidade do dono precisa estar aprovada.',
+        409,
+        'Conflict',
+        undefined,
+        {
+          codigo: 'PARCEIRO_NAO_VERIFICADO',
+          detalhes: { faltando: ['VERIFICACAO'], comoResolver: 'IDENTIDADE' },
+        },
+      ),
+    )
+
+    const wrapper = montar({ criarAoAbrir: true })
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Falta verificar a identidade do dono')
+    expect(wrapper.text()).not.toContain('Tentar de novo')
+    expect(contexto.ensureContext).toHaveBeenCalledWith(true)
   })
 })

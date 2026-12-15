@@ -217,9 +217,10 @@ export function resolveCadastroErrorView(error: unknown): {
   }
 
   /*
-   * A mesma regra para a Clínica e o Hotel (PJ-KI2JTU): o cadastro aprovado que acrescenta Clínica
-   * veterinária, Veterinário ou Hotel e creche leva 409 e nada é gravado; o suporte confere o
-   * negócio e acrescenta pelo CMS. A frase da API (já no idioma da sessão), nas categorias.
+   * Acrescentar categoria pelo suporte (PJ-KI2JTU): 409 e nada é gravado; a frase da API (já no
+   * idioma da sessão), nas categorias. Desde o auto-cadastro (PJ-CDAZ5T, 10/12) o DONO acrescenta
+   * Clínica e Hotel sozinho e o módulo liga na hora: o código ficou só para a ONG, que o suporte
+   * ainda confere.
    */
   if (error.codigo === 'PARCEIRO_CATEGORIA_PELO_SUPORTE') {
     return { message: error.message, field: 'categorias' }

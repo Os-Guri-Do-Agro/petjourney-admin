@@ -71,22 +71,71 @@ export type HorarioDoDia = HorarioDiaRespostaDto
 export type DiaEspecial = DiaEspecialRespostaDto & { id: string }
 export type Funcionamento = FuncionamentoDto
 
-/** O que impede publicar. `telefone` vale qualquer um dos três telefones. */
-export type PendenciaParaPublicar = 'APROVACAO' | 'nomePublico' | 'fusoHorario' | 'telefone'
+/**
+ * O que impede publicar. `telefone` vale qualquer um dos três telefones. `VERIFICACAO` (auto-cadastro,
+ * 10/12): o estabelecimento opera, mas falta a identidade de um DONO aprovada; `APROVACAO` ficou só
+ * para quem não opera (pendente antigo, suspenso).
+ */
+export type PendenciaParaPublicar =
+  | 'APROVACAO'
+  | 'VERIFICACAO'
+  | 'nomePublico'
+  | 'fusoHorario'
+  | 'telefone'
+
+/** O que a página precisa para ir ao ar, na ordem em que a tela lista. */
+export const REQUISITOS_PARA_PUBLICAR = [
+  'APROVACAO',
+  'VERIFICACAO',
+  'nomePublico',
+  'fusoHorario',
+  'telefone',
+] as const satisfies readonly PendenciaParaPublicar[]
 
 export type Estabelecimento = {
   /** `null` antes do primeiro salvamento. */
   perfil: PerfilDoEstabelecimento | null
-  /** `null` até o cadastro ser aprovado. */
+  /** `null` até o estabelecimento ser verificado: sem a verificação, salvar não reserva o endereço. */
   slug: string | null
   horarios: HorarioDoDia[]
   /** De 30 dias atrás em diante. */
   diasEspeciais: DiaEspecial[]
-  /** Publicado e com o parceiro aprovado e ativo: o que o público vê agora. */
+  /** Publicado e com o parceiro verificado (aprovado e ativo): o que o público vê agora. */
   visivelPublicamente: boolean
   pendenciasParaPublicar: PendenciaParaPublicar[]
+  /** O mesmo `verificado` do `/eu`; ausente na API antiga. */
+  verificacao?: { ok: boolean; comoResolver: 'IDENTIDADE' | null }
   funcionamento: Funcionamento
   podeEditar: boolean
+}
+
+export type RequisitoParaPublicar = (typeof REQUISITOS_PARA_PUBLICAR)[number]
+
+/**
+ * O que a página precisa para ir ao ar, inteiro: cada requisito com `feito` (fora da lista da API).
+ *
+ * Desde o auto-cadastro (PJ-CDAZ5T, 10/12) o estabelecimento opera desde o primeiro dia, e o que o
+ * põe no ar é a **verificação** (a identidade de um dono aprovada). A aprovação pela equipe
+ * PetJourney só entra quando falta (pendente antigo, suspenso). Com a API antiga, sem o campo
+ * `verificacao`, a lista é a de antes: a aprovação no lugar da verificação.
+ */
+export function requisitosParaPublicar(
+  estabelecimento: Pick<Estabelecimento, 'pendenciasParaPublicar' | 'verificacao'>,
+) {
+  const pendencias = estabelecimento.pendenciasParaPublicar
+  const apiComVerificacao = Boolean(estabelecimento.verificacao)
+
+  const naLista = (id: RequisitoParaPublicar) => {
+    if (id === 'APROVACAO') return !apiComVerificacao || pendencias.includes('APROVACAO')
+    if (id === 'VERIFICACAO') return apiComVerificacao || pendencias.includes('VERIFICACAO')
+
+    return true
+  }
+
+  return REQUISITOS_PARA_PUBLICAR.filter(naLista).map((id) => ({
+    id,
+    feito: !pendencias.includes(id),
+  }))
 }
 
 export type NovoDiaEspecial = {

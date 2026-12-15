@@ -25,6 +25,7 @@ import ShellConta from '@/components/layout/ShellConta.vue'
 import ShellEmpresa from '@/components/layout/ShellEmpresa.vue'
 import ShellNavegacao from '@/components/layout/ShellNavegacao.vue'
 import ShellPendencia from '@/components/layout/ShellPendencia.vue'
+import ShellTermos from '@/components/layout/ShellTermos.vue'
 import ShellTopo from '@/components/layout/ShellTopo.vue'
 import FeedbackSaqueDialog from '@/components/parceiro/FeedbackSaqueDialog.vue'
 import ValidarCupomDialog from '@/components/parceiro/ValidarCupomDialog.vue'
@@ -414,6 +415,9 @@ onUnmounted(() => {
         /></span>
         <strong class="topo__titulo">{{ tituloNoTopo }}</strong>
       </header>
+
+      <!-- Os termos do parceiro pedem o aceite no alto de toda tela (auto-cadastro, PJ-CDAZ5T). -->
+      <ShellTermos />
 
       <main id="conteudo" ref="conteudo" class="palco__conteudo" tabindex="-1">
         <slot />

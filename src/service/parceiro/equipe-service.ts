@@ -6,7 +6,7 @@
  * O convite novo só se aceita pelo token do link do e-mail; a caixa (`meus-convites`) é aviso,
  * e só o convite antigo (`aceitaPor: 'CAIXA'`) aceita por lá.
  */
-import { apiFetch } from '../api'
+import { ApiError, apiFetch } from '../api'
 import type { ApiEnvelope } from '../api-envelope'
 import type {
   ConviteAceitoDto,
@@ -57,6 +57,21 @@ export function convidarParaEquipe(
       body: JSON.stringify(payload),
     }),
   )
+}
+
+/**
+ * O teto de convites do dia (429 `CONVITE_LIMITE_DIARIO`, auto-cadastro de 10/12): a `message` da API
+ * só diz "tente de novo amanhã". No teto do parceiro (`escopo: 'PARCEIRO'`: 5 por dia até um dono
+ * ter a identidade aprovada, 30 depois) o número vai junto. O da plataforma (`'PLATAFORMA'`) soma
+ * todos os parceiros ainda sem identidade e não diz nada a quem lê: fica só a frase.
+ */
+export function limiteDiarioDeConvites(err: unknown): number | null {
+  if (!(err instanceof ApiError) || err.codigo !== 'CONVITE_LIMITE_DIARIO') return null
+  if (err.detalhes.escopo !== 'PARCEIRO') return null
+
+  const limite = Number(err.detalhes.limite)
+
+  return Number.isInteger(limite) && limite > 0 ? limite : null
 }
 
 export function cancelarConvite(conviteId: string, params?: ParceiroQuery) {

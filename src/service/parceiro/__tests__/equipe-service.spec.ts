@@ -148,3 +148,34 @@ describe('equipe-service', () => {
     ).rejects.toMatchObject({ statusCode: 409, codigo: 'CONVITE_JA_PENDENTE' })
   })
 })
+
+describe('teto de convites do dia (CONVITE_LIMITE_DIARIO)', () => {
+  async function erro(detalhes: Record<string, unknown>, codigo = 'CONVITE_LIMITE_DIARIO') {
+    const { limiteDiarioDeConvites } = await loadService()
+    /* A mesma instância do módulo que o serviço carregou: o `instanceof` dele confere. */
+    const { ApiError } = await import('@/service/api')
+
+    return limiteDiarioDeConvites(
+      new ApiError('Você atingiu o limite de convites de hoje.', 429, undefined, undefined, {
+        codigo,
+        detalhes,
+      }),
+    )
+  }
+
+  it('no teto do parceiro, o número vem junto da frase', async () => {
+    await expect(erro({ escopo: 'PARCEIRO', limite: 5 })).resolves.toBe(5)
+  })
+
+  it('o teto da plataforma soma todos os parceiros: fica só a frase', async () => {
+    await expect(erro({ escopo: 'PLATAFORMA', limite: 500 })).resolves.toBeNull()
+  })
+
+  it('sem número, ou outro erro, não há limite a mostrar', async () => {
+    await expect(erro({ escopo: 'PARCEIRO' })).resolves.toBeNull()
+    await expect(erro({ escopo: 'PARCEIRO', limite: 5 }, 'CONVITE_JA_PENDENTE')).resolves.toBeNull()
+
+    const { limiteDiarioDeConvites } = await loadService()
+    expect(limiteDiarioDeConvites(new Error('rede'))).toBeNull()
+  })
+})

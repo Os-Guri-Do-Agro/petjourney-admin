@@ -474,6 +474,14 @@
         "frase": "Broj i savezna država idu u tvoj profil u timu. Bez njih ne možeš da izdaješ recepte ni da zaključuješ kartone.",
         "acao": "Otvori profile"
       }
+    },
+    "termos": {
+      "rotulo": "Uslovi za partnere",
+      "pedido": "Pročitajte i prihvatite uslove za partnere.",
+      "pedidoAoDono": "Vlasnik firme treba da prihvati uslove za partnere.",
+      "ler": "Pročitaj uslove",
+      "novaAba": "(otvara se u novoj kartici)",
+      "aceitar": "Prihvati"
     }
   },
   "frame": {
@@ -550,7 +558,8 @@
       "semConexao": "Nema veze sa serverom. Proverite internet i pokušajte ponovo.",
       "dadosRecusados": "Server nije prihvatio poslate podatke. Proverite ih i pokušajte ponovo.",
       "tenteDeNovoEmSegundos": "Možete pokušati ponovo za {n} sekundu. | Možete pokušati ponovo za {n} sekunde. | Možete pokušati ponovo za {n} sekundi.",
-      "tenteDeNovoEmMinutos": "Možete pokušati ponovo za {n} minut. | Možete pokušati ponovo za {n} minuta. | Možete pokušati ponovo za {n} minuta."
+      "tenteDeNovoEmMinutos": "Možete pokušati ponovo za {n} minut. | Možete pokušati ponovo za {n} minuta. | Možete pokušati ponovo za {n} minuta.",
+      "tenteDeNovoEmHoras": "Možete pokušati ponovo za {n} sat. | Možete pokušati ponovo za {n} sata. | Možete pokušati ponovo za {n} sati."
     },
     "notFound": {
       "brandAlt": "PetJourney",
@@ -2617,7 +2626,8 @@
           "titulo": "Odredite uloge",
           "texto": "Recepcija, veterinar, negovatelj: uloga određuje šta svaka osoba vidi u meniju."
         }
-      }
+      },
+      "limiteDoDia": "Ograničenje je {n} poziv dnevno. | Ograničenje je {n} poziva dnevno. | Ograničenje je {n} poziva dnevno."
     },
     "profissionais": {
       "titulo": "Stručnjaci",
@@ -2807,18 +2817,23 @@
       },
       "requisito": {
         "APROVACAO": "Registracija koju je odobrio PetJourney",
+        "VERIFICACAO": "Identitet vlasnika potvrđen",
         "nomePublico": "Javni naziv",
         "fusoHorario": "Vremenska zona",
         "telefone": "Kontakt telefon",
         "feito": "(gotovo)",
         "falta": "(nedostaje)",
         "emAnalise": "Na proveri",
-        "preencher": "Popuni"
+        "preencher": "Popuni",
+        "verificacaoDica": "Otključava javnu stranicu i pozivanje klijenata u aplikaciju.",
+        "verificar": "Proveri identitet",
+        "comODono": "Na vlasniku firme"
       },
       "slug": {
         "rotulo": "Adresa stranice",
         "trocar": "Promeni adresu",
         "depoisDaAprovacao": "Adresa stranice postaje dostupna kada registracija bude odobrena.",
+        "depoisDaVerificacao": "Adresa stranice postaje dostupna kada identitet vlasnika bude potvrđen.",
         "nasceDoNome": "Adresa nastaje od javnog naziva pri prvom čuvanju.",
         "invalido": "Koristite od 3 do 60 malih slova, brojeva i crtica, bez crtice na početku, na kraju ili dve zaredom.",
         "regras": "Mala slova, brojevi i crtice, od 3 do 60 znakova.",
@@ -10858,6 +10873,13 @@
       "deCasa": "kod kuće, {data}",
       "deCasaSemData": "kod kuće",
       "deCasaDica": "Težina koju je vlasnik upisao u aplikaciji, nije izmerena u klinici. Ne ulazi u dozu ni u recept."
+    },
+    "verificacao": {
+      "titulo": "Identitet vlasnika još nije potvrđen",
+      "frase": "Da biste povezali klijente sa aplikacijom, identitet vlasnika firme mora biti potvrđen. Ostatak kartona radi normalno.",
+      "emAnalise": "Identitet vlasnika je na proveri. Pozivi postaju dostupni čim bude odobren.",
+      "comODono": "Proveru obavlja vlasnik firme, u Podešavanjima.",
+      "verificar": "Proveri identitet"
     }
   },
   "agenda": {

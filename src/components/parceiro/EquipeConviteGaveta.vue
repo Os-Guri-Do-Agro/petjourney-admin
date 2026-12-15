@@ -17,6 +17,7 @@ import { useI18n } from 'vue-i18n'
 import { useSidePanelOffset } from '@/composables/useSidePanelOffset'
 import { useTelaLarga } from '@/composables/useTelaLarga'
 import { ApiError } from '@/service/api'
+import { limiteDiarioDeConvites } from '@/service/parceiro/equipe-service'
 import type { PapelParceiro } from '@/service/parceiro/types'
 
 const props = defineProps<{
@@ -57,6 +58,9 @@ const tentouEnviar = ref(false)
 /* O mesmo filtro grosso do navegador: a API confere de verdade. */
 const emailValido = computed(() => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim()))
 const mostrarEmailInvalido = computed(() => tentouEnviar.value && !emailValido.value)
+
+/* O teto do dia (`CONVITE_LIMITE_DIARIO`): a frase da API e, abaixo, o número. */
+const limiteDoDia = computed(() => limiteDiarioDeConvites(props.erro))
 
 const jaPendente = computed(
   () => props.erro instanceof ApiError && props.erro.codigo === 'CONVITE_JA_PENDENTE',
@@ -159,6 +163,9 @@ watch(visible, (aberta) => {
         <i class="ph ph-warning-circle" aria-hidden="true" />
         <span>
           {{ erro.message }}
+          <small v-if="limiteDoDia" class="cg__limite">
+            {{ t('parceiro.equipe.limiteDoDia', { n: limiteDoDia }, limiteDoDia) }}
+          </small>
           <Button
             v-if="jaPendente"
             type="button"
@@ -337,6 +344,11 @@ watch(visible, (aberta) => {
   display: grid;
   justify-items: start;
   gap: 10px;
+}
+
+.cg__limite {
+  color: var(--tinta-2);
+  font-size: 13px;
 }
 
 .cg__pe {
