@@ -54,6 +54,20 @@ export function emMb(bytes: number) {
   return Math.round(bytes / MB)
 }
 
+/**
+ * O que a tela diz do arquivo que passa do teto: o teto dele, em MB, e, quando ele é uma imagem
+ * fora do JPEG com teto menor, o teto do JPEG, para sugerir a foto em JPEG. `null` quando cabe.
+ */
+export function excessoDoArquivo(
+  arquivo: Arquivo,
+  tetos: TetosDoArquivo,
+): { teto: number; jpeg: number | null } | null {
+  const teto = tetoDoArquivo(arquivo, tetos)
+  if (arquivo.size <= teto) return null
+  const outraImagem = !ehJpeg(arquivo) && !ehPdf(arquivo)
+  return { teto: emMb(teto), jpeg: outraImagem && tetos.jpeg > teto ? emMb(tetos.jpeg) : null }
+}
+
 /** O `422 IMAGEM_GRANDE_DEMAIS`: a imagem não cabe na memória de decodificar. */
 export function ehImagemGrandeDemais(err: unknown): err is ApiError {
   return err instanceof ApiError && err.codigo === 'IMAGEM_GRANDE_DEMAIS'

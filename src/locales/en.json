@@ -10562,8 +10562,9 @@
       "trocar": "Change photo",
       "tirar": "Remove photo",
       "alt": "Photo of {nome}",
-      "grande": "The photo is over 8 MB. Choose a smaller one.",
-      "invalida": "Invalid photo: use JPG, PNG, WEBP or HEIC, up to 8 MB."
+      "grande": "The photo is over {n} MB. Choose a smaller one.",
+      "grandeForaDoJpeg": "PNG, WEBP and HEIC photos can be up to {n} MB. Choose a smaller one or a JPEG, which can be up to {jpeg} MB.",
+      "invalida": "Invalid photo: use JPG up to 30 MB, or PNG, WEBP or HEIC up to 8 MB."
     },
     "alerta": {
       "titulo": "Alerts",

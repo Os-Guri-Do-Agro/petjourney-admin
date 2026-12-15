@@ -54,18 +54,19 @@ import { ApiError } from '@/service/api'
 import {
   editarAlerta,
   enviarFoto,
-  FOTO_TAMANHO_MAX,
   FOTO_TIPOS,
   obterPaciente,
   reativarPaciente,
   removerAutorizado,
   removerFoto,
   telefoneNaTela,
+  TETOS_DA_FOTO,
   type Alerta,
   type Autorizado,
   type CampoDaFicha,
   type Paciente,
 } from '@/service/parceiro/pacientes-service'
+import { excessoDoArquivo } from '@/service/parceiro/upload-de-imagem'
 import { ESPECIE_DO_AVATAR } from '@/utils/parceiro/acesso-na-lista'
 
 const props = defineProps<{ pacienteId: string }>()
@@ -262,8 +263,16 @@ async function aoEscolherFoto(evento: Event) {
   const atual = paciente.value
   if (!arquivo || !atual) return
 
-  if (arquivo.size > FOTO_TAMANHO_MAX) {
-    toast.add({ severity: 'warn', summary: t('cadastro.foto.grande'), life: 5000 })
+  /* O teto vai pelo tipo: o JPEG até 30 MB; PNG, WEBP e HEIC até 8 MB, com a dica do JPEG. */
+  const excesso = excessoDoArquivo(arquivo, TETOS_DA_FOTO)
+  if (excesso) {
+    toast.add({
+      severity: 'warn',
+      summary: excesso.jpeg
+        ? t('cadastro.foto.grandeForaDoJpeg', { n: excesso.teto, jpeg: excesso.jpeg })
+        : t('cadastro.foto.grande', { n: excesso.teto }),
+      life: 5000,
+    })
     return
   }
 

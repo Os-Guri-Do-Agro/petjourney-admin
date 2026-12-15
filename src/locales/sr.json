@@ -10562,8 +10562,9 @@
       "trocar": "Promeni fotografiju",
       "tirar": "Ukloni fotografiju",
       "alt": "Fotografija: {nome}",
-      "grande": "Fotografija je veća od 8 MB. Izaberite manju.",
-      "invalida": "Neispravna fotografija: koristite JPG, PNG, WEBP ili HEIC, do 8 MB."
+      "grande": "Fotografija je veća od {n} MB. Izaberite manju.",
+      "grandeForaDoJpeg": "Fotografija u formatu PNG, WEBP ili HEIC može imati do {n} MB. Izaberite manju ili fotografiju u formatu JPEG, koja može imati do {jpeg} MB.",
+      "invalida": "Neispravna fotografija: koristite JPG do 30 MB, ili PNG, WEBP ili HEIC do 8 MB."
     },
     "alerta": {
       "titulo": "Upozorenja",

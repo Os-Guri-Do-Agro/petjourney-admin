@@ -36,6 +36,7 @@ import type {
   PaginaPacientesDto,
 } from '../contrato/openapi'
 import { comIdempotencia } from '../idempotencia'
+import { FOTO_JPEG_MAX_BYTES, MB, type TetosDoArquivo } from './upload-de-imagem'
 
 export type Paciente = PacienteDto
 export type PacienteNaLista = PacienteResumoDto
@@ -110,8 +111,12 @@ export const ALERTAS_NO_CADASTRO_MAX = 20
 /** Motivo da exclusão a pedido do titular (seção 1.11). */
 export const MOTIVO_DA_EXCLUSAO_MIN = 10
 export const MOTIVO_DA_EXCLUSAO_MAX = 500
-/** Foto do paciente: JPG, PNG, WEBP ou HEIC, até 8 MB (seção 1.9). */
-export const FOTO_TAMANHO_MAX = 8 * 1024 * 1024
+/**
+ * Foto do paciente: JPG, PNG, WEBP ou HEIC (seção 1.9). O teto vai pelo tipo (guia de upload de
+ * imagem, 01/12): o JPEG vai até 30 MB, porque a API o reduz antes de gravar; PNG, WEBP e HEIC
+ * seguem com 8 MB.
+ */
+export const TETOS_DA_FOTO: TetosDoArquivo = { jpeg: FOTO_JPEG_MAX_BYTES, imagem: 8 * MB }
 export const FOTO_TIPOS = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif']
 
 type ParceiroQuery = { parceiroId?: string | null }

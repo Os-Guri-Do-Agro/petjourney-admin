@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest'
 import { ApiError } from '@/service/api'
 import {
   ehImagemGrandeDemais,
+  excessoDoArquivo,
   ehJpeg,
   ehPdf,
   emMb,
@@ -61,6 +62,53 @@ describe('tetoDoArquivo e passaDoTeto', () => {
   it('emMb dá o número do texto', () => {
     expect(emMb(30 * MB)).toBe(30)
     expect(emMb(8 * MB)).toBe(8)
+  })
+})
+
+describe('excessoDoArquivo', () => {
+  it('o que cabe não tem excesso', () => {
+    expect(excessoDoArquivo(arquivo('a.jpg', 'image/jpeg', 25 * MB), TETOS)).toBeNull()
+  })
+
+  it('o JPEG que passa diz só o teto dele', () => {
+    expect(excessoDoArquivo(arquivo('a.jpg', 'image/jpeg', 31 * MB), TETOS)).toEqual({
+      teto: 30,
+      jpeg: null,
+    })
+  })
+
+  it('a imagem fora do JPEG com teto menor sugere o JPEG', () => {
+    expect(excessoDoArquivo(arquivo('a.png', 'image/png', 9 * MB), TETOS)).toEqual({
+      teto: 8,
+      jpeg: 30,
+    })
+  })
+
+  it('o PDF não sugere o JPEG', () => {
+    expect(excessoDoArquivo(arquivo('a.pdf', 'application/pdf', 21 * MB), TETOS)).toEqual({
+      teto: 20,
+      jpeg: null,
+    })
+  })
+
+  it('com o mesmo teto para toda imagem, não há o que sugerir', () => {
+    const iguais = { jpeg: 30 * MB, imagem: 30 * MB }
+    expect(excessoDoArquivo(arquivo('a.png', 'image/png', 31 * MB), iguais)).toEqual({
+      teto: 30,
+      jpeg: null,
+    })
+  })
+})
+
+describe('os tetos de cada tela', () => {
+  it('foto do paciente: JPEG 30 MB; PNG, WEBP e HEIC 8 MB (PJ-ICI674)', async () => {
+    const { TETOS_DA_FOTO } = await import('@/service/parceiro/pacientes-service')
+
+    expect(passaDoTeto(arquivo('a.jpg', 'image/jpeg', 25 * MB), TETOS_DA_FOTO)).toBe(false)
+    expect(passaDoTeto(arquivo('a.jpg', 'image/jpeg', 31 * MB), TETOS_DA_FOTO)).toBe(true)
+    expect(passaDoTeto(arquivo('a.png', 'image/png', 9 * MB), TETOS_DA_FOTO)).toBe(true)
+    expect(passaDoTeto(arquivo('a.webp', 'image/webp', 8 * MB), TETOS_DA_FOTO)).toBe(false)
+    expect(passaDoTeto(arquivo('a.heic', 'image/heic', 9 * MB), TETOS_DA_FOTO)).toBe(true)
   })
 })
 
