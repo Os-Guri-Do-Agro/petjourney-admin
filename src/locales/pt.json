@@ -14337,6 +14337,8 @@
       "trocarFoto": "Trocar a foto",
       "legenda": "Legenda",
       "semFoto": "Escolha uma foto.",
+      "fotoFormatos": "JPG, PNG ou WEBP, até 30 MB.",
+      "fotoGrande": "A foto passa de 30 MB. Escolha uma menor.",
       "enviarFoto": "Salvar foto",
       "tirarFoto": "Tirar foto",
       "erroFoto": "Não deu para salvar a foto.",

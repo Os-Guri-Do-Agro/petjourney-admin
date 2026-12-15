@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * A foto do boletim (E5-03b, guia e5 18.3 e 18.5): uma por boletim aberto (enviar de novo troca),
- * JPEG, PNG ou WebP de até 12 MB. O servidor regrava sem localização. A foto pode mostrar pessoas
+ * JPEG, PNG ou WebP de até 30 MB, conferido na escolha. O servidor regrava sem localização. A foto pode mostrar pessoas
  * e outros animais: a gaveta avisa. O boletim de alta não recebe foto.
  */
 import Button from 'primevue/button'
@@ -36,6 +36,8 @@ const atual = ref<string | null>(null)
 const tentou = ref(false)
 const salvando = ref(false)
 const erro = ref('')
+/** A foto acima de 30 MB não fica escolhida: o campo diz o teto. */
+const grandeDemais = ref(false)
 const escolha = ref<{ clear: () => void } | null>(null)
 
 watch(aberta, async (agora) => {
@@ -45,6 +47,7 @@ watch(aberta, async (agora) => {
   atual.value = null
   tentou.value = false
   erro.value = ''
+  grandeDemais.value = false
   if (props.boletim?.temFoto) {
     try {
       atual.value = (await lerFotoDoBoletim(props.boletim.id, parceiroQuery())).url
@@ -57,7 +60,9 @@ watch(aberta, async (agora) => {
 function aoEscolher(evento: FileUploadUploaderEvent) {
   const lista = Array.isArray(evento.files) ? evento.files : [evento.files]
   escolha.value?.clear()
-  arquivo.value = lista[0] ?? null
+  const escolhido = lista[0] ?? null
+  grandeDemais.value = Boolean(escolhido && escolhido.size > FOTO_MAX_BYTES)
+  arquivo.value = grandeDemais.value ? null : escolhido
 }
 
 async function enviar() {
@@ -119,13 +124,16 @@ async function tirar() {
           custom-upload
           auto
           :accept="TIPOS_DE_FOTO.join(',')"
-          :max-file-size="FOTO_MAX_BYTES"
           :choose-label="t('internacao.boletim.escolherFoto')"
           :disabled="salvando"
           @uploader="aoEscolher"
         />
-        <small v-if="arquivo" class="eg__dica">{{ arquivo.name }}</small>
+        <small v-if="grandeDemais" class="eg__invalido" role="alert">{{
+          t('internacao.boletim.fotoGrande')
+        }}</small>
+        <small v-else-if="arquivo" class="eg__dica">{{ arquivo.name }}</small>
         <small v-else-if="tentou" class="eg__invalido">{{ t('internacao.boletim.semFoto') }}</small>
+        <small v-else class="eg__dica">{{ t('internacao.boletim.fotoFormatos') }}</small>
       </section>
 
       <section class="eg__secao">

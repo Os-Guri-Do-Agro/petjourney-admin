@@ -14337,6 +14337,8 @@
       "trocarFoto": "Replace the photo",
       "legenda": "Caption",
       "semFoto": "Choose a photo.",
+      "fotoFormatos": "JPG, PNG or WEBP, up to 30 MB.",
+      "fotoGrande": "The photo is over 30 MB. Choose a smaller one.",
       "enviarFoto": "Save photo",
       "tirarFoto": "Remove photo",
       "erroFoto": "Could not save the photo.",

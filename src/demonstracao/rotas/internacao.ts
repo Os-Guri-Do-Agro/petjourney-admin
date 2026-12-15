@@ -1808,8 +1808,8 @@ function registrarBoletins() {
       return erro(400, 'BOLETIM_FOTO_INVALIDA', 'Envie a foto em JPEG, PNG ou WEBP.', {
         reason: 'TIPO',
       })
-    if (arquivo.size > 12 * 1024 * 1024)
-      return erro(400, 'BOLETIM_FOTO_INVALIDA', 'A foto pode ter até 12 MB.', { reason: 'TAMANHO' })
+    if (arquivo.size > 30 * 1024 * 1024)
+      return erro(400, 'BOLETIM_FOTO_INVALIDA', 'A foto pode ter até 30 MB.', { reason: 'TAMANHO' })
     const legenda = String(form?.get('legenda') ?? '').trim()
     if (legenda.length > 200)
       return erro(400, 'BOLETIM_FOTO_INVALIDA', 'A legenda vai até 200 caracteres.', {

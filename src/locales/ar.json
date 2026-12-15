@@ -14337,6 +14337,8 @@
       "trocarFoto": "استبدال الصورة",
       "legenda": "تعليق",
       "semFoto": "اختر صورة.",
+      "fotoFormatos": "JPG أو PNG أو WEBP، حتى 30 ميغابايت.",
+      "fotoGrande": "حجم الصورة أكبر من 30 ميغابايت. اختر صورة أصغر.",
       "enviarFoto": "حفظ الصورة",
       "tirarFoto": "إزالة الصورة",
       "erroFoto": "تعذّر حفظ الصورة.",

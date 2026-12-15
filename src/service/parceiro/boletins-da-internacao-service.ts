@@ -39,7 +39,11 @@ export type LigacaoDaInternacao = LigacaoDaInternacaoDto
 export const FREQUENCIAS_DO_BOLETIM = [1, 2, 4, 6, 8, 12, 24] as const
 export const TEXTO_DO_BOLETIM_MAX = 2000
 export const LEGENDA_DA_FOTO_MAX = 200
-export const FOTO_MAX_BYTES = 12 * 1024 * 1024
+/**
+ * A foto do boletim vai até 30 MB em JPEG, PNG ou WebP: a API sempre a reduz a 1.600 px antes de
+ * gravar (guia de upload de imagem, 01/12). Conferido na escolha, antes de mandar.
+ */
+export const FOTO_MAX_BYTES = 30 * 1024 * 1024
 export const TIPOS_DE_FOTO = ['image/jpeg', 'image/png', 'image/webp'] as const
 
 type ParceiroQuery = { parceiroId?: string | null }

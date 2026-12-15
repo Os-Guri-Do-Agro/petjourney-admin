@@ -14337,6 +14337,8 @@
       "trocarFoto": "Zameni fotografiju",
       "legenda": "Opis",
       "semFoto": "Izaberite fotografiju.",
+      "fotoFormatos": "JPG, PNG ili WEBP, do 30 MB.",
+      "fotoGrande": "Fotografija je veća od 30 MB. Izaberite manju.",
       "enviarFoto": "Sačuvaj fotografiju",
       "tirarFoto": "Ukloni fotografiju",
       "erroFoto": "Fotografija nije sačuvana.",
