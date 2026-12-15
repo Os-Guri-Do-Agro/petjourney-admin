@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 
 import i18n from '@/i18n'
+import { permissoesNoPortal } from '@/navegacao/financeiro-em-teste'
 import { ApiError } from '@/service/api'
 import {
   obterEuNoParceiro,
@@ -136,7 +137,10 @@ export const useParceiroStore = defineStore('parceiro', () => {
       String(i18n.global.t('shell.barra.empresaProvisoria')),
   )
 
-  const permissoes = computed(() => new Set<Permissao>(eu.value?.permissoes ?? []))
+  /* Na produção, sem as do dinheiro: o Financeiro ainda está em teste (`financeiro-em-teste.ts`). */
+  const permissoes = computed(
+    () => new Set<Permissao>(permissoesNoPortal(eu.value?.permissoes ?? [])),
+  )
   const permissoesAguardandoCrmv = computed(
     () => new Set<Permissao>(eu.value?.aguardandoCrmv ?? []),
   )

@@ -17,10 +17,12 @@ import { RouterLink } from 'vue-router'
 
 import { ICONE_DOS_AVISOS_DA_ONG, rotaDoAvisoDaOng } from '@/components/ong/regras-da-ong'
 import UiVazioIlustrado from '@/components/ui/UiVazioIlustrado.vue'
+import { ehRotaDoFinanceiro } from '@/composables/useAppNavigation'
 import { useAvisosDoParceiro } from '@/composables/useAvisosDoParceiro'
 import { useSidePanelOffset } from '@/composables/useSidePanelOffset'
 import { useTelaLarga } from '@/composables/useTelaLarga'
 import { INTL_LOCALE, type Locale } from '@/i18n/locales'
+import { financeiroAberto } from '@/navegacao/financeiro-em-teste'
 import type { Aviso } from '@/service/parceiro/avisos-service'
 import { useParceiroStore } from '@/stores/parceiro'
 
@@ -70,7 +72,10 @@ function rotaDoAviso(aviso: Aviso): string | null {
   }
 
   /* A ONG (PJ-TJ07TW): o aceite e a recusa abrem a ficha do animal; o CNPJ irregular, o perfil. */
-  return rotaDoAvisoDaOng(aviso) ?? ROTA_DO_AVISO[aviso.tipo] ?? null
+  const rota = rotaDoAvisoDaOng(aviso) ?? ROTA_DO_AVISO[aviso.tipo] ?? null
+
+  /* Na produção o Financeiro está fechado (`financeiro-em-teste.ts`): o aviso dele só se lê. */
+  return rota && !financeiroAberto() && ehRotaDoFinanceiro(rota.split('?')[0]!) ? null : rota
 }
 
 const ICONE_DO_AVISO: Record<string, string> = {
