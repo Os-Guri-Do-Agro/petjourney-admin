@@ -214,8 +214,13 @@ function mostrarErro(erro: unknown) {
 
     const campo = erro.detalhes.campo
 
+    /*
+     * O arquivo recusado volta com o `campo`: o tipo ou o tamanho (`IDENTIDADE_ARQUIVO_INVALIDO`) e,
+     * desde 01/12, a imagem que não cabe na memória de decodificar (422 `IMAGEM_GRANDE_DEMAIS`). Com
+     * três arquivos no envio, a frase da API vai para o arquivo que precisa ser trocado.
+     */
     if (
-      erro.codigo === 'IDENTIDADE_ARQUIVO_INVALIDO' &&
+      (erro.codigo === 'IDENTIDADE_ARQUIVO_INVALIDO' || erro.codigo === 'IMAGEM_GRANDE_DEMAIS') &&
       (campo === 'documento' || campo === 'documentoVerso' || campo === 'selfie')
     ) {
       erros[campo] = mensagem
