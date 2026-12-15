@@ -383,6 +383,7 @@ export const PERMISSOES: Permissao[] = [
   'vacina.aplicar',
   'catalogo.gerir',
   'copia.gerir',
+  'lgpd.gerir',
   'internacao.prescrever',
   'internacao.executar',
   'boletim.compor',

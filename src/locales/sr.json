@@ -20695,5 +20695,120 @@
       "meta": "Verzija {versao} · objavljena {quando}",
       "metaPor": "Verzija {versao} · objavio/la {nome}, {quando}"
     }
+  },
+  "lgpd": {
+    "titulo": "LGPD",
+    "sim": "Da",
+    "nao": "Ne",
+    "tentarDeNovo": "Pokušaj ponovo",
+    "semPermissao": {
+      "titulo": "Samo vlasnik i uprava otvaraju LGPD",
+      "texto": "Saglasnosti i zahtevi lica na koje se podaci odnose pripadaju onome ko odgovara za kliniku. Zatraži od vlasnika ako ti trebaju."
+    },
+    "consentimentos": {
+      "titulo": "Saglasnosti",
+      "resumo": "Šta su staratelji prihvatili ili odbili, od {de} do {ate}",
+      "resumoSemPeriodo": "Šta su staratelji prihvatili ili odbili u klinici",
+      "carregando": "Učitavaju se saglasnosti",
+      "erro": "Saglasnosti nisu mogle da se učitaju.",
+      "legenda": "Saglasnosti staratelja, od najnovije do najstarije",
+      "mais": "Prikaži još",
+      "voltarAos90": "Nazad na poslednjih 90 dana",
+      "assinadoPor": "potpisao/la {nome}",
+      "anonimizado": "Anonimizovano",
+      "anonimizadoDica": "Klijent je tražio brisanje podataka: red ostaje kao dokaz, bez imena životinje i onoga ko je potpisao.",
+      "responsavelAnterior": "Prethodni staratelj",
+      "responsavelAnteriorDica": "Zapis je stariji od sadašnjeg staratelja (životinja je promenila vlasnika): red ostaje kao dokaz, bez ičijeg imena.",
+      "naoRegistrada": "nije zabeležena",
+      "semVersao": "bez verzije teksta",
+      "encerradoEm": "završeno {dia}",
+      "encerradoEmPor": "završeno {dia}, {por}",
+      "encerradoPor": {
+        "RESPONSAVEL": "od strane staratelja",
+        "CLINICA": "od strane klinike",
+        "SISTEMA": "od strane sistema"
+      },
+      "coluna": {
+        "data": "Datum",
+        "tipo": "Vrsta i stavka",
+        "cliente": "Klijent i životinja",
+        "canal": "Kanal",
+        "versao": "Verzija teksta",
+        "concedido": "Dato",
+        "situacao": "Status"
+      },
+      "filtros": {
+        "rotulo": "Filtriraj saglasnosti",
+        "tipo": "Vrsta",
+        "todosOsTipos": "Sve vrste",
+        "situacao": "Status",
+        "todas": "Svi",
+        "periodo": "Period",
+        "ultimos90": "Poslednjih 90 dana",
+        "cliente": "Klijent",
+        "todosOsClientes": "Svi klijenti",
+        "limpar": "Obriši filtere"
+      },
+      "csv": {
+        "acao": "Izvezi CSV",
+        "erro": "CSV nije mogao da se izveze."
+      },
+      "tipo": {
+        "VINCULO_COM_O_APP": "Veza sa aplikacijom",
+        "LEITURA_DO_APP": "Šta klinika čita iz aplikacije",
+        "TERMO_CLINICO": "Klinički obrazac",
+        "GRAVACAO_DA_CONSULTA": "Snimanje pregleda",
+        "AUTORIZACAO_DO_HOTEL": "Ovlašćenje pri prijemu",
+        "TERMO_DO_HOTEL": "Obrazac o odgovornosti hotela"
+      },
+      "item": {
+        "diarioCompleto": "Dnevnik",
+        "peso": "Težina",
+        "notas": "Beleške",
+        "documentos": "Dokumenti",
+        "TERMO_CONSENTIMENTO": "Obrazac saglasnosti",
+        "TERMO_RECUSA": "Obrazac odbijanja",
+        "TERMO_EUTANASIA": "Obrazac za eutanaziju",
+        "BANHO": "Kupanje",
+        "PASSEIO_EXTERNO": "Šetnja napolju",
+        "RECREACAO_EM_GRUPO": "Grupna igra",
+        "FOTO_EM_REDE_SOCIAL": "Fotografija na društvenim mrežama",
+        "ATENDIMENTO_VETERINARIO": "Veterinarska nega",
+        "TRANSPORTE": "Prevoz"
+      },
+      "canal": {
+        "APP": "Aplikacija",
+        "EMAIL": "E-pošta",
+        "CODIGO": "Kod",
+        "LINK": "Link",
+        "QR": "QR sa kartice",
+        "BALCAO": "Šalter"
+      },
+      "estado": {
+        "VIGENTE": "Važeća",
+        "REVOGADO": "Opozvana",
+        "ENCERRADO": "Završena"
+      },
+      "vazio": {
+        "titulo": "Nema saglasnosti u poslednjih 90 dana",
+        "texto": "Kada staratelj prihvati ili odbije nešto u klinici, zapis se pojavljuje ovde, sa datumom, kanalom i verzijom teksta.",
+        "filtrado": "Nema saglasnosti sa ovim filterima"
+      },
+      "guia": {
+        "titulo": "Odakle dolaze saglasnosti",
+        "app": {
+          "titulo": "Preko aplikacije",
+          "texto": "Veza sa aplikacijom i ono što klinika može da čita iz nje (dnevnik, težina, beleške, dokumenti)."
+        },
+        "termos": {
+          "titulo": "Na pregledu i u hotelu",
+          "texto": "Potpisani obrasci, snimanje pregleda i ovlašćenja pri prijemu."
+        },
+        "prova": {
+          "titulo": "Dokaz klinike",
+          "texto": "Filtriraj i izvezi u CSV kada lice na koje se podaci odnose ili ANPD zatraži."
+        }
+      }
+    }
   }
 }

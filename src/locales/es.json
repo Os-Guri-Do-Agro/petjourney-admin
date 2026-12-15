@@ -20695,5 +20695,120 @@
       "meta": "Versión {versao} · publicada el {quando}",
       "metaPor": "Versión {versao} · publicada el {quando}, por {nome}"
     }
+  },
+  "lgpd": {
+    "titulo": "LGPD",
+    "sim": "Sí",
+    "nao": "No",
+    "tentarDeNovo": "Intentar de nuevo",
+    "semPermissao": {
+      "titulo": "Solo el dueño y la gerencia abren la LGPD",
+      "texto": "Los consentimientos y las solicitudes de datos del titular son de quien responde por la clínica. Pídeselo al dueño si lo necesitas."
+    },
+    "consentimentos": {
+      "titulo": "Consentimientos",
+      "resumo": "Lo que los responsables aceptaron o rechazaron, del {de} al {ate}",
+      "resumoSemPeriodo": "Lo que los responsables aceptaron o rechazaron en la clínica",
+      "carregando": "Cargando los consentimientos",
+      "erro": "No se pudieron cargar los consentimientos.",
+      "legenda": "Consentimientos de los responsables, del más reciente al más antiguo",
+      "mais": "Ver más",
+      "voltarAos90": "Volver a los últimos 90 días",
+      "assinadoPor": "firmado por {nome}",
+      "anonimizado": "Anonimizado",
+      "anonimizadoDica": "El cliente pidió eliminar sus datos: la fila queda como prueba, sin el nombre del animal ni de quien firmó.",
+      "responsavelAnterior": "Responsable anterior",
+      "responsavelAnteriorDica": "El registro es anterior al responsable actual (el animal cambió de dueño): la fila queda como prueba, sin el nombre de nadie.",
+      "naoRegistrada": "no registrada",
+      "semVersao": "sin versión del texto",
+      "encerradoEm": "cerrado el {dia}",
+      "encerradoEmPor": "cerrado el {dia}, {por}",
+      "encerradoPor": {
+        "RESPONSAVEL": "por el responsable",
+        "CLINICA": "por la clínica",
+        "SISTEMA": "por el sistema"
+      },
+      "coluna": {
+        "data": "Fecha",
+        "tipo": "Tipo y detalle",
+        "cliente": "Cliente y animal",
+        "canal": "Canal",
+        "versao": "Versión del texto",
+        "concedido": "Concedido",
+        "situacao": "Situación"
+      },
+      "filtros": {
+        "rotulo": "Filtrar los consentimientos",
+        "tipo": "Tipo",
+        "todosOsTipos": "Todos los tipos",
+        "situacao": "Situación",
+        "todas": "Todas",
+        "periodo": "Período",
+        "ultimos90": "Últimos 90 días",
+        "cliente": "Cliente",
+        "todosOsClientes": "Todos los clientes",
+        "limpar": "Quitar filtros"
+      },
+      "csv": {
+        "acao": "Exportar CSV",
+        "erro": "No se pudo exportar el CSV."
+      },
+      "tipo": {
+        "VINCULO_COM_O_APP": "Vínculo con la app",
+        "LEITURA_DO_APP": "Lo que la clínica lee de la app",
+        "TERMO_CLINICO": "Formulario clínico",
+        "GRAVACAO_DA_CONSULTA": "Grabación de la consulta",
+        "AUTORIZACAO_DO_HOTEL": "Autorización del check-in",
+        "TERMO_DO_HOTEL": "Formulario de responsabilidad del hotel"
+      },
+      "item": {
+        "diarioCompleto": "Diario",
+        "peso": "Peso",
+        "notas": "Notas",
+        "documentos": "Documentos",
+        "TERMO_CONSENTIMENTO": "Formulario de consentimiento",
+        "TERMO_RECUSA": "Formulario de rechazo",
+        "TERMO_EUTANASIA": "Formulario de eutanasia",
+        "BANHO": "Baño",
+        "PASSEIO_EXTERNO": "Paseo externo",
+        "RECREACAO_EM_GRUPO": "Recreación en grupo",
+        "FOTO_EM_REDE_SOCIAL": "Foto en redes sociales",
+        "ATENDIMENTO_VETERINARIO": "Atención veterinaria",
+        "TRANSPORTE": "Transporte"
+      },
+      "canal": {
+        "APP": "App",
+        "EMAIL": "Correo",
+        "CODIGO": "Código",
+        "LINK": "Enlace",
+        "QR": "QR del carné",
+        "BALCAO": "Mostrador"
+      },
+      "estado": {
+        "VIGENTE": "Vigente",
+        "REVOGADO": "Revocado",
+        "ENCERRADO": "Cerrado"
+      },
+      "vazio": {
+        "titulo": "Ningún consentimiento en los últimos 90 días",
+        "texto": "Cuando un responsable acepte o rechace algo en la clínica, el registro aparece aquí, con la fecha, el canal y la versión del texto.",
+        "filtrado": "Ningún consentimiento con estos filtros"
+      },
+      "guia": {
+        "titulo": "De dónde vienen los consentimientos",
+        "app": {
+          "titulo": "Por la app",
+          "texto": "El vínculo con la app y lo que la clínica puede leer de ella (diario, peso, notas, documentos)."
+        },
+        "termos": {
+          "titulo": "En la atención y en el hotel",
+          "texto": "Los formularios firmados, la grabación de la consulta y las autorizaciones del check-in."
+        },
+        "prova": {
+          "titulo": "La prueba de la clínica",
+          "texto": "Filtra y exporta en CSV cuando el titular o la ANPD lo pidan."
+        }
+      }
+    }
   }
 }

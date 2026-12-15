@@ -20695,5 +20695,120 @@
       "meta": "Version {versao} · published on {quando}",
       "metaPor": "Version {versao} · published on {quando} by {nome}"
     }
+  },
+  "lgpd": {
+    "titulo": "LGPD",
+    "sim": "Yes",
+    "nao": "No",
+    "tentarDeNovo": "Try again",
+    "semPermissao": {
+      "titulo": "Only the owner and management open LGPD",
+      "texto": "Consents and data subject requests belong to whoever is responsible for the clinic. Ask the owner if you need them."
+    },
+    "consentimentos": {
+      "titulo": "Consents",
+      "resumo": "What the guardians accepted or refused, from {de} to {ate}",
+      "resumoSemPeriodo": "What the guardians accepted or refused at the clinic",
+      "carregando": "Loading the consents",
+      "erro": "Couldn't load the consents.",
+      "legenda": "Guardians' consents, newest first",
+      "mais": "See more",
+      "voltarAos90": "Back to the last 90 days",
+      "assinadoPor": "signed by {nome}",
+      "anonimizado": "Anonymised",
+      "anonimizadoDica": "The client asked for their data to be deleted: the row stays as proof, without the animal's name or who signed.",
+      "responsavelAnterior": "Previous guardian",
+      "responsavelAnteriorDica": "The record predates the current guardian (the animal changed owners): the row stays as proof, without anyone's name.",
+      "naoRegistrada": "not recorded",
+      "semVersao": "no text version",
+      "encerradoEm": "ended on {dia}",
+      "encerradoEmPor": "ended on {dia}, {por}",
+      "encerradoPor": {
+        "RESPONSAVEL": "by the guardian",
+        "CLINICA": "by the clinic",
+        "SISTEMA": "by the system"
+      },
+      "coluna": {
+        "data": "Date",
+        "tipo": "Type and item",
+        "cliente": "Client and animal",
+        "canal": "Channel",
+        "versao": "Text version",
+        "concedido": "Granted",
+        "situacao": "Status"
+      },
+      "filtros": {
+        "rotulo": "Filter the consents",
+        "tipo": "Type",
+        "todosOsTipos": "All types",
+        "situacao": "Status",
+        "todas": "All",
+        "periodo": "Period",
+        "ultimos90": "Last 90 days",
+        "cliente": "Client",
+        "todosOsClientes": "All clients",
+        "limpar": "Clear filters"
+      },
+      "csv": {
+        "acao": "Export CSV",
+        "erro": "Couldn't export the CSV."
+      },
+      "tipo": {
+        "VINCULO_COM_O_APP": "Link with the app",
+        "LEITURA_DO_APP": "What the clinic reads from the app",
+        "TERMO_CLINICO": "Clinical form",
+        "GRAVACAO_DA_CONSULTA": "Consultation recording",
+        "AUTORIZACAO_DO_HOTEL": "Check-in authorization",
+        "TERMO_DO_HOTEL": "Hotel liability form"
+      },
+      "item": {
+        "diarioCompleto": "Diary",
+        "peso": "Weight",
+        "notas": "Notes",
+        "documentos": "Documents",
+        "TERMO_CONSENTIMENTO": "Consent form",
+        "TERMO_RECUSA": "Refusal form",
+        "TERMO_EUTANASIA": "Euthanasia form",
+        "BANHO": "Bath",
+        "PASSEIO_EXTERNO": "Outdoor walk",
+        "RECREACAO_EM_GRUPO": "Group play",
+        "FOTO_EM_REDE_SOCIAL": "Photo on social media",
+        "ATENDIMENTO_VETERINARIO": "Veterinary care",
+        "TRANSPORTE": "Transport"
+      },
+      "canal": {
+        "APP": "App",
+        "EMAIL": "Email",
+        "CODIGO": "Code",
+        "LINK": "Link",
+        "QR": "ID card QR",
+        "BALCAO": "Front desk"
+      },
+      "estado": {
+        "VIGENTE": "Active",
+        "REVOGADO": "Revoked",
+        "ENCERRADO": "Ended"
+      },
+      "vazio": {
+        "titulo": "No consents in the last 90 days",
+        "texto": "When a guardian accepts or refuses something at the clinic, the record shows up here, with the date, the channel and the text version.",
+        "filtrado": "No consents with these filters"
+      },
+      "guia": {
+        "titulo": "Where consents come from",
+        "app": {
+          "titulo": "Through the app",
+          "texto": "The link with the app and what the clinic can read from it (diary, weight, notes, documents)."
+        },
+        "termos": {
+          "titulo": "At the appointment and the hotel",
+          "texto": "The signed forms, the consultation recording and the check-in authorizations."
+        },
+        "prova": {
+          "titulo": "The clinic's proof",
+          "texto": "Filter and export as CSV when the data subject or the ANPD asks."
+        }
+      }
+    }
   }
 }

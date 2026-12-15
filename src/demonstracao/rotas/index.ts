@@ -4,6 +4,7 @@
 import { registrarAgenda } from './agenda'
 import { registrarCadastro } from './cadastro'
 import { registrarInternacao } from './internacao'
+import { registrarLgpd } from './lgpd'
 import { registrarNucleo } from './nucleo'
 import { registrarPaineis } from './paineis'
 import { registrarPortal } from './portal'
@@ -19,4 +20,5 @@ export function registrarRotas() {
   registrarInternacao()
   registrarVacinasEstoque()
   registrarPaineis()
+  registrarLgpd()
 }
