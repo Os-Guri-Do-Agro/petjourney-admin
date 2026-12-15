@@ -10,7 +10,7 @@
  * assina com a senha da conta, sempre (a janela de 15 min do prontuário não vale aqui). Assinada,
  * o PDF abre por uma URL de 15 minutos.
  */
-import { apiFetch } from '../api'
+import { apiFetch, apiFetchArquivo } from '../api'
 import type { ApiEnvelope } from '../api-envelope'
 import type {
   AtualizarPrescricaoDto,
@@ -207,6 +207,18 @@ export function pdfDaReceita(id: string, params?: ParceiroQuery) {
     apiFetch<ApiEnvelope<UrlDaReceita>>(
       comQuery(daReceita(id, '/pdf'), { parceiroId: params?.parceiroId }),
     ),
+  )
+}
+
+/**
+ * O PDF pela API, sem link (ttl-nao-e-teto, PJ-PB2UB4): o da receita CANCELADA só abre por aqui,
+ * com o token. Bytes com `Cache-Control: no-store`; o pedido também não guarda nada. A assinada
+ * continua pela URL de 15 minutos (`pdfDaReceita`). Rascunho: 409 `RECEITA_NAO_ASSINADA`.
+ */
+export function arquivoDoPdfDaReceita(id: string, params?: ParceiroQuery) {
+  return apiFetchArquivo(
+    comQuery(daReceita(id, '/pdf/arquivo'), { parceiroId: params?.parceiroId }),
+    { cache: 'no-store' },
   )
 }
 

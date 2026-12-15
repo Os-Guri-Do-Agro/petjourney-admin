@@ -37,8 +37,8 @@ export function usePdfDoAnulado() {
     if (!anulacao) return ''
     const dia = rotulos.data(anulacao.em)
     return anulacao.origem === 'ATENDIMENTO_ANULADO'
-      ? t('documentos.pdfPelaApi.anuladoComOAtendimento', { dia })
-      : t('documentos.pdfPelaApi.anuladoEm', { dia })
+      ? t('documentos.pdfPelaApi.quandoComOAtendimento', { dia })
+      : t('documentos.pdfPelaApi.quando', { dia })
   })
 
   const motivo = computed(() => alvo.value?.anulacao?.motivo ?? null)

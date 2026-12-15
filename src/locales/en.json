@@ -13172,7 +13172,7 @@
       "fazer": "Create the prescription form",
       "fazerDica": "Takes the prescriptions that are not in a form yet.",
       "receitas": "Prescription forms",
-      "receitasDica": "The PDF opens for 15 minutes. Once cancelled, it no longer opens.",
+      "receitasDica": "The PDF link lasts 15 minutes. A cancelled one has no link: it opens only here, under \"View PDF\".",
       "noApp": {
         "depoisDeFinalizar": "The owner gets the prescription in the app when you finish the visit and release the summary. That's when the notification goes out.",
         "faltaLiberar": "Not in the app yet: release the summary so the owner gets the prescription and the notification.",
@@ -13187,6 +13187,7 @@
       "validaAte": "valid until {dia}",
       "motivoDoCancelamento": "Reason: {motivo}",
       "abrirPdf": "Open the PDF",
+      "verPdfCancelada": "View PDF",
       "foraDoPdf": "Stays in the clinic only",
       "duracao": "for {n} day | for {n} days",
       "reavaliarEm": "Recheck in {n} day | Recheck in {n} days",
@@ -13588,8 +13589,8 @@
     },
     "pdfPelaApi": {
       "abrindo": "Opening the PDF…",
-      "anuladoEm": "on {dia}",
-      "anuladoComOAtendimento": "on {dia}, together with the consultation",
+      "quando": "on {dia}",
+      "quandoComOAtendimento": "on {dia}, together with the consultation",
       "motivo": "Reason: {motivo}",
       "tentarDeNovo": "Try again",
       "naoEncontrado": "Not found.",

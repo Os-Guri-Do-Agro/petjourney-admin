@@ -8,6 +8,8 @@
  *   que fica só na clínica, com a instrução do servidor (talonário oficial, SIPEAGRO, retenção).
  * - Assinar com a senha; abrir o PDF (URL de 15 minutos); cancelar com motivo; repetir num
  *   atendimento aberto do mesmo paciente.
+ * - A cancelada não abre mais por link: "Ver PDF" busca o arquivo pela API e mostra no visualizador
+ *   do documento anulado (`PdfPelaApiGaveta`, PJ-PB2UB4).
  *
  * Receita só antes de finalizar (P1): o finalizar cobra a que falta (`PRESCRICAO_SEM_RECEITA`,
  * `RECEITA_EM_RASCUNHO`).
@@ -19,10 +21,12 @@ import { useI18n } from 'vue-i18n'
 
 import { lerErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
 import { useRotulosDoCadastro } from '@/components/cadastro/useRotulosDoCadastro'
+import PdfPelaApiGaveta from '@/components/documentos/PdfPelaApiGaveta.vue'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import { useSeloDeAssinatura } from '@/composables/useSeloDeAssinatura'
 import type { Atendimento } from '@/service/parceiro/atendimentos-service'
 import {
+  arquivoDoPdfDaReceita,
   criarReceita,
   descartarReceita,
   listarPrescricoes,
@@ -296,6 +300,29 @@ async function abrirPdf(receita: Receita) {
   }
 }
 
+/* A cancelada: o PDF vem pela API, no visualizador, com o selo, a data e o motivo. */
+const canceladaAberta = ref(false)
+const receitaCancelada = ref<Receita | null>(null)
+
+const baixarCancelada = computed(() => {
+  const receita = receitaCancelada.value
+  return receita ? () => arquivoDoPdfDaReceita(receita.id, parceiroQuery()) : null
+})
+
+const quandoCancelada = computed(() => {
+  const cancelamento = receitaCancelada.value?.cancelamento
+  if (!cancelamento) return ''
+  const dia = rotulos.data(cancelamento.em)
+  return cancelamento.origem === 'ATENDIMENTO_ANULADO'
+    ? t('documentos.pdfPelaApi.quandoComOAtendimento', { dia })
+    : t('documentos.pdfPelaApi.quando', { dia })
+})
+
+function verCancelada(receita: Receita) {
+  receitaCancelada.value = receita
+  canceladaAberta.value = true
+}
+
 const cancelarAberta = ref(false)
 const paraCancelar = ref<Receita | null>(null)
 
@@ -528,9 +555,7 @@ function nomeDoItem(receita: Receita) {
             </span>
             <!-- A cancelada só repete: "cancele e faça outra" (a API repete a cancelada também). -->
             <span
-              v-if="
-                receita.status === 'ASSINADA' || (receita.status === 'CANCELADA' && podeRepetir)
-              "
+              v-if="receita.status === 'ASSINADA' || receita.status === 'CANCELADA'"
               class="rc__acoes"
             >
               <Button
@@ -543,6 +568,16 @@ function nomeDoItem(receita: Receita) {
                 :label="t('atendimento.receita.abrirPdf')"
                 :loading="abrindoPdf === receita.id"
                 @click="abrirPdf(receita)"
+              />
+              <Button
+                v-if="receita.status === 'CANCELADA'"
+                type="button"
+                size="small"
+                severity="secondary"
+                outlined
+                icon="ph ph-file-pdf"
+                :label="t('atendimento.receita.verPdfCancelada')"
+                @click="verCancelada(receita)"
               />
               <Button
                 v-if="podeRepetir"
@@ -597,6 +632,16 @@ function nomeDoItem(receita: Receita) {
       :receita="paraRepetir"
       :paciente-id="atendimento.paciente.id"
       @repetida="repetida"
+    />
+    <PdfPelaApiGaveta
+      v-model:visible="canceladaAberta"
+      :titulo="
+        t('atendimento.receita.codigo', { codigo: receitaCancelada?.codigoVerificador ?? '' })
+      "
+      :selo="t('atendimento.receita.cancelada')"
+      :quando="quandoCancelada"
+      :motivo="receitaCancelada?.cancelamento?.motivo"
+      :baixar="baixarCancelada"
     />
   </section>
 </template>

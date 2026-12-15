@@ -737,14 +737,9 @@ function registrarReceitas() {
       if (receita.status === 'RASCUNHO') {
         return erro(409, 'RECEITA_NAO_ASSINADA', 'Assine a receita para abrir o PDF.')
       }
+      /* Como a API (ttl-nao-e-teto): a cancelada não tem link; só se lê pela rota de arquivo. */
       if (receita.status === 'CANCELADA') {
-        return ok<UrlDaReceita>({
-          id: receita.id,
-          url: null,
-          expiraEm: null,
-          cancelada: true,
-          motivo: 'CANCELADA',
-        })
+        return erro(409, 'RECEITA_JA_CANCELADA', 'A receita foi cancelada.')
       }
       return ok<UrlDaReceita>({
         id: receita.id,
@@ -755,6 +750,20 @@ function registrarReceitas() {
         cancelada: false,
         motivo: null,
       })
+    }),
+  )
+
+  /* O PDF pela API, sem link: a assinada e a cancelada; o rascunho, 409 (PJ-PB2UB4). */
+  rota(
+    'GET',
+    `${CLINICA}/receitas/:id/pdf/arquivo`,
+    comReceita(({ receita, registro: r }) => {
+      if (receita.status === 'RASCUNHO') {
+        return erro(409, 'RECEITA_NAO_ASSINADA', 'Assine a receita para abrir o PDF.')
+      }
+      return arquivo(
+        new Blob([pdfDe(folhaDaReceita(r, receita)) as BlobPart], { type: 'application/pdf' }),
+      )
     }),
   )
 

@@ -13172,7 +13172,7 @@
       "fazer": "Fazer a receita",
       "fazerDica": "Leva as prescrições que ainda não estão numa receita.",
       "receitas": "Receitas",
-      "receitasDica": "O PDF abre por 15 minutos. Cancelada, não abre mais.",
+      "receitasDica": "O link do PDF vale 15 minutos. A cancelada não tem link: abre só aqui, em \"Ver PDF\".",
       "noApp": {
         "depoisDeFinalizar": "O responsável recebe a receita no app quando você finalizar e liberar o resumo. É aí que sai o aviso no celular.",
         "faltaLiberar": "Ainda não está no app: libere o resumo para o responsável receber a receita e o aviso.",
@@ -13187,6 +13187,7 @@
       "validaAte": "válida até {dia}",
       "motivoDoCancelamento": "Motivo: {motivo}",
       "abrirPdf": "Abrir o PDF",
+      "verPdfCancelada": "Ver PDF",
       "foraDoPdf": "Fica só na clínica",
       "duracao": "por {n} dia | por {n} dias",
       "reavaliarEm": "Reavaliar em {n} dia | Reavaliar em {n} dias",
@@ -13588,8 +13589,8 @@
     },
     "pdfPelaApi": {
       "abrindo": "Abrindo o PDF…",
-      "anuladoEm": "em {dia}",
-      "anuladoComOAtendimento": "em {dia}, junto com o atendimento",
+      "quando": "em {dia}",
+      "quandoComOAtendimento": "em {dia}, junto com o atendimento",
       "motivo": "Motivo: {motivo}",
       "tentarDeNovo": "Tentar de novo",
       "naoEncontrado": "Não encontrado.",

@@ -13172,7 +13172,7 @@
       "fazer": "Napravi recept",
       "fazerDica": "Uzima propisane lekove koji još nisu na receptu.",
       "receitas": "Recepti",
-      "receitasDica": "PDF se otvara 15 minuta. Otkazan, više se ne otvara.",
+      "receitasDica": "Link do PDF-a važi 15 minuta. Otkazani recept nema link: otvara se samo ovde, preko „Prikaži PDF”.",
       "noApp": {
         "depoisDeFinalizar": "Vlasnik dobija recept u aplikaciji kada završite pregled i objavite rezime. Tada stiže obaveštenje.",
         "faltaLiberar": "Još nije u aplikaciji: objavite rezime da bi vlasnik dobio recept i obaveštenje.",
@@ -13187,6 +13187,7 @@
       "validaAte": "važi do {dia}",
       "motivoDoCancelamento": "Razlog: {motivo}",
       "abrirPdf": "Otvori PDF",
+      "verPdfCancelada": "Prikaži PDF",
       "foraDoPdf": "Ostaje samo u klinici",
       "duracao": "{n} dan | {n} dana | {n} dana",
       "reavaliarEm": "Ponovna procena za {n} dan | Ponovna procena za {n} dana | Ponovna procena za {n} dana",
@@ -13588,8 +13589,8 @@
     },
     "pdfPelaApi": {
       "abrindo": "Otvaranje PDF-a…",
-      "anuladoEm": "{dia}",
-      "anuladoComOAtendimento": "{dia}, zajedno sa pregledom",
+      "quando": "{dia}",
+      "quandoComOAtendimento": "{dia}, zajedno sa pregledom",
       "motivo": "Razlog: {motivo}",
       "tentarDeNovo": "Pokušajte ponovo",
       "naoEncontrado": "Nije pronađeno.",
