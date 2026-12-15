@@ -1,0 +1,71 @@
+{
+  "id": "F05",
+  "titulo": "Regras de repasse",
+  "sub": "A dona cria para a Dra. Helena uma regra que começa daqui a 7 dias e a substitui a partir do dia seguinte. Vê as recusas de período sobreposto e de repasse já conferido e apaga o que criou, sem tocar nas regras que já valem.",
+  "contas": "Portal: portal-demo",
+  "antes": "Depende do F03: o \"Exame de sangue (guia)\" está ativo na tabela. A Dra. Helena Duarte tem a padrão de 30% desde 04/12/2026 e \"Vacinas\" a 25% desde 03/12/2026. A Enfermagem QA Vacina tem o repasse de 01/11/2026 a 02/12/2026 já fechado. As regras novas são só sobre o item do guia e começam no futuro.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Financeiro › Repasses › \"Regras\": \"Profissional\" Dra. Helena Duarte; ligue \"Mostrar as encerradas\"",
+      "ve": "A explicação começa com \"A participação é sobre o que a clínica recebeu de cada item.\" Na \"Participação padrão\", \"Padrão\" com \"30% do recebido · desde 04/12/2026\"; em \"Por categoria\", \"Vacinas\" com \"25% do recebido · desde 03/12/2026\". Depois vêm \"Por item da tabela\" e, com o botão ligado, \"Encerradas\" (\"O histórico: regras que já deixaram de valer.\")."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Nova regra\" › \"Criar regra\" sem escolher nada",
+      "ve": "A gaveta \"Nova regra de participação\" diz \"Para Dra. Helena Duarte\" e já vem em \"Categoria\", porque a padrão existe. A tela recusa com \"Escolha sobre o que a regra vale.\" e \"Escreva a participação.\""
+    },
+    {
+      "lado": "P",
+      "faz": "\"Sobre o quê\": \"Item da tabela\"; \"Item da tabela\": Exame de sangue (guia). Em \"Participação\", toque em \"Valor fixo\" e volte a \"Percentual\"; \"Percentual do que a clínica recebeu\": 40; ligue \"Descontar a taxa do cartão\"; \"Vale a partir de\": daqui a 7 dias › \"Criar regra\"",
+      "ve": "A dica do item: \"Vale só para este item da tabela de preços, no lugar das outras.\" No \"Valor fixo\", o campo vira \"Valor por unidade\" e o \"Descontar a taxa do cartão\" some. Aviso \"Regra criada\"; em \"Começam depois\", \"Exame de sangue (guia)\" com \"40% do recebido · começa em 22/12/2026 · desconta a taxa do cartão\" (a data é a de daqui a 7 dias)."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Nova regra\" de novo: \"Item da tabela\" Exame de sangue (guia); \"Percentual do que a clínica recebeu\": 45; \"Vale a partir de\": o mesmo dia, daqui a 7 dias › \"Criar regra\"",
+      "ve": "A tela pergunta \"Já existe uma regra para Exame de sangue (guia). Substituir a partir de 23/12/2026?\" (o dia seguinte ao começo da outra) e mostra o botão \"Substituir a partir de 23/12/2026\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Substituir a partir de 23/12/2026\" (a data muda)",
+      "ve": "Aviso \"Regra substituída\". Em \"Começam depois\", duas linhas: a de 40% com \"de 22/12/2026 até 22/12/2026\" e a de 45% com \"começa em 23/12/2026\". As regras de agora não mudam."
+    },
+    {
+      "lado": "P",
+      "faz": "Na \"Participação padrão\", \"Mudar\": deixe os 30%; \"A nova vale a partir de\": 04/12/2026 › \"Substituir\". Depois \"Cancelar\"",
+      "ve": "A gaveta \"Mudar a participação: Padrão\" vem com os 30% e diz \"A regra de agora vale até 03/12/2026.\" A tela recusa com \"A regra de repasse não vale: escolha percentual ou valor fixo, e item ou categoria (não os dois).\" e, embaixo, \"Já há uma regra marcada para esse período: escolha outro dia.\""
+    },
+    {
+      "lado": "P",
+      "faz": "Em \"Por categoria\", \"Encerrar\" na linha \"Vacinas\" e só olhe › \"Cancelar\"",
+      "ve": "A gaveta \"Encerrar a regra\" traz \"Último dia da regra\" com hoje e \"Vacinas deixa de valer depois de 15/12/2026.\" (a data acompanha o calendário). Não confirme: a regra da Dra. Helena continua."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Profissional\": Enfermagem QA Vacina › \"Nova regra\": \"Item da tabela\" Exame de sangue (guia); \"Percentual do que a clínica recebeu\": 10; \"Vale a partir de\": 01/12/2026 › \"Criar regra\". Depois \"Começar em 03/12/2026\" › \"Cancelar\"",
+      "ve": "A tela recusa com \"O repasse já foi conferido até 02/12/2026. A regra pode começar em 03/12/2026.\" O botão só passa o calendário para 03/12/2026: nada é gravado sem \"Criar regra\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Profissional\": Dra. Helena Duarte. Em \"Começam depois\", \"Apagar\" na linha de 40% › \"Apagar\"",
+      "ve": "A gaveta \"Apagar a regra futura\" diz \"A regra de Exame de sangue (guia) começaria em 22/12/2026: como ainda não valeu para nada, ela é apagada.\" Ao confirmar, a tela recusa com \"A regra de repasse não vale: escolha percentual ou valor fixo, e item ou categoria (não os dois).\" e a regra fica. É defeito: a regra já tem fim (o da substituição), a tela oferece \"Apagar\" e a frase não diz o porquê."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Apagar\" na linha de 45% (\"começa em 23/12/2026\") › \"Apagar\"",
+      "ve": "Aviso \"Regra apagada\"; a linha sai. Em \"Começam depois\" fica só a de 40%, de 22/12/2026 até 22/12/2026: ela vale um dia, só para o item do guia. Depois desse dia, passa sozinha para \"Encerradas\"."
+    }
+  ],
+  "naoEBug": [
+    "Uma regra não se edita: \"Mudar\" cria outra a partir de um dia; a de antes termina na véspera.",
+    "Regra que ainda não começou não tem \"Mudar\" nem \"Encerrar\": tem só \"Apagar\", porque ainda não valeu para nada.",
+    "Substituir no mesmo dia em que a regra começou é recusado: a nova começa no dia seguinte, que a tela já sugere.",
+    "O botão \"Começar em\" só troca o dia no calendário: a regra só grava em \"Criar regra\"."
+  ],
+  "conhecido": [
+    "Nas recusas de período, a frase de cima é a geral das regras (\"escolha percentual ou valor fixo...\"); o motivo de verdade vem na linha de baixo.",
+    "A API de dev leva de 2 a 5 segundos por gravação. Espere a tela responder."
+  ],
+  "naoConferido": [],
+  "obs": "Apagar a regra de 45% não devolve o fim da de 40%: ela continua terminando em 22/12/2026. A regra da Dra. Helena e as da Enfermagem QA Vacina saem do fluxo como entraram."
+}

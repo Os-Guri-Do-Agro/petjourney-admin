@@ -1,0 +1,94 @@
+{
+  "id": "F25",
+  "titulo": "A recepção no Financeiro: o que ela vê e o que precisa pedir",
+  "sub": "Com o papel Recepção, a pessoa opera o próprio caixa e as contas do balcão. A gestão some do menu e o que passa do limite dela fica para quem cuida do financeiro.",
+  "contas": "Portal: portal-demo (dona) e qa-vacina-enfermagem (recepção, em uma janela anônima)",
+  "antes": "Depende dos fluxos do balcão (F07 a F12): a Bruna Castro já tem conta no crediário. Abra duas janelas: a normal com a dona e uma anônima com a recepção. Se a Enfermagem QA Vacina já tiver um caixa aberto de teste antigo, feche-o em \"Meu caixa\" antes do passo 4. A conta fechada aqui volta no F26, no app da Bruna.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Com a dona: Portal › \"Equipe\" › aba \"Pessoas\": na linha da \"Enfermagem QA Vacina\", botão de três pontos › \"Definir funções\": desmarque \"Enfermagem\", marque \"Recepção\" › \"Salvar funções\"",
+      "ve": "A gaveta \"Funções na clínica e no hotel\" fecha com o aviso \"Funções salvas\" e \"Enfermagem QA Vacina passa a ver o que essas funções abrem.\" Na linha dela, embaixo do e-mail, aparece \"Recepção\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Em uma janela anônima, entre em portal-dev.petjourney.health com qa-vacina-enfermagem e abra \"Financeiro\" no menu do alto",
+      "ve": "Em \"Dia a dia\" aparece só \"Caixa\", com \"Contas · Meu caixa · A receber · Pix · Preços\" (sem \"Preços do atendimento\"). Em \"Gestão\" aparece só \"Repasses\", com o \"Meu repasse\" que ela já tinha; não há \"Financeiro\", \"Recebíveis\" nem \"Notas fiscais\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Caixa › \"Preços\". Depois digite no endereço /clinica/financeiro/resumo, /clinica/caixa/precos-do-atendimento e /clinica/notas-fiscais",
+      "ve": "A tabela mostra só \"Item\" e \"Preço\": não há a coluna \"Custo\", nem \"Novo item\", nem \"Editar\". Os três endereços voltam ao Início, sem mensagem."
+    },
+    {
+      "lado": "P",
+      "faz": "Caixa › \"Meu caixa\" › \"Abrir caixa\": deixe \"Fundo de troco\" vazio › \"Abrir caixa\"; depois digite R$ 50,00 › \"Abrir caixa\"",
+      "ve": "Vazio, a gaveta pede \"Informe o fundo de troco (pode ser R$ 0,00).\" Com o valor, aparece \"Caixa aberto\" e a tela diz \"Seu caixa está aberto desde 10:15, com R$ 50,00 de fundo de troco\" (a hora muda)."
+    },
+    {
+      "lado": "P",
+      "faz": "Caixa › \"Contas\" › \"Nova conta\": \"Fubá · Bruna Castro\" › \"Abrir conta\" › \"Lançar itens\": \"Consulta clínica\" › \"Lançar 1 item\"",
+      "ve": "Abre a \"Conta nº 209\" (o número muda) com \"Bruna Castro · Fubá · Aberta\" e a \"Consulta clínica\" de R$ 160,00. Na gaveta de lançar não há \"Item avulso\": a recepção lança só o que está na tabela."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Desconto\": \"Desconto geral\" R$ 30,00, sem motivo › \"Aplicar desconto\"; depois \"Motivo\": Cliente antiga (guia) › \"Aplicar desconto\"",
+      "ve": "A gaveta avisa \"Você pode dar até R$ 16,00 (10% do total) sem pedir a quem cuida do financeiro.\" Sem motivo, ela pede \"Diga o motivo do desconto.\"; com motivo, a tela recusa com \"Este desconto passa do limite que a recepção pode dar. Peça a quem cuida do financeiro para aplicar.\" e \"Limite livre: 10% · este desconto: 18,75%\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Com a dona: Caixa › \"Contas\" › \"Filtrar por cliente\": Bruna Castro › a mesma conta › \"Desconto\": \"Desconto geral\" R$ 30,00, \"Motivo\": Cliente antiga (guia) › \"Aplicar desconto\". Na janela da recepção, recarregue a conta (F5)",
+      "ve": "A dona aplica sem recusa: aparece \"Desconto aplicado\". Nas duas janelas, a conta mostra \"Desconto: Cliente antiga (guia)\", \"Descontos\" - R$ 30,00 e \"Total\" R$ 130,00."
+    },
+    {
+      "lado": "P",
+      "faz": "Com a recepção: \"Receber R$ 130,00\": \"Quanto o cliente paga agora\" R$ 44,00, \"Como\": \"Convênio\" › \"Receber R$ 44,00\"",
+      "ve": "O campo \"Convênio\" traz \"PetPlano\", só com o nome. O resultado diz \"Pagamento registrado\", \"Convênio · R$ 44,00\" e \"Ainda falta R$ 86,00\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Receber o resto\": \"Como\": \"Dinheiro\", \"Valor entregue pelo cliente (opcional)\": R$ 100,00 › \"Receber R$ 86,00\" › \"Concluir\" › \"Fechar a conta\" › \"Fechar a conta\"",
+      "ve": "A gaveta mostra \"Troco\" R$ 14,00 e o resultado diz \"Devolva de troco R$ 14,00\" e \"Conta paga\". O fechamento avisa \"Conta paga por inteiro (R$ 130,00). É só fechar.\" e termina com \"Conta fechada\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Na conta fechada, procure \"Cancelar a conta\" e o \"Estornar\" dos pagamentos. Compare com a mesma conta na janela da dona, sem clicar",
+      "ve": "Para a recepção, a conta diz \"A conta não está mais aberta: os itens são só para consulta.\" e não tem \"Cancelar a conta\" nem \"Estornar\". A dona vê os dois e o quadro \"Nota fiscal\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Com a recepção: Caixa › \"A receber\"; depois \"Cliente\": Bruna Castro",
+      "ve": "Antes do cliente, a tela mostra \"Escolha o cliente\" e não tem os filtros \"Tipo da parcela\" nem \"Período do vencimento\". Com a Bruna, a parcela do convênio vem com R$ 44,00 e \"Parcela 1 de 1 · Conta nº 209 · vence em\" daqui a 30 dias, sem \"Baixar\"; as do crediário têm \"Baixar\" e \"Pix\", sem \"Prorrogar\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Caixa › \"Meu caixa\" › \"Fechar caixa\": \"Dinheiro contado\" R$ 136,00 › \"Fechar caixa\"",
+      "ve": "Antes de fechar, \"O que entrou no seu caixa\" lista \"Convênio\" com R$ 44,00 e \"Dinheiro\" com \"O valor aparece ao fechar\". Ao fechar, aparece \"O caixa bateu\", com \"Esperado\" R$ 136,00 e \"Diferença\" R$ 0,00."
+    },
+    {
+      "lado": "P",
+      "faz": "Com a dona: \"Definir funções\" da Enfermagem QA Vacina: desmarque \"Recepção\", marque \"Financeiro\" › \"Salvar funções\". Na janela da recepção, recarregue (F5) e abra \"Financeiro\" no menu do alto",
+      "ve": "\"Caixa\" ganha \"Preços do atendimento\" e a \"Gestão\" mostra \"Financeiro\", \"Repasses\", \"Recebíveis\" e \"Notas fiscais\". O papel Financeiro vê a gestão e também o caixa; em \"Repasses\" ficam \"Fechamentos · Regras\", sem \"Meu repasse\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Com a dona: \"Definir funções\": desmarque \"Financeiro\", marque \"Enfermagem\" › \"Salvar funções\". Não pule este passo",
+      "ve": "Na linha volta \"Enfermagem\". Os outros fluxos contam com a conta no papel de antes."
+    }
+  ],
+  "naoEBug": [
+    "Em \"Gestão\", a recepção vê \"Repasses\" só com \"Meu repasse\": o papel Recepção, como a Enfermagem, vê o próprio repasse. Os fechamentos e as regras continuam fora.",
+    "O endereço de uma tela que a pessoa não pode abrir volta ao Início sem mensagem: para ela, a tela não existe.",
+    "O desconto acima de 10% não gera pedido no sistema: a tela manda pedir a quem cuida do financeiro, que aplica na mesma conta. Depois disso, a recepção mexe na conta sem nova recusa até o valor que a dona autorizou.",
+    "Desconto de exatamente 10% passa (R$ 16,00 em R$ 160,00): a recusa vale só acima disso.",
+    "No \"Receber\", o convênio aparece só com o nome também para a dona. O prazo e a taxa ficam na configuração; o líquido aparece só para a gestão, no \"A receber\" (\"Líquido R$ 41,80 (taxa R$ 2,20)\" na janela da dona, que também vê \"Prorrogar\").",
+    "Na conta fechada, \"Cancelar a conta\" e \"Estornar\" somem para a recepção sem aviso: corrigir conta fechada é de quem cuida do financeiro.",
+    "\"Meu caixa\" lista o convênio junto com o dinheiro: a tela mostra tudo o que a pessoa recebeu com o caixa aberto. Só o dinheiro entra no \"Esperado\".",
+    "No \"Fechar caixa\", o valor esperado só aparece depois do contado: é a contagem cega, de propósito."
+  ],
+  "conhecido": [
+    "A API de dev leva de 2 a 5 segundos por gravação. Espere a tela responder antes do próximo clique."
+  ],
+  "naoConferido": [],
+  "obs": "O papel Financeiro também abre o caixa: ele não fica só na gestão. Se a ideia era separar quem recebe de quem confere, isso é para decidir. A dica do papel Recepção na Equipe ainda fala só de agenda, fila e cadastro: não cita o caixa."
+}

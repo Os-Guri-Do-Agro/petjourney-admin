@@ -1,0 +1,90 @@
+{
+  "id": "F02",
+  "titulo": "Plano de contas e convênios",
+  "sub": "A dona organiza as categorias do resultado: nova, subcategoria, a do sistema com cadeado e a que já foi usada. Depois cadastra um convênio com prazo e glosa e o desativa.",
+  "contas": "Portal: portal-demo",
+  "antes": "Pode rodar logo depois do F01. O plano de contas tem as 27 categorias da casa, as do sistema com cadeado. O convênio \"PetPlano\" paga em 30 dias, com glosa de 5%: os fluxos do balcão contam com ele assim, então não o edite. Os dados novos levam \"(guia)\" e terminam desativados; o fornecedor do passo 7 é apagado no passo 10.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Financeiro › Financeiro › \"Caixa e banco\" › \"Configurar o financeiro\" › aba \"Plano de contas\"",
+      "ve": "Seis caixas, cada uma com \"Adicionar\": \"Receitas\", \"Custos\", \"Despesas fixas\", \"Despesas variáveis\", \"Impostos\" e \"Fora do resultado\". As categorias do sistema têm um cadeado (com o mouse em cima: \"Categoria do sistema: muda o nome, mas não o grupo, e não se desativa.\"); toda linha tem \"Editar\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Em \"Despesas fixas\", \"Editar\" em \"Aluguel\": \"Nome\": Aluguel da sede › \"Salvar\". Depois \"Editar\" de novo: \"Nome\": Aluguel › \"Salvar\"",
+      "ve": "A gaveta \"Editar categoria\" trava o grupo com \"O grupo de uma categoria do sistema não muda.\" e não tem a parte \"Situação\". \"Categoria salva\" duas vezes; a linha volta a \"Aluguel\", com o cadeado."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Nova categoria\" › \"Criar categoria\" em branco. Depois \"Nome\": Material de limpeza (guia); \"Grupo no resultado (DRE)\": Despesas variáveis; \"Subcategoria de\": \"Nenhuma: é uma categoria principal\" › \"Criar categoria\"",
+      "ve": "A tela recusa com \"Escreva o nome.\" e \"Escolha o grupo.\" Com o grupo escolhido, a dica vira \"O que sobe e desce com o movimento: taxas de cartão, material, quebra de caixa.\" Depois, \"Categoria criada\" e a linha nova em \"Despesas variáveis\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Em \"Despesas variáveis\", \"Adicionar\": \"Nome\": Produtos de limpeza (guia); \"Subcategoria de\": Material de limpeza (guia) › \"Criar categoria\"",
+      "ve": "O grupo já vem em \"Despesas variáveis\". Com a categoria principal escolhida, o título vira \"Nova subcategoria\"; a dica diz \"Um nível só: a subcategoria fica dentro de uma categoria principal do mesmo grupo.\" \"Categoria criada\": a linha aparece recuada, embaixo de \"Material de limpeza (guia)\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Em \"Despesas variáveis\", \"Adicionar\": \"Nome\": Material de limpeza (guia), como categoria principal › \"Criar categoria\" › \"Cancelar\"",
+      "ve": "Embaixo do nome, a tela recusa com \"Já existe uma categoria com este nome neste grupo do plano de contas.\""
+    },
+    {
+      "lado": "P",
+      "faz": "\"Editar\" em \"Material de limpeza (guia)\" e olhe a parte \"Situação\" › \"Cancelar\"",
+      "ve": "O grupo e a \"Subcategoria de\" ficam presos: \"Tem subcategorias: o grupo não muda.\" e \"Tem subcategorias: continua como categoria principal.\" O \"Desativar\" está apagado, com \"Desative as subcategorias antes de desativar esta.\""
+    },
+    {
+      "lado": "P",
+      "faz": "Financeiro › Financeiro › \"Fornecedores\" › \"Novo fornecedor\": \"Nome\": Limpeza Brilho (guia); \"Categoria sugerida\": Produtos de limpeza (guia) › \"Cadastrar\"",
+      "ve": "Embaixo da categoria, \"A conta a pagar deste fornecedor já começa com ela.\" Aviso \"Fornecedor cadastrado\". A partir daqui, \"Produtos de limpeza (guia)\" conta como usada."
+    },
+    {
+      "lado": "P",
+      "faz": "Financeiro › Financeiro › \"Caixa e banco\" › \"Configurar o financeiro\" › \"Plano de contas\" › \"Editar\" em \"Produtos de limpeza (guia)\": \"Grupo no resultado (DRE)\": Despesas fixas › \"Salvar\"",
+      "ve": "A \"Subcategoria de\" volta sozinha a \"Nenhuma: é uma categoria principal\". A tela recusa com \"Esta categoria não pode ser usada nem alterada assim. Confira o grupo, se ela está ativa e se tem subcategorias.\", a dica \"Esta categoria já foi usada: trocar o grupo mudaria o resultado dos meses passados. Crie outra no grupo novo.\" e o botão \"Criar outra em Despesas fixas\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Criar outra em Despesas fixas\" › \"Criar categoria\"",
+      "ve": "A gaveta vira \"Nova categoria\", com o mesmo nome e o grupo \"Despesas fixas\". \"Categoria criada\": \"Produtos de limpeza (guia)\" aparece em \"Despesas fixas\" e continua em \"Despesas variáveis\", embaixo de \"Material de limpeza (guia)\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Financeiro › Financeiro › \"Fornecedores\" › \"Editar\" em \"Limpeza Brilho (guia)\" › \"Apagar\"",
+      "ve": "Aviso \"Fornecedor apagado\"; a linha sai da lista. Ele não tem conta lançada, por isso pode ser apagado."
+    },
+    {
+      "lado": "P",
+      "faz": "No \"Plano de contas\", \"Editar\" › \"Desativar\", nesta ordem: \"Produtos de limpeza (guia)\" de \"Despesas variáveis\", \"Material de limpeza (guia)\" e \"Produtos de limpeza (guia)\" de \"Despesas fixas\"",
+      "ve": "A gaveta explica \"Desativada, não aparece para escolher nas contas novas; o que já foi lançado continua nela.\" \"Categoria desativada\" três vezes; as linhas vão para o fim do grupo, apagadas, com o selo \"Desativada\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Aba \"Convênios\" › \"Novo convênio\": \"Nome\": PetPlano; \"CNPJ (opcional)\": 12.345.678/0001-90; apague o \"Paga em\" › \"Cadastrar convênio\"",
+      "ve": "Na lista, o \"PetPlano\" diz \"Paga em 30 dias · glosa prevista de 5,00% · CNPJ 11.222.333/0001-81 · (11) 4000-1234\". A gaveta recusa com \"Este CNPJ não confere. Confira os 14 números.\" e \"O prazo vai de 0 a 180 dias e a glosa, de 0% a 100%.\""
+    },
+    {
+      "lado": "P",
+      "faz": "\"CNPJ (opcional)\": 12.345.678/0001-95; \"Paga em\": 30 › \"Cadastrar convênio\". Depois \"Nome\": Plano Bicho Bem (guia); \"Paga em\": 45; \"Glosa prevista\": 3,5; \"Contato do convênio (opcional)\": contato@bichobem.com.br › \"Cadastrar convênio\"",
+      "ve": "Primeiro, embaixo do nome: \"Já existe um convênio com este nome.\" Depois, \"Convênio cadastrado\" e a linha \"Paga em 45 dias · glosa prevista de 3,50% · CNPJ 12.345.678/0001-95 · contato@bichobem.com.br\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Editar\" em \"Plano Bicho Bem (guia)\": \"Paga em\": 0; \"Glosa prevista\": 0; desligue \"Ativo\" › \"Salvar\"",
+      "ve": "A gaveta \"Editar o convênio\" avisa \"Prazo e glosa novos valem para os recebimentos de agora em diante.\" e \"Desativado, sai da lista do balcão; o que ele já deve segue na agenda de recebíveis.\" \"Convênio salvo\"; a linha ganha o selo \"Desativado\" e diz \"Paga no mesmo dia · sem glosa prevista\"."
+    }
+  ],
+  "naoEBug": [
+    "Categoria não se apaga: a que não serve mais se desativa; o que já foi lançado continua nela.",
+    "A categoria já usada não troca de grupo, porque mudaria o resultado dos meses passados. \"Criar outra\" faz uma nova no grupo pedido; a antiga fica onde estava.",
+    "Ser a categoria sugerida de um fornecedor já conta como uso, mesmo sem nenhuma conta lançada.",
+    "Convênio não se apaga: desativado, sai da lista do balcão; o que ele deve continua na agenda de recebíveis."
+  ],
+  "conhecido": [
+    "A API de dev leva de 2 a 5 segundos por gravação. Espere a tela responder."
+  ],
+  "naoConferido": [],
+  "obs": "Na recusa do passo 8, a frase de cima é a geral das categorias; o motivo de verdade está na dica logo abaixo. O CNPJ do convênio aceita só números: o CNPJ novo, com letras, que o fornecedor e a nota fiscal aceitam, não entra aqui."
+}

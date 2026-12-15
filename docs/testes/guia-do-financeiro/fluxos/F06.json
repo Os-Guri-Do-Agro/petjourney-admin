@@ -1,0 +1,70 @@
+{
+  "id": "F06",
+  "titulo": "Meu caixa: fechar o caixa antigo, abrir o de hoje, retirar e reforçar",
+  "sub": "A recepção fecha o caixa esquecido aberto desde 04/12 com a contagem cega, abre o de hoje com o fundo de troco, reforça a gaveta com dinheiro do cofre e retira para o banco; a tela recusa o que não pode sair da gaveta.",
+  "contas": "Portal: portal-demo",
+  "antes": "A Portal Demo tem um caixa aberto desde 04/12 na gaveta \"Caixa\", com R$ 50,00 de fundo de troco e R$ 614,00 em dinheiro esperados (lido em 15/12). Se alguém recebeu em dinheiro nesse caixa depois de 15/12, o esperado sobe na mesma medida: some ao R$ 614,00 o que entrou. Não depende de outro fluxo. O caixa de hoje que este fluxo abre é usado no F08, no F09 e no F13.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Financeiro › Caixa › \"Meu caixa\"",
+      "ve": "\"Seu caixa está aberto desde 08:30, com R$ 50,00 de fundo de troco\" (a hora muda; o dia 04/12 não aparece). No alto, \"Reforçar a gaveta\", \"Retirar da gaveta\" e \"Fechar caixa\". Em \"O que entrou no seu caixa\": \"Fundo de troco R$ 50,00\" e, na linha do Dinheiro, só a quantidade (\"12 lançamentos\", o número muda) com \"O valor aparece ao fechar\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Fechar caixa\" › \"Fechar caixa\" com \"Dinheiro contado\" em branco",
+      "ve": "A gaveta \"Fechar caixa\" diz \"Conte todo o dinheiro da gaveta, com o fundo de troco, e digite o total.\" e \"Contagem cega: o valor esperado aparece só depois que você fecha com o contado.\". Nenhum valor esperado à vista. A tela recusa com \"Digite o dinheiro contado.\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Dinheiro contado\": R$ 600,00; \"Observação\": \"Caixa antigo contado no guia\" › \"Fechar caixa\"",
+      "ve": "\"Faltaram R$ 14,00 no caixa\"; \"Contado R$ 600,00\", \"Esperado R$ 614,00\" e \"Diferença -R$ 14,00\"; \"O caixa está fechado. A diferença entra no livro como quebra de caixa e quem cuida do financeiro confere.\" e o botão \"Concluir\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Concluir\"",
+      "ve": "O resumo vira \"Seu caixa está fechado: abra com o fundo de troco para receber em dinheiro\". Aparecem \"Caixa fechado às 10:05\" (a hora muda) com o selo \"R$ 14,00 a menos\" e \"Ver a sessão\"; embaixo, \"Seu caixa está fechado\", \"Dinheiro no balcão só entra com o caixa aberto. Cada pessoa abre o próprio caixa.\" e o guia \"O caixa do dia\" com \"Abra com o fundo de troco\", \"Receba as contas\" e \"Feche contando\". No alto, só \"Abrir caixa\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Abrir caixa\" › \"Abrir caixa\" com \"Fundo de troco\" em branco",
+      "ve": "A gaveta \"Abrir caixa\" diz \"Conte o dinheiro que está na gaveta antes de começar a receber.\" e \"O fundo de troco fica fora das receitas: é o dinheiro que já estava na gaveta.\". A tela recusa com \"Informe o fundo de troco (pode ser R$ 0,00).\". O campo \"Gaveta\" só aparece quando a casa tem mais de uma gaveta."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Fundo de troco\": R$ 100,00 › \"Abrir caixa\"",
+      "ve": "Aviso \"Caixa aberto\". O resumo vira \"Seu caixa está aberto desde 10:07, com R$ 100,00 de fundo de troco\"; em \"O que entrou no seu caixa\", \"Aberto por Portal Demo às 10:07. Confira o Pix e o cartão com o extrato e a maquininha.\", \"Fundo de troco R$ 100,00\" e \"Nada entrou ainda.\"; em \"Movimentos do caixa\", \"Nenhum movimento desde a abertura.\" (as horas mudam)."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Retirar da gaveta\" › \"Retirar da gaveta\" com os campos em branco; depois \"Valor\": R$ 10,00 e \"Motivo\": \"Depósito no banco (guia)\" › \"Retirar da gaveta\"",
+      "ve": "Em branco, a tela recusa com \"Informe o valor.\" e \"Diga o motivo (pelo menos 3 letras).\"; a gaveta avisa \"O fundo de troco (R$ 100,00) fica na gaveta.\". Com R$ 10,00, a tela recusa com \"A retirada é maior do que o dinheiro que está no caixa.\" e sem botão de retirar o saldo: nada entrou neste caixa e o fundo não sai. Feche com \"Cancelar\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Reforçar a gaveta\": \"Valor\" R$ 80,00; \"Motivo\": \"Troco do cofre (guia)\"; \"De onde vem\" fica com o \"Cofre\" que já vem escolhido › \"Reforçar a gaveta\"",
+      "ve": "A gaveta diz \"Põe dinheiro na gaveta, vindo do cofre (ou outra conta), por exemplo quando falta troco.\". Aviso \"Gaveta reforçada\". Em \"Movimentos do caixa\", a linha \"Troco do cofre (guia)\" com \"Reforço (suprimento) · 10:10\" (a hora muda) e R$ 80,00."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Retirar da gaveta\": \"Valor\" R$ 100,00; \"Motivo\": \"Depósito no banco (guia)\"; \"Para onde vai\": \"Itaú PJ\" › \"Retirar da gaveta\"",
+      "ve": "A tela recusa com \"A retirada é maior do que o dinheiro que está no caixa.\" e mostra o botão \"Retirar R$ 80,00\": só sai o que entrou neste caixa (o reforço). Os R$ 100,00 de fundo ficam."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Retirar R$ 80,00\" (o \"Valor\" vira R$ 80,00); troque o \"Valor\" para R$ 30,00 › \"Retirar da gaveta\"",
+      "ve": "Aviso \"Dinheiro retirado da gaveta\". Em \"Movimentos do caixa\", no topo, \"Depósito no banco (guia)\" com \"Retirada (sangria) · 10:12\" e \"-R$ 30,00\" em vermelho; embaixo, o reforço de R$ 80,00. O caixa continua aberto, com \"Reforçar a gaveta\", \"Retirar da gaveta\" e \"Fechar caixa\" no alto."
+    }
+  ],
+  "naoEBug": [
+    "Com o caixa aberto, o dinheiro aparece só pela quantidade de lançamentos, sem a soma: é a contagem cega. O esperado e a diferença só aparecem depois de digitar o contado.",
+    "A retirada não tira o fundo de troco: com só o fundo na gaveta, a tela recusa qualquer valor. O fundo sai no fechamento, junto com a contagem.",
+    "A diferença do fechamento entra no livro como quebra de caixa (\"Falta no fechamento do caixa\"). Quem confere é o financeiro, em Financeiro › \"Sessões de caixa\"."
+  ],
+  "conhecido": [
+    "A API de dev leva de 2 a 5 segundos por gravação: espere o aviso antes do passo seguinte.",
+    "A retirada e o reforço (forma Dinheiro) não se estornam em Caixa e banco: os movimentos do guia ficam no livro."
+  ],
+  "naoConferido": [],
+  "obs": "O caixa de hoje fica aberto, com R$ 150,00 em dinheiro na gaveta (R$ 100,00 de fundo, mais R$ 80,00 do reforço, menos R$ 30,00 da retirada). O F08 e o F09 recebem em dinheiro nele e o F13 fecha no fim do dia. O resumo \"Seu caixa está aberto desde\" e os movimentos mostram só a hora: no caixa antigo, aberto dias antes, a tela não diz o dia. O reforço não confere se o cofre tem o dinheiro."
+}

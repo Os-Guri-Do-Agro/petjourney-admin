@@ -1,0 +1,81 @@
+{
+  "id": "F03",
+  "titulo": "Tabela de preços e preços do atendimento",
+  "sub": "A dona cadastra, muda e desativa itens da tabela. Depois liga um item a um tipo de atendimento e outro a uma vacina, para o preço entrar sozinho na conta, e solta os dois.",
+  "contas": "Portal: portal-demo",
+  "antes": "A tabela tem \"Consulta clínica\" (CONS, R$ 160,00, custo R$ 20,00), \"Vacina V10\", \"Vacina antirrábica\", os itens (QA) e dois de preço livre (\"valor a definir\"). Em \"Preços do atendimento\", a linha \"Consulta\" cobra a \"Consulta clínica\": os fluxos do balcão contam com isso, então não mexa nela nem na \"Vacina V10\". O \"Exame de sangue (guia)\" termina ativo: o F05 usa.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Financeiro › Caixa › \"Preços\": filtre \"Vacinas\"; volte a \"Todos\" e busque QA; depois busque zzz",
+      "ve": "Colunas \"Item\", \"Custo\" e \"Preço\"; a \"Consulta clínica\" diz \"Serviço · Código CONS\", R$ 20,00 e R$ 160,00. Em \"Todos\", sem busca, a caixa \"Serviços do hotel\" diz \"Só para consulta: o preço deles muda na casa do hotel.\" e cada linha tem \"Só leitura\". A busca QA traz os itens (QA); zzz mostra \"Nenhum item com essa busca\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Novo item\" › \"Cadastrar item\" em branco",
+      "ve": "A gaveta \"Novo item\" recusa com \"Dê um nome ao item.\" e \"Informe o preço (pode ser R$ 0,00).\""
+    },
+    {
+      "lado": "P",
+      "faz": "\"Tipo\": Procedimento; \"Nome\": Exame de sangue (guia); \"Código (opcional)\": CONS; \"Unidade (opcional)\": UN; \"Preço\": 85,00; \"Custo (opcional)\": 30,00 › \"Cadastrar item\"",
+      "ve": "Embaixo do custo, \"O custo só aparece para quem cuida dos preços e do financeiro; a recepção não vê.\" A tela recusa embaixo do código: \"Já existe um item com este código na tabela de preços. Use outro código.\""
+    },
+    {
+      "lado": "P",
+      "faz": "\"Código (opcional)\": GUIA-SANGUE › \"Cadastrar item\"",
+      "ve": "Aviso \"Item cadastrado na tabela\"; a linha \"Exame de sangue (guia)\" diz \"Procedimento · Código GUIA-SANGUE · por UN\", com custo R$ 30,00 e preço R$ 85,00."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Editar\" em \"Exame de sangue (guia)\": \"Preço\": 95,00; ligue \"Preço livre\" › \"Salvar\"",
+      "ve": "Na gaveta \"Editar item\", o \"Tipo\" não muda. O \"Preço livre\" explica \"Liga para a recepção poder mudar o valor na conta. Desligado, o preço segue a tabela.\" Aviso \"Item salvo\"; a linha passa a R$ 95,00, com o selo \"Preço livre\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Novo item\": \"Tipo\": Vacina; \"Nome\": Vacina da gripe (guia); \"Código (opcional)\": GUIA-GRIPE; \"Preço\": 110,00 › \"Cadastrar item\". Filtre \"Vacinas\"",
+      "ve": "\"Item cadastrado na tabela\"; em \"Vacinas\", a \"Vacina da gripe (guia)\" aparece com R$ 110,00, junto das outras vacinas."
+    },
+    {
+      "lado": "P",
+      "faz": "Financeiro › Caixa › \"Preços do atendimento\"",
+      "ve": "\"O preço que entra na conta sozinho quando o atendimento abre e quando a vacina é aplicada.\" e as caixas \"Tipos de atendimento\" e \"Vacinas\". A linha \"Consulta\" diz \"Entra na conta a R$ 160,00\"; as sem item dizem \"Sem preço: entra a R$ 0\" e somam no selo da caixa, como \"2 sem preço\" (o número muda)."
+    },
+    {
+      "lado": "P",
+      "faz": "Escolha um tipo de atendimento que não seja a \"Consulta\" e anote o que ele cobra hoje (o item ou \"Sem preço\"). No seletor dele, escolha \"Consulta clínica\"",
+      "ve": "A lista só tem serviços, procedimentos e itens do tipo outro, nada de vacina; a \"Consulta clínica\" traz \"Já cobra Consulta\". A tela recusa na linha com \"Este item já cobra Consulta. Solte lá primeiro.\" e o seletor volta ao que era."
+    },
+    {
+      "lado": "P",
+      "faz": "No mesmo tipo, escolha \"Exame de sangue (guia)\"",
+      "ve": "Grava na hora, sem botão de salvar: aviso \"[nome do tipo] entra na conta a R$ 95,00.\" e a linha passa a \"Entra na conta a R$ 95,00\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Na caixa \"Vacinas\", escolha uma vacina, de preferência com \"Sem preço: entra a R$ 0\" (nunca a que cobra a \"Vacina V10\"). Anote o que ela cobra hoje. No seletor dela, escolha \"Vacina da gripe (guia)\"",
+      "ve": "A lista só tem itens do tipo vacina. Aviso \"[nome da vacina] entra na conta a R$ 110,00.\"; a linha passa a \"Entra na conta a R$ 110,00\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Volte o tipo do passo 8 e a vacina do passo 10 ao que você anotou: escolha o item de antes, ou \"Soltar\" se estavam sem preço",
+      "ve": "Com \"Soltar\", o aviso \"[nome] ficou sem preço: entra a R$ 0.\" e a linha volta a \"Sem preço: entra a R$ 0\". Com o item de antes, \"[nome] entra na conta a [preço].\" A \"Consulta\" continua \"Entra na conta a R$ 160,00\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Financeiro › Caixa › \"Preços\" › \"Editar\" em \"Exame de sangue (guia)\" › \"Desativar item\"; marque \"Mostrar desativados\" › \"Editar\" › \"Reativar item\". Depois \"Editar\" em \"Vacina da gripe (guia)\" › \"Desativar item\"",
+      "ve": "A gaveta explica \"Desativado, o item não aparece para lançar na conta. As contas antigas continuam com ele.\" \"Item desativado\": o exame some e volta com \"Mostrar desativados\", com o selo \"Desativado\"; depois, \"Item reativado\". A vacina da gripe termina desativada."
+    }
+  ],
+  "naoEBug": [
+    "Escolher o item em \"Preços do atendimento\" grava na hora, sem botão de salvar: o aviso confirma.",
+    "Um item cobra um tipo de atendimento ou uma vacina só. Para mudar o item de lugar, solte primeiro onde ele está.",
+    "O tipo do item não muda depois de cadastrado. Errou o tipo? Desative e cadastre outro.",
+    "Os serviços do hotel aparecem na tabela só para consulta: o preço deles muda na casa do hotel.",
+    "Desativar não apaga: as contas antigas continuam com o item."
+  ],
+  "conhecido": [
+    "A API de dev leva de 2 a 5 segundos por gravação. Espere a tela responder."
+  ],
+  "naoConferido": [],
+  "obs": "No fim, o \"Exame de sangue (guia)\" fica ativo, sem ligação, com preço livre de R$ 95,00: o F05 cria regras de repasse sobre ele. Os nomes dos tipos de atendimento e das vacinas são os da casa: troque [nome] pelo que a linha mostra."
+}

@@ -1,0 +1,74 @@
+{
+  "id": "F15",
+  "titulo": "O resumo do dia do financeiro",
+  "sub": "A dona abre o dia do financeiro em uma tela só: a receita, o recebido por forma, o movimento do livro e o que pede atenção agora; troca o dia e segue cada atalho até a tela certa.",
+  "contas": "Portal: portal-demo · Portal: qa-vacina-enfermagem",
+  "antes": "Os fluxos do balcão (F06 a F14) já rodaram hoje: há contas fechadas e recebimentos em dinheiro, cartão e Pix com o dia de hoje. O caixa da Portal Demo foi fechado e conferido no F13; o F16 abre outro. Entre com portal-demo.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Financeiro › \"Financeiro\" › \"Resumo do dia\"",
+      "ve": "O subtítulo \"O dia do financeiro sem abrir cada tela: o que entrou, o que saiu e o que pede atenção.\" e, na barra do dia, o dia de hoje por extenso com a inicial maiúscula (por exemplo \"Terça-feira, 15 de dezembro de 2026\"; a data muda). O botão \"Próximo dia\" (a seta para a direita) está desligado e o botão \"Hoje\" não aparece."
+    },
+    {
+      "lado": "P",
+      "faz": "Olhe o bloco \"Receita do dia\"",
+      "ve": "A dica \"O total das contas fechadas no dia.\", o valor grande e embaixo \"4 contas fechadas · ticket médio R$ 155,00\" (os números mudam). O total é a soma das contas que os fluxos do balcão fecharam hoje; a conta ainda aberta não entra."
+    },
+    {
+      "lado": "P",
+      "faz": "Olhe o bloco \"Recebido por forma\"",
+      "ve": "A dica \"Os pagamentos do dia, já sem os estornos.\" e uma linha por forma usada hoje (\"Dinheiro\", \"Pix\", \"Cartão de débito\", \"Cartão de crédito\"), cada uma com \"2 lançamentos\" (o número muda), do maior valor para o menor. A última linha é \"Total recebido\". Um recebimento estornado hoje no balcão não entra na soma."
+    },
+    {
+      "lado": "P",
+      "faz": "Olhe o bloco \"Movimento do dia\"",
+      "ve": "A dica \"Entradas e saídas do livro, de todas as contas da clínica.\" e as linhas \"Entradas\", \"Saídas\" (escrita com o sinal, por exemplo \"- R$ 40,00\") e \"Saldo do dia\", que é a entrada menos a saída."
+    },
+    {
+      "lado": "P",
+      "faz": "Olhe o bloco \"Agora\"",
+      "ve": "A dica \"Não muda com o dia escolhido: é como está neste momento.\" e quatro linhas: \"52 contas abertas\" com \"O que falta receber delas\" e o valor; \"Crediário que vence hoje\" com \"Parcelas com vencimento hoje\"; \"Crediário em atraso\" com \"O que já venceu e não foi pago\" (o valor fica vermelho se passar de zero); \"Caixas\" com \"Abertos agora: 0 · esperando conferência: 0\". Com caixa fechado à espera da conferência, aparece o selo \"1 para conferir\". Os números mudam."
+    },
+    {
+      "lado": "P",
+      "faz": "Clique em \"Dia anterior\" (a seta para a esquerda). Anote antes o valor da linha \"Crediário que vence hoje\"",
+      "ve": "A barra mostra ontem por extenso, o botão \"Hoje\" aparece e o \"Próximo dia\" volta a funcionar. \"Receita do dia\", \"Recebido por forma\" e \"Movimento do dia\" mudam para os números de ontem. O bloco \"Agora\" fica igual, linha por linha."
+    },
+    {
+      "lado": "P",
+      "faz": "No calendário da barra, tente escolher amanhã. Depois escolha um domingo de três meses atrás, sem movimento",
+      "ve": "Os dias depois de hoje ficam apagados e não se escolhem. No domingo sem movimento: \"Nenhuma conta fechada\" e R$ 0,00 na receita, sem o ticket médio; \"Nenhum pagamento neste dia.\" no recebido; \"Entradas\", \"Saídas\" e \"Saldo do dia\" em R$ 0,00."
+    },
+    {
+      "lado": "P",
+      "faz": "Clique em \"Hoje\"",
+      "ve": "Os números de hoje voltam, o botão \"Hoje\" some e o \"Próximo dia\" fica desligado de novo."
+    },
+    {
+      "lado": "P",
+      "faz": "No bloco \"Agora\", clique na linha das contas abertas. Volte ao resumo e clique em \"Crediário que vence hoje\"; volte e clique em \"Crediário em atraso\"; volte e clique em \"Caixas\"",
+      "ve": "As contas abertas levam a Financeiro › \"Caixa\" › \"Contas\". As duas linhas do crediário levam a \"Caixa\" › \"A receber\". \"Caixas\" leva a \"Financeiro\" › \"Sessões de caixa\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Saia e entre com qa-vacina-enfermagem. Abra o espaço Financeiro no menu do alto e depois digite no endereço /clinica/financeiro/resumo",
+      "ve": "O destino \"Financeiro\" não aparece no menu, nem o \"Caixa\" (o papel Enfermagem não lê o financeiro nem opera o caixa; só o \"Meu repasse\" pode aparecer, pelo repasse próprio). O endereço volta para a tela inicial, sem mensagem de erro."
+    },
+    {
+      "lado": "P",
+      "faz": "Saia e entre de novo com portal-demo",
+      "ve": "O destino \"Financeiro\" volta ao menu, com as abas \"Resumo do dia\", \"A pagar\", \"Recorrentes\", \"Caixa e banco\", \"Sessões de caixa\", \"Fornecedores\" e \"Relatórios\"."
+    }
+  ],
+  "naoEBug": [
+    "A receita conta só as contas fechadas no dia: uma conta paga em parte e ainda aberta entra no \"Recebido por forma\", mas não na \"Receita do dia\". Por isso os dois totais podem ser diferentes.",
+    "A transferência entre contas entra no \"Movimento do dia\" dos dois lados: a saída de uma conta e a entrada na outra. O \"Saldo do dia\" não muda com ela.",
+    "Quem não tem a permissão volta para a tela inicial sem aviso. É o mesmo comportamento das outras telas do portal."
+  ],
+  "conhecido": [
+    "A API de desenvolvimento leva de 2 a 5 segundos para responder. Ao trocar o dia, os blocos ficam esmaecidos até os números novos chegarem."
+  ],
+  "naoConferido": [],
+  "obs": "Ao voltar um dia no passo 6, confira se \"Crediário que vence hoje\" mudou. A tela promete que o bloco \"Agora\" não muda com o dia escolhido; se o valor mudar, ou se ele somar parcelas de cartão ou de convênio além do crediário, anote como defeito. O número de contas abertas é alto porque o hotel de demonstração deixa muitas contas abertas."
+}

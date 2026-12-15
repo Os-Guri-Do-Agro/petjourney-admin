@@ -1,0 +1,91 @@
+{
+  "id": "F01",
+  "titulo": "Contas da casa, maquininha e chaves Pix",
+  "sub": "A dona cadastra um banco, uma maquininha com as taxas e uma chave Pix. Cada recusa aparece com a mensagem da tela; o que é só do dono não aparece para a equipe.",
+  "contas": "Portal: portal-demo (dona) e qa-vacina-enfermagem (com a função Financeiro, em uma janela anônima)",
+  "antes": "É o primeiro fluxo do guia. A casa tem as contas \"Caixa\" (a gaveta), \"Cofre\", \"Itaú PJ\", \"Conta bancária\", \"Bradesco (QA)\" e \"Banco QA 48\", a maquininha \"Stone balcão\" e as chaves Pix pix@clinicademo.com e +5511987654321. Os fluxos do balcão usam a \"Stone balcão\" e a chave Pix padrão: não mexa na Stone e devolva a padrão no passo 12. Tudo o que este fluxo cria leva \"(guia)\".",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Financeiro › Financeiro › \"Caixa e banco\"",
+      "ve": "No alto, \"Configurar o financeiro\", \"Transferir\" e \"Nova conta\". A caixa \"Saldos\" diz \"O saldo de cada conta ao fim de 15/12/2026.\" (a data é a de hoje); a conta padrão de cada tipo tem o selo \"Padrão\". A linha \"Caixa\" (\"Gaveta do balcão\") tem só \"Ver extrato\"; a dica embaixo começa com \"A gaveta só muda pelo caixa (abrir, retirar, reforçar e fechar).\""
+    },
+    {
+      "lado": "P",
+      "faz": "\"Nova conta\": \"Banco (opcional)\" › \"Outro banco (pelo código)\"; \"Código do banco\": 34; \"Nome da conta\" em branco › \"Cadastrar conta\"",
+      "ve": "A gaveta \"Nova conta\" abre com o \"Tipo\" em \"Banco\" e a dica \"Conta no banco, onde cai o Pix, a transferência e o cartão.\" A tela recusa com \"O código do banco tem 3 números (ex.: 341).\" e \"Dê um nome à conta.\""
+    },
+    {
+      "lado": "P",
+      "faz": "\"Banco (opcional)\": busque Santander e escolha \"033 · Santander\"; \"Nome da conta\": troque \"Santander\" por Santander (guia); \"Agência (opcional)\": 1234; \"Número da conta (opcional)\": 56789-0; deixe \"Padrão do tipo\" desligado › \"Cadastrar conta\"",
+      "ve": "Ao escolher o banco, o nome se preenche com \"Santander\". Aviso \"Conta cadastrada\"; a linha \"Santander (guia)\" diz \"Banco · 033 · Santander · Ag. 1234 · Conta 56789-0\", com saldo de R$ 0,00 e o botão \"Informar saldo inicial\". A linha não tem editar nem desativar."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Configurar o financeiro\" › aba \"Maquininhas\" › \"Nova maquininha\" › \"Cadastrar maquininha\" com tudo em branco. Depois \"Nome\": Stone balcão; \"Empresa da maquininha\": Stone › \"Cadastrar maquininha\"",
+      "ve": "A tela \"Configuração do financeiro\" mostra a \"Stone balcão\" com \"Débito\" 1,99% D+1, \"Crédito à vista\" 3,19% D+30 e \"Parcelado de 2 a 6 vezes\" 4,99% D+30. A gaveta recusa com \"Dê um nome à maquininha.\" e \"Escolha a empresa da maquininha.\"; depois, embaixo do nome: \"Já existe um cadastro com este nome no financeiro da clínica. Use outro nome.\""
+    },
+    {
+      "lado": "P",
+      "faz": "\"Nome\": Cielo (guia); \"Empresa da maquininha\": Cielo; \"Conta\": Santander (guia); \"Antecipação automática\" desligada › \"Cadastrar maquininha\"",
+      "ve": "Embaixo da conta, \"O valor das vendas, já sem a taxa, cai nesta conta.\" Aviso \"Maquininha cadastrada\"; o cartão \"Cielo (guia)\" diz \"Cielo · Cai em Santander (guia)\" e \"Sem taxas ainda\"."
+    },
+    {
+      "lado": "P",
+      "faz": "No cartão \"Cielo (guia)\", \"Nova taxa\": \"Como o cliente paga\" \"Débito\" e \"Taxa\" em branco › \"Cadastrar taxa\"; depois \"Taxa\": 1,50 › \"Cadastrar taxa\". Repita \"Nova taxa\" com \"Parcelado\", \"De\" 2, \"Até\" 12 e \"Taxa\" 4,20",
+      "ve": "A gaveta \"Nova taxa\" mostra \"Maquininha Cielo (guia)\" e o prazo já em D+1; no \"Parcelado\" ele passa sozinho a D+30. Sem a taxa, a tela recusa com \"Informe a taxa e o prazo.\" Depois, \"Taxa cadastrada\" duas vezes e a grade com \"Débito\" 1,50% D+1 e \"Parcelado de 2 a 12 vezes\" 4,20% D+30."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Nova taxa\": \"Parcelado\", \"De\" 8, \"Até\" 4, \"Taxa\" 4,00 › \"Cadastrar taxa\". Depois \"De\" 6 e \"Até\" 10 › \"Cadastrar taxa\"",
+      "ve": "Primeiro, \"A faixa vai de 2 a 24 vezes, com o “de” menor ou igual ao “até”.\" Depois, a faixa cruza a de 2 a 12: \"Já existe uma taxa desta maquininha para a mesma bandeira e parcelas. Edite a taxa que já existe.\" e o botão \"Abrir a taxa que já existe (Parcelado de 2 a 12 vezes)\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Abrir a taxa que já existe (Parcelado de 2 a 12 vezes)\" › \"Taxa\": 3,90 › \"Salvar\". Depois, a lixeira da linha \"Débito\" › \"Remover taxa\"",
+      "ve": "A gaveta vira \"Editar taxa\" com a faixa de 2 a 12, sem mudar a forma de pagamento nem a bandeira. \"Taxa salva\" e a linha passa a 3,90%. A pergunta \"Remover a taxa?\" diz \"A taxa “Débito” sai da Cielo (guia). As vendas já feitas continuam com a taxa da hora; as novas deixam de usar esta.\"; depois, \"Taxa removida\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Editar\" no cartão \"Cielo (guia)\" › desligue \"Maquininha ativa\" › \"Salvar\"",
+      "ve": "A gaveta \"Editar maquininha\" explica \"Desligada, a maquininha some do pagamento no balcão. O que já foi vendido continua na agenda de recebíveis.\" Aviso \"Maquininha salva\"; o cartão ganha o selo \"Desativada\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Aba \"Chaves Pix\": anote qual chave tem o selo \"Padrão\". \"Nova chave Pix\": \"Tipo\" \"Celular\"; \"Chave\": +551140001234; \"Nome do recebedor\": Clínica Veterinária e Hotel Demo; \"Cidade\": Campo Grande › \"Cadastrar chave\". Depois troque o nome por Clínica Demo (guia) › \"Cadastrar chave\"",
+      "ve": "Embaixo do nome, a prévia \"CLINICA VETERINARIA E HOTEL DEMO\" e \"32/25\" em vermelho: a gaveta não grava. Com o nome novo, \"CLINICA DEMO GUIA\" e \"17/25\"; a cidade vira \"CAMPO GRANDE\" e \"12/15\". A tela recusa o fixo embaixo da chave: \"Este número é de telefone fixo. A chave Pix de celular precisa de um celular com +55 e DDD.\""
+    },
+    {
+      "lado": "P",
+      "faz": "\"Tipo\": \"E-mail\"; \"Chave\": guia@clinicademo.com; \"Conta onde o Pix cai\": Santander (guia); \"Chave padrão\" desligada › \"Cadastrar chave\". Abra o sino. Depois \"Nova chave Pix\" de novo, com a mesma chave, o mesmo nome e a mesma cidade › \"Cadastrar chave\"",
+      "ve": "Aviso \"Chave Pix cadastrada\"; a linha diz \"E-mail · CLINICA DEMO (GUIA) · CAMPO GRANDE · Cai em Santander (guia)\". Compare com a prévia: lá o nome saiu sem os parênteses. No sino, \"Chave Pix nova na clínica\". Na segunda vez, a tela recusa com \"Esta chave Pix já está cadastrada na clínica. Se ela estiver desativada, reative a que já existe.\" e o botão \"Abrir a chave que já existe\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Na linha guia@clinicademo.com, \"Usar como padrão\". Depois \"Usar como padrão\" na chave que você anotou. Por fim, \"Editar\" na guia@clinicademo.com › \"Desativar chave\"",
+      "ve": "\"Chave padrão trocada\" duas vezes: o selo \"Padrão\" vai e volta; o sino ganha \"A chave Pix padrão da clínica mudou\". A gaveta explica \"Desativada, a chave sai das cobranças novas. Se era a padrão, a ativa mais recente assume.\"; aviso \"Chave desativada\" e o selo \"Desativada\" na linha."
+    },
+    {
+      "lado": "P",
+      "faz": "Com a dona: Portal › \"Equipe\" › aba \"Pessoas\": na linha da \"Enfermagem QA Vacina\", botão de três pontos › \"Definir funções\": marque \"Financeiro\" e mantenha \"Enfermagem\" › \"Salvar funções\". Em uma janela anônima, entre como qa-vacina-enfermagem › Financeiro › Financeiro › \"Caixa e banco\" › \"Configurar o financeiro\" › \"Chaves Pix\"",
+      "ve": "\"Funções salvas\". Para ela não existe \"Nova chave Pix\"; a dica diz \"Cadastrar chave e trocar a padrão é só do dono. Você muda nome, cidade e conta das chaves que não são a padrão.\" A chave padrão não tem \"Editar\" nem \"Usar como padrão\"; nas outras, \"Editar\" abre sem a parte \"Situação\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Com a dona: \"Definir funções\" da Enfermagem QA Vacina: desmarque \"Financeiro\" e deixe só \"Enfermagem\" › \"Salvar funções\". Não pule este passo",
+      "ve": "\"Funções salvas\"; na linha dela volta só \"Enfermagem\". Os outros fluxos contam com a conta no papel de antes."
+    }
+  ],
+  "naoEBug": [
+    "Conta da casa não se edita nem se desativa: a tela só cadastra. Por isso o \"Padrão do tipo\" fica desligado no passo 3: ligado, o Santander (guia) tiraria o posto da conta padrão, sem volta pela tela.",
+    "A gaveta (\"Caixa\") não tem \"Ajustar saldo\" nem \"Informar saldo inicial\": ela só muda pelo caixa.",
+    "Mudar ou remover uma taxa vale só para as vendas novas: cada venda guarda a taxa da hora em que foi feita.",
+    "Chave Pix não se apaga. A chave e o tipo não mudam depois de cadastrados: errou, desative e cadastre outra.",
+    "A dona também recebe no sino o aviso das chaves Pix que ela mesma mudou: o aviso vai para todo dono e gestor."
+  ],
+  "conhecido": [
+    "A API de dev leva de 2 a 5 segundos por gravação. Espere a tela responder."
+  ],
+  "naoConferido": [],
+  "obs": "A configuração do financeiro abre só pelo botão \"Configurar o financeiro\" de \"Caixa e banco\" (e pelos atalhos do recebimento e da agenda de recebíveis); o plano fala de um botão também no Caixa, que a tela não tem. No fim ficam na casa a conta \"Santander (guia)\" (conta não se desativa), a maquininha \"Cielo (guia)\" e a chave guia@clinicademo.com, as duas desativadas."
+}

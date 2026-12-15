@@ -1,0 +1,86 @@
+{
+  "id": "F20",
+  "titulo": "Relatórios: resultado e fluxo de caixa",
+  "sub": "O resultado mês a mês pela competência e o fluxo de caixa com o saldo projetado mostram o que o balcão e o a pagar lançaram hoje, com os atalhos, o outro período e os tetos de cada um.",
+  "contas": "Portal: portal-demo",
+  "antes": "Depende do balcão (F06 a F13) e da gestão (F15 a F19) de hoje: as contas da Fubá recebidas em dinheiro, no débito da \"Stone balcão\" e no Pix; as contas a pagar lançadas. Este fluxo só lê: nada aqui grava dado.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Financeiro › Financeiro › \"Relatórios\"",
+      "ve": "Abre em \"Resultado\", com \"3 meses\" marcado. O título é \"Resultado de outubro de 2026 a dezembro de 2026\" (os meses mudam) e o destaque \"Resultado\" traz o valor com o selo \"Lucro\", \"Prejuízo\" ou \"Sem movimento\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Olhe a tabela e a coluna do mês de hoje",
+      "ve": "A coluna \"dez/26\" vem marcada \"parcial\" e o aviso diz \"dezembro de 2026 ainda está em andamento: os números mudam até o fim do mês.\" (o mês muda). As linhas descem de \"Receita bruta\" até \"= Resultado\", passando por \"(−) Descontos concedidos\", \"(−) Impostos\", \"= Receita líquida\", \"(−) Custos\", \"= Margem bruta\", \"(−) Despesas variáveis\" e \"(−) Despesas fixas\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Clique em \"Abrir as categorias\"",
+      "ve": "Cada seção abre as suas categorias, como \"Consultas e serviços\" na receita. Em \"(−) Custos\" aparece \"Custo dos itens vendidos\", com R$ 20,00 por consulta cobrada (o custo da tabela). No pé, \"Fora do resultado\" vem em cinza: \"Aporte e retirada de sócio, empréstimo e transferência entre contas: não mudam o resultado.\""
+    },
+    {
+      "lado": "P",
+      "faz": "Clique em \"6 meses\", depois em \"12 meses\" e em \"Este ano\"",
+      "ve": "O título acompanha cada período. Em dezembro, \"12 meses\" e \"Este ano\" mostram o mesmo período: \"Resultado de janeiro de 2026 a dezembro de 2026\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Outro período\": \"Do mês\" no mesmo mês de dois anos atrás e \"Até o mês\" no mês de hoje › \"Ver o resultado\"",
+      "ve": "O resumo da gaveta mostra \"25 meses\" em vermelho. A tela recusa com \"O período é longo demais para o resultado.\" e \"Escolha até 24 meses.\"; a gaveta continua aberta."
+    },
+    {
+      "lado": "P",
+      "faz": "Na mesma gaveta, passe \"Do mês\" para o mês seguinte (24 meses) › \"Ver o resultado\"",
+      "ve": "A gaveta fecha. O título vira \"Resultado de janeiro de 2025 a dezembro de 2026\" (os meses mudam). O calendário \"Até o mês\" não deixa escolher um mês antes do \"Do mês\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Clique em \"Como ler\"",
+      "ve": "Abre \"Como ler o resultado\", com \"O que entra em cada mês\", \"Cuidado com o custo em dobro\", \"ISS e impostos\", \"Fora do resultado\" e \"Mês em andamento\". \"Entendi\" fecha."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Relatório\": \"Fluxo de caixa\"",
+      "ve": "Abre em \"30 dias\" e \"Todas as contas\". O título é \"Fluxo de caixa de 15/12/2026 a 13/01/2027\" e o destaque \"Saldo projetado em 13/01/2027\" vem com \"Não falta no período\" ou \"Falta dinheiro:\" e o dia (as datas mudam). Abaixo, \"Começa com R$ 2.340,00, o saldo das contas antes de 15/12/2026.\" (o valor muda)."
+    },
+    {
+      "lado": "P",
+      "faz": "Confira o quadro \"Atrasado\"; depois clique no gráfico e use as setas ← e →",
+      "ve": "O quadro traz \"A receber vencido\" e \"A pagar vencido\", cada um levando à sua tela, ou \"Nada atrasado: nenhum a receber nem a pagar vencido.\" No gráfico, cada faixa mostra o dia, \"Saldo ao fim\", \"Entrou\" e \"Saiu\"; de hoje em diante, também \"A entrar\" e \"A sair\". Amanhã, \"A entrar\" traz o líquido do débito recebido hoje."
+    },
+    {
+      "lado": "P",
+      "faz": "Clique em \"Ver faixa a faixa\"; depois em \"3 meses\" e em \"12 meses\"",
+      "ve": "A tabela tem \"Faixa\", \"Entrou\", \"Saiu\", \"A entrar\", \"A sair\" e \"Saldo projetado\", com a linha de hoje marcada \"Hoje\". Em \"3 meses\", a descrição começa com \"Por semana, de segunda a domingo.\"; em \"12 meses\", com \"Por mês.\""
+    },
+    {
+      "lado": "P",
+      "faz": "\"Conta do fluxo\": \"Itaú PJ\"",
+      "ve": "Aparece \"Só a conta Itaú PJ: o que passou por ela. O previsto ainda não tem conta, então fica de fora.\" O quadro \"Atrasado\", a legenda \"Previsto (tom mais suave)\" e as colunas \"A entrar\" e \"A sair\" somem. Volte para \"Todas as contas\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Outro período\" › \"Como ver\": \"Por dia\"; toque em hoje e no dia de daqui a 92 dias › \"Ver o fluxo\"",
+      "ve": "A dica diz \"Por dia, até 92 dias.\" e o resumo mostra \"93 dias\" em vermelho. A tela recusa com \"O período é longo demais para essa forma de ver.\" e \"Por dia, até 92 dias.\""
+    },
+    {
+      "lado": "P",
+      "faz": "Na mesma gaveta, \"Como ver\": \"Por mês\"; \"Do mês\" daqui a dois meses e \"Até o mês\" 23 meses depois dele (24 meses) › \"Ver o fluxo\"",
+      "ve": "O fluxo abre. Aparece \"Previsão até 31/12/2028: depois disso, o gráfico mostra só o que já aconteceu.\" (a data é o fim do 24º mês depois deste). Em \"Como ler\", a parte \"Até quando\" explica o mesmo limite."
+    }
+  ],
+  "naoEBug": [
+    "Em dezembro, \"12 meses\" e \"Este ano\" dão o mesmo período: os 12 meses que terminam neste mês são os do ano.",
+    "A taxa do cartão entra no resultado no mês da venda, já prevista: ela não espera o dinheiro cair.",
+    "Com uma conta só, o fluxo mostra só o que passou por ela. O previsto (o que vence) ainda não sabe por qual conta vai passar, então fica de fora.",
+    "Em \"3 meses\", a primeira e a última semana podem vir pela metade: cada semana vai de segunda a domingo."
+  ],
+  "conhecido": [
+    "Os relatórios têm um teto de 120 pedidos por hora por pessoa. Trocar de atalho muitas vezes seguidas pode dar a recusa \"Muitas ações no financeiro em pouco tempo. Aguarde um pouco e tente de novo.\"",
+    "A API de dev é lenta: cada troca de período pode levar alguns segundos."
+  ],
+  "naoConferido": [],
+  "obs": "Vale conferir se o que o balcão cobrou hoje aparece na receita do mês e se as contas a pagar lançadas hoje aparecem no previsto do fluxo."
+}

@@ -1,0 +1,86 @@
+{
+  "id": "F22",
+  "titulo": "Repasses: fechamentos e meu repasse",
+  "sub": "O fechamento do repasse vai da prévia ao pago: abrir, recalcular, fechar, pagar e cancelar, na ordem certa. Quem atende vê só a própria participação em \"Meu repasse\".",
+  "contas": "Portal: portal-demo, qa-vacina-enfermagem e luis.qa.clinica",
+  "antes": "A \"Enfermagem QA Vacina\" tem regras e um fechamento \"Fechado\" de 01/11/2026 a 02/12/2026. Se esse fechamento estiver na lista da \"Dra. Helena Duarte\", faça os passos 1 a 8 com ela. A Dra. Helena tem a regra padrão de 30% desde 04/12 e \"Vacinas\" a 25% desde 03/12. O fechamento novo dela vai de 03/12/2026 até ontem: o fechamento só fecha depois do fim do período; o fim vai até 92 dias depois do início. Para o total não vir zerado, a consulta cobrada no balcão (F06 a F13) precisa ter sido com a Dra. Helena.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Financeiro › Repasses › \"Fechamentos\": Profissional \"Enfermagem QA Vacina\"",
+      "ve": "O resumo mostra \"A pagar\" com o total do fechamento, \"Em conferência\" e \"Último pago\" com \"—\" e \"Pago no ano\". Em \"Fechamentos\", a linha \"de 01/11/2026 a 02/12/2026\" traz as linhas, o total e o selo \"Fechado\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Clique na linha \"de 01/11/2026 a 02/12/2026\" › \"Pagar\" › \"Como paga\": \"Dinheiro\"",
+      "ve": "A gaveta \"Repasse de Enfermagem QA Vacina\" mostra \"Base\", \"Total\" e as linhas, como \"Conta nº 180 · 20/11/2026 · 25% do recebido · Categoria\" (os números mudam). Com \"Dinheiro\", aparece \"Em dinheiro, sai hoje do seu caixa aberto (precisa haver dinheiro na gaveta).\" Se o total for R$ 0,00, não há \"Pagar\": pule para o passo 4."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Como paga\": \"Pix\"; \"Sai de qual conta\": a marcada \"(padrão)\"; \"Dia do pagamento\": hoje › \"Pagar R$ 120,00\" (o valor muda)",
+      "ve": "O calendário não deixa escolher dia antes de 02/12/2026 nem depois de hoje. Aparece \"Repasse pago: a saída foi lançada no livro.\"; o selo vira \"Pago\" e o resumo mostra o valor em \"Último pago\"."
+    },
+    {
+      "lado": "P",
+      "faz": "No alto, \"Abrir fechamento\" › \"Fim\": hoje",
+      "ve": "A gaveta diz \"Para Enfermagem QA Vacina\" e \"Começa em 03/12/2026, no dia seguinte ao último fechamento.\" Com hoje no fim, a dica fica \"de 03/12/2026 a 15/12/2026 · até hoje e no máximo 92 dias\" (a data final muda) e o calendário não passa de hoje. A \"Prévia do período\" mostra \"Base\" e \"Total\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Clique em \"Abrir fechamento\"; na gaveta que abre, clique em \"Recalcular\"",
+      "ve": "Aparece \"Fechamento aberto\" e a gaveta do novo abre com \"Em conferência\" e \"Você poderá fechar a partir de amanhã.\" Embaixo há só \"Cancelar\" e \"Recalcular\"; \"Recalcular\" dá \"Fechamento recalculado\". O botão \"Abrir fechamento\" do alto some."
+    },
+    {
+      "lado": "P",
+      "faz": "Feche a gaveta. Abra o fechamento pago \"de 01/11/2026 a 02/12/2026\" › \"Cancelar\": Motivo do cancelamento \"Teste do guia de repasse\" › \"Cancelar o fechamento\"",
+      "ve": "Antes, o aviso diz \"Este fechamento está pago: cancelar estorna o pagamento no livro.\" A tela recusa com \"Só dá para cancelar o fechamento mais recente: cancele primeiro o mais recente.\" e mostra \"Abrir o mais recente\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Clique em \"Abrir o mais recente\" › \"Cancelar\": Motivo do cancelamento \"teste\" › \"Cancelar o fechamento\"",
+      "ve": "A gaveta troca para o fechamento em conferência, com o aviso \"Cancelado, o período volta a ficar livre para um novo fechamento.\" A tela recusa com \"Escreva de 10 a 300 letras.\""
+    },
+    {
+      "lado": "P",
+      "faz": "Motivo do cancelamento: \"Aberto só para o teste (guia)\" › \"Cancelar o fechamento\"",
+      "ve": "Aparece \"Fechamento cancelado\". Na lista, a linha fica riscada com \"Cancelado\" e o botão \"Abrir fechamento\" volta ao alto."
+    },
+    {
+      "lado": "P",
+      "faz": "Profissional \"Dra. Helena Duarte\"",
+      "ve": "O cartão diz \"Se fechar agora, Dra. Helena Duarte recebe\", com o período até hoje, o total e \"2 linhas, sobre R$ 160,00 recebidos\" (os números mudam), ou \"Nada a repassar neste período.\" Se algum item ficou sem regra, aparece \"1 item sem regra ficou de fora (R$ 70,00)\" com \"Cadastrar regra\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Abrir fechamento\": se aparecer \"Início\", escolha 03/12/2026; deixe \"Fim\" em ontem › \"Abrir fechamento\"",
+      "ve": "Sem fechamento anterior, \"Início\" vem com a dica \"O primeiro fechamento: o dia em que a clínica começa a repassar pelo sistema.\" Aparece \"Fechamento aberto\"; como o período já acabou, embaixo há \"Cancelar\", \"Recalcular\" e \"Fechar\". As linhas mostram \"30% do recebido · Padrão\" ou \"25% do recebido · Categoria\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Clique em \"Fechar\" › \"Sim, fechar\"",
+      "ve": "A tela pergunta \"Fechar com o total de R$ 48,00? Depois de fechado, o fechamento não muda.\" (o valor muda), com \"Voltar\" e \"Sim, fechar\". Depois aparece \"Fechamento fechado e conferido\"; o selo vira \"Fechado\" e embaixo ficam \"Cancelar\" e \"Pagar\". Deixe sem pagar."
+    },
+    {
+      "lado": "P",
+      "faz": "Saia e entre com qa-vacina-enfermagem › Financeiro › Repasses",
+      "ve": "Repasses mostra só a aba \"Meu repasse\", em \"90 dias\". O resumo traz \"Em conferência (pode mudar)\", \"Conferido, a receber\", \"Último pago\" com \"pago em 15/12 às 10:32\" (a hora muda) e \"Pago no ano\". Em \"Suas linhas\", o grupo \"de 01/11/2026 a 02/12/2026\" vem com \"Pago\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Saia e entre com luis.qa.clinica › Financeiro › Repasses › \"Meu repasse\"",
+      "ve": "Aparece \"Seu login não está ligado a um profissional desta clínica\" e \"Peça ao gestor para ligar o seu cadastro.\" O botão \"Abrir a equipe\" só aparece para quem gere a equipe."
+    }
+  ],
+  "naoEBug": [
+    "Com um fechamento em conferência, o botão \"Abrir fechamento\" some: cada profissional tem um só em aberto.",
+    "O fechamento que termina hoje não fecha: \"Fechar\" só aparece a partir do dia seguinte ao fim.",
+    "Depois do primeiro fechamento, o início não se escolhe: o próximo sempre começa no dia seguinte ao último.",
+    "Só o fechamento mais recente se cancela: cancelar um antigo deixaria um buraco no meio dos períodos.",
+    "Quem atende (Enfermagem) vê só \"Meu repasse\": \"Fechamentos\" e \"Regras\" ficam com quem lê o financeiro."
+  ],
+  "conhecido": [
+    "A API de dev leva de 2 a 5 segundos para abrir, recalcular, fechar, pagar ou cancelar. Espere o aviso antes do próximo clique."
+  ],
+  "naoConferido": [],
+  "obs": "O fechamento da Dra. Helena fica \"Fechado\" sem pagar: o resumo dela termina com o valor em \"A pagar\"."
+}

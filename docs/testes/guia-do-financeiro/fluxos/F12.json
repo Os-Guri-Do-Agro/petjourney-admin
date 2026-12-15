@@ -1,0 +1,85 @@
+{
+  "id": "F12",
+  "titulo": "Estornar um pagamento e cancelar a conta",
+  "sub": "O Pix da conta A estornado com motivo e a conta cancelada em seguida. A recepção cancela a conta B, que está aberta. Ela não estorna nem cancela conta fechada: isso fica com quem cuida do financeiro.",
+  "contas": "Portal: portal-demo e qa-vacina-enfermagem (com a função Recepção) · App: qa-bruna",
+  "antes": "Usa as contas A e B de F10: a A paga por Pix e a B aberta, com R$ 50,00 a receber. A recepção entra em uma janela anônima. Nenhum estorno deste fluxo é em dinheiro: a gaveta de F13 não muda. A Enfermagem QA Vacina ainda tem a função Recepção, dada no F08; este fluxo tira no último passo.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Financeiro › Caixa › \"Contas\" › a conta A de F10 › \"Cancelar a conta\": \"Motivo do cancelamento\" \"Conta do guia aberta por engano (guia)\" › \"Cancelar a conta\"",
+      "ve": "A gaveta \"Cancelar a conta nº ...\" avisa \"Esta conta tem R$ 50,00 pagos. Estorne os pagamentos antes de cancelar.\" Ao confirmar, a tela recusa com \"Esta conta tem pagamentos registrados. Estorne os pagamentos antes de cancelar a conta.\" Toque em \"Voltar\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Em \"Pagamentos\", \"Estornar\" na linha \"Pix\": \"Motivo do estorno\" \"Engano\" › \"Estornar R$ 50,00\"",
+      "ve": "A gaveta \"Estornar pagamento\" mostra o Pix, a data e R$ 50,00, com \"O pagamento fica na conta, riscado, e a conta volta a dever o valor.\" Com o motivo curto, a tela recusa com \"Escreva o motivo com 10 a 300 letras.\""
+    },
+    {
+      "lado": "P",
+      "faz": "\"Motivo do estorno\" \"Pix do guia devolvido ao cliente (guia)\" › \"Estornar R$ 50,00\"",
+      "ve": "O aviso \"Pagamento estornado\". O Pix fica riscado, com o selo \"Estornado\" e sem \"Estornar\". Logo abaixo entra a linha \"Estorno (Pix)\". \"Falta receber\" volta a R$ 50,00. \"Receber R$ 50,00\" e \"Cobrar por Pix\" voltam."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Recibo\" na linha do Pix riscado; depois, \"Recibo\" no alto da conta",
+      "ve": "Os dois PDFs marcam o Pix com \"ESTORNADO em ...\" e a data de hoje. O da conta mostra \"Falta pagar\" de R$ 50,00."
+    },
+    {
+      "lado": "A",
+      "faz": "No celular, como qa-bruna: \"Contas na clínica\" › a conta A",
+      "ve": "Em \"Pagamentos\", o Pix aparece com \"Estornado em ...\". A conta volta a mostrar \"Falta pagar R$ 50,00\"."
+    },
+    {
+      "lado": "P",
+      "faz": "No portal, \"Cancelar a conta\": \"Motivo do cancelamento\" \"Pix devolvido, conta do guia encerrada (guia)\" › \"Cancelar a conta\"",
+      "ve": "O aviso \"Conta cancelada\". Em \"Valores\", \"cancelada em ...\" e o motivo; \"Falta receber\" some. Saem \"Receber\", \"Lançar itens\" e \"Cancelar a conta\". Os itens ficam com \"A conta não está mais aberta: os itens são só para consulta.\" Em Caixa › \"Contas\" › \"Canceladas\", a conta A tem o selo \"Cancelada\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Portal › \"Equipe\": no menu da linha de qa-vacina-enfermagem, \"Definir funções\": confira que \"Recepção\" segue marcada desde o F08, com \"Enfermagem\" (se não estiver, marque) › \"Salvar funções\"",
+      "ve": "O aviso \"Funções salvas\", com \"... passa a ver o que essas funções abrem.\""
+    },
+    {
+      "lado": "P",
+      "faz": "Em uma janela anônima, entre como qa-vacina-enfermagem › Financeiro › Caixa › \"Contas\" › a conta B de F10 › \"Cancelar a conta\": \"Motivo do cancelamento\" \"Pix de casa não pago (guia)\" › \"Cancelar a conta\"",
+      "ve": "Na conta aberta, a recepção tem \"Cancelar a conta\". A conta cancela com o aviso \"Conta cancelada\" e passa a \"Cancelada\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Na janela de portal-demo, \"Nova conta\": \"Fubá\", \"Observação\" \"Conta fechada do guia (guia)\", \"Teste do caixa (QA)\". \"Receber R$ 50,00\": \"Como\" \"Cartão de débito\", \"Maquininha\" \"Stone balcão\"; confirme. Depois, \"Fechar a conta\" › \"Fechar a conta\"",
+      "ve": "\"Pagamento registrado\". Ao fechar, a gaveta diz \"Conta paga por inteiro (R$ 50,00). É só fechar.\" e termina com o aviso \"Conta fechada\". Esta é a conta C."
+    },
+    {
+      "lado": "P",
+      "faz": "Na janela da recepção, Caixa › \"Contas\" › \"Fechadas\" › a conta C",
+      "ve": "O pagamento tem \"Recibo\" e \"Mandar\", sem \"Estornar\". Em \"Valores\" não há \"Cancelar a conta\": a conta fechada só quem cuida do financeiro cancela."
+    },
+    {
+      "lado": "P",
+      "faz": "Na janela de portal-demo, na conta C, \"Estornar\" no cartão: \"Motivo do estorno\" \"Cartão do guia passado por engano (guia)\" › \"Estornar R$ 50,00\". Depois, \"Cancelar a conta\" com o motivo \"Conta fechada do guia desfeita (guia)\"",
+      "ve": "O cartão fica riscado com \"Estornado\". A conta continua \"Fechada\", agora com R$ 50,00 a receber. O dono vê \"Cancelar a conta\" na conta fechada. Ela cancela com \"Conta cancelada\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Financeiro › Financeiro › \"Caixa e banco\": abra o extrato da conta do banco ligada à chave Pix",
+      "ve": "O recebimento do Pix da conta A aparece riscado, com o selo \"Estornado\". Logo depois vem uma linha \"Estorno\" de R$ 50,00. Ali não há \"Estornar\" para ele: o pagamento se estorna na conta do cliente."
+    },
+    {
+      "lado": "P",
+      "faz": "Portal › \"Equipe\": \"Definir funções\" de qa-vacina-enfermagem: desmarque \"Recepção\" (fica só \"Enfermagem\") › \"Salvar funções\"",
+      "ve": "\"Funções salvas\". Na janela anônima, ao recarregar, o espaço \"Financeiro\" some do menu de qa-vacina-enfermagem."
+    }
+  ],
+  "naoEBug": [
+    "O pagamento estornado continua na conta, riscado: o histórico não some. O estorno entra como linha própria, sem botões.",
+    "Conta fechada não reabre com o estorno. Ela continua \"Fechada\", com o valor a receber de volta.",
+    "Cancelar a conta não devolve dinheiro: primeiro se estorna, depois se cancela.",
+    "A recepção não estorna nem na conta aberta. Estorno é só de quem cuida do financeiro."
+  ],
+  "conhecido": [],
+  "naoConferido": [
+    "Depois de cancelada, a conta A no app aparece como \"Cancelada\" ou abre \"Conta não encontrada\", com \"Ela pode ter sido cancelada pela clínica ou não ser dos seus pets.\""
+  ],
+  "obs": "Estorno e cancelamento pedem motivo de 10 a 300 letras. A recusa do motivo curto é a mesma nas duas gavetas."
+}

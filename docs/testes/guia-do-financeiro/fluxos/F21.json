@@ -1,0 +1,87 @@
+{
+  "id": "F21",
+  "titulo": "Relatórios: atraso, sem cobrar e arquivos para o contador",
+  "sub": "O atraso separa o a receber e o a pagar pelas faixas de dias, o sem cobrar aponta o que escapou da conta e os três arquivos do contador baixam em CSV, com o teto de cada um.",
+  "contas": "Portal: portal-demo",
+  "antes": "Depende do balcão (F06 a F13) e da gestão (F15 a F19) de hoje: as contas da Fubá recebidas, o débito da \"Stone balcão\" e as contas a pagar lançadas. Para \"Sem cobrar\" ter linhas, é preciso um atendimento finalizado nos últimos 30 dias com a conta aberta ou sem conta. Sem ele, confira o vazio de cada aba.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Financeiro › Financeiro › \"Relatórios\" › \"Atraso\"",
+      "ve": "\"Posição de hoje, 15/12/2026: as parcelas em aberto pelos dias depois do vencimento.\" (a data muda). As caixas \"A receber\" e \"A pagar\" trazem \"Vencido\", o selo \"Nada vencido\" ou \"3 parcelas vencidas\" (o número muda) e \"A vencer: R$ 156,82\" (o valor muda)."
+    },
+    {
+      "lado": "P",
+      "faz": "Na caixa \"A receber\", clique em \"Ver por tipo\"",
+      "ve": "Entram as colunas \"Crediário\", \"Cartão\" e \"Convênio\", cada uma com o valor e as parcelas. O débito de hoje aparece em \"Cartão\", na faixa \"A vencer\", pelo líquido. O botão vira \"Esconder os tipos\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Na caixa \"A pagar\", clique em \"Abrir o a pagar\"; depois use o voltar do navegador",
+      "ve": "\"Abrir o a pagar\" leva a Financeiro › \"A pagar\". Na volta, o quadro se lê de novo: as contas a pagar lançadas hoje aparecem nas faixas \"A vencer\" ou \"Até 30 dias\"; o pé soma tudo em \"Total em aberto\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Relatório\": \"Sem cobrar\"",
+      "ve": "Abre em \"Atendimentos\", com o \"Período\" dos últimos 30 dias até hoje. O título é \"Atendimentos sem conta fechada\". Cada linha traz o paciente, \"Finalizado em 10/12/2026\" (a data muda), a conta e o selo \"Sem conta\", \"Conta aberta\" ou \"Conta cancelada\"; sem linha, \"Nada ficou sem cobrar neste período.\""
+    },
+    {
+      "lado": "P",
+      "faz": "Em uma linha com \"Sem conta\", clique em \"Abrir conta\"; em uma com \"Conta aberta\", clique em \"Ver a conta\"",
+      "ve": "\"Abrir conta\" abre a gaveta \"Conta do atendimento\" com \"Sem conta\" e \"Este atendimento ainda não tem conta. Abra para cobrar no caixa.\"; feche com \"Fechar\", sem abrir a conta. \"Ver a conta\" leva à conta no caixa."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Período\": toque em um dia de quatro meses atrás e depois em hoje",
+      "ve": "A tela recusa antes de ler: \"O período vai até 92 dias: escolha um período menor.\" Volte para os últimos 30 dias."
+    },
+    {
+      "lado": "P",
+      "faz": "Passe por \"Reservas\" e \"Itens tirados\"",
+      "ve": "\"Reservas sem conta fechada\" lista as reservas encerradas pela \"Saída em\". Em \"Itens tirados da conta\", cada linha diz \"Portal Demo tirou a consulta da conta nº 205 em 15/12 às 10:32.\" (o nome, o número e a hora mudam); sem linha, \"Quando alguém tira da conta um item que entrou sozinho (a consulta, uma vacina, um procedimento), ele aparece aqui.\""
+    },
+    {
+      "lado": "P",
+      "faz": "\"Falhas\"; depois \"Como ler\"",
+      "ve": "O \"Período\" some: \"Falhas da integração\" não depende dele. Sem falha, \"O financeiro acertou todas as contas que entraram sozinhas.\" A ajuda \"Como ler: o que ficou sem cobrar\" explica cada aba e \"O período\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Clique em \"Arquivos para o contador\"",
+      "ve": "A gaveta \"Arquivos para o contador\" diz \"Em CSV, que abre direto no Excel: ponto e vírgula entre as colunas e vírgula nos centavos.\" Vem com \"Mês passado\" marcado, \"Arquivos de novembro de 2026.\" (o mês muda) e as linhas \"Livro de caixa\", \"Contas a pagar\" e \"Resultado (DRE)\", cada uma com \"Baixar\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Este mês\"; clique em \"Baixar\" nas três linhas",
+      "ve": "Cada linha passa por \"Gerando o arquivo…\" e termina em \"Baixado: livro-caixa_2026-12-01_2026-12-31.csv\", \"Baixado: contas-a-pagar_2026-12-01_2026-12-31.csv\" e \"Baixado: dre_2026-12_2026-12.csv\" (as datas mudam), com \"Baixar de novo\". No Excel, o livro traz os recebimentos de hoje em colunas separadas."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Outro período\": \"Do mês\" no mesmo mês do ano passado e \"Até o mês\" no mês de hoje (13 meses)",
+      "ve": "O resumo diz \"Arquivos de dezembro de 2025 a dezembro de 2026 (13 meses).\" No livro e nas contas a pagar aparece \"Este arquivo vai até 12 meses: escolha um período menor.\"; no resultado, não."
+    },
+    {
+      "lado": "P",
+      "faz": "Clique em \"Baixar\" no \"Livro de caixa\" mesmo assim; depois em \"Baixar\" no \"Resultado (DRE)\"",
+      "ve": "O livro recusa com \"O período é longo demais para este arquivo.\" e \"O livro e as contas a pagar vão até 366 dias (12 meses).\" O resultado baixa: \"Baixado: dre_2025-12_2026-12.csv\" (as datas mudam)."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Este mês\"; clique em \"Baixar\" no \"Livro de caixa\" e feche a gaveta logo em seguida",
+      "ve": "O arquivo baixa mesmo com a gaveta fechada e aparece o aviso \"Livro de caixa: arquivo baixado.\""
+    }
+  ],
+  "naoEBug": [
+    "O botão \"Baixar\" continua ativo com o aviso dos 12 meses: a tela avisa antes e quem recusa é o servidor.",
+    "\"Este ano\" vai de janeiro a dezembro, mesmo antes de o ano acabar.",
+    "No atraso, o cartão e o convênio contam pelo líquido, já sem a taxa; o crediário conta pelo que falta da parcela.",
+    "A aba \"Falhas\" não tem período: a fila guarda as falhas até alguém resolver."
+  ],
+  "conhecido": [
+    "Os relatórios e os arquivos contam para o teto de 120 pedidos por hora por pessoa. Acima disso, a tela recusa com \"Muitas ações no financeiro em pouco tempo. Aguarde um pouco e tente de novo.\"; no arquivo, com \"Dá para baixar de novo em 12 min.\" (o tempo muda).",
+    "Com outros arquivos sendo gerados ao mesmo tempo, a linha mostra \"Outros arquivos estão sendo gerados. Tento de novo em 30 s (1 de 2).\" e tenta sozinha duas vezes.",
+    "Um atendimento novo leva cerca de 30 segundos para sair da lista \"Sem cobrar\" depois que a conta fecha."
+  ],
+  "naoConferido": [],
+  "obs": ""
+}

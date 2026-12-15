@@ -1,0 +1,88 @@
+{
+  "id": "F24",
+  "titulo": "Notas fiscais: emitir, acompanhar, cancelar e exportar",
+  "sub": "A nota de serviço sai da conta fechada: a prévia mostra para quem, os valores e o ISS, aceita o CNPJ de uma empresa e recusa o que não vira nota. As notas emitidas têm filtros e o arquivo do contador.",
+  "contas": "Portal: portal-demo",
+  "antes": "Depende das contas da Fubá fechadas no balcão (F06 a F13), uma delas com a \"Consulta clínica\" de R$ 160,00. A configuração fiscal está salva (Simples Nacional, Campo Grande/MS, item 05.01, ISS de 2%, homologação, Focus NFe), mas falta o token do emissor: no dev, a prévia funciona e a emissão fica bloqueada. Para o passo 9, o caixa da Portal Demo precisa estar aberto (o F16 abriu; se estiver fechado, abra em \"Meu caixa\").",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Financeiro › Caixa › \"Contas\": \"Situação da conta\": \"Abertas\"; abra uma conta aberta qualquer",
+      "ve": "A conta aberta não tem a caixa \"Nota fiscal\": a nota só sai de conta fechada."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Situação da conta\": \"Fechadas\"; \"Filtrar por cliente\": Bruna Castro; abra a conta da consulta de hoje",
+      "ve": "A caixa \"Nota fiscal\" diz \"Esta conta ainda não tem nota fiscal.\" e traz \"Emitir nota fiscal\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Clique em \"Emitir nota fiscal\"",
+      "ve": "Abre \"Nota fiscal da conta nº 209\" (o número muda). Os avisos dizem \"Falta o token do emissor: conecte o emissor de notas na configuração fiscal.\" e \"Ambiente de teste: esta nota não vale como documento fiscal.\", com o botão \"Abrir a configuração fiscal\". Pode vir também \"O cliente não recebe a nota por e-mail.\" ou o aviso do endereço."
+    },
+    {
+      "lado": "P",
+      "faz": "Confira \"Para quem sai a nota\" e \"Valores\"; tente clicar em \"Emitir\"",
+      "ve": "\"Nome\" Bruna Castro, \"Documento\" com o CPF mascarado (\"***.456.789-**\") e o e-mail ou \"Sem e-mail\". Em \"Valores\": \"Serviços\" R$ 160,00, \"Base de cálculo\" R$ 160,00 e \"ISS (2,00%)\" R$ 3,20 (os valores mudam). \"Emitir\" fica desativado enquanto falta o token. Sem CPF no cadastro, a tela recusa com \"Cadastre o CPF do cliente para emitir a nota no nome dele (ou use o CNPJ de uma empresa).\""
+    },
+    {
+      "lado": "P",
+      "faz": "\"Acrescentar ao texto\": \"Paciente: Fubá (guia)\" › \"Atualizar a prévia\"",
+      "ve": "Ao digitar, aparece \"Mudou o texto ou a empresa: confira a prévia antes de emitir.\" com \"Atualizar a prévia\". Depois de atualizar, o \"Texto da nota (05.01)\" termina com \"Paciente: Fubá (guia)\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Ligue \"Emitir no CNPJ de uma empresa\": CNPJ da empresa \"11.222.333/0001-00\", Razão social vazia › \"Atualizar a prévia\"",
+      "ve": "A dica diz \"Quando o cliente pede a nota no nome da empresa dele.\" A tela recusa com \"Confira o CNPJ (14 caracteres), a razão social e o e-mail.\" e marca os campos."
+    },
+    {
+      "lado": "P",
+      "faz": "CNPJ da empresa \"11.222.333/0001-81\"; Razão social \"Empresa Teste (guia) Ltda\"; E-mail vazio › \"Atualizar a prévia\"",
+      "ve": "\"Para quem sai a nota\" passa para \"Empresa Teste (guia) Ltda\", com o CNPJ em \"Documento\" e \"Sem e-mail\". \"Emitir\" continua desativado pela falta do token."
+    },
+    {
+      "lado": "P",
+      "faz": "Clique em \"Abrir a configuração fiscal\"",
+      "ve": "Abre Notas fiscais › \"Configuração\" com \"Falta pouco para emitir notas\", \"Falta: token do emissor\" e o ambiente \"Homologação\". O passo \"Cole o token do emissor\" traz \"O token da Focus NFe, do mesmo ambiente da configuração.\" e \"Colar o token\". Não cole nada."
+    },
+    {
+      "lado": "P",
+      "faz": "Financeiro › Caixa › \"Contas\" › \"Nova conta\": Fubá, Observação \"Só produto (guia)\"; lance só \"Coleira Lume® Pro™ © (QA)\", receba R$ 1,00 em \"Dinheiro\" e feche a conta › \"Emitir nota fiscal\"",
+      "ve": "A tela recusa com \"Esta conta só tem produtos: não gera nota de serviço.\" e não mostra a prévia."
+    },
+    {
+      "lado": "P",
+      "faz": "Financeiro › Notas fiscais › \"Notas emitidas\"",
+      "ve": "\"As notas fiscais de serviço da clínica: a situação de cada uma, o PDF e o XML.\" A faixa mostra \"Autorizadas no mês\", \"ISS do mês\" e \"Emitindo agora\". Com \"Todas\" e \"90 dias\" e sem nota, aparece \"Nenhuma nota emitida neste período.\" e o guia \"Para emitir a primeira nota\", com \"Abrir a configuração\" e \"Ir para o Caixa\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Situação\": \"Rejeitadas\"; \"Período\": \"12 meses\"; recarregue a página",
+      "ve": "Sem nota, fica só \"Nenhuma nota emitida neste período.\", sem o guia. Depois de recarregar, a tela continua em \"Rejeitadas\" e \"12 meses\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Clique em \"Exportar para o contador\"",
+      "ve": "A gaveta diz \"O CSV abre direto no Excel, com as notas autorizadas e canceladas emitidas no mês.\" O \"Mês\" vem no mês de hoje (\"Notas de dezembro de 2026\", o mês muda) e não deixa escolher mês futuro. O aviso diz \"O arquivo leva o CPF ou CNPJ completo de cada cliente: entregue só ao contador.\""
+    },
+    {
+      "lado": "P",
+      "faz": "Clique em \"Baixar CSV\"",
+      "ve": "Baixa notas-fiscais-2026-12.csv (o mês muda) e aparece \"CSV de dezembro de 2026 baixado\". Sem nota no mês, o arquivo pode vir só com os nomes das colunas."
+    }
+  ],
+  "naoEBug": [
+    "\"Emitir\" fica desativado com a prévia na tela: a prévia não precisa do token, a emissão precisa.",
+    "Na prévia, o CPF aparece mascarado. O arquivo do contador leva o documento completo, por isso o aviso.",
+    "A caixa \"Nota fiscal\" só aparece em conta fechada e para quem emite nota.",
+    "O produto (ração, coleira, medicamento) não entra na nota de serviço: a conta só de produto não gera nota."
+  ],
+  "conhecido": [
+    "Sem o token do emissor (não há conta na Focus no dev), a nota não sai. Não dá para conferir no dev sem o token: a nota autorizada (\"Nota nº 1 autorizada\" e \"Ver no portal nacional\"), a fila (\"A nota está na fila\"), a rejeitada (\"A nota foi rejeitada\" e \"Reenviar\"), o cancelamento (\"Cancelar a nota\" e \"Sim, cancelar a nota\"), o PDF e o XML.",
+    "Pelo mesmo motivo, a faixa nunca mostra as rejeitadas (\"Ver as rejeitadas\") nem o emissor fora do ar; os números do mês ficam zerados.",
+    "O CSV das notas para o contador deu erro no dev em 03/12: \"O servidor não conseguiu atender agora. Tente de novo em instantes.\" Pode já ter sido consertado.",
+    "A API de dev leva de 2 a 5 segundos para montar e atualizar a prévia."
+  ],
+  "naoConferido": [],
+  "obs": "Se a prévia recusar por falta de CPF, a chave \"Emitir no CNPJ de uma empresa\" não aparece: anote como defeito e faça os passos 5 a 7 em outra conta fechada de cliente com CPF. Quando a conta na Focus existir, vale um fluxo à parte para a nota autorizada, a rejeitada, o cancelamento e os arquivos."
+}

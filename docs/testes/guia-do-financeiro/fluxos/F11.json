@@ -1,0 +1,78 @@
+{
+  "id": "F11",
+  "titulo": "Recibo em PDF e recibo pelo link",
+  "sub": "O recibo da conta inteira e o de cada pagamento, em PDF. Depois, o link seguro com prazo: copiado, aberto sem login e mandado pelo WhatsApp para o celular do cadastro.",
+  "contas": "Portal: portal-demo · App: qa-bruna (Bruna Castro)",
+  "antes": "Usa a conta da Fubá de F06 a F09, com \"Consulta clínica\" e \"Vacina V10\" pagas em dinheiro, cartão e misto, e a conta fechada no crediário em F09. Para abrir o link sem login, use uma janela anônima do navegador. Não envie a mensagem do WhatsApp: basta conferir o texto pronto.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Financeiro › Caixa › \"Contas\": \"Filtrar por cliente\" \"Bruna Castro\". Abra a conta de F06 a F09, a de \"Consulta clínica\" e \"Vacina V10\" (em \"Abertas\" ou \"Fechadas\")",
+      "ve": "No alto da conta, \"Recibo\" e \"Mandar recibo\". Em \"Pagamentos\", cada pagamento tem \"Recibo\" e \"Mandar\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Recibo\", no alto da conta",
+      "ve": "Uma aba nova abre o PDF com \"Recibo\", \"Conta nº ...\" e a situação da conta. Ele traz Cliente, Animais, \"Aberta em\", os dois itens, Subtotal, Total, Pago e \"Falta pagar\". Em Pagamentos, uma linha por pagamento, com data, hora, forma e valor. No pé: \"Emitido em ... pelo PetJourney. Este recibo não é nota fiscal.\""
+    },
+    {
+      "lado": "P",
+      "faz": "Em \"Pagamentos\", \"Recibo\" na linha do pagamento em dinheiro",
+      "ve": "Outra aba abre o \"Recibo de pagamento\", com \"Recebemos de Bruna Castro o valor de R$ ...\" e \"Referente à Conta nº ...\". Se houve troco, a linha do pagamento diz \"entregue ..., troco ...\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Abra a conta fechada no crediário em F09 › \"Recibo\"",
+      "ve": "O PDF traz a seção \"Parcelas do crediário\", uma linha por parcela, como \"Parcela 1: vence em ..., R$ ..., em aberto\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Volte à conta de F06 a F09 › \"Mandar recibo\"",
+      "ve": "A gaveta \"Mandar recibo\" abre com \"Recibo da conta nº ...\". Em \"Por quanto tempo o link abre\", \"3 dias\" vem marcado, ao lado de \"24 horas\" e \"7 dias\". A dica: \"O link não se desfaz depois de mandado: prefira o prazo curto.\""
+    },
+    {
+      "lado": "P",
+      "faz": "\"24 horas\" › \"Gerar link\"",
+      "ve": "Aparecem \"Link do recibo\", com o endereço, e \"Quem tiver o link vê o recibo até ...\", com a data e a hora de amanhã. Surgem \"Copiar link\" e \"Mandar por WhatsApp\". O pé passa a \"Fechar\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Copiar link\". Cole o link em uma janela anônima, sem entrar no portal",
+      "ve": "O aviso \"Link copiado\". Na janela anônima, abre o mesmo PDF do recibo da conta, sem pedir login."
+    },
+    {
+      "lado": "P",
+      "faz": "Na janela anônima, troque as três últimas letras do link e abra de novo",
+      "ve": "O recibo não abre. A página mostra \"Este link de recibo não vale mais. Peça um link novo à clínica.\""
+    },
+    {
+      "lado": "P",
+      "faz": "Na gaveta, \"Mandar por WhatsApp\"",
+      "ve": "Acima do botão, a dica \"O WhatsApp abre para o celular do cadastro (...)\", com o celular da Bruna. Uma aba do WhatsApp abre para esse número com o texto \"Olá, Bruna! Segue o recibo da conta nº ... da ...:\" e o link. Não envie."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Fechar\". Em \"Pagamentos\", \"Mandar\" na linha do pagamento em cartão › \"7 dias\" › \"Gerar link\" › \"Copiar link\". Abra o link na janela anônima",
+      "ve": "A gaveta diz \"Recibo do pagamento em\" com a forma e o valor do cartão. O aviso traz uma data daqui a 7 dias. Na janela anônima abre o \"Recibo de pagamento\", não o da conta inteira."
+    },
+    {
+      "lado": "A",
+      "faz": "No celular, como qa-bruna: \"Contas na clínica\" › a conta de F06 a F09 › \"Recibo\"",
+      "ve": "Na lista, a conta aparece como \"Conta nº ... · ...\" com \"Total R$ ... · pago R$ ...\". \"Recibo\" baixa o PDF da conta, com os mesmos itens e pagamentos do portal."
+    }
+  ],
+  "naoEBug": [
+    "Conta sem item não tem \"Recibo\" nem \"Mandar recibo\".",
+    "O link não se desfaz: depois de gerado, abre até o fim do prazo. Por isso a tela sugere o prazo curto.",
+    "Sem celular no cadastro, a dica muda para \"Sem celular no cadastro: o WhatsApp abre para escolher o contato.\"",
+    "O estorno não tem recibo próprio: o recibo do pagamento original sai marcado como estornado (F12)."
+  ],
+  "conhecido": [
+    "Link inválido ou vencido: a página não tem a cara do portal. Ela mostra só a resposta da API, em texto, com a frase em português.",
+    "Cada link abre até 20 vezes a cada 10 minutos. Passou disso, espere alguns minutos."
+  ],
+  "naoConferido": [
+    "No app, o PDF baixado abre ou se compartilha pelo jeito de cada celular."
+  ],
+  "obs": "No computador, o WhatsApp abre pelo navegador e pode pedir para abrir o aplicativo. Basta conferir o número e o texto."
+}

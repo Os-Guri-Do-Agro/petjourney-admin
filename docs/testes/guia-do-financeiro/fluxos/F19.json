@@ -1,0 +1,75 @@
+{
+  "id": "F19",
+  "titulo": "O fechamento do mês",
+  "sub": "A dona fecha o financeiro até o fim do mês passado, vê o aviso no alto das abas e a recusa de quem tenta lançar ou pagar em um dia fechado; depois reabre com o motivo, que fica no histórico. No fim, deixa tudo aberto.",
+  "contas": "Portal: portal-demo",
+  "antes": "Do F15 ao F18 já rodaram. A conta \"Vacinas do trimestre (guia)\" (do F16) está com as três parcelas em aberto. Nada está fechado no financeiro: se a aba Fechamento mostrar \"Fechado até\", reabra com \"Abrir tudo\" antes do passo 1.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Financeiro › \"Financeiro\" › \"Caixa e banco\" › \"Configurar o financeiro\" › aba \"Fechamento\"",
+      "ve": "\"Configuração do financeiro\" com \"O que se acerta uma vez e o balcão usa todo dia\" e as abas \"Maquininhas\", \"Convênios\", \"Chaves Pix\", \"Plano de contas\" e \"Fechamento\". A aba mostra \"Nada fechado ainda\", \"Quando o contador fechar o mês, feche aqui até o último dia dele: depois disso, ninguém lança nem muda nada com data até esse dia.\" e o guia \"Como funciona\" com \"O contador confere o mês\", \"Feche até o último dia\" e \"Para corrigir, reabra\". No alto, \"Fechar o mês\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Fechar o mês\". No calendário \"Fechar até\", tente escolher hoje",
+      "ve": "Gaveta \"Fechar o mês\" com \"Escolha o último dia que o contador conferiu. Até ele, inclusive, ninguém lança, paga, cancela nem muda a competência de nada.\". O calendário já vem no último dia do mês passado (30/11/2026; a data muda). Hoje e os dias seguintes ficam apagados, com a dica \"Só dias que já passaram (até ontem) e só para frente do fechamento de hoje.\". Embaixo: \"Nada fechado\" → \"Fechado até 30/11/2026\" e \"Para voltar, quem gere o financeiro reabre com o motivo, que fica no histórico.\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Com o último dia do mês passado, clique em \"Fechar até 30/11/2026\"",
+      "ve": "O aviso \"Fechado até 30/11/2026\". A caixa \"Fechamento do mês\" diz \"Depois que o contador fecha o mês, ninguém lança, paga, cancela nem muda a competência de nada com data até o dia fechado.\" e mostra \"Fechado até 30/11/2026\" com \"Fechado em 15/12 às 10:20, por Portal Demo.\" (o dia e a hora mudam) e o botão \"Reabrir\". Em \"Histórico\": \"As 20 vezes mais recentes em que alguém fechou ou reabriu, com o motivo de cada reabertura.\" e a linha \"Fechou até 30/11/2026\" com \"Antes: nada fechado · 15/12 às 10:20, por Portal Demo\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Abra a aba \"Maquininhas\" da configuração. Depois Financeiro › \"Resumo do dia\" e \"A pagar\". Por fim, \"Caixa\" › \"Contas\". Volte a \"A pagar\" e clique em \"Ver o fechamento\"",
+      "ve": "No alto da aba \"Maquininhas\", do \"Resumo do dia\" e do \"A pagar\", o aviso fixo \"Fechado até 30/11/2026\" com \"Nada com data até esse dia entra, muda ou sai.\" e o botão \"Ver o fechamento\". Em \"Caixa\" › \"Contas\" o aviso não aparece. \"Ver o fechamento\" leva de volta à aba \"Fechamento\", que não repete o aviso."
+    },
+    {
+      "lado": "P",
+      "faz": "\"A pagar\" › \"Lançar conta\": \"Descrição\": \"Honorários do contador (guia)\"; \"Categoria\": \"Contabilidade\"; \"Mês do resultado\": o mês passado › \"Continuar\"; \"Valor total\": R$ 450,00; \"À vista\"; \"Vencimento\": daqui a 5 dias › \"Continuar\" › \"Lançar\"",
+      "ve": "A dica \"A despesa entra no resultado de novembro de 2026.\" (o mês muda). No pé do Conferir, a recusa \"Este período já foi fechado no financeiro. Lance no dia de hoje ou peça a quem cuida do financeiro para reabrir.\". Nada é lançado. Feche com \"Cancelar\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Abra \"Vacinas do trimestre (guia)\" › parcela 1 › \"Pagar\": \"De onde sai o dinheiro\": \"Conta bancária\"; \"Dia do pagamento\": o dia 20 do mês passado › \"Pagar R$ 333,33\"",
+      "ve": "A tela recusa com \"Este período já foi fechado no financeiro. Lance no dia de hoje ou peça a quem cuida do financeiro para reabrir.\" e \"O financeiro está fechado até 30/11/2026: só quem gere o financeiro pode reabrir.\". A parcela continua aberta. Feche com \"Voltar\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Configuração › \"Fechamento\" › \"Fechar o mês\" de novo: veja o calendário e clique em \"Fechar até\" com o dia de ontem",
+      "ve": "O calendário só deixa os dias depois de 30/11/2026 até ontem e já abre em ontem. Embaixo: \"Fechado até\" \"30/11/2026\" → \"14/12/2026\" (as datas mudam). Depois \"Fechado até 14/12/2026\": o botão \"Fechar o mês\" some e aparece \"Já está fechado até ontem. O próximo dia pode ser fechado amanhã.\". O histórico ganha \"Fechou até 14/12/2026\" com \"Antes: fechado até 30/11/2026\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Reabrir\": deixe \"Fechado até um dia\" e o dia que o calendário sugere; \"Motivo\": \"erro\" › \"Reabrir\"",
+      "ve": "Gaveta \"Reabrir o período\" com \"Hoje está fechado até 14/12/2026. Os dias que voltarem ficam abertos para lançar de novo, e o motivo fica no histórico.\". Em \"Depois de reabrir\", as opções \"Fechado até um dia\" e \"Abrir tudo\". O calendário \"Fechado até\" já vem em 30/11/2026 e não deixa 14/12 nem depois. Embaixo: \"Fechado até\" \"14/12/2026\" → \"30/11/2026\". Com \"erro\": \"Escreva o motivo com pelo menos 10 letras.\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Motivo\": \"Nota de dezembro lançada com valor errado (guia)\" › \"Reabrir\"",
+      "ve": "\"Reaberto: fechado até 30/11/2026\". O estado volta a \"Fechado até 30/11/2026\" com \"Reaberto em 15/12 às 10:35, por Portal Demo.\" e o botão \"Fechar o mês\" volta. O histórico ganha \"Reabriu: ficou fechado até 30/11/2026\" com \"Antes: fechado até 14/12/2026\" e \"Motivo: Nota de dezembro lançada com valor errado (guia)\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Reabrir\" › \"Abrir tudo\"; \"Motivo\": \"Fim do teste do fechamento (guia)\" › \"Reabrir\"",
+      "ve": "Embaixo, \"Fechado até\" \"30/11/2026\" → \"nada fechado\". Depois \"Reaberto: nada fechado\": o estado mostra \"Nada fechado\" com \"Todos os dias estão abertos para lançar.\" e sem \"Reabrir\". O histórico tem as quatro linhas, a mais nova em cima: \"Reabriu tudo\" com \"Antes: fechado até 30/11/2026\" e o motivo, cada uma com o dia, a hora e \"por Portal Demo\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Financeiro › \"Resumo do dia\" e \"A pagar\"",
+      "ve": "O aviso \"Fechado até\" não aparece mais no alto das abas."
+    }
+  ],
+  "naoEBug": [
+    "Só dá para fechar até ontem: o dia de hoje ainda está em movimento.",
+    "O fechamento vale pela data de cada coisa: a conta a pagar pelo mês do resultado, o pagamento pelo dia do pagamento, o ajuste e a transferência pelo dia escolhido.",
+    "O \"Reabrir\" só leva o fechamento para trás. Para fechar mais dias, use \"Fechar o mês\".",
+    "A aba \"Fechamento\" não mostra o aviso fixo: o estado já está na própria tela."
+  ],
+  "conhecido": [
+    "A API de desenvolvimento leva de 2 a 5 segundos em cada gravação."
+  ],
+  "naoConferido": [],
+  "obs": "Termine sempre com \"Nada fechado\": os fluxos de relatórios e de notas, que vêm depois, esbarram no fechamento. As datas do exemplo valem para um teste em 15/12/2026. Se hoje for dia 1º, ontem já é o último dia do mês passado: pule o passo 7 e, no passo 8, o calendário sugere o fim do mês anterior a ele. O aviso fixo não aparece nas abas do destino Caixa; anote se ele deveria aparecer ali também."
+}

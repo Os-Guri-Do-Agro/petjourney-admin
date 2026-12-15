@@ -1,0 +1,81 @@
+{
+  "id": "F09",
+  "titulo": "Fechar no crediário, A receber e o crédito do cliente",
+  "sub": "A Bruna deixa um adiantamento, paga parte de uma conta nova com o crédito e com troco guardado; a recepção fecha o resto no crediário, acha as parcelas pelo nome da cliente e dá baixa parcial; a dona prorroga uma parcela e olha as atrasadas.",
+  "contas": "Portal: portal-demo · Portal (recepção): qa-vacina-enfermagem",
+  "antes": "Depende do F06 (o caixa de hoje da Portal Demo aberto) e do F08 (a \"Conta nº 210\" já fechada e paga; por isso este fluxo abre uma conta nova da Fubá). A Enfermagem QA Vacina continua com a função Recepção dada no F08, com a janela anônima dela aberta. O guia supõe que a Bruna Castro não tinha crédito antes do passo 1; se tiver, os saldos somam o que já havia. A recepção não abre caixa neste fluxo.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Dona: Financeiro › Caixa › \"A receber\" › \"Cliente\" \"Bruna Castro\" › \"Registrar adiantamento\" › \"Receber R$ 0,00\" com \"Quanto o cliente paga agora\" em branco",
+      "ve": "Acima das parcelas, o cartão \"Crédito do cliente\" com \"O que Bruna Castro deixou na clínica: adiantamentos, troco deixado e estornos como crédito.\", \"Saldo de crédito R$ 0,00\" e \"Nenhum movimento de crédito ainda.\". A gaveta \"Adiantamento de Bruna Castro\" diz \"O valor vira crédito do cliente e pode pagar contas depois.\" e não oferece \"Convênio\" nem \"Crédito do cliente\" em \"Como\". A tela recusa com \"Informe quanto o cliente está pagando.\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Dona: \"Quanto o cliente paga agora\" R$ 100,00; \"Como\" \"Pix\" (a \"Conta onde o dinheiro cai\" já vem escolhida) › \"Receber R$ 100,00\" › \"Concluir\"",
+      "ve": "\"Adiantamento registrado\" e \"Pix · R$ 100,00\". O cartão relê: \"Saldo de crédito R$ 100,00\" e o movimento \"Adiantamento\" com o dia, a hora e \"+R$ 100,00\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Dona: \"Contas\" › \"Nova conta\": \"Animal ou responsável\" \"Fubá\" (a Fubá já vem marcada em \"Animais de Bruna Castro nesta conta\") › \"Abrir conta\" › \"Lançar itens\" › \"Consulta clínica\" › \"Lançar 1 item\"",
+      "ve": "Aviso \"Conta nº 211 aberta\" (o número muda) e a tela vai para a conta, com \"Bruna Castro · Fubá · Aberta\". Depois, \"1 item lançado\", \"Total R$ 160,00\" e o botão \"Receber R$ 160,00\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Dona: \"Receber R$ 160,00\": \"Como\" \"Crédito do cliente\" › \"Receber R$ 160,00\"; depois \"Quanto o cliente paga agora\" R$ 60,00 › \"Receber R$ 60,00\"",
+      "ve": "A gaveta mostra \"Crédito disponível do cliente R$ 100,00\". Com R$ 160,00, a tela recusa com \"O cliente não tem crédito suficiente para este valor.\". Com R$ 60,00: \"Pagamento registrado\", \"Crédito do cliente · R$ 60,00\" e \"Ainda falta R$ 100,00\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Dona: \"Receber o resto\": \"Quanto o cliente paga agora\" R$ 20,00; \"Como\" \"Dinheiro\"; \"Valor entregue pelo cliente\" R$ 50,00; ligue \"Deixar o troco como crédito do cliente\" › \"Receber R$ 20,00\" › \"Concluir\"",
+      "ve": "Antes de enviar, \"Troco R$ 30,00\" e \"O troco fica guardado e abate em uma próxima conta.\". Depois: \"Pagamento registrado\", \"Dinheiro · R$ 20,00\", \"Troco que ficou como crédito R$ 30,00\" e \"Ainda falta R$ 80,00\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Recepção (janela anônima): Financeiro › Caixa › \"Contas\" › a \"Conta nº 211\" da Bruna Castro › \"Fechar a conta\"; em \"Parcelas\" digite 30",
+      "ve": "\"Ainda falta R$ 80,00\", \"Como fica o que falta\" com \"Receber o resto agora\" e \"Ou parcelar no crediário\" com \"Parcelas\" 3, \"A cada\" 30 dias e o \"Primeiro vencimento\" daqui a 30 dias. A dica \"O primeiro vencimento vai até 90 dias e o último até 24 meses. Mais que isso, só quem cuida do financeiro.\" e o calendário não deixa escolher dia depois de 90 dias. Com 30 parcelas aparece \"A última parcela passa de 24 meses: diminua as parcelas ou o intervalo, ou peça a quem cuida do financeiro.\" e \"Fechar e parcelar\" não fecha."
+    },
+    {
+      "lado": "P",
+      "faz": "Recepção: \"Parcelas\" 3 (\"A cada\" 30 dias e o primeiro vencimento como vieram) › \"Fechar e parcelar\"",
+      "ve": "A \"Prévia das parcelas\" mostra \"Parcela 1 de 3\" R$ 26,66, \"Parcela 2 de 3\" R$ 26,66 e \"Parcela 3 de 3\" R$ 26,68, daqui a 30, 60 e 90 dias. Aviso \"Conta fechada\"; a conta fica só para consulta, com o cartão \"Crediário\" (três linhas \"Crediário · vence em\" a data) e \"R$ 80,00 estão no crediário: as parcelas se recebem em Caixa › A receber.\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Recepção: \"A receber\"; depois \"Cliente\" \"Bruna Castro\"",
+      "ve": "Sem cliente: \"Escolha o cliente para ver as parcelas dele e dar baixa no que ele pagar.\" e \"Escolha o cliente\" / \"O a receber abre a partir do cliente: busque pelo nome no campo acima para ver as parcelas dele.\"; não há \"Tipo\" nem \"Período do vencimento\". Com a Bruna: \"Saldo de crédito R$ 70,00\" com \"Adiantamento\" +R$ 100,00, \"Usado em uma conta\" -R$ 60,00 e \"Troco deixado como crédito\" +R$ 30,00; as três parcelas do crediário da \"Conta nº 211\" com \"Baixar\" e \"Pix\", sem \"Prorrogar\"; as do cartão do F08 sem \"Líquido\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Recepção: \"Baixar\" na \"Parcela 1 de 3\"; em \"Como\" escolha \"Dinheiro\", olhe e troque para \"Pix\"; \"Quanto o cliente paga agora\" R$ 50,00 › \"Receber R$ 50,00\"",
+      "ve": "\"Baixar a parcela 1 de 3\", \"Restante da parcela R$ 26,68\", \"Multa\" e \"Juros\" com \"Sugerido hoje: R$ 0,00\" (para a recepção, o sugerido é o teto) e \"Pode baixar uma parte: o resto continua na parcela.\". No Dinheiro: \"Seu caixa está fechado. Abra com o fundo de troco para receber em dinheiro.\" (não abra). No Pix com R$ 50,00, a tela recusa com \"O valor é maior do que falta pagar. Ajuste o valor; em dinheiro, informe o valor entregue para calcular o troco.\" e o botão \"Receber R$ 26,68\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Recepção: \"Quanto o cliente paga agora\" R$ 20,00 › \"Receber R$ 20,00\" › \"Concluir\"",
+      "ve": "\"Pagamento registrado\", \"Pix · R$ 20,00\" e \"Ainda falta na parcela R$ 6,68\". Na lista, a \"Parcela 1 de 3\" fica com R$ 6,68 e continua com \"Baixar\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Dona: \"A receber\" › \"Cliente\" \"Bruna Castro\"; \"Tipo\" \"Crediário\" › \"Prorrogar\" na \"Parcela 2 de 3\": \"Novo vencimento\" 15 dias depois do atual › \"Prorrogar\"",
+      "ve": "A gaveta \"Prorrogar a parcela\" mostra \"Bruna Castro\", \"Parcela 2 de 3 · vence em\" a data e o valor; \"Prorrogar\" fica desligado até mudar a data; o calendário não aceita dia antes de hoje. Com a data nova, \"A parcela passa a vencer em\" a data nova. Aviso \"Parcela prorrogada para\" a data nova; a linha passa a dizer \"vence em\" a data nova."
+    },
+    {
+      "lado": "P",
+      "faz": "Dona: limpe o \"Cliente\"; \"Situação da parcela\" \"Atrasadas\"",
+      "ve": "Só aparecem parcelas do crediário vencidas antes de hoje. Se houver, cada uma tem o selo vermelho \"12 dias de atraso\" (o número muda), \"venceu em\" a data e \"+ R$ 1,20 de encargos hoje\" (o valor muda: multa de 2% e juros de 1% ao mês); em \"Baixar\", \"Parcela com 12 dias de atraso: a multa e os juros de hoje já entram no valor.\". Se não houver, \"Nenhuma parcela neste filtro.\"."
+    }
+  ],
+  "naoEBug": [
+    "A recepção só vê o a receber de um cliente por vez e não vê taxa nem líquido do cartão: a carteira inteira é de quem lê o financeiro.",
+    "A recepção não prorroga parcela e não passa os encargos do sugerido do dia; quem cuida do financeiro pode.",
+    "Troco deixado como crédito entra inteiro no caixa (os R$ 50,00 entregues) e os R$ 30,00 viram crédito da Bruna.",
+    "Parcela do cartão não tem \"Baixar\": ela se baixa na conciliação com a maquininha."
+  ],
+  "conhecido": [
+    "A API de dev leva de 2 a 5 segundos por gravação: espere o aviso antes do passo seguinte.",
+    "Pode não existir parcela atrasada no dev no dia do teste: o passo das \"Atrasadas\" então só confere o vazio."
+  ],
+  "naoConferido": [],
+  "obs": "A prévia põe o centavo que sobra na última parcela (R$ 26,68 na 3), mas a parcela gravada leva o centavo na primeira: em \"A receber\" a \"Parcela 1 de 3\" aparece com R$ 26,68 e a 3 com R$ 26,66. No cartão \"Crediário\" da conta, a parcela 1 baixada em parte continua com o valor cheio. Parcela prorrogada para depois de 90 dias some da lista padrão ao recarregar e volta com o \"Período do vencimento\". Depois deste fluxo o caixa da Portal Demo tem R$ 250,00 em dinheiro (R$ 150,00 do F06, R$ 50,00 do F08 e R$ 50,00 deste: os R$ 20,00 da conta e os R$ 30,00 do troco que ficou como crédito). A conta nº 211 aparece depois no app da qa-bruna. A função Recepção da Enfermagem QA Vacina fica ligada; a dona tira no fim do guia (Portal › \"Equipe\" › \"Definir funções\")."
+}

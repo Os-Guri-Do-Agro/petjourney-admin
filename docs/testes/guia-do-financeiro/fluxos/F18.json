@@ -1,0 +1,83 @@
+{
+  "id": "F18",
+  "titulo": "Caixa e banco: saldos, extrato, ajuste e transferência",
+  "sub": "A dona vê o saldo de cada conta da clínica em um dia, segue o extrato com o saldo corrido, acerta a diferença do banco e do cofre, transfere do cofre para o banco e desfaz o ajuste e a transferência pelo estorno.",
+  "contas": "Portal: portal-demo",
+  "antes": "Os fluxos do balcão (F06 a F14) e o F16 já rodaram hoje: a \"Conta bancária\" recebeu os Pix do balcão e teve o pagamento e o estorno da \"Vacinas do trimestre (guia)\". Contas da casa: \"Caixa\" (a gaveta), \"Cofre\", \"Itaú PJ\", \"Conta bancária\", \"Bradesco (QA)\" e \"Banco QA 48\".",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Financeiro › \"Financeiro\" › \"Caixa e banco\"",
+      "ve": "O subtítulo \"Onde o dinheiro da clínica fica: a gaveta do balcão, o cofre e os bancos\" e as ações \"Configurar o financeiro\", \"Transferir\" e \"Nova conta\". Em \"Saldos\": \"O saldo de cada conta ao fim de 15/12/2026.\" (a data muda). A ordem é \"Caixa\" (\"Gaveta do balcão\"), \"Cofre\" e os bancos, com o padrão primeiro e o selo \"Padrão\". A linha do \"Caixa\" só tem \"Ver extrato\"; banco e cofre têm também \"Ajustar saldo\". No fim, \"Total\" e \"A gaveta só muda pelo caixa (abrir, retirar, reforçar e fechar). Banco e cofre aparecem para escolher no pagamento, na transferência e na conta a pagar.\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Saldo ao fim do dia\": tente escolher amanhã; depois escolha ontem. Volte com \"Hoje\"",
+      "ve": "Os dias depois de hoje não se escolhem. Com ontem: \"O saldo de cada conta ao fim de 14/12/2026.\" e a \"Conta bancária\" sem os Pix de hoje. \"Hoje\" volta aos saldos de agora."
+    },
+    {
+      "lado": "P",
+      "faz": "Na linha \"Conta bancária\", clique em \"Ver extrato\"",
+      "ve": "A tela desce até \"Extrato\", com \"O livro do dinheiro: cada entrada e saída, com o saldo depois de cada uma.\", a conta \"Conta bancária\" escolhida e os últimos 30 dias. No alto, \"Saldo antes de\" e o primeiro dia. Cada linha tem o tipo (\"Recebimento · conta nº 205\", com o número que muda, ou \"Pagamento de conta: ...\"), o dia, a categoria e a forma, o valor com \"+R$\" ou \"-R$\" e \"saldo\" com o valor depois dela, do mais antigo para o mais novo. O pagamento do F16 aparece riscado, com o selo \"Estornado\". O estorno dele vem depois, com o valor de volta. Com mais de 50 linhas, \"Carregar mais\" no fim."
+    },
+    {
+      "lado": "P",
+      "faz": "Na linha \"Conta bancária\", clique em \"Ajustar saldo\": \"O que é\": \"Diferença do extrato\"; \"No extrato, o dinheiro\": \"Saiu\"; \"Valor da diferença\": R$ 12,50; \"Categoria (opcional)\": \"Taxas de cartão e convênio\", depois limpe a categoria pelo X; \"Descrição\": \"Tarifa do extrato (guia)\"; \"Dia\": hoje",
+      "ve": "Gaveta \"Ajustar o saldo de Conta bancária\". A dica \"O que o extrato do banco mostra e o sistema não tem: tarifa, juros, rendimento.\" e a linha \"Saldo hoje\" com o saldo de agora → o mesmo menos R$ 12,50. Com a categoria: \"Com a categoria, o ajuste entra no resultado (DRE) do mês do dia.\". Sem ela, o campo mostra \"Sem categoria\" e a dica \"Sem categoria, a diferença fica fora do resultado (DRE).\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Lançar ajuste\"",
+      "ve": "\"Ajuste lançado\". O saldo da \"Conta bancária\" e o \"Total\" caem R$ 12,50. No extrato, a linha \"Ajuste: Tarifa do extrato (guia)\" com \"-R$ 12,50\" e o botão \"Estornar\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Na linha \"Cofre\", clique em \"Ajustar saldo\" (se aparecer \"Informar saldo inicial\", clique nele e troque \"O que é\" para \"Diferença do extrato\"): \"Saiu\"; \"Valor da diferença\": R$ 99.999,00; \"Descrição\": \"Retirada do cofre (guia)\" › \"Lançar ajuste\"",
+      "ve": "A tela recusa no valor: \"A conta escolhida não tem saldo para esta saída. Escolha outra conta ou registre a entrada antes.\" e embaixo \"Saldo de Cofre: R$ 150,00.\" (o valor muda). Nada entra no livro."
+    },
+    {
+      "lado": "P",
+      "faz": "Na mesma gaveta: \"Entrou\"; \"Valor da diferença\": R$ 500,00; \"Descrição\": \"Troco guardado no cofre (guia)\"; sem categoria › \"Lançar ajuste\"",
+      "ve": "\"Ajuste lançado\" e o saldo do \"Cofre\" sobe R$ 500,00."
+    },
+    {
+      "lado": "P",
+      "faz": "No extrato da \"Conta bancária\", na linha \"Ajuste: Tarifa do extrato (guia)\", clique em \"Estornar\": \"Motivo\": \"engano\" › \"Estornar\". Depois \"Motivo\": \"Tarifa lançada em dobro (guia)\" › \"Estornar\"",
+      "ve": "\"Estornar o ajuste\" com \"O ajuste de -R$ 12,50 em Conta bancária (15/12/2026) é desfeito: o lançamento inverso entra no livro hoje.\" (a data muda). Com \"engano\": \"Escreva o motivo (pelo menos 10 letras).\". Depois \"Ajuste estornado\": a linha do ajuste fica riscada com \"Estornado\" e sem o botão. Entra uma linha de \"Estorno\" com \"+R$ 12,50\". O saldo da conta volta ao de antes."
+    },
+    {
+      "lado": "P",
+      "faz": "No alto, \"Transferir\". Abra a lista \"De\" e depois a lista \"Para\". Em \"De\", escolha o banco que estava em \"Para\" › \"Transferir\"",
+      "ve": "Gaveta \"Transferir entre contas\" com \"Leva o dinheiro de uma conta para outra, como o depósito do cofre no banco. A gaveta do balcão não entra: ela usa a retirada e o reforço do caixa.\". \"De\" vem com o \"Cofre\" e \"Para\" com o banco padrão; cada opção mostra o saldo. O \"Caixa\" não aparece em nenhuma das listas e o \"Para\" não mostra a conta escolhida em \"De\". Ao repetir a conta, o \"Para\" fica vazio e a tela pede \"Escolha para onde vai.\" e \"Escreva o valor.\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"De\": \"Cofre\"; \"Para\": \"Conta bancária\"; \"Valor\": R$ 99.999,00 › \"Transferir\"",
+      "ve": "A recusa no valor: \"A conta escolhida não tem saldo para esta saída. Escolha outra conta ou registre a entrada antes.\" e \"Saldo de Cofre: R$ 650,00.\" (o valor muda)."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Valor\": R$ 200,00; deixe a \"Descrição\" sugerida e o \"Dia\" em hoje › \"Transferir\"",
+      "ve": "Antes de transferir, a prévia das duas pernas: \"Cofre\" com o saldo → menos R$ 200,00 e \"Conta bancária\" com o saldo → mais R$ 200,00. A descrição já vem \"De Cofre para Conta bancária\". Depois \"Transferência feita\" com \"R$ 200,00 de Cofre para Conta bancária.\". Os dois saldos mudam e o \"Total\" fica igual."
+    },
+    {
+      "lado": "P",
+      "faz": "No extrato, escolha \"Todas as contas\". Na linha \"Transferência que saiu: De Cofre para Conta bancária\", clique em \"Estornar\": \"Motivo\": \"Depósito não foi feito no banco (guia)\" › \"Estornar\"",
+      "ve": "O extrato mostra as duas pernas: \"Transferência que saiu\" com \"-R$ 200,00\" no Cofre e \"Transferência que entrou\" com \"+R$ 200,00\" na Conta bancária. A janela \"Estornar a transferência\" diz \"A transferência de R$ 200,00 (15/12/2026) é desfeita inteira: a saída e a entrada voltam, com lançamentos inversos hoje.\". Depois \"Transferência estornada\": as duas pernas ficam riscadas com \"Estornado\", entram duas linhas de \"Estorno\" e os saldos do Cofre e da Conta bancária voltam aos de antes da transferência."
+    }
+  ],
+  "naoEBug": [
+    "A gaveta \"Caixa\" não tem \"Ajustar saldo\" nem entra na transferência: ela só muda pelo caixa (abrir, retirar, reforçar e fechar).",
+    "O cofre não fica negativo; por isso a recusa de saldo sai no cofre. O banco aceita a saída mesmo sem saldo.",
+    "O ajuste sem categoria fica fora do resultado (DRE). Com categoria, ele entra no resultado do mês do dia escolhido.",
+    "O estorno entra no livro com a data de hoje, mesmo quando o ajuste é de outro dia.",
+    "A transferência não muda o \"Total\": o dinheiro só troca de conta."
+  ],
+  "conhecido": [
+    "O extrato vem do mais antigo para o mais novo, 50 linhas por vez: o lançamento de hoje pode estar depois de \"Carregar mais\".",
+    "A perna da sangria e a do suprimento (forma Dinheiro) não se estornam em Caixa e banco: elas não têm o botão \"Estornar\".",
+    "A API de desenvolvimento leva de 2 a 5 segundos em cada gravação."
+  ],
+  "naoConferido": [],
+  "obs": "Os saldos do exemplo (Cofre com R$ 150,00 e depois R$ 650,00) mudam com o que a casa já tinha. Se o Cofre aparecer com \"Informar saldo inicial\", ele ainda não tem lançamento: o saldo dele é zero. O período do extrato vai até 366 dias; acima disso a tela pede \"Escolha um período de até 366 dias.\". O \"Troco guardado no cofre (guia)\" fica no livro, fora do resultado."
+}

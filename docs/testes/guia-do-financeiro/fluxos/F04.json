@@ -1,0 +1,71 @@
+{
+  "id": "F04",
+  "titulo": "Configuração fiscal",
+  "sub": "A dona confere o que falta para emitir a nota de serviço e edita os dados fiscais nos três passos da gaveta, com a recusa de cada um. Depois liga e desliga a emissão automática. Tudo termina como estava.",
+  "contas": "Portal: portal-demo",
+  "antes": "A configuração fiscal está salva: Simples Nacional, Campo Grande/MS (IBGE 5002704), item 05.01, ISS de 2%, homologação, emissor Focus NFe. Falta só o token do emissor. Não existe conta na Focus: não cole token nenhum. No passo 2, anote o CNPJ, a série e o próximo número; os passos seguintes voltam a eles.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Financeiro › Notas fiscais › \"Configuração\" › \"Colar o token\"",
+      "ve": "No alto, \"Falta pouco para emitir notas\", \"Falta: token do emissor\" e o selo \"Homologação\". Três passos: \"Preencha os dados fiscais\" com o selo \"Feito\", \"Cole o token do emissor\" (\"O token da Focus NFe, do mesmo ambiente da configuração.\") e \"Emita uma nota de teste\". O botão leva o cursor ao campo do token."
+    },
+    {
+      "lado": "P",
+      "faz": "Olhe a caixa \"Dados fiscais\" e anote o CNPJ, a \"Série\" e o \"Próximo número\"",
+      "ve": "\"Os dados da clínica que vão em toda nota. Pergunte ao contador o que não souber.\" Três partes, cada uma com \"Editar\": \"A clínica\" (\"Regime tributário\" \"Simples Nacional\", \"Município\" \"Campo Grande (MS)\"), \"O serviço e o ISS\" (\"05.01 · Medicina veterinária\", \"Alíquota do ISS\" \"2,00%\") e \"Numeração e ambiente\" (\"Ambiente\" \"Homologação\")."
+    },
+    {
+      "lado": "P",
+      "faz": "Na caixa \"Token do emissor\", abra \"Como conseguir o token na Focus NFe\". Não cole nada",
+      "ve": "\"A clínica emite pela conta dela na Focus NFe; o certificado digital fica lá.\" O campo \"Token de homologação\" mostra \"Cole aqui o token copiado da Focus\"; \"Salvar token\" fica apagado com o campo vazio. A ajuda tem 4 passos, da conta na Focus à troca para produção."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Editar\" em \"A clínica\": troque o último número do CNPJ e apague a \"Razão social\" › \"Continuar\" › \"Cancelar\"",
+      "ve": "A gaveta \"Dados fiscais\" abre no passo \"A clínica\" (os passos: \"A clínica\", \"Serviço e ISS\", \"Numeração\"). A tela recusa com \"Este CNPJ não confere. Confira os 14 caracteres.\" e \"Preencha este campo.\"; \"Cancelar\" fecha sem salvar."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Editar\" em \"A clínica\": \"UF\": SP › \"Continuar\". Depois \"UF\": MS; \"Cidade\": Campo Grande › \"Cancelar\"",
+      "ve": "Trocar a UF limpa a cidade (\"Escolha a cidade\"); a tela recusa com \"Escolha a UF e a cidade da clínica.\" Com MS e Campo Grande, aparece \"Código IBGE 5002704\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Editar\" em \"A clínica\": \"CNPJ\": 12.345.678/0001-95 › \"Continuar\" › \"Continuar\" › \"Salvar os dados fiscais\" › \"Cancelar\"",
+      "ve": "A gaveta volta ao passo \"A clínica\" e recusa embaixo do CNPJ: \"Use o CNPJ do cadastro da clínica (Perfil).\" Se em vez disso aparecer \"Dados fiscais salvos\", a casa não tem CNPJ no Perfil: edite de novo, volte o CNPJ anotado e salve."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Editar\" em \"O serviço e o ISS\": anote o \"CNAE\" (pode estar vazio) e digite 123 › \"Continuar\". Volte o CNAE anotado; \"Alíquota do ISS\": 3; ligue \"ISS retido pelo cliente empresa\" › \"Continuar\"",
+      "ve": "A tela recusa com \"A alíquota vai de 0% a 5%; o CNAE tem 7 números.\" O ISS retido explica \"Só vale para nota em CNPJ de empresa; pessoa física nunca retém.\" Com o CNAE de volta, a gaveta passa ao passo \"Numeração\"."
+    },
+    {
+      "lado": "P",
+      "faz": "No passo \"Numeração\": \"Série\": 0 › \"Salvar os dados fiscais\". Volte a série anotada; \"Ambiente\": Produção e depois Homologação › \"Salvar os dados fiscais\"",
+      "ve": "A tela recusa com \"A série vai de 1 a 49999 e o próximo número começa em 1.\" Em \"Produção\", a dica diz \"Produção: as notas valem de verdade.\"; de volta, \"Homologação: as notas são de teste, sem valor fiscal.\" Aviso \"Dados fiscais salvos\"; a alíquota vira \"3,00%, retido quando o cliente é empresa\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Editar\" em \"O serviço e o ISS\": \"Alíquota do ISS\": 2; desligue \"ISS retido pelo cliente empresa\" › \"Continuar\" › \"Salvar os dados fiscais\"",
+      "ve": "\"Dados fiscais salvos\"; a alíquota volta a \"2,00%\". O CNPJ, a série, o próximo número e o ambiente estão como no passo 2."
+    },
+    {
+      "lado": "P",
+      "faz": "Na caixa \"Emissão automática\", ligue \"Emitir a nota ao fechar a conta\" e desligue logo em seguida",
+      "ve": "Ligada: aviso \"Emissão automática ligada\" e \"Emissão automática ligada desde 15/12 às 10:32. Vale para as contas com cliente que fecharem a partir daí.\" (o dia e a hora mudam). Desligada: \"Emissão automática desligada\" e \"Desligada: a nota de cada conta sai pelo botão “Emitir nota”.\""
+    }
+  ],
+  "naoEBug": [
+    "O token nunca volta para a tela: depois de salvo, aparece só o final dele.",
+    "O aviso de que trocar o ambiente pede outro token só aparece quando já existe token salvo. Sem token, a troca mostra só a dica do ambiente.",
+    "Trocar a UF limpa a cidade: a cidade sai da lista da UF escolhida.",
+    "A gaveta salva a configuração inteira de uma vez, no último passo. \"Cancelar\" e fechar a gaveta não gravam nada."
+  ],
+  "conhecido": [
+    "Não existe conta na Focus NFe no dev: nenhum token é conferido e a nota de verdade não sai. A prévia da nota funciona; a emissão é recusada.",
+    "A API de dev leva de 2 a 5 segundos por gravação. Espere a tela responder."
+  ],
+  "naoConferido": [],
+  "obs": "Desligue a emissão automática no mesmo passo: ligada, as contas dos fluxos do balcão tentariam emitir a nota ao fechar. A tela e a API aceitam ligá-la sem o token; vale decidir se deveriam pedir o token antes."
+}

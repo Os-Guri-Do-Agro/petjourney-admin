@@ -1,0 +1,75 @@
+{
+  "id": "F08",
+  "titulo": "Receber: dinheiro com troco, cartão, misto e desconto",
+  "sub": "A recepção dá desconto até o teto de 10% e a dona dá acima dele; a conta da Fubá se paga em três formas (dinheiro com troco, débito e crédito parcelado na Stone balcão) e a tela não deixa cobrar duas vezes.",
+  "contas": "Portal: portal-demo · Portal (recepção): qa-vacina-enfermagem",
+  "antes": "Depende do F06 (o caixa de hoje da Portal Demo aberto, com R$ 150,00 na gaveta) e do F07 (a \"Conta nº 210\" da Fubá aberta, com \"Consulta clínica\" e \"Vacina V10\", total R$ 250,00; o número muda). Sem o caixa aberto, o dinheiro pede para abrir o caixa. A dona dá a função Recepção: Portal › \"Equipe\" › \"⋯\" na linha \"Enfermagem QA Vacina\" › \"Definir funções\" › marque \"Recepção\" › \"Salvar funções\" (aviso \"Funções salvas\"). Depois entre com a qa-vacina-enfermagem em uma janela anônima e deixe as duas janelas abertas.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Recepção: Financeiro › Caixa › \"Contas\" › \"Conta nº 210 · Bruna Castro\" › \"Desconto\": \"Desconto geral\" R$ 30,00; \"Motivo\": \"Cliente antigo (guia)\" › \"Aplicar desconto\"",
+      "ve": "A gaveta \"Desconto na conta\" mostra \"Subtotal R$ 250,00\", \"Desconto total da conta: 12%\" na cor de atenção e \"Você pode dar até R$ 25,00 (10% do total) sem pedir a quem cuida do financeiro.\". A tela recusa com \"Este desconto passa do limite que a recepção pode dar. Peça a quem cuida do financeiro para aplicar.\" e \"Limite livre: 10% · este desconto: 12%\". A conta não muda."
+    },
+    {
+      "lado": "P",
+      "faz": "Recepção: \"Desconto geral\" R$ 20,00 › \"Aplicar desconto\"",
+      "ve": "\"Desconto total da conta: 8%\" sem a cor de atenção. Aviso \"Desconto aplicado\"; em \"Valores\", \"Subtotal R$ 250,00\", \"Descontos - R$ 20,00\", \"Total R$ 230,00\" e \"Falta receber R$ 230,00\", com \"Desconto: Cliente antigo (guia)\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Dona: Financeiro › Caixa › \"Contas\" › a mesma conta (se já estava aberta, recarregue) › \"Desconto\": \"Desconto geral\" R$ 30,00 (o motivo já vem) › \"Aplicar desconto\"",
+      "ve": "Para quem cuida do financeiro não aparece \"Você pode dar até…\" e \"Desconto total da conta: 12%\" fica sem a cor de atenção. Aviso \"Desconto aplicado\"; \"Descontos - R$ 30,00\" e \"Total R$ 220,00\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Dona: \"Receber R$ 220,00\": \"Quanto o cliente paga agora\" R$ 300,00; \"Como\" \"Dinheiro\" › \"Receber R$ 300,00\"",
+      "ve": "A gaveta \"Receber\" mostra \"Falta receber R$ 220,00\" e \"Para pagar parte em uma forma e parte em outra, receba uma de cada vez.\". A tela recusa com \"O valor é maior do que falta pagar. Ajuste o valor; em dinheiro, informe o valor entregue para calcular o troco.\" e oferece o botão \"Receber R$ 220,00\", que só preenche o valor."
+    },
+    {
+      "lado": "P",
+      "faz": "Dona: \"Quanto o cliente paga agora\" R$ 50,00; \"Valor entregue pelo cliente\" R$ 40,00 › \"Receber R$ 50,00\"; depois \"Valor entregue pelo cliente\" R$ 100,00 › \"Receber R$ 50,00\"",
+      "ve": "Com R$ 40,00, a tela recusa com \"O valor entregue é menor que o pagamento.\". Com R$ 100,00, aparece \"Troco R$ 50,00\" antes de enviar. Depois: \"Pagamento registrado\", \"Dinheiro · R$ 50,00\", \"Devolva de troco R$ 50,00\" e \"Ainda falta R$ 170,00\", com \"Receber o resto\" e \"Concluir\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Dona: \"Receber o resto\": \"Quanto o cliente paga agora\" R$ 50,00; \"Como\" \"Cartão de débito\"; \"Maquininha\" \"Stone balcão · Stone\" (já vem escolhida); \"Bandeira\" \"Visa\" › \"Receber R$ 50,00\"",
+      "ve": "\"Pagamento registrado\", \"Cartão de débito · Visa · R$ 50,00\" e \"Ainda falta R$ 120,00\". \"Concluir\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Dona: abra a mesma conta em uma segunda aba (aba B) e deixe-a parada. Na primeira aba, \"Receber R$ 120,00\": \"Como\" \"Cartão de crédito\"; \"Bandeira\" \"Mastercard\"; \"Parcelas\" 7 › \"Receber R$ 120,00\"",
+      "ve": "A tela recusa com \"A maquininha não tem taxa cadastrada para esta bandeira e parcelas. Cadastre a taxa para prever o recebimento.\" e o link \"Ver as taxas das maquininhas\" (a Stone balcão parcela até 6 vezes)."
+    },
+    {
+      "lado": "P",
+      "faz": "Dona: \"Parcelas\" 3 › \"Receber R$ 120,00\" › \"Concluir\"",
+      "ve": "\"Pagamento registrado\", \"Cartão de crédito · em 3 vezes · Mastercard · R$ 120,00\" e \"Conta paga R$ 0,00\". Na conta, \"Falta receber R$ 0,00\", o botão \"Receber\" some e \"Pagamentos\" lista as três formas (dinheiro, débito e crédito)."
+    },
+    {
+      "lado": "P",
+      "faz": "Dona, na aba B (sem recarregar): \"Receber R$ 120,00\": \"Como\" \"Cartão de crédito\"; \"Bandeira\" \"Mastercard\"; \"Parcelas\" 3 › \"Receber R$ 120,00\"",
+      "ve": "A tela recusa com \"O valor é maior do que falta pagar. Ajuste o valor; em dinheiro, informe o valor entregue para calcular o troco.\": a conta já foi paga na outra aba e nada é cobrado de novo. Ao recarregar a aba B, a conta mostra \"Falta receber R$ 0,00\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Dona: Financeiro › Caixa › \"A receber\" › \"Cliente\" \"Bruna Castro\"; \"Tipo\" \"Cartão\"",
+      "ve": "As parcelas da conta com o nome \"Bruna Castro\" e o link \"Conta nº 210\": o débito, \"Parcela 1 de 1\", R$ 50,00, \"Líquido R$ 49,00 (taxa R$ 1,00)\", vencendo amanhã; o crédito em três linhas de R$ 40,00 vencendo daqui a 30, 60 e 90 dias, a primeira com \"Líquido R$ 37,99 (taxa R$ 2,01)\" e as outras com \"Líquido R$ 38,01 (taxa R$ 1,99)\". Parcela de cartão não tem \"Baixar\" nem \"Pix\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Dona: volte à conta › \"Fechar a conta\" › \"Fechar a conta\"",
+      "ve": "A gaveta diz \"Fechada, a conta não reabre: os itens ficam como estão e a receita conta no mês de hoje. Para corrigir depois, estorne, cancele e abra outra.\" e \"Conta paga por inteiro (R$ 220,00). É só fechar.\". Aviso \"Conta fechada\"; \"A conta não está mais aberta: os itens são só para consulta.\" e somem \"Desconto\" e \"Lançar itens\". Na Agenda, o selo da Fubá vira \"Paga\" em até um minuto."
+    }
+  ],
+  "naoEBug": [
+    "Quem cuida do financeiro dá desconto sem teto; o teto de 10% do subtotal vale só para quem não tem essa permissão.",
+    "O pagamento misto é um recebimento por forma: \"Receber o resto\" abre a gaveta de novo com o que falta.",
+    "A taxa do crédito parcelado (4,99% de R$ 120,00 = R$ 5,99) se divide pelas parcelas e o centavo que sobra fica na primeira: por isso a primeira tem taxa de R$ 2,01 e as outras de R$ 1,99.",
+    "No dinheiro, o caixa recebe só o valor do pagamento: os R$ 100,00 entregues viram R$ 50,00 no caixa e R$ 50,00 de troco."
+  ],
+  "conhecido": [
+    "A API de dev leva de 2 a 5 segundos por gravação: espere o aviso antes do passo seguinte."
+  ],
+  "naoConferido": [],
+  "obs": "Na aba B, ao lado da recusa, aparece o botão \"Receber R$ 0,00\", com o mesmo rótulo do botão de enviar; ele só preenche o valor, mas parece cobrar zero. No passo 4 o botão \"Receber R$ 220,00\" também repete o rótulo do envio. Depois deste fluxo o caixa da Portal Demo tem R$ 200,00 em dinheiro (R$ 150,00 do F06 e R$ 50,00 desta conta). A função Recepção da Enfermagem QA Vacina continua ligada para o F09."
+}

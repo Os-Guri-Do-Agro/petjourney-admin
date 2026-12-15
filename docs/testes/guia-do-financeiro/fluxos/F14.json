@@ -1,0 +1,90 @@
+{
+  "id": "F14",
+  "titulo": "O hotel no Financeiro: o pagamento da reserva vira conta",
+  "sub": "Uma reserva nova da Fubá, daqui a uns 60 dias, paga em duas vezes na própria reserva. A conta nasce no Caixa, o estorno feito nela volta para a reserva e o sinal da reserva cancelada fica com a clínica. No fim, o que muda para quem cuida dos hóspedes e não opera o caixa.",
+  "contas": "Portal: portal-demo e qa-vacina-enfermagem (com a função Cuidador)",
+  "antes": "Depende de F13: o caixa de Portal Demo está fechado. Não abra. Use datas daqui a uns 60 dias, longe das 94 reservas da demonstração e da temporada de festas. Os valores abaixo são os da casa de demonstração (diária de R$ 120,00 para porte médio, sinal de 30%). Se o orçamento mostrar outro total, siga com os valores da tela.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Hotel › \"Reservas\" › \"Nova reserva\": \"Hóspede\" \"Fubá\"; \"Período\" de daqui a 60 dias até dois dias depois; \"Acomodação\" \"Suíte 3\" (ou outra livre que sirva); \"Como chegou\" \"Balcão\"; \"Observação\" \"Reserva do guia do financeiro (guia)\" › \"Criar reserva\" › \"Ver a reserva\"",
+      "ve": "\"Reserva de Fubá criada.\", com \"Sinal de R$ 72,00\" no \"Resumo da reserva\" e o próximo passo \"Receber o sinal\". A reserva abre como \"Pendente, à espera do sinal\", com total de R$ 240,00. Ainda não há o botão \"Conta\": a conta nasce quando a reserva confirma."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Registrar pagamento\": deixe \"O sinal\" e escolha \"Como\" \"Dinheiro\"",
+      "ve": "A gaveta \"Registrar pagamento\" vem com R$ 72,00 e \"Com este pagamento, a reserva fica Confirmada. Depois, faltam R$ 168,00.\" Em dinheiro, ela avisa \"Seu caixa está fechado. Abra com o fundo de troco para receber em dinheiro.\" e pede o \"Fundo de troco\", com \"Abrir caixa\". Não abra o caixa."
+    },
+    {
+      "lado": "P",
+      "faz": "Troque \"Como\" para \"Pix\" e deixe a \"Conta onde o dinheiro cai\" sugerida › \"Registrar R$ 72,00\"",
+      "ve": "O aviso \"Pagamento de R$ 72,00 registrado. A reserva está Confirmada. Faltam R$ 168,00.\" A reserva fica \"Confirmada\". Em \"Pagamentos\", \"Entrou R$ 72,00\" com \"total pago R$ 72,00\". No cartão \"Orçamento\" aparece o botão \"Conta\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Conta\"",
+      "ve": "A gaveta \"Conta da reserva\" mostra \"Conta nº ...\", a \"Diária de hospedagem\" com \"2 × R$ 120,00\", Total R$ 240,00, Recebido R$ 72,00 e \"Falta receber\" R$ 168,00. Embaixo, \"Pago na reserva: R$ 72,00\" e \"Ir para o caixa\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Ir para o caixa\"",
+      "ve": "A conta abre no Caixa, com Bruna Castro e Fubá no resumo. Em \"Pagamentos\", \"Pix\" de R$ 72,00. Em Caixa › \"Contas\", a linha dela diz \"Hotel · aberta em ...\" e tem o selo \"Falta R$ 168,00\"."
+    },
+    {
+      "lado": "P",
+      "faz": "De volta à reserva, \"Registrar pagamento\" › \"Tudo o que falta\": \"Como\" \"Cartão de crédito\", \"Maquininha\" \"Stone balcão\", 1x (bandeira e NSU, se a tela pedir) › \"Registrar R$ 168,00\"",
+      "ve": "Antes de registrar: \"Com este pagamento, a reserva fica paga.\" Depois, o aviso \"Pagamento de R$ 168,00 registrado. Está tudo pago.\" A conta do Caixa ganha o pagamento \"Cartão de crédito\" e o selo \"Paga\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Registrar pagamento\" › \"Corrigir o total pago\": \"Total pago, corrigido\" R$ 72,00; \"Por que o total baixou\" \"Cartão lançado a mais no guia (guia)\" › \"Salvar a correção\"",
+      "ve": "A tela recusa com \"Esta reserva já tem conta no financeiro: para devolver, estorne o pagamento na conta da reserva.\" e oferece \"Abrir a conta da reserva\", que abre a gaveta \"Conta da reserva\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Ir para o caixa\". Na conta, \"Estornar\" no \"Cartão de crédito\": \"Motivo do estorno\" \"Cartão lançado a mais no guia (guia)\" › \"Estornar R$ 168,00\"",
+      "ve": "O aviso \"Pagamento estornado\". O cartão fica riscado, com \"Estornado\". A conta volta a ter \"Falta receber\" de R$ 168,00."
+    },
+    {
+      "lado": "P",
+      "faz": "Volte à reserva e recarregue a página",
+      "ve": "Em \"Pagamentos\", a linha \"Baixou R$ 168,00\" com \"total pago R$ 72,00\" e \"Estorno feito na conta ... do financeiro.\" \"Pago\" volta a R$ 72,00 e \"Falta\", a R$ 168,00. A reserva continua \"Confirmada\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Cancelar reserva\" › \"Cancelar reserva\" sem motivo. Depois, \"Motivo\" \"Viagem cancelada\" › \"Cancelar reserva\"",
+      "ve": "Sem motivo, a tela recusa com \"Escolha o motivo do cancelamento.\" Com ele, o aviso \"Reserva cancelada a ... dias da entrada: o sinal é reembolsável. Acerte no balcão.\" A reserva passa a \"Cancelada\" e o botão \"Conta\" continua."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Conta\"",
+      "ve": "A gaveta pergunta \"Reserva cancelada com R$ 72,00 pago. Devolver, reter ou deixar como crédito?\" e mostra \"O que fazer com o sinal\": \"Devolver\", \"Reter\" e \"Virar crédito\". O item da conta passa a \"Valor pago da reserva cancelada\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Reter\" › \"Reter e fechar a conta\"",
+      "ve": "Antes de confirmar: \"A conta fecha com os R$ 72,00 do sinal, que ficam com a clínica.\" Depois, \"Conta fechada com o sinal de R$ 72,00.\" Em Caixa › \"Contas\", a conta passa para \"Fechadas\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Portal › \"Equipe\": \"Definir funções\" de qa-vacina-enfermagem: marque \"Cuidador\" e mantenha \"Enfermagem\"; desmarque \"Cadastrar também a ficha de profissional\" › \"Salvar funções\". Em uma janela anônima, entre como qa-vacina-enfermagem › Hotel › \"Reservas\": abra as duas reservas da Fubá, a cancelada deste fluxo e a de 04/12 a 07/12 (em \"Histórico\")",
+      "ve": "\"Funções salvas\". O cuidador vê as duas reservas sem dinheiro: não há \"Registrar pagamento\" nem \"Conta\", e os valores não aparecem. No menu do alto não existe o espaço \"Financeiro\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Na janela de portal-demo, abra a reserva da Fubá de 04/12 a 07/12 › \"Conta\". No fim, tire a função \"Cuidador\" de qa-vacina-enfermagem (fica só \"Enfermagem\")",
+      "ve": "A gaveta \"Conta da reserva\" avisa que R$ 108,00 foi registrado na reserva sem a forma de pagamento e entrou na conta como \"Outro\". É assim que fica o pagamento que chega pela reserva sem a forma: a conta recebe o valor, mas não sabe se foi dinheiro, Pix ou cartão."
+    }
+  ],
+  "naoEBug": [
+    "A reserva pendente não tem conta. A conta nasce quando o pago cobre o sinal.",
+    "Na reserva com conta, o que foi pago a mais se devolve pelo estorno na conta, nunca pela correção do total pago.",
+    "\"Reter\" fecha a conta com o sinal, sem estorno. \"Devolver\" e \"Virar crédito\" estornam o pagamento e são de quem cuida do financeiro.",
+    "Check-in e check-out ficam fora deste fluxo: a reserva é do futuro e o check-in antes do dia da entrada é recusado."
+  ],
+  "conhecido": [
+    "Logo depois de um pagamento ou estorno, a gaveta da conta pode mostrar \"Atualizando a conta…\" por alguns segundos. Espere e abra de novo."
+  ],
+  "naoConferido": [],
+  "obs": "O cuidador não registra pagamento: a função dele não vê os valores do hotel. O \"Outro\" vem do pagamento registrado na reserva sem a forma, como o da reserva da Fubá de 04/12 a 07/12."
+}

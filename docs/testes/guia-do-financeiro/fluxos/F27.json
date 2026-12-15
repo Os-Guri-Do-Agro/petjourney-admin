@@ -1,0 +1,56 @@
+{
+  "id": "F27",
+  "titulo": "Na produção, o Financeiro não aparece",
+  "sub": "Enquanto o Financeiro está em teste, o portal dos clientes (portal.petjourney.health, versão 0.13.0) entra sem as permissões do dinheiro: nada de menu, endereço, conta na agenda, no atendimento ou no hotel.",
+  "contas": "Portal de produção: a sua conta de dono em uma casa com Clínica ou Hotel",
+  "antes": "Este fluxo é no portal de produção, não no de testes. Ele só lê: não registre pagamento nem mexa em dado de cliente de verdade.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Abra portal.petjourney.health sem entrar",
+      "ve": "No pé da tela de login: \"Versão 0.13.0\" (ou maior, se outra versão já tiver subido)."
+    },
+    {
+      "lado": "P",
+      "faz": "Entre com a sua conta de dono e olhe o menu do alto",
+      "ve": "Os módulos da casa aparecem como antes. O espaço \"Financeiro\" não aparece, nem com a casa toda liberada."
+    },
+    {
+      "lado": "P",
+      "faz": "Digite no endereço /clinica/caixa e depois /clinica/financeiro/resumo",
+      "ve": "Os dois voltam ao Início, sem mensagem de erro."
+    },
+    {
+      "lado": "P",
+      "faz": "Digite /clinica/repasses, /clinica/recebiveis e /clinica/notas-fiscais",
+      "ve": "Todos voltam ao Início."
+    },
+    {
+      "lado": "P",
+      "faz": "Clínica › Agenda: abra um agendamento de hoje",
+      "ve": "O cartão e a gaveta do agendamento não mostram a conta do atendimento nem o selo de pagamento."
+    },
+    {
+      "lado": "P",
+      "faz": "Abra um atendimento em andamento (sem finalizar nada)",
+      "ve": "Não há o botão \"Conta\" nem \"Ir para o caixa\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Hotel › Reservas: abra uma reserva confirmada e olhe as ações de pagamento, sem registrar",
+      "ve": "A reserva segue o caminho de quem não tem o caixa: o pagamento se registra na reserva, como antes do Financeiro. Não aparece escolha de caixa nem de conta da casa."
+    },
+    {
+      "lado": "P",
+      "faz": "Para comparar: abra portal-dev.petjourney.health com portal-demo",
+      "ve": "No pé do login, \"Versão 0.14.0\" (ou maior). Depois de entrar, o espaço \"Financeiro\" aparece no menu do alto."
+    }
+  ],
+  "naoEBug": [
+    "O papel \"Financeiro\" continua aparecendo na tela de Equipe da produção: o papel fica, só as telas e os botões do dinheiro somem.",
+    "Os avisos do sino que levariam ao Financeiro (chave Pix alterada, contas a pagar vencendo) só ficam marcados como lidos na produção: não abrem tela."
+  ],
+  "conhecido": [],
+  "naoConferido": [],
+  "obs": "Para soltar o Financeiro para os clientes, basta uma mudança no portal (uma linha) e uma versão nova na produção. Quando o teste fechar, é só pedir."
+}

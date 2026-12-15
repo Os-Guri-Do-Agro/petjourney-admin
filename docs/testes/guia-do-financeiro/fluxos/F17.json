@@ -1,0 +1,78 @@
+{
+  "id": "F17",
+  "titulo": "O aviso das contas vencendo e as contas recorrentes",
+  "sub": "A conta que vence amanhã chega no sino e leva às contas abertas; a recorrente do aluguel nasce com o mês de hoje e o seguinte, muda só para a frente e, encerrada, deixa a dona cancelar uma a uma as que ficaram.",
+  "contas": "Portal: portal-demo",
+  "antes": "O F16 já rodou: nenhuma conta dele vence hoje nem amanhã. Não há conta recorrente na casa. Comece entre 8h e 19h, antes do minuto 40 da hora (por exemplo, às 10h15): o aviso das contas a pagar sai no minuto 40.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Financeiro › \"A pagar\" › \"Lançar conta\": \"Descrição\": \"Internet da clínica (guia)\"; \"Categoria\": \"Água, luz, internet e telefone\" › \"Continuar\"; \"Valor total\": R$ 189,90; \"À vista\"; \"Vencimento\": amanhã › \"Continuar\" › \"Lançar\"",
+      "ve": "\"Conta lançada\". Na lista, \"Internet da clínica (guia)\" com \"Vence em\" e a data de amanhã. O selo é \"Aberta\". Se amanhã for sábado ou domingo, aparece também o aviso do dia útil."
+    },
+    {
+      "lado": "P",
+      "faz": "Financeiro › \"Recorrentes\" › \"Nova recorrente\": clique em \"Continuar\" sem preencher",
+      "ve": "A lista vazia mostra \"Nenhuma conta recorrente\", \"Contas que se repetem todo mês aparecem sozinhas um mês antes de vencer.\" e o guia \"Como funcionam as recorrentes\". A gaveta \"Nova conta recorrente\" tem os passos \"A conta\" e \"Todo mês\". Sem nada: \"Escreva o que é esta conta.\" e \"Escolha a categoria.\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Descrição\": \"Aluguel (guia)\"; \"Categoria\": \"Aluguel\" › \"Continuar\". No passo \"Todo mês\", clique em \"Criar recorrente\" sem valor e sem dia. Depois digite 32 em \"Dia do vencimento\" e saia do campo",
+      "ve": "\"Escreva o valor.\" e \"Um dia de 1 a 31.\". O dia 32 vira 31, o máximo. Embaixo do dia, a dica \"No mês sem esse dia (31 em fevereiro, por exemplo), vence no último dia.\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Valor de cada mês\": R$ 3.500,00; \"Dia do vencimento\": 31; \"Primeiro mês\": deixe o mês de hoje. Em \"Último mês\", escolha \"Até um mês\" e depois volte para \"Sem fim\"",
+      "ve": "O calendário do primeiro mês não deixa escolher mês passado; a dica é \"De dezembro de 2026 em diante.\". A prévia \"O que aparece em A pagar\" mostra \"dezembro de 2026\" \"vence 31/12/2026\" e \"janeiro de 2027\" \"vence 31/01/2027\" com \"Vence no domingo; o banco costuma aceitar até segunda (01/02).\", as duas com R$ 3.500,00. Embaixo: \"Estas contas já aparecem em A pagar ao criar.\" e \"Depois, a de fevereiro de 2027 (vence 28/02/2027) aparece em janeiro de 2027, e assim todo mês.\". Com \"Até um mês\", o último mês vem em novembro de 2027 com \"A última é a de novembro de 2027.\". Os meses mudam com o dia do teste."
+    },
+    {
+      "lado": "P",
+      "faz": "Com \"Sem fim\" › \"Criar recorrente\"",
+      "ve": "\"Recorrente criada\" com \"As contas de dezembro de 2026 e janeiro de 2027 já estão em A pagar.\". O detalhe abre com \"Por mês\" R$ 3.500,00, \"Vencimento\" \"Todo dia 31\", \"Período\" \"De dezembro de 2026 em diante, sem fim\", \"Categoria\" \"Aluguel\" e \"Contas geradas\" com \"Da mais recente para a mais antiga. Cada uma se paga em A pagar.\": janeiro em cima, dezembro embaixo, as duas \"Em aberto\". Na lista: \"Aluguel (guia)\", \"Todo dia 31 · Aluguel\", R$ 3.500,00 e \"por mês\"."
+    },
+    {
+      "lado": "P",
+      "faz": "No detalhe, clique na conta de janeiro",
+      "ve": "Abre \"A pagar\" com a conta \"Aluguel (guia)\": \"Vence em 31/01/2027\" e o aviso do domingo. A lista de A pagar tem as duas contas do aluguel, de dezembro e de janeiro."
+    },
+    {
+      "lado": "P",
+      "faz": "Financeiro › \"Recorrentes\" › \"Aluguel (guia)\" › \"Editar\" › \"Continuar\": \"Valor de cada mês\": R$ 3.650,00 › \"Salvar\"",
+      "ve": "Gaveta \"Editar Aluguel (guia)\" com o aviso \"Vale para os meses ainda não gerados. As contas até janeiro de 2027 já estão em A pagar e não mudam: mude cada uma lá.\". O primeiro mês fica preso, com \"O primeiro mês não muda.\". A prévia vira \"O que muda\": \"A próxima, de fevereiro de 2027 (vence 28/02/2027), já sai com o que mudou; ela aparece em janeiro de 2027.\". Depois \"Recorrente salva\" com \"Vale para os meses ainda não gerados.\" e \"Por mês\" R$ 3.650,00. As duas contas já geradas continuam com R$ 3.500,00 em A pagar."
+    },
+    {
+      "lado": "P",
+      "faz": "Deixe \"A pagar\" com o filtro \"Pagas\" e a busca \"guia\". Depois do minuto 40 da hora, abra o sino \"Avisos\" no alto e clique no aviso",
+      "ve": "O sino tem o número de não lidos. O aviso \"Contas a pagar vencendo\", com o ícone do recibo, diz \"Amanhã: 1 (R$ 189,90). Abra as contas a pagar.\" (se outras contas da casa vencem hoje ou estão em atraso, entram \"Hoje: ...\" e \"Em atraso: ...\"; os números mudam). O toque leva a \"A pagar\" no filtro \"Abertas\", com a busca e o período limpos. O endereço fica sem o filtro."
+    },
+    {
+      "lado": "P",
+      "faz": "Abra \"Recorrentes\" em outra aba do navegador: \"Aluguel (guia)\" › \"Editar\" › \"Continuar\". Deixe a gaveta aberta. Volte à primeira aba: \"Aluguel (guia)\" › \"Encerrar\" › \"Encerrar\"",
+      "ve": "A pergunta \"Encerrar Aluguel (guia)?\" com \"Ela para de gerar contas. As que já estão em A pagar ficam; logo depois, você escolhe se cancela as que seguem em aberto.\". Depois \"Recorrente encerrada\" com \"Sobraram 2 contas em aberto: escolha se cancela.\", a seção \"Contas que seguem em aberto\" com \"A recorrente foi encerrada, mas estas contas já estavam em A pagar. Cancele as que não vai pagar.\", o \"Motivo do cancelamento\" já com \"Recorrência encerrada\" e as duas contas, cada uma com \"Cancelar\". O botão do pé é \"Manter as abertas\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Apague o motivo › \"Cancelar\" na conta de janeiro. Depois escreva de novo \"Recorrência encerrada\" › \"Cancelar\" na de janeiro e na de dezembro › \"Pronto\"",
+      "ve": "Sem motivo: \"Escreva o motivo (pelo menos 3 letras).\". Cada conta cancelada ganha o selo \"Cancelada\" e o botão do pé vira \"Pronto\". O detalhe mostra \"Encerrada: não gera mais contas. A última foi a de janeiro de 2027.\", sem \"Encerrar\" nem \"Editar\". Na lista, o filtro \"Ativas\" mostra \"Nenhuma recorrente nesta situação\" e \"Encerradas\" mostra o aluguel com o selo \"Encerrada\". Em \"A pagar\" › \"Canceladas\", as duas contas do aluguel."
+    },
+    {
+      "lado": "P",
+      "faz": "Na segunda aba, ainda na edição: \"Valor de cada mês\": R$ 3.800,00 › \"Salvar\"",
+      "ve": "A tela recusa com \"Esta recorrente já foi encerrada. A lista foi atualizada.\" e a lista dessa aba passa a mostrar o aluguel encerrado. Feche a segunda aba."
+    }
+  ],
+  "naoEBug": [
+    "A edição não muda as contas que já estão em A pagar: as de dezembro e de janeiro ficam com R$ 3.500,00. Cada uma se muda lá.",
+    "Com o dia 31, o mês curto vence no último dia dele: em 2027, fevereiro vence em 28/02.",
+    "A conta de cada mês aparece em A pagar um mês antes de vencer: a de fevereiro só nasce em janeiro.",
+    "Encerrar não cancela sozinho as contas já geradas: a tela pergunta. O cancelamento é uma a uma.",
+    "O aviso das contas a pagar sai uma vez por dia para a casa. Se outra conta já fez o aviso sair hoje, a conta nova só entra no aviso de amanhã."
+  ],
+  "conhecido": [
+    "O aviso diário das contas a pagar roda no minuto 40 de cada hora, das 8h às 20h, uma vez por dia. Lance a conta antes do minuto 40 e espere passar dele.",
+    "Desligar a categoria Parceiro dos avisos só cala o push: o aviso continua no sino.",
+    "A API de desenvolvimento leva de 2 a 5 segundos em cada gravação."
+  ],
+  "naoConferido": [],
+  "obs": "Os meses do exemplo valem para quem testa em dezembro de 2026. Em outro mês, os nomes e as datas mudam, mas a regra é a mesma: o mês de hoje e o seguinte nascem ao criar; o dia 31 cai no último dia do mês curto. Se o aviso não chegar até o minuto 45, veja se há outra conta da casa vencendo hoje ou amanhã que já fez o aviso sair mais cedo. Deixe a \"Internet da clínica (guia)\" em aberto."
+}

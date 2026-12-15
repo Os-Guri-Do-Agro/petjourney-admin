@@ -1,0 +1,92 @@
+{
+  "id": "F23",
+  "titulo": "Recebíveis: agenda, conciliação e extrato",
+  "sub": "O débito de hoje aparece na agenda no dia em que cai, recebe a baixa à mão com a conferência da diferença, volta com o desfazer e depois casa pelo extrato do banco.",
+  "contas": "Portal: portal-demo",
+  "antes": "Depende do débito da \"Stone balcão\" recebido hoje no balcão (F06 a F13): débito tem taxa de 1,99% e cai em D+1, então o recebível vence amanhã. O exemplo abaixo é uma consulta de R$ 160,00, que dá R$ 156,82 de líquido; use o líquido que a agenda mostrar. Para o extrato, prepare três arquivos no Bloco de Notas (o Excel pode trocar o formato dos números). A tela lê CSV com ponto e vírgula, vírgula ou tabulação entre as colunas. A primeira linha dá os nomes: uma coluna com \"Data\" no nome e outra com \"Valor\" (ou \"Líquido\"); a descrição é opcional. A data vai em dd/mm/aaaa, com a data do dia do teste (nunca amanhã: nos exemplos abaixo, troque 15/12/2026 pela data de hoje); o valor vai com vírgula nos centavos e sinal de menos na saída. Arquivo 1, extrato-guia-1.csv, com três linhas: \"Data;Valor;Descrição\", \"15/12/2026;154,82;Stone débito (guia)\" e \"15/12/2026;-15,00;Tarifa (guia)\" (o crédito é o líquido menos R$ 2,00). Arquivo 2, extrato-guia-2.csv, com duas linhas: \"Data;Valor;Descrição\" e \"15/12/2026;156,82;Stone débito (guia)\" (o líquido exato). Arquivo 3, teste-guia.txt, só com a frase \"teste do guia\".",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Financeiro › Recebíveis › \"Agenda\"",
+      "ve": "Abre em \"60 dias\" e \"Todas as maquininhas e convênios\", com \"Líquido a receber\", \"Bruto\", \"Taxas e glosas\" e \"Parcelas\". Em \"Dia a dia\", a linha \"qua., 16/12/2026\" (amanhã) mostra \"Stone balcão R$ 156,82\" e \"R$ 160,00 menos R$ 3,18\" (os valores mudam)."
+    },
+    {
+      "lado": "P",
+      "faz": "Clique na linha de amanhã",
+      "ve": "Abre \"Parcelas de quarta-feira, 16/12/2026\". A parcela traz \"Conta nº 209\" (o número muda; o link leva à conta), \"Stone balcão\" com a bandeira, \"NSU e autorização não informados no balcão\" e \"R$ 160,00 menos R$ 3,18 de taxa\". \"Fechar\" fecha."
+    },
+    {
+      "lado": "P",
+      "faz": "Confira \"Por maquininha e convênio\"; depois \"Origem\": \"PetPlano (convênio)\"",
+      "ve": "A origem \"Stone balcão\" mostra \"Stone · 1 parcela\" (o número muda). Sem venda no convênio, o PetPlano mostra \"Nada a receber de cartão ou convênio neste período\" e \"Configurar maquininhas e convênios\". Volte para todas."
+    },
+    {
+      "lado": "P",
+      "faz": "Financeiro › Recebíveis › \"Conciliação\"",
+      "ve": "Abre em \"A conciliar\" e \"Até hoje\". Como o débito só vence amanhã, aparece \"Nada a conciliar até hoje\", com \"Ver os próximos 30 dias\" e \"Abrir a agenda\" (se outro teste deixou lote vencido, ele aparece em \"Venceram e não foram conciliados\")."
+    },
+    {
+      "lado": "P",
+      "faz": "Clique em \"Ver os próximos 30 dias\"",
+      "ve": "\"Vencimento\" passa para \"Até 30 dias\". Em \"Ainda vão vencer\", a linha \"Stone balcão · qua., 16/12/2026\" traz \"Stone · 1 parcela · R$ 160,00 menos R$ 3,18\", o valor \"previsto\" e \"Dar baixa\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Dar baixa\"; apague \"Quanto caiu no banco\" › \"Dar baixa de R$ 0,00\"",
+      "ve": "A gaveta \"Stone balcão · qua., 16/12/2026\" mostra \"Líquido previsto\", \"Parcelas\" e \"Bruto e taxa\". Com o campo vazio, a tela recusa com \"Informe o valor que caiu.\""
+    },
+    {
+      "lado": "P",
+      "faz": "\"Quanto caiu no banco\": 156,32 (R$ 0,50 a menos); depois 153,82 (R$ 3,00 a menos)",
+      "ve": "Com 156,32: \"Caiu R$ 0,50 a menos que o previsto: até R$ 1,00 passa direto.\" Com 153,82: \"Caiu R$ 3,00 a menos que o previsto. Ao dar baixa, a tela pede para confirmar, e a diferença entra como taxa de cartão e convênio no DRE.\" \"Dia em que caiu\" não passa de hoje."
+    },
+    {
+      "lado": "P",
+      "faz": "Com 153,82, clique em \"Dar baixa de R$ 153,82\" › \"Corrigir o valor\"",
+      "ve": "A tela pede \"Caiu R$ 3,00 a menos que o previsto. Confirmar?\" e explica \"Previsto R$ 156,82, caiu R$ 153,82. A diferença entra no livro como taxa de cartão e convênio e aparece no DRE.\" \"Corrigir o valor\" volta ao campo, sem gravar."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Quanto caiu no banco\": 156,82 › \"Dar baixa de R$ 156,82\"",
+      "ve": "Antes do clique, \"Bate com o previsto.\" Depois aparece \"Baixa dada\" e \"1 parcela, R$ 156,82 em 15/12/2026. Na conta Itaú PJ.\" (a conta, o valor e a data mudam). A linha sai de \"A conciliar\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"O que ver\": \"Conciliadas\" › \"Desfazer\": Por que desfazer \"engano\" › \"Desfazer 1 parcela (R$ 156,82)\"",
+      "ve": "A linha mostra \"1 parcela · baixa em 15/12 às 10:32\" (a hora muda). A gaveta \"Desfazer Stone balcão · 16/12/2026\" avisa \"Os lançamentos da baixa são estornados hoje (nunca apagados) e as parcelas voltam para a conciliar. O estorno aparece no extrato.\" Com \"engano\", a tela recusa com \"Escreva o motivo, de 10 a 300 letras.\""
+    },
+    {
+      "lado": "P",
+      "faz": "Por que desfazer: \"Baixa de teste do guia\" › \"Desfazer 1 parcela (R$ 156,82)\"",
+      "ve": "Aparece \"Conciliação desfeita\" e \"1 parcela voltou para a conciliar. O extrato mostra o estorno.\" O lote volta para \"A conciliar\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"O que ver\": \"Pelo extrato\" › \"Escolher o extrato\": teste-guia.txt",
+      "ve": "O cartão \"Ler o extrato\" diz \"OFX ou CSV, até 300.000 caracteres, 3.000 lançamentos e 120 dias.\" A tela recusa com \"Não deu para ler este extrato\" e \"O arquivo não parece um extrato OFX ou CSV. Baixe o extrato no site do banco ou da maquininha em um desses formatos.\""
+    },
+    {
+      "lado": "P",
+      "faz": "\"Escolher o extrato\": extrato-guia-1.csv › \"Liquidar\" na linha do crédito › \"Agora não\"",
+      "ve": "A tarifa diz \"Saída do banco: não entra na conciliação.\" O crédito sugere \"Lote do dia · Stone balcão · vence qua., 16/12/2026 · 1 parcela\", com \"Diferença de R$ 2,00\" e \"Previsto R$ 156,82\". \"Liquidar\" pede \"Caiu R$ 2,00 a menos que o previsto. Confirmar?\"; \"Agora não\" desiste sem gravar."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Escolher outro extrato\": extrato-guia-2.csv › \"Liquidar\"; depois leia o mesmo arquivo de novo",
+      "ve": "A sugestão vem com \"Valor exato\". \"Liquidar\" dá \"Baixa dada\" e a linha fica \"Liquidada\". Lido de novo, o crédito mostra \"Nenhum recebível aberto casa com este crédito.\": o lote já está em \"Conciliadas\"."
+    }
+  ],
+  "naoEBug": [
+    "O débito de hoje não aparece em \"Até hoje\": a conciliação mostra o lote no dia em que ele vence; o débito da Stone cai no dia seguinte.",
+    "Diferença de até R$ 1,00 dá baixa sem pedir confirmação. Acima disso, a tela confirma; a diferença vira taxa de cartão e convênio no resultado.",
+    "Desfazer não apaga a baixa: estorna hoje. O estorno aparece em Caixa e banco.",
+    "A saída do extrato (a tarifa) não ganha sugestão: a conciliação só casa crédito.",
+    "No balcão, o NSU e a autorização não são pedidos. Por isso a parcela diz \"NSU e autorização não informados no balcão\"."
+  ],
+  "conhecido": [
+    "Na conciliação pelo extrato, a API de dev só casa uma linha com diferença pequena e alguns dias em volta do vencimento. Se o crédito do arquivo 1 vier com \"Nenhum recebível aberto casa com este crédito.\", é esse limite: siga para o arquivo 2.",
+    "A API de dev leva de 2 a 5 segundos por baixa e por desfazer. Espere o aviso antes do próximo clique."
+  ],
+  "naoConferido": [],
+  "obs": "O lote termina conciliado pelo extrato. Se o teste for repetido outro dia, o débito novo vence no dia seguinte ao da venda."
+}

@@ -1,0 +1,93 @@
+{
+  "id": "F16",
+  "titulo": "Fornecedores e contas a pagar",
+  "sub": "A dona cadastra o fornecedor, lança a conta à vista, parcelada e boleto a boleto, edita, cancela, paga a parcela com juros e multa, estorna, anexa o boleto e vê o que a tela recusa em cada parte.",
+  "contas": "Portal: portal-demo",
+  "antes": "O F15 já rodou. Os fornecedores \"Distribuidora Vet Sul\" e \"Laboratório Alfa (QA)\" já existem. O F13 fechou o caixa da Portal Demo: antes do passo 1, abra outro em Financeiro › Caixa › \"Meu caixa\", com R$ 100,00 de fundo de troco. Ele fica aberto até o fim do guia (o F22 e o F24 usam dinheiro nele). Tenha à mão um PDF qualquer, uma imagem PNG e um arquivo de texto renomeado para \"falso (guia).pdf\". Nenhuma conta deste fluxo pode vencer hoje nem amanhã: o F17 depende disso.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Financeiro › \"Financeiro\" › \"Fornecedores\" › \"Novo fornecedor\": clique em \"Cadastrar\" sem preencher. Depois \"Nome\": \"Distribuidora Pet Norte (guia)\"; \"CPF ou CNPJ (opcional)\": \"45.723.174/0001-00\" › \"Cadastrar\". Por fim, troque o documento por \"45723174000110\" (sem pontuação); \"Telefone\": \"6733334444\"; \"E-mail\": \"compras@exemplo.com.br\"; \"Categoria sugerida\": \"Custo de produtos e medicamentos\" › \"Cadastrar\"",
+      "ve": "Sem nada: \"Escreva o nome.\". Com o último número errado, o campo do documento fica marcado com \"O CPF ou CNPJ do fornecedor não confere. Confira os números digitados.\". Corrigido: \"Fornecedor cadastrado\" e, na lista, \"Distribuidora Pet Norte (guia)\" com \"45.723.174/0001-10 · (67) 3333-4444 · compras@exemplo.com.br · Custo de produtos e medicamentos\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Novo fornecedor\": \"Nome\": \"Laboratório Norte (guia)\"; documento \"45.723.174/0001-10\" › \"Cadastrar\". Clique em \"Abrir o fornecedor cadastrado\" e feche com \"Cancelar\". Abra \"Novo fornecedor\" de novo: o mesmo nome e o CNPJ com letras \"12ABC34501DE35\" › \"Cadastrar\"",
+      "ve": "O mesmo documento é recusado: \"Já existe um fornecedor com este CPF ou CNPJ. Use o cadastro que já existe.\" e o botão \"Abrir o fornecedor cadastrado\", que abre \"Editar fornecedor\" da Distribuidora Pet Norte (guia). O CNPJ com letras é aceito: \"Fornecedor cadastrado\" e, na lista, \"12.ABC.345/01DE-35\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Financeiro › \"A pagar\" › \"Lançar conta\": clique em \"Continuar\" sem preencher. Depois \"Descrição\": \"Ração e medicamentos (guia)\"; \"Fornecedor (opcional)\": \"Distribuidora Pet Norte (guia)\"; \"Número da nota ou do boleto (opcional)\": \"NF 1234\" › \"Continuar\"",
+      "ve": "Gaveta \"Lançar conta a pagar\" com os passos \"A conta\", \"Valor\" e \"Conferir\". Sem nada: \"Escreva o que é esta conta.\" e \"Escolha a categoria.\". Ao escolher o fornecedor, a \"Categoria\" já vem com \"Custo de produtos e medicamentos\". O \"Mês do resultado\" vem no mês de hoje, com \"A despesa entra no resultado de dezembro de 2026.\" (o mês muda)."
+    },
+    {
+      "lado": "P",
+      "faz": "No passo \"Valor\": \"Valor total\": R$ 4.800,00; \"Como vai pagar\": \"À vista\"; \"Vencimento\": o sábado da semana que vem › \"Continuar\" › \"Lançar\"",
+      "ve": "A dica \"Uma parcela só, com um vencimento.\" e o aviso \"Vence no sábado; o banco costuma aceitar até segunda (28/12).\" (a data muda), que o Conferir repete. \"Conta lançada\" e a conta abre com o selo \"Em aberto\" e \"Total\" R$ 4.800,00. Na lista, \"Ração e medicamentos (guia)\" com \"Vence em 26/12/2026 · Distribuidora Pet Norte (guia) · Custo de produtos e medicamentos · NF 1234\" (a data muda), o selo \"Aberta\" e o aviso do sábado."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Lançar conta\": \"Descrição\": \"Vacinas do trimestre (guia)\"; \"Fornecedor (opcional)\": \"Laboratório Norte (guia)\"; \"Categoria\": \"Custo de vacinas\" › \"Continuar\"; \"Valor total\": R$ 1.000,00; \"Parcelado\"; \"Número de parcelas\": 3; \"Primeiro vencimento\": daqui a 10 dias › \"Continuar\" › \"Lançar\"",
+      "ve": "A dica \"Parcelas iguais, todo mês no mesmo dia; o centavo que sobra vai na última.\". O Conferir mostra \"3 parcelas\": R$ 333,33, R$ 333,33 e R$ 333,34, uma por mês. Embaixo, \"O número de parcelas não muda depois de lançado: para outro parcelamento, cancele e lance de novo.\". Depois \"Conta lançada\"; na lista, \"Vacinas do trimestre (guia) (1 de 3)\", \"(2 de 3)\" e \"(3 de 3)\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Lançar conta\": \"Descrição\": \"Licença do sistema de exames (guia)\"; \"Categoria\": \"Sistemas e assinaturas\" › \"Continuar\"; \"Valor total\": R$ 600,00; \"Boleto a boleto\"; parcela 1 daqui a 15 dias com R$ 300,00; parcela 2 daqui a 45 dias com R$ 200,00 › \"Continuar\". Depois \"Adicionar parcela\": daqui a 75 dias com R$ 100,00 › \"Continuar\" › \"Lançar\"",
+      "ve": "Com duas parcelas: \"Soma: R$ 500,00 de R$ 600,00\" e a recusa \"A soma das parcelas precisa dar o valor total.\". Com a terceira: \"Soma: R$ 600,00 de R$ 600,00\", o Conferir com \"3 parcelas\" e \"Conta lançada\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Abra \"Licença do sistema de exames (guia)\" › \"Editar\": \"Descrição\": \"Licença anual do sistema de exames (guia)\" › \"Salvar\". Depois, na parcela 3, \"Editar parcela\": \"Valor da parcela\": R$ 150,00 › \"Salvar\"",
+      "ve": "\"Conta salva\" e o título novo. Na parcela, a dica \"Mudar o valor muda o total da conta.\"; depois \"Parcela salva\" e o \"Total\" passa a R$ 650,00."
+    },
+    {
+      "lado": "P",
+      "faz": "Na mesma conta, \"Cancelar conta\": \"Motivo\": \"ok\" › \"Cancelar a conta\". Depois \"Motivo\": \"Fornecedor desistiu da venda\" › \"Cancelar a conta\"",
+      "ve": "\"Cancelar esta conta\" com \"As parcelas em aberto saem da lista de contas a pagar. Para outro parcelamento, lance de novo depois.\". Com \"ok\": \"Escreva o motivo (pelo menos 3 letras).\". Depois \"Conta cancelada\", o selo \"Cancelada\" e \"Cancelada: Fornecedor desistiu da venda\". Na lista, as parcelas saem de \"Abertas\" e aparecem em \"Canceladas\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Abra \"Ração e medicamentos (guia)\" › \"Pagar\": \"Desconto\": R$ 5.000,00. Apague o desconto; \"De onde sai o dinheiro\": \"Gaveta do meu caixa\" › \"Pagar R$ 4.800,00\". Depois escolha \"Cofre\" › \"Pagar R$ 4.800,00\" (se o saldo do Cofre na escolha for R$ 4.800,00 ou mais, pule o cofre). Feche com \"Voltar\"",
+      "ve": "Com o desconto: \"O desconto não pode passar do valor da parcela.\". Na gaveta, a forma vira \"Dinheiro\", o dia fica preso em hoje com \"Pela gaveta, o pagamento é sempre de hoje.\" e a tela recusa: \"A retirada é maior do que o dinheiro que está no caixa.\" com \"Na gaveta do caixa há R$ 100,00 em dinheiro.\" (o valor muda). No cofre, a dica \"Do cofre, só até o saldo que ele tem.\" e a recusa \"A conta escolhida não tem saldo para esta saída. Escolha outra conta ou registre a entrada antes.\" com \"Saldo de Cofre: R$ 150,00.\" (o valor muda). A parcela continua aberta."
+    },
+    {
+      "lado": "P",
+      "faz": "Abra \"Vacinas do trimestre (guia)\" › parcela 1 › \"Pagar\": \"De onde sai o dinheiro\": \"Conta bancária\"; \"Dia do pagamento\": hoje; \"Forma\": \"Boleto\"; \"Juros\": R$ 1,20; \"Multa\": R$ 2,00 › \"Pagar R$ 336,53\"",
+      "ve": "Antes de pagar: \"Parcela 1 de 3, vence em 25/12/2026.\" (a data muda), \"Sai do caixa\" R$ 336,53 com \"R$ 333,33 + R$ 1,20 de juros + R$ 2,00 de multa\" e \"O pagamento quita a parcela: não há pagamento parcial.\". Depois \"Parcela paga\": a parcela mostra \"Paga em 15/12/2026: R$ 336,53\" (a data muda) e o selo \"Paga\"; a conta fica \"Paga em parte\", com \"Pago\" R$ 336,53 e \"Em aberto\" R$ 666,67."
+    },
+    {
+      "lado": "P",
+      "faz": "Na mesma conta, em \"Boleto e nota (0 de 5)\": \"Anexar arquivo\" com o PDF e depois com a imagem PNG. Clique em \"Abrir\" no PDF. Depois tente anexar o \"falso (guia).pdf\"",
+      "ve": "O vazio \"Nenhum arquivo ainda: anexe o boleto ou a nota para ter tudo junto da conta.\" e a dica \"PDF, JPG ou PNG, até 10 MB.\". Cada arquivo dá \"Arquivo anexado\" e entra com o dia, a hora e o tamanho; o título vira \"Boleto e nota (2 de 5)\". \"Abrir\" mostra o PDF em uma aba nova. O texto renomeado é recusado com \"O arquivo não foi aceito. Envie PDF, JPG ou PNG de até 10 MB, no máximo 5 por conta.\" e \"Só PDF, JPG ou PNG de verdade (o nome do arquivo não basta).\". Na lista de A pagar, as parcelas desta conta ganham o clipe."
+    },
+    {
+      "lado": "P",
+      "faz": "Clique na lixeira do PNG (\"Remover\" e o nome do arquivo). Depois \"Cancelar conta\": \"Motivo\": \"Teste do guia\" › \"Cancelar a conta\"",
+      "ve": "As duas ações são recusadas porque a parcela 1 está paga. O cancelamento mostra \"Esta conta já tem parcela paga. Para mudar valores, categoria ou competência, estorne o pagamento antes.\" e \"Estorne o pagamento antes.\". A remoção mostra a mesma primeira frase e o PNG continua na lista."
+    },
+    {
+      "lado": "P",
+      "faz": "Na parcela 1, \"Estornar pagamento\": \"Motivo\": \"errado\" › \"Estornar\". Depois \"Motivo\": \"Boleto pago em duplicidade (guia)\" › \"Estornar\". Por fim, remova o PNG",
+      "ve": "\"Estornar o pagamento\" com \"O pagamento da parcela 1 (R$ 336,53) volta para a conta de onde saiu, hoje, e a parcela volta a ficar aberta.\". Com \"errado\": \"Escreva o motivo (pelo menos 10 letras).\". Depois \"Pagamento estornado\": a parcela volta a \"Aberta\" e a conta a \"Em aberto\". Sem parcela paga, o PNG sai com \"Arquivo removido\" e o título volta a \"Boleto e nota (1 de 5)\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Financeiro › \"Fornecedores\" › \"Distribuidora Pet Norte (guia)\" › \"Editar\" › \"Apagar\". Depois clique em \"Desativar\" e olhe a lista em \"Ativos\" e em \"Desativados\". Por fim, abra o fornecedor de novo › \"Reativar\"",
+      "ve": "A recusa \"Este fornecedor tem contas ligadas a ele e não pode ser apagado. Desative o cadastro.\" com \"Este fornecedor tem conta lançada e não pode ser apagado. Desative para ele sair das escolhas.\"; o \"Apagar\" some e o \"Desativar\" fica vermelho. \"Fornecedor desativado\": a linha sai de \"Ativos\" e aparece em \"Desativados\" com o selo \"Desativado\". \"Reativar\" dá \"Fornecedor reativado\"."
+    }
+  ],
+  "naoEBug": [
+    "O \"Pago\" da conta é o que saiu de fato, com juros e multa. Por isso \"Pago\" R$ 336,53 e \"Em aberto\" R$ 666,67 não somam o total de R$ 1.000,00.",
+    "A parcela que já teve um pagamento, mesmo estornado, não muda de valor: o \"Editar parcela\" recusa com \"Esta parcela já teve pagamento; o valor não muda. Cancele a conta e lance de novo.\".",
+    "Pela gaveta do caixa, o pagamento é sempre de hoje e em dinheiro.",
+    "O estorno devolve o dinheiro com a data de hoje, mesmo quando o pagamento foi de outro dia.",
+    "A imagem PNG é guardada como JPG; o nome do arquivo continua o mesmo.",
+    "O link do \"Abrir\" vale 15 minutos. Depois disso, clique em \"Abrir\" de novo.",
+    "O aviso do dia útil sai para sábado e domingo. O de feriado (\"Vence em um feriado; o banco costuma aceitar até...\") só aparece quando o feriado é conhecido."
+  ],
+  "conhecido": [
+    "A API de desenvolvimento leva de 2 a 5 segundos em cada gravação. Espere o aviso verde antes da próxima ação."
+  ],
+  "naoConferido": [],
+  "obs": "Deixe \"Ração e medicamentos (guia)\" e \"Vacinas do trimestre (guia)\" em aberto: o F19 usa a segunda. Para ver o limite de tamanho, tente um PDF com mais de 10 MB: a tela recusa antes de enviar, com o nome do arquivo e \"passa de 10 MB.\". O \"Apagar\" do fornecedor não pede confirmação; anote se deveria pedir."
+}

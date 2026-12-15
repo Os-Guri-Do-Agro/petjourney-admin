@@ -1,0 +1,85 @@
+{
+  "id": "F07",
+  "titulo": "A conta do atendimento, da agenda ao caixa",
+  "sub": "A consulta da Fubá abre a conta sozinha; a agenda e o atendimento mostram a situação dela; a conta cancelada vira pendência com a conta nova; no caixa, a recepção lança as vacinas, muda a quantidade e tira um item.",
+  "contas": "Portal: portal-demo",
+  "antes": "Marque hoje um horário para a Fubá: Clínica › \"Agenda\" › \"Marcar horário\": \"Paciente\" \"Fubá\" (Bruna Castro); \"Atendimento\" \"Consulta\"; \"Profissional\" \"Dra. Helena Duarte\"; \"Dia\" hoje; \"Hora\" daqui a alguns minutos (com a agenda cheia, ligue \"Encaixe\") › \"Marcar\". Hora que já passou é recusada com \"Esse horário já passou no relógio da clínica\". Em Financeiro › Caixa › \"Preços do atendimento\", a linha \"Consulta\" precisa dizer \"Entra na conta a R$ 160,00\"; se disser \"Sem preço: entra a R$ 0\", ligue ali a \"Consulta\" à \"Consulta clínica\". A conta que este fluxo deixa aberta (R$ 250,00) é a do F08.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Clínica › \"Agenda\" › o cartão da Fubá › \"Marcar chegada\" › \"Iniciar atendimento\"",
+      "ve": "Avisos \"Chegada marcada\" e \"Atendimento iniciado\"; a tela vai para o atendimento da Fubá."
+    },
+    {
+      "lado": "P",
+      "faz": "No atendimento, \"Conta\" (logo depois de iniciar)",
+      "ve": "Gaveta \"Conta do atendimento\" com \"Atualizando a conta…\". Em até um minuto: \"Conta nº 209\" (o número muda) com o selo \"Aberta\", a linha \"Consulta clínica R$ 160,00\", \"Total R$ 160,00\", \"Recebido R$ 0,00\" e \"Falta receber R$ 160,00\". No pé, \"Fechar\" e \"Ir para o caixa\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Fechar\" › Clínica › \"Agenda\" (visão do dia); passe o mouse no selo do cartão da Fubá e clique no cartão",
+      "ve": "Em até um minuto, o cartão ganha o selo \"Falta R$ 160,00\"; a dica diz \"Conta nº 209: Falta R$ 160,00\". Na gaveta do horário, \"Abrir o atendimento\" e a seção \"Conta nº 209\" com o selo \"Falta R$ 160,00\" e o botão \"Abrir a conta\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Abrir a conta\" › \"Cancelar a conta\": \"Motivo do cancelamento\" \"Engano\" › \"Cancelar a conta\"",
+      "ve": "A conta abre com \"Conta nº 209\", \"Bruna Castro · Fubá · Aberta\" e o item \"Consulta clínica\" com \"Fubá · R$ 160,00 cada · Dra. Helena Duarte\". A gaveta \"Cancelar a conta nº 209\" diz \"Cancelada, a conta sai das abertas e não vira receita. O Pix pendente das parcelas dela também é cancelado.\" e recusa o motivo curto com \"Escreva o motivo com 10 a 300 letras.\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Motivo do cancelamento\": \"Teste da pendência do atendimento (guia)\" › \"Cancelar a conta\"",
+      "ve": "Aviso \"Conta cancelada\"; a conta mostra \"cancelada em\" com o dia e a hora e os itens ficam só para consulta."
+    },
+    {
+      "lado": "P",
+      "faz": "Clínica › \"Agenda\" › o cartão da Fubá › \"Abrir o atendimento\" › \"Conta\"",
+      "ve": "A gaveta avisa \"A conta deste atendimento foi cancelada.\" com o botão \"Abrir nova conta\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Abrir nova conta\"",
+      "ve": "Depois de \"Atualizando a conta…\", a \"Conta nº 210\" (o número muda) \"Aberta\" com \"Consulta clínica R$ 160,00\". Embaixo, \"Outras contas deste atendimento\": \"Conta nº 209 · Atendimento · Cancelada\" e R$ 160,00, sem o botão \"Abrir\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Ir para o caixa\" › \"Lançar itens\": \"Buscar por nome ou código\" \"xyz\"",
+      "ve": "A tela vai para a \"Conta nº 210\". A gaveta \"Lançar itens\" mostra \"Nenhum item com essa busca.\" e o botão de lançar fica desligado, com \"Toque em um item da tabela para pôr na lista.\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Busca \"vacina\": toque duas vezes em \"Vacina V10\" e uma em \"Vacina antirrábica\" › \"Lançar 2 itens\"",
+      "ve": "Antes de lançar: \"Para lançar (2)\", a \"Vacina V10\" com quantidade 2 e \"R$ 90,00 cada\", a \"Vacina antirrábica\" com \"R$ 70,00 cada\" e \"Total destes itens R$ 250,00\". Depois: aviso \"2 itens lançados\"; em \"Valores\", \"Subtotal R$ 410,00\", \"Total R$ 410,00\" e \"Falta receber R$ 410,00\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Na linha \"Vacina V10\", clique uma vez no − da quantidade; depois tente o − de novo",
+      "ve": "A quantidade vai de 2 para 1 e a linha mostra R$ 90,00 na hora; \"Valores\" mostra \"Atualizando\" e fecha em \"Total R$ 320,00\". Em 1, o − fica desligado: a quantidade não desce de 1 (para tirar, use a lixeira)."
+    },
+    {
+      "lado": "P",
+      "faz": "Lixeira da linha \"Vacina antirrábica\" › \"Tirar item\"",
+      "ve": "Diálogo \"Tirar o item da conta?\" com \"\"Vacina antirrábica\" sai da conta e o total recalcula. Se foi engano, é só lançar de novo.\". Aviso \"Item tirado da conta\"; ficam \"Consulta clínica\" e \"Vacina V10\", com \"Total R$ 250,00\" e \"Falta receber R$ 250,00\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Contas\" (voltar) › \"Filtrar por cliente\": \"Bruna Castro\"; olhe \"Abertas\" e depois \"Canceladas\"; por fim, \"Limpar filtros\" › \"Nova conta\" › \"Abrir conta\" sem escolher ninguém",
+      "ve": "Em \"Abertas\", \"Conta nº 210 · Bruna Castro\" com \"Atendimento · aberta em\" o dia e a hora de hoje, R$ 250,00 e \"Falta R$ 250,00\". Em \"Canceladas\", \"Conta nº 209 · Bruna Castro\" com \"Cancelada\". A gaveta \"Nova conta\" recusa com \"Escolha o cliente ou ligue \"Venda de balcão sem cliente\".\". Feche sem abrir."
+    },
+    {
+      "lado": "P",
+      "faz": "Clínica › \"Agenda\" (visão do dia)",
+      "ve": "Em até um minuto, o selo do cartão da Fubá vira \"Falta R$ 250,00\"; a dica diz \"Conta nº 210: Falta R$ 250,00\"."
+    }
+  ],
+  "naoEBug": [
+    "A conta nasce uns 20 segundos depois de \"Iniciar atendimento\": é a janela para desfazer o início. A gaveta relê sozinha por meio minuto; se ainda mostrar \"Atualizando a conta…\", feche e abra \"Conta\" de novo.",
+    "A agenda relê as contas a cada minuto: o selo demora até um minuto para mudar. O selo aparece só na visão do dia e só para quem opera o caixa.",
+    "O − da quantidade para em 1: tirar o item é pela lixeira, com a confirmação.",
+    "Cancelar a conta não mexe no atendimento: a gaveta \"Conta\" avisa e oferece a conta nova, que volta com a consulta."
+  ],
+  "conhecido": [
+    "A API de dev leva de 2 a 5 segundos por gravação: espere o aviso antes do passo seguinte."
+  ],
+  "naoConferido": [],
+  "obs": "Os números das contas (209 e 210) são do dia da escrita e mudam. Sem o vínculo em \"Preços do atendimento\", a consulta entra como \"Consulta\" a R$ 0,00, a gaveta diz \"1 item sem preço: confira o valor antes de cobrar\" e o selo da agenda fica \"Valor a definir\". Não descarte o atendimento da Fubá: descartar tira a consulta da conta."
+}

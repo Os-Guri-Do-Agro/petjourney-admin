@@ -1,0 +1,101 @@
+{
+  "id": "F26",
+  "titulo": "O app do responsável: contas na clínica, Pix e recibo",
+  "sub": "A Bruna vê no app as contas da Fubá, o que falta e o Pix para pagar, com o recibo em PDF. O que a clínica estorna, confirma ou cancela aparece quando ela volta à tela.",
+  "contas": "Portal: portal-demo · App: qa-bruna (Fubá)",
+  "antes": "Depende do F25: a conta da Fubá com \"Consulta clínica\", desconto de R$ 30,00, R$ 44,00 no convênio e R$ 86,00 em dinheiro, já fechada. Depende também dos fluxos do balcão (F07 a F12), que deixaram uma conta da Fubá no crediário. Use o app de testes, ligado à API de dev (o da loja não mostra as contas), com os avisos do celular liberados. Entre com qa-bruna; se o app pedir para escolher os pets, fique com a Fubá.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Com a dona: Financeiro › Caixa › \"Contas\" › \"Situação da conta\": \"Fechadas\", \"Filtrar por cliente\": Bruna Castro › a conta do F25 › \"Estornar\" no pagamento \"Convênio\": \"Motivo do estorno\": Engano › \"Estornar R$ 44,00\"; depois Convênio negou a guia (guia) › \"Estornar R$ 44,00\"",
+      "ve": "Com \"Engano\", a gaveta pede \"Escreva o motivo com 10 a 300 letras.\" Depois, \"Pagamento estornado\": o Convênio fica riscado com \"Estornado\", entra a linha \"Estorno (Convênio)\" e \"Falta receber\" volta a R$ 44,00."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Cobrar por Pix\": \"Quanto cobrar no Pix\" R$ 50,00, \"De casa\", \"Avisar no app\" ligado › \"Gerar QR\"; depois \"Cobrar R$ 44,00\" › \"Gerar QR\". Não confirme: feche a gaveta",
+      "ve": "Com R$ 50,00, a tela recusa com \"O valor é maior do que falta pagar. Ajuste o valor; em dinheiro, informe o valor entregue para calcular o troco.\" Com R$ 44,00, aparecem o QR, \"Copiar código\" e \"O cliente recebeu um aviso no app.\""
+    },
+    {
+      "lado": "A",
+      "faz": "No app, com qa-bruna: Início › sino › \"Pix para pagar o atendimento de Fubá\"",
+      "ve": "O aviso diz \"A clínica enviou um código Pix. Abra o app para ver o valor e copiar o código.\" O toque abre a \"Conta nº 209\" (o número muda) com \"Falta pagar R$ 44,00\" em destaque."
+    },
+    {
+      "lado": "A",
+      "faz": "Na conta, desça até \"Itens\" e \"Pagamentos\"",
+      "ve": "No alto, \"Total R$ 130,00 · pago R$ 86,00\", \"Fechada em\" com a data de hoje, a Fubá e o botão \"Recibo\". Em \"Itens\", \"Consulta clínica\" R$ 160,00, \"Subtotal\" R$ 160,00, \"Desconto\" - R$ 30,00 e \"Total\" R$ 130,00; em \"Pagamentos\", o \"Convênio\" de R$ 44,00 riscado com \"Estornado em\" hoje e o \"Dinheiro\" de R$ 86,00."
+    },
+    {
+      "lado": "A",
+      "faz": "Em \"Pagar com Pix\" › \"Copiar código Pix\"",
+      "ve": "O cartão \"Pix desta conta\" mostra R$ 44,00, o QR, \"Recebedor:\", \"Chave e-mail: pix@clinicademo.com\" (ou \"Chave telefone: +5511*****4321\", conforme a chave padrão) e \"Válido até\" amanhã. Ao copiar, aparece \"Código Pix copiado\" com \"Abra o app do seu banco, escolha Pix copia e cola e cole o código.\""
+    },
+    {
+      "lado": "A",
+      "faz": "\"Recibo\"",
+      "ve": "O celular abre a folha de compartilhar com o PDF (no navegador, baixa \"recibo-conta-209.pdf\"). O PDF traz \"Recibo\", \"Conta nº 209\", \"Pago\" R$ 86,00, \"Falta pagar\" R$ 44,00, o Convênio com \"ESTORNADO em\" hoje e o Dinheiro com \"entregue R$ 100,00, troco R$ 14,00\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Com a dona: Caixa › \"A receber\" › \"Cliente\": Bruna Castro, \"Situação da parcela\": \"Atrasadas\" (se vier vazio, \"Abertas\") › \"Pix\" na primeira parcela do crediário › \"De casa\", \"Avisar no app\" ligado › \"Gerar QR\"",
+      "ve": "A gaveta \"Pix da parcela 1 de 3\" (os números mudam) mostra \"Valor da parcela hoje\", sem campo para mudar o valor. Na parcela atrasada, ela soma \"Inclui R$ 2,40 de juros e multa\" (o valor muda), o mesmo que a linha mostrava em \"+ R$ 2,40 de encargos hoje\"."
+    },
+    {
+      "lado": "A",
+      "faz": "Menu (a foto no alto do Início) › \"Contas na clínica\"",
+      "ve": "Cada linha traz \"Clínica e Hotel Demo\", \"Conta nº 209 · DD/MM/AAAA · Fubá\" (com a data da abertura) e \"Total … · pago …\". A conta do F25 e a do crediário mostram \"Falta pagar\" em negrito com o selo \"Pagar com Pix\"; as quitadas mostram \"Nada a pagar\"."
+    },
+    {
+      "lado": "A",
+      "faz": "Toque na conta da parcela do passo 7. Depois volte e deixe aberta a conta do F25",
+      "ve": "O cartão vira \"Pix da parcela 1/3 do crediário\", com \"Inclui R$ 2,40 de juros e multa do atraso\" se ela está atrasada. Em \"Crediário\", cada \"Parcela 1 de 3\" traz \"Vencida em\" em vermelho, \"Vence em\" ou \"Paga\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Com a dona: Caixa › \"Pix\" › \"Situação\": \"Aguardando\" › \"Conta nº 209\" › \"Já caiu, confirmar\"",
+      "ve": "Aparece \"Pix confirmado\" com \"O pagamento Pix entrou na conta e no caixa de hoje.\" A cobrança da parcela continua em \"Aguardando\"."
+    },
+    {
+      "lado": "A",
+      "faz": "Sem tocar na conta, saia do app para a tela inicial do celular e volte",
+      "ve": "A conta se relê sozinha: \"Nada a pagar\", o cartão do Pix some e \"Pagamentos\" ganha \"Pix\" de R$ 44,00."
+    },
+    {
+      "lado": "A",
+      "faz": "Volte ao Início › perfil da Fubá › \"Gestão do pet\" › \"Contas na clínica\"",
+      "ve": "A lista abre com \"Fubá\" no lugar da frase de apoio e só as contas dela, sem o nome do pet em cada linha. A conta do F25 já aparece com \"Nada a pagar\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Com a dona: Caixa › \"Contas\" › \"Nova conta\": \"Fubá · Bruna Castro\" › \"Abrir conta\" › \"Lançar itens\": \"Vacina V10\" › \"Lançar 1 item\" › \"Cobrar por Pix\": \"De casa\" › \"Gerar QR\"; feche a gaveta › \"Cancelar a conta\": \"Motivo do cancelamento\": Conta aberta por engano (guia) › \"Cancelar a conta\"",
+      "ve": "O Pix sai com R$ 90,00 e \"O cliente recebeu um aviso no app.\" A conta termina com \"Conta cancelada\" e o Pix dela passa a \"Cancelado\" em Caixa › \"Pix\"."
+    },
+    {
+      "lado": "A",
+      "faz": "No app, sem abrir a lista antes: sino › o aviso mais novo \"Pix para pagar o atendimento de Fubá\"",
+      "ve": "Abre \"Conta na clínica\" com \"Conta não encontrada\" e \"Ela pode ter sido cancelada pela clínica ou não ser dos seus pets.\" \"Ver as contas\" leva à lista, sem a conta cancelada."
+    }
+  ],
+  "naoEBug": [
+    "A conta fechada aceita estorno e Pix: fechar não impede receber o que voltou a faltar. Estornar em conta fechada é só da gestão.",
+    "No app, o estorno não vira linha negativa: o pagamento estornado só fica riscado, com \"Estornado em\".",
+    "A chave de e-mail aparece inteira no app; telefone e CPF vêm mascarados (\"+5511*****4321\").",
+    "O aviso não traz valor nem nome da clínica, porque ele pode aparecer na tela bloqueada. O valor está na conta.",
+    "Só o responsável principal do pet vê \"Contas na clínica\" no menu e no perfil; quem é da família do pet não vê.",
+    "O Pix gerado \"No balcão agora\" não avisa o app. Só o \"De casa\" com \"Avisar no app\" ligado avisa.",
+    "Depois de 3 Pix da mesma conta em uma hora, o app para de receber aviso dela: é o limite para não encher o celular. O Pix aparece na conta mesmo assim.",
+    "A conta cancelada some da lista do app e o aviso dela leva a \"Conta não encontrada\": para o responsável, conta cancelada não existe.",
+    "\"Outros itens desta conta\" só aparece quando a conta tem pets de outro responsável."
+  ],
+  "conhecido": [
+    "A API de dev leva de 2 a 5 segundos por gravação. No app, espere a conta se reler antes de conferir."
+  ],
+  "naoConferido": [
+    "O push no celular, fora do app: o guia confere o aviso pelo sino.",
+    "A folha de compartilhar do celular no \"Recibo\" e o envio do PDF por outro app.",
+    "Colar o código no app do banco e pagar: o Pix do ambiente de testes não cai em conta nenhuma. A confirmação é o \"Já caiu, confirmar\" do portal.",
+    "O Pix que vence com a tela aberta sai sozinho do cartão (o \"De casa\" vale 24 horas).",
+    "O aviso de muitas tentativas do app (\"Muitas tentativas, aguarde um pouco\")."
+  ],
+  "obs": "Se a Fubá não tiver parcela atrasada, os passos 7 e 9 mostram a parcela sem juros e multa e sem o vermelho. O crediário não aceita primeiro vencimento no passado: a parcela vencida só existe se vier de testes antigos."
+}

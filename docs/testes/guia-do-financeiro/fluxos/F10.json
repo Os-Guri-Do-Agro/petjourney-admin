@@ -1,0 +1,93 @@
+{
+  "id": "F10",
+  "titulo": "Pix na conta: cobrar, confirmar, comprovante e cancelar",
+  "sub": "A conta da Fubá cobrada por Pix no balcão, com o comprovante anexado e o Pix confirmado. Um segundo Pix, de casa e com aviso no app, é cancelado. Por fim, o painel do Pix aguardando, a aba Pix e o Pix de uma parcela do crediário.",
+  "contas": "Portal: portal-demo · App: qa-bruna (Bruna Castro)",
+  "antes": "Depende de F06 a F09: o crediário da Fubá de F09 entra no último passo. Tenha à mão um print em PNG ou JPG (pode ser qualquer imagem) e um arquivo de outro tipo, como um .txt. Nenhum Pix do guia cai de verdade: \"Já caiu, confirmar\" faz de conta que o dinheiro chegou. Anote o número das duas contas novas (A e B), porque F11 e F12 usam as duas.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Financeiro › Caixa › \"Contas\" › \"Nova conta\": \"Animal ou responsável\" \"Fubá\"; \"Observação\" \"Pix no balcão (guia)\" › \"Abrir conta\". Na conta, \"Lançar itens\": \"QA-CAIXA\" › \"Teste do caixa (QA)\" › \"Lançar 1 item\"",
+      "ve": "A conta abre com o aviso \"Conta nº ... aberta\". Depois do lançamento, \"Teste do caixa (QA)\" aparece em \"O que está na conta\" e \"Falta receber\" fica em R$ 50,00. Esta é a conta A."
+    },
+    {
+      "lado": "P",
+      "faz": "Em \"Valores\", \"Cobrar por Pix\"",
+      "ve": "A gaveta \"Pix da conta nº ...\" abre com \"Quanto cobrar no Pix\" em R$ 50,00 e a dica \"Vem com o que falta. Pode ser menos, se o resto for pago de outro jeito.\" Em \"Como o cliente vai pagar\", \"No balcão agora\" vem marcado, com \"O QR vale 30 minutos e o app não avisa: o cliente paga aqui.\" Embaixo, \"Cai na chave\" com a chave Pix padrão da casa."
+    },
+    {
+      "lado": "P",
+      "faz": "Apague o valor › \"Gerar QR\". Depois, digite R$ 60,00 › \"Gerar QR\"",
+      "ve": "Sem valor, a tela recusa com \"Informe quanto o cliente está pagando.\" Com R$ 60,00, recusa com \"O valor é maior do que falta pagar. Ajuste o valor; em dinheiro, informe o valor entregue para calcular o troco.\" e oferece o botão \"Cobrar R$ 50,00\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Cobrar R$ 50,00\" › \"Gerar QR\" › \"Copiar código\"",
+      "ve": "O QR aparece com R$ 50,00 e \"Vale por 29:59 (até ...)\", contando para baixo. Abaixo, \"Identificador ...: confira no extrato.\" O aviso \"Código do Pix copiado\" confirma a cópia. No pé ficam \"Cancelar cobrança\" e \"Já caiu, confirmar\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Em \"Comprovantes\", \"Anexar comprovante\": no seletor, mude para \"Todos os arquivos\" e escolha o .txt",
+      "ve": "A tela recusa o arquivo e nada entra na lista. A dica continua: \"O print do app do banco (JPG, PNG, WEBP) ou o PDF do extrato, até 10 MB.\""
+    },
+    {
+      "lado": "P",
+      "faz": "\"Anexar comprovante\" de novo, agora com o print › \"Abrir\"",
+      "ve": "O título passa a \"Comprovantes (1 de 5)\", com \"Comprovante 1\", a data, a hora e o tamanho em KB. \"Abrir\" mostra o print em outra aba."
+    },
+    {
+      "lado": "P",
+      "faz": "Feche a gaveta no X, sem confirmar. Volte para Caixa › \"Contas\"",
+      "ve": "No alto da lista, o quadro \"Pix aguardando confirmação\" com a contagem, \"Confira no extrato do banco e confirme o que já caiu.\" e \"Ver todos\". A linha \"Conta nº ...\" da conta A mostra \"vale até ... · 1 comprovante\" e R$ 50,00."
+    },
+    {
+      "lado": "P",
+      "faz": "No quadro, toque na linha da conta A › \"Já caiu, confirmar\"",
+      "ve": "A gaveta reabre com o mesmo QR, sem \"Gerar de novo\" e com \"Abrir a conta nº ...\". Ao confirmar: \"Pix confirmado\", R$ 50,00, \"Confirmado em ...\" e os botões \"Recibo\" e \"Mandar recibo\". O comprovante continua na gaveta."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Abrir a conta nº ...\"",
+      "ve": "Em \"Pagamentos\", um pagamento só: \"Pix\", R$ 50,00, com \"Recibo\", \"Mandar\" e \"Estornar\". \"Receber\" e \"Cobrar por Pix\" somem. Em Caixa › \"Contas\", a conta A ganha o selo \"Paga\" e sai do quadro do Pix aguardando."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Nova conta\" de novo: \"Fubá\", \"Observação\" \"Pix de casa (guia)\", \"Teste do caixa (QA)\". Na conta, \"Cobrar por Pix\" › \"De casa\" › deixe \"Avisar no app\" ligado › \"Gerar QR\"",
+      "ve": "Em \"De casa\", a dica muda para \"O QR vale 24 horas para o cliente pagar depois.\" O QR sai com \"Vale por 23:59:59\" e a data de amanhã, mais a frase \"O cliente recebeu um aviso no app.\" Esta é a conta B."
+    },
+    {
+      "lado": "A",
+      "faz": "No celular, entre como qa-bruna › \"Contas na clínica\" › a conta B. Não pague",
+      "ve": "Na lista, a conta B tem o selo \"Pagar com Pix\". Dentro dela: \"Falta pagar R$ 50,00\" e o grupo \"Pagar com Pix\", com \"Pix desta conta\", R$ 50,00, o QR, \"Copiar código Pix\", \"Válido até ...\" e \"A clínica confirma o pagamento quando ele cair na conta dela.\""
+    },
+    {
+      "lado": "P",
+      "faz": "No portal, na gaveta da conta B, \"Cancelar cobrança\". No app, puxe a conta B para atualizar",
+      "ve": "\"Cobrança cancelada\" e \"O QR não vale mais e sai do app do cliente.\", com \"Gerar outra\" e \"Fechar\". No app, o grupo \"Pagar com Pix\" some. A conta B continua aberta, com R$ 50,00 a receber."
+    },
+    {
+      "lado": "P",
+      "faz": "Caixa › \"Pix\": olhe \"Aguardando\"; depois \"Confirmados\" e \"Cancelados\", com \"Período\" \"24 horas\". Toque na linha da conta A",
+      "ve": "Em \"Aguardando\" (o padrão, com \"30 dias\"), as contas do guia não aparecem. Em \"Confirmados\", a linha \"Conta nº ...\" da conta A tem o selo \"Confirmado\" e \"gerada ... · confirmada ...\". Em \"Cancelados\", a da conta B tem \"Cancelado\". A linha abre a gaveta da cobrança, só para consulta, com \"Abrir a conta nº ...\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Caixa › \"A receber\": \"Cliente\" \"Bruna Castro\". Na parcela 1 do crediário de F09, \"Pix\" › \"Gerar QR\" › \"Cancelar cobrança\"",
+      "ve": "A linha mostra \"Parcela 1 de ... · Conta nº ... · vence em ...\". A gaveta se chama \"Pix da parcela 1 de ...\" e traz \"Valor da parcela hoje\" no lugar de \"Quanto cobrar no Pix\". Depois de cancelar, \"Cobrança cancelada\": a parcela continua aberta."
+    }
+  ],
+  "naoEBug": [
+    "\"Já caiu, confirmar\" não consulta o banco: quem confirma é a pessoa do balcão, depois de olhar o extrato.",
+    "Só vale um QR por dívida. Gerar outro para a mesma conta cancela o anterior. A tela avisa \"O QR anterior desta cobrança foi cancelado.\"",
+    "No balcão, o app não recebe aviso. O aviso só sai em \"De casa\", com \"Avisar no app\" ligado.",
+    "O app recebe no máximo um aviso por cobrança e três por conta a cada hora.",
+    "O link do \"Abrir\" do comprovante vale 15 minutos. Depois disso, feche e abra a gaveta de novo."
+  ],
+  "conhecido": [
+    "Arquivo de tipo errado em \"Anexar comprovante\": a recusa aparece em inglês (\"Invalid file type, allowed file types: ...\")."
+  ],
+  "naoConferido": [
+    "O aviso do celular \"Pix para pagar o atendimento de Fubá\", com \"A clínica enviou um código Pix. Abra o app para ver o valor e copiar o código.\" Tocar nele abre a conta B."
+  ],
+  "obs": "A chave em \"Cai na chave\" é a padrão da casa: o e-mail aparece inteiro e o telefone sai mascarado, como \"+5511*****4321\"."
+}

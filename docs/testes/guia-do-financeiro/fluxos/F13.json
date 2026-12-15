@@ -1,0 +1,80 @@
+{
+  "id": "F13",
+  "titulo": "Fechar o caixa e conferir as sessões",
+  "sub": "O caixa de hoje de Portal Demo fechado com a contagem cega, R$ 10,00 a menos e uma observação. Depois, as Sessões de caixa com o filtro e a diferença, o livro da sessão e a conferência feita pela mesma pessoa que operou.",
+  "contas": "Portal: portal-demo",
+  "antes": "Depende do caixa de hoje de Portal Demo, aberto em F06 a F09. Este fluxo fecha esse caixa: depois dele, receber em dinheiro pede outro caixa aberto (F14 usa isso de propósito). A conferência usa duas abas do portal.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Financeiro › Financeiro › \"Sessões de caixa\": \"Situação do caixa\" \"Abertos\"",
+      "ve": "A linha \"Portal Demo\" com o selo \"Aberto\" e \"Aberto em ...\". \"Esperado\" traz o valor com \"na gaveta agora\"; \"Contado\" fica sem valor e \"Diferença\" diz \"Em aberto\". Anote o esperado."
+    },
+    {
+      "lado": "P",
+      "faz": "Toque na linha aberta",
+      "ve": "A gaveta \"Sessão de caixa\" mostra Fundo e Esperado, \"O que entrou por forma\" e \"Movimentos do caixa\". Não há \"Conferir o fechamento\": caixa aberto não se confere."
+    },
+    {
+      "lado": "P",
+      "faz": "Feche a gaveta. Financeiro › Caixa › \"Meu caixa\"",
+      "ve": "\"Seu caixa está aberto desde ..., com R$ ... de fundo de troco\". Em \"O que entrou no seu caixa\", a linha do dinheiro diz \"O valor aparece ao fechar\"; Pix e cartão mostram os valores."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Fechar caixa\". Deixe \"Dinheiro contado\" vazio › \"Fechar caixa\"",
+      "ve": "A gaveta \"Fechar caixa\" pede \"Conte todo o dinheiro da gaveta, com o fundo de troco, e digite o total.\" e avisa \"Contagem cega: o valor esperado aparece só depois que você fecha com o contado.\" Vazio, a tela recusa com \"Digite o dinheiro contado.\""
+    },
+    {
+      "lado": "P",
+      "faz": "\"Dinheiro contado\": o esperado do passo 1 menos R$ 10,00; \"Observação\" \"Faltaram R$ 10,00 de troco (guia)\" › \"Fechar caixa\"",
+      "ve": "\"Faltaram R$ 10,00 no caixa\", com Contado, Esperado e Diferença. Embaixo: \"O caixa está fechado. A diferença entra no livro como quebra de caixa e quem cuida do financeiro confere.\" O botão passa a \"Concluir\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Concluir\"",
+      "ve": "\"Meu caixa\" mostra \"Caixa fechado às ...\", com o selo \"R$ 10,00 a menos\" e \"Ver a sessão\". O resumo passa a \"Seu caixa está fechado: abra com o fundo de troco para receber em dinheiro\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Ver a sessão\"",
+      "ve": "A gaveta \"Sessão de caixa\" de hoje abre ali mesmo: selo \"Fechado\", \"Aberto em ... · fechado em ...\", Contado com o que você digitou, a diferença e \"Observação do fechamento: Faltaram R$ 10,00 de troco (guia)\". Embaixo, \"Conferir o fechamento\", com \"Confira a diferença com quem operou o caixa e anote o que foi visto.\""
+    },
+    {
+      "lado": "P",
+      "faz": "Copie o endereço da aba e abra-o em uma segunda aba. Deixe as duas com a gaveta aberta",
+      "ve": "A segunda aba mostra a mesma gaveta, ainda com \"Conferir o fechamento\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Na primeira aba, \"Observação (opcional)\" \"Troco dado a mais, conferido com o operador (guia)\" › \"Conferir\"",
+      "ve": "O selo vira \"Conferido\". A gaveta mostra \"Conferido por Portal Demo em ...\", a observação e \"Conferido pela mesma pessoa que operou o caixa.\""
+    },
+    {
+      "lado": "P",
+      "faz": "Na segunda aba, sem recarregar, \"Conferir\"",
+      "ve": "A tela recusa com \"Este caixa já foi fechado.\" Ao recarregar, a gaveta mostra a conferência da primeira aba."
+    },
+    {
+      "lado": "P",
+      "faz": "Feche a gaveta. Financeiro › Financeiro › \"Sessões de caixa\": \"Situação do caixa\" \"Fechados\", depois \"Conferidos\"; por fim, \"Limpar filtros\"",
+      "ve": "Em \"Fechados\", a sessão de hoje não está mais: ela foi conferida. Em \"Conferidos\", a linha de hoje tem o selo \"Conferido\", termina em \"conferido em ...\" e a \"Diferença\" diz \"R$ 10,00 a menos\". \"Limpar filtros\" volta para \"Todos\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Financeiro › Financeiro › \"Caixa e banco\": abra o extrato da conta \"Caixa\"",
+      "ve": "Um \"Ajuste\" de R$ 10,00, de hoje, com \"Falta no fechamento do caixa\"."
+    }
+  ],
+  "naoEBug": [
+    "Quem cuida do financeiro vê o esperado em \"Sessões de caixa\" antes do fechamento (\"na gaveta agora\"). A contagem cega vale para quem fecha pelo \"Meu caixa\".",
+    "Quem operou o caixa pode conferir o próprio fechamento. A gaveta só deixa isso marcado (\"Conferido pela mesma pessoa que operou o caixa.\") para quem revisar depois.",
+    "A diferença não volta para a gaveta: ela vira um ajuste de quebra de caixa no livro.",
+    "Caixa fechado não reabre. Para receber em dinheiro de novo, abre-se outro caixa."
+  ],
+  "conhecido": [
+    "Conferir de novo uma sessão já conferida recusa com \"Este caixa já foi fechado.\", e não com uma frase sobre a conferência."
+  ],
+  "naoConferido": [],
+  "obs": "Se outra pessoa tiver aberto caixa hoje, \"Abertos\" mostra mais linhas. Siga pela de Portal Demo."
+}
