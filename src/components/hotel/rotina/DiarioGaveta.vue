@@ -3,7 +3,9 @@
  * Escrever no diário da estadia (E7-05b, guia e7 43): o tipo, o texto (1 a 500) e se o boletim
  * pode citar. O texto vai primeiro; o anexo, se houver, vai depois noutra chamada: se ele falhar, o
  * texto já está gravado e a gaveta diz isso. Uma foto por entrada (JPEG, PNG ou WebP até 30 MB,
- * conferido na escolha, antes de mandar).
+ * conferido na escolha, antes de mandar). A foto que a API não consegue abrir (422
+ * `IMAGEM_GRANDE_DEMAIS`) volta com a frase pronta: ela vai para o campo do anexo, e salvar de
+ * novo com outra foto manda só a foto.
  *
  * Com a API do vídeo (spec B4, `aceitaVideo`), o anexo é "Foto ou vídeo": MP4, MOV ou WebM até 100
  * MB e 60 segundos, com a prévia, a duração e a chave "Tirar o som" (o som sai do arquivo, no
@@ -39,6 +41,7 @@ import {
   enviarVideoDoDiario,
   VIDEO_DO_DIARIO_ACEITA,
 } from '@/service/parceiro/hotel-video-service'
+import { ehImagemGrandeDemais } from '@/service/parceiro/upload-de-imagem'
 
 import {
   conferirVideo,
@@ -226,6 +229,14 @@ async function salvar() {
         else
           await enviarFotoDoDiario(props.hospedagemId, registroId, arquivo.value, parceiroQuery())
       } catch (err) {
+        if (tipoDoArquivo.value === 'foto' && ehImagemGrandeDemais(err)) {
+          limparAnexo()
+          envio.value?.clear()
+          problema.value = err.message
+          erro.value = t('rotinaDoHotel.diario.textoGravado')
+          emit('escrito', false)
+          return
+        }
         const motivo = motivoDoErro(err)
         erro.value = soVideo.value
           ? motivo

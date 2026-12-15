@@ -10,6 +10,10 @@
  * O que falta se diz no campo (teste do Luís, 10/12/2026: sem o dia escolhido, "Registrar" não
  * fazia nada e não avisava): a frase embaixo do campo, a borda do calendário em risco e a gaveta
  * rolando até o primeiro que falta, com o foco nele.
+ *
+ * A imagem que a API não consegue abrir (422 `IMAGEM_GRANDE_DEMAIS`, guia de upload de 01/12)
+ * volta com a frase pronta: ela vai para o campo do arquivo, e a data, a referência e a observação
+ * ficam.
  */
 import Button from 'primevue/button'
 import DatePicker from 'primevue/datepicker'
@@ -29,6 +33,7 @@ import {
   tetoQueODocumentoPassa,
   type ItemDaAdmissao,
 } from '@/service/parceiro/hotel-reservas-service'
+import { ehImagemGrandeDemais } from '@/service/parceiro/upload-de-imagem'
 
 import { levarAoPrimeiroErro } from './levar-ao-campo'
 import { useRotulosDasReservas } from './useRotulosDasReservas'
@@ -52,6 +57,8 @@ const observacao = ref('')
 const arquivo = ref<File | null>(null)
 const envio = ref<{ clear: () => void } | null>(null)
 const tetoPassado = ref<'FOTO' | 'PDF' | null>(null)
+/** A frase da API para a imagem que ela não consegue abrir, no campo do arquivo. */
+const erroDoArquivo = ref('')
 const tentou = ref(false)
 const salvando = ref(false)
 const erro = ref('')
@@ -65,6 +72,7 @@ watch(aberta, (agora) => {
   arquivo.value = null
   envio.value?.clear()
   tetoPassado.value = null
+  erroDoArquivo.value = ''
   tentou.value = false
   erro.value = ''
 })
@@ -81,6 +89,7 @@ const faltaArquivo = computed(() => tentou.value && exigeDocumento.value && !arq
 /** O teto vai pelo tipo (foto 30 MB, PDF 8 MB): o que passa não fica escolhido. */
 function escolher(evento: { files: File[] }) {
   const escolhido = evento.files[0] ?? null
+  erroDoArquivo.value = ''
   tetoPassado.value = escolhido ? tetoQueODocumentoPassa(escolhido) : null
   if (tetoPassado.value) {
     arquivo.value = null
@@ -91,6 +100,7 @@ function escolher(evento: { files: File[] }) {
 }
 
 const dicaDoArquivo = computed(() => {
+  if (erroDoArquivo.value) return erroDoArquivo.value
   if (tetoPassado.value === 'PDF') return t('reservasDoHotel.comprovante.pdfGrande')
   if (tetoPassado.value === 'FOTO') return t('reservasDoHotel.comprovante.fotoGrande')
   if (faltaArquivo.value) return t('reservasDoHotel.comprovante.faltaArquivo')
@@ -122,6 +132,13 @@ async function registrar() {
     aberta.value = false
     emit('registrado')
   } catch (err) {
+    if (ehImagemGrandeDemais(err)) {
+      erroDoArquivo.value = err.message
+      arquivo.value = null
+      envio.value?.clear()
+      await levarAoPrimeiroErro(formulario.value)
+      return
+    }
     erro.value = lerErroDoCadastro(err, t('cadastro.erros.salvar')).mensagem
     await nextTick()
     formulario.value?.querySelector('.eg__erro')?.scrollIntoView?.({ block: 'nearest' })
@@ -175,8 +192,8 @@ async function registrar() {
       </section>
       <section
         class="eg__secao"
-        :class="{ 'cp__secao--erro': faltaArquivo }"
-        :data-campo-com-erro="faltaArquivo ? '' : undefined"
+        :class="{ 'cp__secao--erro': faltaArquivo || erroDoArquivo }"
+        :data-campo-com-erro="faltaArquivo || erroDoArquivo ? '' : undefined"
       >
         <span class="eg__rotulo">
           {{ t('reservasDoHotel.comprovante.arquivo') }}
@@ -193,10 +210,10 @@ async function registrar() {
           @select="escolher"
         />
         <small
-          :class="tetoPassado || faltaArquivo ? 'eg__invalido' : 'eg__dica'"
-          :role="tetoPassado || faltaArquivo ? 'alert' : undefined"
+          :class="erroDoArquivo || tetoPassado || faltaArquivo ? 'eg__invalido' : 'eg__dica'"
+          :role="erroDoArquivo || tetoPassado || faltaArquivo ? 'alert' : undefined"
         >
-          <i v-if="faltaArquivo" class="ph ph-warning-circle" aria-hidden="true" />
+          <i v-if="erroDoArquivo || faltaArquivo" class="ph ph-warning-circle" aria-hidden="true" />
           {{ dicaDoArquivo }}
         </small>
       </section>

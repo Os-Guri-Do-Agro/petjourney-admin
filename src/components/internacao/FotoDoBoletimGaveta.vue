@@ -2,7 +2,9 @@
 /**
  * A foto do boletim (E5-03b, guia e5 18.3 e 18.5): uma por boletim aberto (enviar de novo troca),
  * JPEG, PNG ou WebP de até 30 MB, conferido na escolha. O servidor regrava sem localização. A foto pode mostrar pessoas
- * e outros animais: a gaveta avisa. O boletim de alta não recebe foto.
+ * e outros animais: a gaveta avisa. O boletim de alta não recebe foto. A imagem que a API não
+ * consegue abrir (422 `IMAGEM_GRANDE_DEMAIS`) volta com a frase pronta: ela vai para o campo do
+ * arquivo, e a legenda fica.
  */
 import Button from 'primevue/button'
 import FileUpload, { type FileUploadUploaderEvent } from 'primevue/fileupload'
@@ -22,6 +24,7 @@ import {
   TIPOS_DE_FOTO,
   type Boletim,
 } from '@/service/parceiro/boletins-da-internacao-service'
+import { ehImagemGrandeDemais } from '@/service/parceiro/upload-de-imagem'
 
 const props = defineProps<{ boletim: Boletim | null }>()
 const aberta = defineModel<boolean>('visible', { default: false })
@@ -38,6 +41,8 @@ const salvando = ref(false)
 const erro = ref('')
 /** A foto acima de 30 MB não fica escolhida: o campo diz o teto. */
 const grandeDemais = ref(false)
+/** A frase da API para a imagem que ela não consegue abrir, no campo do arquivo. */
+const erroDoArquivo = ref('')
 const escolha = ref<{ clear: () => void } | null>(null)
 
 watch(aberta, async (agora) => {
@@ -48,6 +53,7 @@ watch(aberta, async (agora) => {
   tentou.value = false
   erro.value = ''
   grandeDemais.value = false
+  erroDoArquivo.value = ''
   if (props.boletim?.temFoto) {
     try {
       atual.value = (await lerFotoDoBoletim(props.boletim.id, parceiroQuery())).url
@@ -61,6 +67,7 @@ function aoEscolher(evento: FileUploadUploaderEvent) {
   const lista = Array.isArray(evento.files) ? evento.files : [evento.files]
   escolha.value?.clear()
   const escolhido = lista[0] ?? null
+  erroDoArquivo.value = ''
   grandeDemais.value = Boolean(escolhido && escolhido.size > FOTO_MAX_BYTES)
   arquivo.value = grandeDemais.value ? null : escolhido
 }
@@ -75,6 +82,11 @@ async function enviar() {
     aberta.value = false
     emit('mudou')
   } catch (err) {
+    if (ehImagemGrandeDemais(err)) {
+      erroDoArquivo.value = err.message
+      arquivo.value = null
+      return
+    }
     erro.value = lerErroDoCadastro(err, t('internacao.boletim.erroFoto')).mensagem
   } finally {
     salvando.value = false
@@ -128,7 +140,8 @@ async function tirar() {
           :disabled="salvando"
           @uploader="aoEscolher"
         />
-        <small v-if="grandeDemais" class="eg__invalido" role="alert">{{
+        <small v-if="erroDoArquivo" class="eg__invalido" role="alert">{{ erroDoArquivo }}</small>
+        <small v-else-if="grandeDemais" class="eg__invalido" role="alert">{{
           t('internacao.boletim.fotoGrande')
         }}</small>
         <small v-else-if="arquivo" class="eg__dica">{{ arquivo.name }}</small>

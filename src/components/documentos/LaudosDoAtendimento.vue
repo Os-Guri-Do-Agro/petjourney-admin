@@ -6,7 +6,9 @@
  *
  * Anexar: 1 a 4 arquivos (PDF, JPEG, PNG ou WebP; HEIC não), o exame pelo nome e o dia do
  * resultado. Cada arquivo passa pelo teto do tipo dele (a foto JPEG até 30 MB; PDF, PNG e WebP até
- * 20 MB) e o envio, pelo de 40 MB somados, antes de mandar.
+ * 20 MB) e o envio, pelo de 40 MB somados, antes de mandar. A imagem que a API não consegue abrir
+ * (422 `IMAGEM_GRANDE_DEMAIS`) volta com a frase pronta: ela vai para o campo dos arquivos, e o
+ * exame, a data e a lista ficam para trocar o arquivo e mandar de novo.
  */
 import Button from 'primevue/button'
 import DatePicker from 'primevue/datepicker'
@@ -35,7 +37,7 @@ import {
   urlDoLaudo,
   type Laudo,
 } from '@/service/parceiro/documentos-service'
-import { emMb, excessoDoArquivo } from '@/service/parceiro/upload-de-imagem'
+import { ehImagemGrandeDemais, emMb, excessoDoArquivo } from '@/service/parceiro/upload-de-imagem'
 import { abrirAbaVazia, levarAoArquivo } from '@/utils/arquivo-assinado'
 
 const props = defineProps<{ atendimentoId: string; anulado: boolean }>()
@@ -221,6 +223,10 @@ async function enviar() {
     anexarAberto.value = false
     toast.add({ severity: 'success', summary: t('laudos.anexado'), life: 3000 })
   } catch (err) {
+    if (ehImagemGrandeDemais(err)) {
+      recusados.value = [err.message]
+      return
+    }
     erroDoEnvio.value = lerErroDoCadastro(err, t('laudos.erro.anexar')).mensagem
   } finally {
     enviando.value = false

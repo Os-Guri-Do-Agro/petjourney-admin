@@ -3,7 +3,8 @@
  * Uma foto da estadia (E7-04b, guia e7 41): o momento (entrada, estadia, saída), a legenda (até
  * 120) e o arquivo (JPEG, PNG ou WebP até 30 MB, conferido na escolha; a API regrava em JPEG de
  * até 1.600 px, sem GPS).
- * Até 6 por momento.
+ * Até 6 por momento. A imagem que a API não consegue abrir (422 `IMAGEM_GRANDE_DEMAIS`) volta com a
+ * frase pronta: ela vai para o campo do arquivo, e o momento e a legenda ficam.
  */
 import Button from 'primevue/button'
 import FileUpload from 'primevue/fileupload'
@@ -23,6 +24,7 @@ import {
   MOMENTOS_DA_FOTO,
   type MomentoDaFoto,
 } from '@/service/parceiro/hotel-estadia-service'
+import { ehImagemGrandeDemais } from '@/service/parceiro/upload-de-imagem'
 
 const props = defineProps<{ hospedagemId: string }>()
 const aberta = defineModel<boolean>('visible', { default: false })
@@ -36,6 +38,8 @@ const legenda = ref('')
 const arquivo = ref<File | null>(null)
 const envio = ref<{ clear: () => void } | null>(null)
 const grandeDemais = ref(false)
+/** A frase da API para a imagem que ela não consegue abrir, no campo do arquivo. */
+const erroDoArquivo = ref('')
 const tentou = ref(false)
 const salvando = ref(false)
 const erro = ref('')
@@ -47,6 +51,7 @@ watch(aberta, (agora) => {
   arquivo.value = null
   envio.value?.clear()
   grandeDemais.value = false
+  erroDoArquivo.value = ''
   tentou.value = false
   erro.value = ''
 })
@@ -58,6 +63,7 @@ const opcoes = computed(() =>
 /** A foto acima de 30 MB não fica escolhida: o campo diz o teto. */
 function escolher(evento: { files: File[] }) {
   const escolhido = evento.files[0] ?? null
+  erroDoArquivo.value = ''
   grandeDemais.value = Boolean(escolhido && escolhido.size > FOTO_MAX_BYTES)
   if (grandeDemais.value) {
     arquivo.value = null
@@ -83,6 +89,12 @@ async function enviar() {
     aberta.value = false
     emit('enviada')
   } catch (err) {
+    if (ehImagemGrandeDemais(err)) {
+      erroDoArquivo.value = err.message
+      arquivo.value = null
+      envio.value?.clear()
+      return
+    }
     erro.value = lerErroDoCadastro(err, t('cadastro.erros.salvar')).mensagem
   } finally {
     salvando.value = false
@@ -122,10 +134,13 @@ async function enviar() {
           @select="escolher"
         />
         <small
-          :class="grandeDemais || (tentou && !arquivo) ? 'eg__invalido' : 'eg__dica'"
-          :role="grandeDemais ? 'alert' : undefined"
+          :class="
+            erroDoArquivo || grandeDemais || (tentou && !arquivo) ? 'eg__invalido' : 'eg__dica'
+          "
+          :role="erroDoArquivo || grandeDemais ? 'alert' : undefined"
           >{{
-            grandeDemais ? t('estadiaDoHotel.fotos.grande') : t('estadiaDoHotel.fotos.dica')
+            erroDoArquivo ||
+            (grandeDemais ? t('estadiaDoHotel.fotos.grande') : t('estadiaDoHotel.fotos.dica'))
           }}</small
         >
       </section>

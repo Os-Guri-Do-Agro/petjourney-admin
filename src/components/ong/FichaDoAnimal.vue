@@ -45,7 +45,7 @@ import {
   type ConviteDaOng,
   type TipoDeRegistro,
 } from '@/service/parceiro/ong-service'
-import { excessoDoArquivo } from '@/service/parceiro/upload-de-imagem'
+import { ehImagemGrandeDemais, excessoDoArquivo } from '@/service/parceiro/upload-de-imagem'
 import { ESPECIE_DO_AVATAR } from '@/utils/parceiro/acesso-na-lista'
 
 const props = defineProps<{ animalId: string }>()
@@ -298,6 +298,11 @@ async function aoEscolherFoto(evento: Event) {
   try {
     animal.value = await enviarFotoDoAnimal(atual.id, arquivo, parceiroQuery())
   } catch (err) {
+    /* A foto que a API não consegue abrir (422): a frase pronta, como o aviso de trocar a foto. */
+    if (ehImagemGrandeDemais(err)) {
+      toast.add({ severity: 'warn', summary: err.message, life: 6000 })
+      return
+    }
     const lido = lerErroDaOng(err, t, t('ong.erros.salvar'))
     toast.add({ severity: 'error', summary: lido.mensagem, life: 6000 })
     if (lido.recarregar) void carregar()

@@ -1,7 +1,8 @@
 /**
  * O laudo anexado ao atendimento com os tetos de hoje (guia de upload de imagem, 01/12): a foto
  * JPEG até 30 MB; PDF, PNG e WebP até 20 MB; o envio inteiro até 40 MB, conferidos antes de mandar
- * (PJ-V8KZN0).
+ * (PJ-V8KZN0). A imagem que a API não consegue abrir (422 `IMAGEM_GRANDE_DEMAIS`) mostra a frase da
+ * API no campo dos arquivos, sem limpar o exame nem a lista (PJ-0KQGJK).
  */
 
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
@@ -10,6 +11,7 @@ import FileUpload from 'primevue/fileupload'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import i18n from '@/i18n'
+import { ApiError } from '@/service/api'
 
 import LaudosDoAtendimento from '../LaudosDoAtendimento.vue'
 
@@ -150,5 +152,33 @@ describe('LaudosDoAtendimento: os tetos do anexo (PJ-V8KZN0)', () => {
 
     expect(escolhidos(w)).toEqual(['primeiro.pdf', 'segundo.pdf'])
     expect(w.text()).toContain('terceiro.pdf ficou de fora')
+  })
+})
+
+describe('LaudosDoAtendimento: a imagem grande demais (PJ-0KQGJK)', () => {
+  it('a frase da API fica no campo dos arquivos; o exame e a lista ficam', async () => {
+    const mensagem =
+      'Esta imagem é grande demais para enviar. Use uma foto com resolução menor ou em JPEG.'
+    servico.anexarLaudos.mockRejectedValueOnce(
+      new ApiError(mensagem, 422, 'Unprocessable Entity', undefined, {
+        codigo: 'IMAGEM_GRANDE_DEMAIS',
+        detalhes: { formato: 'png' },
+      }),
+    )
+    const w = await abrirOAnexo()
+
+    await escolher(
+      w,
+      arquivo('raio-x.png', 'image/png', 2 * MB),
+      arquivo('laudo.pdf', 'application/pdf', 1 * MB),
+    )
+    await w.find('#laudo-exame').setValue('Raio-x de tórax')
+    await w.find('form#anexar-laudo').trigger('submit')
+    await flushPromises()
+
+    expect(w.find('.eg__invalido').text()).toBe(mensagem)
+    expect(escolhidos(w)).toEqual(['raio-x.png', 'laudo.pdf'])
+    expect((w.find('#laudo-exame').element as HTMLInputElement).value).toBe('Raio-x de tórax')
+    expect(w.find('.eg__erro').exists()).toBe(false)
   })
 })

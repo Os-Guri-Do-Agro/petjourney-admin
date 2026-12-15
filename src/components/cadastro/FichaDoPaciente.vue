@@ -66,7 +66,7 @@ import {
   type CampoDaFicha,
   type Paciente,
 } from '@/service/parceiro/pacientes-service'
-import { excessoDoArquivo } from '@/service/parceiro/upload-de-imagem'
+import { ehImagemGrandeDemais, excessoDoArquivo } from '@/service/parceiro/upload-de-imagem'
 import { ESPECIE_DO_AVATAR } from '@/utils/parceiro/acesso-na-lista'
 
 const props = defineProps<{ pacienteId: string }>()
@@ -281,6 +281,11 @@ async function aoEscolherFoto(evento: Event) {
   try {
     paciente.value = await enviarFoto(atual.id, arquivo, parceiroQuery())
   } catch (err) {
+    /* A foto que a API não consegue abrir (422): a frase pronta, como o aviso de trocar a foto. */
+    if (ehImagemGrandeDemais(err)) {
+      toast.add({ severity: 'warn', summary: err.message, life: 6000 })
+      return
+    }
     const lido = lerErroDoCadastro(err, t('cadastro.erros.salvar'))
     toast.add({
       severity: 'error',
