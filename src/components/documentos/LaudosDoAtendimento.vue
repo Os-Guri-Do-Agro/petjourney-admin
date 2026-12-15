@@ -5,7 +5,8 @@
  * de liberar) ou com "liberar" (se veio depois). Remover é lógico: o arquivo fica.
  *
  * Anexar: 1 a 4 arquivos (PDF, JPEG, PNG ou WebP; HEIC não), o exame pelo nome e o dia do
- * resultado.
+ * resultado. Cada arquivo passa pelo teto do tipo dele (a foto JPEG até 30 MB; PDF, PNG e WebP até
+ * 20 MB) e o envio, pelo de 40 MB somados, antes de mandar.
  */
 import Button from 'primevue/button'
 import DatePicker from 'primevue/datepicker'
@@ -22,16 +23,19 @@ import { useRotulosDoCadastro } from '@/components/cadastro/useRotulosDoCadastro
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import {
   anexarLaudos,
+  LAUDOS_MAX_BYTES_POR_ENVIO,
   LAUDOS_POR_ENVIO,
   liberarLaudo,
   listarLaudos,
   MOTIVO_DE_REMOVER_MAX,
   MOTIVO_DE_REMOVER_MIN,
   removerLaudo,
+  TETOS_DO_LAUDO,
   TIPOS_DE_LAUDO,
   urlDoLaudo,
   type Laudo,
 } from '@/service/parceiro/documentos-service'
+import { emMb, excessoDoArquivo } from '@/service/parceiro/upload-de-imagem'
 import { abrirAbaVazia, levarAoArquivo } from '@/utils/arquivo-assinado'
 
 const props = defineProps<{ atendimentoId: string; anulado: boolean }>()
@@ -131,6 +135,8 @@ const dataDoResultado = ref<Date | null>(null)
 const tentou = ref(false)
 const enviando = ref(false)
 const erroDoEnvio = ref('')
+/** Por que cada arquivo escolhido ficou de fora (o teto do tipo ou o do envio). */
+const recusados = ref<string[]>([])
 /* O `clear()` existe no FileUpload, mas o tipo do PrimeVue só declara o `upload()`. */
 const escolha = ref<{ clear: () => void } | null>(null)
 
@@ -141,16 +147,46 @@ watch(anexarAberto, (agora) => {
   dataDoResultado.value = new Date()
   tentou.value = false
   erroDoEnvio.value = ''
+  recusados.value = []
 })
 
+/** O que não cabe no teto do tipo nem no do envio não entra na lista; o campo diz por quê. */
 function aoEscolher(evento: FileUploadUploaderEvent) {
   const lista = Array.isArray(evento.files) ? evento.files : [evento.files]
   escolha.value?.clear()
-  arquivos.value = [...arquivos.value, ...lista].slice(0, LAUDOS_POR_ENVIO)
+  const aceitos = [...arquivos.value]
+  const recusas: string[] = []
+  for (const arquivo of lista) {
+    if (aceitos.length >= LAUDOS_POR_ENVIO) break
+    const excesso = excessoDoArquivo(arquivo, TETOS_DO_LAUDO)
+    if (excesso) {
+      recusas.push(
+        excesso.jpeg
+          ? t('laudos.grandeForaDoJpeg', {
+              nome: arquivo.name,
+              n: excesso.teto,
+              jpeg: excesso.jpeg,
+            })
+          : t('laudos.grande', { nome: arquivo.name, n: excesso.teto }),
+      )
+      continue
+    }
+    const somados = aceitos.reduce((total, escolhido) => total + escolhido.size, 0)
+    if (somados + arquivo.size > LAUDOS_MAX_BYTES_POR_ENVIO) {
+      recusas.push(
+        t('laudos.envioGrande', { nome: arquivo.name, n: emMb(LAUDOS_MAX_BYTES_POR_ENVIO) }),
+      )
+      continue
+    }
+    aceitos.push(arquivo)
+  }
+  arquivos.value = aceitos
+  recusados.value = recusas
 }
 
 function tirar(indice: number) {
   arquivos.value = arquivos.value.filter((_, i) => i !== indice)
+  recusados.value = []
 }
 
 const hoje = new Date()
@@ -325,6 +361,9 @@ async function confirmarRemover() {
             :disabled="enviando"
             @uploader="aoEscolher"
           />
+          <small v-for="recusa in recusados" :key="recusa" class="eg__invalido" role="alert">{{
+            recusa
+          }}</small>
           <small class="eg__dica">{{ t('laudos.arquivosDica') }}</small>
           <small v-if="tentou && !arquivos.length" class="eg__invalido">{{
             t('laudos.semArquivo')

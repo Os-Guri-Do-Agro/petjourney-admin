@@ -28,6 +28,7 @@ import type {
   UrlDoLaudoDto,
 } from '../contrato/openapi'
 import { comIdempotencia } from '../idempotencia'
+import { FOTO_JPEG_MAX_BYTES, MB, type TetosDoArquivo } from './upload-de-imagem'
 
 export type Documento = DocumentoClinicoDto
 /** A linha da lista da clínica (N35): o documento sem o `conteudo`, com o paciente. */
@@ -66,10 +67,18 @@ export const MOTIVO_DE_ANULAR_MAX = 500
 export const MOTIVO_DE_REMOVER_MIN = 10
 export const MOTIVO_DE_REMOVER_MAX = 300
 
-/** Laudos: 1 a 4 arquivos por envio, 20 MB cada e 40 MB por envio. */
+/**
+ * Laudos: 1 a 4 arquivos por envio. O teto de cada um vai pelo tipo (guia de upload de imagem,
+ * 01/12): a foto JPEG vai até 30 MB, porque a API a reduz antes de gravar; PDF, PNG e WebP seguem
+ * com 20 MB. O envio inteiro segue com 40 MB.
+ */
 export const LAUDOS_POR_ENVIO = 4
-export const LAUDO_MAX_BYTES = 20 * 1024 * 1024
-export const LAUDOS_MAX_BYTES_POR_ENVIO = 40 * 1024 * 1024
+export const TETOS_DO_LAUDO: TetosDoArquivo = {
+  jpeg: FOTO_JPEG_MAX_BYTES,
+  imagem: 20 * MB,
+  pdf: 20 * MB,
+}
+export const LAUDOS_MAX_BYTES_POR_ENVIO = 40 * MB
 export const TIPOS_DE_LAUDO = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'] as const
 
 type ParceiroQuery = { parceiroId?: string | null }
