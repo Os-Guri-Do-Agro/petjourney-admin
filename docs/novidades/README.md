@@ -6,6 +6,8 @@ código.
 
 | Arquivo | Para quê |
 |---|---|
+| `Novidades-2026-12-01-a-15.pdf` | Portal, app, site e CMS de 01 a 15/12/2026, para a reunião quinzenal de 15/12 (6 páginas: resumo com a quinzena em datas, Financeiro, Hotel e regras do portal, app, site e CMS, o que vem) |
+| `Novidades-2026-12-01-a-15.html` | **A fonte** do resumo de 01 a 15/12 |
 | `Novidades-2026-11-14-a-30.pdf` | Portal, app e CMS de 14 a 30/11/2026, para a daily de 30/11 (5 páginas: resumo, portal, app, CMS e próximos passos) |
 | `Novidades-2026-11-14-a-30.html` | **A fonte** do resumo de 14 a 30/11 |
 | `Saude-publica-2026-11-17.pdf` | O que entrou na Saúde pública em 17/11/2026 (o dia em que o protótipo nasceu), pronto para enviar |

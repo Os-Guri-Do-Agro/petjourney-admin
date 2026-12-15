@@ -1,0 +1,2339 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Novidades de 1º a 15 de dezembro de 2026</title>
+    <link rel="stylesheet" href="phosphor/phosphor.css" />
+    <style>
+      /*
+       * Novidades de 01 a 15/12/2026 no portal do parceiro, no app, no site e no CMS, para a
+       * reunião quinzenal de 15/12. Quem lê é a equipe inteira, sem termos de programação. Cada
+       * linha saiu dos commits do período nos quatro repositórios (develop e o que já está em
+       * main/master), da etiqueta do portal publicado e do quadro de dezembro do Nevo. Ajuste
+       * pequeno (texto, espaço, ícone) ficou de fora.
+       *
+       * Mesmo molde das Novidades de 14 a 30/11: faixa sálvia na capa, tinta marinho, cor só em
+       * pastel com a tinta da família por cima (portal sálvia, app azul, site rosa, CMS lavanda; o
+       * estado no selo do bloco). Fonte em pesos FIXOS (400 e 600) e nada de sombra desfocada nem
+       * fundo semitransparente: é o que faz o PDF abrir certo no iPhone.
+       *
+       * O PDF é gerado daqui pelo Edge (ver README.md), nunca editado à mão. Cada página é uma
+       * folha de 297 mm que corta o que passar: confira o rodapé de todas.
+       */
+
+      @font-face {
+        font-family: 'Readex Pro';
+        src: url('fontes/readex-pro-latin-400-normal.woff2') format('woff2');
+        font-weight: 400;
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+          U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+          U+FEFF, U+FFFD;
+      }
+
+      @font-face {
+        font-family: 'Readex Pro';
+        src: url('fontes/readex-pro-latin-ext-400-normal.woff2') format('woff2');
+        font-weight: 400;
+        unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+          U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0,
+          U+2113, U+2C60-2C7F, U+A720-A7FF;
+      }
+
+      @font-face {
+        font-family: 'Readex Pro';
+        src: url('fontes/readex-pro-latin-600-normal.woff2') format('woff2');
+        font-weight: 600;
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+          U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+          U+FEFF, U+FFFD;
+      }
+
+      @font-face {
+        font-family: 'Readex Pro';
+        src: url('fontes/readex-pro-latin-ext-600-normal.woff2') format('woff2');
+        font-weight: 600;
+        unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+          U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0,
+          U+2113, U+2C60-2C7F, U+A720-A7FF;
+      }
+
+      @page {
+        size: A4;
+        margin: 0;
+      }
+
+      :root {
+        --tinta: #1d3557;
+        --texto: #2a3446;
+        --suave: #5f6670;
+        --papel: #ffffff;
+        --destaque: #76938d;
+        --salvia-texto: #4f6862;
+        --veu: #f3f7f6;
+        --regua: #dfe8e5;
+        --regua-forte: #c9d8d3;
+
+        /* Cada projeto com o pastel de fundo e a tinta que lê por cima. */
+        --portal-fundo: #c3e3da;
+        --portal-tinta: #21574b;
+        --app-fundo: #cadff1;
+        --app-tinta: #234a6e;
+        --site-fundo: #f6d3e0;
+        --site-tinta: #74304f;
+        --cms-fundo: #dcd6fb;
+        --cms-tinta: #3d3785;
+        --neutro-fundo: #e3ebe8;
+
+        /* Estado, no selo do bloco. */
+        --ar-fundo: #cfe9df;
+        --ar-tinta: #1f5a4b;
+        --teste-fundo: #fbe3b4;
+        --teste-tinta: #694710;
+        --prototipo-fundo: #eddccf;
+        --prototipo-tinta: #6b4632;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: var(--papel);
+      }
+
+      body {
+        color: var(--texto);
+        font-family: 'Readex Pro', system-ui, sans-serif;
+        font-size: 9.2pt;
+        font-weight: 400;
+        line-height: 1.36;
+      }
+
+      b,
+      strong {
+        color: var(--tinta);
+        font-weight: 600;
+      }
+
+      p,
+      ul,
+      h2,
+      h3 {
+        margin: 0;
+        padding: 0;
+      }
+
+      ul {
+        list-style: none;
+      }
+
+      .folha {
+        display: flex;
+        flex-direction: column;
+        width: 210mm;
+        height: 297mm;
+        overflow: hidden;
+        break-after: page;
+      }
+
+      .folha:last-child {
+        break-after: auto;
+      }
+
+      /* ------------------------------------------------------- faixa da capa */
+
+      .faixa {
+        position: relative;
+        flex: none;
+        height: 55mm;
+        border-radius: 0 0 9mm 9mm;
+        background: var(--destaque) url('../apresentacao/faixa-capa.png') center bottom / cover
+          no-repeat;
+      }
+
+      .abertura {
+        position: absolute;
+        top: 8.6mm;
+        left: 15mm;
+        width: 116mm;
+        color: #fff;
+      }
+
+      .abertura__logo {
+        display: block;
+        width: 28mm;
+        margin-bottom: 3.6mm;
+      }
+
+      .abertura__etiqueta {
+        display: inline-block;
+        padding: 1.2mm 3.2mm;
+        border-radius: 99px;
+        background: #657e79;
+        font-size: 7.4pt;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 2.6mm 0 2mm;
+        color: #fff;
+        font-size: 20pt;
+        font-weight: 600;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+      }
+
+      .abertura__sub {
+        font-size: 9.4pt;
+        line-height: 1.42;
+      }
+
+      /* O índice da folha, em um cartão branco à direita da faixa. */
+      .indice {
+        position: absolute;
+        top: 8mm;
+        right: 15mm;
+        width: 52mm;
+        padding: 3mm 3.8mm;
+        border-radius: 3.2mm;
+        background: #fff;
+        /* Contorno sólido, sem desfoque: sombra desfocada vira caixa escura no PDF do iPhone. */
+        box-shadow: 0 0 0 1.2mm #8ba59f;
+        font-size: 8pt;
+      }
+
+      .indice__titulo {
+        margin-bottom: 1.4mm;
+        color: var(--salvia-texto);
+        font-size: 7pt;
+        font-weight: 600;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+      }
+
+      .indice li {
+        display: grid;
+        grid-template-columns: 7mm 1fr;
+        padding: 0.75mm 0;
+        border-top: 0.3mm solid var(--regua);
+      }
+
+      .indice li:first-of-type {
+        border-top: 0;
+      }
+
+      .indice b {
+        color: var(--salvia-texto);
+      }
+
+      /* --------------------------------------------------- faixa das páginas */
+
+      .cabeca {
+        display: grid;
+        flex: none;
+        grid-template-columns: 11mm 1fr auto;
+        align-items: center;
+        column-gap: 3.4mm;
+        padding: 7mm 15mm 6mm;
+        border-radius: 0 0 7mm 7mm;
+      }
+
+      .cabeca--portal {
+        background: var(--portal-fundo);
+        color: var(--portal-tinta);
+      }
+
+      .cabeca--app {
+        background: var(--app-fundo);
+        color: var(--app-tinta);
+      }
+
+      .cabeca--neutra {
+        background: var(--neutro-fundo);
+        color: var(--tinta);
+      }
+
+      .cabeca__icone {
+        display: grid;
+        width: 11mm;
+        height: 11mm;
+        place-items: center;
+        border-radius: 3mm;
+        background: #fff;
+        font-size: 17pt;
+      }
+
+      .cabeca h2 {
+        color: inherit;
+        font-size: 16pt;
+        font-weight: 600;
+        line-height: 1.1;
+        letter-spacing: -0.015em;
+      }
+
+      .cabeca__sub {
+        margin-top: 0.8mm;
+        font-size: 8.6pt;
+        line-height: 1.3;
+      }
+
+      .cabeca__lado {
+        max-width: 66mm;
+        font-size: 7.8pt;
+        line-height: 1.3;
+        text-align: right;
+      }
+
+      .cabeca__lado b {
+        color: inherit;
+      }
+
+      /* ----------------------------------------------------------- miolo */
+
+      .miolo {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 3.6mm;
+        padding: 5mm 15mm 0;
+      }
+
+      .rotulo {
+        margin-bottom: 1.8mm;
+        color: var(--salvia-texto);
+        font-size: 7.6pt;
+        font-weight: 600;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+      }
+
+      .numeros {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 3mm;
+      }
+
+      .numero {
+        display: flex;
+        align-items: center;
+        gap: 2mm;
+        padding: 2.4mm 3.2mm;
+        border-radius: 2.6mm;
+        font-size: 7.8pt;
+        line-height: 1.22;
+      }
+
+      .numero b {
+        flex: none;
+        color: inherit;
+        font-size: 14pt;
+        line-height: 1;
+      }
+
+      .numero--portal {
+        background: var(--portal-fundo);
+        color: var(--portal-tinta);
+      }
+
+      .numero--app {
+        background: var(--app-fundo);
+        color: var(--app-tinta);
+      }
+
+      .numero--ar {
+        background: var(--ar-fundo);
+        color: var(--ar-tinta);
+      }
+
+      .numero--teste {
+        background: var(--teste-fundo);
+        color: var(--teste-tinta);
+      }
+
+      .colunas {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4mm;
+        align-items: start;
+      }
+
+      .coluna {
+        display: flex;
+        flex-direction: column;
+        gap: 3.4mm;
+      }
+
+      /* Um bloco por assunto: cabeça com o ícone na cor do projeto e o estado no selo. */
+      .bloco {
+        padding: 3mm 3.6mm 3.2mm;
+        border-radius: 3mm;
+        background: var(--veu);
+      }
+
+      .bloco__cabeca {
+        display: flex;
+        align-items: center;
+        gap: 2.2mm;
+        margin-bottom: 2mm;
+      }
+
+      .bloco__cabeca > div {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .bloco__icone {
+        display: grid;
+        flex: none;
+        width: 7mm;
+        height: 7mm;
+        place-items: center;
+        border-radius: 2mm;
+        font-size: 11.5pt;
+      }
+
+      .portal .bloco__icone {
+        background: var(--portal-fundo);
+        color: var(--portal-tinta);
+      }
+
+      .app .bloco__icone {
+        background: var(--app-fundo);
+        color: var(--app-tinta);
+      }
+
+      .site .bloco__icone {
+        background: var(--site-fundo);
+        color: var(--site-tinta);
+      }
+
+      .cms .bloco__icone {
+        background: var(--cms-fundo);
+        color: var(--cms-tinta);
+      }
+
+      .bloco h3 {
+        color: var(--tinta);
+        font-size: 10.8pt;
+        font-weight: 600;
+        line-height: 1.15;
+      }
+
+      .bloco__dica {
+        color: var(--suave);
+        font-size: 7.6pt;
+        line-height: 1.25;
+      }
+
+      .selo {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        gap: 1mm;
+        padding: 0.8mm 2.2mm 0.8mm 1.6mm;
+        border-radius: 99px;
+        font-size: 7pt;
+        font-weight: 600;
+        line-height: 1.2;
+        white-space: nowrap;
+      }
+
+      .selo .ph {
+        font-size: 8.4pt;
+      }
+
+      .selo--ar {
+        background: var(--ar-fundo);
+        color: var(--ar-tinta);
+      }
+
+      .selo--teste {
+        background: var(--teste-fundo);
+        color: var(--teste-tinta);
+      }
+
+      .selo--prototipo {
+        background: var(--prototipo-fundo);
+        color: var(--prototipo-tinta);
+      }
+
+      .selo--app {
+        background: var(--app-fundo);
+        color: var(--app-tinta);
+      }
+
+      .itens li {
+        display: grid;
+        grid-template-columns: 4.6mm 1fr;
+        column-gap: 1.4mm;
+        padding: 1.1mm 0;
+        border-top: 0.3mm solid var(--regua);
+      }
+
+      .itens li:first-child {
+        padding-top: 0;
+        border-top: 0;
+      }
+
+      .itens li:last-child {
+        padding-bottom: 0;
+      }
+
+      .itens .ph {
+        margin-top: 0.3mm;
+        color: var(--salvia-texto);
+        font-size: 10.6pt;
+      }
+
+      /* O que depende da API: a tela está pronta e acende sozinha quando a rota chegar. */
+      .itens li.espera {
+        margin-top: 1mm;
+        padding: 1.4mm 2mm;
+        border-top: 0;
+        border-radius: 2mm;
+        background: var(--teste-fundo);
+        color: var(--teste-tinta);
+      }
+
+      .itens li.espera .ph,
+      .itens li.espera b {
+        color: var(--teste-tinta);
+      }
+
+      /* Itens em duas colunas dentro de um bloco da largura da página. */
+      .itens--duas {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        column-gap: 6mm;
+      }
+
+      .itens--duas li:nth-child(2) {
+        padding-top: 0;
+        border-top: 0;
+      }
+
+      /* O código do card no Nevo, para achar a tarefa; discreto, no fim da linha. */
+      .card {
+        color: var(--suave);
+        font-size: 7pt;
+        white-space: nowrap;
+      }
+
+      /* Destaques da capa: ícone grande na cor do projeto e duas linhas de texto. */
+      .destaques {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2.6mm 4mm;
+      }
+
+      .destaque {
+        display: grid;
+        grid-template-columns: 8mm 1fr;
+        column-gap: 2.4mm;
+        align-items: start;
+        padding: 2.6mm 3.2mm;
+        border-radius: 3mm;
+        background: var(--veu);
+      }
+
+      .destaque .bloco__icone {
+        width: 8mm;
+        height: 8mm;
+        font-size: 12.5pt;
+      }
+
+      .destaque--portal .bloco__icone {
+        background: var(--portal-fundo);
+        color: var(--portal-tinta);
+      }
+
+      .destaque--app .bloco__icone {
+        background: var(--app-fundo);
+        color: var(--app-tinta);
+      }
+
+      .destaque--cms .bloco__icone {
+        background: var(--cms-fundo);
+        color: var(--cms-tinta);
+      }
+
+      .destaque h3 {
+        color: var(--tinta);
+        font-size: 9.4pt;
+        font-weight: 600;
+        line-height: 1.2;
+      }
+
+      .destaque p {
+        margin-top: 0.4mm;
+      }
+
+      /* A quinzena em datas: um marco por dia que mudou alguma coisa, na cor do projeto. */
+      .linha {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(8, 1fr);
+        column-gap: 2mm;
+        padding: 2.6mm 3.2mm 2.8mm;
+        border-radius: 3mm;
+        background: var(--veu);
+      }
+
+      /* O fio que liga os marcos, na altura das bolinhas. */
+      .linha::before {
+        content: '';
+        position: absolute;
+        top: 8.35mm;
+        right: 5mm;
+        left: 5mm;
+        height: 0.5mm;
+        background: var(--regua-forte);
+      }
+
+      .marco {
+        position: relative;
+        font-size: 7.1pt;
+        line-height: 1.26;
+      }
+
+      .marco__data {
+        display: block;
+        height: 4.2mm;
+        color: var(--tinta);
+        font-size: 8pt;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .marco__ponto {
+        display: block;
+        width: 3.2mm;
+        height: 3.2mm;
+        margin: 0 0 1.6mm;
+        border-radius: 50%;
+        background: var(--portal-tinta);
+        /* Anel branco sólido, sem desfoque, para a bolinha se soltar do fio. */
+        box-shadow: 0 0 0 0.8mm var(--veu);
+      }
+
+      .marco--app .marco__ponto {
+        background: var(--app-tinta);
+      }
+
+      .marco--ar .marco__ponto {
+        background: var(--ar-tinta);
+      }
+
+      .marco--cms .marco__ponto {
+        background: var(--cms-tinta);
+      }
+
+      /* Onde está cada coisa: uma coluna por projeto, com o estado em selo. */
+      .situacao {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 2.6mm;
+      }
+
+      .projeto {
+        padding: 2.8mm 3mm 3mm;
+        border-radius: 3mm;
+        background: var(--veu);
+        font-size: 8pt;
+        line-height: 1.3;
+      }
+
+      .projeto h3 {
+        display: flex;
+        align-items: center;
+        gap: 1.8mm;
+        margin-bottom: 1.8mm;
+        color: var(--tinta);
+        font-size: 10pt;
+        font-weight: 600;
+      }
+
+      .projeto h3 .ph {
+        display: grid;
+        width: 6.4mm;
+        height: 6.4mm;
+        place-items: center;
+        border-radius: 1.8mm;
+        font-size: 10.5pt;
+      }
+
+      .projeto--portal h3 .ph {
+        background: var(--portal-fundo);
+        color: var(--portal-tinta);
+      }
+
+      .projeto--app h3 .ph {
+        background: var(--app-fundo);
+        color: var(--app-tinta);
+      }
+
+      .projeto--site h3 .ph {
+        background: var(--site-fundo);
+        color: var(--site-tinta);
+      }
+
+      .projeto--cms h3 .ph {
+        background: var(--cms-fundo);
+        color: var(--cms-tinta);
+      }
+
+      .projeto li {
+        padding: 1.3mm 0;
+        border-top: 0.3mm solid var(--regua);
+      }
+
+      .projeto li:first-child {
+        padding-top: 0;
+        border-top: 0;
+      }
+
+      .projeto li:last-child {
+        padding-bottom: 0;
+      }
+
+      .projeto .selo {
+        margin-bottom: 0.8mm;
+      }
+
+      /* Página do site e do CMS: o nome do projeto no alto de cada coluna. */
+      .coluna__titulo {
+        display: flex;
+        align-items: center;
+        gap: 2mm;
+        color: var(--tinta);
+        font-size: 12pt;
+        font-weight: 600;
+      }
+
+      .coluna__titulo .ph {
+        display: grid;
+        width: 7.4mm;
+        height: 7.4mm;
+        place-items: center;
+        border-radius: 2mm;
+        font-size: 12pt;
+      }
+
+      .site .coluna__titulo .ph {
+        background: var(--site-fundo);
+        color: var(--site-tinta);
+      }
+
+      .cms .coluna__titulo .ph {
+        background: var(--cms-fundo);
+        color: var(--cms-tinta);
+      }
+
+      .coluna__titulo span {
+        color: var(--suave);
+        font-size: 7.8pt;
+        font-weight: 400;
+      }
+
+      /* As quatro ondas de dezembro, lado a lado. */
+      .ondas {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 3mm;
+      }
+
+      .onda {
+        display: flex;
+        flex-direction: column;
+        gap: 1.6mm;
+        padding: 3mm 3.2mm 3.2mm;
+        border-radius: 3mm;
+        background: var(--veu);
+        font-size: 8.8pt;
+        line-height: 1.34;
+      }
+
+      .onda__numero {
+        color: var(--salvia-texto);
+        font-size: 7pt;
+        font-weight: 600;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+      }
+
+      .onda__prazo {
+        color: var(--tinta);
+        font-size: 13pt;
+        font-weight: 600;
+        line-height: 1.05;
+      }
+
+      .onda h3 {
+        padding-bottom: 1.4mm;
+        border-bottom: 0.3mm solid var(--regua-forte);
+        color: var(--tinta);
+        font-size: 9.2pt;
+        font-weight: 600;
+        line-height: 1.2;
+      }
+
+      .onda li {
+        display: grid;
+        grid-template-columns: 3.6mm 1fr;
+        column-gap: 1mm;
+        padding: 0.7mm 0;
+      }
+
+      .onda li .ph {
+        margin-top: 0.4mm;
+        color: var(--salvia-texto);
+        font-size: 9pt;
+      }
+
+      /*
+       * O quadro de dezembro: uma barra só, dividida pela situação dos cards. Cor em pastel (a
+       * regra da casa), por isso cada parte leva o número dentro e o nome na legenda: a cor nunca
+       * diz sozinha o que é. Entre as partes, um vão de 2 px na cor do papel, sem contorno.
+       */
+      .quadro {
+        display: flex;
+        gap: 0.55mm;
+        height: 7mm;
+      }
+
+      .quadro__parte {
+        display: flex;
+        flex-basis: 0;
+        align-items: center;
+        min-width: 0;
+        padding-left: 2mm;
+        border-radius: 1mm;
+        color: var(--tinta);
+        font-size: 8.4pt;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .quadro__parte--feito {
+        background: #7cc2a6;
+      }
+
+      .quadro__parte--teste {
+        background: #f0bf5e;
+      }
+
+      .quadro__parte--andamento {
+        background: #7fa9d9;
+      }
+
+      .quadro__parte--fazer {
+        background: #e4e9e7;
+      }
+
+      .legenda {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1mm 5mm;
+        margin-top: 2mm;
+        font-size: 7.8pt;
+      }
+
+      .legenda li {
+        display: flex;
+        align-items: center;
+        gap: 1.4mm;
+      }
+
+      .legenda__cor {
+        display: block;
+        width: 3mm;
+        height: 3mm;
+        padding: 0;
+        border-radius: 0.8mm;
+      }
+
+      .legenda__total {
+        margin-left: auto;
+        color: var(--suave);
+      }
+
+      /* Próximos passos: linha com ícone e quem destrava. */
+      .passos li {
+        display: grid;
+        grid-template-columns: 4.6mm 1fr;
+        column-gap: 1.4mm;
+        padding: 1.5mm 0;
+        border-top: 0.3mm solid var(--regua);
+      }
+
+      .passos li:first-child {
+        padding-top: 0;
+        border-top: 0;
+      }
+
+      .passos .ph {
+        margin-top: 0.3mm;
+        color: var(--salvia-texto);
+        font-size: 10pt;
+      }
+
+      /* ------------------------------------------------------------ rodapé */
+
+      .rodape {
+        display: flex;
+        flex: none;
+        justify-content: space-between;
+        margin-top: auto;
+        padding: 3mm 15mm 5mm;
+        color: var(--suave);
+        font-size: 7.4pt;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ================================================================ PÁGINA 1 -->
+    <main class="folha">
+      <header class="faixa">
+        <div class="abertura">
+          <img class="abertura__logo" src="../apresentacao/logo-branca.png" alt="PetJourney" />
+          <span class="abertura__etiqueta">Reunião quinzenal · terça-feira, 15/12/2026</span>
+          <h1>Novidades de 1º a 15&nbsp;de&nbsp;dezembro</h1>
+          <p class="abertura__sub">
+            O que entrou no portal do parceiro, no app, no site e no CMS, o que já está no ar e o
+            que vem até o fim do mês.
+          </p>
+        </div>
+
+        <div class="indice">
+          <p class="indice__titulo">Nesta folha</p>
+          <ul>
+            <li><b>1</b><span>Resumo da quinzena</span></li>
+            <li><b>2</b><span>Portal: Financeiro</span></li>
+            <li><b>3</b><span>Portal: Hotel e regras</span></li>
+            <li><b>4</b><span>App</span></li>
+            <li><b>5</b><span>Site, CMS e materiais</span></li>
+            <li><b>6</b><span>O que vem</span></li>
+          </ul>
+        </div>
+      </header>
+
+      <div class="miolo">
+        <div class="numeros">
+          <p class="numero numero--portal"><b>0.12.0</b>versão do portal no ar desde 14/12</p>
+          <p class="numero numero--teste"><b>59</b>cards do financeiro em dois dias, ainda em teste</p>
+          <p class="numero numero--ar"><b>36</b>observações do teste do hotel viraram ajustes</p>
+          <p class="numero numero--app"><b>75</b>itens de dezembro concluídos no Nevo</p>
+        </div>
+
+        <section>
+          <h2 class="rotulo">Os destaques</h2>
+          <div class="destaques">
+            <div class="destaque destaque--portal">
+              <i class="bloco__icone ph ph-cash-register"></i>
+              <div>
+                <h3>O financeiro saiu do protótipo</h3>
+                <p>
+                  Caixa, Pix, crediário, contas a pagar, repasses, recebíveis, nota fiscal e
+                  relatórios, ligados ao sistema e ainda em teste.
+                </p>
+              </div>
+            </div>
+
+            <div class="destaque destaque--portal">
+              <i class="bloco__icone ph ph-house-line"></i>
+              <div>
+                <h3>O hotel depois do teste</h3>
+                <p>
+                  Cartão do hóspede, reservas por dia, mapa novo com “Reservar aqui” e o guia
+                  “Preparar o hotel” para a casa nova.
+                </p>
+              </div>
+            </div>
+
+            <div class="destaque destaque--portal">
+              <i class="bloco__icone ph ph-user-plus"></i>
+              <div>
+                <h3>Hóspede novo na própria reserva</h3>
+                <p>
+                  Nem todo hotel é clínica: o pet e o responsável se cadastram junto com a reserva,
+                  no portal e no app.
+                </p>
+              </div>
+            </div>
+
+            <div class="destaque destaque--app">
+              <i class="bloco__icone ph ph-device-mobile"></i>
+              <div>
+                <h3>O hotel inteiro no app do parceiro</h3>
+                <p>
+                  Hóspedes, check-in, rotina, diário, boletins, reservas, mapa e pedidos, no
+                  celular, como no portal.
+                </p>
+              </div>
+            </div>
+
+            <div class="destaque destaque--app">
+              <i class="bloco__icone ph ph-wallet"></i>
+              <div>
+                <h3>Conta e hospedagem no app do responsável</h3>
+                <p>
+                  Pagar a conta da clínica com Pix, baixar o recibo, pedir hospedagem e acompanhar a
+                  estadia com fotos e vídeo.
+                </p>
+              </div>
+            </div>
+
+            <div class="destaque destaque--portal">
+              <i class="bloco__icone ph ph-squares-four"></i>
+              <div>
+                <h3>O menu segue o negócio</h3>
+                <p>
+                  Clínica e Hotel vêm com a categoria. O dinheiro ganhou espaço próprio e a Clínica
+                  só aparece para quem tem o módulo.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <h2 class="rotulo">A quinzena em datas</h2>
+          <div class="linha">
+            <div class="marco">
+              <span class="marco__data">01/12</span><i class="marco__ponto"></i>
+              <p>Portal 0.10.0 e o CMS de novembro no ar</p>
+            </div>
+            <div class="marco">
+              <span class="marco__data">02 e 03/12</span><i class="marco__ponto"></i>
+              <p>Financeiro: 59 cards ligados ao sistema</p>
+            </div>
+            <div class="marco marco--app">
+              <span class="marco__data">04/12</span><i class="marco__ponto"></i>
+              <p>O hotel volta nos quatro projetos e chega ao app do parceiro</p>
+            </div>
+            <div class="marco marco--app">
+              <span class="marco__data">06/12</span><i class="marco__ponto"></i>
+              <p>App 1.3.8 fechado para a loja</p>
+            </div>
+            <div class="marco">
+              <span class="marco__data">08/12</span><i class="marco__ponto"></i>
+              <p>Guia de testes do hotel e o “Preparar o hotel”</p>
+            </div>
+            <div class="marco marco--ar">
+              <span class="marco__data">09/12</span><i class="marco__ponto"></i>
+              <p>75 itens de dezembro concluídos</p>
+            </div>
+            <div class="marco">
+              <span class="marco__data">10 e 11/12</span><i class="marco__ponto"></i>
+              <p>O teste do hotel vira ajustes; portal 0.11.0</p>
+            </div>
+            <div class="marco">
+              <span class="marco__data">14/12</span><i class="marco__ponto"></i>
+              <p>Hóspede novo, espaço Financeiro e portal 0.12.0</p>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <h2 class="rotulo">Onde está cada coisa</h2>
+          <div class="situacao">
+            <div class="projeto projeto--portal">
+              <h3><i class="ph ph-browser"></i>Portal</h3>
+              <ul>
+                <li>
+                  <span class="selo selo--ar"><i class="ph ph-check-circle"></i>No ar</span>
+                  <p>Clínica e hotel até 14/12, na versão 0.12.0.</p>
+                </li>
+                <li>
+                  <span class="selo selo--teste"><i class="ph ph-test-tube"></i>Em teste</span>
+                  <p>O Financeiro, só no ambiente de testes.</p>
+                </li>
+                <li>
+                  <span class="selo selo--teste"><i class="ph ph-hourglass-medium"></i>Espera a API</span>
+                  <p>Questionário, termos, vídeo e comprovante do hotel.</p>
+                </li>
+              </ul>
+            </div>
+
+            <div class="projeto projeto--app">
+              <h3><i class="ph ph-device-mobile"></i>App</h3>
+              <ul>
+                <li>
+                  <span class="selo selo--app"><i class="ph ph-storefront"></i>Versão 1.3.8</span>
+                  <p>Fechada em 06/12, com o hotel e as contas escondidos até o teste.</p>
+                </li>
+                <li>
+                  <span class="selo selo--teste"><i class="ph ph-test-tube"></i>Em teste</span>
+                  <p>Os ajustes de 10 a 14/12. A App Store ainda está na 1.3.6.</p>
+                </li>
+              </ul>
+            </div>
+
+            <div class="projeto projeto--site">
+              <h3><i class="ph ph-globe"></i>Site</h3>
+              <ul>
+                <li>
+                  <span class="selo selo--ar"><i class="ph ph-check-circle"></i>No ar</span>
+                  <p>Desde 03/12: as páginas de links da campanha.</p>
+                </li>
+                <li>
+                  <span class="selo selo--teste"><i class="ph ph-hourglass-medium"></i>Espera a API</span>
+                  <p>Captcha próprio e o pedido de hotel novo, prontos para enviar.</p>
+                </li>
+              </ul>
+            </div>
+
+            <div class="projeto projeto--cms">
+              <h3><i class="ph ph-sliders-horizontal"></i>CMS</h3>
+              <ul>
+                <li>
+                  <span class="selo selo--ar"><i class="ph ph-check-circle"></i>No ar</span>
+                  <p>Desde 01/12, tudo o que estava em teste em novembro.</p>
+                </li>
+                <li>
+                  <span class="selo selo--teste"><i class="ph ph-test-tube"></i>Em teste</span>
+                  <p>Clínica e Hotel pela categoria, sem ligar à mão.</p>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <footer class="rodape">
+        <span>PetJourney · Novidades de 1º a 15 de dezembro de 2026</span>
+        <span>1 de 6</span>
+      </footer>
+    </main>
+
+    <!-- ================================================================ PÁGINA 2 -->
+    <main class="folha portal">
+      <header class="cabeca cabeca--portal">
+        <i class="cabeca__icone ph ph-money"></i>
+        <div>
+          <h2>Portal: Financeiro</h2>
+          <p class="cabeca__sub">O protótipo de novembro ligado ao sistema, para a Clínica e o Hotel</p>
+        </div>
+        <p class="cabeca__lado">
+          <b>55 cards do portal</b> feitos em 02 e 03/12, um por um. <b>Ainda em teste:</b>
+          aparece só no ambiente de testes, não para os clientes.
+        </p>
+      </header>
+
+      <div class="miolo">
+        <div class="colunas">
+          <div class="coluna">
+            <section class="bloco">
+              <div class="bloco__cabeca">
+                <i class="bloco__icone ph ph-cash-register"></i>
+                <div>
+                  <h3>Caixa do dia a dia</h3>
+                  <p class="bloco__dica">Para a recepção e quem recebe</p>
+                </div>
+                <span class="selo selo--teste"><i class="ph ph-test-tube"></i>Em teste</span>
+              </div>
+              <ul class="itens">
+                <li>
+                  <i class="ph ph-lock-simple"></i>
+                  <span
+                    ><b>Abrir e fechar o caixa com contagem cega:</b> a pessoa conta a gaveta sem
+                    ver o valor esperado.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-receipt"></i>
+                  <span
+                    ><b>A conta do cliente</b> com os itens da tabela de preços. O atendimento já nasce com a conta. A agenda do dia mostra a de cada um.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-credit-card"></i>
+                  <span
+                    ><b>Receber em dinheiro, cartão, Pix ou misto,</b> sem cobrar duas vezes. O
+                    saldo pode ir para o crediário, em parcelas.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-percent"></i>
+                  <span
+                    ><b>Desconto com teto de 10%.</b> Acima disso, vira pedido para quem gere o
+                    financeiro.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-arrows-left-right"></i>
+                  <span
+                    ><b>Retirar e reforçar a gaveta,</b> estornar e cancelar, sempre com o
+                    motivo.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-piggy-bank"></i>
+                  <span
+                    ><b>Crédito do cliente,</b> com os movimentos e o adiantamento.</span
+                  >
+                </li>
+              </ul>
+            </section>
+
+            <section class="bloco">
+              <div class="bloco__cabeca">
+                <i class="bloco__icone ph ph-pix-logo"></i>
+                <div>
+                  <h3>Pix e recibo</h3>
+                  <p class="bloco__dica">Na chave da própria clínica</p>
+                </div>
+                <span class="selo selo--teste"><i class="ph ph-test-tube"></i>Em teste</span>
+              </div>
+              <ul class="itens">
+                <li>
+                  <i class="ph ph-qr-code"></i>
+                  <span
+                    ><b>Cobrar por Pix</b> na conta e na parcela, com QR e copia e cola.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-check-square-offset"></i>
+                  <span
+                    ><b>Confirmar que o Pix caiu,</b> cancelar a cobrança e anexar o comprovante. O
+                    caixa mostra o que está aguardando.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-whatsapp-logo"></i>
+                  <span
+                    ><b>Recibo em PDF</b> da conta e de cada pagamento, enviado ao cliente por link
+                    seguro no WhatsApp.</span
+                  >
+                </li>
+              </ul>
+            </section>
+
+            <section class="bloco">
+              <div class="bloco__cabeca">
+                <i class="bloco__icone ph ph-invoice"></i>
+                <div>
+                  <h3>Nota fiscal de serviço</h3>
+                  <p class="bloco__dica">A NFS-e pelo emissor de notas</p>
+                </div>
+                <span class="selo selo--teste"><i class="ph ph-test-tube"></i>Em teste</span>
+              </div>
+              <ul class="itens">
+                <li>
+                  <i class="ph ph-paper-plane-tilt"></i>
+                  <span
+                    ><b>Emitir a nota da conta fechada,</b> cancelar, corrigir e reenviar a
+                    rejeitada.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-files"></i>
+                  <span
+                    ><b>Notas emitidas</b> com o PDF e o XML, a situação no topo da tela e o arquivo
+                    do mês para o contador.</span
+                  >
+                </li>
+                <li class="espera">
+                  <i class="ph ph-hourglass-medium"></i>
+                  <span
+                    ><b>Falta conferir</b> a emissão de verdade com o token do emissor (Focus
+                    NFe).</span
+                  >
+                </li>
+              </ul>
+            </section>
+          </div>
+
+          <div class="coluna">
+            <section class="bloco">
+              <div class="bloco__cabeca">
+                <i class="bloco__icone ph ph-bank"></i>
+                <div>
+                  <h3>Gestão do dinheiro</h3>
+                  <p class="bloco__dica">Para quem gere o financeiro</p>
+                </div>
+                <span class="selo selo--teste"><i class="ph ph-test-tube"></i>Em teste</span>
+              </div>
+              <ul class="itens">
+                <li>
+                  <i class="ph ph-sun-horizon"></i>
+                  <span
+                    ><b>Resumo do dia</b> na primeira aba do Financeiro, ao lado dos caixas de todas as pessoas e da conferência do fechamento.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-coins"></i>
+                  <span
+                    ><b>Gaveta, cofre e bancos:</b> saldos, extrato, ajustar o saldo e transferir
+                    entre contas.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-calendar-dots"></i>
+                  <span
+                    ><b>Contas a pagar</b> à vista, parceladas ou boleto a boleto, com anexo, as que
+                    se repetem todo mês e o aviso das que vencem.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-lock-key"></i>
+                  <span><b>Fechar o mês</b> para o contador.</span>
+                </li>
+                <li>
+                  <i class="ph ph-sliders-horizontal"></i>
+                  <span
+                    ><b>Configuração:</b> chaves Pix (só o dono troca), maquininhas com as taxas,
+                    plano de contas, fornecedores e convênios.</span
+                  >
+                </li>
+              </ul>
+            </section>
+
+            <section class="bloco">
+              <div class="bloco__cabeca">
+                <i class="bloco__icone ph ph-hand-coins"></i>
+                <div>
+                  <h3>Repasses e recebíveis</h3>
+                  <p class="bloco__dica">Profissionais, cartão e convênio</p>
+                </div>
+                <span class="selo selo--teste"><i class="ph ph-test-tube"></i>Em teste</span>
+              </div>
+              <ul class="itens">
+                <li>
+                  <i class="ph ph-users-three"></i>
+                  <span
+                    ><b>Repasse por profissional:</b> as regras, o fechamento e o pagamento. Cada
+                    profissional vê o próprio.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-calendar-check"></i>
+                  <span
+                    ><b>Quando cai o dinheiro</b> do cartão e do convênio, já sem a taxa.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-swap"></i>
+                  <span
+                    ><b>Conciliação:</b> dar baixa no que caiu e desfazer, também pelo extrato do
+                    banco (OFX ou CSV).</span
+                  >
+                </li>
+              </ul>
+            </section>
+
+            <section class="bloco">
+              <div class="bloco__cabeca">
+                <i class="bloco__icone ph ph-chart-bar"></i>
+                <div>
+                  <h3>Relatórios</h3>
+                  <p class="bloco__dica">O mês em números</p>
+                </div>
+                <span class="selo selo--teste"><i class="ph ph-test-tube"></i>Em teste</span>
+              </div>
+              <ul class="itens">
+                <li>
+                  <i class="ph ph-chart-line-up"></i>
+                  <span
+                    ><b>Resultado mês a mês</b> e o fluxo de caixa, o realizado e o
+                    previsto.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-warning-circle"></i>
+                  <span
+                    ><b>O que está atrasado</b> no a receber e no a pagar, mais o que ficou sem cobrar.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-file-text"></i>
+                  <span><b>Arquivos para o contador,</b> em planilha.</span>
+                </li>
+              </ul>
+            </section>
+
+            <section class="bloco">
+              <div class="bloco__cabeca">
+                <i class="bloco__icone ph ph-squares-four"></i>
+                <div>
+                  <h3>Espaço próprio no menu</h3>
+                  <p class="bloco__dica">Desde 14/12</p>
+                </div>
+                <span class="selo selo--teste"><i class="ph ph-test-tube"></i>Em teste</span>
+              </div>
+              <ul class="itens">
+                <li>
+                  <i class="ph ph-money"></i>
+                  <span
+                    ><b>O dinheiro saiu de dentro da Clínica:</b> Caixa no Dia a dia; Financeiro,
+                    Repasses, Recebíveis e Notas fiscais na Gestão. A casa só de hotel também
+                    usa.</span
+                  >
+                </li>
+              </ul>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <footer class="rodape">
+        <span>PetJourney · Novidades de 1º a 15 de dezembro de 2026</span>
+        <span>2 de 6</span>
+      </footer>
+    </main>
+
+    <!-- ================================================================ PÁGINA 3 -->
+    <main class="folha portal">
+      <header class="cabeca cabeca--portal">
+        <i class="cabeca__icone ph ph-house-line"></i>
+        <div>
+          <h2>Portal: Hotel e regras do negócio</h2>
+          <p class="cabeca__sub">O hotel de volta ao foco em 04/12, com os ajustes do teste de 10/12</p>
+        </div>
+        <p class="cabeca__lado">
+          <b>36 observações do teste</b> viraram ajustes em dois dias. No ar desde a 0.11.0 e a
+          0.12.0.
+        </p>
+      </header>
+
+      <div class="miolo">
+        <div class="colunas">
+          <div class="coluna">
+            <section class="bloco">
+              <div class="bloco__cabeca">
+                <i class="bloco__icone ph ph-calendar-check"></i>
+                <div>
+                  <h3>Reservas e hóspedes</h3>
+                  <p class="bloco__dica">Ajustes do teste de 10/12</p>
+                </div>
+                <span class="selo selo--ar"><i class="ph ph-check-circle"></i>No ar</span>
+              </div>
+              <ul class="itens">
+                <li>
+                  <i class="ph ph-rows"></i>
+                  <span
+                    ><b>Reservas e Hóspedes como primeira aba,</b> com a lista de reservas agrupada
+                    por dia.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-hand-tap"></i>
+                  <span><b>Reserva de um dia</b> em um toque.</span>
+                </li>
+                <li>
+                  <i class="ph ph-clipboard-text"></i>
+                  <span
+                    ><b>Detalhe da reserva organizado,</b> com o sinal explicado.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-identification-badge"></i>
+                  <span
+                    ><b>Cartão do hóspede</b> com a foto e o que falta. As autorizações de quem pode buscar o pet ficaram claras.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-door-open"></i>
+                  <span
+                    ><b>O check-in avisa em uma janela o que falta</b> e leva até o campo.</span
+                  >
+                </li>
+              </ul>
+            </section>
+
+            <section class="bloco">
+              <div class="bloco__cabeca">
+                <i class="bloco__icone ph ph-map-trifold"></i>
+                <div>
+                  <h3>Mapa de vagas redesenhado</h3>
+                  <p class="bloco__dica">A casa inteira em uma tela</p>
+                </div>
+                <span class="selo selo--ar"><i class="ph ph-check-circle"></i>No ar</span>
+              </div>
+              <ul class="itens">
+                <li>
+                  <i class="ph ph-grid-four"></i>
+                  <span
+                    ><b>As livres primeiro,</b> com a borda do estado em cada acomodação.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-plus-circle"></i>
+                  <span
+                    ><b>“Reservar aqui”</b> direto da acomodação e “Limpar filtro” para ver a casa
+                    inteira.</span
+                  >
+                </li>
+              </ul>
+            </section>
+
+            <section class="bloco">
+              <div class="bloco__cabeca">
+                <i class="bloco__icone ph ph-user-plus"></i>
+                <div>
+                  <h3>Hóspede novo na reserva</h3>
+                  <p class="bloco__dica">Nem todo hotel é uma clínica</p>
+                </div>
+                <span class="selo selo--ar"><i class="ph ph-check-circle"></i>No ar</span>
+              </div>
+              <ul class="itens">
+                <li>
+                  <i class="ph ph-paw-print"></i>
+                  <span
+                    ><b>O pet e o responsável se cadastram dentro da reserva,</b> em passos.
+                    <span class="card">PJ-GLXW9L</span></span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-users"></i>
+                  <span
+                    ><b>Responsável já cadastrado</b> vira um aviso na própria reserva.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-flag-checkered"></i>
+                  <span
+                    ><b>No fim, o resumo e os próximos passos:</b> abrir a ficha ou ver a
+                    reserva.</span
+                  >
+                </li>
+              </ul>
+            </section>
+
+            <section class="bloco">
+              <div class="bloco__cabeca">
+                <i class="bloco__icone ph ph-signpost"></i>
+                <div>
+                  <h3>Guia “Preparar o hotel”</h3>
+                  <p class="bloco__dica">Para a casa que acabou de entrar</p>
+                </div>
+                <span class="selo selo--ar"><i class="ph ph-check-circle"></i>No ar</span>
+              </div>
+              <ul class="itens">
+                <li>
+                  <i class="ph ph-steps"></i>
+                  <span
+                    ><b>Quatro passos:</b> regras da casa, diária, acomodações (várias de uma vez) e
+                    vacinas exigidas.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-arrow-u-up-left"></i>
+                  <span
+                    ><b>Abre sozinho na primeira vez</b> e volta pelo botão em A casa.</span
+                  >
+                </li>
+              </ul>
+            </section>
+          </div>
+
+          <div class="coluna">
+            <section class="bloco">
+              <div class="bloco__cabeca">
+                <i class="bloco__icone ph ph-money"></i>
+                <div>
+                  <h3>O hotel no financeiro</h3>
+                  <p class="bloco__dica">Conta e pagamento da estadia</p>
+                </div>
+                <span class="selo selo--teste"><i class="ph ph-test-tube"></i>Em teste</span>
+              </div>
+              <ul class="itens">
+                <li>
+                  <i class="ph ph-receipt"></i>
+                  <span
+                    ><b>Botão Conta na reserva</b> e a coluna Conta no mapa.
+                    <span class="card">PJ-X74AAK · PJ-BJO56S</span></span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-credit-card"></i>
+                  <span
+                    ><b>A forma do pagamento</b> ao confirmar a reserva e na saída.
+                    <span class="card">PJ-OJJOMM</span></span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-eye-slash"></i>
+                  <span
+                    ><b>Segue o Financeiro:</b> fica fora da produção enquanto ele está em
+                    teste.</span
+                  >
+                </li>
+              </ul>
+            </section>
+
+            <section class="bloco">
+              <div class="bloco__cabeca">
+                <i class="bloco__icone ph ph-clipboard-text"></i>
+                <div>
+                  <h3>Rotina e diário</h3>
+                  <p class="bloco__dica">O dia da casa</p>
+                </div>
+                <span class="selo selo--ar"><i class="ph ph-check-circle"></i>No ar</span>
+              </div>
+              <ul class="itens">
+                <li>
+                  <i class="ph ph-list-checks"></i>
+                  <span
+                    ><b>Tarefas atrasadas marcadas à mão.</b> Toda ação da casa mostra um aviso.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-clock-counter-clockwise"></i>
+                  <span
+                    ><b>O que passou de 12 horas sem registro</b> sai da lista e fica por dia, só
+                    para consulta.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-camera"></i>
+                  <span
+                    ><b>Fotos de até 30 MB</b> no comprovante, na estadia e no diário.</span
+                  >
+                </li>
+                <li class="espera">
+                  <i class="ph ph-hourglass-medium"></i>
+                  <span
+                    ><b>Esperam a API:</b> vídeo no diário, questionário e termos da casa e o
+                    comprovante enviado pelo responsável. A tela está pronta.</span
+                  >
+                </li>
+              </ul>
+            </section>
+
+            <section class="bloco">
+              <div class="bloco__cabeca">
+                <i class="bloco__icone ph ph-toggle-right"></i>
+                <div>
+                  <h3>Empresa, módulos e menu</h3>
+                  <p class="bloco__dica">Regras do negócio</p>
+                </div>
+                <span class="selo selo--ar"><i class="ph ph-check-circle"></i>No ar</span>
+              </div>
+              <ul class="itens">
+                <li>
+                  <i class="ph ph-buildings"></i>
+                  <span
+                    ><b>Clínica e Hotel vêm com a categoria</b> da empresa, sem teste grátis.
+                    Categoria nova de clínica ou hotel passa pelo suporte.
+                    <span class="card">PJ-FADKQY · PJ-KI2JTU</span></span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-stethoscope"></i>
+                  <span
+                    ><b>A Clínica só aparece com o módulo clínico.</b> Sem ela, Pacientes mora no
+                    Hotel.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-eye-slash"></i>
+                  <span
+                    ><b>Fora da produção:</b> o Financeiro, enquanto está em teste. Também o
+                    protótipo da Saúde pública e o Banho e tosa, que ainda não tem telas.</span
+                  >
+                </li>
+              </ul>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <footer class="rodape">
+        <span>PetJourney · Novidades de 1º a 15 de dezembro de 2026</span>
+        <span>3 de 6</span>
+      </footer>
+    </main>
+
+    <!-- ================================================================ PÁGINA 4 -->
+    <main class="folha app">
+      <header class="cabeca cabeca--app">
+        <i class="cabeca__icone ph ph-device-mobile"></i>
+        <div>
+          <h2>App</h2>
+          <p class="cabeca__sub">Para o responsável e para o parceiro, no Android e no iPhone</p>
+        </div>
+        <p class="cabeca__lado">
+          <b>Versão 1.3.8</b> fechada em 06/12. O que entrou depois está nas versões de teste.
+        </p>
+      </header>
+
+      <div class="miolo">
+        <div class="colunas">
+          <div class="coluna">
+            <section class="bloco">
+              <div class="bloco__cabeca">
+                <i class="bloco__icone ph ph-wallet"></i>
+                <div>
+                  <h3>Contas na clínica</h3>
+                  <p class="bloco__dica">Responsável · o financeiro no celular</p>
+                </div>
+                <span class="selo selo--teste"><i class="ph ph-test-tube"></i>Em teste</span>
+              </div>
+              <ul class="itens">
+                <li>
+                  <i class="ph ph-receipt"></i>
+                  <span
+                    ><b>As contas do pet na clínica,</b> com o que falta pagar em destaque.
+                    <span class="card">PJ-DHXEQC</span></span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-pix-logo"></i>
+                  <span
+                    ><b>Pagar com o Pix da clínica,</b> pelo QR ou pelo copia e cola.
+                    <span class="card">PJ-7E4J4M</span></span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-share-network"></i>
+                  <span
+                    ><b>Baixar e compartilhar o recibo.</b>
+                    <span class="card">PJ-P8YDHZ</span></span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-bell-ringing"></i>
+                  <span
+                    ><b>O aviso de Pix para pagar</b> abre a conta do pet.
+                    <span class="card">PJ-KCC7ZL</span></span
+                  >
+                </li>
+              </ul>
+            </section>
+
+            <section class="bloco">
+              <div class="bloco__cabeca">
+                <i class="bloco__icone ph ph-house-line"></i>
+                <div>
+                  <h3>Hotel para o responsável</h3>
+                  <p class="bloco__dica">Pedir e acompanhar a estadia</p>
+                </div>
+                <span class="selo selo--teste"><i class="ph ph-test-tube"></i>Em teste</span>
+              </div>
+              <ul class="itens">
+                <li>
+                  <i class="ph ph-heart"></i>
+                  <span
+                    ><b>“Serviços pet” no lugar de “Minhas clínicas”,</b> com a saúde e a
+                    hospedagem de cada casa.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-paper-plane-tilt"></i>
+                  <span
+                    ><b>Pedir hospedagem pelo app,</b> com as perguntas e os termos da casa.
+                    <span class="card">PJ-N8E9AS</span></span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-list-checks"></i>
+                  <span
+                    ><b>Reservas em próximas e passadas,</b> com o que falta em destaque e o envio
+                    do comprovante pelo app.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-video-camera"></i>
+                  <span
+                    ><b>Notícias da estadia</b> com fotos, vídeo, ocorrências e o boletim.
+                    <span class="card">PJ-57E3MH</span></span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-bed"></i>
+                  <span
+                    ><b>Estadias em “No hotel agora” e “Anteriores”,</b> com o resumo da estadia
+                    quando ela termina.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-calendar-blank"></i>
+                  <span><b>“Pedir horário” redesenhado.</b></span>
+                </li>
+              </ul>
+            </section>
+
+            <section class="bloco">
+              <div class="bloco__cabeca">
+                <i class="bloco__icone ph ph-stethoscope"></i>
+                <div>
+                  <h3>Clínica do parceiro</h3>
+                  <p class="bloco__dica">Primeiro uso</p>
+                </div>
+                <span class="selo selo--app"><i class="ph ph-storefront"></i>1.3.8</span>
+              </div>
+              <ul class="itens">
+                <li>
+                  <i class="ph ph-signpost"></i>
+                  <span
+                    ><b>O que falta para usar a Clínica,</b> com o aviso e o botão onde a pessoa
+                    esbarra.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-toggle-right"></i>
+                  <span><b>Os módulos no fim do início,</b> sem o selo “Em teste”.</span>
+                </li>
+              </ul>
+            </section>
+          </div>
+
+          <div class="coluna">
+            <section class="bloco">
+              <div class="bloco__cabeca">
+                <i class="bloco__icone ph ph-sun-horizon"></i>
+                <div>
+                  <h3>O dia do hotel</h3>
+                  <p class="bloco__dica">Parceiro · o hotel do portal no celular</p>
+                </div>
+                <span class="selo selo--teste"><i class="ph ph-test-tube"></i>Em teste</span>
+              </div>
+              <ul class="itens">
+                <li>
+                  <i class="ph ph-squares-four"></i>
+                  <span
+                    ><b>O início do hotel</b> com Reservas, Hóspedes e Gestão. A próxima tarefa da rotina fica no topo. <span class="card">PJ-2CUH2E</span></span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-check-square-offset"></i>
+                  <span
+                    ><b>Tarefas atrasadas pelo nome,</b> com um “Feito” que mostra na hora que
+                    foi registrado.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-door-open"></i>
+                  <span><b>Hóspedes em cartões,</b> do check-in ao check-out.</span>
+                </li>
+                <li>
+                  <i class="ph ph-notebook"></i>
+                  <span
+                    ><b>Rotina:</b> prancheta, ocorrências, boletins ao responsável e o diário com a prévia das fotos e do vídeo.</span
+                  >
+                </li>
+              </ul>
+            </section>
+
+            <section class="bloco">
+              <div class="bloco__cabeca">
+                <i class="bloco__icone ph ph-map-trifold"></i>
+                <div>
+                  <h3>Reservas e vendas</h3>
+                  <p class="bloco__dica">Parceiro · o balcão do hotel</p>
+                </div>
+                <span class="selo selo--teste"><i class="ph ph-test-tube"></i>Em teste</span>
+              </div>
+              <ul class="itens">
+                <li>
+                  <i class="ph ph-rows"></i>
+                  <span
+                    ><b>Reservas por dia,</b> com o detalhe na ordem em que o balcão
+                    atende.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-grid-four"></i>
+                  <span
+                    ><b>Mapa com o filtro no alto</b> e “Reservar aqui”. Um toque no calendário é
+                    uma reserva de um dia.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-user-plus"></i>
+                  <span
+                    ><b>Hóspede novo na própria reserva,</b> com o aviso quando o responsável já
+                    existe. <span class="card">PJ-GGY682</span></span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-tray"></i>
+                  <span
+                    ><b>Lista de espera, pedidos</b> que chegam do app e reserva online.</span
+                  >
+                </li>
+              </ul>
+            </section>
+
+            <section class="bloco">
+              <div class="bloco__cabeca">
+                <i class="bloco__icone ph ph-house-simple"></i>
+                <div>
+                  <h3>A casa</h3>
+                  <p class="bloco__dica">Parceiro · como o hotel funciona</p>
+                </div>
+                <span class="selo selo--teste"><i class="ph ph-test-tube"></i>Em teste</span>
+              </div>
+              <ul class="itens">
+                <li>
+                  <i class="ph ph-bed"></i>
+                  <span
+                    ><b>Acomodações, rotina padrão</b> e o resumo da casa.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-scroll"></i>
+                  <span
+                    ><b>Questionário e termos da casa,</b> com um aviso a cada ação.</span
+                  >
+                </li>
+              </ul>
+            </section>
+          </div>
+        </div>
+
+        <section class="bloco app">
+          <div class="bloco__cabeca">
+            <i class="bloco__icone ph ph-eye-slash"></i>
+            <div>
+              <h3>Por que o hotel e as contas não aparecem na loja</h3>
+              <p class="bloco__dica">Uma escolha até o teste no aparelho</p>
+            </div>
+          </div>
+          <ul class="itens">
+            <li>
+              <i class="ph ph-info"></i>
+              <span
+                >A 1.3.8 saiu com eles <b>escondidos de propósito:</b> as telas estão no app, só os
+                caminhos até elas somem. Nas versões de teste (Android de teste e TestFlight), tudo
+                aparece. Depois do teste no iPhone, a trava sai e a versão seguinte leva tudo às
+                lojas.</span
+              >
+            </li>
+          </ul>
+        </section>
+      </div>
+
+      <footer class="rodape">
+        <span>PetJourney · Novidades de 1º a 15 de dezembro de 2026</span>
+        <span>4 de 6</span>
+      </footer>
+    </main>
+
+    <!-- ================================================================ PÁGINA 5 -->
+    <main class="folha">
+      <header class="cabeca cabeca--neutra">
+        <i class="cabeca__icone ph ph-globe"></i>
+        <div>
+          <h2>Site e CMS</h2>
+          <p class="cabeca__sub">A página pública da PetJourney e o painel da equipe</p>
+        </div>
+        <p class="cabeca__lado">
+          <b>O site espera a API</b> para enviar o que está pronto. O CMS publicou novembro em
+          01/12.
+        </p>
+      </header>
+
+      <div class="miolo">
+        <div class="colunas">
+          <div class="coluna site">
+            <p class="coluna__titulo">
+              <i class="ph ph-globe"></i>Site<span>petjourney.health</span>
+            </p>
+
+            <section class="bloco">
+              <div class="bloco__cabeca">
+                <i class="bloco__icone ph ph-link"></i>
+                <div>
+                  <h3>Links da campanha</h3>
+                  <p class="bloco__dica">Publicado em 03/12</p>
+                </div>
+                <span class="selo selo--ar"><i class="ph ph-check-circle"></i>No ar</span>
+              </div>
+              <ul class="itens">
+                <li>
+                  <i class="ph ph-tree-structure"></i>
+                  <span
+                    ><b>Página de links do portal do parceiro,</b> medida à parte das redes
+                    sociais.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-instagram-logo"></i>
+                  <span
+                    ><b>A página da bio</b> ganhou o portal do parceiro, o TikTok e o
+                    YouTube.</span
+                  >
+                </li>
+              </ul>
+            </section>
+
+            <section class="bloco">
+              <div class="bloco__cabeca">
+                <i class="bloco__icone ph ph-shield-check"></i>
+                <div>
+                  <h3>Pronto para enviar</h3>
+                  <p class="bloco__dica">Feito em 04 e 11/12</p>
+                </div>
+                <span class="selo selo--teste"><i class="ph ph-hourglass-medium"></i>Espera a API</span>
+              </div>
+              <ul class="itens">
+                <li>
+                  <i class="ph ph-fingerprint"></i>
+                  <span
+                    ><b>Captcha próprio da PetJourney,</b> sem o da Cloudflare, no pedido de
+                    horário, no pedido de hotel e na verificação de receita e documento. Sem
+                    quebra-cabeça: a conferência acontece sozinha enquanto o botão mostra
+                    “Conferindo”. <span class="card">PJ-11OZ06 · PJ-YK8Y34 · PJ-JX5AI0</span></span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-scroll"></i>
+                  <span
+                    ><b>Pedido de hotel</b> com o passo “Perguntas da casa” (sim ou não, número ou
+                    texto) e o aceite dos termos na revisão.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-cloud-arrow-up"></i>
+                  <span
+                    ><b>Página da reserva pelo link,</b> lida de cima para baixo: situação,
+                    documentos de cada animal, estadia, respostas, termos e contato. O comprovante
+                    se envia por ela.</span
+                  >
+                </li>
+                <li class="espera">
+                  <i class="ph ph-hourglass-medium"></i>
+                  <span
+                    ><b>Sobe quando a API publicar</b> as rotas do comprovante e dos
+                    termos.</span
+                  >
+                </li>
+              </ul>
+            </section>
+          </div>
+
+          <div class="coluna cms">
+            <p class="coluna__titulo">
+              <i class="ph ph-sliders-horizontal"></i>CMS<span>o painel da equipe</span>
+            </p>
+
+            <section class="bloco">
+              <div class="bloco__cabeca">
+                <i class="bloco__icone ph ph-check-circle"></i>
+                <div>
+                  <h3>Publicado em 01/12</h3>
+                  <p class="bloco__dica">O que estava em teste em novembro</p>
+                </div>
+                <span class="selo selo--ar"><i class="ph ph-check-circle"></i>No ar</span>
+              </div>
+              <ul class="itens">
+                <li>
+                  <i class="ph ph-hand-heart"></i>
+                  <span
+                    ><b>ONGs:</b> natureza jurídica, módulo, limite de animais e “Sob cuidado
+                    de”.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-ticket"></i>
+                  <span
+                    ><b>Campanhas de desconto do Premium</b> pelo QR do influenciador.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-books"></i>
+                  <span
+                    ><b>Curadoria</b> com os filtros certos e o histórico de cada item.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-lock-key"></i>
+                  <span
+                    ><b>Entrada mais segura,</b> direto pela API.</span
+                  >
+                </li>
+                <li>
+                  <i class="ph ph-seal-check"></i>
+                  <span
+                    ><b>Aprovar o parceiro confere se nada mudou</b> desde que a fila abriu. “Conferi o CNPJ à mão” resolve quando a Receita não responde.</span
+                  >
+                </li>
+              </ul>
+            </section>
+
+            <section class="bloco">
+              <div class="bloco__cabeca">
+                <i class="bloco__icone ph ph-tag"></i>
+                <div>
+                  <h3>Módulos pela categoria</h3>
+                  <p class="bloco__dica">Feito em 04/12</p>
+                </div>
+                <span class="selo selo--teste"><i class="ph ph-test-tube"></i>Em teste</span>
+              </div>
+              <ul class="itens">
+                <li>
+                  <i class="ph ph-toggle-right"></i>
+                  <span
+                    ><b>Clínica e Hotel vêm da categoria</b> do parceiro: a equipe não liga mais
+                    esses módulos à mão. <span class="card">PJ-1VUP4N</span></span
+                  >
+                </li>
+              </ul>
+            </section>
+          </div>
+        </div>
+
+        <section class="bloco portal">
+          <div class="bloco__cabeca">
+            <i class="bloco__icone ph ph-file-text"></i>
+            <div>
+              <h3>Materiais da quinzena</h3>
+              <p class="bloco__dica">Para testar, apresentar e decidir</p>
+            </div>
+          </div>
+          <ul class="itens itens--duas">
+            <li>
+              <i class="ph ph-list-checks"></i>
+              <span
+                ><b>Guia de testes do hotel</b> (08/12): 18 fluxos do portal e do app, em 37
+                páginas.</span
+              >
+            </li>
+            <li>
+              <i class="ph ph-presentation"></i>
+              <span
+                ><b>Demonstração do hotel</b> (10/12): 19 acomodações, 50 pets e 94 reservas, para
+                apresentar a uma possível parceira.</span
+              >
+            </li>
+            <li>
+              <i class="ph ph-lightbulb"></i>
+              <span
+                ><b>As ideias da reunião de 03/12,</b> explicadas para a equipe decidir.</span
+              >
+            </li>
+            <li>
+              <i class="ph ph-newspaper"></i>
+              <span
+                ><b>O que o portal e o app têm hoje</b> (11/12), em duas páginas para a equipe e os
+                sócios.</span
+              >
+            </li>
+            <li>
+              <i class="ph ph-scroll"></i>
+              <span
+                ><b>Oito especificações para a API</b> com os pedidos do teste do hotel, mais a da
+                rotina sem registro.</span
+              >
+            </li>
+            <li>
+              <i class="ph ph-kanban"></i>
+              <span
+                ><b>Plano de dezembro</b> (14/12): os 104 cards abertos em quatro ondas.</span
+              >
+            </li>
+          </ul>
+        </section>
+      </div>
+
+      <footer class="rodape">
+        <span>PetJourney · Novidades de 1º a 15 de dezembro de 2026</span>
+        <span>5 de 6</span>
+      </footer>
+    </main>
+
+    <!-- ================================================================ PÁGINA 6 -->
+    <main class="folha portal">
+      <header class="cabeca cabeca--neutra">
+        <i class="cabeca__icone ph ph-signpost"></i>
+        <div>
+          <h2>O que vem</h2>
+          <p class="cabeca__sub">O resto de dezembro em quatro ondas e quem destrava cada pendência</p>
+        </div>
+        <p class="cabeca__lado">
+          <b>104 cards abertos</b> na fila, com o portal e o app primeiro.
+        </p>
+      </header>
+
+      <div class="miolo">
+        <section>
+          <h2 class="rotulo">O quadro de dezembro no Nevo, em 14/12</h2>
+          <!-- Barra segmentada: uma parte por situação, o número dentro; a de 2 cards é estreita
+               demais para o número, que vai para a legenda. -->
+          <div
+            class="quadro"
+            role="img"
+            aria-label="223 cards: 75 concluídos, 10 em teste, 2 em andamento e 136 a fazer"
+          >
+            <span class="quadro__parte quadro__parte--feito" style="flex-grow: 75">75</span>
+            <span class="quadro__parte quadro__parte--teste" style="flex-grow: 10">10</span>
+            <span class="quadro__parte quadro__parte--andamento" style="flex-grow: 2"></span>
+            <span class="quadro__parte quadro__parte--fazer" style="flex-grow: 136">136</span>
+          </div>
+          <ul class="legenda">
+            <li><i class="legenda__cor quadro__parte--feito"></i>Concluído</li>
+            <li><i class="legenda__cor quadro__parte--teste"></i>Em teste</li>
+            <li><i class="legenda__cor quadro__parte--andamento"></i>Em andamento · 2</li>
+            <li><i class="legenda__cor quadro__parte--fazer"></i>A fazer</li>
+            <li class="legenda__total">223 cards no mês</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2 class="rotulo">As ondas</h2>
+          <div class="ondas">
+            <div class="onda">
+              <span class="onda__numero">Onda 1 · 26 cards</span>
+              <span class="onda__prazo">até 16/12</span>
+              <h3>O urgente e o auto-cadastro</h3>
+              <ul>
+                <li>
+                  <i class="ph ph-check-circle"></i
+                  ><span>Hóspede novo no app, feito em 14/12</span>
+                </li>
+                <li>
+                  <i class="ph ph-user-plus"></i
+                  ><span>O parceiro se cadastra sozinho: termos no site, portal, app e revisão no
+                    CMS</span>
+                </li>
+                <li>
+                  <i class="ph ph-camera"></i><span>Fotos de até 30 MB em todo o portal e no
+                    app</span>
+                </li>
+                <li>
+                  <i class="ph ph-file-text"></i><span>O PDF anulado continua abrindo</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="onda">
+              <span class="onda__numero">Onda 2 · 28 cards</span>
+              <span class="onda__prazo">até 18/12</span>
+              <h3>Menu, primeiro uso e LGPD</h3>
+              <ul>
+                <li>
+                  <i class="ph ph-list-dashes"></i><span>Menu que vem da API e que cada pessoa organiza</span>
+                </li>
+                <li>
+                  <i class="ph ph-hand-waving"></i><span>Assistente no primeiro acesso do
+                    dono</span>
+                </li>
+                <li>
+                  <i class="ph ph-lightning"></i><span>Telas que abrem com um pedido só, mais
+                    rápidas</span>
+                </li>
+                <li>
+                  <i class="ph ph-heart"></i><span>Preparo do atendimento e como o pet está
+                    depois</span>
+                </li>
+                <li>
+                  <i class="ph ph-shield-check"></i><span>LGPD: consentimentos e pedidos do
+                    titular</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="onda">
+              <span class="onda__numero">Onda 3 · 21 cards</span>
+              <span class="onda__prazo">até 22/12</span>
+              <h3>O clínico novo</h3>
+              <ul>
+                <li>
+                  <i class="ph ph-first-aid"></i><span>Triagem com prioridade e emergência em um
+                    clique</span>
+                </li>
+                <li>
+                  <i class="ph ph-chart-line-up"></i><span>Exames com resultado e gráfico, também
+                    no app</span>
+                </li>
+                <li>
+                  <i class="ph ph-pill"></i><span>Kits de prescrição</span>
+                </li>
+                <li>
+                  <i class="ph ph-calculator"></i><span>Orçamento aprovado pelo responsável no
+                    app</span>
+                </li>
+                <li>
+                  <i class="ph ph-heartbeat"></i><span>Plano crônico, cirurgia e
+                    anestesia</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="onda">
+              <span class="onda__numero">Onda 4 · 29 cards</span>
+              <span class="onda__prazo">até 30/12</span>
+              <h3>Ajuda, importação e CMS</h3>
+              <ul>
+                <li>
+                  <i class="ph ph-question"></i><span>Ajuda em cada tela, tour e chamados de
+                    suporte</span>
+                </li>
+                <li>
+                  <i class="ph ph-cloud-arrow-up"></i><span>Importar o histórico clínico de
+                    planilhas</span>
+                </li>
+                <li>
+                  <i class="ph ph-note-pencil"></i><span>Modelos de prontuário</span>
+                </li>
+                <li>
+                  <i class="ph ph-sliders-horizontal"></i><span>CMS: central de ajuda e fila de
+                    chamados</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="bloco">
+          <div class="bloco__cabeca">
+            <i class="bloco__icone ph ph-key"></i>
+            <div>
+              <h3>Quem destrava</h3>
+              <p class="bloco__dica">O que está pronto e espera outra coisa para chegar às pessoas</p>
+            </div>
+          </div>
+          <ul class="passos">
+            <li>
+              <i class="ph ph-device-mobile"></i>
+              <span
+                ><b>App, no iPhone:</b> oito itens passaram no Android e esperam o teste no iOS.
+                Depois dele, o hotel e as contas entram na versão da loja. A App Store está na
+                1.3.6.</span
+              >
+            </li>
+            <li>
+              <i class="ph ph-plugs-connected"></i>
+              <span
+                ><b>API (Nicolas):</b> as rotas do hotel para o comprovante, o questionário, os
+                termos, o vídeo e a ocorrência. Com elas, o site sobe e as telas prontas do portal
+                e do app acendem sozinhas.</span
+              >
+            </li>
+            <li>
+              <i class="ph ph-clock-counter-clockwise"></i>
+              <span
+                ><b>API (Nicolas):</b> a rotina sem registro guardada por dia, para a lista do hotel
+                não lotar. O que ficou de novembro para a API tem prazo em 19/12.</span
+              >
+            </li>
+            <li>
+              <i class="ph ph-money"></i>
+              <span
+                ><b>Financeiro:</b> fechar o teste, com a emissão de verdade da nota fiscal pelo
+                token do emissor de notas. Depois dele, o Financeiro vai para os clientes.</span
+              >
+            </li>
+          </ul>
+        </section>
+      </div>
+
+      <footer class="rodape">
+        <span>PetJourney · Novidades de 1º a 15 de dezembro de 2026</span>
+        <span>6 de 6</span>
+      </footer>
+    </main>
+  </body>
+</html>
