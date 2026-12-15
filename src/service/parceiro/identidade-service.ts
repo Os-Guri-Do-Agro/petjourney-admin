@@ -13,6 +13,7 @@ import type {
   IdentidadeDaPessoaDto,
   VerificacaoDaPessoaDto,
 } from '../contrato/openapi'
+import { FOTO_JPEG_MAX_BYTES, MB, type TetosDoArquivo } from './upload-de-imagem'
 
 export type IdentidadeDaPessoa = IdentidadeDaPessoaDto
 export type VerificacaoDaPessoa = VerificacaoDaPessoaDto
@@ -34,8 +35,16 @@ export type EnvioDaIdentidade = {
 /** Os tipos que a API aceita. Sem HEIC: o Safari do iPhone entrega JPEG quando o `accept` não o lista. */
 export const TIPOS_DA_FOTO = 'image/jpeg,image/png,image/webp'
 export const TIPOS_DO_DOCUMENTO = `${TIPOS_DA_FOTO},application/pdf`
-/** 8 MB por arquivo, o teto da API. */
-export const TAMANHO_MAXIMO = 8 * 1024 * 1024
+/**
+ * O teto vai pelo tipo (guia de upload de imagem, 01/12): a foto (JPEG, PNG ou WebP) vai até 30 MB,
+ * porque a API a reduz a 1.600 px antes de gravar; o PDF do documento, guardado como chegou, segue
+ * com 8 MB.
+ */
+export const TETOS_DA_IDENTIDADE: TetosDoArquivo = {
+  jpeg: FOTO_JPEG_MAX_BYTES,
+  imagem: 30 * MB,
+  pdf: 8 * MB,
+}
 
 const BASE = '/parceiro/portal/eu/identidade'
 

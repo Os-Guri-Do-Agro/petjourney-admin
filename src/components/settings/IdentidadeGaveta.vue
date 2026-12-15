@@ -27,12 +27,13 @@ import {
   cancelarIdentidade,
   enviarIdentidade,
   obterAvisoDaIdentidade,
-  TAMANHO_MAXIMO,
+  TETOS_DA_IDENTIDADE,
   TIPOS_DA_FOTO,
   TIPOS_DO_DOCUMENTO,
   type AvisoDaIdentidade,
   type IdentidadeDaPessoa,
 } from '@/service/parceiro/identidade-service'
+import { emMb, passaDoTeto, tetoDoArquivo } from '@/service/parceiro/upload-de-imagem'
 import { isValidCpf } from '@/utils/validation/cpf'
 
 import '@/components/parceiro/estabelecimento/gaveta.css'
@@ -159,8 +160,11 @@ function aoEscolher(campo: Campo, evento: Event) {
     return
   }
 
-  if (arquivo.size > TAMANHO_MAXIMO) {
-    erros[campo] = t('settings.identidade.erros.tamanho')
+  /* O teto vai pelo tipo: a foto até 30 MB, o PDF até 8 MB. O texto diz o que vale para este. */
+  if (passaDoTeto(arquivo, TETOS_DA_IDENTIDADE)) {
+    erros[campo] = t('settings.identidade.erros.tamanho', {
+      n: emMb(tetoDoArquivo(arquivo, TETOS_DA_IDENTIDADE)),
+    })
     return
   }
 

@@ -97,11 +97,41 @@ describe('identidade-service', () => {
   })
 
   it('nada de HEIC: o documento aceita PDF, a selfie só foto', async () => {
-    const { TIPOS_DA_FOTO, TIPOS_DO_DOCUMENTO, TAMANHO_MAXIMO } = await loadService()
+    const { TIPOS_DA_FOTO, TIPOS_DO_DOCUMENTO } = await loadService()
 
     expect(TIPOS_DA_FOTO).not.toMatch(/heic/i)
     expect(TIPOS_DO_DOCUMENTO).toContain('application/pdf')
     expect(TIPOS_DA_FOTO).not.toContain('application/pdf')
-    expect(TAMANHO_MAXIMO).toBe(8 * 1024 * 1024)
+  })
+
+  it('o teto vai pelo tipo: a foto até 30 MB, o PDF até 8 MB (PJ-TXWDWH)', async () => {
+    const { TETOS_DA_IDENTIDADE } = await loadService()
+    const { passaDoTeto, tetoDoArquivo } = await import('../upload-de-imagem')
+    const MB = 1024 * 1024
+    const deTamanho = (nome: string, tipo: string, bytes: number) => {
+      const f = new File([], nome, { type: tipo })
+      Object.defineProperty(f, 'size', { value: bytes })
+      return f
+    }
+
+    expect(passaDoTeto(deTamanho('doc.jpg', 'image/jpeg', 25 * MB), TETOS_DA_IDENTIDADE)).toBe(
+      false,
+    )
+    expect(passaDoTeto(deTamanho('doc.png', 'image/png', 30 * MB), TETOS_DA_IDENTIDADE)).toBe(false)
+    expect(passaDoTeto(deTamanho('doc.webp', 'image/webp', 30 * MB), TETOS_DA_IDENTIDADE)).toBe(
+      false,
+    )
+    expect(passaDoTeto(deTamanho('doc.jpg', 'image/jpeg', 30 * MB + 1), TETOS_DA_IDENTIDADE)).toBe(
+      true,
+    )
+    expect(passaDoTeto(deTamanho('cnh.pdf', 'application/pdf', 8 * MB), TETOS_DA_IDENTIDADE)).toBe(
+      false,
+    )
+    expect(passaDoTeto(deTamanho('cnh.pdf', 'application/pdf', 9 * MB), TETOS_DA_IDENTIDADE)).toBe(
+      true,
+    )
+    expect(
+      tetoDoArquivo(deTamanho('cnh.pdf', 'application/pdf', 9 * MB), TETOS_DA_IDENTIDADE),
+    ).toBe(8 * MB)
   })
 })
