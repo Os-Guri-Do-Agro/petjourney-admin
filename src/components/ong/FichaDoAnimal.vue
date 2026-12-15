@@ -36,15 +36,16 @@ import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import PetAvatar from '@/features/hotel/components/base/PetAvatar.vue'
 import {
   enviarFotoDoAnimal,
-  FOTO_DO_ANIMAL_MAX,
   FOTO_DO_ANIMAL_TIPOS,
   obterAnimalDaOng,
   registrarRetorno,
   removerRegistro,
+  TETOS_DA_FOTO_DO_ANIMAL,
   type AnimalDaOng,
   type ConviteDaOng,
   type TipoDeRegistro,
 } from '@/service/parceiro/ong-service'
+import { excessoDoArquivo } from '@/service/parceiro/upload-de-imagem'
 import { ESPECIE_DO_AVATAR } from '@/utils/parceiro/acesso-na-lista'
 
 const props = defineProps<{ animalId: string }>()
@@ -279,8 +280,16 @@ async function aoEscolherFoto(evento: Event) {
   const atual = animal.value
   if (!arquivo || !atual) return
 
-  if (arquivo.size > FOTO_DO_ANIMAL_MAX) {
-    toast.add({ severity: 'warn', summary: t('ong.ficha.fotoGrande'), life: 5000 })
+  /* O teto vai pelo tipo: o JPEG até 30 MB; PNG e WebP até 10 MB, com a dica do JPEG. */
+  const excesso = excessoDoArquivo(arquivo, TETOS_DA_FOTO_DO_ANIMAL)
+  if (excesso) {
+    toast.add({
+      severity: 'warn',
+      summary: excesso.jpeg
+        ? t('ong.ficha.fotoGrandeForaDoJpeg', { n: excesso.teto, jpeg: excesso.jpeg })
+        : t('ong.ficha.fotoGrande', { n: excesso.teto }),
+      life: 5000,
+    })
     return
   }
 

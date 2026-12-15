@@ -29,6 +29,7 @@ import type {
   VacinaDaOngDto,
   VermifugoDaOngDto,
 } from '../contrato/openapi'
+import { FOTO_JPEG_MAX_BYTES, MB, type TetosDoArquivo } from './upload-de-imagem'
 
 export type PerfilDaOng = PerfilDaOngDto
 export type AnimalDaOng = AnimalDaOngDto
@@ -81,8 +82,15 @@ export const AVISOS_DE_MANEJO: readonly AvisoDeManejo[] = [
 export const BUSCA_MIN = 2
 export const BUSCA_MAX = 60
 
-/** Foto do animal: JPEG, PNG ou WebP (lido do conteúdo), até 10 MB. */
-export const FOTO_DO_ANIMAL_MAX = 10 * 1024 * 1024
+/**
+ * Foto do animal: JPEG, PNG ou WebP (lido do conteúdo). O teto vai pelo tipo (guia de upload de
+ * imagem, 01/12): o JPEG vai até 30 MB, porque a API o reduz antes de gravar; PNG e WebP seguem
+ * com 10 MB.
+ */
+export const TETOS_DA_FOTO_DO_ANIMAL: TetosDoArquivo = {
+  jpeg: FOTO_JPEG_MAX_BYTES,
+  imagem: 10 * MB,
+}
 export const FOTO_DO_ANIMAL_TIPOS = ['image/jpeg', 'image/png', 'image/webp']
 
 /** Peso: de 0,01 a 200 kg. */

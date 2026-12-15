@@ -17023,7 +17023,8 @@
       "trocarFoto": "Promeni fotografiju",
       "porFoto": "Dodaj fotografiju",
       "fotoAlt": "Fotografija: {nome}",
-      "fotoGrande": "Fotografija je veća od 10 MB. Izaberite manju.",
+      "fotoGrande": "Fotografija je veća od {n} MB. Izaberite manju.",
+      "fotoGrandeForaDoJpeg": "Fotografija u formatu PNG ili WEBP može imati do {n} MB. Izaberite manju ili fotografiju u formatu JPEG, koja može imati do {jpeg} MB.",
       "encerrar": "Zatvori zapis",
       "resumo": {
         "EM_CUIDADO": "Pod brigom od {data}",

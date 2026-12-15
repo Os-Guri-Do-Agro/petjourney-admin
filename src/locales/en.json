@@ -17023,7 +17023,8 @@
       "trocarFoto": "Change photo",
       "porFoto": "Add photo",
       "fotoAlt": "Photo of {nome}",
-      "fotoGrande": "The photo is over 10 MB. Choose a smaller one.",
+      "fotoGrande": "The photo is over {n} MB. Choose a smaller one.",
+      "fotoGrandeForaDoJpeg": "PNG and WEBP photos can be up to {n} MB. Choose a smaller one or a JPEG, which can be up to {jpeg} MB.",
       "encerrar": "Close record",
       "resumo": {
         "EM_CUIDADO": "In care since {data}",

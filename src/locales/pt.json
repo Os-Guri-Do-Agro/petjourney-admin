@@ -17023,7 +17023,8 @@
       "trocarFoto": "Trocar foto",
       "porFoto": "Pôr foto",
       "fotoAlt": "Foto de {nome}",
-      "fotoGrande": "A foto passa de 10 MB. Escolha uma menor.",
+      "fotoGrande": "A foto passa de {n} MB. Escolha uma menor.",
+      "fotoGrandeForaDoJpeg": "A foto em PNG ou WEBP vai até {n} MB. Escolha uma menor ou uma em JPEG, que vai até {jpeg} MB.",
       "encerrar": "Encerrar cadastro",
       "resumo": {
         "EM_CUIDADO": "Em cuidado desde {data}",

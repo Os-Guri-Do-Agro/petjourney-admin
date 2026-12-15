@@ -110,6 +110,19 @@ describe('os tetos de cada tela', () => {
     expect(passaDoTeto(arquivo('a.webp', 'image/webp', 8 * MB), TETOS_DA_FOTO)).toBe(false)
     expect(passaDoTeto(arquivo('a.heic', 'image/heic', 9 * MB), TETOS_DA_FOTO)).toBe(true)
   })
+
+  it('foto do animal da ONG: JPEG 30 MB; PNG e WebP 10 MB (PJ-SD6WYZ)', async () => {
+    const { TETOS_DA_FOTO_DO_ANIMAL } = await import('@/service/parceiro/ong-service')
+
+    expect(passaDoTeto(arquivo('a.jpg', 'image/jpeg', 25 * MB), TETOS_DA_FOTO_DO_ANIMAL)).toBe(
+      false,
+    )
+    expect(passaDoTeto(arquivo('a.jpg', 'image/jpeg', 31 * MB), TETOS_DA_FOTO_DO_ANIMAL)).toBe(true)
+    expect(passaDoTeto(arquivo('a.png', 'image/png', 10 * MB), TETOS_DA_FOTO_DO_ANIMAL)).toBe(false)
+    expect(
+      excessoDoArquivo(arquivo('a.png', 'image/png', 11 * MB), TETOS_DA_FOTO_DO_ANIMAL),
+    ).toEqual({ teto: 10, jpeg: 30 })
+  })
 })
 
 describe('ehImagemGrandeDemais', () => {

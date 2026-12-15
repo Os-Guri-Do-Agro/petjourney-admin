@@ -17023,7 +17023,8 @@
       "trocarFoto": "Cambiar foto",
       "porFoto": "Poner foto",
       "fotoAlt": "Foto de {nome}",
-      "fotoGrande": "La foto supera los 10 MB. Elige una más pequeña.",
+      "fotoGrande": "La foto supera los {n} MB. Elige una más pequeña.",
+      "fotoGrandeForaDoJpeg": "La foto en PNG o WEBP puede tener hasta {n} MB. Elige una más pequeña o una en JPEG, que puede tener hasta {jpeg} MB.",
       "encerrar": "Cerrar registro",
       "resumo": {
         "EM_CUIDADO": "Bajo cuidado desde el {data}",
