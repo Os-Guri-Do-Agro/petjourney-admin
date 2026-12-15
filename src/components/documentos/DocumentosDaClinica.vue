@@ -5,8 +5,8 @@
  * aceite", o mesmo recorte do contador (só os emitidos); "Todos" traz o resto, do mais novo.
  *
  * Cada linha traz o paciente (nome e espécie) e nunca o conteúdo do documento: a lista não o
- * recebe. O termo pendente registra o aceite no balcão ali mesmo; o emitido abre o PDF; o resto se
- * faz na ficha do paciente, pelo nome dele.
+ * recebe. O termo pendente registra o aceite no balcão ali mesmo; o emitido abre o PDF; o anulado
+ * abre no visualizador, pela API (PJ-V7KGUO); o resto se faz na ficha do paciente, pelo nome dele.
  *
  * O cursor é amarrado aos filtros: trocar qualquer um recomeça a lista do início, sem cursor
  * (reaproveitar dá 400 `CURSOR_INVALIDO`). A resposta de um filtro que já mudou é descartada.
@@ -44,6 +44,8 @@ import { listarPacientes, type PacienteNaLista } from '@/service/parceiro/pacien
 import { abrirAbaVazia, levarAoArquivo } from '@/utils/arquivo-assinado'
 
 import AceiteGaveta from './AceiteGaveta.vue'
+import PdfPelaApiGaveta from './PdfPelaApiGaveta.vue'
+import { usePdfDoAnulado } from './usePdfDoAnulado'
 
 type Recorte = 'PENDENTE' | 'TODOS'
 
@@ -222,6 +224,15 @@ async function abrirPdf(item: DocumentoDaClinica) {
   }
 }
 
+const {
+  aberto: anuladoAberto,
+  baixar: baixarAnulado,
+  titulo: tituloDoAnulado,
+  quando: quandoAnulado,
+  motivo: motivoDaAnulacao,
+  ver: verAnulado,
+} = usePdfDoAnulado()
+
 const aceiteAberto = ref(false)
 const alvo = ref<DocumentoDaClinica | null>(null)
 
@@ -383,7 +394,7 @@ const passosDoTermo = computed<PassoDoGuia[]>(() =>
               </span>
               <span class="ui-linha__fim dl__acoes">
                 <Button
-                  v-if="item.pdfDisponivel"
+                  v-if="item.status === 'EMITIDO' && item.pdfDisponivel"
                   type="button"
                   size="small"
                   severity="secondary"
@@ -392,6 +403,16 @@ const passosDoTermo = computed<PassoDoGuia[]>(() =>
                   :label="t('documentos.abrirPdf')"
                   :loading="abrindo === item.id"
                   @click="abrirPdf(item)"
+                />
+                <Button
+                  v-if="item.status === 'ANULADO'"
+                  type="button"
+                  size="small"
+                  severity="secondary"
+                  outlined
+                  icon="ph ph-file-pdf"
+                  :label="t('documentos.verPdfAnulado')"
+                  @click="verAnulado(item)"
                 />
                 <Button
                   v-if="
@@ -426,6 +447,14 @@ const passosDoTermo = computed<PassoDoGuia[]>(() =>
         v-model:visible="aceiteAberto"
         :documento="alvo"
         @registrado="aceiteRegistrado"
+      />
+      <PdfPelaApiGaveta
+        v-model:visible="anuladoAberto"
+        :titulo="tituloDoAnulado"
+        :selo="t('documentos.status.ANULADO')"
+        :quando="quandoAnulado"
+        :motivo="motivoDaAnulacao"
+        :baixar="baixarAnulado"
       />
     </template>
   </UiPagina>

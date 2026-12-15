@@ -5,7 +5,8 @@
  * nos termos, o aceite.
  *
  * Rascunho continua na gaveta; emitido abre o PDF de 15 minutos; o termo pendente registra o aceite
- * no balcão; emitido se anula com motivo.
+ * no balcão; emitido se anula com motivo. O anulado só se vê pela API, no visualizador
+ * (`PdfPelaApiGaveta`, PJ-V7KGUO): nunca por link.
  */
 import Button from 'primevue/button'
 import { useToast } from 'primevue/usetoast'
@@ -26,6 +27,8 @@ import { abrirAbaVazia, levarAoArquivo } from '@/utils/arquivo-assinado'
 import AceiteGaveta from './AceiteGaveta.vue'
 import AnularDocumentoGaveta from './AnularDocumentoGaveta.vue'
 import DocumentoGaveta from './DocumentoGaveta.vue'
+import PdfPelaApiGaveta from './PdfPelaApiGaveta.vue'
+import { usePdfDoAnulado } from './usePdfDoAnulado'
 
 /* Prop booleana ausente vira `false` no Vue: o padrão diz que a ficha cria. */
 const props = withDefaults(
@@ -163,6 +166,15 @@ async function abrirPdf(item: Documento) {
   }
 }
 
+const {
+  aberto: anuladoAberto,
+  baixar: baixarAnulado,
+  titulo: tituloDoAnulado,
+  quando: quandoAnulado,
+  motivo: motivoDaAnulacao,
+  ver: verAnulado,
+} = usePdfDoAnulado()
+
 const aceiteAberto = ref(false)
 const anularAberto = ref(false)
 const alvo = ref<Documento | null>(null)
@@ -242,7 +254,7 @@ function depoisDeMudar(chave: string) {
               @click="abrir(item)"
             />
             <Button
-              v-if="item.pdfDisponivel"
+              v-if="item.status === 'EMITIDO' && item.pdfDisponivel"
               type="button"
               size="small"
               severity="secondary"
@@ -251,6 +263,16 @@ function depoisDeMudar(chave: string) {
               :label="t('documentos.abrirPdf')"
               :loading="abrindo === item.id"
               @click="abrirPdf(item)"
+            />
+            <Button
+              v-if="item.status === 'ANULADO'"
+              type="button"
+              size="small"
+              severity="secondary"
+              outlined
+              icon="ph ph-file-pdf"
+              :label="t('documentos.verPdfAnulado')"
+              @click="verAnulado(item)"
             />
             <Button
               v-if="item.status === 'EMITIDO' && item.aceiteStatus === 'PENDENTE' && podeEscrever"
@@ -300,6 +322,14 @@ function depoisDeMudar(chave: string) {
       v-model:visible="aceiteAberto"
       :documento="alvo"
       @registrado="depoisDeMudar('documentos.aceite.feito')"
+    />
+    <PdfPelaApiGaveta
+      v-model:visible="anuladoAberto"
+      :titulo="tituloDoAnulado"
+      :selo="t('documentos.status.ANULADO')"
+      :quando="quandoAnulado"
+      :motivo="motivoDaAnulacao"
+      :baixar="baixarAnulado"
     />
     <AnularDocumentoGaveta
       v-model:visible="anularAberto"

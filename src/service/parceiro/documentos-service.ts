@@ -10,7 +10,7 @@
  * Os laudos recebidos se anexam ao atendimento (1 a 4 arquivos por envio) e só aparecem ao
  * responsável com o resumo ou com "liberar".
  */
-import { apiFetch } from '../api'
+import { apiFetch, apiFetchArquivo } from '../api'
 import type { ApiEnvelope } from '../api-envelope'
 import type {
   AceiteNoBalcaoDto,
@@ -244,6 +244,19 @@ export function pdfDoDocumento(id: string, params?: ParceiroQuery) {
     apiFetch<ApiEnvelope<UrlDoDocumentoDto>>(
       comQuery(doDocumento(id, '/pdf'), { parceiroId: params?.parceiroId }),
     ),
+  )
+}
+
+/**
+ * O PDF pela API, sem link (ttl-nao-e-teto, PJ-V7KGUO): o do documento ANULADO só abre por aqui,
+ * com o token (nunca por `<a href>`). A resposta vem com `Cache-Control: no-store` e o pedido
+ * também não guarda nada. O emitido continua pela URL de 15 minutos (`pdfDoDocumento`): esta rota
+ * tem teto (6 leituras ao mesmo tempo por servidor, 60 por hora por pessoa).
+ */
+export function arquivoDoPdfDoDocumento(id: string, params?: ParceiroQuery) {
+  return apiFetchArquivo(
+    comQuery(doDocumento(id, '/pdf/arquivo'), { parceiroId: params?.parceiroId }),
+    { cache: 'no-store' },
   )
 }
 

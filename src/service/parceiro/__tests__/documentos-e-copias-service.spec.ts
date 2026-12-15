@@ -129,6 +129,51 @@ describe('documentos clínicos pela API', () => {
   })
 })
 
+describe('o PDF do documento anulado, pela API (PJ-V7KGUO)', () => {
+  it('pede o arquivo com o token, sem cache, e devolve o blob', async () => {
+    const { documentos } = await carregar()
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response(new Blob(['%PDF-1.4'], { type: 'application/pdf' }), {
+        status: 200,
+        headers: { 'content-type': 'application/pdf', 'cache-control': 'no-store, private' },
+      }),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+
+    const pdf = await documentos.arquivoDoPdfDoDocumento('doc-1', { parceiroId: 'p-1' })
+
+    const [url, init] = fetchMock.mock.calls[0]!
+    expect(String(url)).toBe(
+      'https://api.exemplo.test/parceiro/portal/clinica/documentos/doc-1/pdf/arquivo?parceiroId=p-1',
+    )
+    expect(init?.cache).toBe('no-store')
+    expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer token-de-teste')
+    expect(pdf.type).toBe('application/pdf')
+  })
+
+  it('o 429 OCUPADO vira ApiError com o código e o reason', async () => {
+    const { documentos } = await carregar()
+    responder(
+      {
+        statusCode: 429,
+        message: 'Muitos PDFs abrindo agora.',
+        codigo: 'PDF_LEITURA_TAXA_EXCEDIDA',
+        reason: 'OCUPADO',
+        tenteDeNovoEmSegundos: 5,
+      },
+      429,
+    )
+
+    await expect(documentos.arquivoDoPdfDoDocumento('doc-1')).rejects.toMatchObject({
+      statusCode: 429,
+      codigo: 'PDF_LEITURA_TAXA_EXCEDIDA',
+      reason: 'OCUPADO',
+      /* A frase da API ganha a espera (`tenteDeNovoEmSegundos`), como todo 429. */
+      message: expect.stringContaining('Muitos PDFs abrindo agora.'),
+    })
+  })
+})
+
 describe('cópia do prontuário pela API', () => {
   it('a lista leva a situação e o limite', async () => {
     const { copias } = await carregar()

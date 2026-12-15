@@ -13415,6 +13415,7 @@
     "verMais": "Ver más",
     "continuar": "Continuar",
     "abrirPdf": "Abrir PDF",
+    "verPdfAnulado": "Ver PDF anulado",
     "emitidoEm": "Emitido el {data}",
     "criadoEm": "Creado el {data}",
     "esperaNoApp": "esperando la respuesta en la app",
@@ -13515,7 +13516,7 @@
     "anular": {
       "titulo": "Anular documento",
       "acao": "Anular",
-      "dica": "El PDF deja de abrirse y la verificación pública pasa a decir \"anulado\", sin el motivo.",
+      "dica": "El enlace del PDF deja de abrirse; el equipo sigue viendo el documento en \"Ver PDF anulado\". La verificación pública pasa a decir \"anulado\", sin el motivo.",
       "confirmar": "Anular documento",
       "confirmeOutro": "Este documento es de otro veterinario. Marque la confirmación para anularlo.",
       "outroResponsavel": "Confirmo que anulo un documento emitido por otro veterinario.",
@@ -13584,6 +13585,16 @@
           "texto": "Aceptado o rechazado una sola vez, con el registro en PDF."
         }
       }
+    },
+    "pdfPelaApi": {
+      "abrindo": "Abriendo el PDF…",
+      "anuladoEm": "el {dia}",
+      "anuladoComOAtendimento": "el {dia}, junto con la consulta",
+      "motivo": "Motivo: {motivo}",
+      "tentarDeNovo": "Intentar de nuevo",
+      "naoEncontrado": "No encontrado.",
+      "emInstantes": "Vuelva a intentarlo en unos instantes.",
+      "fechar": "Cerrar"
     }
   },
   "laudos": {

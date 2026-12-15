@@ -13415,6 +13415,7 @@
     "verMais": "Prikaži još",
     "continuar": "Nastavi",
     "abrirPdf": "Otvori PDF",
+    "verPdfAnulado": "Prikaži poništeni PDF",
     "emitidoEm": "Izdato {data}",
     "criadoEm": "Napravljeno {data}",
     "esperaNoApp": "čeka odgovor u aplikaciji",
@@ -13515,7 +13516,7 @@
     "anular": {
       "titulo": "Poništi dokument",
       "acao": "Poništi",
-      "dica": "PDF prestaje da se otvara, a javna provera prikazuje „poništen”, bez razloga.",
+      "dica": "Link do PDF-a prestaje da se otvara; tim i dalje vidi dokument preko „Prikaži poništeni PDF”. Javna provera prikazuje „poništen”, bez razloga.",
       "confirmar": "Poništi dokument",
       "confirmeOutro": "Ovaj dokument je izdao drugi veterinar. Označite potvrdu da biste ga poništili.",
       "outroResponsavel": "Potvrđujem da poništavam dokument koji je izdao drugi veterinar.",
@@ -13584,6 +13585,16 @@
           "texto": "Prihvaćeno ili odbijeno samo jednom, sa zapisom u PDF-u."
         }
       }
+    },
+    "pdfPelaApi": {
+      "abrindo": "Otvaranje PDF-a…",
+      "anuladoEm": "{dia}",
+      "anuladoComOAtendimento": "{dia}, zajedno sa pregledom",
+      "motivo": "Razlog: {motivo}",
+      "tentarDeNovo": "Pokušajte ponovo",
+      "naoEncontrado": "Nije pronađeno.",
+      "emInstantes": "Pokušajte ponovo za trenutak.",
+      "fechar": "Zatvori"
     }
   },
   "laudos": {

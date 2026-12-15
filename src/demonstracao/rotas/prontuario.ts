@@ -82,7 +82,7 @@ import {
   folhaDoDocumento,
   folhaDoLaudo,
 } from '../dados/prontuario-folhas'
-import { esquecerPdf, urlDoArquivo, urlDoPdf } from '../dados/prontuario-pdf'
+import { esquecerPdf, pdfDe, urlDoArquivo, urlDoPdf } from '../dados/prontuario-pdf'
 import {
   abrirAvulso,
   anular,
@@ -122,7 +122,17 @@ import {
   type EntradaDaPrescricao,
   type RegistroDoAtendimento,
 } from '../dados/prontuario'
-import { corpoDe, erro, limiteDe, ok, paginar, rota, type Pedido, type Resposta } from '../roteador'
+import {
+  arquivo,
+  corpoDe,
+  erro,
+  limiteDe,
+  ok,
+  paginar,
+  rota,
+  type Pedido,
+  type Resposta,
+} from '../roteador'
 import { agoraIso, diaDaSemana, hoje, somarDias, somarMinutos } from '../relogio'
 
 const CLINICA = '/parceiro/portal/clinica'
@@ -994,6 +1004,9 @@ function registrarDocumentos() {
     comDocumento((doc) => {
       if (doc.status === 'RASCUNHO')
         return erro(409, 'DOCUMENTO_NAO_EMITIDO', 'Emita o documento para abrir o PDF.')
+      /* Como a API (ttl-nao-e-teto): o anulado não tem link; só se lê pela rota de arquivo. */
+      if (doc.status === 'ANULADO')
+        return erro(409, 'DOCUMENTO_JA_ANULADO', 'O documento foi anulado.')
       return ok<UrlDoDocumentoDto>({
         id: doc.id,
         url: urlDoPdf(`documento:${doc.id}:${doc.status}:${doc.aceiteStatus}`, () =>
@@ -1001,6 +1014,19 @@ function registrarDocumentos() {
         ),
         expiraEm: QUINZE_MINUTOS(),
       })
+    }),
+  )
+
+  /* O PDF pela API, sem link: o emitido e o anulado; o rascunho, 409 (PJ-V7KGUO). */
+  rota(
+    'GET',
+    `${CLINICA}/documentos/:id/pdf/arquivo`,
+    comDocumento((doc) => {
+      if (doc.status === 'RASCUNHO')
+        return erro(409, 'DOCUMENTO_NAO_EMITIDO', 'Emita o documento para abrir o PDF.')
+      return arquivo(
+        new Blob([pdfDe(folhaDoDocumento(doc)) as BlobPart], { type: 'application/pdf' }),
+      )
     }),
   )
 
@@ -1015,6 +1041,7 @@ function registrarDocumentos() {
         return erro(400, 'MOTIVO_OBRIGATORIO', 'Escreva o motivo da anulação.')
       doc.status = 'ANULADO'
       doc.anulacao = { em: agoraIso(), origem: 'PROFISSIONAL', motivo }
+      doc.pdfDisponivel = false
       doc.atualizadoEm = agoraIso()
       return ok<Documento>(doc)
     }),

@@ -13415,6 +13415,7 @@
     "verMais": "Show more",
     "continuar": "Continue",
     "abrirPdf": "Open PDF",
+    "verPdfAnulado": "View voided PDF",
     "emitidoEm": "Issued on {data}",
     "criadoEm": "Created on {data}",
     "esperaNoApp": "waiting for the answer in the app",
@@ -13515,7 +13516,7 @@
     "anular": {
       "titulo": "Void document",
       "acao": "Void",
-      "dica": "The PDF stops opening and the public check shows \"voided\", without the reason.",
+      "dica": "The PDF link stops opening; the team can still see the document under \"View voided PDF\". The public check shows \"voided\", without the reason.",
       "confirmar": "Void document",
       "confirmeOutro": "This document belongs to another vet. Tick the confirmation to void it.",
       "outroResponsavel": "I confirm I am voiding a document issued by another vet.",
@@ -13584,6 +13585,16 @@
           "texto": "Accepted or refused only once, with a PDF record."
         }
       }
+    },
+    "pdfPelaApi": {
+      "abrindo": "Opening the PDF…",
+      "anuladoEm": "on {dia}",
+      "anuladoComOAtendimento": "on {dia}, together with the consultation",
+      "motivo": "Reason: {motivo}",
+      "tentarDeNovo": "Try again",
+      "naoEncontrado": "Not found.",
+      "emInstantes": "Please try again in a moment.",
+      "fechar": "Close"
     }
   },
   "laudos": {

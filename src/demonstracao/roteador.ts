@@ -9,7 +9,8 @@
  * - `ok(dados)` → 200 com o envelope `{ statusCode, message, data }`, que quase toda rota usa;
  * - `cru(status, corpo)` → o corpo como está, para a rota que não usa o envelope;
  * - `erro(status, codigo, mensagem)` → o corpo de erro do `HttpExceptionFilter` com `codigo`;
- * - `vazio()` → 204.
+ * - `vazio()` → 204;
+ * - `arquivo(blob)` → 200 com os bytes, sem cache (o PDF lido pela API, como `.../pdf/arquivo`).
  *
  * Rota que ninguém registrou responde 404 `DEMONSTRACAO_SEM_ROTA` e aparece no console e em
  * `window.__demonstracao.semRota`, para achar o que falta.
@@ -74,6 +75,10 @@ export function cru(status: number, corpo: unknown): Resposta {
 
 export function vazio(): Resposta {
   return { status: 204, corpo: null }
+}
+
+export function arquivo(conteudo: Blob): Resposta {
+  return { status: 200, corpo: conteudo }
 }
 
 const NOME_DO_STATUS: Record<number, string> = {
@@ -197,6 +202,16 @@ export async function despachar(endpoint: string, init: RequestInit): Promise<Re
 
   if (resposta.status === 204 || resposta.corpo === null) {
     return new Response(null, { status: resposta.status === 200 ? 204 : resposta.status })
+  }
+
+  if (resposta.corpo instanceof Blob) {
+    return new Response(resposta.corpo, {
+      status: resposta.status,
+      headers: {
+        'content-type': resposta.corpo.type || 'application/octet-stream',
+        'cache-control': 'no-store, private',
+      },
+    })
   }
 
   return new Response(JSON.stringify(resposta.corpo), {
