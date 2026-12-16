@@ -64,6 +64,9 @@ describe('o espelho entre o catálogo da API e o mapa do portal', () => {
     'vacina.ler',
     'internacao.ler',
     'relatorio.ler',
+    /* Os modelos de plano (PJ-VQD00P): o dono gere o catálogo e escreve prontuário. */
+    'catalogo.gerir',
+    'prontuario.escrever',
   ] as Permissao[]
 
   function modulo(nome: ModuloDoPortal['modulo']) {
@@ -181,7 +184,6 @@ describe('o espelho entre o catálogo da API e o mapa do portal', () => {
         'clinica.encaminhamentos',
         'clinica.encaminhamentos-recebidos',
         'clinica.planos',
-        'clinica.planos-modelo',
       ].sort(),
     )
   })

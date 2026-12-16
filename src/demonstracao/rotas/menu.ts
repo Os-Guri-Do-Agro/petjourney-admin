@@ -54,6 +54,8 @@ const CATALOGO: ItemDoCatalogo[] = [
   { chave: 'clinica.notas-fiscais', espaco: 'clinica', secao: 'gestao', areas: ['FINANCEIRO'] },
   { chave: 'clinica.relatorios', espaco: 'clinica', secao: 'gestao', areas: ['AGENDA'] },
   { chave: 'clinica.configuracao', espaco: 'clinica', secao: 'gestao', areas: ['AGENDA'] },
+  /* Os modelos de plano de acompanhamento (PJ-VQD00P). */
+  { chave: 'clinica.planos-modelo', espaco: 'clinica', secao: 'gestao', areas: ['PRONTUARIO'] },
   { chave: 'portal.acessos', espaco: 'portal', secao: 'clientes', areas: [] },
   { chave: 'portal.divulgacao', espaco: 'portal', secao: 'clientes', areas: [] },
   { chave: 'portal.programas', espaco: 'portal', secao: 'empresa', areas: [] },

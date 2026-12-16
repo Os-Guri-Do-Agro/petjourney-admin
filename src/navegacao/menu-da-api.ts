@@ -58,7 +58,7 @@ export const LUGAR_DA_CHAVE: Record<ChaveDoMenu, LugarDaChave | null> = {
   'clinica.relatorios': { espacos: ['clinica'], destino: 'relatorios' },
   'clinica.configuracao': { espacos: ['clinica'], destino: 'configuracao' },
   'clinica.planos': null,
-  'clinica.planos-modelo': null,
+  'clinica.planos-modelo': { espacos: ['clinica'], destino: 'planos-modelo' },
   'clinica.encaminhamentos': null,
   'clinica.encaminhamentos-recebidos': null,
   'hotel.hoje': { espacos: ['hotel'], destino: 'hoje' },

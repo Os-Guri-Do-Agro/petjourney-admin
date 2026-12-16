@@ -79,6 +79,22 @@ export const ROTAS_DOS_MODULOS: readonly RotaDeModulo[] = [
     permissao: 'prontuario.ler',
     integrada: true,
   },
+  /*
+   * Os modelos de plano de acompanhamento (PJ-VQD00P): os da clínica para quem gere o catálogo
+   * (o dono e o gestor), os seus para o veterinário que escreve prontuário.
+   */
+  {
+    prefixo: '/clinica/planos-modelo',
+    modulo: 'CLINICA',
+    permissao: 'catalogo.gerir',
+    integrada: true,
+  },
+  {
+    prefixo: '/clinica/meus-planos-modelo',
+    modulo: 'CLINICA',
+    permissao: 'prontuario.escrever',
+    integrada: true,
+  },
   /* A fila de pedidos de exame (PJ-P5V8I0): o selo dos coletados sem resultado leva para cá. */
   {
     prefixo: '/clinica/exames',

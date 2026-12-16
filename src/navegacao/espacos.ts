@@ -231,6 +231,17 @@ const RECEITA_DA_CLINICA: ReceitaDeDestino[] = [
     abas: [{ rota: '/clinica/resumo', chave: 'espacos.clinica.relatorios' }],
   },
   {
+    /* Os modelos de plano (PJ-VQD00P): os da clínica (catálogo) e os de cada veterinário. */
+    id: 'planos-modelo',
+    chave: 'planoCronico.menu.modelos',
+    icone: 'ph ph-path',
+    secao: 'gestao',
+    abas: [
+      { rota: '/clinica/planos-modelo', chave: 'planoCronico.menu.daClinica' },
+      { rota: '/clinica/meus-planos-modelo', chave: 'planoCronico.menu.meus' },
+    ],
+  },
+  {
     id: 'configuracao',
     chave: 'espacos.clinica.configuracao',
     icone: 'ph ph-sliders-horizontal',
