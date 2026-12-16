@@ -15,6 +15,7 @@ import { computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 
+import { ICONE_DOS_AVISOS_DA_LGPD, rotaDoAvisoDaLgpd } from '@/components/lgpd/avisos-da-lgpd'
 import { ICONE_DOS_AVISOS_DA_ONG, rotaDoAvisoDaOng } from '@/components/ong/regras-da-ong'
 import UiVazioIlustrado from '@/components/ui/UiVazioIlustrado.vue'
 import { ehRotaDoFinanceiro } from '@/composables/useAppNavigation'
@@ -71,8 +72,12 @@ function rotaDoAviso(aviso: Aviso): string | null {
     return primeiro ? `/clinica/ficha/${primeiro}` : '/clinica/pacientes'
   }
 
-  /* A ONG (PJ-TJ07TW): o aceite e a recusa abrem a ficha do animal; o CNPJ irregular, o perfil. */
-  const rota = rotaDoAvisoDaOng(aviso) ?? ROTA_DO_AVISO[aviso.tipo] ?? null
+  /*
+   * A ONG (PJ-TJ07TW): o aceite e a recusa abrem a ficha do animal; o CNPJ irregular, o perfil.
+   * A LGPD (PJ-553BQ3): o prazo do pedido do titular perto de vencer abre o pedido.
+   */
+  const rota =
+    rotaDoAvisoDaLgpd(aviso) ?? rotaDoAvisoDaOng(aviso) ?? ROTA_DO_AVISO[aviso.tipo] ?? null
 
   /* Na produção o Financeiro está fechado (`financeiro-em-teste.ts`): o aviso dele só se lê. */
   return rota && !financeiroAberto() && ehRotaDoFinanceiro(rota.split('?')[0]!) ? null : rota
@@ -88,6 +93,7 @@ const ICONE_DO_AVISO: Record<string, string> = {
   CHAVE_PIX_ALTERADA: 'ph ph-pix-logo',
   CONTAS_A_PAGAR_VENCENDO: 'ph ph-receipt',
   ...ICONE_DOS_AVISOS_DA_ONG,
+  ...ICONE_DOS_AVISOS_DA_LGPD,
 }
 
 const { t, locale } = useI18n()

@@ -10401,7 +10401,8 @@
       "reservasPendentesDeSinal": "{total} booking waiting for the deposit | {total} bookings waiting for the deposit",
       "reservasCanceladasPeloApp": "{total} booking cancelled in the app | {total} bookings cancelled in the app",
       "pedidosDeReserva": "{total} booking request awaiting a reply | {total} booking requests awaiting a reply",
-      "outra": "{total} item to handle | {total} items to handle"
+      "outra": "{total} item to handle | {total} items to handle",
+      "pedidosDoTitular": "{total} data subject request awaiting a reply | {total} data subject requests awaiting a reply"
     }
   },
   "cadastro": {

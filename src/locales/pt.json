@@ -10401,7 +10401,8 @@
       "reservasPendentesDeSinal": "{total} reserva esperando o sinal | {total} reservas esperando o sinal",
       "reservasCanceladasPeloApp": "{total} reserva cancelada pelo app | {total} reservas canceladas pelo app",
       "pedidosDeReserva": "{total} pedido de reserva esperando resposta | {total} pedidos de reserva esperando resposta",
-      "outra": "{total} pendência | {total} pendências"
+      "outra": "{total} pendência | {total} pendências",
+      "pedidosDoTitular": "{total} pedido de dados do titular esperando resposta | {total} pedidos de dados do titular esperando resposta"
     }
   },
   "cadastro": {

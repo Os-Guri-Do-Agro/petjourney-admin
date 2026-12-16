@@ -10401,7 +10401,8 @@
       "reservasPendentesDeSinal": "{total} rezervacija čeka kaparu | {total} rezervacije čekaju kaparu | {total} rezervacija čeka kaparu",
       "reservasCanceladasPeloApp": "{total} rezervacija otkazana preko aplikacije | {total} rezervacije otkazane preko aplikacije | {total} rezervacija otkazano preko aplikacije",
       "pedidosDeReserva": "{total} zahtev za rezervaciju čeka odgovor | {total} zahteva za rezervaciju čekaju odgovor | {total} zahteva za rezervaciju čeka odgovor",
-      "outra": "{total} stavka na čekanju | {total} stavke na čekanju | {total} stavki na čekanju"
+      "outra": "{total} stavka na čekanju | {total} stavke na čekanju | {total} stavki na čekanju",
+      "pedidosDoTitular": "{total} zahtev nosioca podataka čeka odgovor | {total} zahteva nosioca podataka čekaju odgovor | {total} zahteva nosilaca podataka čeka odgovor"
     }
   },
   "cadastro": {
