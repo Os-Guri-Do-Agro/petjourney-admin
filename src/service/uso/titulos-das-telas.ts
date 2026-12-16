@@ -38,6 +38,7 @@ export const TITULOS_DAS_TELAS: Readonly<Record<string, string>> = {
   '/clinica/internacao/boletins-pendentes': 'Boletins pendentes',
   '/clinica/internacao/vagas': 'Vagas da internação',
   '/clinica/atividades': 'Pendências',
+  '/clinica/acompanhamentos': 'Acompanhamentos',
   '/clinica/faltas': 'Faltas',
   '/clinica/retornos-pendentes': 'Retornos',
   '/clinica/vacinas': 'Vacinas',
@@ -86,6 +87,10 @@ export const TITULOS_DAS_TELAS: Readonly<Record<string, string>> = {
   '/clinica/recebiveis/conciliacao': 'Recebíveis · Conciliação',
   '/clinica/notas-fiscais': 'Notas fiscais · Notas emitidas',
   '/clinica/notas-fiscais/configuracao': 'Notas fiscais · Configuração',
+
+  '/lgpd/consentimentos': 'LGPD · Consentimentos',
+  '/lgpd/pedidos-do-titular': 'LGPD · Pedidos do titular',
+  '/lgpd/pedidos-do-titular/:id': 'LGPD · Pedido do titular',
 
   '/hotel/painel': 'Painel do dia',
   '/hotel/mapa': 'Mapa de acomodações',
