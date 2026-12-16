@@ -10894,7 +10894,8 @@
         "tipos": "Tipos de atendimento",
         "bloqueios": "Bloqueios",
         "politica": "Política",
-        "catalogo": "Catálogo da clínica"
+        "catalogo": "Catálogo da clínica",
+        "acompanhamento": "Acompanhamento"
       },
       "erroAoCarregar": "Não foi possível carregar.",
       "desativar": "Desativar",
@@ -21011,6 +21012,70 @@
     "semNome": {
       "tipo": "Atendimento",
       "profissional": "Profissional"
+    }
+  },
+  "acompanhamento": {
+    "preparo": {
+      "botao": "Preparo",
+      "botaoDe": "Preparo de {nome}",
+      "titulo": "Preparo: {nome}",
+      "intro": "O que o responsável faz antes deste atendimento. Aparece no app, no agendamento online e no lembrete da véspera, na ordem desta lista.",
+      "lista": "Itens do preparo",
+      "kind": {
+        "JEJUM_ALIMENTO": "Jejum de alimento",
+        "JEJUM_AGUA": "Jejum de água",
+        "TRAZER_EXAMES": "Levar os exames",
+        "TRAZER_AMOSTRA": "Levar a amostra",
+        "TRANSPORTE": "Caixa de transporte",
+        "SUSPENDER_MEDICACAO": "Suspender remédio",
+        "OUTRO": "Orientação livre"
+      },
+      "horas": "Horas antes",
+      "orientacao": "Orientação",
+      "complemento": "Complemento",
+      "opcional": "(opcional)",
+      "orientacaoExemplo": "Ex.: não dar o remédio da pressão no dia",
+      "tirar": "Tirar {nome}",
+      "horasInvalidas": "De {min} a {max} horas.",
+      "faltaOrientacao": "Escreva a orientação.",
+      "vazio": "Sem preparo. Adicione abaixo o que o responsável precisa fazer antes.",
+      "vaiApagar": "Sem itens, salvar apaga o preparo deste tipo.",
+      "adicionar": "Adicionar ao preparo",
+      "contagem": "{n} de {max} itens",
+      "cheio": "Chegou ao máximo de {max} itens. Tire um para pôr outro.",
+      "salvo": "Preparo de {nome} salvo",
+      "apagado": "Preparo de {nome} apagado",
+      "comHoras": "{item} de {horas} h"
+    },
+    "politica": {
+      "titulo": "Acompanhamento depois do atendimento",
+      "descricao": "O app pergunta ao responsável como o pet está nos dias seguintes. Se a resposta for \"pior\", a equipe recebe um aviso.",
+      "grupos": {
+        "pergunta": {
+          "titulo": "Pergunta ao responsável",
+          "descricao": "A pergunta sai às 10 h da clínica e só fala o nome do pet. A resposta é curta: melhor, igual ou pior."
+        },
+        "dias": {
+          "titulo": "Quando perguntar",
+          "descricao": "Até {max} dias, cada um de {min} a {ate} dias depois que o atendimento foi finalizado."
+        },
+        "tipos": {
+          "titulo": "Para quais atendimentos",
+          "descricao": "A pergunta sai depois dos atendimentos destes tipos."
+        }
+      },
+      "ativo": "Perguntar como o pet está",
+      "ativoDica": "Ligado. Desligar também segura as perguntas já agendadas.",
+      "desligadoDica": "Desligado: nenhuma pergunta nova nasce e as já agendadas não saem.",
+      "diasRotulo": "Dias depois do atendimento",
+      "diaDepois": "{n} dia depois | {n} dias depois",
+      "diasEscolhidos": "A pergunta sai {dias} dia depois. | A pergunta sai {dias} dias depois.",
+      "faltaDia": "Escolha pelo menos um dia.",
+      "tiposRotulo": "Tipos de atendimento",
+      "tiposDica": "Os tipos marcados ganham a pergunta.",
+      "semTipo": "Nenhum tipo marcado: nenhum atendimento ganha a pergunta.",
+      "daquiEmDiante": "Vale para os atendimentos finalizados daqui em diante.",
+      "salva": "Política do acompanhamento salva"
     }
   }
 }

@@ -1,6 +1,7 @@
 /**
  * Todas as rotas da demonstração, por área. Cada arquivo registra as suas com `rota()`.
  */
+import { registrarAcompanhamento } from './acompanhamento'
 import { registrarAgenda } from './agenda'
 import { registrarCadastro } from './cadastro'
 import { registrarInternacao } from './internacao'
@@ -22,5 +23,6 @@ export function registrarRotas() {
   registrarVacinasEstoque()
   registrarPaineis()
   registrarLgpd()
+  registrarAcompanhamento()
   registrarTelas()
 }

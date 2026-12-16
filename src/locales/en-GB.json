@@ -10894,7 +10894,8 @@
         "tipos": "Appointment types",
         "bloqueios": "Blocks",
         "politica": "Policy",
-        "catalogo": "Clinic catalogue"
+        "catalogo": "Clinic catalogue",
+        "acompanhamento": "Follow-up"
       },
       "erroAoCarregar": "Could not load.",
       "desativar": "Deactivate",
@@ -21011,6 +21012,70 @@
     "semNome": {
       "tipo": "Appointment",
       "profissional": "Professional"
+    }
+  },
+  "acompanhamento": {
+    "preparo": {
+      "botao": "Preparation",
+      "botaoDe": "Preparation for {nome}",
+      "titulo": "Preparation: {nome}",
+      "intro": "What the pet parent does before this appointment. It shows in the app, in online booking and in the day-before reminder, in the order of this list.",
+      "lista": "Preparation items",
+      "kind": {
+        "JEJUM_ALIMENTO": "Food fasting",
+        "JEJUM_AGUA": "Water fasting",
+        "TRAZER_EXAMES": "Bring the test results",
+        "TRAZER_AMOSTRA": "Bring the sample",
+        "TRANSPORTE": "Pet carrier",
+        "SUSPENDER_MEDICACAO": "Pause a medicine",
+        "OUTRO": "Free instruction"
+      },
+      "horas": "Hours before",
+      "orientacao": "Instruction",
+      "complemento": "Note",
+      "opcional": "(optional)",
+      "orientacaoExemplo": "E.g. do not give the blood pressure medicine on the day",
+      "tirar": "Remove {nome}",
+      "horasInvalidas": "From {min} to {max} hours.",
+      "faltaOrientacao": "Write the instruction.",
+      "vazio": "No preparation. Add below what the pet parent needs to do beforehand.",
+      "vaiApagar": "With no items, saving deletes the preparation for this type.",
+      "adicionar": "Add to the preparation",
+      "contagem": "{n} of {max} items",
+      "cheio": "You have reached the maximum of {max} items. Remove one to add another.",
+      "salvo": "Preparation for {nome} saved",
+      "apagado": "Preparation for {nome} deleted",
+      "comHoras": "{item}: {horas} h"
+    },
+    "politica": {
+      "titulo": "Follow-up after the appointment",
+      "descricao": "The app asks the pet parent how the pet is doing in the following days. If the answer is \"worse\", the team gets an alert.",
+      "grupos": {
+        "pergunta": {
+          "titulo": "Question to the pet parent",
+          "descricao": "The question goes out at 10 am clinic time and only mentions the pet's name. The answer is short: better, the same or worse."
+        },
+        "dias": {
+          "titulo": "When to ask",
+          "descricao": "Up to {max} days, each from {min} to {ate} days after the appointment was finished."
+        },
+        "tipos": {
+          "titulo": "Which appointments",
+          "descricao": "The question goes out after appointments of these types."
+        }
+      },
+      "ativo": "Ask how the pet is doing",
+      "ativoDica": "On. Turning it off also holds the questions already scheduled.",
+      "desligadoDica": "Off: no new question is created and the scheduled ones are not sent.",
+      "diasRotulo": "Days after the appointment",
+      "diaDepois": "{n} day after | {n} days after",
+      "diasEscolhidos": "The question goes out {dias} day after. | The question goes out {dias} days after.",
+      "faltaDia": "Choose at least one day.",
+      "tiposRotulo": "Appointment types",
+      "tiposDica": "The selected types get the question.",
+      "semTipo": "No type selected: no appointment gets the question.",
+      "daquiEmDiante": "Applies to appointments finished from now on.",
+      "salva": "Follow-up policy saved"
     }
   }
 }

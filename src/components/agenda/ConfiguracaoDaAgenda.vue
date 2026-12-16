@@ -2,7 +2,8 @@
 /**
  * Configuração da agenda da Clínica pela API (E3-01, PJ-GL3IVL): tudo o que a agenda precisa antes
  * do primeiro horário, em abas (`?aba=`): Salas, Leitos (E5-01, pela API), Tipos de atendimento,
- * Bloqueios e Política.
+ * Bloqueios, Política e Acompanhamento (a política do acompanhamento depois do atendimento,
+ * PJ-4ROLYN).
  *
  * O horário da semana e os feriados continuam no Estabelecimento (E1-01): a agenda não duplica.
  * O expediente próprio de cada profissional mora na ficha dele, em Equipe › Profissionais.
@@ -15,6 +16,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
+import PoliticaDoAcompanhamento from '@/components/acompanhamento/PoliticaDoAcompanhamento.vue'
 import BloqueiosAba from '@/components/agenda/BloqueiosAba.vue'
 import PoliticaAba from '@/components/agenda/PoliticaAba.vue'
 import SalasAba from '@/components/agenda/SalasAba.vue'
@@ -25,7 +27,15 @@ import UiPagina from '@/components/ui/UiPagina.vue'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import type { Aba } from '@/navegacao/espacos'
 
-const ABAS = ['salas', 'leitos', 'tipos', 'bloqueios', 'politica', 'catalogo'] as const
+const ABAS = [
+  'salas',
+  'leitos',
+  'tipos',
+  'bloqueios',
+  'politica',
+  'acompanhamento',
+  'catalogo',
+] as const
 type AbaDaTela = (typeof ABAS)[number]
 
 const ICONE: Record<AbaDaTela, string> = {
@@ -34,6 +44,7 @@ const ICONE: Record<AbaDaTela, string> = {
   tipos: 'ph ph-stethoscope',
   bloqueios: 'ph ph-calendar-x',
   politica: 'ph ph-scales',
+  acompanhamento: 'ph ph-chat-circle-dots',
   catalogo: 'ph ph-books',
 }
 
@@ -53,9 +64,18 @@ const veLeitos = computed(
   () => store.temPermissao('estabelecimento.editar') || store.temPermissao('internacao.executar'),
 )
 
+/*
+ * A política do acompanhamento: ler já pede `estabelecimento.editar` (DONO e GESTOR); para os
+ * outros a aba nem aparece.
+ */
+const veAcompanhamento = computed(() => store.temPermissao('estabelecimento.editar'))
+
 const abasVisiveis = computed(() =>
   ABAS.filter(
-    (aba) => (aba !== 'catalogo' || geraCatalogo.value) && (aba !== 'leitos' || veLeitos.value),
+    (aba) =>
+      (aba !== 'catalogo' || geraCatalogo.value) &&
+      (aba !== 'leitos' || veLeitos.value) &&
+      (aba !== 'acompanhamento' || veAcompanhamento.value),
   ),
 )
 
@@ -112,6 +132,10 @@ const podeBloquear = computed(() => clinicaEscreve.value && store.temPermissao('
     <TiposAba v-else-if="abaAtual === 'tipos'" :pode-editar="podeConfigurar" />
     <BloqueiosAba v-else-if="abaAtual === 'bloqueios'" :pode-editar="podeBloquear" />
     <PoliticaAba v-else-if="abaAtual === 'politica'" :pode-editar="podeConfigurar" />
+    <PoliticaDoAcompanhamento
+      v-else-if="abaAtual === 'acompanhamento'"
+      :pode-editar="podeConfigurar"
+    />
     <CatalogoAba v-else :pode-editar="clinicaEscreve && geraCatalogo" />
   </UiPagina>
 </template>

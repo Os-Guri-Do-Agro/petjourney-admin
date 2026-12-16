@@ -18,6 +18,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
+import PreparoDoTipoGaveta from '@/components/acompanhamento/PreparoDoTipoGaveta.vue'
 import CadastroGaveta from '@/components/cadastro/CadastroGaveta.vue'
 import { lerErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
 import type { PassoDoGuia } from '@/components/ui/UiPassos.vue'
@@ -176,6 +177,7 @@ watch(foraDoOnline, (fora) => {
 })
 
 function abrir(tipo: TipoDeAtendimento | null) {
+  preparoAberto.value = false
   emEdicao.value = tipo
   nome.value = tipo?.nome ?? ''
   kind.value = tipo?.kind ?? 'CONSULTA'
@@ -232,6 +234,18 @@ async function salvar() {
   } finally {
     salvando.value = false
   }
+}
+
+/* ------------------------------------------------- o preparo (guia de preparo, PJ-4ROLYN) */
+
+const preparoAberto = ref(false)
+const preparoDe = ref<TipoDeAtendimento | null>(null)
+
+/* Uma gaveta de cada vez: abrir o preparo fecha a do tipo. */
+function abrirPreparo(tipo: TipoDeAtendimento) {
+  aberta.value = false
+  preparoDe.value = tipo
+  preparoAberto.value = true
 }
 
 /* ------------------------------------------------------------------- ativar e ordem */
@@ -371,6 +385,16 @@ async function mover(indice: number, passo: -1 | 1) {
               icon="ph ph-pencil-simple"
               :aria-label="t('agenda.config.editarDe', { nome: tipo.nome })"
               @click="abrir(tipo)"
+            />
+            <Button
+              type="button"
+              size="small"
+              severity="secondary"
+              outlined
+              icon="ph ph-list-checks"
+              :label="t('acompanhamento.preparo.botao')"
+              :aria-label="t('acompanhamento.preparo.botaoDe', { nome: tipo.nome })"
+              @click="abrirPreparo(tipo)"
             />
             <Button
               type="button"
@@ -532,6 +556,12 @@ async function mover(indice: number, passo: -1 | 1) {
         />
       </template>
     </CadastroGaveta>
+
+    <PreparoDoTipoGaveta
+      v-if="props.podeEditar"
+      v-model:visible="preparoAberto"
+      :tipo="preparoDe"
+    />
   </section>
 </template>
 

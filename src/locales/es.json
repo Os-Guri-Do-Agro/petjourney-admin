@@ -10894,7 +10894,8 @@
         "tipos": "Tipos de atención",
         "bloqueios": "Bloqueos",
         "politica": "Política",
-        "catalogo": "Catálogo de la clínica"
+        "catalogo": "Catálogo de la clínica",
+        "acompanhamento": "Seguimiento"
       },
       "erroAoCarregar": "No se pudo cargar.",
       "desativar": "Desactivar",
@@ -21011,6 +21012,70 @@
     "semNome": {
       "tipo": "Atención",
       "profissional": "Profesional"
+    }
+  },
+  "acompanhamento": {
+    "preparo": {
+      "botao": "Preparación",
+      "botaoDe": "Preparación de {nome}",
+      "titulo": "Preparación: {nome}",
+      "intro": "Lo que el responsable hace antes de esta atención. Aparece en la app, en la reserva en línea y en el recordatorio del día anterior, en el orden de esta lista.",
+      "lista": "Ítems de la preparación",
+      "kind": {
+        "JEJUM_ALIMENTO": "Ayuno de comida",
+        "JEJUM_AGUA": "Ayuno de agua",
+        "TRAZER_EXAMES": "Llevar los exámenes",
+        "TRAZER_AMOSTRA": "Llevar la muestra",
+        "TRANSPORTE": "Transportadora",
+        "SUSPENDER_MEDICACAO": "Suspender un remedio",
+        "OUTRO": "Indicación libre"
+      },
+      "horas": "Horas antes",
+      "orientacao": "Indicación",
+      "complemento": "Complemento",
+      "opcional": "(opcional)",
+      "orientacaoExemplo": "Ej.: no dar el remedio de la presión ese día",
+      "tirar": "Quitar {nome}",
+      "horasInvalidas": "De {min} a {max} horas.",
+      "faltaOrientacao": "Escribe la indicación.",
+      "vazio": "Sin preparación. Agrega abajo lo que el responsable debe hacer antes.",
+      "vaiApagar": "Sin ítems, guardar borra la preparación de este tipo.",
+      "adicionar": "Agregar a la preparación",
+      "contagem": "{n} de {max} ítems",
+      "cheio": "Llegaste al máximo de {max} ítems. Quita uno para poner otro.",
+      "salvo": "Preparación de {nome} guardada",
+      "apagado": "Preparación de {nome} borrada",
+      "comHoras": "{item} de {horas} h"
+    },
+    "politica": {
+      "titulo": "Seguimiento después de la atención",
+      "descricao": "La app le pregunta al responsable cómo está la mascota en los días siguientes. Si la respuesta es \"peor\", el equipo recibe un aviso.",
+      "grupos": {
+        "pergunta": {
+          "titulo": "Pregunta al responsable",
+          "descricao": "La pregunta sale a las 10 h de la clínica y solo dice el nombre de la mascota. La respuesta es corta: mejor, igual o peor."
+        },
+        "dias": {
+          "titulo": "Cuándo preguntar",
+          "descricao": "Hasta {max} días, cada uno de {min} a {ate} días después de finalizada la atención."
+        },
+        "tipos": {
+          "titulo": "Para qué atenciones",
+          "descricao": "La pregunta sale después de las atenciones de estos tipos."
+        }
+      },
+      "ativo": "Preguntar cómo está la mascota",
+      "ativoDica": "Activado. Desactivarlo también detiene las preguntas ya programadas.",
+      "desligadoDica": "Desactivado: no se crea ninguna pregunta nueva y las ya programadas no salen.",
+      "diasRotulo": "Días después de la atención",
+      "diaDepois": "{n} día después | {n} días después",
+      "diasEscolhidos": "La pregunta sale {dias} día después. | La pregunta sale {dias} días después.",
+      "faltaDia": "Elige al menos un día.",
+      "tiposRotulo": "Tipos de atención",
+      "tiposDica": "Los tipos marcados reciben la pregunta.",
+      "semTipo": "Ningún tipo marcado: ninguna atención recibe la pregunta.",
+      "daquiEmDiante": "Vale para las atenciones finalizadas de ahora en adelante.",
+      "salva": "Política de seguimiento guardada"
     }
   }
 }

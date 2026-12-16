@@ -10894,7 +10894,8 @@
         "tipos": "Vrste pregleda",
         "bloqueios": "Blokade",
         "politica": "Pravila",
-        "catalogo": "Katalog klinike"
+        "catalogo": "Katalog klinike",
+        "acompanhamento": "Praćenje"
       },
       "erroAoCarregar": "Učitavanje nije uspelo.",
       "desativar": "Deaktiviraj",
@@ -21011,6 +21012,70 @@
     "semNome": {
       "tipo": "Pregled",
       "profissional": "Stručnjak"
+    }
+  },
+  "acompanhamento": {
+    "preparo": {
+      "botao": "Priprema",
+      "botaoDe": "Priprema za {nome}",
+      "titulo": "Priprema: {nome}",
+      "intro": "Šta vlasnik radi pre ovog pregleda. Prikazuje se u aplikaciji, u onlajn zakazivanju i u podsetniku dan ranije, redosledom ove liste.",
+      "lista": "Stavke pripreme",
+      "kind": {
+        "JEJUM_ALIMENTO": "Post od hrane",
+        "JEJUM_AGUA": "Post od vode",
+        "TRAZER_EXAMES": "Poneti nalaze",
+        "TRAZER_AMOSTRA": "Poneti uzorak",
+        "TRANSPORTE": "Transporter",
+        "SUSPENDER_MEDICACAO": "Prekinuti lek",
+        "OUTRO": "Slobodno uputstvo"
+      },
+      "horas": "Sati pre",
+      "orientacao": "Uputstvo",
+      "complemento": "Dopuna",
+      "opcional": "(neobavezno)",
+      "orientacaoExemplo": "Npr. ne davati lek za pritisak tog dana",
+      "tirar": "Ukloni {nome}",
+      "horasInvalidas": "Od {min} do {max} sati.",
+      "faltaOrientacao": "Napišite uputstvo.",
+      "vazio": "Nema pripreme. Ispod dodajte šta vlasnik treba da uradi pre.",
+      "vaiApagar": "Bez stavki, čuvanje briše pripremu za ovaj tip.",
+      "adicionar": "Dodaj u pripremu",
+      "contagem": "{n} od {max} stavki",
+      "cheio": "Dostigli ste najviše {max} stavki. Uklonite jednu da biste dodali drugu.",
+      "salvo": "Priprema za {nome} je sačuvana",
+      "apagado": "Priprema za {nome} je obrisana",
+      "comHoras": "{item}: {horas} h"
+    },
+    "politica": {
+      "titulo": "Praćenje posle pregleda",
+      "descricao": "Aplikacija pita vlasnika kako je ljubimac narednih dana. Ako je odgovor \"gore\", tim dobija obaveštenje.",
+      "grupos": {
+        "pergunta": {
+          "titulo": "Pitanje vlasniku",
+          "descricao": "Pitanje stiže u 10 h po vremenu klinike i pominje samo ime ljubimca. Odgovor je kratak: bolje, isto ili gore."
+        },
+        "dias": {
+          "titulo": "Kada pitati",
+          "descricao": "Do {max} dana, svaki od {min} do {ate} dana posle završenog pregleda."
+        },
+        "tipos": {
+          "titulo": "Za koje preglede",
+          "descricao": "Pitanje stiže posle pregleda ovih tipova."
+        }
+      },
+      "ativo": "Pitaj kako je ljubimac",
+      "ativoDica": "Uključeno. Isključivanje zaustavlja i već zakazana pitanja.",
+      "desligadoDica": "Isključeno: ne nastaje nijedno novo pitanje, a zakazana se ne šalju.",
+      "diasRotulo": "Dana posle pregleda",
+      "diaDepois": "{n} dan posle | {n} dana posle | {n} dana posle",
+      "diasEscolhidos": "Pitanje stiže {dias} dan posle. | Pitanje stiže {dias} dana posle. | Pitanje stiže {dias} dana posle.",
+      "faltaDia": "Izaberite bar jedan dan.",
+      "tiposRotulo": "Tipovi pregleda",
+      "tiposDica": "Označeni tipovi dobijaju pitanje.",
+      "semTipo": "Nijedan tip nije označen: nijedan pregled ne dobija pitanje.",
+      "daquiEmDiante": "Važi za preglede završene od sada.",
+      "salva": "Pravila praćenja su sačuvana"
     }
   }
 }
