@@ -5,7 +5,7 @@
  *
  * A clínica de exemplo tem só a Clínica: o catálogo daqui são as telas dela e as do Portal, nas
  * seções da API. O padrão do estabelecimento é o do catálogo (nada escondido, nada fixado) até a
- * dona salvar um.
+ * dona salvar um (PJ-00PEYS, `GET` e `PUT /menu/padrao`): quem segue o padrão passa a ver o dela.
  */
 import type {
   AreaDoPortal,
@@ -15,6 +15,8 @@ import type {
   LayoutDoMenuDto,
   MenuDoParceiroDto,
   MenuNoEuDto,
+  PadraoDoMenuDto,
+  PadraoDoMenuRespostaDto,
   PreferenciasDoMenuDto,
   SecaoDoMenu,
 } from '@/service/contrato/openapi'
@@ -73,7 +75,9 @@ const DE_FABRICA: Arrumacao = { ocultos: [], fixados: [], ordem: [], espacoInici
 
 const estado = {
   /** O padrão do estabelecimento (o da dona). */
-  padrao: { ...DE_FABRICA, versao: 0 },
+  padrao: { ...DE_FABRICA },
+  /** A versão do padrão: 0 enquanto a dona não salvou um. */
+  versaoDoPadrao: 0,
   /** O menu da pessoa: `null` enquanto ela segue o padrão. */
   pessoa: null as Arrumacao | null,
   versao: 0,
@@ -135,7 +139,7 @@ function montar(
     ocultos: CATALOGO.map((item) => item.chave).filter((chave) => ocultas.has(chave)),
     precisaDeAtencao: [],
     espacoInicial: arrumacao.espacoInicial,
-    padraoDoEstabelecimento: estado.pessoa === null,
+    padraoDoEstabelecimento: estado.versaoDoPadrao > 0,
   }
 }
 
@@ -148,6 +152,11 @@ function menuDaPessoa(): MenuDoParceiroDto {
   }
 }
 
+/** O padrão do estabelecimento; a pessoa da demonstração é a dona, então pode editar. */
+function padraoDoEstabelecimento(): PadraoDoMenuRespostaDto {
+  return { ...montar(estado.padrao), versao: estado.versaoDoPadrao, podeEditar: true }
+}
+
 /** O resumo que o `/eu` da demonstração devolve (`menu`). */
 export function resumoDoMenuNaDemonstracao(): MenuNoEuDto {
   return { versaoDoCatalogo: VERSAO_DO_CATALOGO, personalizado: estado.pessoa !== null }
@@ -155,6 +164,34 @@ export function resumoDoMenuNaDemonstracao(): MenuNoEuDto {
 
 const soDoCatalogo = (lista: unknown): ChaveDoMenu[] =>
   Array.isArray(lista) ? lista.filter((chave): chave is ChaveDoMenu => CHAVES.has(chave)) : []
+
+type PedidoDeArrumacao = Partial<
+  Pick<PadraoDoMenuDto, 'ocultos' | 'ordem' | 'fixados' | 'espacoInicial'>
+>
+
+/** O que o pedido muda sobre a arrumação de agora: o campo ausente fica como está. */
+function arrumar(base: Arrumacao, pedido: PedidoDeArrumacao): Arrumacao {
+  const fixados = pedido.fixados !== undefined ? soDoCatalogo(pedido.fixados) : base.fixados
+
+  return {
+    fixados,
+    /* Fixar tira dos escondidos. */
+    ocultos: (pedido.ocultos !== undefined ? soDoCatalogo(pedido.ocultos) : base.ocultos).filter(
+      (chave) => !fixados.includes(chave),
+    ),
+    ordem: pedido.ordem !== undefined ? soDoCatalogo(pedido.ordem) : base.ordem,
+    espacoInicial: pedido.espacoInicial !== undefined ? pedido.espacoInicial : base.espacoInicial,
+  }
+}
+
+function fixadosDemais(pedido: PedidoDeArrumacao) {
+  if (!Array.isArray(pedido.fixados) || pedido.fixados.length <= MAXIMO_DE_FIXADOS) return null
+
+  return erro(400, 'MENU_FIXADOS_DEMAIS', 'Cabem 8 itens fixados no topo do menu.', {
+    limite: MAXIMO_DE_FIXADOS,
+    fixados: pedido.fixados.length,
+  })
+}
 
 export function registrarMenu() {
   rota('GET', '/parceiro/portal/menu', () => ok(menuDaPessoa()))
@@ -171,12 +208,9 @@ export function registrarMenu() {
       )
     }
 
-    if (Array.isArray(pedido.fixados) && pedido.fixados.length > MAXIMO_DE_FIXADOS) {
-      return erro(400, 'MENU_FIXADOS_DEMAIS', 'Cabem 8 itens fixados no topo do menu.', {
-        limite: MAXIMO_DE_FIXADOS,
-        fixados: pedido.fixados.length,
-      })
-    }
+    const demais = fixadosDemais(pedido)
+
+    if (demais) return demais
 
     /* Só o formato não personaliza: a pessoa continua seguindo o padrão. */
     const arruma =
@@ -185,22 +219,7 @@ export function registrarMenu() {
       pedido.fixados !== undefined ||
       pedido.espacoInicial !== undefined
 
-    if (arruma) {
-      const base = estado.pessoa ?? estado.padrao
-      const fixados = pedido.fixados !== undefined ? soDoCatalogo(pedido.fixados) : base.fixados
-
-      estado.pessoa = {
-        fixados,
-        /* Fixar tira dos escondidos. */
-        ocultos: (pedido.ocultos !== undefined
-          ? soDoCatalogo(pedido.ocultos)
-          : base.ocultos
-        ).filter((chave) => !fixados.includes(chave)),
-        ordem: pedido.ordem !== undefined ? soDoCatalogo(pedido.ordem) : base.ordem,
-        espacoInicial:
-          pedido.espacoInicial !== undefined ? pedido.espacoInicial : base.espacoInicial,
-      }
-    }
+    if (arruma) estado.pessoa = arrumar(estado.pessoa ?? estado.padrao, pedido)
 
     if (pedido.layout !== undefined) estado.layout = pedido.layout
 
@@ -215,5 +234,30 @@ export function registrarMenu() {
     estado.versao += 1
 
     return ok(menuDaPessoa())
+  })
+
+  /* O padrão da equipe: quem segue o padrão (`pessoa` nula) passa a ver o novo; quem arrumou, não. */
+  rota('GET', '/parceiro/portal/menu/padrao', () => ok(padraoDoEstabelecimento()))
+
+  rota('PUT', '/parceiro/portal/menu/padrao', ({ corpo }) => {
+    const pedido = (corpo ?? {}) as Partial<PadraoDoMenuDto>
+
+    if (pedido.versao !== estado.versaoDoPadrao) {
+      return erro(
+        409,
+        'MENU_VERSAO_MUDOU',
+        'O menu padrão foi mudado em outro aparelho. Confira o menu de agora.',
+        { versaoAtual: estado.versaoDoPadrao },
+      )
+    }
+
+    const demais = fixadosDemais(pedido)
+
+    if (demais) return demais
+
+    estado.padrao = arrumar(estado.padrao, pedido)
+    estado.versaoDoPadrao += 1
+
+    return ok(padraoDoEstabelecimento())
   })
 }

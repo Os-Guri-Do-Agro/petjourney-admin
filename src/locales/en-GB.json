@@ -20966,7 +20966,14 @@
     },
     "aparencia": {
       "titulo": "Menu items",
-      "descricao": "Hide what you don't use, pin what you open all the time and change the order. It's saved to your account and works on any computer and in the app."
+      "descricao": "Hide what you don't use, pin what you open all the time and change the order. It's saved to your account and works on any computer and in the app.",
+      "descricaoDono": "Hide what you don't use, pin what you open all the time and change the order. In the team default menu, you set up what people see before they arrange their own."
+    },
+    "padrao": {
+      "titulo": "Team default menu",
+      "dica": "This is the menu for anyone who hasn't arranged their own yet, like a receptionist who has just joined. People who have already arranged theirs keep it.",
+      "soDono": "Only the owner of the business can change the team default menu.",
+      "salvo": "Saved as the team default"
     }
   }
 }

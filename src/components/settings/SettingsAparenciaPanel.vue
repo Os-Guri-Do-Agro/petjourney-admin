@@ -14,7 +14,9 @@
  *   ou só o da tela), recolher em telas menores, a altura das linhas (só nos ladrilhos) e o aviso de
  *   pendência (número ou ponto). A mesma troca de formato está no menu da conta.
  * - **Itens do menu** (PJ-1DOHZZ): abre "Personalizar menu" (esconder, fixar no topo, mudar a
- *   ordem, onde o portal abre), a mesma gaveta do menu da conta.
+ *   ordem, onde o portal abre), a mesma gaveta do menu da conta. O dono também abre ali o "Menu
+ *   padrão da equipe" (PJ-00PEYS): o que vê quem ainda não arrumou o próprio menu. Quem não é dono
+ *   não vê o botão (só o dono grava o padrão).
  * - **Explicações**: o texto de apoio das telas do Portal, o mesmo do botão "Mostrar explicações".
  * - **Idioma** da interface (também no menu da pessoa).
  *
@@ -59,6 +61,7 @@ import {
 import { useGavetaDoMenu } from '@/composables/useGavetaDoMenu'
 import { changeLocale } from '@/i18n'
 import { LOCALES, type Locale } from '@/i18n/locales'
+import { useParceiroStore } from '@/stores/parceiro'
 import { colorMode } from '@/theme/color-mode'
 import type { ThemeMode } from '@/theme/colors'
 
@@ -66,6 +69,7 @@ import './configuracoes.css'
 
 const { t, locale } = useI18n()
 const gavetaDoMenu = useGavetaDoMenu()
+const parceiroStore = useParceiroStore()
 
 type Maquete = { tema?: 'claro' | 'escuro' | 'atual' }
 
@@ -349,19 +353,35 @@ function alternarExplicacoes(ligado: boolean) {
         <h3 id="aparencia-itens-titulo" class="cfg-secao__titulo">
           {{ t('menuPersonalizado.aparencia.titulo') }}
         </h3>
-        <p class="cfg-secao__descricao">{{ t('menuPersonalizado.aparencia.descricao') }}</p>
+        <p class="cfg-secao__descricao">
+          {{
+            parceiroStore.isDono
+              ? t('menuPersonalizado.aparencia.descricaoDono')
+              : t('menuPersonalizado.aparencia.descricao')
+          }}
+        </p>
       </header>
 
       <div class="cfg-secao__corpo">
-        <Button
-          type="button"
-          severity="secondary"
-          outlined
-          icon="ph ph-sliders-horizontal"
-          :label="t('menuPersonalizado.gaveta.titulo')"
-          class="itens-do-menu"
-          @click="gavetaDoMenu.abrir('pessoa')"
-        />
+        <div class="itens-do-menu">
+          <Button
+            type="button"
+            severity="secondary"
+            outlined
+            icon="ph ph-sliders-horizontal"
+            :label="t('menuPersonalizado.gaveta.titulo')"
+            @click="gavetaDoMenu.abrir('pessoa')"
+          />
+          <Button
+            v-if="parceiroStore.isDono"
+            type="button"
+            severity="secondary"
+            outlined
+            icon="ph ph-users-three"
+            :label="t('menuPersonalizado.padrao.titulo')"
+            @click="gavetaDoMenu.abrir('padrao')"
+          />
+        </div>
       </div>
     </section>
 
@@ -437,8 +457,11 @@ function alternarExplicacoes(ligado: boolean) {
 </template>
 
 <style scoped>
-/* O botão de "Personalizar menu" no tamanho dele, não na largura da coluna. */
+/* Os botões de "Personalizar menu" e do padrão no tamanho deles, não na largura da coluna. */
 .itens-do-menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
   justify-self: start;
 }
 

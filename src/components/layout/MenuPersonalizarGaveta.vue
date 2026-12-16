@@ -12,6 +12,11 @@
  * Salva sozinho, um `PUT` depois de cada pausa, e a barra muda na hora (a prévia do menu). Sem botão
  * "Salvar": o pé diz o estado. O erro decide pelo `codigo` da API e mostra a `message` dela; com
  * `MENU_VERSAO_MUDOU` a tela relê e mostra o menu de agora.
+ *
+ * A mesma gaveta arruma o **menu padrão da equipe** (PJ-00PEYS, `GET` e `PUT /menu/padrao`): o que
+ * vê quem ainda não arrumou o próprio menu. Só o dono grava; sem `podeEditar` a tela só mostra, e
+ * com `MENU_APENAS_DONO` deixa de oferecer a ação. O padrão não tem "Restaurar" nem prévia na barra
+ * (a barra é a do dono); depois de salvar, o menu do dono é relido, para o caso de ele seguir o padrão.
  */
 import Button from 'primevue/button'
 import Select from 'primevue/select'
@@ -23,6 +28,7 @@ import ConfirmActionDialog from '@/components/common/ConfirmActionDialog.vue'
 import UiLinhasCarregando from '@/components/ui/UiLinhasCarregando.vue'
 import { useGavetaDoMenu } from '@/composables/useGavetaDoMenu'
 import { useMenuDoParceiro } from '@/composables/useMenuDoParceiro'
+import { useMenuPadrao } from '@/composables/useMenuPadrao'
 import type { Espaco } from '@/navegacao/espacos'
 import {
   alternarFixado,
@@ -34,6 +40,7 @@ import {
   reordenarSecao,
   secoesParaPersonalizar,
   type LinhaDoMenu,
+  type MenuLido,
   type Rascunho,
   type SecaoParaPersonalizar,
 } from '@/navegacao/menu-da-api'
@@ -53,6 +60,17 @@ const { t } = useI18n()
 const gaveta = useGavetaDoMenu()
 const menuDoParceiro = useMenuDoParceiro()
 const menu = menuDoParceiro.menu
+const menuPadrao = useMenuPadrao()
+
+/** Qual menu a gaveta arruma: o da pessoa ou o padrão do estabelecimento (do dono). */
+const qual = computed(() => gaveta.aberta.value)
+const ehPadrao = computed(() => qual.value === 'padrao')
+/** O menu que a tela mostra e arruma. */
+const menuDaTela = computed<MenuLido | null>(() =>
+  ehPadrao.value ? menuPadrao.padrao.value : menu.value,
+)
+/** O padrão de quem não é dono vem só para ler: a tela não oferece a ação. */
+const podeEditar = computed(() => !ehPadrao.value || (menuPadrao.padrao.value?.podeEditar ?? false))
 
 type Estado = 'carregando' | 'pronto' | 'falhou'
 type Salvamento = 'parado' | 'salvando' | 'salvo' | 'restaurado'
@@ -69,7 +87,7 @@ const anuncio = ref('')
 let espera: ReturnType<typeof setTimeout> | null = null
 
 const visivel = computed({
-  get: () => gaveta.aberta.value === 'pessoa',
+  get: () => gaveta.aberta.value !== null,
   set: (aberta: boolean) => {
     if (!aberta) fechar()
   },
@@ -80,6 +98,19 @@ async function abrir() {
   erro.value = null
   conferir.value = false
   salvamento.value = 'parado'
+
+  if (ehPadrao.value) {
+    const padrao = await menuPadrao.ler().catch(() => null)
+
+    if (!padrao) {
+      estado.value = 'falhou'
+      return
+    }
+
+    rascunho.value = rascunhoDe(padrao)
+    estado.value = 'pronto'
+    return
+  }
 
   /* Relê ao abrir: a versão de agora evita o 409 de quem arrumou o menu noutro aparelho. */
   await menuDoParceiro.recarregar()
@@ -94,8 +125,10 @@ async function abrir() {
 }
 
 watch(
-  visivel,
-  (aberta) => {
+  qual,
+  (aberta, antes) => {
+    /* Trocar de menu com a gaveta aberta grava o que falta no menu de antes. */
+    if (espera && antes) void salvarAgora(antes === 'padrao')
     if (aberta) void abrir()
   },
   { immediate: true },
@@ -104,8 +137,8 @@ watch(
 /* ------------------------------------------------------------------------ o que a tela mostra */
 
 const secoes = computed<SecaoParaPersonalizar[]>(() =>
-  menu.value && rascunho.value
-    ? secoesParaPersonalizar(props.espacos, menu.value, rascunho.value)
+  menuDaTela.value && rascunho.value
+    ? secoesParaPersonalizar(props.espacos, menuDaTela.value, rascunho.value)
     : [],
 )
 
@@ -114,7 +147,7 @@ const porEspaco = computed(() => {
   const grupos: { espaco: Espaco; secoes: SecaoParaPersonalizar[] }[] = []
 
   for (const secao of secoes.value) {
-    const ultimo = grupos.at(-1)
+    const ultimo = grupos[grupos.length - 1]
 
     if (ultimo?.espaco.id === secao.espaco.id) ultimo.secoes.push(secao)
     else grupos.push({ espaco: secao.espaco, secoes: [secao] })
@@ -144,7 +177,7 @@ const fixados = computed<LinhaNoTopo[]>(() => {
 const topoCheio = computed(() => fixados.value.length >= MAXIMO_DE_FIXADOS)
 
 const opcoesDeAbertura = computed(() => {
-  const naApi = new Set<string>(menu.value?.espacos.map((espaco) => espaco.espaco) ?? [])
+  const naApi = new Set<string>(menuDaTela.value?.espacos.map((espaco) => espaco.espaco) ?? [])
   const escolhiveis = new Set<string>(ESPACOS_DE_ABERTURA)
 
   return [
@@ -178,19 +211,22 @@ const opcaoDaAbertura = computed(() =>
 /* ---------------------------------------------------------------------------- mudar e salvar */
 
 function mudar(novo: Rascunho) {
-  if (novo === rascunho.value) return
+  if (novo === rascunho.value || !podeEditar.value) return
 
   rascunho.value = novo
   erro.value = null
   conferir.value = false
   salvamento.value = 'salvando'
-  menuDoParceiro.mostrarPrevia(novo)
+
+  /* A barra é a da pessoa: só o menu dela ganha a prévia. */
+  if (!ehPadrao.value) menuDoParceiro.mostrarPrevia(novo)
 
   if (espera) clearTimeout(espera)
   espera = setTimeout(() => void salvarAgora(), ESPERA_MS)
 }
 
-async function salvarAgora() {
+/** `doPadrao` lido na chamada: fechar a gaveta grava o que falta e zera o `qual`. */
+async function salvarAgora(doPadrao = ehPadrao.value) {
   if (espera) {
     clearTimeout(espera)
     espera = null
@@ -202,45 +238,62 @@ async function salvarAgora() {
 
   salvamento.value = 'salvando'
 
+  const preferencias = {
+    ocultos: enviado.ocultos,
+    ordem: enviado.ordem,
+    fixados: enviado.fixados,
+    espacoInicial: enviado.espacoInicial,
+  }
+
   try {
-    const salvo = await menuDoParceiro.salvarPreferencias({
-      ocultos: enviado.ocultos,
-      ordem: enviado.ordem,
-      fixados: enviado.fixados,
-      espacoInicial: enviado.espacoInicial,
-    })
+    const salvo = doPadrao
+      ? await menuPadrao.salvar(preferencias)
+      : await menuDoParceiro.salvarPreferencias(preferencias)
+
+    /* O dono que segue o padrão vê o padrão novo na barra dele. */
+    if (doPadrao && !menu.value?.personalizado) void menuDoParceiro.recarregar()
 
     if (rascunho.value === enviado && !espera) {
       /* O que a API guardou (ela descarta chave que a pessoa não vê). */
       rascunho.value = rascunhoDe(salvo)
       salvamento.value = 'salvo'
-    } else if (rascunho.value) {
+    } else if (rascunho.value && !doPadrao && !ehPadrao.value) {
       /* A pessoa mexeu de novo enquanto este ia: a barra fica com a mudança nova. */
       menuDoParceiro.mostrarPrevia(rascunho.value)
     }
   } catch (falha) {
-    tratarErro(falha)
+    tratarErro(falha, doPadrao)
   }
 }
 
-function tratarErro(falha: unknown) {
+function tratarErro(falha: unknown, doPadrao = false) {
+  const codigo = falha instanceof ApiError ? falha.codigo : undefined
+
+  /* O 409 já releu o menu; o resto volta ao último que a API devolveu. */
+  if (codigo !== 'MENU_VERSAO_MUDOU' && !doPadrao) menuDoParceiro.desfazerPrevia()
+
+  /* A gaveta já mostra o outro menu (trocou no meio da gravação): a tela dele fica como está. */
+  if (doPadrao !== ehPadrao.value) return
+
   if (espera) {
     clearTimeout(espera)
     espera = null
   }
 
-  const codigo = falha instanceof ApiError ? falha.codigo : undefined
-
   salvamento.value = 'parado'
+  conferir.value = codigo === 'MENU_VERSAO_MUDOU'
 
-  /* O 409 já releu o menu (`useMenuDoParceiro`); o resto volta ao último que a API devolveu. */
-  if (codigo === 'MENU_VERSAO_MUDOU') conferir.value = true
-  else menuDoParceiro.desfazerPrevia()
+  /* Quem não é dono não grava o padrão: a tela deixa de oferecer a ação. */
+  if (codigo === 'MENU_APENAS_DONO' && menuPadrao.padrao.value) {
+    menuPadrao.padrao.value = { ...menuPadrao.padrao.value, podeEditar: false }
+  }
 
   erro.value =
     falha instanceof ApiError ? falha.message : t('menuPersonalizado.gaveta.erroAoSalvar')
 
-  if (menu.value) rascunho.value = rascunhoDe(menu.value)
+  const base = doPadrao ? menuPadrao.padrao.value : menu.value
+
+  if (base) rascunho.value = rascunhoDe(base)
 }
 
 function escolherAbertura(valor: EspacoInicialDoMenu) {
@@ -427,6 +480,7 @@ function moverComTeclado(grupo: string, linha: LinhaDoMenu, chaves: ChaveDoMenu[
 
 const textoDoEstado = computed(() => {
   if (salvamento.value === 'salvando') return t('menuPersonalizado.gaveta.salvando')
+  if (salvamento.value === 'salvo' && ehPadrao.value) return t('menuPersonalizado.padrao.salvo')
   if (salvamento.value === 'salvo') return t('menuPersonalizado.gaveta.salvo')
   if (salvamento.value === 'restaurado') return t('menuPersonalizado.gaveta.restaurado')
 
@@ -437,11 +491,13 @@ const textoDoEstado = computed(() => {
 <template>
   <CadastroGaveta
     v-model:visible="visivel"
-    :titulo="t('menuPersonalizado.gaveta.titulo')"
-    icone="ph ph-sliders-horizontal"
+    :titulo="ehPadrao ? t('menuPersonalizado.padrao.titulo') : t('menuPersonalizado.gaveta.titulo')"
+    :icone="ehPadrao ? 'ph ph-users-three' : 'ph ph-sliders-horizontal'"
     largura="32rem"
   >
-    <p class="eg__dica">{{ t('menuPersonalizado.gaveta.dica') }}</p>
+    <p class="eg__dica">
+      {{ ehPadrao ? t('menuPersonalizado.padrao.dica') : t('menuPersonalizado.gaveta.dica') }}
+    </p>
 
     <UiLinhasCarregando
       v-if="estado === 'carregando'"
@@ -474,6 +530,12 @@ const textoDoEstado = computed(() => {
         </span>
       </p>
 
+      <!-- O padrão de quem não é dono: a tela mostra, sem oferecer a ação. -->
+      <p v-else-if="!podeEditar" class="mp-so-ler">
+        <i class="ph ph-lock-simple" aria-hidden="true" />
+        {{ t('menuPersonalizado.padrao.soDono') }}
+      </p>
+
       <section class="eg__secao">
         <label class="eg__rotulo" for="mp-abertura">{{
           t('menuPersonalizado.gaveta.abrirEm')
@@ -484,6 +546,7 @@ const textoDoEstado = computed(() => {
           :options="opcoesDeAbertura"
           option-label="rotulo"
           option-value="valor"
+          :disabled="!podeEditar"
           @update:model-value="escolherAbertura"
         >
           <template #value>
@@ -547,7 +610,7 @@ const textoDoEstado = computed(() => {
               :data-alca="`${GRUPO_DOS_FIXADOS}:${item.linha.chave}`"
               :aria-label="t('menuPersonalizado.gaveta.mover', { nome: item.linha.destino.rotulo })"
               :title="t('menuPersonalizado.gaveta.moverDica')"
-              :disabled="fixados.length < 2"
+              :disabled="!podeEditar || fixados.length < 2"
               @pointerdown="
                 comecarArrasto(
                   $event,
@@ -580,7 +643,7 @@ const textoDoEstado = computed(() => {
               <strong>{{ item.linha.destino.rotulo }}</strong>
               <small>{{ item.espaco.rotulo }}</small>
             </span>
-            <span class="mp-linha__acoes">
+            <span v-if="podeEditar" class="mp-linha__acoes">
               <Button
                 type="button"
                 size="small"
@@ -645,7 +708,7 @@ const textoDoEstado = computed(() => {
                 :data-alca="`${secao.id}:${linha.chave}`"
                 :aria-label="t('menuPersonalizado.gaveta.mover', { nome: linha.destino.rotulo })"
                 :title="t('menuPersonalizado.gaveta.moverDica')"
-                :disabled="moveisDaSecao(secao).length < 2"
+                :disabled="!podeEditar || moveisDaSecao(secao).length < 2"
                 @pointerdown="comecarArrasto($event, secao.id, linha.chave, moveisDaSecao(secao))"
                 @keydown.up.prevent="moverComTeclado(secao.id, linha, moveisDaSecao(secao), -1)"
                 @keydown.down.prevent="moverComTeclado(secao.id, linha, moveisDaSecao(secao), 1)"
@@ -665,7 +728,7 @@ const textoDoEstado = computed(() => {
                 }}</small>
               </span>
 
-              <span v-if="!linha.foraDasAreas" class="mp-linha__acoes">
+              <span v-if="!linha.foraDasAreas && podeEditar" class="mp-linha__acoes">
                 <Button
                   type="button"
                   size="small"
@@ -714,6 +777,7 @@ const textoDoEstado = computed(() => {
         {{ textoDoEstado }}
       </span>
       <Button
+        v-if="!ehPadrao"
         type="button"
         severity="secondary"
         outlined
@@ -753,6 +817,20 @@ const textoDoEstado = computed(() => {
   border-radius: 12px;
   background: var(--superficie);
   box-shadow: 0 8px 20px -14px rgb(16 48 42 / 45%);
+}
+
+.mp-so-ler {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--tinta-2);
+  font-size: 13px;
+}
+
+.mp-so-ler i {
+  color: var(--tinta-3);
+  font-size: 16px;
 }
 
 .mp-opcao {

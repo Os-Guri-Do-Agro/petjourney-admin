@@ -20966,7 +20966,14 @@
     },
     "aparencia": {
       "titulo": "Itens do menu",
-      "descricao": "Esconda o que você não usa, fixe no topo o que abre toda hora e mude a ordem. Fica na sua conta e vale em qualquer computador e no app."
+      "descricao": "Esconda o que você não usa, fixe no topo o que abre toda hora e mude a ordem. Fica na sua conta e vale em qualquer computador e no app.",
+      "descricaoDono": "Esconda o que você não usa, fixe no topo o que abre toda hora e mude a ordem. No menu padrão da equipe, você monta o que vê quem ainda não arrumou o próprio."
+    },
+    "padrao": {
+      "titulo": "Menu padrão da equipe",
+      "dica": "É o menu de quem ainda não arrumou o próprio, como a recepção que acabou de entrar. Quem já arrumou o seu continua com ele.",
+      "soDono": "Só o dono do estabelecimento muda o menu padrão da equipe.",
+      "salvo": "Salvo como padrão da equipe"
     }
   }
 }

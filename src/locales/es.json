@@ -20966,7 +20966,14 @@
     },
     "aparencia": {
       "titulo": "Elementos del menú",
-      "descricao": "Oculta lo que no usas, fija arriba lo que abres a cada rato y cambia el orden. Queda en tu cuenta y vale en cualquier computadora y en la app."
+      "descricao": "Oculta lo que no usas, fija arriba lo que abres a cada rato y cambia el orden. Queda en tu cuenta y vale en cualquier computadora y en la app.",
+      "descricaoDono": "Oculta lo que no usas, fija arriba lo que abres todo el tiempo y cambia el orden. En el menú predeterminado del equipo, armas lo que ve quien todavía no organizó el suyo."
+    },
+    "padrao": {
+      "titulo": "Menú predeterminado del equipo",
+      "dica": "Es el menú de quien todavía no organizó el suyo, como la recepción que acaba de entrar. Quien ya organizó el suyo lo conserva.",
+      "soDono": "Solo el dueño del establecimiento cambia el menú predeterminado del equipo.",
+      "salvo": "Guardado como predeterminado del equipo"
     }
   }
 }

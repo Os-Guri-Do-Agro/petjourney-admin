@@ -20966,7 +20966,14 @@
     },
     "aparencia": {
       "titulo": "Stavke menija",
-      "descricao": "Sakrijte ono što ne koristite, zakačite ono što stalno otvarate i promenite redosled. Čuva se na vašem nalogu i važi na svakom računaru i u aplikaciji."
+      "descricao": "Sakrijte ono što ne koristite, zakačite ono što stalno otvarate i promenite redosled. Čuva se na vašem nalogu i važi na svakom računaru i u aplikaciji.",
+      "descricaoDono": "Sakrijte ono što ne koristite, zakačite na vrh ono što stalno otvarate i promenite redosled. U podrazumevanom meniju tima podešavate šta vide oni koji još nisu uredili svoj."
+    },
+    "padrao": {
+      "titulo": "Podrazumevani meni tima",
+      "dica": "Ovo je meni za one koji još nisu uredili svoj, kao recepcija koja je tek došla. Ko je već uredio svoj, zadržava ga.",
+      "soDono": "Samo vlasnik objekta menja podrazumevani meni tima.",
+      "salvo": "Sačuvano kao podrazumevani meni tima"
     }
   }
 }
