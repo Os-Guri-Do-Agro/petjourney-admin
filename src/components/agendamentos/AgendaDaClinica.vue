@@ -16,8 +16,14 @@
  * app, o aviso pede para ligar, com o telefone do cadastro.
  *
  * A conta (PJ-X9AUVP): no dia, quem opera o caixa vê a situação da conta de cada atendimento no
- * cartão (falta, paga, "–"), numa leitura em lote que se renova no máximo a cada minuto. Clínica que
- * não usa o financeiro (nenhuma conta no dia) não vê nada.
+ * cartão (falta, paga, "–"). Clínica que não usa o financeiro (nenhuma conta no dia) não vê nada.
+ *
+ * O dia numa resposta (PJ-WJZDAI, guia `bff-telas.md` seção 2): `telas/agenda` traz o dia, os
+ * tipos, as salas, quem atende, a política e as contas, e se relê de minuto em minuto com a tela à
+ * vista (o `ETag` faz o navegador receber 304 quando nada mudou). Com as contas `ok: false`, elas
+ * vêm em lote como antes; sem a rota nova (API antiga, fora do ar), o dia e o apoio vêm em separado.
+ * Com 429 `TELA_TAXA_EXCEDIDA`, o que está na tela fica e a leitura volta depois do tempo pedido. A
+ * semana não muda.
  */
 import Button from 'primevue/button'
 import DatePicker from 'primevue/datepicker'
@@ -52,6 +58,12 @@ import MarcarGaveta, {
   type InicioDaMarcacao,
 } from '@/components/agendamentos/MarcarGaveta.vue'
 import SemanaDaAgenda from '@/components/agendamentos/SemanaDaAgenda.vue'
+import {
+  contasDaTelaDaAgenda,
+  esperaDaTaxa,
+  taxaDaTelaExcedida,
+  telaDaAgendaFaltou,
+} from '@/components/agendamentos/tela-da-agenda'
 import { useAvisoAoResponsavel } from '@/components/agendamentos/useAvisoAoResponsavel'
 import {
   erroDoAviso,
@@ -70,6 +82,7 @@ import {
   usePendenciasDoPortal,
 } from '@/composables/usePendenciasDoPortal'
 import { useEspacos } from '@/navegacao/espacos'
+import { ApiError } from '@/service/api'
 import {
   instanteNoFuso,
   listarSalas,
@@ -99,8 +112,10 @@ import {
   type IgnoradoNoLote,
   type Obito,
 } from '@/service/parceiro/faltas-service'
+import type { ContaResumo } from '@/service/parceiro/financeiro-integracoes-service'
 import { obterCliente, obterPaciente, telefoneNaTela } from '@/service/parceiro/pacientes-service'
 import { listarProfissionais } from '@/service/parceiro/profissionais-service'
+import { lerTelaDaAgenda, type TelaDaAgenda } from '@/service/parceiro/telas-service'
 import { criarUltimaLeitura } from '@/utils/ultima-leitura'
 
 const { t, locale } = useI18n()
@@ -235,30 +250,126 @@ const erro = ref('')
 /* Trocar de dia antes de a resposta chegar: a leitura do dia anterior não vale mais. */
 const leitura = criarUltimaLeitura()
 
-async function carregar(silencioso = false) {
+/**
+ * @param silencioso sem o "carregando" (a releitura depois de uma escrita, a do minuto).
+ * @param doMinuto a releitura do minuto: se falhar, fica o que estava e ela tenta no próximo.
+ */
+async function carregar(silencioso = false, doMinuto = false) {
   const vez = leitura.nova()
   if (!silencioso) carregando.value = true
-  erro.value = ''
+  if (!doMinuto) erro.value = ''
 
   try {
     if (visao.value === 'dia') {
-      const lido = await obterDia(data.value, agrupar.value, parceiroQuery())
-      if (!leitura.valendo(vez)) return
-      dia.value = lido
-      fuso.value = lido.fuso
+      if (!(await carregarODia(vez))) return
     } else {
       const lida = await obterSemana(data.value, parceiroQuery())
       if (!leitura.valendo(vez)) return
       semana.value = lida
       fuso.value = lida.fuso
+      if (!apoioLido) void carregarApoio()
     }
     jaCarregou.value = true
   } catch (err) {
-    if (!leitura.valendo(vez)) return
+    if (!leitura.valendo(vez) || doMinuto) return
     erro.value = lerErroDaAgenda(err, t('agendamentos.erroAoCarregar')).mensagem
   } finally {
     if (leitura.valendo(vez)) carregando.value = false
   }
+}
+
+/* ------------------------------------------------------------ o dia numa resposta só */
+
+/** A API não tem `telas/agenda` (404): o resto da visita lê do jeito de antes. */
+let semATelaNova = false
+/** Até quando não pedir a tela (429 `TELA_TAXA_EXCEDIDA`), e a nova tentativa marcada. */
+let esperarAte = 0
+let novaTentativa: ReturnType<typeof setTimeout> | undefined
+/** Quando o dia foi lido pela última vez (a releitura do minuto conta daqui). */
+let diaLidoEm = 0
+
+/**
+ * As contas do dia que vieram na tela. Com `contas.ok: false`, ou lendo do jeito de antes,
+ * `contasEmLote` liga o `useContasDaLista`, que pede em lotes.
+ */
+const contasDaTela = ref<Record<string, ContaResumo | null>>({})
+const contasEmLote = ref(false)
+
+/** Espera o tempo que a API pediu e lê de novo, sem laço: uma tentativa por 429. */
+function tentarDeNovoDepois(err: ApiError) {
+  const espera = esperaDaTaxa(err)
+  esperarAte = Date.now() + espera
+  clearTimeout(novaTentativa)
+  novaTentativa = setTimeout(() => {
+    if (visao.value === 'dia') void carregar(true, true)
+  }, espera)
+}
+
+function aplicarTela(tela: TelaDaAgenda) {
+  dia.value = tela.dia
+  fuso.value = tela.dia.fuso
+  tipos.value = tela.tipos
+  salas.value = tela.salas
+  equipe.value = tela.equipe.map((pessoa) => ({ ...pessoa }))
+  equipeLida.value = true
+  if (tela.politica.granularidadeMinutos) passo.value = tela.politica.granularidadeMinutos
+  apoioLido = true
+
+  const { contas, emLote } = contasDaTelaDaAgenda(tela)
+  contasDaTela.value = contas
+  contasEmLote.value = emLote
+}
+
+/** Lê o dia; `false` quando outra leitura passou na frente. */
+async function carregarODia(vez: number) {
+  if (!semATelaNova) {
+    try {
+      const tela = await lerTelaDaAgenda(
+        { data: data.value, agrupar: agrupar.value },
+        parceiroQuery(),
+      )
+      if (!leitura.valendo(vez)) return false
+      aplicarTela(tela)
+      diaLidoEm = Date.now()
+      return true
+    } catch (err) {
+      if (!leitura.valendo(vez)) return false
+      if (taxaDaTelaExcedida(err)) {
+        tentarDeNovoDepois(err)
+        /* O que já estava na tela fica; sem nada deste dia na tela, as rotas de sempre. */
+        if (diaNaTela.value) return true
+      } else if (telaDaAgendaFaltou(err)) {
+        if (err instanceof ApiError && err.statusCode === 404) semATelaNova = true
+      } else {
+        throw err
+      }
+    }
+  }
+
+  const lido = await obterDia(data.value, agrupar.value, parceiroQuery())
+  if (!leitura.valendo(vez)) return false
+  dia.value = lido
+  fuso.value = lido.fuso
+  contasEmLote.value = true
+  diaLidoEm = Date.now()
+  if (!apoioLido) void carregarApoio()
+  return true
+}
+
+/*
+ * A releitura do minuto: só no dia, com a tela à vista e nada lendo agora. Confere a cada 10 s se o
+ * minuto passou (entre 60 e 70 s depois da última leitura, como as contas em lote faziam).
+ */
+const RELER_O_DIA_MS = 60_000
+const CONFERIR_A_CADA_MS = 10_000
+let conferir: ReturnType<typeof setInterval> | undefined
+
+function relerSePassouOMinuto() {
+  if (visao.value !== 'dia' || carregando.value || document.visibilityState !== 'visible') return
+  if (Date.now() < esperarAte || Date.now() - diaLidoEm < RELER_O_DIA_MS) return
+  /* Com um arraste esperando a confirmação, o dia fica como está até ela. */
+  if (movendo.value || aConfirmar.value || aMover.value) return
+  void carregar(true, true)
 }
 
 watch([data, visao, agrupar], () => void carregar())
@@ -370,8 +481,12 @@ const equipe = ref<{ id: string; nome: string; usuarioId: string | null }[]>([])
 /** A equipe que atende na agenda foi lida de fato (a falha não conta como "ninguém"). */
 const equipeLida = ref(false)
 const passo = ref(15)
+/** Os tipos, as salas, a equipe e o passo já vieram (na tela do dia ou pelas rotas de sempre). */
+let apoioLido = false
 
+/** O apoio pelas rotas de sempre: na semana, ou quando o dia não veio pela tela numa resposta. */
 async function carregarApoio() {
+  apoioLido = true
   const [listaDeTipos, listaDeSalas, listaDeProfissionais, politica] = await Promise.all([
     listarTipos(parceiroQuery()).catch(() => [] as TipoDeAtendimento[]),
     listarSalas(parceiroQuery()).catch(() => [] as Sala[]),
@@ -419,13 +534,21 @@ let tique: ReturnType<typeof setInterval> | undefined
 
 onMounted(() => {
   void carregar()
-  void carregarApoio()
+  /* Na semana o apoio vem pelas rotas de sempre, junto com ela; no dia, vem na tela do dia. */
+  if (visao.value !== 'dia') void carregarApoio()
   tique = setInterval(() => {
     relogio.value = new Date()
   }, 60_000)
+  conferir = setInterval(relerSePassouOMinuto, CONFERIR_A_CADA_MS)
+  document.addEventListener('visibilitychange', relerSePassouOMinuto)
 })
 
-onBeforeUnmount(() => clearInterval(tique))
+onBeforeUnmount(() => {
+  clearInterval(tique)
+  clearInterval(conferir)
+  clearTimeout(novaTentativa)
+  document.removeEventListener('visibilitychange', relerSePassouOMinuto)
+})
 
 const agora = computed(() =>
   diaNaTela.value && diaNaTela.value.data === hoje.value
@@ -725,17 +848,20 @@ function porquesDoLote(ignorados: IgnoradoNoLote[]) {
 
 const veOCaixa = computed(() => store.temPermissao('caixa.operar'))
 
-const { contas: contasDoDia, algumaTemConta } = useContasDaLista(
+/* As contas vêm na tela do dia; em lote só quando a parte falhou ou o dia veio do jeito de antes. */
+const { contas: contasDosLotes } = useContasDaLista(
   () =>
     (diaNaTela.value?.agendamentos ?? [])
       .map((agendamento) => agendamento.atendimentoId)
       .filter((id): id is string => Boolean(id)),
-  () => veOCaixa.value && visao.value === 'dia',
+  () => veOCaixa.value && visao.value === 'dia' && contasEmLote.value,
 )
+
+const contasDoDia = computed(() => (contasEmLote.value ? contasDosLotes.value : contasDaTela.value))
 
 /** Sem conta nenhuma no dia, a grade não mostra a conta (a clínica não usa o financeiro). */
 const contasNaGrade = computed(() =>
-  veOCaixa.value && algumaTemConta.value ? contasDoDia.value : null,
+  veOCaixa.value && Object.values(contasDoDia.value).some(Boolean) ? contasDoDia.value : null,
 )
 
 /* ------------------------------------------------------------------------------- abrir */

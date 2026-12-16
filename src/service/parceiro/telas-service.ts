@@ -12,7 +12,7 @@
  */
 import { apiFetch } from '../api'
 import type { ApiEnvelope } from '../api-envelope'
-import type { TelaDoPainelDoHotelDto } from '../contrato/openapi'
+import type { TelaDaAgendaDto, TelaDoPainelDoHotelDto } from '../contrato/openapi'
 
 type ParceiroQuery = { parceiroId?: string | null }
 
@@ -56,6 +56,26 @@ export type ImpedimentoDaSaida = SaidaDoPainel['impedimentos'][number]
  */
 export function lerTelaDoPainelDoHotel(params?: ParceiroQuery) {
   return ler<TelaDoPainelDoHotel>('/parceiro/portal/hotel/telas/painel', {
+    parceiroId: params?.parceiroId,
+  })
+}
+
+/* ---------------------------------------------------------------------------- agenda do dia */
+
+export type TelaDaAgenda = TelaDaAgendaDto
+
+/**
+ * A agenda do dia (seção 2): o dia (igual a `agenda/dia`), os tipos, as salas, quem atende na
+ * agenda (`equipe`, no lugar de `profissionais?ativo=true&atendeNaAgenda=true`), os seis números da
+ * política e, só com `caixa.operar`, a conta de cada atendimento do dia (`contas`). Leva `ETag`.
+ */
+export function lerTelaDaAgenda(
+  filtro: { data: string; agrupar: 'PROFISSIONAL' | 'SALA' },
+  params?: ParceiroQuery,
+) {
+  return ler<TelaDaAgenda>('/parceiro/portal/clinica/telas/agenda', {
+    data: filtro.data,
+    agrupar: filtro.agrupar,
     parceiroId: params?.parceiroId,
   })
 }
