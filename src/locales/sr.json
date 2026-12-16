@@ -11362,7 +11362,9 @@
       "abrir": "Fotografija {n}",
       "formato": "Ova fotografija je u formatu koji portal ne otvara.",
       "indisponivel": "Fotografija nije dostupna.",
-      "erro": "Trenutno nije moguće otvoriti fotografiju. Pokušajte ponovo za nekoliko minuta."
+      "erro": "Trenutno nije moguće otvoriti fotografiju. Pokušajte ponovo za nekoliko minuta.",
+      "grandeDemais": "Ova fotografija ne može da se otvori: prevelika je da bi se pripremila.",
+      "ocupada": "Fotografija trenutno nije mogla da se pripremi. Pokušajte ponovo za koji trenutak."
     },
     "resumoDocumentos": {
       "titulo": "Sažetak dokumenata (napravila veštačka inteligencija)",

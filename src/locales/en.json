@@ -11362,7 +11362,9 @@
       "abrir": "Photo {n}",
       "formato": "This photo is in a format the portal cannot open.",
       "indisponivel": "Photo unavailable.",
-      "erro": "Could not open the photo right now. Try again in a few minutes."
+      "erro": "Could not open the photo right now. Try again in a few minutes.",
+      "grandeDemais": "This photo can't be opened: it is too large to prepare.",
+      "ocupada": "The photo couldn't be prepared right now. Try again in a moment."
     },
     "resumoDocumentos": {
       "titulo": "Document summary (made by AI)",

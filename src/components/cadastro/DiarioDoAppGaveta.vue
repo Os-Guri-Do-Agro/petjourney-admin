@@ -6,15 +6,18 @@
  *
  * Sem `desde`, a API lê desde o último atendimento nesta clínica (ou 30 dias); o seletor vai até 90
  * dias para trás. A foto abre por um link de 15 minutos pedido na hora do clique, nunca guardado.
+ * A foto que não abre diz por quê (PJ-AQ3HHT): grande demais, formato, indisponível; com a fila de
+ * imagens cheia, "tente de novo em instantes", e o botão dela volta depois do tempo que a API pede.
  */
 import Button from 'primevue/button'
 import DatePicker from 'primevue/datepicker'
 import Skeleton from 'primevue/skeleton'
 import { useToast } from 'primevue/usetoast'
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import CadastroGaveta from '@/components/cadastro/CadastroGaveta.vue'
+import { chaveDoMotivoDaFoto, esperaDaFilaDeImagens } from '@/components/cadastro/foto-do-diario'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import { INTL_LOCALE, type Locale } from '@/i18n/locales'
 import {
@@ -183,7 +186,31 @@ function linhasDa(entrada: EntradaDoDiario): Linha[] {
 
 const abrindoFoto = ref<string | null>(null)
 
+/**
+ * As fotos que pediram para esperar (fila de imagens cheia): o botão delas fica desligado até o
+ * tempo passar. Uma tentativa por clique; a tela nunca tenta sozinha.
+ */
+const esperando = ref<ReadonlySet<string>>(new Set())
+const relogios = new Map<string, ReturnType<typeof setTimeout>>()
+
+function esperar(fotoId: string, segundos: number) {
+  esperando.value = new Set([...esperando.value, fotoId])
+  clearTimeout(relogios.get(fotoId))
+  relogios.set(
+    fotoId,
+    setTimeout(() => {
+      const resto = new Set(esperando.value)
+      resto.delete(fotoId)
+      esperando.value = resto
+      relogios.delete(fotoId)
+    }, segundos * 1000),
+  )
+}
+
+onBeforeUnmount(() => relogios.forEach((relogio) => clearTimeout(relogio)))
+
 async function abrirFoto(fotoId: string) {
+  if (esperando.value.has(fotoId)) return
   abrindoFoto.value = fotoId
 
   try {
@@ -194,15 +221,19 @@ async function abrirFoto(fotoId: string) {
       return
     }
 
-    toast.add({
-      severity: 'warn',
-      summary:
-        resposta.motivo === 'FORMATO_NAO_SUPORTADO'
-          ? t('leituraApp.foto.formato')
-          : t('leituraApp.foto.indisponivel'),
-      life: 6000,
-    })
+    toast.add({ severity: 'warn', summary: t(chaveDoMotivoDaFoto(resposta.motivo)), life: 6000 })
   } catch (err) {
+    const espera = esperaDaFilaDeImagens(err)
+    if (espera !== null) {
+      esperar(fotoId, espera)
+      toast.add({
+        severity: 'warn',
+        summary: t('leituraApp.foto.ocupada'),
+        life: Math.max(6000, espera * 1000),
+      })
+      return
+    }
+
     const lida = lerRecusa(err, t('leituraApp.foto.erro'))
     toast.add({
       severity: 'error',
@@ -302,6 +333,7 @@ function textoDaRecusa(atual: RecusaDaLeitura) {
               icon="ph ph-image"
               :label="t('leituraApp.foto.abrir', { n: indice + 1 })"
               :loading="abrindoFoto === fotoId"
+              :disabled="esperando.has(fotoId)"
               @click="abrirFoto(fotoId)"
             />
           </span>

@@ -11362,7 +11362,9 @@
       "abrir": "Foto {n}",
       "formato": "Esta foto está num formato que o portal não abre.",
       "indisponivel": "Foto indisponível.",
-      "erro": "Não foi possível abrir a foto agora. Tente de novo em alguns minutos."
+      "erro": "Não foi possível abrir a foto agora. Tente de novo em alguns minutos.",
+      "grandeDemais": "Não dá para abrir esta foto: ela é grande demais para ser preparada.",
+      "ocupada": "Não deu para preparar a foto agora. Tente de novo em instantes."
     },
     "resumoDocumentos": {
       "titulo": "Resumo dos documentos (feito por IA)",
