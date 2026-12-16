@@ -21351,6 +21351,46 @@
         "ler": "No se pudo cargar el triaje.",
         "salvar": "No se pudo guardar el triaje.",
         "alterada": "Otra persona acaba de cambiar el triaje. Mira cómo quedó."
+      },
+      "cor": {
+        "dadaPor": "Color definido por {nome} a las {hora}",
+        "dadaAs": "Color definido a las {hora}",
+        "meta": "meta de espera de {n} min",
+        "acimaDaMeta": "Por encima de la meta de espera",
+        "metaNaHora": "atender en el momento"
+      }
+    },
+    "fila": {
+      "botao": "Triaje",
+      "botaoDe": "Triaje de {pet}"
+    },
+    "gaveta": {
+      "tituloDar": "Definir el color",
+      "tituloMudar": "Cambiar el color",
+      "dica": "El color ordena la sala de espera: el más urgente va primero. Solo un profesional del equipo clínico define el color.",
+      "cores": "Colores del triaje",
+      "agora": "Color actual",
+      "metaNaHora": "Meta: atender en el momento",
+      "metaAte": "Meta: hasta {n} min",
+      "metaAConfirmar": "{meta}, por confirmar",
+      "darACor": "Definir el color",
+      "mudarACor": "Cambiar el color",
+      "manterACor": "Mantener el color",
+      "motivo": "Por qué bajó la prioridad",
+      "motivoDica": "Bajar la prioridad pide un motivo. Queda en el historial de colores y en la historia clínica.",
+      "motivoObrigatorio": "Escribe el motivo, de {min} a {max} caracteres.",
+      "semFicha": "Para definir el color, registra tu ficha de profesional en el equipo.",
+      "abrirEquipe": "Abrir el equipo",
+      "feito": "Color guardado: {cor}.",
+      "historico": "Historial de colores",
+      "para": "a",
+      "baixou": "Bajó",
+      "porQuem": "{nome}, a las {hora}",
+      "motivoDoItem": "Motivo:",
+      "queixaDoItem": "Motivo de consulta:",
+      "erros": {
+        "historico": "No se pudo cargar el historial de colores.",
+        "salvar": "No se pudo guardar el color. Inténtalo de nuevo."
       }
     }
   }

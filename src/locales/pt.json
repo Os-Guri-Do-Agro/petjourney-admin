@@ -21351,6 +21351,46 @@
         "ler": "Não foi possível ler a triagem.",
         "salvar": "Não foi possível gravar a triagem.",
         "alterada": "Outra pessoa mudou a triagem agora. Veja como ficou."
+      },
+      "cor": {
+        "dadaPor": "Cor dada por {nome} às {hora}",
+        "dadaAs": "Cor dada às {hora}",
+        "meta": "meta de espera de {n} min",
+        "acimaDaMeta": "Acima da meta de espera",
+        "metaNaHora": "atender na hora"
+      }
+    },
+    "fila": {
+      "botao": "Triagem",
+      "botaoDe": "Triagem de {pet}"
+    },
+    "gaveta": {
+      "tituloDar": "Dar a cor",
+      "tituloMudar": "Mudar a cor",
+      "dica": "A cor ordena a sala de espera: a mais urgente vai primeiro. Só um profissional da equipe clínica dá a cor.",
+      "cores": "Cores da triagem",
+      "agora": "Cor de agora",
+      "metaNaHora": "Meta: atender na hora",
+      "metaAte": "Meta: até {n} min",
+      "metaAConfirmar": "{meta}, a confirmar",
+      "darACor": "Dar a cor",
+      "mudarACor": "Mudar a cor",
+      "manterACor": "Manter a cor",
+      "motivo": "Por que a prioridade baixou",
+      "motivoDica": "Baixar a prioridade pede o motivo. Ele fica no histórico das cores e no prontuário.",
+      "motivoObrigatorio": "Escreva o motivo, de {min} a {max} caracteres.",
+      "semFicha": "Para dar a cor, cadastre sua ficha de profissional na equipe.",
+      "abrirEquipe": "Abrir a equipe",
+      "feito": "Cor gravada: {cor}.",
+      "historico": "Histórico das cores",
+      "para": "para",
+      "baixou": "Baixou",
+      "porQuem": "{nome}, às {hora}",
+      "motivoDoItem": "Motivo:",
+      "queixaDoItem": "Queixa:",
+      "erros": {
+        "historico": "Não foi possível carregar o histórico das cores.",
+        "salvar": "Não foi possível gravar a cor. Tente de novo."
       }
     }
   }

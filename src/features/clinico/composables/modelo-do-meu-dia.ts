@@ -11,6 +11,22 @@ import type { RouteLocationRaw } from 'vue-router'
 import type { LinhaDaTabela } from '@/components/home/pauta-tabela'
 import type { IndicadorDaAbertura } from '@/components/ui/UiAbertura.vue'
 import type { AppointmentStatus, Pet } from '@/features/clinico/data/types'
+import type { CorDaTriagem } from '@/service/parceiro/triagem-service'
+
+/**
+ * A triagem de quem está na sala de espera (PJ-3KJADS), como o bloco `salaDeEspera` do Meu dia manda:
+ * a cor, o sinal sem cor ("falta triar"), a reavaliação pedida, a queixa e a meta passada.
+ */
+export interface TriagemDoDia {
+  cor: CorDaTriagem | null
+  sinalDeAtencao: boolean
+  faltaClassificar: boolean
+  faltaReavaliar: boolean
+  queixa: string | null
+  acimaDoAlvo: boolean
+  alvoMinutos: number | null
+  cadastroRapido: boolean
+}
 
 /** Um horário do dia, como o desenho lê. */
 export interface HorarioDoDia {
@@ -20,6 +36,8 @@ export interface HorarioDoDia {
   inicio: string
   chegadaEm?: string | null
   iniciadoEm?: string | null
+  /** Só na sala de espera da clínica de verdade. */
+  triagem?: TriagemDoDia | null
 }
 
 /** O rosto e os alertas de um paciente. A API não manda alerta no painel: lista vazia. */
@@ -58,6 +76,8 @@ export interface ModeloDoMeuDia {
   escopo?: EscopoDoDia | null
   /** Blocos que não carregaram desta vez (a leitura passou do tempo): o resto vem normal. */
   falhas?: string[]
+  /** Só na clínica de verdade: a triagem da sala de espera, no fuso da clínica. */
+  triagem?: { fuso: string } | null
   pet(id: string): PacienteDoDia | null | undefined
   alertasRelevantes(pet: PacienteDoDia | null | undefined): Pet['alertas']
   textoDoAlerta(alerta: Pet['alertas'][number]): string

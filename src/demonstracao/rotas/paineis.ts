@@ -39,6 +39,7 @@ import {
 import { erro, ok, rota } from '../roteador'
 import { internacoesDoPaciente } from '../dados/internacao'
 import { registrarFonteDaLinhaDoTempo } from '../dados/prontuario'
+import { ordemDaSala, triagemDoItemDaSala } from '../dados/triagem'
 import { aplicacoesDoPaciente } from '../dados/vacinas'
 import { acompanhamentosComPioraSemContato } from './acompanhamento'
 import { fontes } from './fontes'
@@ -103,9 +104,10 @@ function meuDia(query: URLSearchParams): MeuDiaDaClinica {
     !profissionalId || a.profissionalId === profissionalId
 
   const doDia = agendamentosDoDia(hoje()).filter((a) => a.status !== 'CANCELADO' && doEscopo(a))
+  /* A sala de espera na ordem da fila da triagem: a cor, o sinal sem cor, depois a chegada. */
   const espera = doDia
     .filter((a) => a.status === 'AGUARDANDO')
-    .sort((x, y) => (x.chegadaEm ?? '').localeCompare(y.chegadaEm ?? ''))
+    .sort(ordemDaSala)
     .map<ItemDoPainel>((a) => ({
       id: a.id,
       pacienteId: a.pacienteId,
@@ -114,6 +116,7 @@ function meuDia(query: URLSearchParams): MeuDiaDaClinica {
       ...nomesDoAgendamento({ profissionalId: a.profissionalId }),
       quando: a.chegadaEm ?? a.inicio,
       esperaMinutos: Math.max(0, -minutosAte(a.chegadaEm ?? a.inicio)),
+      ...triagemDoItemDaSala(a),
     }))
 
   const retornos = fontes.retornosPendentes().filter(doEscopo)

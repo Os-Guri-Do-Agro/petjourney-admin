@@ -8,15 +8,25 @@
  *   quando o animal chega, mesmo na chegada simples.
  * - **Chamar de novo:** `chamarDeNovo` com a `versao` lida, no máximo a cada 10 minutos por chegada
  *   (a triagem traz `proximaChamadaEm`; antes disso, 429 `TRIAGEM_CHAMADA_RECENTE`).
+ * - **A cor** (PJ-3KJADS): só um profissional (`triagem.classificar` e ficha ativa) dá, a quem está
+ *   na sala de espera. Baixar a prioridade pede motivo. Os nomes das cores e dos níveis vêm da escala
+ *   (`GET triagem/escala`), nos 6 idiomas: a tela não repete a tabela.
  *
  * Toda escrita leva `Idempotency-Key`: o clique duplo não grava duas vezes. O erro decide a tela
  * pelo `codigo` (`lerErroDaTriagem`); a `message` da API já vem no idioma.
  */
+import type { Locale } from '@/i18n/locales'
+
 import { apiFetch, ApiError } from '../api'
 import type { ApiEnvelope } from '../api-envelope'
 import type {
   ChegadaDto,
+  ClassificacaoDaTriagemDto,
+  EscalaDto,
+  HistoricoDaTriagemDto,
   MutacaoDaAgendaDto,
+  NivelDaEscalaDto,
+  ReavaliacaoDto,
   RegistroDaTriagemDto,
   TriagemDto,
   TriagemNaChegadaDto,
@@ -27,6 +37,24 @@ export type Triagem = TriagemDto
 export type CorDaTriagem = NonNullable<TriagemDto['cor']>
 export type RegistroDaTriagem = RegistroDaTriagemDto
 export type TriagemNaChegada = TriagemNaChegadaDto
+export type ClassificacaoDaTriagem = ClassificacaoDaTriagemDto
+export type EscalaDaTriagem = EscalaDto
+export type NivelDaEscala = NivelDaEscalaDto
+export type HistoricoDaTriagem = HistoricoDaTriagemDto
+export type Reavaliacao = ReavaliacaoDto
+
+/** As cinco cores, da mais urgente à menos (a ordem da escala quando ela ainda não chegou). */
+export const CORES_DA_TRIAGEM: readonly CorDaTriagem[] = [
+  'VERMELHO',
+  'LARANJA',
+  'AMARELO',
+  'VERDE',
+  'AZUL',
+]
+
+/** O motivo de baixar a prioridade: de 5 a 200 caracteres. */
+export const MOTIVO_MIN = 5
+export const MOTIVO_MAX = 200
 
 type ParceiroQuery = { parceiroId?: string | null }
 
@@ -58,6 +86,22 @@ async function dados<T>(promise: Promise<ApiEnvelope<T>>) {
 export function lerTriagem(agendamentoId: string, params?: ParceiroQuery) {
   return dados(
     apiFetch<ApiEnvelope<Triagem>>(comQuery(doAgendamento(agendamentoId, '/triagem'), params)),
+  )
+}
+
+/** Os 5 níveis com os nomes nos 6 idiomas e a meta de espera de cada cor. */
+export function lerEscala(params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<EscalaDaTriagem>>(comQuery(`${CLINICA}/triagem/escala`, params)),
+  )
+}
+
+/** As cores dadas ao agendamento, da mais antiga à mais recente (até 20), com quem deu e o motivo. */
+export function lerHistorico(agendamentoId: string, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<HistoricoDaTriagem>>(
+      comQuery(doAgendamento(agendamentoId, '/triagem/historico'), params),
+    ),
   )
 }
 
@@ -99,6 +143,78 @@ export function chegarComTriagem(
       comIdempotencia(chave, { method: 'POST', body: JSON.stringify(corpo) }),
     ),
   )
+}
+
+/**
+ * O profissional dá ou muda a cor de quem está na sala de espera (`versao` 0 sem triagem). A queixa
+ * nova vai junto; baixar a prioridade pede `motivo` (400 `TRIAGEM_MOTIVO_OBRIGATORIO`).
+ */
+export function classificarTriagem(
+  agendamentoId: string,
+  classificacao: ClassificacaoDaTriagem,
+  chave: string,
+  params?: ParceiroQuery,
+) {
+  return dados(
+    apiFetch<ApiEnvelope<Triagem>>(
+      comQuery(doAgendamento(agendamentoId, '/triagem/classificacao'), params),
+      comIdempotencia(chave, { method: 'PUT', body: JSON.stringify(classificacao) }),
+    ),
+  )
+}
+
+/* -------------------------------------------------------------------------------- escala */
+
+/** A chave do nome na escala (`nomes`, `nomesDaCor`) para cada idioma do portal. */
+const CHAVE_DO_NOME: Record<Locale, string> = {
+  pt: 'pt-BR',
+  en: 'en-US',
+  'en-GB': 'en-GB',
+  es: 'es-419',
+  sr: 'sr-Latn',
+  ar: 'ar',
+}
+
+/** O nome no idioma da tela; sem ele, o português (o idioma padrão da API). */
+export function nomeNaEscala(nomes: Record<string, string> | undefined, locale: string) {
+  if (!nomes) return ''
+  return nomes[CHAVE_DO_NOME[locale as Locale] ?? ''] ?? nomes['pt-BR'] ?? ''
+}
+
+/** O nível da cor (1 é o mais urgente): o da escala; sem ela, a posição na ordem das cores. */
+export function nivelDaCor(cor: CorDaTriagem, escala?: EscalaDaTriagem | null) {
+  return escala?.niveis.find((n) => n.cor === cor)?.nivel ?? CORES_DA_TRIAGEM.indexOf(cor) + 1
+}
+
+/** A cor nova baixa a prioridade (de Vermelho para Verde, por exemplo): o motivo é obrigatório. */
+export function baixaAPrioridade(
+  de: CorDaTriagem | null | undefined,
+  para: CorDaTriagem,
+  escala?: EscalaDaTriagem | null,
+) {
+  return Boolean(de) && nivelDaCor(para, escala) > nivelDaCor(de!, escala)
+}
+
+/** O motivo cabe: de 5 a 200 caracteres (code points, depois de aparar). */
+export function motivoCabe(texto: string) {
+  const n = tamanhoDaQueixa(texto)
+  return n >= MOTIVO_MIN && n <= MOTIVO_MAX
+}
+
+/**
+ * A classificação a partir do formulário: a cor, a `versao` lida, a queixa só se mudou (vazia não
+ * apaga) e o motivo só quando a prioridade baixa.
+ */
+export function classificacaoDoFormulario(
+  formulario: { cor: CorDaTriagem; queixa: string; motivo: string },
+  atual: Pick<Triagem, 'versao' | 'cor' | 'queixa'> | null,
+  escala?: EscalaDaTriagem | null,
+): ClassificacaoDaTriagem {
+  const corpo: ClassificacaoDaTriagem = { cor: formulario.cor, versao: atual?.versao ?? 0 }
+  const queixa = formulario.queixa.trim()
+  if (queixa && queixa !== (atual?.queixa ?? '')) corpo.queixa = queixa
+  if (baixaAPrioridade(atual?.cor, formulario.cor, escala)) corpo.motivo = formulario.motivo.trim()
+  return corpo
 }
 
 /* ------------------------------------------------------------------------------- regras */

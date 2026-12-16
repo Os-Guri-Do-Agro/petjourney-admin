@@ -191,3 +191,90 @@ describe('as regras da recepção', () => {
     expect(['EM_ATENDIMENTO', 'FINALIZADO', 'CANCELADO', 'FALTA'].some(triagemAberta)).toBe(false)
   })
 })
+
+/* PJ-3KJADS: a cor, a escala e o histórico. */
+describe('a cor da triagem', () => {
+  const ESCALA = {
+    niveis: [
+      { nivel: 1, cor: 'VERMELHO', nomes: { 'pt-BR': 'Imediato', 'es-419': 'Inmediato' } },
+      { nivel: 2, cor: 'LARANJA', nomes: { 'pt-BR': 'Muito urgente' } },
+      { nivel: 3, cor: 'AMARELO', nomes: {} },
+      { nivel: 4, cor: 'VERDE', nomes: {} },
+      { nivel: 5, cor: 'AZUL', nomes: {} },
+    ],
+  } as never
+
+  it('a classificação vai por PUT, com a versão e a Idempotency-Key', async () => {
+    const { classificarTriagem } = await loadService()
+    const fetchMock = responder(200, { statusCode: 200, data: { cor: 'VERMELHO', versao: 3 } })
+    await classificarTriagem('ag1', { cor: 'VERMELHO', versao: 2 }, 'k-cor', { parceiroId: 'p1' })
+    expect(ultima(fetchMock)).toEqual({
+      metodo: 'PUT',
+      caminho: '/parceiro/portal/clinica/agendamentos/ag1/triagem/classificacao?parceiroId=p1',
+      corpo: { cor: 'VERMELHO', versao: 2 },
+      chave: 'k-cor',
+    })
+  })
+
+  it('a escala e o histórico são leituras da clínica', async () => {
+    const { lerEscala, lerHistorico } = await loadService()
+    const fetchMock = responder(200, { statusCode: 200, data: { niveis: [], reavaliacoes: [] } })
+    await lerEscala({ parceiroId: 'p1' })
+    expect(ultima(fetchMock)).toMatchObject({
+      metodo: 'GET',
+      caminho: '/parceiro/portal/clinica/triagem/escala?parceiroId=p1',
+    })
+    await lerHistorico('ag1')
+    expect(ultima(fetchMock)).toMatchObject({
+      metodo: 'GET',
+      caminho: '/parceiro/portal/clinica/agendamentos/ag1/triagem/historico',
+    })
+  })
+
+  it('o nome vem da escala no idioma da tela, e sem ele em português', async () => {
+    const { nomeNaEscala } = await loadService()
+    const nomes = { 'pt-BR': 'Imediato', 'es-419': 'Inmediato', 'sr-Latn': 'Odmah' }
+    expect(nomeNaEscala(nomes, 'es')).toBe('Inmediato')
+    expect(nomeNaEscala(nomes, 'sr')).toBe('Odmah')
+    expect(nomeNaEscala(nomes, 'ar')).toBe('Imediato')
+    expect(nomeNaEscala(undefined, 'pt')).toBe('')
+  })
+
+  it('baixar a prioridade é ir para um nível maior; a primeira cor nunca baixa', async () => {
+    const { baixaAPrioridade } = await loadService()
+    expect(baixaAPrioridade('VERMELHO', 'VERDE', ESCALA)).toBe(true)
+    expect(baixaAPrioridade('VERDE', 'VERMELHO', ESCALA)).toBe(false)
+    expect(baixaAPrioridade('AMARELO', 'AMARELO', ESCALA)).toBe(false)
+    expect(baixaAPrioridade(null, 'AZUL', ESCALA)).toBe(false)
+    /* Sem a escala, vale a ordem das cores. */
+    expect(baixaAPrioridade('LARANJA', 'AZUL')).toBe(true)
+  })
+
+  it('o motivo vai de 5 a 200 caracteres', async () => {
+    const { motivoCabe } = await loadService()
+    expect(motivoCabe('   abc  ')).toBe(false)
+    expect(motivoCabe('melhorou')).toBe(true)
+    expect(motivoCabe('a'.repeat(201))).toBe(false)
+  })
+
+  it('o formulário manda a queixa só se mudou e o motivo só quando baixa', async () => {
+    const { classificacaoDoFormulario } = await loadService()
+    expect(
+      classificacaoDoFormulario({ cor: 'LARANJA', queixa: '', motivo: '' }, null, ESCALA),
+    ).toEqual({ cor: 'LARANJA', versao: 0 })
+    expect(
+      classificacaoDoFormulario(
+        { cor: 'VERDE', queixa: ' vomitando ', motivo: ' parou de vomitar ' },
+        { versao: 4, cor: 'VERMELHO', queixa: 'vomitando' },
+        ESCALA,
+      ),
+    ).toEqual({ cor: 'VERDE', versao: 4, motivo: 'parou de vomitar' })
+    expect(
+      classificacaoDoFormulario(
+        { cor: 'VERMELHO', queixa: 'convulsão', motivo: 'ignorado' },
+        { versao: 1, cor: 'AMARELO', queixa: 'vomitando' },
+        ESCALA,
+      ),
+    ).toEqual({ cor: 'VERMELHO', versao: 1, queixa: 'convulsão' })
+  })
+})

@@ -18,6 +18,8 @@ type Servico = typeof import('@/service/parceiro/triagem-service')
 const servico = vi.hoisted(() => ({
   lerTriagem: vi.fn<Servico['lerTriagem']>(),
   registrarTriagem: vi.fn<Servico['registrarTriagem']>(),
+  /* A cor mostra o nome da escala (PJ-3KJADS); aqui, a escala não chega e fica só o ponto. */
+  lerEscala: vi.fn<Servico['lerEscala']>(() => new Promise(() => {})),
 }))
 
 vi.mock('@/service/parceiro/triagem-service', async (importOriginal) => ({

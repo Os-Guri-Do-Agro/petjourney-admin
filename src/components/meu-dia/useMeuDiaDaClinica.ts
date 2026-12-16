@@ -10,8 +10,10 @@
  * Um pedido só (PJ-ME2D4S): o tipo de atendimento e quem atende vêm no item (`tipoNome`,
  * `profissionalNome`), sem pedir as listas de tipos e de profissionais.
  *
- * A tela fica aberta o dia todo: relê de 30 em 30 segundos enquanto está visível (o teto é de 600
- * leituras por hora, e a guia pede no máximo uma a cada 10 s) e ao voltar para a aba.
+ * A tela fica aberta o dia todo: relê de 15 em 15 segundos enquanto está visível e ao voltar para a
+ * aba. É a sala de espera da triagem (PJ-3KJADS): a guia pede a fila relida a cada 15 s, e não menos
+ * (o teto do Meu dia é de 600 leituras por hora; 15 s dão 240). A ordem da sala é a do servidor (a
+ * cor, depois o sinal sem cor, depois a chegada): a tela não reordena.
  */
 import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -26,6 +28,7 @@ import type {
   HorarioDoDia,
   ModeloDoMeuDia,
   PacienteDoDia,
+  TriagemDoDia,
 } from '@/features/clinico/composables/modelo-do-meu-dia'
 import { INTL_LOCALE, type Locale } from '@/i18n/locales'
 import { rotaDoModulo } from '@/navegacao/rotas-dos-modulos'
@@ -38,7 +41,7 @@ import {
   type MeuDiaDaClinica,
 } from '@/service/parceiro/painel-service'
 
-const RELER_A_CADA_MS = 30_000
+const RELER_A_CADA_MS = 15_000
 const MENOR_INTERVALO_MS = 10_000
 
 /** A ordem dos blocos na frase de falha. */
@@ -73,6 +76,20 @@ export function horarioDoItem(item: ItemDoPainel, chegadas: Map<string, string>)
   }
 }
 
+/** A triagem do item da sala de espera, como o desenho lê. */
+export function triagemDoItem(item: ItemDoPainel): TriagemDoDia {
+  return {
+    cor: item.cor ?? null,
+    sinalDeAtencao: Boolean(item.sinalDeAtencao),
+    faltaClassificar: Boolean(item.faltaClassificar),
+    faltaReavaliar: Boolean(item.faltaReavaliar),
+    queixa: item.queixa ?? null,
+    acimaDoAlvo: Boolean(item.acimaDoAlvo),
+    alvoMinutos: item.alvoMinutos ?? null,
+    cadastroRapido: Boolean(item.cadastroRapido),
+  }
+}
+
 /** A tela do assunto, se já fala com a API; senão, a alternativa que abre (a guarda barraria). */
 function seIntegrada(caminho: string, senao: RouteLocationRaw): RouteLocationRaw {
   return rotaDoModulo(caminho)?.integrada ? caminho : senao
@@ -91,6 +108,8 @@ export function useMeuDiaDaClinica() {
   const agora = ref(Date.now())
   let ultimaLeitura = 0
   let lendo = false
+  /** Pediram de novo durante uma leitura (a escrita da triagem): relê quando ela acabar. */
+  let deNovo = false
 
   function bloco(chave: string): BlocoDoPainel | undefined {
     return resposta.value?.blocos[chave]
@@ -136,16 +155,19 @@ export function useMeuDiaDaClinica() {
 
   const emConsulta = computed(() => horarios.value.filter((h) => h.status === 'em-atendimento'))
 
-  /** A recepção na ordem da chegada (a da sala de espera), com quem ainda não está na lista do dia. */
+  /**
+   * A sala de espera na ordem do servidor (a da fila da triagem), com quem ainda não está na lista do
+   * dia, e a triagem de cada um.
+   */
   const naRecepcao = computed(() => {
     const doDia = new Map(horarios.value.map((h) => [h.id, h]))
-    return itensDe('salaDeEspera').map(
-      (item) =>
-        doDia.get(item.id) ?? {
-          ...horarioDoItem({ ...item, status: 'AGUARDANDO' }, chegadas.value),
-          inicio: item.quando ?? '',
-        },
-    )
+    return itensDe('salaDeEspera').map((item) => ({
+      ...(doDia.get(item.id) ?? {
+        ...horarioDoItem({ ...item, status: 'AGUARDANDO' }, chegadas.value),
+        inicio: item.quando ?? '',
+      }),
+      triagem: triagemDoItem(item),
+    }))
   })
 
   /** O que ainda vem: marcado ou confirmado cujo fim não passou (o atrasado continua aqui). */
@@ -368,7 +390,10 @@ export function useMeuDiaDaClinica() {
   /* ---------------------------------------------------------------------------- ler */
 
   async function carregar() {
-    if (lendo) return
+    if (lendo) {
+      deNovo = true
+      return
+    }
     lendo = true
     try {
       const lido = await lerMeuDia({ escopo: escolhido.value }, parceiroQuery())
@@ -382,6 +407,10 @@ export function useMeuDiaDaClinica() {
       ultimaLeitura = Date.now()
       agora.value = Date.now()
       lendo = false
+      if (deNovo) {
+        deNovo = false
+        void carregar()
+      }
     }
   }
 
@@ -439,6 +468,7 @@ export function useMeuDiaDaClinica() {
     indicadores,
     escopo,
     falhas,
+    triagem: computed(() => (resposta.value ? { fuso: resposta.value.fuso } : null)),
     pet: (id: string) => pacientes.value.get(id) ?? null,
     alertasRelevantes: () => [],
     textoDoAlerta: () => '',

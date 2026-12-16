@@ -21351,6 +21351,46 @@
         "ler": "Could not load the triage.",
         "salvar": "Could not save the triage.",
         "alterada": "Someone else has just changed the triage. See how it looks now."
+      },
+      "cor": {
+        "dadaPor": "Colour set by {nome} at {hora}",
+        "dadaAs": "Colour set at {hora}",
+        "meta": "waiting target of {n} min",
+        "acimaDaMeta": "Over the waiting target",
+        "metaNaHora": "see straight away"
+      }
+    },
+    "fila": {
+      "botao": "Triage",
+      "botaoDe": "Triage for {pet}"
+    },
+    "gaveta": {
+      "tituloDar": "Set the colour",
+      "tituloMudar": "Change the colour",
+      "dica": "The colour orders the waiting room: the most urgent goes first. Only a member of the clinical team sets the colour.",
+      "cores": "Triage colours",
+      "agora": "Current colour",
+      "metaNaHora": "Target: see straight away",
+      "metaAte": "Target: up to {n} min",
+      "metaAConfirmar": "{meta}, to be confirmed",
+      "darACor": "Set the colour",
+      "mudarACor": "Change the colour",
+      "manterACor": "Keep the colour",
+      "motivo": "Why the priority went down",
+      "motivoDica": "Lowering the priority needs a reason. It goes to the colour history and the medical record.",
+      "motivoObrigatorio": "Write the reason, from {min} to {max} characters.",
+      "semFicha": "To set the colour, add your professional profile in the team.",
+      "abrirEquipe": "Open the team",
+      "feito": "Colour saved: {cor}.",
+      "historico": "Colour history",
+      "para": "to",
+      "baixou": "Lowered",
+      "porQuem": "{nome}, at {hora}",
+      "motivoDoItem": "Reason:",
+      "queixaDoItem": "Complaint:",
+      "erros": {
+        "historico": "Could not load the colour history.",
+        "salvar": "Could not save the colour. Try again."
       }
     }
   }

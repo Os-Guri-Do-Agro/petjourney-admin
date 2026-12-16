@@ -21351,6 +21351,46 @@
         "ler": "Trijaža nije mogla da se učita.",
         "salvar": "Trijaža nije mogla da se sačuva.",
         "alterada": "Neko drugi je upravo izmenio trijažu. Pogledajte kako sada izgleda."
+      },
+      "cor": {
+        "dadaPor": "Boju odredio/la {nome} u {hora}",
+        "dadaAs": "Boja određena u {hora}",
+        "meta": "cilj čekanja {n} min",
+        "acimaDaMeta": "Iznad cilja čekanja",
+        "metaNaHora": "primiti odmah"
+      }
+    },
+    "fila": {
+      "botao": "Trijaža",
+      "botaoDe": "Trijaža za {pet}"
+    },
+    "gaveta": {
+      "tituloDar": "Odredi boju",
+      "tituloMudar": "Promeni boju",
+      "dica": "Boja određuje red u čekaonici: najhitniji ide prvi. Boju određuje samo član kliničkog tima.",
+      "cores": "Boje trijaže",
+      "agora": "Trenutna boja",
+      "metaNaHora": "Cilj: primiti odmah",
+      "metaAte": "Cilj: do {n} min",
+      "metaAConfirmar": "{meta}, čeka potvrdu",
+      "darACor": "Odredi boju",
+      "mudarACor": "Promeni boju",
+      "manterACor": "Zadrži boju",
+      "motivo": "Zašto je prioritet snižen",
+      "motivoDica": "Za snižavanje prioriteta potreban je razlog. Ostaje u istoriji boja i u kartonu.",
+      "motivoObrigatorio": "Napišite razlog, od {min} do {max} karaktera.",
+      "semFicha": "Da biste odredili boju, unesite svoj profesionalni profil u timu.",
+      "abrirEquipe": "Otvori tim",
+      "feito": "Boja sačuvana: {cor}.",
+      "historico": "Istorija boja",
+      "para": "u",
+      "baixou": "Sniženo",
+      "porQuem": "{nome}, u {hora}",
+      "motivoDoItem": "Razlog:",
+      "queixaDoItem": "Tegoba:",
+      "erros": {
+        "historico": "Istoriju boja nije moguće učitati.",
+        "salvar": "Boju nije moguće sačuvati. Pokušajte ponovo."
       }
     }
   }

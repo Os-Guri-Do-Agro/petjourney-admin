@@ -13,6 +13,10 @@
  * sombra nem degradê; destaque na cor do perfil com texto branco; marinho só como tinta; cor em
  * véu; atenção é marinho sobre cinza frio, nunca pêssego; Readex, peso máximo 700, título 26,
  * seção 17, linha 15,5. Os tokens moram em `components/layout/moldura-app.css`.
+ *
+ * A sala de espera é a da triagem (PJ-3KJADS): quem espera vem na ordem do servidor (a cor, depois o
+ * sinal sem cor, depois a chegada), com a cor, os selos "falta triar" e "falta reavaliar", a queixa e
+ * a espera acima da meta em destaque. O botão "Triagem" abre a gaveta da cor; cada escrita relê.
  */
 import { PhInfo, PhWarning, PhWarningOctagon } from '@phosphor-icons/vue'
 import Button from 'primevue/button'
@@ -23,6 +27,8 @@ import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 
 import { useAtalhosDoDia } from '@/components/meu-dia/atalhos-do-dia'
+import CorDaTriagem from '@/components/triagem/CorDaTriagem.vue'
+import TriagemGaveta from '@/components/triagem/TriagemGaveta.vue'
 import UiPagina from '@/components/ui/UiPagina.vue'
 import type { PassoDoGuia } from '@/components/ui/UiPassos.vue'
 import UiVazioIlustrado from '@/components/ui/UiVazioIlustrado.vue'
@@ -287,6 +293,22 @@ function acaoDe(item: HorarioDoDia) {
 
 const ICONE_DO_TOM = { risco: PhWarningOctagon, atencao: PhWarning, neutro: PhInfo }
 
+/* ------------------------------------------------------------------------------ a triagem */
+
+/** Quem está com a gaveta da triagem aberta (fica o mesmo enquanto o Meu dia relê). */
+const naTriagem = ref<{ id: string; nome: string } | null>(null)
+const gavetaDaTriagem = ref(false)
+
+function abrirTriagem(item: HorarioDoDia) {
+  naTriagem.value = { id: item.id, nome: props.dia.pet(item.petId)?.nome ?? '' }
+  gavetaDaTriagem.value = true
+}
+
+/** A triagem que vale mostrar: só de quem está na sala de espera. */
+function triagemDe(item: HorarioDoDia) {
+  return item.status === 'aguardando' ? (item.triagem ?? null) : null
+}
+
 /** "Minha agenda" ou "Clínica" (só na clínica de verdade, e só para quem tem ficha). */
 const opcoesDeEscopo = computed(() => [
   { valor: 'PROFISSIONAL', rotulo: t('clinico.meuDia.escopo.minha') },
@@ -432,6 +454,44 @@ const opcoesDeEscopo = computed(() => [
                   <span>{{ dia.linhaCurtaDoAtendimento(atual) }}</span>
                 </p>
 
+                <!-- A triagem de quem espera: a cor (ou o que falta) e a queixa, numa linha cada. -->
+                <template v-if="triagemDe(atual)">
+                  <p
+                    v-if="
+                      triagemDe(atual)!.cor ||
+                      triagemDe(atual)!.faltaClassificar ||
+                      triagemDe(atual)!.faltaReavaliar ||
+                      triagemDe(atual)!.acimaDoAlvo
+                    "
+                    class="cartao__triagem"
+                  >
+                    <CorDaTriagem
+                      v-if="triagemDe(atual)!.cor"
+                      :cor="triagemDe(atual)!.cor!"
+                      completo
+                    />
+                    <span
+                      v-if="triagemDe(atual)!.faltaClassificar"
+                      class="ui-selo ui-selo--atencao"
+                    >
+                      <i class="ph ph-siren" aria-hidden="true" />
+                      {{ t('triagem.horario.faltaTriar') }}
+                    </span>
+                    <span v-if="triagemDe(atual)!.faltaReavaliar" class="ui-selo ui-selo--atencao">
+                      <i class="ph ph-arrow-counter-clockwise" aria-hidden="true" />
+                      {{ t('triagem.horario.faltaReavaliar') }}
+                    </span>
+                    <span v-if="triagemDe(atual)!.acimaDoAlvo" class="ui-selo ui-selo--atencao">
+                      <i class="ph ph-hourglass-high" aria-hidden="true" />
+                      {{ t('triagem.horario.cor.acimaDaMeta') }}
+                    </span>
+                  </p>
+                  <p v-if="triagemDe(atual)!.queixa" class="cartao__fato">
+                    <i class="ph ph-chat-text" aria-hidden="true" />
+                    <span>{{ triagemDe(atual)!.queixa }}</span>
+                  </p>
+                </template>
+
                 <!-- O alerta em selo pastel: é a única coisa do cartão que não pode sumir. -->
                 <ul
                   v-if="dia.alertasRelevantes(dia.pet(atual.petId)).length"
@@ -456,6 +516,19 @@ const opcoesDeEscopo = computed(() => [
                     :label="acaoCurtaDe(atual)"
                     :aria-label="acaoDe(atual)"
                     @click="dia.abrirProntuario(atual)"
+                  />
+                  <Button
+                    v-if="dia.triagem && atual.status === 'aguardando'"
+                    type="button"
+                    severity="secondary"
+                    class="cartao__triagem-botao"
+                    icon="ph ph-traffic-signal"
+                    :label="t('triagem.fila.botao')"
+                    :aria-label="
+                      t('triagem.fila.botaoDe', { pet: dia.pet(atual.petId)?.nome ?? '' })
+                    "
+                    data-abrir-triagem
+                    @click="abrirTriagem(atual)"
                   />
                   <RouterLink class="cartao__secundario" :to="dia.rotaDoResumo(atual)">
                     <i class="ph ph-notepad" aria-hidden="true" />
@@ -552,212 +625,272 @@ const opcoesDeEscopo = computed(() => [
       </div>
     </template>
 
-    <div class="corpo">
-      <!-- A fila: recepção e depois horários, de ponta a ponta, sem caixa. -->
-      <section class="secao" aria-labelledby="foco-fila">
-        <header class="secao__cabeca">
-          <h2 id="foco-fila">{{ t('clinico.meuDia.fila') }}</h2>
-          <span v-if="fila.length" class="contagem">{{ fila.length }}</span>
-          <RouterLink class="secao__acao" to="/clinica/agenda">
-            {{ t('clinico.fila.aceite.verNaAgenda') }}
-            <i class="ph ph-caret-right" aria-hidden="true" />
-          </RouterLink>
-        </header>
+    <!--
+      A largura que decide uma ou duas colunas é a do corpo, não a da janela: com a gaveta da triagem
+      aberta, a página encolhe e a fila não pode ficar espremida embaixo do painel.
+    -->
+    <div class="corpo-largura">
+      <div class="corpo" :class="{ 'corpo--com-gaveta': gavetaDaTriagem }">
+        <!-- A fila: recepção e depois horários, de ponta a ponta, sem caixa. -->
+        <section class="secao" aria-labelledby="foco-fila">
+          <header class="secao__cabeca">
+            <h2 id="foco-fila">{{ t('clinico.meuDia.fila') }}</h2>
+            <span v-if="fila.length" class="contagem">{{ fila.length }}</span>
+            <RouterLink class="secao__acao" to="/clinica/agenda">
+              {{ t('clinico.fila.aceite.verNaAgenda') }}
+              <i class="ph ph-caret-right" aria-hidden="true" />
+            </RouterLink>
+          </header>
 
-        <ul v-if="fila.length" class="lista">
-          <li
-            v-for="{ item, estado } in filaVisivel"
-            :key="item.id"
-            class="linha"
-            :class="`linha--${estado}`"
-          >
-            <RouterLink
-              class="linha__toque"
-              :to="estado === 'espera' ? dia.rotaDoProntuario(item) : dia.focoNaAgenda(item.id)"
+          <ul v-if="fila.length" class="lista">
+            <li
+              v-for="{ item, estado } in filaVisivel"
+              :key="item.id"
+              class="linha"
+              :class="`linha--${estado}`"
             >
-              <PetAvatar
-                :nome="dia.pet(item.petId)?.nome ?? ''"
-                :iniciais="dia.pet(item.petId)?.iniciais ?? ''"
-                :especie="dia.pet(item.petId)?.especie ?? null"
-                :foto-url="dia.pet(item.petId)?.fotoUrl ?? ''"
-                tamanho="md"
-              />
-              <span class="linha__texto">
-                <span class="linha__nome">
-                  <strong>{{ dia.pet(item.petId)?.nome }}</strong>
-                  <span
-                    v-for="selo in alertasDe(item).selos"
-                    :key="selo.id"
-                    class="selo-alerta"
-                    :class="`selo-alerta--${selo.severidade}`"
-                    :title="selo.texto"
-                    aria-hidden="true"
-                  >
-                    <i class="ph ph-warning" />
-                    {{ selo.rotulo }}
+              <RouterLink
+                class="linha__toque"
+                :to="estado === 'espera' ? dia.rotaDoProntuario(item) : dia.focoNaAgenda(item.id)"
+              >
+                <PetAvatar
+                  :nome="dia.pet(item.petId)?.nome ?? ''"
+                  :iniciais="dia.pet(item.petId)?.iniciais ?? ''"
+                  :especie="dia.pet(item.petId)?.especie ?? null"
+                  :foto-url="dia.pet(item.petId)?.fotoUrl ?? ''"
+                  tamanho="md"
+                />
+                <span class="linha__texto">
+                  <span class="linha__nome">
+                    <strong>{{ dia.pet(item.petId)?.nome }}</strong>
+                    <span
+                      v-for="selo in alertasDe(item).selos"
+                      :key="selo.id"
+                      class="selo-alerta"
+                      :class="`selo-alerta--${selo.severidade}`"
+                      :title="selo.texto"
+                      aria-hidden="true"
+                    >
+                      <i class="ph ph-warning" />
+                      {{ selo.rotulo }}
+                    </span>
+                    <span
+                      v-if="alertasDe(item).resto"
+                      class="selo-alerta selo-alerta--resto"
+                      :title="alertasDe(item).completo"
+                      aria-hidden="true"
+                    >
+                      +{{ alertasDe(item).resto }}
+                    </span>
+                    <span v-if="alertasDe(item).completo" class="so-leitor">{{
+                      alertasDe(item).completo
+                    }}</span>
+                    <template v-if="triagemDe(item)">
+                      <CorDaTriagem v-if="triagemDe(item)!.cor" :cor="triagemDe(item)!.cor!" />
+                      <span
+                        v-if="triagemDe(item)!.faltaClassificar"
+                        class="ui-selo ui-selo--atencao"
+                      >
+                        <i class="ph ph-siren" aria-hidden="true" />
+                        {{ t('triagem.horario.faltaTriar') }}
+                      </span>
+                      <span v-if="triagemDe(item)!.faltaReavaliar" class="ui-selo ui-selo--atencao">
+                        <i class="ph ph-arrow-counter-clockwise" aria-hidden="true" />
+                        {{ t('triagem.horario.faltaReavaliar') }}
+                      </span>
+                    </template>
                   </span>
-                  <span
-                    v-if="alertasDe(item).resto"
-                    class="selo-alerta selo-alerta--resto"
-                    :title="alertasDe(item).completo"
-                    aria-hidden="true"
-                  >
-                    +{{ alertasDe(item).resto }}
+                  <span>{{ dia.linhaDoAtendimento(item) }}</span>
+                  <span v-if="triagemDe(item)?.queixa" class="linha__queixa">
+                    <i class="ph ph-chat-text" aria-hidden="true" />
+                    {{ triagemDe(item)!.queixa }}
                   </span>
-                  <span v-if="alertasDe(item).completo" class="so-leitor">{{
-                    alertasDe(item).completo
-                  }}</span>
                 </span>
-                <span>{{ dia.linhaDoAtendimento(item) }}</span>
-              </span>
 
-              <span v-if="estado === 'espera'" class="pilula-fria">
-                {{ tempoDesde(item.chegadaEm, 'espera') }}
-              </span>
-              <!-- A hora no quadradinho em véu, como a lista de consultas da home do app. -->
-              <span v-else class="linha__hora" :title="formato.status(item.status)">
-                {{ horaDoHorario(item.inicio) }}
-                <i
-                  v-if="item.status === 'confirmado'"
-                  class="ph ph-check"
-                  :aria-label="formato.status(item.status)"
+                <span
+                  v-if="estado === 'espera'"
+                  class="pilula-fria"
+                  :class="{ 'pilula-fria--acima': triagemDe(item)?.acimaDoAlvo }"
+                  :title="
+                    triagemDe(item)?.acimaDoAlvo ? t('triagem.horario.cor.acimaDaMeta') : undefined
+                  "
+                >
+                  <i
+                    v-if="triagemDe(item)?.acimaDoAlvo"
+                    class="ph ph-hourglass-high"
+                    :aria-label="t('triagem.horario.cor.acimaDaMeta')"
+                    role="img"
+                  />
+                  {{ tempoDesde(item.chegadaEm, 'espera') }}
+                </span>
+                <!-- A hora no quadradinho em véu, como a lista de consultas da home do app. -->
+                <span v-else class="linha__hora" :title="formato.status(item.status)">
+                  {{ horaDoHorario(item.inicio) }}
+                  <i
+                    v-if="item.status === 'confirmado'"
+                    class="ph ph-check"
+                    :aria-label="formato.status(item.status)"
+                  />
+                </span>
+              </RouterLink>
+
+              <span v-if="estado === 'espera'" class="linha__acoes">
+                <Button
+                  v-if="dia.triagem"
+                  type="button"
+                  size="small"
+                  severity="secondary"
+                  outlined
+                  class="linha__triagem"
+                  icon="ph ph-traffic-signal"
+                  :label="t('triagem.fila.botao')"
+                  :aria-label="t('triagem.fila.botaoDe', { pet: dia.pet(item.petId)?.nome ?? '' })"
+                  data-abrir-triagem
+                  @click="abrirTriagem(item)"
+                />
+                <Button
+                  type="button"
+                  size="small"
+                  severity="secondary"
+                  class="linha__chamar"
+                  icon="ph ph-door-open"
+                  :label="t('clinico.hoje.chamar')"
+                  @click="dia.abrirProntuario(item)"
                 />
               </span>
-            </RouterLink>
-
-            <Button
-              v-if="estado === 'espera'"
-              type="button"
-              size="small"
-              severity="secondary"
-              class="linha__chamar"
-              icon="ph ph-door-open"
-              :label="t('clinico.hoje.chamar')"
-              @click="dia.abrirProntuario(item)"
-            />
-          </li>
-        </ul>
-        <UiVazioIlustrado
-          v-else
-          icone="ph ph-users-three"
-          :titulo="t('clinico.meuDia.vazio.filaTitulo')"
-          :texto="t('clinico.meuDia.vazio.filaTexto')"
-          :guia-titulo="t('clinico.meuDia.vazio.guiaTitulo')"
-          :passos="passosDaFila"
-        />
-
-        <Button
-          v-if="filaEscondida > 0"
-          type="button"
-          class="mais"
-          text
-          :icon="filaAberta ? 'ph ph-caret-up' : 'ph ph-caret-down'"
-          :label="
-            filaAberta
-              ? t('clinico.meuDia.pauta.mostrarMenos')
-              : t('clinico.meuDia.pauta.mostrarMais', { total: filaEscondida })
-          "
-          :aria-expanded="filaAberta"
-          @click="filaAberta = !filaAberta"
-        />
-      </section>
-
-      <!-- O que pede ação: um painel em véu, o único bloco com fundo da tela. -->
-      <aside class="secao lado" aria-labelledby="foco-pendencias">
-        <header class="secao__cabeca">
-          <h2 id="foco-pendencias">{{ t('inicio.pauta.titulo') }}</h2>
-          <span v-if="dia.linhasDaPauta.length" class="contagem">
-            {{ dia.linhasDaPauta.length }}
-          </span>
-        </header>
-
-        <div class="painel">
-          <!-- Bloco que passou do tempo de leitura: só ele falta, o resto da tela vale. -->
-          <p v-if="dia.falhas?.length" class="falhou" role="status">
-            <i class="ph ph-cloud-slash" aria-hidden="true" />
-            <span>{{ t('clinico.meuDia.falhou', { blocos: dia.falhas.join(', ') }) }}</span>
-            <Button
-              type="button"
-              size="small"
-              severity="secondary"
-              outlined
-              :label="t('clinico.meuDia.tentarDeNovo')"
-              @click="dia.carregar"
-            />
-          </p>
-          <ul v-if="dia.linhasDaPauta.length" class="lista">
-            <li v-for="linha in pendenciasVisiveis" :key="linha.id" class="linha">
-              <RouterLink class="linha__toque" :to="linha.to">
-                <span class="icone-veu" :class="`icone-veu--${linha.tom}`" aria-hidden="true">
-                  <component :is="ICONE_DO_TOM[linha.tom]" :size="22" weight="duotone" />
-                </span>
-                <span class="linha__texto">
-                  <strong>
-                    <span class="so-leitor">{{ t(`inicio.pauta.gravidade.${linha.tom}`) }}:</span>
-                    {{ linha.frase }}
-                  </strong>
-                  <span class="linha__duas">
-                    {{ [linha.detalhe, linha.onde].filter(Boolean).join(' · ') }}
-                  </span>
-                </span>
-                <i class="ph ph-caret-right linha__seta" aria-hidden="true" />
-              </RouterLink>
             </li>
           </ul>
-          <p v-else class="calmo">
-            <span class="icone-veu icone-veu--ok" aria-hidden="true">
-              <i class="ph ph-check-circle" />
-            </span>
-            <span class="linha__texto">
-              <strong>{{ t('clinico.meuDia.vazio.pautaTitulo') }}</strong>
-              <span class="linha__duas">{{ t('clinico.meuDia.vazio.pautaTexto') }}</span>
-            </span>
-          </p>
+          <UiVazioIlustrado
+            v-else
+            icone="ph ph-users-three"
+            :titulo="t('clinico.meuDia.vazio.filaTitulo')"
+            :texto="t('clinico.meuDia.vazio.filaTexto')"
+            :guia-titulo="t('clinico.meuDia.vazio.guiaTitulo')"
+            :passos="passosDaFila"
+          />
 
           <Button
-            v-if="pendenciasEscondidas > 0"
+            v-if="filaEscondida > 0"
             type="button"
             class="mais"
             text
-            :icon="pendenciasAbertas ? 'ph ph-caret-up' : 'ph ph-caret-down'"
+            :icon="filaAberta ? 'ph ph-caret-up' : 'ph ph-caret-down'"
             :label="
-              pendenciasAbertas
+              filaAberta
                 ? t('clinico.meuDia.pauta.mostrarMenos')
-                : t('clinico.meuDia.pauta.mostrarMais', { total: pendenciasEscondidas })
+                : t('clinico.meuDia.pauta.mostrarMais', { total: filaEscondida })
             "
-            :aria-expanded="pendenciasAbertas"
-            @click="pendenciasAbertas = !pendenciasAbertas"
+            :aria-expanded="filaAberta"
+            @click="filaAberta = !filaAberta"
           />
-        </div>
-
-        <!-- Com ninguém na fila, o que dá para adiantar enquanto o dia está calmo. -->
-        <section
-          v-if="!fila.length && atalhos.length"
-          class="adiantar"
-          aria-labelledby="foco-adiantar"
-        >
-          <h3 id="foco-adiantar" class="adiantar__titulo">
-            {{ t('clinico.meuDia.vazio.adiantar.titulo') }}
-          </h3>
-          <ul class="lista painel">
-            <li v-for="atalho in atalhos" :key="atalho.id" class="linha">
-              <RouterLink class="linha__toque" :to="atalho.to">
-                <span class="icone-veu" aria-hidden="true"><i :class="atalho.icone" /></span>
-                <span class="linha__texto">
-                  <strong>{{ atalho.rotulo }}</strong>
-                  <span class="linha__duas">{{ atalho.dica }}</span>
-                </span>
-                <i class="ph ph-caret-right linha__seta" aria-hidden="true" />
-              </RouterLink>
-            </li>
-          </ul>
         </section>
-      </aside>
+
+        <!-- O que pede ação: um painel em véu, o único bloco com fundo da tela. -->
+        <aside class="secao lado" aria-labelledby="foco-pendencias">
+          <header class="secao__cabeca">
+            <h2 id="foco-pendencias">{{ t('inicio.pauta.titulo') }}</h2>
+            <span v-if="dia.linhasDaPauta.length" class="contagem">
+              {{ dia.linhasDaPauta.length }}
+            </span>
+          </header>
+
+          <div class="painel">
+            <!-- Bloco que passou do tempo de leitura: só ele falta, o resto da tela vale. -->
+            <p v-if="dia.falhas?.length" class="falhou" role="status">
+              <i class="ph ph-cloud-slash" aria-hidden="true" />
+              <span>{{ t('clinico.meuDia.falhou', { blocos: dia.falhas.join(', ') }) }}</span>
+              <Button
+                type="button"
+                size="small"
+                severity="secondary"
+                outlined
+                :label="t('clinico.meuDia.tentarDeNovo')"
+                @click="dia.carregar"
+              />
+            </p>
+            <ul v-if="dia.linhasDaPauta.length" class="lista">
+              <li v-for="linha in pendenciasVisiveis" :key="linha.id" class="linha">
+                <RouterLink class="linha__toque" :to="linha.to">
+                  <span class="icone-veu" :class="`icone-veu--${linha.tom}`" aria-hidden="true">
+                    <component :is="ICONE_DO_TOM[linha.tom]" :size="22" weight="duotone" />
+                  </span>
+                  <span class="linha__texto">
+                    <strong>
+                      <span class="so-leitor">{{ t(`inicio.pauta.gravidade.${linha.tom}`) }}:</span>
+                      {{ linha.frase }}
+                    </strong>
+                    <span class="linha__duas">
+                      {{ [linha.detalhe, linha.onde].filter(Boolean).join(' · ') }}
+                    </span>
+                  </span>
+                  <i class="ph ph-caret-right linha__seta" aria-hidden="true" />
+                </RouterLink>
+              </li>
+            </ul>
+            <p v-else class="calmo">
+              <span class="icone-veu icone-veu--ok" aria-hidden="true">
+                <i class="ph ph-check-circle" />
+              </span>
+              <span class="linha__texto">
+                <strong>{{ t('clinico.meuDia.vazio.pautaTitulo') }}</strong>
+                <span class="linha__duas">{{ t('clinico.meuDia.vazio.pautaTexto') }}</span>
+              </span>
+            </p>
+
+            <Button
+              v-if="pendenciasEscondidas > 0"
+              type="button"
+              class="mais"
+              text
+              :icon="pendenciasAbertas ? 'ph ph-caret-up' : 'ph ph-caret-down'"
+              :label="
+                pendenciasAbertas
+                  ? t('clinico.meuDia.pauta.mostrarMenos')
+                  : t('clinico.meuDia.pauta.mostrarMais', { total: pendenciasEscondidas })
+              "
+              :aria-expanded="pendenciasAbertas"
+              @click="pendenciasAbertas = !pendenciasAbertas"
+            />
+          </div>
+
+          <!-- Com ninguém na fila, o que dá para adiantar enquanto o dia está calmo. -->
+          <section
+            v-if="!fila.length && atalhos.length"
+            class="adiantar"
+            aria-labelledby="foco-adiantar"
+          >
+            <h3 id="foco-adiantar" class="adiantar__titulo">
+              {{ t('clinico.meuDia.vazio.adiantar.titulo') }}
+            </h3>
+            <ul class="lista painel">
+              <li v-for="atalho in atalhos" :key="atalho.id" class="linha">
+                <RouterLink class="linha__toque" :to="atalho.to">
+                  <span class="icone-veu" aria-hidden="true"><i :class="atalho.icone" /></span>
+                  <span class="linha__texto">
+                    <strong>{{ atalho.rotulo }}</strong>
+                    <span class="linha__duas">{{ atalho.dica }}</span>
+                  </span>
+                  <i class="ph ph-caret-right linha__seta" aria-hidden="true" />
+                </RouterLink>
+              </li>
+            </ul>
+          </section>
+        </aside>
+      </div>
     </div>
 
     <template #sempre>
       <slot name="sempre" />
     </template>
+
+    <TriagemGaveta
+      v-if="dia.triagem"
+      v-model:visible="gavetaDaTriagem"
+      :agendamento-id="naTriagem?.id ?? null"
+      :nome="naTriagem?.nome ?? ''"
+      :fuso="dia.triagem.fuso"
+      @mudou="dia.carregar"
+    />
   </UiPagina>
 </template>
 
@@ -1363,6 +1496,11 @@ const opcoesDeEscopo = computed(() => [
 
 /* -------------------------------------------------------------------------------- corpo */
 
+.corpo-largura {
+  container-type: inline-size;
+  container-name: corpo;
+}
+
 .corpo {
   display: grid;
   align-items: start;
@@ -1443,6 +1581,7 @@ const opcoesDeEscopo = computed(() => [
 .linha {
   position: relative;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
 }
 
@@ -1465,7 +1604,7 @@ const opcoesDeEscopo = computed(() => [
   display: flex;
   min-width: 0;
   min-height: 64px;
-  flex: 1;
+  flex: 1 1 22rem;
   align-items: center;
   gap: 14px;
   padding: 12px 0;
@@ -1606,6 +1745,53 @@ const opcoesDeEscopo = computed(() => [
   margin-inline-start: 12px;
 }
 
+/* Os botões de quem espera. Sem largura para tudo numa linha, descem e ficam no fim. */
+.linha__acoes {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+  padding-block: 6px;
+  padding-inline-start: 12px;
+}
+
+.linha__acoes .linha__chamar {
+  margin-inline-start: 0;
+}
+
+/* A queixa de quem espera: uma linha, que corta antes de quebrar. */
+.linha__texto > .linha__queixa {
+  color: var(--app-tinta);
+}
+
+.linha__queixa i {
+  margin-inline-end: 4px;
+  color: var(--app-texto-2);
+  vertical-align: -2px;
+}
+
+/* A espera passou da meta da cor: a pílula ganha o tom de atenção e o ampulheta (só alerta). */
+.pilula-fria--acima {
+  gap: 6px;
+  background: var(--atencao-fundo);
+  color: var(--atencao-tinta);
+}
+
+.cartao__triagem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+.app-pj .cartao__triagem-botao {
+  min-height: 48px;
+  padding-inline: 18px;
+  font-size: 15px;
+}
+
 .mais {
   justify-self: start;
 }
@@ -1708,7 +1894,8 @@ const opcoesDeEscopo = computed(() => [
   }
 }
 
-@media (max-width: 1180px) {
+/* Uns 840 px de corpo: o que sobra de uma janela de 1180 px com a barra aberta. */
+@container corpo (max-width: 840px) {
   .corpo {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1716,6 +1903,11 @@ const opcoesDeEscopo = computed(() => [
   .lado {
     position: static;
     order: -1;
+  }
+
+  /* Com a gaveta da triagem aberta, a fila fica em cima: é nela que a cor muda a ordem. */
+  .corpo--com-gaveta .lado {
+    order: 0;
   }
 }
 </style>

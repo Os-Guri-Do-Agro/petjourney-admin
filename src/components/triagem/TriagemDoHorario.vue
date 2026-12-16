@@ -12,6 +12,9 @@
  *
  * O sinal só sobe: não há como desligá-lo. Com cor, a queixa é só leitura para a recepção (o
  * profissional muda junto com a cor nova). Banho e tosa não tem triagem: a seção não aparece.
+ *
+ * A cor (PJ-3KJADS) aparece no cabeçalho, com quem deu e a meta de espera. Na gaveta da triagem do
+ * Meu dia, quem dá a cor escreve a queixa no formulário da cor (`semQueixa`).
  * Toda escrita leva `Idempotency-Key`; o erro decide pelo `codigo`.
  */
 import Button from 'primevue/button'
@@ -21,6 +24,7 @@ import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { horaNoFuso } from '@/components/agendamentos/leitura-da-agenda'
+import CorDaTriagem from '@/components/triagem/CorDaTriagem.vue'
 import { useAgora } from '@/composables/useAgora'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import { criarChaveadorDeIdempotencia } from '@/service/idempotencia'
@@ -49,11 +53,15 @@ const props = defineProps<{
   podeEscrever: boolean
   /** Banho e tosa não tem triagem. */
   banho?: boolean
+  /** Sem o campo da queixa: quem dá a cor escreve a queixa junto com ela. */
+  semQueixa?: boolean
 }>()
 
 const emit = defineEmits<{
   /** Gravou: quem mostra a fila relê. */
   mudou: [triagem: Triagem]
+  /** Toda triagem que chega à seção (lida ou gravada): quem está em volta acompanha a versão. */
+  lida: [triagem: Triagem]
   /** A situação do horário mudou no servidor (o atendimento começou): quem mostra relê. */
   alterado: [mensagem: string]
 }>()
@@ -101,6 +109,7 @@ function preencher(lida: Triagem | null) {
   rascunho.queixa = lida?.queixa ?? ''
   rascunho.sinal = Boolean(lida?.sinalDeAtencao)
   proximaDoErro.value = null
+  if (lida) emit('lida', lida)
 }
 
 async function carregar() {
@@ -176,7 +185,14 @@ function paraAChegada(): TriagemNaChegada | null | false {
   return triagemParaAChegada(rascunho, triagem.value)
 }
 
-defineExpose({ paraAChegada, reler: carregar })
+/** A triagem que outra escrita da gaveta devolveu (a cor): mostra sem ler de novo. */
+function mostrar(gravada: Triagem) {
+  erro.value = ''
+  feito.value = ''
+  preencher(gravada)
+}
+
+defineExpose({ paraAChegada, reler: carregar, mostrar })
 
 /* -------------------------------------------------------------------------------- gravar */
 
@@ -265,6 +281,31 @@ function chamarDeNovo() {
 }
 
 const idDaQueixa = computed(() => `triagem-queixa-${props.agendamentoId}`)
+
+/** "Dada por Dra. Helena às 10:42 · meta de espera de 30 min". */
+const linhaDaCor = computed(() => {
+  const lida = triagem.value
+  if (!lida?.cor) return ''
+  const partes: string[] = []
+  if (lida.classificadaEm) {
+    partes.push(
+      lida.classificadaPorProfissionalNome
+        ? t('triagem.horario.cor.dadaPor', {
+            nome: lida.classificadaPorProfissionalNome,
+            hora: hora(lida.classificadaEm),
+          })
+        : t('triagem.horario.cor.dadaAs', { hora: hora(lida.classificadaEm) }),
+    )
+  }
+  if (lida.alvoMinutos !== null && naSala.value) {
+    partes.push(
+      lida.alvoMinutos === 0
+        ? t('triagem.horario.cor.metaNaHora')
+        : t('triagem.horario.cor.meta', { n: lida.alvoMinutos }),
+    )
+  }
+  return partes.join(' · ')
+})
 </script>
 
 <template>
@@ -273,7 +314,11 @@ const idDaQueixa = computed(() => `triagem-queixa-${props.agendamentoId}`)
       <span class="eg__rotulo">
         {{ antesDaChegada ? t('triagem.horario.tituloNaChegada') : t('triagem.horario.titulo') }}
       </span>
-      <span v-if="triagem?.faltaClassificar || triagem?.faltaReavaliar" class="tri__selos">
+      <span
+        v-if="triagem?.cor || triagem?.faltaClassificar || triagem?.faltaReavaliar"
+        class="tri__selos"
+      >
+        <CorDaTriagem v-if="triagem?.cor" :cor="triagem.cor" completo />
         <span v-if="triagem?.faltaClassificar" class="ui-selo ui-selo--atencao">
           <i class="ph ph-siren" aria-hidden="true" />
           {{ t('triagem.horario.faltaTriar') }}
@@ -285,6 +330,14 @@ const idDaQueixa = computed(() => `triagem-queixa-${props.agendamentoId}`)
       </span>
     </header>
 
+    <p v-if="linhaDaCor || (naSala && triagem?.acimaDoAlvo)" class="tri__cor">
+      <span v-if="linhaDaCor">{{ linhaDaCor }}</span>
+      <span v-if="naSala && triagem?.acimaDoAlvo" class="ui-selo ui-selo--atencao">
+        <i class="ph ph-hourglass-high" aria-hidden="true" />
+        {{ t('triagem.horario.cor.acimaDaMeta') }}
+      </span>
+    </p>
+
     <p v-if="erroDeLeitura" class="eg__erro" role="alert">
       <i class="ph ph-warning-circle" aria-hidden="true" />
       <span>{{ erroDeLeitura }}</span>
@@ -294,7 +347,7 @@ const idDaQueixa = computed(() => `triagem-queixa-${props.agendamentoId}`)
       <p v-if="antesDaChegada" class="eg__dica">{{ t('triagem.horario.dicaNaChegada') }}</p>
 
       <!-- A queixa: editável até a cor; com cor, só leitura para a recepção. -->
-      <div class="eg__secao">
+      <div v-if="!semQueixa" class="eg__secao">
         <label class="tri__rotulo" :for="idDaQueixa">
           {{ t('triagem.horario.queixa') }}
           <span v-if="queixaEditavel" class="eg__opcional">{{ t('cadastro.opcional') }}</span>
@@ -464,6 +517,16 @@ const idDaQueixa = computed(() => `triagem-queixa-${props.agendamentoId}`)
   display: inline-flex;
   flex-wrap: wrap;
   gap: 6px;
+}
+
+.tri__cor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 0;
+  color: var(--tinta-2);
+  font-size: 12.5px;
 }
 
 .tri__rotulo {
