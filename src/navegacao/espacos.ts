@@ -358,14 +358,14 @@ const RECEITA_DO_HOTEL: ReceitaDeDestino[] = [
     icone: 'ph ph-sun-horizon',
     secao: 'dia',
     /*
-     * Os hóspedes primeiro (teste do Luís, 10/12/2026): é quem está na casa, e o menu "Hoje" cai
-     * neles. A rotina vem em seguida; o painel por último, porque ainda é um protótipo com dados
-     * locais (fora do menu enquanto não ligar na API: rotas-dos-modulos.ts).
+     * O painel do dia primeiro (pedido do Luís, 16/12/2026): quem chega, quem está e quem sai hoje
+     * é o que o balcão abre de manhã, e o menu "Hoje" cai nele. Depois a rotina e os hóspedes. Até
+     * 10/12 os hóspedes vinham primeiro, porque o painel ainda era protótipo; ligou na API depois.
      */
     abas: [
-      { rota: '/hotel/hospedes', chave: 'espacos.abas.hospedes' },
-      { rota: '/hotel/rotina', chave: 'espacos.abas.rotina' },
       { rota: '/hotel/painel', chave: 'espacos.abas.painel' },
+      { rota: '/hotel/rotina', chave: 'espacos.abas.rotina' },
+      { rota: '/hotel/hospedes', chave: 'espacos.abas.hospedes' },
     ],
     prefixos: ['/hotel/hospedagem/'],
   },

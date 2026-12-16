@@ -171,7 +171,7 @@ describe('montarEspacos', () => {
     expect(reservas.to).toBe('/hotel/reservas')
   })
 
-  it('abre o Hoje do hotel nos hóspedes, com a rotina e o painel depois (10/12/2026)', () => {
+  it('abre o Hoje do hotel no painel do dia, com a rotina e os hóspedes depois (16/12/2026)', () => {
     const doHoje = (rotas: string[]) =>
       montarEspacos(
         [
@@ -185,18 +185,18 @@ describe('montarEspacos', () => {
         t,
       )[0]!.destinos.find((destino) => destino.id === 'hoje')!
 
-    const comPainel = doHoje(['/hotel/painel', '/hotel/rotina', '/hotel/hospedes'])
+    const comPainel = doHoje(['/hotel/hospedes', '/hotel/rotina', '/hotel/painel'])
     expect(comPainel.abas.map((aba) => aba.to)).toEqual([
-      '/hotel/hospedes',
-      '/hotel/rotina',
       '/hotel/painel',
+      '/hotel/rotina',
+      '/hotel/hospedes',
     ])
-    expect(comPainel.to).toBe('/hotel/hospedes')
+    expect(comPainel.to).toBe('/hotel/painel')
 
-    /* O painel ainda é protótipo e fica fora do menu: o Hoje abre nos hóspedes do mesmo jeito. */
-    const semPainel = doHoje(['/hotel/rotina', '/hotel/hospedes'])
-    expect(semPainel.abas.map((aba) => aba.to)).toEqual(['/hotel/hospedes', '/hotel/rotina'])
-    expect(semPainel.to).toBe('/hotel/hospedes')
+    /* Sem o painel no menu (a área desligada nas escolhas), o Hoje abre na rotina. */
+    const semPainel = doHoje(['/hotel/hospedes', '/hotel/rotina'])
+    expect(semPainel.abas.map((aba) => aba.to)).toEqual(['/hotel/rotina', '/hotel/hospedes'])
+    expect(semPainel.to).toBe('/hotel/rotina')
   })
 
   it('deixa de fora o destino cujas telas o menu não oferece', () => {
