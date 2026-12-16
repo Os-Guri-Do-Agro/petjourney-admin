@@ -327,7 +327,7 @@ const opcoes = computed<ApexOptions>(() => {
                       position: 'top',
                       offsetY: -6,
                       style: {
-                        background: token('--pets-fundo', '#aee3d1'),
+                        background: token('--pets-fundo', '#c7ecdf'),
                         color: luz.tinta,
                         fontFamily: tema.fonte.value.familia,
                         fontSize: tema.fonte.value.rotulo,

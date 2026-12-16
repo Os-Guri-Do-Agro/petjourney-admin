@@ -464,7 +464,7 @@ const dica = computed(() => {
 <style scoped>
 .gdf {
   --gdf-entrada: var(--pets, #93c9b8);
-  --gdf-saida: var(--dado-barro, #d6b7a3);
+  --gdf-saida: var(--dado-barro, #e7d3c7);
   --gdf-fundo: var(--app-fundo, var(--superficie, #fff));
   --gdf-entrada-prevista: color-mix(in oklab, var(--gdf-entrada) 42%, var(--gdf-fundo));
   --gdf-saida-prevista: color-mix(in oklab, var(--gdf-saida) 42%, var(--gdf-fundo));

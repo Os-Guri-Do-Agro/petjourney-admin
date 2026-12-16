@@ -1296,10 +1296,10 @@ html.trilha.moldura-app .p-button:not(.p-button-sm):not(.p-button-icon-only):not
  * tinta de cada uma. Sálvia, lavanda e o verde de "ok" já existem (`--pets`, `--hotel`, `--ok`).
  */
 :root.trilha.moldura-app {
-  --dado-rosa: #eeb3c7;
+  --dado-rosa: #f4cad8;
   --dado-rosa-fundo: #fbe2eb;
   --dado-rosa-tinta: #8a3357;
-  --dado-barro: #d6b7a3;
+  --dado-barro: #e7d3c7;
   --dado-barro-fundo: #f3e7df;
   --dado-barro-tinta: #6e4a35;
 }

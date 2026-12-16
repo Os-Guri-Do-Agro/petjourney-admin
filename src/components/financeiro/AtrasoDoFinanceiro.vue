@@ -351,7 +351,7 @@ defineExpose({ abrirAjuda: () => (ajudaAberta.value = true) })
 }
 
 .adf__lado--pagar {
-  --adf-cor: var(--dado-barro, #d6b7a3);
+  --adf-cor: var(--dado-barro, #e7d3c7);
 }
 
 /* O vencido: a coisa em destaque, numa linha; o a vencer, ao lado, mais baixo. */
