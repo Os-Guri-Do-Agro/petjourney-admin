@@ -20868,7 +20868,11 @@
           "EM_MAOS": "En mano",
           "EMAIL": "Correo",
           "OUTRO": "Otro"
-        }
+        },
+        "titulo": "Cómo se entregó",
+        "canalObrigatorio": "Elija cómo se entregó el paquete.",
+        "confirmar": "Confirmar entrega",
+        "feito": "Entrega registrada. La solicitud está cerrada."
       },
       "prazo": {
         "venceu": "Venció el {dia}",
@@ -20929,6 +20933,32 @@
         "recusado": "Rechazada el",
         "motivoRecusa": "Motivo del rechazo",
         "encerrado": "Cerrada el"
+      },
+      "acao": {
+        "erro": "No se pudo terminar. Inténtelo de nuevo.",
+        "recusar": "Rechazar",
+        "entregar": "Registrar entrega"
+      },
+      "pacote": {
+        "gerar": "Generar paquete",
+        "gerarDeNovo": "Generar de nuevo",
+        "gerando": "Generando el paquete",
+        "gerandoDica": "Tarda unos segundos. La pantalla lo comprueba sola.",
+        "geracaoErro": "No se pudo generar el paquete. Inténtelo de nuevo.",
+        "pronto": "Paquete listo",
+        "baixar": "Descargar",
+        "baixadas": "{n} de {max} descargas",
+        "expira": "vence el {quando}",
+        "indisponivel": "El paquete ya no está disponible",
+        "indisponivelDica": "Venció a los 7 días o llegó a 5 descargas. Genérelo de nuevo para descargarlo.",
+        "lerAntes": "La observación del registro y el detalle de las alertas van al titular exactamente como están escritos. Abra resumo.html y léalo antes de entregar.",
+        "guardado": "El paquete sigue guardado"
+      },
+      "recusa": {
+        "motivo": "Motivo del rechazo",
+        "dica": "De {min} a {max} caracteres. Por ejemplo: identidad no confirmada.",
+        "confirmar": "Rechazar solicitud",
+        "feito": "Solicitud rechazada. El motivo queda registrado."
       }
     }
   },

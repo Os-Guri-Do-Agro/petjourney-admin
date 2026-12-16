@@ -20868,7 +20868,11 @@
           "EM_MAOS": "In person",
           "EMAIL": "Email",
           "OUTRO": "Other"
-        }
+        },
+        "titulo": "How it was delivered",
+        "canalObrigatorio": "Choose how the package was delivered.",
+        "confirmar": "Confirm delivery",
+        "feito": "Delivery recorded. The request is closed."
       },
       "prazo": {
         "venceu": "Overdue since {dia}",
@@ -20929,6 +20933,32 @@
         "recusado": "Refused on",
         "motivoRecusa": "Reason for refusal",
         "encerrado": "Closed on"
+      },
+      "acao": {
+        "erro": "Couldn't finish this. Try again.",
+        "recusar": "Refuse",
+        "entregar": "Record delivery"
+      },
+      "pacote": {
+        "gerar": "Generate package",
+        "gerarDeNovo": "Generate again",
+        "gerando": "Generating the package",
+        "gerandoDica": "It takes a few seconds. The screen checks on its own.",
+        "geracaoErro": "Couldn't generate the package. Try again.",
+        "pronto": "Package ready",
+        "baixar": "Download",
+        "baixadas": "{n} of {max} downloads",
+        "expira": "expires on {quando}",
+        "indisponivel": "The package is no longer available",
+        "indisponivelDica": "It expired after 7 days or reached 5 downloads. Generate it again to download.",
+        "lerAntes": "The client record note and the alert details go to the data subject exactly as written. Open resumo.html and read it before delivering.",
+        "guardado": "The package is still stored"
+      },
+      "recusa": {
+        "motivo": "Reason for refusal",
+        "dica": "From {min} to {max} characters. For example: identity not confirmed.",
+        "confirmar": "Refuse request",
+        "feito": "Request refused. The reason is on record."
       }
     }
   },

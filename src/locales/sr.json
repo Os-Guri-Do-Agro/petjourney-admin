@@ -20868,7 +20868,11 @@
           "EM_MAOS": "Lično",
           "EMAIL": "E-pošta",
           "OUTRO": "Drugo"
-        }
+        },
+        "titulo": "Kako je predato",
+        "canalObrigatorio": "Izaberite kako je paket predat.",
+        "confirmar": "Potvrdi predaju",
+        "feito": "Predaja je evidentirana. Zahtev je zatvoren."
       },
       "prazo": {
         "venceu": "Rok je istekao {dia}",
@@ -20929,6 +20933,32 @@
         "recusado": "Odbijen",
         "motivoRecusa": "Razlog odbijanja",
         "encerrado": "Zatvoren"
+      },
+      "acao": {
+        "erro": "Nije uspelo. Pokušajte ponovo.",
+        "recusar": "Odbij",
+        "entregar": "Evidentiraj predaju"
+      },
+      "pacote": {
+        "gerar": "Napravi paket",
+        "gerarDeNovo": "Napravi ponovo",
+        "gerando": "Pravi se paket",
+        "gerandoDica": "Traje nekoliko sekundi. Ekran sam proverava.",
+        "geracaoErro": "Paket nije napravljen. Pokušajte ponovo.",
+        "pronto": "Paket je spreman",
+        "baixar": "Preuzmi",
+        "baixadas": "{n} od {max} preuzimanja",
+        "expira": "ističe {quando}",
+        "indisponivel": "Paket više nije dostupan",
+        "indisponivelDica": "Istekao je posle 7 dana ili je dostigao 5 preuzimanja. Napravite ga ponovo da biste ga preuzeli.",
+        "lerAntes": "Napomena iz kartona i detalji upozorenja idu nosiocu podataka tačno onako kako su napisani. Otvorite resumo.html i pročitajte ga pre predaje.",
+        "guardado": "Paket je i dalje sačuvan"
+      },
+      "recusa": {
+        "motivo": "Razlog odbijanja",
+        "dica": "Od {min} do {max} znakova. Na primer: identitet nije potvrđen.",
+        "confirmar": "Odbij zahtev",
+        "feito": "Zahtev je odbijen. Razlog je zabeležen."
       }
     }
   },

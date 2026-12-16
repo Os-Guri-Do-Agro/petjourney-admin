@@ -173,6 +173,15 @@ async function abrirDoEndereco(id: string) {
   }
 }
 
+/* O pedido mudou na gaveta (gerou, baixou, foi entregue ou recusado): a linha acompanha; o que
+ * deixou de ser da situação escolhida (o aberto que foi entregue) sai da lista. */
+function aoMudar(novo: PedidoDoTitular) {
+  const daSituacao = pedidoEmAberto(novo.status) === (situacao.value === 'ABERTOS')
+  itens.value = daSituacao
+    ? itens.value.map((item) => (item.id === novo.id ? novo : item))
+    : itens.value.filter((item) => item.id !== novo.id)
+}
+
 /* Fechou a gaveta do pedido do endereço: o endereço volta ao da lista. */
 function aoFecharGaveta() {
   if (props.pedidoId) void router.replace(ROTA_DOS_PEDIDOS_DO_TITULAR)
@@ -324,6 +333,7 @@ onMounted(async () => {
       <PedidoDoTitularGaveta
         v-model:visible="gavetaAberta"
         :escolhido="aberto"
+        @mudou="aoMudar"
         @fechou="aoFecharGaveta"
       />
     </template>

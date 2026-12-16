@@ -7,13 +7,45 @@
  *
  * Abre da lista dos pedidos, do endereço `/lgpd/pedidos-do-titular/:id` e da ficha, logo depois do
  * registro (com o recado de "registrado" ou de "já existia").
+ *
+ * O caminho até o titular (PJ-74IC3K), pelo estado:
+ * - ABERTO: "Gerar pacote" e "Recusar". Com `geracaoErro`, a última geração falhou: tente de novo.
+ * - GERANDO: a gaveta relê o pedido a cada 3 s até sair de GERANDO.
+ * - PRONTO: "Baixar" (fetch com o token; nunca uma URL pública), "X de 5 baixadas" e quando
+ *   expira; o aviso de ler o resumo.html; "Registrar entrega" (a API recusa antes da primeira
+ *   baixada, `EXPORTACAO_NAO_BAIXADA`) e "Recusar". Sem `pacoteDisponivel` (expirou ou esgotou as
+ *   baixadas): "Gerar de novo".
+ * - ENTREGUE: ainda baixa enquanto `pacoteDisponivel`.
+ * Os cabeçalhos `X-Baixadas` não chegam ao navegador: depois de baixar, a gaveta relê o pedido. Um
+ * download por vez (a API devolve `EXPORTACAO_ARQUIVO_INDISPONIVEL`/OCUPADO ao segundo): o botão
+ * fica desligado enquanto baixa. Os erros mostram a frase da API.
  */
 import Button from 'primevue/button'
-import { computed, ref, watch } from 'vue'
+import SelectButton from 'primevue/selectbutton'
+import Textarea from 'primevue/textarea'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import CadastroGaveta from '@/components/cadastro/CadastroGaveta.vue'
-import { pedidoEmAberto, type PedidoDoTitular } from '@/service/parceiro/lgpd-service'
+import { lerErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
+import { useParceiroPortal } from '@/composables/useParceiroPortal'
+import { invalidarPendenciasDoPortal } from '@/composables/usePendenciasDoPortal'
+import {
+  CANAIS_DA_ENTREGA,
+  MOTIVO_DA_RECUSA_MAX,
+  MOTIVO_DA_RECUSA_MIN,
+  RELER_GERACAO_MS,
+  baixarPacoteDoTitular,
+  entregarPacoteDoTitular,
+  gerarPacoteDoTitular,
+  lerPedidoDoTitular,
+  nomeDoPacote,
+  pedidoEmAberto,
+  recusarPedidoDoTitular,
+  salvarArquivo,
+  type CanalDaEntrega,
+  type PedidoDoTitular,
+} from '@/service/parceiro/lgpd-service'
 
 import { useHojeDaClinica } from './useHojeDaClinica'
 import { diaEHoraDaClinica, useRotulosDaLgpd } from './useRotulosDaLgpd'
@@ -24,26 +56,219 @@ const props = defineProps<{
   recado?: string
 }>()
 const aberta = defineModel<boolean>('visible', { default: false })
-const emit = defineEmits<{ fechou: [] }>()
+const emit = defineEmits<{
+  fechou: []
+  /** O pedido mudou de estado (gerou, baixou, foi entregue ou recusado): quem lista atualiza. */
+  mudou: [pedido: PedidoDoTitular]
+}>()
 
 const { t } = useI18n()
 const rotulos = useRotulosDaLgpd()
 const hoje = useHojeDaClinica()
+const { parceiroQuery } = useParceiroPortal()
+
+type Modo = 'ver' | 'entregar' | 'recusar'
+type Acao = 'gerar' | 'entregar' | 'recusar'
 
 const atual = ref<PedidoDoTitular | null>(null)
+const modo = ref<Modo>('ver')
+const acao = ref<Acao | null>(null)
+const baixando = ref(false)
+const erro = ref('')
+const codigoDoErro = ref('')
+/* O recado das ações (entrega, recusa); o de quem abriu vale até a primeira. */
+const recadoDaAcao = ref('')
+const releituraParou = ref(false)
+const canalDaEntrega = ref<CanalDaEntrega | null>(null)
+const motivoDaRecusa = ref('')
 
-/* Com a gaveta aberta, outro item da lista troca o conteúdo (não só o abrir). */
+/* Outro pedido (ou a gaveta reaberta): tudo volta ao começo. */
 watch(
-  [aberta, () => props.escolhido] as const,
+  [aberta, () => props.escolhido?.id] as const,
   ([agora]) => {
     if (!agora) return
     atual.value = props.escolhido
+    modo.value = 'ver'
+    erro.value = ''
+    codigoDoErro.value = ''
+    recadoDaAcao.value = ''
+    releituraParou.value = false
   },
   { immediate: true },
 )
 
 const pedido = computed(() => atual.value)
 const emAberto = computed(() => Boolean(pedido.value && pedidoEmAberto(pedido.value.status)))
+const recadoVisivel = computed(() => recadoDaAcao.value || props.recado || '')
+const ocupado = computed(() => Boolean(acao.value) || baixando.value)
+
+function trocar(novo: PedidoDoTitular) {
+  atual.value = novo
+  emit('mudou', novo)
+}
+
+function mostrarErro(err: unknown) {
+  const lido = lerErroDoCadastro(err, t('lgpd.pedidos.acao.erro'))
+  codigoDoErro.value = lido.codigo
+  erro.value = lido.mensagem
+}
+
+function limparErro() {
+  erro.value = ''
+  codigoDoErro.value = ''
+}
+
+/** Relê o pedido depois de um erro ou de uma baixada (o estado pode ter mudado na API). */
+async function sincronizar(id: string) {
+  try {
+    const lido = await lerPedidoDoTitular(id, parceiroQuery())
+    if (atual.value?.id === id) trocar(lido)
+  } catch {
+    /* Fica o que estava; o erro da ação já está na tela. */
+  }
+}
+
+/* ------------------------------------------------------------------ gerando: relê a cada 3 s */
+
+let relogio: ReturnType<typeof setTimeout> | null = null
+
+function parar() {
+  if (relogio) clearTimeout(relogio)
+  relogio = null
+}
+
+function agendar() {
+  parar()
+  relogio = setTimeout(() => void reler(), RELER_GERACAO_MS)
+}
+
+async function reler() {
+  relogio = null
+  const id = atual.value?.id
+  if (!id || !aberta.value) return
+  try {
+    const lido = await lerPedidoDoTitular(id, parceiroQuery())
+    if (atual.value?.id !== id || !aberta.value) return
+    trocar(lido)
+    if (lido.status === 'GERANDO') agendar()
+  } catch (err) {
+    if (atual.value?.id !== id) return
+    releituraParou.value = true
+    mostrarErro(err)
+  }
+}
+
+function voltarAReler() {
+  releituraParou.value = false
+  limparErro()
+  void reler()
+}
+
+watch(
+  () => (aberta.value && atual.value?.status === 'GERANDO' ? atual.value.id : null),
+  (id) => {
+    parar()
+    if (id) agendar()
+  },
+  { immediate: true },
+)
+
+onBeforeUnmount(parar)
+
+/* ------------------------------------------------------------------------------ as ações */
+
+async function gerar() {
+  const item = atual.value
+  if (!item || ocupado.value) return
+  acao.value = 'gerar'
+  limparErro()
+  try {
+    trocar(await gerarPacoteDoTitular(item.id, parceiroQuery()))
+  } catch (err) {
+    mostrarErro(err)
+    await sincronizar(item.id)
+  } finally {
+    acao.value = null
+  }
+}
+
+async function baixar() {
+  const item = atual.value
+  if (!item || ocupado.value) return
+  baixando.value = true
+  limparErro()
+  try {
+    const zip = await baixarPacoteDoTitular(item.id, parceiroQuery())
+    salvarArquivo(zip, nomeDoPacote(item.id))
+  } catch (err) {
+    mostrarErro(err)
+  } finally {
+    /* A conta das baixadas (e o pacote esgotado ou expirado) vem do pedido relido. */
+    await sincronizar(item.id)
+    baixando.value = false
+  }
+}
+
+function abrirEntrega() {
+  limparErro()
+  canalDaEntrega.value = null
+  modo.value = 'entregar'
+}
+
+function abrirRecusa() {
+  limparErro()
+  motivoDaRecusa.value = ''
+  modo.value = 'recusar'
+}
+
+function voltar() {
+  limparErro()
+  modo.value = 'ver'
+}
+
+const tentouEntregar = ref(false)
+
+async function entregar() {
+  const item = atual.value
+  tentouEntregar.value = true
+  if (!item || !canalDaEntrega.value || ocupado.value) return
+  acao.value = 'entregar'
+  limparErro()
+  try {
+    trocar(await entregarPacoteDoTitular(item.id, canalDaEntrega.value, parceiroQuery()))
+    modo.value = 'ver'
+    recadoDaAcao.value = t('lgpd.pedidos.entrega.feito')
+    invalidarPendenciasDoPortal()
+  } catch (err) {
+    mostrarErro(err)
+  } finally {
+    acao.value = null
+  }
+}
+
+/* O motivo vai como está: o tamanho (20 a 1000) é a API que confere, com a frase dela. */
+async function recusar() {
+  const item = atual.value
+  if (!item || ocupado.value) return
+  acao.value = 'recusar'
+  limparErro()
+  try {
+    trocar(await recusarPedidoDoTitular(item.id, motivoDaRecusa.value.trim(), parceiroQuery()))
+    modo.value = 'ver'
+    recadoDaAcao.value = t('lgpd.pedidos.recusa.feito')
+    invalidarPendenciasDoPortal()
+  } catch (err) {
+    mostrarErro(err)
+  } finally {
+    acao.value = null
+  }
+}
+
+watch(aberta, (agora) => {
+  if (!agora) tentouEntregar.value = false
+})
+
+/* ------------------------------------------------------------------------------ o que mostra */
 
 function quando(instante: string | null) {
   if (!instante) return ''
@@ -54,6 +279,35 @@ function quando(instante: string | null) {
 const prazo = computed(() =>
   pedido.value && emAberto.value ? rotulos.prazo(pedido.value, hoje.value) : null,
 )
+
+/** O pacote que dá para baixar: pronto ou entregue, ainda dentro dos 7 dias e das 5 baixadas. */
+const podeBaixar = computed(() => {
+  const item = pedido.value
+  return Boolean(
+    item && item.pacoteDisponivel && (item.status === 'PRONTO' || item.status === 'ENTREGUE'),
+  )
+})
+
+const pacoteSumiu = computed(
+  () => pedido.value?.status === 'PRONTO' && !pedido.value.pacoteDisponivel,
+)
+
+const contaDoPacote = computed(() => {
+  const item = pedido.value
+  if (!item) return ''
+  return [
+    t('lgpd.pedidos.pacote.baixadas', { n: item.baixadas, max: item.baixadasMaximo }),
+    item.expiraEm ? t('lgpd.pedidos.pacote.expira', { quando: quando(item.expiraEm) }) : '',
+  ]
+    .filter(Boolean)
+    .join(' · ')
+})
+
+const opcoesDaEntrega = computed(() =>
+  CANAIS_DA_ENTREGA.map((valor) => ({ valor, rotulo: rotulos.canalDaEntrega(valor) })),
+)
+
+const tamanhoDoMotivo = computed(() => [...motivoDaRecusa.value.trim()].length)
 
 const fatos = computed(() => {
   const item = pedido.value
@@ -113,9 +367,9 @@ const fatos = computed(() => {
     @fechou="emit('fechou')"
   >
     <div v-if="pedido" class="eg pt">
-      <p v-if="recado" class="eg__aviso pt__recado" role="status">
+      <p v-if="recadoVisivel && modo === 'ver'" class="eg__aviso pt__recado" role="status">
         <i class="ph ph-check-circle" aria-hidden="true" />
-        <span>{{ recado }}</span>
+        <span>{{ recadoVisivel }}</span>
       </p>
 
       <p class="pt__estado">
@@ -132,20 +386,218 @@ const fatos = computed(() => {
         }}</span>
       </p>
 
-      <dl class="pt__fatos">
-        <div v-for="fato in fatos" :key="fato.rotulo" class="pt__fato">
-          <dt>{{ fato.rotulo }}</dt>
-          <dd :class="fato.tom ? `pt__fato--${fato.tom}` : ''">{{ fato.valor }}</dd>
-        </div>
-      </dl>
+      <!-- Registrar a entrega: como o pacote chegou ao titular. -->
+      <template v-if="modo === 'entregar'">
+        <p class="eg__aviso pt__ler">
+          <i class="ph ph-book-open-text" aria-hidden="true" />
+          <span>{{ t('lgpd.pedidos.pacote.lerAntes') }}</span>
+        </p>
+        <section class="eg__secao">
+          <span id="pt-canal-rotulo" class="eg__rotulo">{{
+            t('lgpd.pedidos.entrega.titulo')
+          }}</span>
+          <SelectButton
+            v-model="canalDaEntrega"
+            :options="opcoesDaEntrega"
+            option-label="rotulo"
+            option-value="valor"
+            :disabled="ocupado"
+            :invalid="tentouEntregar && !canalDaEntrega"
+            aria-labelledby="pt-canal-rotulo"
+          />
+          <small v-if="tentouEntregar && !canalDaEntrega" class="eg__invalido">{{
+            t('lgpd.pedidos.entrega.canalObrigatorio')
+          }}</small>
+        </section>
+      </template>
 
-      <p v-if="pedido.status === 'ENCERRADO_NA_EXCLUSAO'" class="eg__dica">
-        {{ t('lgpd.pedidos.encerradoNaExclusao') }}
+      <!-- Recusar: o motivo vai no pedido (20 a 1000 caracteres). -->
+      <section v-else-if="modo === 'recusar'" class="eg__secao">
+        <label class="eg__rotulo" for="pt-motivo-recusa">{{
+          t('lgpd.pedidos.recusa.motivo')
+        }}</label>
+        <Textarea
+          id="pt-motivo-recusa"
+          v-model="motivoDaRecusa"
+          rows="4"
+          auto-resize
+          :maxlength="MOTIVO_DA_RECUSA_MAX"
+          :invalid="codigoDoErro === 'EXPORTACAO_MOTIVO_RECUSA'"
+          :disabled="ocupado"
+          aria-describedby="pt-motivo-recusa-dica"
+        />
+        <small id="pt-motivo-recusa-dica" class="eg__dica pt__contagem">
+          <span>{{
+            t('lgpd.pedidos.recusa.dica', { min: MOTIVO_DA_RECUSA_MIN, max: MOTIVO_DA_RECUSA_MAX })
+          }}</span>
+          <span>{{ tamanhoDoMotivo }}/{{ MOTIVO_DA_RECUSA_MAX }}</span>
+        </small>
+      </section>
+
+      <template v-else>
+        <!-- O pacote: gerando, pronto para baixar, ou expirado/esgotado. -->
+        <div v-if="pedido.status === 'GERANDO'" class="pt__pacote" role="status">
+          <i class="ph ph-circle-notch ph-spin pt__pacote-icone pt__girando" aria-hidden="true" />
+          <span class="pt__pacote-texto">
+            <strong>{{ t('lgpd.pedidos.pacote.gerando') }}</strong>
+            <small class="eg__dica">{{ t('lgpd.pedidos.pacote.gerandoDica') }}</small>
+          </span>
+          <Button
+            v-if="releituraParou"
+            type="button"
+            size="small"
+            severity="secondary"
+            outlined
+            :label="t('lgpd.tentarDeNovo')"
+            @click="voltarAReler"
+          />
+        </div>
+
+        <div v-else-if="podeBaixar" class="pt__pacote">
+          <i class="ph ph-file-zip pt__pacote-icone" aria-hidden="true" />
+          <span class="pt__pacote-texto">
+            <strong>{{
+              t(
+                pedido.status === 'ENTREGUE'
+                  ? 'lgpd.pedidos.pacote.guardado'
+                  : 'lgpd.pedidos.pacote.pronto',
+              )
+            }}</strong>
+            <small class="eg__dica">{{ contaDoPacote }}</small>
+          </span>
+          <Button
+            type="button"
+            size="small"
+            icon="ph ph-download-simple"
+            :label="t('lgpd.pedidos.pacote.baixar')"
+            :loading="baixando"
+            :disabled="ocupado"
+            @click="baixar"
+          />
+        </div>
+
+        <div v-else-if="pacoteSumiu" class="pt__pacote">
+          <i class="ph ph-clock-countdown pt__pacote-icone" aria-hidden="true" />
+          <span class="pt__pacote-texto">
+            <strong>{{ t('lgpd.pedidos.pacote.indisponivel') }}</strong>
+            <small class="eg__dica">{{ t('lgpd.pedidos.pacote.indisponivelDica') }}</small>
+          </span>
+          <Button
+            type="button"
+            size="small"
+            icon="ph ph-arrows-clockwise"
+            :label="t('lgpd.pedidos.pacote.gerarDeNovo')"
+            :loading="acao === 'gerar'"
+            :disabled="ocupado"
+            @click="gerar"
+          />
+        </div>
+
+        <p v-if="pedido.status === 'ABERTO' && pedido.geracaoErro" class="eg__erro" role="alert">
+          <i class="ph ph-warning-circle" aria-hidden="true" />
+          <span>{{ t('lgpd.pedidos.pacote.geracaoErro') }}</span>
+        </p>
+
+        <p v-if="pedido.status === 'PRONTO' && pedido.pacoteDisponivel" class="eg__aviso pt__ler">
+          <i class="ph ph-book-open-text" aria-hidden="true" />
+          <span>{{ t('lgpd.pedidos.pacote.lerAntes') }}</span>
+        </p>
+
+        <dl class="pt__fatos">
+          <div v-for="fato in fatos" :key="fato.rotulo" class="pt__fato">
+            <dt>{{ fato.rotulo }}</dt>
+            <dd :class="fato.tom ? `pt__fato--${fato.tom}` : ''">{{ fato.valor }}</dd>
+          </div>
+        </dl>
+
+        <p v-if="pedido.status === 'ENCERRADO_NA_EXCLUSAO'" class="eg__dica">
+          {{ t('lgpd.pedidos.encerradoNaExclusao') }}
+        </p>
+      </template>
+
+      <p v-if="erro" class="eg__erro" role="alert">
+        <i class="ph ph-warning-circle" aria-hidden="true" />
+        <span>{{ erro }}</span>
       </p>
     </div>
 
     <template #pe>
+      <template v-if="modo === 'entregar'">
+        <Button
+          type="button"
+          severity="secondary"
+          outlined
+          :label="t('cadastro.voltar')"
+          :disabled="ocupado"
+          @click="voltar"
+        />
+        <Button
+          type="button"
+          icon="ph ph-hand-arrow-up"
+          :label="t('lgpd.pedidos.entrega.confirmar')"
+          :loading="acao === 'entregar'"
+          @click="entregar"
+        />
+      </template>
+
+      <template v-else-if="modo === 'recusar'">
+        <Button
+          type="button"
+          severity="secondary"
+          outlined
+          :label="t('cadastro.voltar')"
+          :disabled="ocupado"
+          @click="voltar"
+        />
+        <Button
+          type="button"
+          severity="danger"
+          icon="ph ph-x-circle"
+          :label="t('lgpd.pedidos.recusa.confirmar')"
+          :loading="acao === 'recusar'"
+          @click="recusar"
+        />
+      </template>
+
+      <template v-else-if="pedido?.status === 'ABERTO'">
+        <Button
+          type="button"
+          severity="secondary"
+          outlined
+          :label="t('lgpd.pedidos.acao.recusar')"
+          :disabled="ocupado"
+          @click="abrirRecusa"
+        />
+        <Button
+          type="button"
+          icon="ph ph-file-zip"
+          :label="t('lgpd.pedidos.pacote.gerar')"
+          :loading="acao === 'gerar'"
+          :disabled="ocupado"
+          @click="gerar"
+        />
+      </template>
+
+      <template v-else-if="pedido?.status === 'PRONTO'">
+        <Button
+          type="button"
+          severity="secondary"
+          outlined
+          :label="t('lgpd.pedidos.acao.recusar')"
+          :disabled="ocupado"
+          @click="abrirRecusa"
+        />
+        <Button
+          type="button"
+          icon="ph ph-hand-arrow-up"
+          :label="t('lgpd.pedidos.acao.entregar')"
+          :disabled="ocupado"
+          @click="abrirEntrega"
+        />
+      </template>
+
       <Button
+        v-else
         type="button"
         severity="secondary"
         outlined
@@ -166,6 +618,50 @@ const fatos = computed(() => {
   flex-wrap: wrap;
   gap: 6px;
   margin: 0;
+}
+
+/* O pacote numa linha só: o que é, a conta, e a ação dele. */
+.pt__pacote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--linha);
+  border-bottom: 1px solid var(--linha);
+}
+
+.pt__pacote-icone {
+  color: var(--tinta-2);
+  font-size: 22px;
+}
+
+.pt__pacote-texto {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 12rem;
+  color: var(--tinta);
+  font-size: 14px;
+}
+
+.pt__pacote-texto strong {
+  font-weight: 600;
+}
+
+.pt__ler i {
+  color: var(--tinta-2);
+}
+
+.pt__contagem {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pt__contagem span:last-child {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .pt__fatos {
@@ -198,7 +694,7 @@ const fatos = computed(() => {
   white-space: pre-line;
 }
 
-.pt__fato--risco {
+.pt__fato dd.pt__fato--risco {
   color: var(--risco-tinta);
   font-weight: 600;
 }

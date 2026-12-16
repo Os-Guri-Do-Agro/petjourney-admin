@@ -1,6 +1,7 @@
 /**
  * LGPD da clínica: o relatório de consentimentos dos responsáveis (lista com cursor e o CSV) e os
- * pedidos de dados do titular (a lista, o detalhe e o registro).
+ * pedidos de dados do titular (a lista, o detalhe, o registro, gerar e baixar o pacote, entregar e
+ * recusar).
  *
  * As linhas saem dos clientes e pets da demonstração, com a mesma semente a cada carga: a ligação
  * com o app e o que a clínica lê dele, os termos clínicos e a gravação da consulta (a clínica de
@@ -10,6 +11,8 @@
  */
 import {
   DIAS_DO_PRAZO,
+  MOTIVO_DA_RECUSA_MAX,
+  MOTIVO_DA_RECUSA_MIN,
   type LinhaDeConsentimento,
   type PedidoDoTitular,
   type TipoDeConsentimento,
@@ -330,8 +333,119 @@ montarPedidos()
 
 const STATUS_ABERTOS = new Set(['ABERTO', 'GERANDO', 'PRONTO'])
 
+/*
+ * Gerar o pacote: o pedido fica GERANDO por alguns segundos (a tela relê a cada 3 s) e vira PRONTO
+ * na leitura seguinte, guardado por 7 dias e com 5 baixadas.
+ */
+const SEGUNDOS_GERANDO = 4
+const GERANDO_DESDE = new Map<string, number>()
+
 function pedidoPorId(id: string) {
-  return PEDIDOS.find((p) => p.id === id) ?? null
+  const pedido = PEDIDOS.find((p) => p.id === id) ?? null
+  if (pedido?.status === 'GERANDO') {
+    const desde = GERANDO_DESDE.get(pedido.id) ?? 0
+    if (Date.now() - desde >= SEGUNDOS_GERANDO * 1000) {
+      GERANDO_DESDE.delete(pedido.id)
+      const agoraDaClinica = agoraIso()
+      Object.assign(pedido, {
+        status: 'PRONTO',
+        prontoEm: agoraDaClinica,
+        expiraEm: instante(somarDias(hoje(), 7), agoraDaClinica.slice(11, 16)),
+        pacoteDisponivel: true,
+        pacoteTamanho: 96_256,
+        anexosIncluidos: 3,
+        baixadas: 0,
+      } satisfies Partial<PedidoDoTitular>)
+    }
+  }
+  return pedido
+}
+
+/** O pedido que já terminou não aceita ação (a mesma frase da API). */
+function encerrado(pedido: PedidoDoTitular) {
+  return STATUS_ABERTOS.has(pedido.status)
+    ? null
+    : erro(409, 'EXPORTACAO_ENCERRADA', 'Este pedido de exportação já foi encerrado.', {
+        status: pedido.status,
+      })
+}
+
+/* O ZIP do pacote, sem compressão: o resumo legível e os dados em formato de máquina. */
+const TABELA_DO_CRC = (() => {
+  const tabela = new Uint32Array(256)
+  for (let n = 0; n < 256; n += 1) {
+    let c = n
+    for (let k = 0; k < 8; k += 1) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1
+    tabela[n] = c >>> 0
+  }
+  return tabela
+})()
+
+function crc32(bytes: Uint8Array) {
+  let c = 0xffffffff
+  for (const byte of bytes) c = (TABELA_DO_CRC[(c ^ byte) & 0xff] ?? 0) ^ (c >>> 8)
+  return (c ^ 0xffffffff) >>> 0
+}
+
+function zipDe(arquivos: { nome: string; conteudo: string }[]) {
+  const texto = new TextEncoder()
+  const partes: Uint8Array[] = []
+  const central: Uint8Array[] = []
+  let posicao = 0
+  for (const arquivo of arquivos) {
+    const nome = texto.encode(arquivo.nome)
+    const dados = texto.encode(arquivo.conteudo)
+    const crc = crc32(dados)
+    const local = new DataView(new ArrayBuffer(30))
+    local.setUint32(0, 0x04034b50, true)
+    local.setUint16(4, 20, true)
+    local.setUint16(6, 0x0800, true)
+    local.setUint16(12, 0x21, true)
+    local.setUint32(14, crc, true)
+    local.setUint32(18, dados.length, true)
+    local.setUint32(22, dados.length, true)
+    local.setUint16(26, nome.length, true)
+    partes.push(new Uint8Array(local.buffer), nome, dados)
+    const indice = new DataView(new ArrayBuffer(46))
+    indice.setUint32(0, 0x02014b50, true)
+    indice.setUint16(4, 20, true)
+    indice.setUint16(6, 20, true)
+    indice.setUint16(8, 0x0800, true)
+    indice.setUint16(14, 0x21, true)
+    indice.setUint32(16, crc, true)
+    indice.setUint32(20, dados.length, true)
+    indice.setUint32(24, dados.length, true)
+    indice.setUint16(28, nome.length, true)
+    indice.setUint32(42, posicao, true)
+    central.push(new Uint8Array(indice.buffer), nome)
+    posicao += 30 + nome.length + dados.length
+  }
+  const tamanhoDoIndice = central.reduce((soma, parte) => soma + parte.length, 0)
+  const fim = new DataView(new ArrayBuffer(22))
+  fim.setUint32(0, 0x06054b50, true)
+  fim.setUint16(8, arquivos.length, true)
+  fim.setUint16(10, arquivos.length, true)
+  fim.setUint32(12, tamanhoDoIndice, true)
+  fim.setUint32(16, posicao, true)
+  return new Blob([...partes, ...central, new Uint8Array(fim.buffer)] as BlobPart[], {
+    type: 'application/zip',
+  })
+}
+
+function pacoteDe(pedido: PedidoDoTitular) {
+  const cliente = CLIENTES.find((c) => c.id === pedido.clienteId)
+  const pets = cliente ? pacientesDoCliente(cliente.id).map((p) => p.nome) : []
+  const resumo = `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Seus dados</title>
+<h1>Os dados que a clínica tem de ${pedido.clienteNome}</h1>
+<p>Pacote da demonstração do portal PetJourney.</p>
+<p>Animais: ${pets.join(', ') || 'nenhum'}.</p>
+<p>O conteúdo clínico (anamnese, diagnóstico, receitas, laudos) vai pela cópia do prontuário.</p>
+</html>`
+  const dados = { titular: { id: pedido.clienteId, nome: pedido.clienteNome }, animais: pets }
+  return zipDe([
+    { nome: 'resumo.html', conteudo: resumo },
+    { nome: 'dados.json', conteudo: JSON.stringify(dados, null, 2) },
+  ])
 }
 
 /* ------------------------------------------------------------------------------ as rotas */
@@ -340,6 +454,8 @@ export function registrarLgpd() {
   rota('GET', `${LGPD}/pedidos-do-titular`, ({ query }) => {
     const abertos = (query.get('situacao') ?? 'ABERTOS') !== 'ENCERRADOS'
     const clienteId = query.get('clienteId')
+    /* O que terminou de gerar vira PRONTO também na lista. */
+    for (const p of PEDIDOS) pedidoPorId(p.id)
     const lista = PEDIDOS.filter(
       (p) => STATUS_ABERTOS.has(p.status) === abertos && (!clienteId || p.clienteId === clienteId),
     ).sort((a, b) => b.recebidoEm.localeCompare(a.recebidoEm))
@@ -382,6 +498,125 @@ export function registrarLgpd() {
     if (!novo) return erro(500, 'DEMONSTRACAO_FALHOU', 'A demonstração não conseguiu responder.')
     PEDIDOS.push(novo)
     return ok({ pedido: novo, jaExistia: false }, 201)
+  })
+
+  rota('POST', `${LGPD}/pedidos-do-titular/:id/gerar`, ({ params }) => {
+    const pedido = pedidoPorId(params.id ?? '')
+    if (!pedido) return erro(403, 'OWNERSHIP_FORBIDDEN', 'Você não tem acesso a este pedido.')
+    const fim = encerrado(pedido)
+    if (fim) return fim
+    if (pedido.status === 'GERANDO') {
+      return erro(
+        409,
+        'EXPORTACAO_EM_GERACAO',
+        'O pacote está sendo gerado. Aguarde alguns minutos.',
+      )
+    }
+    if (pedido.status === 'PRONTO' && pedido.pacoteDisponivel) {
+      return erro(
+        409,
+        'EXPORTACAO_JA_GERADA',
+        'O pacote já está pronto. Baixe ou registre a entrega.',
+      )
+    }
+    GERANDO_DESDE.set(pedido.id, Date.now())
+    Object.assign(pedido, {
+      status: 'GERANDO',
+      geracaoErro: null,
+      pacoteDisponivel: false,
+      expiraEm: null,
+      baixadas: 0,
+    } satisfies Partial<PedidoDoTitular>)
+    return ok(pedido, 202)
+  })
+
+  /* O pacote cru (sem envelope); cada download conta uma baixada, até 5. */
+  rota('GET', `${LGPD}/pedidos-do-titular/:id/pacote`, ({ params }) => {
+    const pedido = pedidoPorId(params.id ?? '')
+    if (!pedido) return erro(403, 'OWNERSHIP_FORBIDDEN', 'Você não tem acesso a este pedido.')
+    if (pedido.status !== 'PRONTO' && pedido.status !== 'ENTREGUE') {
+      return (
+        encerrado(pedido) ??
+        erro(409, 'EXPORTACAO_NAO_PRONTA', 'O pacote ainda não foi gerado. Gere o pacote primeiro.')
+      )
+    }
+    if (pedido.baixadas >= pedido.baixadasMaximo) {
+      return erro(
+        409,
+        'EXPORTACAO_BAIXADAS_ESGOTADAS',
+        'Este pacote já foi baixado o número máximo de vezes. Gere de novo se precisar.',
+        { maximo: pedido.baixadasMaximo },
+      )
+    }
+    if (!pedido.pacoteDisponivel) {
+      return erro(
+        409,
+        'EXPORTACAO_PACOTE_EXPIRADO',
+        'O pacote expirou e foi apagado. Gere de novo para baixar.',
+      )
+    }
+    pedido.baixadas += 1
+    if (pedido.baixadas >= pedido.baixadasMaximo) pedido.pacoteDisponivel = false
+    return arquivo(pacoteDe(pedido))
+  })
+
+  rota('POST', `${LGPD}/pedidos-do-titular/:id/entregar`, (requisicao) => {
+    const pedido = pedidoPorId(requisicao.params.id ?? '')
+    if (!pedido) return erro(403, 'OWNERSHIP_FORBIDDEN', 'Você não tem acesso a este pedido.')
+    const fim = encerrado(pedido)
+    if (fim) return fim
+    if (pedido.status !== 'PRONTO') {
+      return erro(
+        409,
+        'EXPORTACAO_NAO_PRONTA',
+        'O pacote ainda não foi gerado. Gere o pacote primeiro.',
+      )
+    }
+    if (pedido.baixadas < 1) {
+      return erro(
+        409,
+        'EXPORTACAO_NAO_BAIXADA',
+        'Baixe o pacote antes de registrar a entrega ao titular.',
+      )
+    }
+    const { canal } = corpoDe<{ canal: NonNullable<PedidoDoTitular['canalDaEntrega']> }>(requisicao)
+    Object.assign(pedido, {
+      status: 'ENTREGUE',
+      entregueEm: agoraIso(),
+      canalDaEntrega: canal ?? 'OUTRO',
+    } satisfies Partial<PedidoDoTitular>)
+    return ok(pedido)
+  })
+
+  rota('POST', `${LGPD}/pedidos-do-titular/:id/recusar`, (requisicao) => {
+    const motivo = String(corpoDe<{ motivo?: string }>(requisicao).motivo ?? '').trim()
+    const tamanho = [...motivo].length
+    if (tamanho < MOTIVO_DA_RECUSA_MIN || tamanho > MOTIVO_DA_RECUSA_MAX) {
+      return erro(
+        422,
+        'EXPORTACAO_MOTIVO_RECUSA',
+        'Escreva o motivo da recusa, com 20 a 1000 caracteres.',
+        { minimo: MOTIVO_DA_RECUSA_MIN, maximo: MOTIVO_DA_RECUSA_MAX },
+      )
+    }
+    const pedido = pedidoPorId(requisicao.params.id ?? '')
+    if (!pedido) return erro(403, 'OWNERSHIP_FORBIDDEN', 'Você não tem acesso a este pedido.')
+    const fim = encerrado(pedido)
+    if (fim) return fim
+    if (pedido.status === 'GERANDO') {
+      return erro(
+        409,
+        'EXPORTACAO_EM_GERACAO',
+        'O pacote está sendo gerado. Aguarde alguns minutos.',
+      )
+    }
+    Object.assign(pedido, {
+      status: 'RECUSADO',
+      recusadoEm: agoraIso(),
+      motivoRecusa: motivo,
+      pacoteDisponivel: false,
+    } satisfies Partial<PedidoDoTitular>)
+    return ok(pedido)
   })
 
   rota('GET', `${LGPD}/consentimentos`, ({ query }) => {

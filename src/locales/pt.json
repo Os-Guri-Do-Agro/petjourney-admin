@@ -20868,7 +20868,11 @@
           "EM_MAOS": "Em mãos",
           "EMAIL": "E-mail",
           "OUTRO": "Outro"
-        }
+        },
+        "titulo": "Como foi entregue",
+        "canalObrigatorio": "Escolha como o pacote foi entregue.",
+        "confirmar": "Confirmar entrega",
+        "feito": "Entrega registrada. O pedido está encerrado."
       },
       "prazo": {
         "venceu": "Venceu em {dia}",
@@ -20929,6 +20933,32 @@
         "recusado": "Recusado em",
         "motivoRecusa": "Motivo da recusa",
         "encerrado": "Encerrado em"
+      },
+      "acao": {
+        "erro": "Não deu para concluir. Tente de novo.",
+        "recusar": "Recusar",
+        "entregar": "Registrar entrega"
+      },
+      "pacote": {
+        "gerar": "Gerar pacote",
+        "gerarDeNovo": "Gerar de novo",
+        "gerando": "Gerando o pacote",
+        "gerandoDica": "Leva alguns segundos. A tela confere sozinha.",
+        "geracaoErro": "Não deu para gerar o pacote. Tente de novo.",
+        "pronto": "Pacote pronto",
+        "baixar": "Baixar",
+        "baixadas": "{n} de {max} baixadas",
+        "expira": "expira em {quando}",
+        "indisponivel": "O pacote não está mais disponível",
+        "indisponivelDica": "Expirou depois de 7 dias ou chegou a 5 baixadas. Gere de novo para baixar.",
+        "lerAntes": "A observação do cadastro e o detalhe dos alertas vão ao titular exatamente como estão escritos. Abra o resumo.html e leia antes de entregar.",
+        "guardado": "O pacote continua guardado"
+      },
+      "recusa": {
+        "motivo": "Motivo da recusa",
+        "dica": "De {min} a {max} caracteres. Por exemplo: identidade não confirmada.",
+        "confirmar": "Recusar pedido",
+        "feito": "Pedido recusado. O motivo fica registrado."
       }
     }
   },
