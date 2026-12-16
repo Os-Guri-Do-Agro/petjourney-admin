@@ -20,8 +20,12 @@ import { CUPONS, RESGATES } from '../dados/portal'
 import { agora } from '../relogio'
 import { erro, ok, rota, vazio } from '../roteador'
 import { tokensDaDemonstracao } from '../sessao'
+import { registrarMenu, resumoDoMenuNaDemonstracao } from './menu'
 
 export function registrarNucleo() {
+  /* O menu da pessoa (PJ-1DOHZZ) é da moldura também: lido antes de qualquer tela. */
+  registrarMenu()
+
   /* Qualquer e-mail e senha entram, como a dona da clínica de exemplo. */
   rota('POST', '/auth/login', () => ok(tokensDaDemonstracao()))
   rota('POST', '/auth/refresh', () => ok(tokensDaDemonstracao()))
@@ -72,7 +76,7 @@ export function registrarNucleo() {
         areas: [],
         podeGerir: true,
       },
-      menu: { versaoDoCatalogo: 1, personalizado: false },
+      menu: resumoDoMenuNaDemonstracao(),
     }),
   )
 

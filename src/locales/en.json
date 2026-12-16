@@ -3326,7 +3326,7 @@
         "descricao": "A short text at the top of the Portal pages, saying what each one is for.",
         "ajuda": "Helpful when you are getting started. Each page also has a button to show or hide it."
       },
-      "naHora": "Your choices apply right away and are kept in this browser.",
+      "naHora": "Your choices apply right away. The menu layout and items are saved to your account; the rest stays in this browser.",
       "navegacao": {
         "espacos": {
           "titulo": "Spaces in the sidebar",
@@ -3352,7 +3352,7 @@
       },
       "formato": {
         "titulo": "Menu layout",
-        "descricao": "Choose how the screens are organized. Everyone can have their own: the choice stays in this browser.",
+        "descricao": "Choose how the screens are organized. Everyone can have their own: the choice is saved to your account and works on any computer.",
         "secoes": {
           "label": "Sections",
           "hint": "Side bar with the screens grouped by subject."
@@ -20828,6 +20828,43 @@
           "texto": "Filter and export as CSV when the data subject or the ANPD asks."
         }
       }
+    }
+  },
+  "menuPersonalizado": {
+    "barra": {
+      "atencao": "Needs attention",
+      "fixados": "Pinned"
+    },
+    "gaveta": {
+      "titulo": "Customize menu",
+      "dica": "Hide what you don't use, pin what you open all the time to the top, and drag by the handle to change the order. It applies to you at this business, on the portal and in the app.",
+      "carregando": "Loading your menu",
+      "erroAoAbrir": "Your menu couldn't be opened right now.",
+      "erroAoSalvar": "The menu couldn't be saved. Check your connection and try again.",
+      "conferir": "The menu below is already the current one: check it and rearrange it again if needed.",
+      "abrirEm": "Open the portal in",
+      "noTopo": "At the top of the menu",
+      "fixadosConta": "{n} of {max}",
+      "semFixados": "Use a screen's pin to keep it at the top of the menu.",
+      "mover": "Move {nome}",
+      "moverDica": "Drag to change the order, or use the arrow keys",
+      "posicao": "{nome}: position {posicao} of {total}",
+      "fixar": "Pin {nome} to the top",
+      "esconder": "Hide {nome} from the menu",
+      "cheio": "Up to {max} screens fit at the top. Unpin one to pin another.",
+      "escondida": "Hidden from the menu",
+      "foraDasAreas": "Outside the areas chosen by the owner",
+      "salvando": "Saving…",
+      "salvo": "Saved to your account",
+      "restaurado": "The menu is back to the business default",
+      "restaurar": "Restore default",
+      "restaurarTitulo": "Restore the default?",
+      "restaurarTexto": "What you hid, pinned and reordered goes back to the business default. The menu layout stays as it is.",
+      "pronto": "Done"
+    },
+    "aparencia": {
+      "titulo": "Menu items",
+      "descricao": "Hide what you don't use, pin what you open all the time and change the order. It's saved to your account and works on any computer and in the app."
     }
   }
 }

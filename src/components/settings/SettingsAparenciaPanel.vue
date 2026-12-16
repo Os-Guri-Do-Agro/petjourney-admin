@@ -2,8 +2,10 @@
 /**
  * Configurações → Aparência: como o portal se mostra para quem está usando.
  *
- * Tudo aqui é preferência de exibição — muda na hora, fica neste navegador, não passa pela API e
- * por isso não tem "Salvar": o rodapé diz isso no lugar do botão.
+ * Tudo aqui é preferência de exibição e muda na hora, por isso não tem "Salvar": o rodapé diz isso
+ * no lugar do botão. Desde o PJ-1DOHZZ o formato do menu fica na conta da pessoa (a API guarda, por
+ * estabelecimento, e este navegador só o usa para o primeiro desenho); tema, explicações e idioma
+ * continuam neste navegador.
  *
  * - **Tema** claro ou escuro (também no menu da pessoa, no pé da barra).
  * - **Formato do menu** (16/11/2026): quatro formatos inteiros, cada um com a miniatura dele —
@@ -11,12 +13,15 @@
  *   diferentes. Embaixo, os ajustes que valem para o formato escolhido: os espaços (todos abertos
  *   ou só o da tela), recolher em telas menores, a altura das linhas (só nos ladrilhos) e o aviso de
  *   pendência (número ou ponto). A mesma troca de formato está no menu da conta.
+ * - **Itens do menu** (PJ-1DOHZZ): abre "Personalizar menu" (esconder, fixar no topo, mudar a
+ *   ordem, onde o portal abre), a mesma gaveta do menu da conta.
  * - **Explicações**: o texto de apoio das telas do Portal, o mesmo do botão "Mostrar explicações".
  * - **Idioma** da interface (também no menu da pessoa).
  *
  * Tema e navegação mostram o portal em miniatura, não um rótulo: "todos os espaços abertos" é
  * difícil de imaginar por nome, e ninguém precisa escolher às cegas.
  */
+import Button from 'primevue/button'
 import RadioButton from 'primevue/radiobutton'
 import SelectButton from 'primevue/selectbutton'
 import ToggleSwitch from 'primevue/toggleswitch'
@@ -51,6 +56,7 @@ import {
   type NavigatorDensity,
   type NavigatorMode,
 } from '@/composables/useLayoutPreferences'
+import { useGavetaDoMenu } from '@/composables/useGavetaDoMenu'
 import { changeLocale } from '@/i18n'
 import { LOCALES, type Locale } from '@/i18n/locales'
 import { colorMode } from '@/theme/color-mode'
@@ -59,6 +65,7 @@ import type { ThemeMode } from '@/theme/colors'
 import './configuracoes.css'
 
 const { t, locale } = useI18n()
+const gavetaDoMenu = useGavetaDoMenu()
 
 type Maquete = { tema?: 'claro' | 'escuro' | 'atual' }
 
@@ -334,6 +341,30 @@ function alternarExplicacoes(ligado: boolean) {
       </div>
     </section>
 
+    <section class="cfg-secao" aria-labelledby="aparencia-itens-titulo">
+      <header class="cfg-secao__cabeca">
+        <span class="ui-ladrilho cfg-secao__ladrilho" aria-hidden="true">
+          <i class="ph ph-sliders-horizontal" />
+        </span>
+        <h3 id="aparencia-itens-titulo" class="cfg-secao__titulo">
+          {{ t('menuPersonalizado.aparencia.titulo') }}
+        </h3>
+        <p class="cfg-secao__descricao">{{ t('menuPersonalizado.aparencia.descricao') }}</p>
+      </header>
+
+      <div class="cfg-secao__corpo">
+        <Button
+          type="button"
+          severity="secondary"
+          outlined
+          icon="ph ph-sliders-horizontal"
+          :label="t('menuPersonalizado.gaveta.titulo')"
+          class="itens-do-menu"
+          @click="gavetaDoMenu.abrir('pessoa')"
+        />
+      </div>
+    </section>
+
     <section class="cfg-secao" aria-labelledby="aparencia-explicacoes-titulo">
       <header class="cfg-secao__cabeca">
         <span class="ui-ladrilho cfg-secao__ladrilho" aria-hidden="true">
@@ -406,6 +437,11 @@ function alternarExplicacoes(ligado: boolean) {
 </template>
 
 <style scoped>
+/* O botão de "Personalizar menu" no tamanho dele, não na largura da coluna. */
+.itens-do-menu {
+  justify-self: start;
+}
+
 /* ------------------------------------------------------------------ opções com miniatura */
 
 .opcoes {

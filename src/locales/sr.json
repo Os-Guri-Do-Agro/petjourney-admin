@@ -3326,7 +3326,7 @@
         "descricao": "Kratak tekst na vrhu stranica Portala koji kaže čemu svaka služi.",
         "ajuda": "Korisno za početnike. Svaka stranica ima i dugme za prikaz ili skrivanje."
       },
-      "naHora": "Izbori važe odmah i čuvaju se u ovom pregledaču.",
+      "naHora": "Izbori važe odmah. Izgled i stavke menija čuvaju se na vašem nalogu; ostalo u ovom pregledaču.",
       "navegacao": {
         "espacos": {
           "titulo": "Prostori u traci",
@@ -3352,7 +3352,7 @@
       },
       "formato": {
         "titulo": "Izgled menija",
-        "descricao": "Izaberite kako su ekrani organizovani. Svako može imati svoj: izbor ostaje u ovom pregledaču.",
+        "descricao": "Izaberite kako su ekrani organizovani. Svako može imati svoj: izbor se čuva na vašem nalogu i važi na svakom računaru.",
         "secoes": {
           "label": "Odeljci",
           "hint": "Bočna traka sa ekranima grupisanim po temi."
@@ -20828,6 +20828,43 @@
           "texto": "Filtriraj i izvezi u CSV kada lice na koje se podaci odnose ili ANPD zatraži."
         }
       }
+    }
+  },
+  "menuPersonalizado": {
+    "barra": {
+      "atencao": "Traži pažnju",
+      "fixados": "Zakačeno"
+    },
+    "gaveta": {
+      "titulo": "Prilagodi meni",
+      "dica": "Sakrijte ono što ne koristite, zakačite na vrh ono što stalno otvarate i prevucite za ručku da promenite redosled. Važi za vas u ovom objektu, na portalu i u aplikaciji.",
+      "carregando": "Učitava se vaš meni",
+      "erroAoAbrir": "Vaš meni trenutno nije moguće otvoriti.",
+      "erroAoSalvar": "Meni nije sačuvan. Proverite vezu i pokušajte ponovo.",
+      "conferir": "Meni ispod je već trenutni: proverite ga i ponovo ga složite ako je potrebno.",
+      "abrirEm": "Otvori portal na",
+      "noTopo": "Na vrhu menija",
+      "fixadosConta": "{n} od {max}",
+      "semFixados": "Koristite čiodu ekrana da bi ostao na vrhu menija.",
+      "mover": "Premesti {nome}",
+      "moverDica": "Prevucite da promenite redosled ili koristite strelice na tastaturi",
+      "posicao": "{nome}: mesto {posicao} od {total}",
+      "fixar": "Zakači {nome} na vrh",
+      "esconder": "Sakrij {nome} iz menija",
+      "cheio": "Na vrh staje {max} ekrana. Otkačite jedan da biste zakačili drugi.",
+      "escondida": "Sakriveno iz menija",
+      "foraDasAreas": "Van oblasti koje je izabrao vlasnik",
+      "salvando": "Čuva se…",
+      "salvo": "Sačuvano na vašem nalogu",
+      "restaurado": "Meni je vraćen na podrazumevani za objekat",
+      "restaurar": "Vrati podrazumevano",
+      "restaurarTitulo": "Vratiti podrazumevano?",
+      "restaurarTexto": "Ono što ste sakrili, zakačili i premestili vraća se na podrazumevano za objekat. Izgled menija ostaje kakav jeste.",
+      "pronto": "Gotovo"
+    },
+    "aparencia": {
+      "titulo": "Stavke menija",
+      "descricao": "Sakrijte ono što ne koristite, zakačite ono što stalno otvarate i promenite redosled. Čuva se na vašem nalogu i važi na svakom računaru i u aplikaciji."
     }
   }
 }

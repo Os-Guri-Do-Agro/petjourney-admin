@@ -1,4 +1,4 @@
-import { computed, inject, provide, type InjectionKey } from 'vue'
+import { computed, inject, provide, watch, type InjectionKey } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 
@@ -8,8 +8,11 @@ import {
   type AppNavigationItem,
   type AppNavigationSection,
 } from '@/composables/useAppNavigation'
+import { guardarCaminhoDeAbertura, useMenuDoParceiro } from '@/composables/useMenuDoParceiro'
 import { saudePublicaNoMenu } from '@/features/saude-publica/prototipo'
 import type { LugarDoTrilha } from '@/theme/trilha/rotas'
+
+import { caminhoDeAbertura, chavesAcesas, montarMenuNaTela } from './menu-da-api'
 
 /**
  * O mapa do portal: **espaços**, e dentro deles **destinos** de trabalho.
@@ -811,7 +814,9 @@ function criarEspacos() {
   const { t, locale } = useI18n()
   const route = useRoute()
   const navegacao = useAppNavigation()
+  const menuDaApi = useMenuDoParceiro()
 
+  /* Tudo o que a pessoa abre: as telas, a busca e o Início leem daqui. */
   const espacos = computed(() => {
     void locale.value
 
@@ -821,11 +826,22 @@ function criarEspacos() {
     })
   })
 
+  /*
+   * O menu da barra e do alto: o mapa arrumado pela API (PJ-1DOHZZ). Esconder é só exibição: a
+   * tela escondida continua abrindo, com as abas dela, e o "onde estou" (`aqui`) segue o mapa todo.
+   */
+  const acesas = computed(() =>
+    navegacao.pendenciasDoPortal.carregado.value
+      ? chavesAcesas(navegacao.pendenciasDoPortal.lista.value)
+      : null,
+  )
+  const menu = computed(() => montarMenuNaTela(espacos.value, menuDaApi.menu.value, acesas.value))
+
   const aqui = computed(() => localizar(espacos.value, route.path))
 
   const lugar = computed<LugarDoTrilha>(() => aqui.value.espaco?.lugar ?? lugarDaRota(route.path))
 
-  return { ...navegacao, espacos, aqui, lugar }
+  return { ...navegacao, espacos, menu, aqui, lugar }
 }
 
 export type MapaDosEspacos = ReturnType<typeof criarEspacos>
@@ -842,8 +858,25 @@ export function useEspacos(): MapaDosEspacos {
 
 export function oferecerEspacos(): MapaDosEspacos {
   const mapa = criarEspacos()
+  const menuDaApi = useMenuDoParceiro()
 
   provide(CHAVE_DOS_ESPACOS, mapa)
+
+  /*
+   * Onde o portal abre na próxima entrada: o roteador lê antes de a moldura montar. Só com o menu lido
+   * da API nesta visita e o mapa já com os módulos: antes disso o mapa está vazio, o caminho daria o
+   * Início, e a escolha guardada seria apagada antes de o roteador usar.
+   */
+  watch(
+    () =>
+      menuDaApi.lidoAgora.value && menuDaApi.menu.value && mapa.espacos.value.length > 0
+        ? caminhoDeAbertura(mapa.menu.value, menuDaApi.menu.value.espacoInicial)
+        : null,
+    (caminho) => {
+      if (caminho) guardarCaminhoDeAbertura(caminho)
+    },
+    { immediate: true },
+  )
 
   return mapa
 }

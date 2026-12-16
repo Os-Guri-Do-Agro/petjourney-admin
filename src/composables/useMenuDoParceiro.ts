@@ -1,0 +1,402 @@
+/**
+ * O menu da pessoa vindo da API (PJ-1DOHZZ): a arrumação (escondidos, ordem, fixados, espaço
+ * inicial) e o formato do menu, que deixou de morar só no navegador.
+ *
+ * ## Quando lê
+ *
+ * Uma vez ao abrir o portal (com o contexto do parceiro pronto), ao trocar de parceiro, e de novo
+ * quando o `/eu` traz outra `versaoDoCatalogo`. Salvar e restaurar já devolvem o menu inteiro.
+ *
+ * ## O primeiro desenho
+ *
+ * O último menu lido fica guardado neste navegador (por pessoa e por parceiro): a barra já nasce
+ * arrumada, sem piscar nem pular quando a resposta chega. Sem nada guardado, o menu é o de sempre
+ * até a API responder. Se a API falha (erro, rede), fica o guardado ou o de sempre, sem aviso: o
+ * resto do portal segue.
+ *
+ * ## O formato do menu
+ *
+ * Lateral ou no alto, densidade, largura, selos, estilo e espaços abertos (`useLayoutPreferences`)
+ * passam a vir da API e a ser salvos nela a cada troca (só o `layout`, que não personaliza o menu).
+ * O `localStorage` continua como cache do primeiro desenho. Com o `layout` nulo na API, o formato
+ * deste navegador fica como está e nada é gravado: a primeira troca da pessoa grava.
+ *
+ * Singleton de módulo, como as pendências: a moldura e a tela de personalizar leem o mesmo menu.
+ */
+import { computed, effectScope, ref, watch } from 'vue'
+
+import {
+  navigatorBadges,
+  navigatorDensity,
+  navigatorLayout,
+  navigatorMode,
+  navigatorStyle,
+  navigatorWidth,
+  layoutFormat,
+  NAVIGATOR_BADGES,
+  NAVIGATOR_DENSITIES,
+  NAVIGATOR_MODES,
+  NAVIGATOR_STYLES,
+  NAVIGATOR_WIDTHS,
+  LAYOUT_FORMATS,
+} from '@/composables/useLayoutPreferences'
+import { donoDaAbertura, gravarCaminhoDeAbertura } from '@/navegacao/abertura'
+import { aplicarRascunho, type Rascunho } from '@/navegacao/menu-da-api'
+import { ApiError } from '@/service/api'
+import { authSessionVersion } from '@/service/auth/auth-session'
+import {
+  lerMenu,
+  restaurarMenu,
+  salvarPreferenciasDoMenu,
+  type LayoutDoMenu,
+  type MenuDoParceiro,
+  type PreferenciasDoMenu,
+} from '@/service/parceiro/menu-service'
+import { useParceiroStore } from '@/stores/parceiro'
+
+const PREFIXO_DO_CACHE = 'petjourney-menu'
+const ESPERA_DO_FORMATO_MS = 800
+
+/** De quem é o menu em memória: `<usuario>:<parceiro>`. */
+const dono = ref<string | null>(null)
+const menu = ref<MenuDoParceiro | null>(null)
+/** O último menu que a API devolveu: a prévia da tela de personalizar volta a ele se salvar falhar. */
+let confirmado: MenuDoParceiro | null = null
+/** O menu em memória veio da API nesta visita (só assim há `versao` para salvar). */
+const lidoAgora = ref(false)
+const carregando = ref(false)
+/** Uma frase para a moldura mostrar (o formato que não salvou por taxa ou por build velha). */
+const aviso = ref<string | null>(null)
+
+/** O formato que a API já tem (ou que acabou de receber daqui): igual a ele, nada a gravar. */
+let formatoConhecido: string | null = null
+let esperaDoFormato: ReturnType<typeof setTimeout> | null = null
+/** As gravações vão uma de cada vez: a `versao` de uma é a que a anterior devolveu. */
+let fila: Promise<unknown> = Promise.resolve()
+let leituraEmVoo: Promise<void> | null = null
+
+const chaveDaSessao = donoDaAbertura
+
+function lerGuardado(chave: string): MenuDoParceiro | null {
+  try {
+    const guardado = JSON.parse(localStorage.getItem(`${PREFIXO_DO_CACHE}:${chave}`) ?? 'null')
+
+    return guardado && Array.isArray(guardado.espacos) && Array.isArray(guardado.fixados)
+      ? (guardado as MenuDoParceiro)
+      : null
+  } catch {
+    return null
+  }
+}
+
+function guardar(chave: string, valor: MenuDoParceiro) {
+  try {
+    localStorage.setItem(`${PREFIXO_DO_CACHE}:${chave}`, JSON.stringify(valor))
+  } catch {
+    /* Sem armazenamento, o menu só espera a API a cada visita. */
+  }
+}
+
+/* ------------------------------------------------------------------------------ o formato */
+
+/** O formato deste navegador, nos campos e valores que a API aceita. */
+export function formatoAtual(): Required<LayoutDoMenu> {
+  return {
+    formato: layoutFormat.value,
+    densidade: navigatorDensity.value,
+    largura: navigatorWidth.value,
+    selos: navigatorBadges.value,
+    estilo: navigatorStyle.value,
+    modo: navigatorMode.value,
+  }
+}
+
+const vale = <T extends string>(lista: readonly T[], valor: unknown): valor is T =>
+  typeof valor === 'string' && (lista as readonly string[]).includes(valor)
+
+/**
+ * Põe o formato da API nas preferências da tela. Campo ausente ou fora da lista fica como está: o
+ * formato de antes da API, deste navegador, é o padrão de quem ainda não escolheu.
+ */
+function aplicarFormato(layout: LayoutDoMenu) {
+  if (vale(NAVIGATOR_DENSITIES, layout.densidade)) navigatorDensity.value = layout.densidade
+  if (vale(NAVIGATOR_BADGES, layout.selos)) navigatorBadges.value = layout.selos
+  if (vale(NAVIGATOR_MODES, layout.modo)) navigatorMode.value = layout.modo
+  if (vale(NAVIGATOR_STYLES, layout.estilo)) navigatorStyle.value = layout.estilo
+  if (vale(NAVIGATOR_WIDTHS, layout.largura)) navigatorWidth.value = layout.largura
+
+  if (vale(LAYOUT_FORMATS, layout.formato)) {
+    navigatorLayout.value = layout.formato === 'topo' ? 'topo' : 'lateral'
+
+    if (layout.formato === 'icones') navigatorWidth.value = 'icones'
+    if (layout.formato === 'secoes' || layout.formato === 'ladrilhos') {
+      navigatorStyle.value = layout.formato
+    }
+  }
+}
+
+function receber(chave: string, valor: MenuDoParceiro, { comFormato = true } = {}) {
+  if (dono.value !== chave) return
+
+  menu.value = valor
+  confirmado = valor
+  lidoAgora.value = true
+  guardar(chave, valor)
+
+  if (comFormato && valor.layout) aplicarFormato(valor.layout)
+  if (comFormato || formatoConhecido === null) formatoConhecido = JSON.stringify(formatoAtual())
+}
+
+/* ------------------------------------------------------------------------------ leitura */
+
+function parceiroDaVez() {
+  return useParceiroStore().parceiroId
+}
+
+async function carregar({ comFormato = true } = {}) {
+  const chave = dono.value
+  const parceiroId = parceiroDaVez()
+
+  if (!chave) return
+
+  if (leituraEmVoo) return leituraEmVoo
+
+  carregando.value = true
+  leituraEmVoo = lerMenu({ parceiroId })
+    .then((valor) => receber(chave, valor, { comFormato }))
+    .catch(() => {
+      /* Sem a API do menu, o guardado ou o de sempre: nada a mostrar à pessoa. */
+    })
+    .finally(() => {
+      carregando.value = false
+      leituraEmVoo = null
+    })
+
+  return leituraEmVoo
+}
+
+/** Troca de dono (outra pessoa, outro parceiro): o guardado dele na hora, a API logo depois. */
+function assumir(chave: string | null) {
+  if (chave === dono.value) return
+
+  dono.value = chave
+  lidoAgora.value = false
+  formatoConhecido = null
+  menu.value = chave ? lerGuardado(chave) : null
+  confirmado = menu.value
+
+  /* O formato guardado com o menu é o da última leitura: vale já no primeiro desenho. */
+  if (menu.value?.layout) aplicarFormato(menu.value.layout)
+}
+
+/* ------------------------------------------------------------------------------ gravação */
+
+function enfileirar<T>(tarefa: () => Promise<T>): Promise<T> {
+  const vez = fila.then(tarefa, tarefa)
+
+  fila = vez.catch(() => undefined)
+
+  return vez
+}
+
+function ehCodigo(erro: unknown, codigo: string) {
+  return erro instanceof ApiError && erro.codigo === codigo
+}
+
+/**
+ * Salva a arrumação do menu (sem o `versao`, que sai daqui). Devolve o menu salvo. Com
+ * `MENU_VERSAO_MUDOU`, relê o menu e repassa o erro: a tela mostra a frase e a versão de agora.
+ */
+export function salvarPreferencias(
+  preferencias: Omit<PreferenciasDoMenu, 'versao' | 'layout'>,
+): Promise<MenuDoParceiro> {
+  const chave = dono.value
+
+  return enfileirar(async () => {
+    if (!chave || !menu.value || !lidoAgora.value) {
+      await carregar()
+    }
+
+    try {
+      const salvo = await salvarPreferenciasDoMenu(
+        { ...preferencias, versao: menu.value?.versao ?? 0 },
+        { parceiroId: parceiroDaVez() },
+      )
+
+      if (chave) receber(chave, salvo, { comFormato: false })
+
+      return salvo
+    } catch (erro) {
+      if (ehCodigo(erro, 'MENU_VERSAO_MUDOU')) {
+        await carregar({ comFormato: false })
+      }
+
+      throw erro
+    }
+  })
+}
+
+/** "Restaurar o padrão": o menu volta ao do estabelecimento; o formato fica. */
+export function restaurarPadrao(): Promise<MenuDoParceiro> {
+  const chave = dono.value
+
+  return enfileirar(async () => {
+    const restaurado = await restaurarMenu({ parceiroId: parceiroDaVez() })
+
+    if (chave) receber(chave, restaurado, { comFormato: false })
+
+    return restaurado
+  })
+}
+
+/**
+ * A barra já com a arrumação da tela de personalizar, antes de o PUT voltar: o menu muda na hora. A
+ * resposta substitui a prévia; se salvar falhar, `desfazerPrevia` volta ao último menu da API.
+ */
+export function mostrarPrevia(rascunho: Rascunho) {
+  if (menu.value) menu.value = aplicarRascunho(menu.value, rascunho)
+}
+
+export function desfazerPrevia() {
+  menu.value = confirmado
+}
+
+/** Grava o formato da tela (só ele: não personaliza o menu). Um 409 relê e tenta mais uma vez. */
+function gravarFormato() {
+  const chave = dono.value
+
+  if (!chave || !lidoAgora.value) return
+
+  const formato = formatoAtual()
+  const texto = JSON.stringify(formato)
+
+  if (texto === formatoConhecido) return
+
+  void enfileirar(async () => {
+    const tentar = () =>
+      salvarPreferenciasDoMenu(
+        { versao: menu.value?.versao ?? 0, layout: formato },
+        { parceiroId: parceiroDaVez() },
+      )
+
+    try {
+      let salvo: MenuDoParceiro
+
+      try {
+        salvo = await tentar()
+      } catch (erro) {
+        if (!ehCodigo(erro, 'MENU_VERSAO_MUDOU')) throw erro
+        await carregar({ comFormato: false })
+        salvo = await tentar()
+      }
+
+      formatoConhecido = texto
+      receber(chave, salvo, { comFormato: false })
+    } catch (erro) {
+      /* Sem rede, o formato fica neste navegador e vai na próxima troca. Taxa e build velha avisam. */
+      if (
+        erro instanceof ApiError &&
+        (erro.codigo === 'MENU_LAYOUT_INVALIDO' || erro.codigo === 'MENU_TAXA_EXCEDIDA')
+      ) {
+        aviso.value = erro.message
+      }
+    }
+  })
+}
+
+/* ------------------------------------------------------------------------------ a abertura */
+
+/**
+ * O caminho onde o portal abre (o espaço inicial da pessoa), guardado para o roteador decidir antes
+ * de a moldura montar (`navegacao/abertura.ts`). Quem calcula é o mapa (`espacos.ts`), que sabe o
+ * primeiro destino do espaço.
+ */
+export function guardarCaminhoDeAbertura(caminho: string) {
+  if (dono.value) gravarCaminhoDeAbertura(dono.value, caminho)
+}
+
+/* ------------------------------------------------------------------------------ a ligação */
+
+let ligado = false
+
+function ligar() {
+  if (ligado) return
+  ligado = true
+
+  effectScope(true).run(() => {
+    const store = useParceiroStore()
+    const ativo = computed(
+      () =>
+        store.loadState === 'ready' &&
+        !store.semAcessoParceiro &&
+        !store.cadastroSuspenso &&
+        Boolean(store.parceiroId),
+    )
+
+    /* O guardado já no primeiro desenho, antes de o contexto chegar. */
+    watch(
+      [() => store.parceiroId, authSessionVersion],
+      ([parceiroId]) => assumir(chaveDaSessao(parceiroId)),
+      { immediate: true },
+    )
+
+    watch(
+      [ativo, dono],
+      ([pronto, chave]) => {
+        if (pronto && chave && !lidoAgora.value) void carregar()
+      },
+      { immediate: true },
+    )
+
+    /* O catálogo mudou (versão nova da API): relê. */
+    watch(
+      () => store.eu?.menu?.versaoDoCatalogo,
+      (versao) => {
+        if (versao && lidoAgora.value && menu.value && versao !== menu.value.versaoDoCatalogo) {
+          void carregar()
+        }
+      },
+    )
+
+    watch(
+      formatoAtual,
+      () => {
+        if (esperaDoFormato) clearTimeout(esperaDoFormato)
+        esperaDoFormato = setTimeout(gravarFormato, ESPERA_DO_FORMATO_MS)
+      },
+      { deep: true },
+    )
+  })
+}
+
+export function useMenuDoParceiro() {
+  ligar()
+
+  return {
+    menu: computed(() => menu.value),
+    /** Já há resposta da API nesta visita: dá para salvar. */
+    lidoAgora: computed(() => lidoAgora.value),
+    carregando: computed(() => carregando.value),
+    aviso,
+    recarregar: () => carregar({ comFormato: false }),
+    salvarPreferencias,
+    restaurarPadrao,
+    mostrarPrevia,
+    desfazerPrevia,
+  }
+}
+
+/** Zera o singleton (para o teste). */
+export function limparMenuDoParceiro() {
+  dono.value = null
+  menu.value = null
+  confirmado = null
+  lidoAgora.value = false
+  aviso.value = null
+  formatoConhecido = null
+  leituraEmVoo = null
+  fila = Promise.resolve()
+
+  if (esperaDoFormato) clearTimeout(esperaDoFormato)
+  esperaDoFormato = null
+}

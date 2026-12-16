@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 
 import { saudePublicaFechada } from '@/features/saude-publica/prototipo'
+import { lerCaminhoDeAbertura } from '@/navegacao/abertura'
 import { podeAbrirCaminho, rotaDoModulo } from '@/navegacao/rotas-dos-modulos'
 import { isAuthenticated } from '@/service/auth/auth-session'
 import { useParceiroStore } from '@/stores/parceiro'
@@ -106,9 +107,19 @@ function getSafeRedirectPath(redirect: unknown) {
   return getDefaultLandingPath()
 }
 
+/**
+ * A abertura desta visita já aconteceu? A primeira tela com sessão (ao carregar a página ou logo
+ * depois de entrar) é a abertura; voltar ao login zera.
+ */
+let aberturaFeita = false
+
 router.beforeEach(async (to) => {
   const hasActiveSession = isAuthenticated()
   const isPublicRoute = publicRoutes.has(to.path)
+
+  if (isPublicRoute) {
+    aberturaFeita = false
+  }
 
   /* O token do convite para a equipe sai da URL antes de qualquer outra decisão. */
   const semToken = tirarTokenDoConvite(to)
@@ -181,6 +192,22 @@ router.beforeEach(async (to) => {
     return to.path === '/auth/login'
       ? getSafeRedirectPath(to.query.redirect)
       : getDefaultLandingPath()
+  }
+
+  /*
+   * Onde o portal abre (PJ-1DOHZZ): a abertura que cairia no Início vai para o espaço que a pessoa
+   * escolheu em "Personalizar menu". Uma vez por visita: depois disso o Início é o Início. A guarda
+   * dos módulos, acima, confere a tela de novo quando o caminho chega (sem módulo ou sem
+   * permissão, ela devolve o Início, e a abertura já está feita: sem volta em círculo).
+   */
+  if (hasActiveSession && !aberturaFeita) {
+    aberturaFeita = true
+
+    const caminho = to.path === '/inicio' ? lerCaminhoDeAbertura() : null
+
+    if (caminho && caminho !== '/inicio') {
+      return caminho
+    }
   }
 
   return true

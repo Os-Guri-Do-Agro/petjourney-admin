@@ -3326,7 +3326,7 @@
         "descricao": "Un texto corto arriba de las pantallas del Portal, que dice para qué sirve cada una.",
         "ajuda": "Útil para quien está empezando. Cada pantalla también tiene el botón para mostrar u ocultar."
       },
-      "naHora": "Las elecciones se aplican al momento y quedan guardadas en este navegador.",
+      "naHora": "Las elecciones se aplican al momento. El formato y los elementos del menú quedan en tu cuenta; lo demás, en este navegador.",
       "navegacao": {
         "espacos": {
           "titulo": "Espacios en la barra",
@@ -3352,7 +3352,7 @@
       },
       "formato": {
         "titulo": "Formato del menú",
-        "descricao": "Elige cómo se organizan las pantallas. Cada persona puede tener el suyo: la elección queda en este navegador.",
+        "descricao": "Elige cómo se organizan las pantallas. Cada persona puede tener el suyo: la elección queda en tu cuenta y vale en cualquier computadora.",
         "secoes": {
           "label": "Secciones",
           "hint": "Barra lateral con las pantallas agrupadas por tema."
@@ -20828,6 +20828,43 @@
           "texto": "Filtra y exporta en CSV cuando el titular o la ANPD lo pidan."
         }
       }
+    }
+  },
+  "menuPersonalizado": {
+    "barra": {
+      "atencao": "Necesita atención",
+      "fixados": "Fijados"
+    },
+    "gaveta": {
+      "titulo": "Personalizar menú",
+      "dica": "Oculta lo que no usas, fija arriba lo que abres a cada rato y arrastra por el asa para cambiar el orden. Vale para ti en este establecimiento, en el portal y en la app.",
+      "carregando": "Cargando tu menú",
+      "erroAoAbrir": "No se pudo abrir tu menú ahora.",
+      "erroAoSalvar": "No se pudo guardar el menú. Revisa la conexión e inténtalo de nuevo.",
+      "conferir": "El menú de abajo ya es el actual: revísalo y vuelve a ordenarlo si hace falta.",
+      "abrirEm": "Abrir el portal en",
+      "noTopo": "Arriba del menú",
+      "fixadosConta": "{n} de {max}",
+      "semFixados": "Usa el alfiler de una pantalla para que quede arriba del menú.",
+      "mover": "Mover {nome}",
+      "moverDica": "Arrastra para cambiar el orden o usa las flechas del teclado",
+      "posicao": "{nome}: posición {posicao} de {total}",
+      "fixar": "Fijar {nome} arriba",
+      "esconder": "Ocultar {nome} del menú",
+      "cheio": "Caben {max} pantallas arriba. Quita una para fijar otra.",
+      "escondida": "Oculta del menú",
+      "foraDasAreas": "Fuera de las áreas elegidas por el dueño",
+      "salvando": "Guardando…",
+      "salvo": "Guardado en tu cuenta",
+      "restaurado": "El menú volvió al predeterminado del establecimiento",
+      "restaurar": "Restaurar el predeterminado",
+      "restaurarTitulo": "¿Restaurar el predeterminado?",
+      "restaurarTexto": "Lo que ocultaste, fijaste y reordenaste vuelve al predeterminado del establecimiento. El formato del menú queda como está.",
+      "pronto": "Listo"
+    },
+    "aparencia": {
+      "titulo": "Elementos del menú",
+      "descricao": "Oculta lo que no usas, fija arriba lo que abres a cada rato y cambia el orden. Queda en tu cuenta y vale en cualquier computadora y en la app."
     }
   }
 }

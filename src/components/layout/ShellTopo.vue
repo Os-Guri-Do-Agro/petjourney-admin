@@ -20,13 +20,20 @@ import ShellAvisos from '@/components/layout/ShellAvisos.vue'
 import ShellConta from '@/components/layout/ShellConta.vue'
 import ShellEmpresa from '@/components/layout/ShellEmpresa.vue'
 import ShellPendencia from '@/components/layout/ShellPendencia.vue'
-import type { Destino, Espaco, Localizacao } from '@/navegacao/espacos'
+import { tomMaisGrave, type Destino, type Espaco, type Localizacao } from '@/navegacao/espacos'
+import type { DestinoNoMenu } from '@/navegacao/menu-da-api'
 import { useParceiroStore } from '@/stores/parceiro'
 
-const props = defineProps<{
-  espacos: Espaco[]
-  aqui: Localizacao
-}>()
+const props = withDefaults(
+  defineProps<{
+    espacos: Espaco[]
+    aqui: Localizacao
+    /** O topo do menu da pessoa (PJ-1DOHZZ): o que pede atenção e os fixados, num painel próprio. */
+    atencao?: DestinoNoMenu[]
+    fixados?: DestinoNoMenu[]
+  }>(),
+  { atencao: () => [], fixados: () => [] },
+)
 
 const { t } = useI18n()
 const route = useRoute()
@@ -61,6 +68,40 @@ function fecharPaineis() {
 
 /* Escolher uma tela fecha o painel; trocar de tela por outro caminho (link, voltar) também. */
 watch(() => route.fullPath, fecharPaineis)
+
+/*
+ * O topo da pessoa: um botão antes dos espaços, com o painel dos dois grupos lado a lado. O nome do
+ * botão é o do grupo que tem item ("Fixados" quando há os dois); o selo soma o que pede atenção.
+ */
+const gruposDoTopo = computed(() =>
+  [
+    { id: 'atencao', rotulo: t('menuPersonalizado.barra.atencao'), itens: props.atencao },
+    { id: 'fixados', rotulo: t('menuPersonalizado.barra.fixados'), itens: props.fixados },
+  ].filter((grupo) => grupo.itens.length > 0),
+)
+
+const botaoDoTopo = computed(() => {
+  if (!gruposDoTopo.value.length) return null
+
+  const soAtencao = props.fixados.length === 0
+  const selo = props.atencao.reduce((soma, item) => soma + (item.destino.selo ?? 0), 0)
+
+  return {
+    rotulo: soAtencao ? t('menuPersonalizado.barra.atencao') : t('menuPersonalizado.barra.fixados'),
+    icone: soAtencao ? 'ph ph-warning-circle' : 'ph ph-push-pin',
+    selo: selo || undefined,
+    tom: tomMaisGrave(props.atencao.map((item) => item.destino.tom)),
+    ativo: [...props.atencao, ...props.fixados].some((item) =>
+      destinoAtivo(item.espaco, item.destino),
+    ),
+  }
+})
+
+const ID_DO_TOPO = 'topo-da-pessoa'
+
+function alternarTopo(evento: Event) {
+  paineis.get(ID_DO_TOPO)?.toggle(evento)
+}
 
 function destinoAtivo(espaco: Espaco, destino: Destino) {
   return props.aqui.espaco?.id === espaco.id && props.aqui.destino?.id === destino.id
@@ -101,6 +142,104 @@ function abasDe(destino: Destino) {
         <i class="ph ph-house-simple topo-app__icone" aria-hidden="true" />
         <span>{{ t('shell.barra.inicio') }}</span>
       </RouterLink>
+
+      <div v-if="botaoDoTopo" class="topo-app__espaco topo-app__espaco--pessoa">
+        <button
+          type="button"
+          class="topo-app__item"
+          :class="{
+            'topo-app__item--ativo': botaoDoTopo.ativo,
+            'topo-app__item--aberto': aberto === ID_DO_TOPO,
+          }"
+          aria-haspopup="true"
+          :aria-expanded="aberto === ID_DO_TOPO"
+          :aria-controls="`menu-do-espaco-${ID_DO_TOPO}`"
+          :aria-label="botaoDoTopo.rotulo"
+          :title="botaoDoTopo.rotulo"
+          @click="alternarTopo($event)"
+        >
+          <i
+            class="topo-app__icone topo-app__icone--pessoa"
+            :class="[botaoDoTopo.icone, { 'topo-app__icone--atencao': !fixados.length }]"
+            aria-hidden="true"
+          />
+          <span class="topo-app__rotulo-da-pessoa">{{ botaoDoTopo.rotulo }}</span>
+          <span
+            v-if="botaoDoTopo.selo"
+            class="topo-selo"
+            :class="`topo-selo--${botaoDoTopo.tom ?? 'neutro'}`"
+          >
+            {{ botaoDoTopo.selo }}
+          </span>
+          <i class="ph ph-caret-down topo-app__seta" aria-hidden="true" />
+        </button>
+
+        <Popover
+          :ref="(el) => guardarPainel(ID_DO_TOPO, el)"
+          @show="aberto = ID_DO_TOPO"
+          @hide="aberto === ID_DO_TOPO && (aberto = null)"
+        >
+          <nav
+            :id="`menu-do-espaco-${ID_DO_TOPO}`"
+            class="topo-menu"
+            :style="{ '--colunas': gruposDoTopo.length }"
+            :aria-label="botaoDoTopo.rotulo"
+          >
+            <section
+              v-for="grupo in gruposDoTopo"
+              :key="grupo.id"
+              class="topo-menu__secao"
+              :aria-labelledby="`topo-grupo-${grupo.id}`"
+            >
+              <h3 :id="`topo-grupo-${grupo.id}`" class="topo-menu__titulo">
+                {{ grupo.rotulo }}
+              </h3>
+              <ul class="topo-menu__lista">
+                <li
+                  v-for="item in grupo.itens"
+                  :key="item.chave"
+                  :class="`pj-lugar--${item.espaco.lugar}`"
+                >
+                  <RouterLink
+                    class="topo-menu__destino"
+                    :class="{
+                      'topo-menu__destino--ativo': destinoAtivo(item.espaco, item.destino),
+                      'topo-menu__destino--bloqueado': item.destino.bloqueado,
+                    }"
+                    :to="item.destino.to"
+                    active-class=""
+                    exact-active-class=""
+                    :aria-current="destinoAtivo(item.espaco, item.destino) ? 'page' : undefined"
+                    :title="item.destino.tituloDoSelo"
+                    @click="fecharPaineis"
+                  >
+                    <span class="topo-menu__icone topo-menu__icone--lugar" aria-hidden="true"
+                      ><i :class="item.destino.icone"
+                    /></span>
+                    <span class="topo-menu__texto">
+                      <strong>{{ item.destino.rotulo }}</strong>
+                      <small>{{ item.espaco.rotulo }}</small>
+                    </span>
+                    <i
+                      v-if="item.destino.bloqueado"
+                      class="ph ph-lock-simple topo-menu__cadeado"
+                      aria-hidden="true"
+                    />
+                    <span
+                      v-else-if="item.destino.selo"
+                      class="topo-selo"
+                      :class="`topo-selo--${item.destino.tom ?? 'neutro'}`"
+                      :aria-label="item.destino.tituloDoSelo"
+                    >
+                      {{ item.destino.selo }}
+                    </span>
+                  </RouterLink>
+                </li>
+              </ul>
+            </section>
+          </nav>
+        </Popover>
+      </div>
 
       <div
         v-for="espaco in espacos"
@@ -359,6 +498,22 @@ function abasDe(destino: Destino) {
   font-size: 16px;
 }
 
+/* O topo da pessoa: o alfinete (ou o aviso, quando só há o que pede atenção) na tinta da casa. */
+.topo-app__icone--pessoa {
+  width: 22px;
+  font-size: 18px;
+}
+
+.topo-app__icone--atencao {
+  color: var(--atencao-tinta);
+}
+
+/* No painel do topo, o ícone de cada tela leva a cor do espaço de onde ela veio. */
+.topo-menu__icone.topo-menu__icone--lugar {
+  background: var(--pj-lugar-fundo);
+  color: var(--pj-lugar-tinta);
+}
+
 .topo-app__seta {
   color: var(--app-texto-2, var(--tinta-2));
   font-size: 12px;
@@ -584,6 +739,31 @@ function abasDe(destino: Destino) {
 @media (max-width: 1240px) {
   .topo-app__seta {
     display: none;
+  }
+}
+
+@media (max-width: 1439px) {
+  /*
+   * O topo da pessoa fica só com o ícone (o nome vai no `title`), e o selo vai para o canto dele:
+   * com a largura do botão inteiro a fileira passava por cima do sino em 1024 px.
+   */
+  .topo-app__rotulo-da-pessoa {
+    display: none;
+  }
+
+  .topo-app__espaco--pessoa .topo-app__item {
+    position: relative;
+    padding-inline: 8px;
+  }
+
+  .topo-app__espaco--pessoa .topo-selo {
+    position: absolute;
+    top: 3px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    font-size: 10px;
+    inset-inline-end: 0;
   }
 }
 

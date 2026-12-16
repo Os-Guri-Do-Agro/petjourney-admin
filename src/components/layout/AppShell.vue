@@ -19,6 +19,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 
 import ComingSoonFeatureDialog from '@/components/common/ComingSoonFeatureDialog.vue'
+import MenuPersonalizarGaveta from '@/components/layout/MenuPersonalizarGaveta.vue'
 import { molduraPedida } from '@/components/layout/moldura'
 import ShellAvisos from '@/components/layout/ShellAvisos.vue'
 import ShellConta from '@/components/layout/ShellConta.vue'
@@ -32,6 +33,7 @@ import ValidarCupomDialog from '@/components/parceiro/ValidarCupomDialog.vue'
 import UiRabiscos from '@/components/ui/UiRabiscos.vue'
 import { useCupomComingSoon } from '@/composables/useCupomComingSoon'
 import { useCupomResgateModal } from '@/composables/useCupomResgateModal'
+import { useMenuDoParceiro } from '@/composables/useMenuDoParceiro'
 import {
   isCompactNavigator,
   isListNavigator,
@@ -59,7 +61,13 @@ const usuarioPerfilStore = useUsuarioPerfilStore()
 /** A lista das empresas da conta, aberta pelo bloco da empresa no topo da barra. */
 const empresas = ref<InstanceType<typeof ShellEmpresa> | null>(null)
 const empresasAbertas = ref(false)
-const { espacos, aqui, lugar } = oferecerEspacos()
+/*
+ * `espacos` é o mapa inteiro (módulo e permissão): as telas, o Início e a tela de personalizar
+ * leem dele. `menu` é o mesmo mapa arrumado pela pessoa (PJ-1DOHZZ): é o que a barra e o menu no
+ * alto mostram, com o topo dela (o que pede atenção e os fixados).
+ */
+const { espacos, menu, aqui, lugar } = oferecerEspacos()
+const { aviso: avisoDoMenu } = useMenuDoParceiro()
 const { open: abrirResgate, canOpen: podeResgatar } = useCupomResgateModal()
 const { visible: cupomEmBreveVisivel, open: abrirCupomEmBreve } = useCupomComingSoon()
 const cupomLigado = CUPOM_FEATURE_ENABLED
@@ -196,6 +204,14 @@ watch(
   },
   { immediate: true },
 )
+
+/* O formato do menu que não salvou na conta (taxa, build velha): a frase da API, uma vez. */
+watch(avisoDoMenu, (frase) => {
+  if (!frase) return
+
+  toast.add({ severity: 'warn', summary: frase, life: 6000 })
+  avisoDoMenu.value = null
+})
 
 function clicarCupom() {
   if (!cupomLigado) {
@@ -365,7 +381,9 @@ onUnmounted(() => {
 
         <ShellNavegacao
           class="barra__mapa"
-          :espacos="espacos"
+          :espacos="menu.espacos"
+          :atencao="menu.atencao"
+          :fixados="menu.fixados"
           :aqui="aqui"
           :recolhida="barraRecolhida"
           :voce-escolhe="isListNavigator"
@@ -397,7 +415,13 @@ onUnmounted(() => {
     </aside>
 
     <div class="palco">
-      <ShellTopo v-if="menuNoAlto" :espacos="espacos" :aqui="aqui" />
+      <ShellTopo
+        v-if="menuNoAlto"
+        :espacos="menu.espacos"
+        :atencao="menu.atencao"
+        :fixados="menu.fixados"
+        :aqui="aqui"
+      />
 
       <header v-if="compacto" class="topo">
         <button
@@ -432,6 +456,9 @@ onUnmounted(() => {
       resposta ao trocar de rota. Quem abre é a carteira, depois de um saque concluído.
     -->
     <FeedbackSaqueDialog />
+
+    <!-- "Personalizar menu" (PJ-1DOHZZ): abre sobre qualquer tela, pelo menu da conta ou pela Aparência. -->
+    <MenuPersonalizarGaveta :espacos="espacos" />
   </div>
 </template>
 

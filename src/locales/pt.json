@@ -3326,7 +3326,7 @@
         "descricao": "Um texto curto no alto das telas do Portal, dizendo para que cada uma serve.",
         "ajuda": "Bom para quem está começando. Cada tela também tem o botão para mostrar ou esconder."
       },
-      "naHora": "As escolhas valem na hora e ficam guardadas neste navegador.",
+      "naHora": "As escolhas valem na hora. O formato e os itens do menu ficam na sua conta; o resto, neste navegador.",
       "navegacao": {
         "espacos": {
           "titulo": "Espaços na barra",
@@ -3352,7 +3352,7 @@
       },
       "formato": {
         "titulo": "Formato do menu",
-        "descricao": "Escolha como as telas ficam organizadas. Cada pessoa pode ter o seu: a escolha fica neste navegador.",
+        "descricao": "Escolha como as telas ficam organizadas. Cada pessoa pode ter o seu: a escolha fica na sua conta e vale em qualquer computador.",
         "secoes": {
           "label": "Seções",
           "hint": "Barra lateral com as telas agrupadas por assunto."
@@ -20828,6 +20828,43 @@
           "texto": "Filtre e exporte em CSV quando o titular ou a ANPD pedirem."
         }
       }
+    }
+  },
+  "menuPersonalizado": {
+    "barra": {
+      "atencao": "Precisa de atenção",
+      "fixados": "Fixados"
+    },
+    "gaveta": {
+      "titulo": "Personalizar menu",
+      "dica": "Esconda o que você não usa, fixe no topo o que você abre toda hora e arraste pela alça para mudar a ordem. Vale para você neste estabelecimento, no portal e no app.",
+      "carregando": "Carregando o seu menu",
+      "erroAoAbrir": "Não foi possível abrir o seu menu agora.",
+      "erroAoSalvar": "Não foi possível salvar o menu. Confira a conexão e tente de novo.",
+      "conferir": "O menu abaixo já é o de agora: confira e arrume de novo, se precisar.",
+      "abrirEm": "Abrir o portal em",
+      "noTopo": "No topo do menu",
+      "fixadosConta": "{n} de {max}",
+      "semFixados": "Use o alfinete de uma tela para ela ficar no topo do menu.",
+      "mover": "Mudar {nome} de lugar",
+      "moverDica": "Arraste para mudar a ordem, ou use as setas do teclado",
+      "posicao": "{nome}: posição {posicao} de {total}",
+      "fixar": "Fixar {nome} no topo",
+      "esconder": "Esconder {nome} do menu",
+      "cheio": "Cabem {max} telas no topo. Tire uma para fixar outra.",
+      "escondida": "Escondida do menu",
+      "foraDasAreas": "Fora das áreas escolhidas pelo dono",
+      "salvando": "Salvando…",
+      "salvo": "Salvo na sua conta",
+      "restaurado": "O menu voltou ao padrão do estabelecimento",
+      "restaurar": "Restaurar o padrão",
+      "restaurarTitulo": "Restaurar o padrão?",
+      "restaurarTexto": "O que você escondeu, fixou e mudou de ordem volta ao padrão do estabelecimento. O formato do menu fica como está.",
+      "pronto": "Pronto"
+    },
+    "aparencia": {
+      "titulo": "Itens do menu",
+      "descricao": "Esconda o que você não usa, fixe no topo o que abre toda hora e mude a ordem. Fica na sua conta e vale em qualquer computador e no app."
     }
   }
 }

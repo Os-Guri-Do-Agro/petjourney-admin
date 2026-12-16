@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * Quem está usando, no pé da barra — e o menu da conta: perfil, configurações, trocar de empresa,
- * idioma, tema, formato do menu e sair.
+ * idioma, tema, formato do menu, personalizar o menu (PJ-1DOHZZ) e sair.
  *
  * O formato do menu (Seções, Ladrilhos, Só ícones, Menu no alto) também mora aqui, e não só em
  * Configurações → Aparência: cada pessoa prefere o seu, e trocar não pode custar três telas.
@@ -23,12 +23,14 @@ import {
   setLayoutFormat,
   type LayoutFormat,
 } from '@/composables/useLayoutPreferences'
+import { useGavetaDoMenu } from '@/composables/useGavetaDoMenu'
 import { useLogout } from '@/composables/useLogout'
 import { useModoDemonstracao } from '@/composables/useModoDemonstracao'
 import { changeLocale } from '@/i18n'
 import { BANDEIRA_DO_IDIOMA, NOME_NATIVO_DO_IDIOMA } from '@/i18n/idiomas'
 import { LOCALES, type Locale } from '@/i18n/locales'
 import { getAuthUser } from '@/service/auth/auth-session'
+import { useParceiroStore } from '@/stores/parceiro'
 import { useUsuarioPerfilStore } from '@/stores/usuario-perfil'
 import { isDarkMode, toggleColorMode } from '@/theme/color-mode'
 import { VERSAO_DO_PORTAL, descricaoDoBuild } from '@/utils/versao'
@@ -108,6 +110,21 @@ const formatos = computed(() =>
 function escolherFormato(formato: LayoutFormat) {
   fechar()
   setLayoutFormat(formato)
+}
+
+/* "Personalizar menu" só com um estabelecimento aberto: a arrumação é por estabelecimento. */
+const parceiroStore = useParceiroStore()
+const gavetaDoMenu = useGavetaDoMenu()
+const podePersonalizar = computed(
+  () =>
+    parceiroStore.loadState === 'ready' &&
+    Boolean(parceiroStore.parceiroId) &&
+    !parceiroStore.semAcessoParceiro,
+)
+
+function personalizarMenu() {
+  fechar()
+  gavetaDoMenu.abrir('pessoa')
 }
 
 function pedirSaida() {
@@ -282,6 +299,18 @@ async function sair() {
             </button>
           </div>
         </div>
+
+        <Button
+          v-if="podePersonalizar"
+          unstyled
+          type="button"
+          role="menuitem"
+          class="conta__item"
+          @click="personalizarMenu"
+        >
+          <i class="ph ph-sliders-horizontal" aria-hidden="true" />
+          {{ t('menuPersonalizado.gaveta.titulo') }}
+        </Button>
 
         <!-- Fora da produção: o portal sobre a clínica de exemplo (src/demonstracao). -->
         <div v-if="demonstracao.disponivel" class="conta__linha" role="none">

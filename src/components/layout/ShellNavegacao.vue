@@ -26,19 +26,51 @@ import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute } from 'vue-router'
 
 import type { Espaco, Localizacao } from '@/navegacao/espacos'
+import type { DestinoNoMenu } from '@/navegacao/menu-da-api'
 
-const props = defineProps<{
-  espacos: Espaco[]
-  aqui: Localizacao
-  recolhida: boolean
-  /** "Você escolhe": cada espaço abre e recolhe por si, e a escolha fica lembrada. */
-  voceEscolhe: boolean
-}>()
+const props = withDefaults(
+  defineProps<{
+    espacos: Espaco[]
+    aqui: Localizacao
+    recolhida: boolean
+    /** "Você escolhe": cada espaço abre e recolhe por si, e a escolha fica lembrada. */
+    voceEscolhe: boolean
+    /**
+     * O topo do menu da pessoa (PJ-1DOHZZ): os escondidos que pedem atenção agora e os fixados,
+     * antes dos espaços. Fora dos espaços, cada um leva a cor do espaço de onde veio.
+     */
+    atencao?: DestinoNoMenu[]
+    fixados?: DestinoNoMenu[]
+  }>(),
+  { atencao: () => [], fixados: () => [] },
+)
 
 const emit = defineEmits<{ navegou: [] }>()
 
 const { t } = useI18n()
 const route = useRoute()
+
+/** Os grupos do topo, na ordem: o que pede atenção primeiro, os fixados depois. */
+const grupos = computed(() =>
+  [
+    {
+      id: 'atencao',
+      rotulo: t('menuPersonalizado.barra.atencao'),
+      icone: 'ph ph-warning-circle',
+      destinos: props.atencao,
+    },
+    {
+      id: 'fixados',
+      rotulo: t('menuPersonalizado.barra.fixados'),
+      icone: 'ph ph-push-pin',
+      destinos: props.fixados,
+    },
+  ].filter((grupo) => grupo.destinos.length > 0),
+)
+
+function ativoNoTopo(item: DestinoNoMenu) {
+  return props.aqui.espaco?.id === item.espaco.id && props.aqui.destino?.id === item.destino.id
+}
 
 const noInicio = computed(() => route.path === '/inicio')
 
@@ -208,6 +240,66 @@ function destinoAtivo(id: string, espaco: Espaco) {
       <span class="mapa__rotulo shell-rotulo">{{ t('shell.barra.inicio') }}</span>
     </RouterLink>
 
+    <!--
+      O topo da pessoa: o que ela escondeu e pede atenção agora, e o que ela fixou. Cada destino
+      leva a cor do espaço de onde veio; o título diz o grupo (só de ícones, vira um fio).
+    -->
+    <div
+      v-for="(grupo, indice) in grupos"
+      :key="grupo.id"
+      class="secao grupo"
+      :class="[`grupo--${grupo.id}`, { 'grupo--ultimo': indice === grupos.length - 1 }]"
+      role="group"
+      :aria-labelledby="`grupo-do-menu-${grupo.id}`"
+    >
+      <span :id="`grupo-do-menu-${grupo.id}`" class="secao__titulo grupo__titulo shell-rotulo">
+        <i :class="grupo.icone" class="grupo__icone" aria-hidden="true" />
+        {{ grupo.rotulo }}
+      </span>
+      <TransitionGroup tag="ul" name="grupo-linha" class="secao__lista">
+        <li
+          v-for="item in grupo.destinos"
+          :key="item.chave"
+          class="grupo__item"
+          :class="`pj-lugar--${item.espaco.lugar}`"
+        >
+          <RouterLink
+            class="destino"
+            :class="{
+              'destino--ativo': ativoNoTopo(item),
+              'destino--bloqueado': item.destino.bloqueado,
+            }"
+            :to="item.destino.to"
+            active-class=""
+            exact-active-class=""
+            :aria-current="ativoNoTopo(item) ? 'page' : undefined"
+            :title="
+              recolhida
+                ? `${item.destino.rotulo} · ${item.espaco.rotulo}`
+                : (item.destino.tituloDoSelo ?? item.espaco.rotulo)
+            "
+            @click="emit('navegou')"
+          >
+            <i class="destino__icone" :class="item.destino.icone" aria-hidden="true" />
+            <span class="mapa__rotulo shell-rotulo">{{ item.destino.rotulo }}</span>
+            <i
+              v-if="item.destino.bloqueado"
+              class="ph ph-lock-simple destino__cadeado shell-rotulo"
+              aria-hidden="true"
+            />
+            <span
+              v-else-if="item.destino.selo"
+              class="mapa__selo"
+              :class="`mapa__selo--${item.destino.tom ?? 'neutro'}`"
+              :aria-label="item.destino.tituloDoSelo"
+            >
+              {{ item.destino.selo }}
+            </span>
+          </RouterLink>
+        </li>
+      </TransitionGroup>
+    </div>
+
     <section
       v-for="espaco in espacos"
       :key="espaco.id"
@@ -271,7 +363,7 @@ function destinoAtivo(id: string, espaco: Espaco) {
               >
                 {{ secao.rotulo }}
               </span>
-              <ul class="secao__lista">
+              <TransitionGroup tag="ul" name="grupo-linha" class="secao__lista">
                 <li v-for="destino in secao.destinos" :key="destino.id">
                   <RouterLink
                     class="destino"
@@ -303,7 +395,7 @@ function destinoAtivo(id: string, espaco: Espaco) {
                     </span>
                   </RouterLink>
                 </li>
-              </ul>
+              </TransitionGroup>
             </div>
           </div>
         </div>
@@ -671,6 +763,80 @@ function destinoAtivo(id: string, espaco: Espaco) {
   display: none;
 }
 
+/*
+ * O topo da pessoa (PJ-1DOHZZ): "Precisa de atenção" e "Fixados", entre o Início e os espaços. O
+ * título leva o ícone do grupo; o de atenção, no tom de atenção (a urgência mora no ícone, não na
+ * superfície). Cada linha pega a cor do espaço de onde veio, como dentro dele.
+ */
+.grupo {
+  margin-bottom: 6px;
+}
+
+.grupo__item {
+  --lugar-na-barra: var(--pj-lugar-claro);
+}
+
+.grupo__titulo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.grupo__icone {
+  flex: none;
+  font-size: 13px;
+}
+
+/* Sobre o verde da moldura do portal, o tom claro do selo; na do app, a tinta de atenção da casa. */
+.grupo--atencao .grupo__icone {
+  color: #f0b77c;
+}
+
+.shell--moldura-app .grupo--atencao .grupo__icone {
+  color: var(--atencao-tinta);
+}
+
+/*
+ * Só de ícones: sem título, um fio curto separa o topo dos espaços (entre os dois grupos, o fio já
+ * vem da regra das seções).
+ */
+.mapa--recolhida .grupo--ultimo::after {
+  display: block;
+  width: 22px;
+  height: 1px;
+  margin: 6px auto 0;
+  background: rgb(255 255 255 / 12%);
+  content: '';
+}
+
+.shell--moldura-app .mapa--recolhida .grupo--ultimo::after {
+  background: var(--app-regua);
+}
+
+/* Linha que entra, sai ou troca de lugar no menu (esconder, fixar, mudar a ordem): 180 ms. */
+.grupo-linha-move,
+.grupo-linha-enter-active,
+.grupo-linha-leave-active {
+  transition:
+    transform 180ms ease-out,
+    opacity 180ms ease-out;
+}
+
+.grupo-linha-enter-from,
+.grupo-linha-leave-to {
+  opacity: 0;
+  transform: translateX(-6px);
+}
+
+.grupo-linha-leave-active {
+  position: absolute;
+  width: 100%;
+}
+
+.secao__lista {
+  position: relative;
+}
+
 /* Densidade compacta (Configurações → Aparência): mais destinos à vista sem rolar a barra. */
 .shell--densa .mapa__inicio,
 .shell--densa .espaco__cabeca {
@@ -700,7 +866,10 @@ function destinoAtivo(id: string, espaco: Espaco) {
   .espaco__seta,
   .espaco__gaveta,
   .mapa__ladrilho,
-  .mapa__selo {
+  .mapa__selo,
+  .grupo-linha-move,
+  .grupo-linha-enter-active,
+  .grupo-linha-leave-active {
     transition: none;
   }
 }
