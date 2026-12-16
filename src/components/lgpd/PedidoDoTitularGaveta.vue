@@ -280,17 +280,25 @@ const prazo = computed(() =>
   pedido.value && emAberto.value ? rotulos.prazo(pedido.value, hoje.value) : null,
 )
 
+/**
+ * O pacote ainda guardado e com baixadas sobrando. A API de dev manda `pacoteDisponivel: true` com as
+ * 5 baixadas feitas (só olha a validade), e o clique dava 409 `EXPORTACAO_BAIXADAS_ESGOTADAS`: a
+ * conta das baixadas também decide.
+ */
+const pacoteNaMao = computed(() => {
+  const item = pedido.value
+  return Boolean(item && item.pacoteDisponivel && item.baixadas < item.baixadasMaximo)
+})
+
 /** O pacote que dá para baixar: pronto ou entregue, ainda dentro dos 7 dias e das 5 baixadas. */
 const podeBaixar = computed(() => {
   const item = pedido.value
   return Boolean(
-    item && item.pacoteDisponivel && (item.status === 'PRONTO' || item.status === 'ENTREGUE'),
+    item && pacoteNaMao.value && (item.status === 'PRONTO' || item.status === 'ENTREGUE'),
   )
 })
 
-const pacoteSumiu = computed(
-  () => pedido.value?.status === 'PRONTO' && !pedido.value.pacoteDisponivel,
-)
+const pacoteSumiu = computed(() => pedido.value?.status === 'PRONTO' && !pacoteNaMao.value)
 
 const contaDoPacote = computed(() => {
   const item = pedido.value
@@ -498,7 +506,7 @@ const fatos = computed(() => {
           <span>{{ t('lgpd.pedidos.pacote.geracaoErro') }}</span>
         </p>
 
-        <p v-if="pedido.status === 'PRONTO' && pedido.pacoteDisponivel" class="eg__aviso pt__ler">
+        <p v-if="pedido.status === 'PRONTO' && pacoteNaMao" class="eg__aviso pt__ler">
           <i class="ph ph-book-open-text" aria-hidden="true" />
           <span>{{ t('lgpd.pedidos.pacote.lerAntes') }}</span>
         </p>

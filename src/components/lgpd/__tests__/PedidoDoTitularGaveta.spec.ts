@@ -233,4 +233,13 @@ describe('PedidoDoTitularGaveta', () => {
     expect(wrapper.findAll('button').some((b) => b.text() === 'Baixar')).toBe(false)
     expect(botao(wrapper, 'Gerar de novo').exists()).toBe(true)
   })
+
+  it('as 5 baixadas feitas oferecem "Gerar de novo" mesmo com pacoteDisponivel ainda true', async () => {
+    const wrapper = await montar(pedido({ ...PRONTO, baixadas: 5 }))
+
+    expect(wrapper.text()).toContain('O pacote não está mais disponível')
+    expect(wrapper.text()).not.toContain('Abra o resumo.html')
+    expect(wrapper.findAll('button').some((b) => b.text() === 'Baixar')).toBe(false)
+    expect(botao(wrapper, 'Gerar de novo').exists()).toBe(true)
+  })
 })
