@@ -7,6 +7,9 @@
  * é falta de permissão e não aparece (nunca "0"); bloco que falhou entra na lista de falhas, com o
  * tentar de novo, e o resto da tela vale.
  *
+ * Um pedido só (PJ-ME2D4S): o tipo de atendimento e quem atende vêm no item (`tipoNome`,
+ * `profissionalNome`), sem pedir as listas de tipos e de profissionais.
+ *
  * A tela fica aberta o dia todo: relê de 30 em 30 segundos enquanto está visível (o teto é de 600
  * leituras por hora, e a guia pede no máximo uma a cada 10 s) e ao voltar para a aba.
  */
@@ -17,6 +20,7 @@ import { useRouter, type RouteLocationRaw } from 'vue-router'
 import { porGravidade, tituloDoDia, type LinhaDaTabela } from '@/components/home/pauta-tabela'
 import type { IndicadorDaAbertura } from '@/components/ui/UiAbertura.vue'
 import { lerErroDaAgenda } from '@/components/agendamentos/useFrasesDaAgenda'
+import { nomesDoItem } from '@/components/meu-dia/nomes-do-item'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import type {
   HorarioDoDia,
@@ -25,7 +29,6 @@ import type {
 } from '@/features/clinico/composables/modelo-do-meu-dia'
 import { INTL_LOCALE, type Locale } from '@/i18n/locales'
 import { rotaDoModulo } from '@/navegacao/rotas-dos-modulos'
-import { listarTipos } from '@/service/parceiro/agenda-config-service'
 import {
   lerMeuDia,
   STATUS_DO_PAINEL,
@@ -34,7 +37,6 @@ import {
   type ItemDoPainel,
   type MeuDiaDaClinica,
 } from '@/service/parceiro/painel-service'
-import { listarProfissionais } from '@/service/parceiro/profissionais-service'
 
 const RELER_A_CADA_MS = 30_000
 const MENOR_INTERVALO_MS = 10_000
@@ -87,8 +89,6 @@ export function useMeuDiaDaClinica() {
   /** Teve ficha de profissional em alguma leitura: o seletor "Minha agenda / Clínica" cabe. */
   const temFicha = ref(false)
   const agora = ref(Date.now())
-  const tipos = ref(new Map<string, string>())
-  const profissionais = ref(new Map<string, string>())
   let ultimaLeitura = 0
   let lendo = false
 
@@ -340,12 +340,8 @@ export function useMeuDiaDaClinica() {
   function linhaDoAtendimento(item: HorarioDoDia) {
     const lido = porId.value.get(item.id)
     if (!lido) return ''
-    return [
-      lido.tipoNome ?? tipos.value.get(lido.tipoId ?? ''),
-      lido.profissionalNome ?? profissionais.value.get(lido.profissionalId ?? ''),
-    ]
-      .filter(Boolean)
-      .join(' · ')
+    const { tipo, profissional } = nomesDoItem(lido, t)
+    return [tipo, profissional].filter(Boolean).join(' · ')
   }
 
   /** O horário na agenda, com a gaveta dele aberta (`?horario=`). */
@@ -370,19 +366,6 @@ export function useMeuDiaDaClinica() {
   }
 
   /* ---------------------------------------------------------------------------- ler */
-
-  async function carregarNomes() {
-    try {
-      const [listaDeTipos, listaDeProfissionais] = await Promise.all([
-        listarTipos(parceiroQuery()),
-        listarProfissionais(parceiroQuery()),
-      ])
-      tipos.value = new Map(listaDeTipos.map((tipo) => [tipo.id, tipo.nome]))
-      profissionais.value = new Map(listaDeProfissionais.map((p) => [p.id, p.nome]))
-    } catch {
-      /* Sem os nomes, a linha fica sem o serviço e o profissional: o resto da tela vale. */
-    }
-  }
 
   async function carregar() {
     if (lendo) return
@@ -429,7 +412,6 @@ export function useMeuDiaDaClinica() {
   }
 
   onMounted(() => {
-    void carregarNomes()
     void carregar()
     relogio = setInterval(() => {
       if (document.visibilityState === 'visible') void carregar()

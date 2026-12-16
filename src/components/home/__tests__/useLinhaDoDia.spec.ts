@@ -9,25 +9,31 @@
 import { describe, expect, it, vi } from 'vitest'
 import { effectScope, ref } from 'vue'
 
+import i18n from '@/i18n'
+
 import { carregarAgendaDoDia, useLinhaDoDia } from '../useLinhaDoDia'
+
+i18n.global.locale.value = 'pt'
 
 const obterDia = vi.fn<(...args: unknown[]) => Promise<unknown>>()
 const listarReservas = vi.fn<(...args: unknown[]) => Promise<unknown>>()
 const listarHospedes = vi.fn<(...args: unknown[]) => Promise<unknown>>()
 const obterDiaDaApi = vi.fn<(...args: unknown[]) => Promise<unknown>>()
 const lerMeuDia = vi.fn<(...args: unknown[]) => Promise<unknown>>()
+const listarTipos = vi.fn<(...args: unknown[]) => Promise<unknown[]>>(async () => [])
+const listarProfissionais = vi.fn<(...args: unknown[]) => Promise<unknown[]>>(async () => [])
 
 vi.mock('@/service/parceiro/agenda-service', () => ({
   obterDia: (...args: unknown[]) => obterDiaDaApi(...args),
 }))
 
 vi.mock('@/service/parceiro/agenda-config-service', () => ({
-  listarTipos: async () => [],
+  listarTipos: (...args: unknown[]) => listarTipos(...args),
   offsetDoFuso: () => '-03:00',
 }))
 
 vi.mock('@/service/parceiro/profissionais-service', () => ({
-  listarProfissionais: async () => [],
+  listarProfissionais: (...args: unknown[]) => listarProfissionais(...args),
 }))
 
 vi.mock('@/service/parceiro/painel-service', () => ({
@@ -172,6 +178,58 @@ describe('as iniciais do pet pela API', () => {
 
     expect(dia.clinica.value.contas.map((conta) => conta.petIniciais)).toEqual(['B', 'BN'])
     expect(dia.clinica.value.contas.map((conta) => conta.petFotoUrl)).toEqual(['', ''])
+
+    escopo.stop()
+  })
+
+  it('no Início (meu-dia), um pedido só: os nomes vêm no item, e o apagado vira o genérico', async () => {
+    listarTipos.mockClear()
+    listarProfissionais.mockClear()
+    lerMeuDia.mockResolvedValue({
+      fuso: 'America/Sao_Paulo',
+      blocos: {
+        salaDeEspera: { falhou: false, itens: [] },
+        atendimentos: {
+          falhou: false,
+          itens: [
+            {
+              id: 'm1',
+              status: 'AGENDADO',
+              quando: '2026-09-28T09:00:00-03:00',
+              pacienteNome: 'Bisteca',
+              tipoId: 'tipo-1',
+              tipoNome: 'Consulta',
+              profissionalId: 'prof-1',
+              profissionalNome: 'Dra. Marina',
+            },
+            /* Tipo e profissional apagados: vêm sem o nome. */
+            {
+              id: 'm2',
+              status: 'AGENDADO',
+              quando: '2026-09-28T10:00:00-03:00',
+              pacienteNome: 'Mel',
+              tipoId: 'tipo-apagado',
+              profissionalId: 'prof-apagado',
+            },
+          ],
+        },
+      },
+    })
+
+    const escopo = effectScope()
+    const dia = escopo.run(() =>
+      useLinhaDoDia({ clinica: () => true, clinicaPelaApi: () => true, hotel: () => false }),
+    )!
+
+    await vi.waitFor(() => expect(dia.clinica.value.carga).toBe('pronta'))
+
+    expect(dia.clinica.value.contas.map((conta) => [conta.tipo, conta.profissional])).toEqual([
+      ['Consulta', 'Dra. Marina'],
+      ['Atendimento', 'Profissional'],
+    ])
+    expect(lerMeuDia).toHaveBeenCalledWith({ escopo: 'CLINICA' })
+    expect(listarTipos).not.toHaveBeenCalled()
+    expect(listarProfissionais).not.toHaveBeenCalled()
 
     escopo.stop()
   })

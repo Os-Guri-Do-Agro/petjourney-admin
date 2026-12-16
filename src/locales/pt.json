@@ -20975,5 +20975,11 @@
       "soDono": "Só o dono do estabelecimento muda o menu padrão da equipe.",
       "salvo": "Salvo como padrão da equipe"
     }
+  },
+  "diaDaClinica": {
+    "semNome": {
+      "tipo": "Atendimento",
+      "profissional": "Profissional"
+    }
   }
 }

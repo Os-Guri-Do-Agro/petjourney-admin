@@ -20975,5 +20975,11 @@
       "soDono": "Samo vlasnik objekta menja podrazumevani meni tima.",
       "salvo": "Sačuvano kao podrazumevani meni tima"
     }
+  },
+  "diaDaClinica": {
+    "semNome": {
+      "tipo": "Pregled",
+      "profissional": "Stručnjak"
+    }
   }
 }

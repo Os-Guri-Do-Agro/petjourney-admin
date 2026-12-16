@@ -20975,5 +20975,11 @@
       "soDono": "Solo el dueño del establecimiento cambia el menú predeterminado del equipo.",
       "salvo": "Guardado como predeterminado del equipo"
     }
+  },
+  "diaDaClinica": {
+    "semNome": {
+      "tipo": "Atención",
+      "profissional": "Profesional"
+    }
   }
 }

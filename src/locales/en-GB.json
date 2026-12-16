@@ -20975,5 +20975,11 @@
       "soDono": "Only the owner of the business can change the team default menu.",
       "salvo": "Saved as the team default"
     }
+  },
+  "diaDaClinica": {
+    "semNome": {
+      "tipo": "Appointment",
+      "profissional": "Professional"
+    }
   }
 }

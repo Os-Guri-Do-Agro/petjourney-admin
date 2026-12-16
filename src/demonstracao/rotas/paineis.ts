@@ -56,6 +56,20 @@ function nomeDoProfissional(id: string) {
   return profissional(id)?.nome ?? ''
 }
 
+/**
+ * Os nomes vêm no item (PJ-ME2D4S), como na API: o Início e o Meu dia não pedem as listas de tipos
+ * e de profissionais. Apagado vem sem o nome (campo ausente).
+ */
+function nomesDoAgendamento(a: { profissionalId: string; tipoId?: string }) {
+  const profissionalNome = profissional(a.profissionalId)?.nome
+  const tipoNome = a.tipoId ? tipo(a.tipoId)?.nome : undefined
+
+  return {
+    ...(profissionalNome ? { profissionalNome } : {}),
+    ...(tipoNome ? { tipoNome } : {}),
+  }
+}
+
 function itemDoAgendamento(a: AgendamentoDaDemo): ItemDoPainel {
   const item: ItemDoPainel = {
     id: a.id,
@@ -63,6 +77,7 @@ function itemDoAgendamento(a: AgendamentoDaDemo): ItemDoPainel {
     pacienteNome: nomeDoPaciente(a.pacienteId),
     profissionalId: a.profissionalId,
     tipoId: a.tipoId,
+    ...nomesDoAgendamento(a),
     quando: a.inicio,
     fim: a.fim,
     status: a.status,
@@ -95,6 +110,7 @@ function meuDia(query: URLSearchParams): MeuDiaDaClinica {
       pacienteId: a.pacienteId,
       pacienteNome: nomeDoPaciente(a.pacienteId),
       profissionalId: a.profissionalId,
+      ...nomesDoAgendamento({ profissionalId: a.profissionalId }),
       quando: a.chegadaEm ?? a.inicio,
       esperaMinutos: Math.max(0, -minutosAte(a.chegadaEm ?? a.inicio)),
     }))

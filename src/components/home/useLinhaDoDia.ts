@@ -20,8 +20,10 @@
 
 import { computed, inject, onScopeDispose, ref, watch, type InjectionKey } from 'vue'
 
+import { nomesDoItem } from '@/components/meu-dia/nomes-do-item'
 import { criarReconferencia } from '@/composables/conferencia'
 import type { Appointment } from '@/features/clinico/data/types'
+import i18n from '@/i18n'
 import { ESPECIE_DO_AVATAR } from '@/utils/parceiro/acesso-na-lista'
 
 import {
@@ -284,27 +286,20 @@ export function useLinhaDoDia(opcoes: {
   }
 
   /**
-   * O dia da clínica pela rota `meu-dia` (E3-08), no escopo da clínica inteira. Os nomes do serviço
-   * e de quem atende vêm das listas da agenda; cada conta leva ao horário na agenda.
+   * O dia da clínica pela rota `meu-dia` (E3-08), no escopo da clínica inteira: um pedido só
+   * (PJ-ME2D4S). Os nomes do serviço e de quem atende vêm no próprio item; cada conta leva ao
+   * horário na agenda.
    */
   async function carregarClinicaPelaApi() {
     try {
-      const [{ lerMeuDia }, { listarTipos, offsetDoFuso }, { listarProfissionais }] =
-        await Promise.all([
-          import('@/service/parceiro/painel-service'),
-          import('@/service/parceiro/agenda-config-service'),
-          import('@/service/parceiro/profissionais-service'),
-        ])
-      const [lido, tipos, profissionais] = await Promise.all([
-        lerMeuDia({ escopo: 'CLINICA' }),
-        listarTipos().catch(() => []),
-        listarProfissionais().catch(() => []),
+      const [{ lerMeuDia }, { offsetDoFuso }] = await Promise.all([
+        import('@/service/parceiro/painel-service'),
+        import('@/service/parceiro/agenda-config-service'),
       ])
+      const lido = await lerMeuDia({ escopo: 'CLINICA' })
 
       relogio = () => agoraNaParede(lido.fuso, offsetDoFuso)
 
-      const nomeDoTipo = new Map(tipos.map((tipo) => [tipo.id, tipo.nome]))
-      const nomeDoProfissional = new Map(profissionais.map((p) => [p.id, p.nome]))
       const sala = lido.blocos.salaDeEspera
       const chegadas = new Map(
         (sala && !sala.falhou ? sala.itens : []).map((item) => [item.id, item.quando ?? null]),
@@ -317,6 +312,7 @@ export function useLinhaDoDia(opcoes: {
         if (!estado || !item.quando) return []
         const nome = item.pacienteNome ?? ''
         const partes = nome.trim().split(/\s+/).filter(Boolean)
+        const { tipo, profissional } = nomesDoItem(item, (chave) => i18n.global.t(chave))
         return [
           {
             id: item.id,
@@ -329,8 +325,8 @@ export function useLinhaDoDia(opcoes: {
               .toLocaleUpperCase(),
             petEspecie: null,
             petFotoUrl: '',
-            tipo: nomeDoTipo.get(item.tipoId ?? '') ?? '',
-            profissional: nomeDoProfissional.get(item.profissionalId ?? '') ?? '',
+            tipo,
+            profissional,
             chegadaEm: chegadas.get(item.id) ?? null,
             rota: `/clinica/agenda?horario=${encodeURIComponent(item.id)}`,
           },
