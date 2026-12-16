@@ -5,17 +5,19 @@
  * quadradinho pastel de cada um; à direita, a faixa sálvia do alto com o título e as abas, e a
  * página branca com uma lista.
  *
- * Cada formato do menu (16/11/2026) desenha a sua barra: "Seções" com o título apagado de cada
- * grupo e o ícone solto; "Ladrilhos" com o quadradinho em cada tela e a guia; "Só ícones" com a
- * coluna estreita; "Menu no alto" sem barra, com a faixa branca dos espaços em cima da tela.
+ * Cada formato do menu desenha a sua barra: "Na lateral" com o título apagado de cada grupo, o
+ * ícone solto e a linha baixa; "Menu no alto" sem barra, com a faixa branca dos espaços em cima da
+ * tela. Eram quatro (16/11/2026); os Ladrilhos e o "Só ícones" saíram em 16/12/2026, e com eles a
+ * barra estreita e as linhas confortáveis da miniatura.
  *
- * Cada escolha da navegação muda a peça do jeito que muda o portal: a barra larga ou só de ícones,
- * todos os espaços abertos ou só o da tela, linhas confortáveis ou baixas, e o aviso de pendência
- * em número ou em ponto. As medidas são em `em` e a raiz define o `font-size` pela largura da
+ * Cada escolha da navegação muda a peça do jeito que muda o portal: todos os espaços abertos ou só
+ * o da tela, e o aviso de pendência em número ou em ponto. As medidas são em `em` e a raiz define o `font-size` pela largura da
  * própria miniatura, então a peça inteira escala junto com o lugar onde está.
  */
 
 import { computed } from 'vue'
+
+import type { LayoutFormat } from '@/composables/useLayoutPreferences'
 
 const props = withDefaults(
   defineProps<{
@@ -24,24 +26,18 @@ const props = withDefaults(
      * escuro, senão não prevê coisa nenhuma. `atual` acompanha o tema em uso.
      */
     tema?: 'claro' | 'escuro' | 'atual'
-    /** A barra com ícone e nome, ou só a coluna dos ícones. */
-    largura?: 'larga' | 'icones'
     /** Todos os espaços abertos, e não só o da tela atual (a Clínica). */
     todos?: boolean
-    /** Linhas mais baixas na barra (densidade compacta). */
-    densa?: boolean
     /** O aviso de pendência no espaço fechado e no destino: número ou ponto. */
     selo?: 'numero' | 'ponto'
     /** O formato do menu: muda a barra inteira (ou a tira, no menu no alto). */
-    formato?: 'secoes' | 'ladrilhos' | 'icones' | 'topo'
+    formato?: LayoutFormat
   }>(),
   {
     tema: 'atual',
-    largura: 'larga',
     todos: true,
-    densa: false,
     selo: 'numero',
-    formato: 'ladrilhos',
+    formato: 'secoes',
   },
 )
 
@@ -53,10 +49,6 @@ const ESPACOS = [
 ] as const
 
 const noAlto = computed(() => props.formato === 'topo')
-const larguraVista = computed(() => (props.formato === 'icones' ? 'icones' : props.largura))
-/** Nas seções a linha é sempre a baixa; a densidade só muda os ladrilhos. */
-const densaVista = computed(() => props.formato !== 'ladrilhos' || props.densa)
-const estiloVisto = computed(() => (props.formato === 'ladrilhos' ? 'ladrilhos' : 'secoes'))
 
 /** A tela atual: a segunda linha da primeira seção da Clínica. */
 function aceso(espaco: number, secao: number, n: number) {
@@ -66,14 +58,8 @@ function aceso(espaco: number, secao: number, n: number) {
 
 <template>
   <span
-    class="maquete"
-    :class="[
-      `maquete--${tema}`,
-      `maquete--${larguraVista}`,
-      `maquete--estilo-${estiloVisto}`,
-      `maquete--selo-${selo}`,
-      { 'maquete--densa': densaVista, 'maquete--topo': noAlto },
-    ]"
+    class="maquete maquete--estilo-secoes maquete--densa"
+    :class="[`maquete--${tema}`, `maquete--selo-${selo}`, { 'maquete--topo': noAlto }]"
     aria-hidden="true"
   >
     <span v-if="!noAlto" class="maquete__barra">
@@ -218,11 +204,6 @@ function aceso(espaco: number, secao: number, n: number) {
   --m-atencao: #4a3520;
   --m-atencao-ponto: #f2bd88;
   --m-chip: #1e2925;
-}
-
-/* Só ícones: a barra encolhe até a coluna dos quadradinhos. */
-.maquete--icones {
-  grid-template-columns: 9% minmax(0, 1fr);
 }
 
 /* Menu no alto: sem barra, a tela de ponta a ponta. */
@@ -449,64 +430,6 @@ function aceso(espaco: number, secao: number, n: number) {
   width: 1.35em;
   height: 1.35em;
   border-radius: 0.45em;
-}
-
-/* Só ícones: os nomes e a guia somem, os avisos vão para o canto do ícone. */
-.maquete--icones .maquete__barra {
-  align-items: center;
-  padding-inline: 0.4em;
-}
-
-.maquete--icones .maquete__topo {
-  justify-content: center;
-  margin-inline: -0.4em;
-  padding-inline: 0;
-}
-
-.maquete--icones .maquete__rotulo,
-.maquete--icones .maquete__busca {
-  display: none;
-}
-
-.maquete--icones .maquete__ferramentas {
-  justify-content: center;
-}
-
-.maquete--icones .maquete__linha {
-  position: relative;
-  justify-content: center;
-  padding-inline: 0.2em;
-}
-
-.maquete--icones .maquete__destinos {
-  margin-inline-start: 0;
-  padding-inline-start: 0;
-  border: 0;
-}
-
-.maquete--icones .maquete__selo {
-  position: absolute;
-  top: 0.1em;
-  inset-inline-end: -0.1em;
-  min-width: 1.1em;
-  height: 1em;
-  font-size: 0.6em;
-}
-
-.maquete--icones.maquete--selo-ponto .maquete__selo {
-  width: 0.6em;
-  min-width: 0;
-  height: 0.6em;
-  font-size: 1em;
-}
-
-/* Só ícones: o título da seção vira o fio curto entre os grupos. */
-.maquete--icones .maquete__secao {
-  width: 1.2em;
-  height: 1px;
-  margin: 0.25em auto;
-  border-radius: 0;
-  background: var(--m-regua);
 }
 
 /* ------------------------------------------------------------- o menu no alto */

@@ -46,18 +46,22 @@ export const NAVIGATOR_BADGES = ['numero', 'ponto'] as const
 export const NAVIGATOR_LAYOUTS = ['lateral', 'topo'] as const
 
 /**
- * O desenho da barra lateral. `secoes`: as telas agrupadas sob o título da seção, com o ícone solto
- * e a linha baixa (o padrão desde 16/11/2026). `ladrilhos`: o menu do app, cada tela com o ícone no
- * quadradinho de 40 px, mais fácil de tocar.
+ * O desenho da barra lateral: as telas agrupadas sob o título da seção, com o ícone solto e a linha
+ * baixa (o padrão desde 16/11/2026). Os "Ladrilhos" (o ícone de cada tela no quadradinho de 40 px)
+ * saíram em 16/12/2026: com o menu vindo da API, as telas passaram a vir agrupadas por seção nos
+ * dois, e eles viraram a mesma coisa. O valor continua porque a API guarda o campo `estilo` e a
+ * moldura do app pendura o desenho das seções nesta classe; o `ladrilhos` que uma conta antiga
+ * ainda tenha guardado cai aqui.
  */
-export const NAVIGATOR_STYLES = ['secoes', 'ladrilhos'] as const
+export const NAVIGATOR_STYLES = ['secoes'] as const
 
 /**
- * Os formatos que a pessoa escolhe (Configurações → Aparência e o menu da conta). Cada um é uma
- * combinação das preferências de baixo: `icones` é a barra lateral só de ícones, e `topo` é o menu
- * no alto. Gente diferente prefere coisas diferentes, e a escolha fica no navegador de cada um.
+ * Os formatos que a pessoa escolhe (Configurações → Aparência e o menu da conta): o menu na barra
+ * lateral ou no alto. Desde 16/12/2026 são só esses dois: os Ladrilhos viraram o mesmo que as
+ * Seções, e "Só ícones" saiu da escolha. A barra só de ícones continua pelo botão de recolher, no
+ * alto dela, e sozinha abaixo de 1280 px (a largura `auto`).
  */
-export const LAYOUT_FORMATS = ['secoes', 'ladrilhos', 'icones', 'topo'] as const
+export const LAYOUT_FORMATS = ['secoes', 'topo'] as const
 
 /** Onde a largura `auto` deixa a barra larga. */
 export const NAVIGATOR_AUTO_MIN_WIDTH = 1280
@@ -87,7 +91,8 @@ export const DEFAULT_NAVIGATOR_MODE: NavigatorMode = 'lista'
  * Desde a análise de usabilidade de 16/11/2026 (`docs/clinico/usabilidade`): a linha de 52 px dava
  * um menu de 1.262 px em 655 visíveis, e a barra larga levava 272 dos 1.024 px do tablet deitado. O
  * padrão passou a ser o formato "Seções" (linha baixa, ícone solto, telas agrupadas) e a largura
- * automática. A densidade só vale para os ladrilhos, que voltam ao tamanho do app.
+ * automática. A densidade só valia para os ladrilhos, que saíram em 16/12/2026; ela continua aqui
+ * porque a API guarda o campo.
  */
 export const DEFAULT_NAVIGATOR_LAYOUT: NavigatorLayout = 'lateral'
 export const DEFAULT_NAVIGATOR_STYLE: NavigatorStyle = 'secoes'
@@ -143,20 +148,19 @@ export const navigatorStyle = ref<NavigatorStyle>(
   ler(NAVIGATOR_STYLE_KEY, NAVIGATOR_STYLES, DEFAULT_NAVIGATOR_STYLE),
 )
 
-/** O formato em uso, lido das preferências: o botão de recolher a barra também troca o formato. */
-export const layoutFormat = computed<LayoutFormat>(() => {
-  if (navigatorLayout.value === 'topo') {
-    return 'topo'
-  }
-
-  return navigatorWidth.value === 'icones' ? 'icones' : navigatorStyle.value
-})
+/**
+ * O formato em uso: o menu no alto, ou a barra lateral (larga, recolhida pelo botão ou automática,
+ * que continua sendo a barra lateral).
+ */
+export const layoutFormat = computed<LayoutFormat>(() =>
+  navigatorLayout.value === 'topo' ? 'topo' : 'secoes',
+)
 
 export const isListNavigator = computed(() => navigatorMode.value === 'lista')
 export const isCompactDensity = computed(() => navigatorDensity.value === 'compacta')
 export const isGuidanceVisible = computed(() => guidance.value === 'on')
 export const isTopNavigator = computed(() => navigatorLayout.value === 'topo')
-/** A linha baixa: sempre no formato Seções; nos ladrilhos, só se a pessoa escolheu compacta. */
+/** A linha baixa: a barra das seções é sempre a baixa (a densidade só valia para os ladrilhos). */
 export const isCompactNavigator = computed(
   () => navigatorStyle.value === 'secoes' || navigatorDensity.value === 'compacta',
 )
@@ -196,8 +200,9 @@ export function setNavigatorBadges(badges: NavigatorBadges) {
 }
 
 /**
- * Troca o formato inteiro de uma vez. Quem sai de "Só ícones" para um formato com nome volta à
- * largura automática (a barra larga, recolhendo sozinha nas telas menores).
+ * Troca o formato inteiro de uma vez. Escolher a barra lateral com ela recolhida volta à largura
+ * automática (a barra larga, recolhendo sozinha nas telas menores): quem escolhe "Na lateral" quer
+ * ver o nome das telas.
  */
 export function setLayoutFormat(formato: LayoutFormat) {
   if (formato === 'topo') {
@@ -206,13 +211,7 @@ export function setLayoutFormat(formato: LayoutFormat) {
   }
 
   navigatorLayout.value = 'lateral'
-
-  if (formato === 'icones') {
-    navigatorWidth.value = 'icones'
-    return
-  }
-
-  navigatorStyle.value = formato
+  navigatorStyle.value = 'secoes'
 
   if (navigatorWidth.value === 'icones') {
     navigatorWidth.value = DEFAULT_NAVIGATOR_WIDTH

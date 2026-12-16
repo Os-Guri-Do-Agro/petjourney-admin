@@ -3326,19 +3326,6 @@
           "hint": "Una sola columna, con todas las secciones abiertas a la vez."
         }
       },
-      "densidade": {
-        "titulo": "Densidad",
-        "descricao": "Altura de las filas del menú.",
-        "confortavel": {
-          "label": "Cómoda",
-          "hint": "Más espacio entre los elementos."
-        },
-        "compacta": {
-          "label": "Compacta",
-          "hint": "Más pantallas visibles sin desplazarse.",
-          "hintBarra": "Líneas más bajas en la barra lateral, para ver más destinos sin desplazarse."
-        }
-      },
       "nota": "Las preferencias quedan en este navegador y valen en el próximo acceso.",
       "aplicada": "en uso",
       "explicacoes": {
@@ -3359,9 +3346,6 @@
             "hint": "Queda abierto el espacio de la pantalla en la que está; abrir otro por su nombre contrae el anterior."
           }
         },
-        "densidade": {
-          "titulo": "Altura de las filas"
-        },
         "avisos": {
           "titulo": "Avisos de pendientes",
           "numero": "Número",
@@ -3372,27 +3356,17 @@
       },
       "formato": {
         "titulo": "Formato del menú",
-        "descricao": "Elige cómo se organizan las pantallas. Cada persona puede tener el suyo: la elección queda en tu cuenta y vale en cualquier computadora.",
+        "descricao": "Elige dónde va el menú. Cada persona puede tener el suyo: la elección queda en tu cuenta y vale en cualquier computadora.",
         "secoes": {
-          "label": "Secciones",
+          "label": "Menú lateral",
           "hint": "Barra lateral con las pantallas agrupadas por tema."
-        },
-        "ladrilhos": {
-          "label": "Mosaicos",
-          "hint": "Barra lateral con íconos grandes, más fácil de tocar."
-        },
-        "icones": {
-          "label": "Solo íconos",
-          "hint": "Barra estrecha, más espacio para la pantalla. El nombre aparece al pasar el mouse."
         },
         "topo": {
           "label": "Menú arriba",
           "hint": "Sin barra lateral: cada espacio es un menú arriba, con sus pantallas por sección."
         },
         "curto": {
-          "secoes": "Secciones",
-          "ladrilhos": "Mosaicos",
-          "icones": "Íconos",
+          "secoes": "Lateral",
           "topo": "Arriba"
         },
         "padrao": "Predeterminado",

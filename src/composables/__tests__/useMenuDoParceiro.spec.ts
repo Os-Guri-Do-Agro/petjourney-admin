@@ -22,7 +22,8 @@ vi.mock('@/service/auth/auth-session', () => ({
 }))
 
 const { ApiError } = await import('@/service/api')
-const { navigatorLayout, navigatorDensity } = await import('@/composables/useLayoutPreferences')
+const { layoutFormat, navigatorDensity, navigatorLayout, navigatorStyle, navigatorWidth } =
+  await import('@/composables/useLayoutPreferences')
 const { limparMenuDoParceiro, useMenuDoParceiro } = await import('../useMenuDoParceiro')
 const { useParceiroStore } = await import('@/stores/parceiro')
 
@@ -176,6 +177,39 @@ describe('useMenuDoParceiro', () => {
     await vi.advanceTimersByTimeAsync(900)
 
     expect(navigatorDensity.value).toBe('compacta')
+    expect(servico.salvarPreferenciasDoMenu).not.toHaveBeenCalled()
+  })
+
+  /* Ladrilhos e "Só ícones" saíram da escolha em 16/12/2026; quem os escolheu antes ainda os tem. */
+  it('a conta com Ladrilhos guardado abre na barra lateral, sem gravar nada', async () => {
+    navigatorLayout.value = 'topo'
+    servico.lerMenu.mockResolvedValue(
+      menuDaApi({ layout: { formato: 'ladrilhos', estilo: 'ladrilhos', largura: 'auto' } }),
+    )
+    useMenuDoParceiro()
+
+    await abrirParceiro()
+    await vi.advanceTimersByTimeAsync(900)
+
+    expect(navigatorLayout.value).toBe('lateral')
+    expect(navigatorStyle.value).toBe('secoes')
+    expect(layoutFormat.value).toBe('secoes')
+    expect(servico.salvarPreferenciasDoMenu).not.toHaveBeenCalled()
+  })
+
+  it('a conta com "Só ícones" guardado continua com a barra estreita, na lateral', async () => {
+    navigatorLayout.value = 'topo'
+    servico.lerMenu.mockResolvedValue(
+      menuDaApi({ layout: { formato: 'icones', largura: 'icones' } }),
+    )
+    useMenuDoParceiro()
+
+    await abrirParceiro()
+    await vi.advanceTimersByTimeAsync(900)
+
+    expect(navigatorLayout.value).toBe('lateral')
+    expect(navigatorWidth.value).toBe('icones')
+    expect(layoutFormat.value).toBe('secoes')
     expect(servico.salvarPreferenciasDoMenu).not.toHaveBeenCalled()
   })
 

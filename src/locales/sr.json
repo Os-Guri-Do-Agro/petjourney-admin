@@ -3326,19 +3326,6 @@
           "hint": "Jedna kolona, sa svim odeljcima otvorenim odjednom."
         }
       },
-      "densidade": {
-        "titulo": "Gustina",
-        "descricao": "Visina redova u meniju.",
-        "confortavel": {
-          "label": "Prostrana",
-          "hint": "Više prostora između stavki."
-        },
-        "compacta": {
-          "label": "Kompaktna",
-          "hint": "Više ekrana vidljivo bez skrolovanja.",
-          "hintBarra": "Niži redovi u bočnoj traci, da vidite više stranica bez skrolovanja."
-        }
-      },
       "nota": "Preferencije se čuvaju u ovom pregledaču i primenjuju se pri sledećoj poseti.",
       "aplicada": "u upotrebi",
       "explicacoes": {
@@ -3359,9 +3346,6 @@
             "hint": "Otvoren ostaje prostor ekrana na kom ste; otvaranje drugog klikom na naziv skuplja prethodni."
           }
         },
-        "densidade": {
-          "titulo": "Visina redova"
-        },
         "avisos": {
           "titulo": "Oznake obaveza",
           "numero": "Broj",
@@ -3372,27 +3356,17 @@
       },
       "formato": {
         "titulo": "Izgled menija",
-        "descricao": "Izaberite kako su ekrani organizovani. Svako može imati svoj: izbor se čuva na vašem nalogu i važi na svakom računaru.",
+        "descricao": "Izaberite gde je meni. Svako može imati svoj: izbor se čuva na vašem nalogu i važi na svakom računaru.",
         "secoes": {
-          "label": "Odeljci",
+          "label": "Meni sa strane",
           "hint": "Bočna traka sa ekranima grupisanim po temi."
-        },
-        "ladrilhos": {
-          "label": "Pločice",
-          "hint": "Bočna traka sa velikim ikonama, lakša za dodir."
-        },
-        "icones": {
-          "label": "Samo ikone",
-          "hint": "Uska traka, više prostora za ekran. Naziv se vidi kad zadržite miš."
         },
         "topo": {
           "label": "Meni gore",
           "hint": "Bez bočne trake: svaki prostor je meni gore, sa ekranima po odeljcima."
         },
         "curto": {
-          "secoes": "Odeljci",
-          "ladrilhos": "Pločice",
-          "icones": "Ikone",
+          "secoes": "Sa strane",
           "topo": "Gore"
         },
         "padrao": "Podrazumevano",

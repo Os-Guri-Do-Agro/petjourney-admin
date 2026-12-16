@@ -3326,19 +3326,6 @@
           "hint": "One column, with every section open at once."
         }
       },
-      "densidade": {
-        "titulo": "Density",
-        "descricao": "Height of the menu rows.",
-        "confortavel": {
-          "label": "Comfortable",
-          "hint": "More room between items."
-        },
-        "compacta": {
-          "label": "Compact",
-          "hint": "More screens visible without scrolling.",
-          "hintBarra": "Shorter rows in the sidebar, to see more pages without scrolling."
-        }
-      },
       "nota": "Preferences stay in this browser and apply on your next visit.",
       "aplicada": "in use",
       "explicacoes": {
@@ -3359,9 +3346,6 @@
             "hint": "The space of the screen you're on stays open; opening another by its name collapses the previous one."
           }
         },
-        "densidade": {
-          "titulo": "Row height"
-        },
         "avisos": {
           "titulo": "Pending markers",
           "numero": "Number",
@@ -3372,27 +3356,17 @@
       },
       "formato": {
         "titulo": "Menu layout",
-        "descricao": "Choose how the screens are organised. Everyone can have their own: the choice is saved to your account and works on any computer.",
+        "descricao": "Choose where the menu goes. Everyone can have their own: the choice is saved to your account and works on any computer.",
         "secoes": {
-          "label": "Sections",
+          "label": "Side menu",
           "hint": "Side bar with the screens grouped by subject."
-        },
-        "ladrilhos": {
-          "label": "Tiles",
-          "hint": "Side bar with large icons, easier to tap."
-        },
-        "icones": {
-          "label": "Icons only",
-          "hint": "Narrow bar, more room for the screen. The name shows when you hover."
         },
         "topo": {
           "label": "Top menu",
           "hint": "No side bar: each space becomes a menu at the top, with its screens by section."
         },
         "curto": {
-          "secoes": "Sections",
-          "ladrilhos": "Tiles",
-          "icones": "Icons",
+          "secoes": "Side",
           "topo": "Top"
         },
         "padrao": "Default",

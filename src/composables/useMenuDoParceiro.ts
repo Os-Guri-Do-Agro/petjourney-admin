@@ -115,6 +115,13 @@ const vale = <T extends string>(lista: readonly T[], valor: unknown): valor is T
   typeof valor === 'string' && (lista as readonly string[]).includes(valor)
 
 /**
+ * Os formatos que uma conta pode ter guardado na API. A escolha hoje é só `secoes` ou `topo`
+ * (`LAYOUT_FORMATS`); `ladrilhos` e `icones` saíram em 16/12/2026, mas quem os escolheu antes ainda
+ * os tem guardados, e os dois continuam sendo a barra lateral.
+ */
+const FORMATOS_GUARDADOS = [...LAYOUT_FORMATS, 'ladrilhos', 'icones'] as const
+
+/**
  * Põe o formato da API nas preferências da tela. Campo ausente ou fora da lista fica como está: o
  * formato de antes da API, deste navegador, é o padrão de quem ainda não escolheu.
  */
@@ -125,13 +132,11 @@ function aplicarFormato(layout: LayoutDoMenu) {
   if (vale(NAVIGATOR_STYLES, layout.estilo)) navigatorStyle.value = layout.estilo
   if (vale(NAVIGATOR_WIDTHS, layout.largura)) navigatorWidth.value = layout.largura
 
-  if (vale(LAYOUT_FORMATS, layout.formato)) {
+  if (vale(FORMATOS_GUARDADOS, layout.formato)) {
     navigatorLayout.value = layout.formato === 'topo' ? 'topo' : 'lateral'
 
+    /* Quem tinha escolhido "Só ícones" continua com a barra estreita: o botão no alto dela a abre. */
     if (layout.formato === 'icones') navigatorWidth.value = 'icones'
-    if (layout.formato === 'secoes' || layout.formato === 'ladrilhos') {
-      navigatorStyle.value = layout.formato
-    }
   }
 }
 

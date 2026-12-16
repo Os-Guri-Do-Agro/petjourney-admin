@@ -3326,19 +3326,6 @@
           "hint": "Uma coluna só, com todas as seções abertas ao mesmo tempo."
         }
       },
-      "densidade": {
-        "titulo": "Densidade",
-        "descricao": "Altura das linhas do menu.",
-        "confortavel": {
-          "label": "Confortável",
-          "hint": "Mais respiro entre os itens."
-        },
-        "compacta": {
-          "label": "Compacta",
-          "hint": "Mais telas visíveis sem rolar.",
-          "hintBarra": "Linhas mais baixas na barra lateral, para ver mais destinos sem rolar."
-        }
-      },
       "nota": "As preferências ficam neste navegador e valem no próximo acesso.",
       "aplicada": "em uso",
       "explicacoes": {
@@ -3359,9 +3346,6 @@
             "hint": "Fica aberto o espaço da tela em que você está; abrir outro pelo nome recolhe o anterior."
           }
         },
-        "densidade": {
-          "titulo": "Altura das linhas"
-        },
         "avisos": {
           "titulo": "Avisos de pendência",
           "numero": "Número",
@@ -3372,27 +3356,17 @@
       },
       "formato": {
         "titulo": "Formato do menu",
-        "descricao": "Escolha como as telas ficam organizadas. Cada pessoa pode ter o seu: a escolha fica na sua conta e vale em qualquer computador.",
+        "descricao": "Escolha onde o menu fica. Cada pessoa pode ter o seu: a escolha fica na sua conta e vale em qualquer computador.",
         "secoes": {
-          "label": "Seções",
+          "label": "Menu na lateral",
           "hint": "Barra lateral com as telas agrupadas por assunto."
-        },
-        "ladrilhos": {
-          "label": "Ladrilhos",
-          "hint": "Barra lateral com ícones grandes, mais fácil de tocar."
-        },
-        "icones": {
-          "label": "Só ícones",
-          "hint": "Barra estreita, mais espaço para a tela. O nome aparece ao parar o mouse."
         },
         "topo": {
           "label": "Menu no alto",
           "hint": "Sem barra lateral: cada espaço vira um menu no alto, com as telas por seção."
         },
         "curto": {
-          "secoes": "Seções",
-          "ladrilhos": "Ladrilhos",
-          "icones": "Ícones",
+          "secoes": "Na lateral",
           "topo": "No alto"
         },
         "padrao": "Padrão",

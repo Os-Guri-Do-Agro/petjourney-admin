@@ -3,8 +3,9 @@
  * Quem está usando, no pé da barra — e o menu da conta: perfil, configurações, trocar de empresa,
  * idioma, tema, formato do menu, personalizar o menu (PJ-1DOHZZ) e sair.
  *
- * O formato do menu (Seções, Ladrilhos, Só ícones, Menu no alto) também mora aqui, e não só em
- * Configurações → Aparência: cada pessoa prefere o seu, e trocar não pode custar três telas.
+ * O formato do menu (na barra lateral ou no alto; desde 16/12/2026 só esses dois) também mora aqui,
+ * e não só em Configurações → Aparência: cada pessoa prefere o seu, e trocar não pode custar três
+ * telas.
  *
  * O menu abre num Popover no `body` (fecha no clique fora e no Esc). Sair pede confirmação: o
  * botão mora ao lado do tema, e um clique errado ali derruba a sessão de quem está no balcão.
@@ -90,10 +91,9 @@ function alternarDemonstracao(valor: boolean) {
   void demonstracao.definir(valor)
 }
 
+/* A barra lateral não usa o `sidebar-simple`: esse é o botão de recolher, no alto da barra. */
 const ICONE_DO_FORMATO: Record<LayoutFormat, string> = {
-  secoes: 'ph ph-list-dashes',
-  ladrilhos: 'ph ph-squares-four',
-  icones: 'ph ph-sidebar-simple',
+  secoes: 'ph ph-sidebar',
   topo: 'ph ph-app-window',
 }
 
@@ -530,30 +530,31 @@ button.conta__item {
   padding: 4px;
   border-radius: 12px;
   background: var(--superficie-2);
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+/* Duas opções largas: o ícone ao lado do nome, na altura de uma linha do menu. */
 .conta__formato-opcao {
-  display: grid;
-  min-height: 52px;
-  place-items: center;
-  align-content: center;
-  gap: 3px;
-  padding: 6px 2px;
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 8px;
   border: 0;
   border-radius: 9px;
   background: transparent;
   color: var(--tinta-2);
   cursor: pointer;
   font: inherit;
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 550;
   line-height: 1.2;
   text-align: center;
 }
 
 .conta__formato-opcao i {
-  font-size: 19px;
+  font-size: 18px;
 }
 
 .conta__formato-opcao:hover {

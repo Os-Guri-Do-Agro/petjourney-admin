@@ -8,11 +8,12 @@
  * continuam neste navegador.
  *
  * - **Tema** claro ou escuro (também no menu da pessoa, no pé da barra).
- * - **Formato do menu** (16/11/2026): quatro formatos inteiros, cada um com a miniatura dele —
- *   Seções (o padrão), Ladrilhos, Só ícones e Menu no alto —, porque gente diferente prefere coisas
- *   diferentes. Embaixo, os ajustes que valem para o formato escolhido: os espaços (todos abertos
- *   ou só o da tela), recolher em telas menores, a altura das linhas (só nos ladrilhos) e o aviso de
- *   pendência (número ou ponto). A mesma troca de formato está no menu da conta.
+ * - **Formato do menu**: o menu na barra lateral (o padrão) ou no alto, cada um com a miniatura
+ *   dele. Eram quatro desde 16/11/2026; em 16/12/2026 os Ladrilhos viraram o mesmo que as Seções
+ *   (o menu da API agrupa as telas por seção nos dois) e o "Só ícones" saiu da escolha, que ficou
+ *   com estes dois. Embaixo, os ajustes que valem para o formato escolhido: os espaços (todos
+ *   abertos ou só o da tela), recolher em telas menores e o aviso de pendência (número ou ponto). A
+ *   mesma troca de formato está no menu da conta.
  * - **Itens do menu** (PJ-1DOHZZ): abre "Personalizar menu" (esconder, fixar no topo, mudar a
  *   ordem, onde o portal abre), a mesma gaveta do menu da conta. O dono também abre ali o "Menu
  *   padrão da equipe" (PJ-00PEYS): o que vê quem ainda não arrumou o próprio menu. Quem não é dono
@@ -44,18 +45,15 @@ import {
   layoutFormat,
   NAVIGATOR_AUTO_MIN_WIDTH,
   navigatorBadges,
-  navigatorDensity,
   navigatorMode,
   navigatorWidth,
   setLayoutFormat,
   setNavigatorBadges,
-  setNavigatorDensity,
   setNavigatorMode,
   setNavigatorWidth,
   toggleGuidance,
   type LayoutFormat,
   type NavigatorBadges,
-  type NavigatorDensity,
   type NavigatorMode,
 } from '@/composables/useLayoutPreferences'
 import { useGavetaDoMenu } from '@/composables/useGavetaDoMenu'
@@ -95,7 +93,7 @@ const temas = computed<Opcao<ThemeMode>[]>(() => [
   },
 ])
 
-/** Os quatro formatos do menu, cada um com a miniatura dele. */
+/** Os dois formatos do menu, cada um com a miniatura dele. */
 const formatos = computed(() =>
   LAYOUT_FORMATS.map((valor: LayoutFormat) => ({
     valor,
@@ -116,29 +114,16 @@ const dicaDosEspacos = computed(() =>
 )
 
 /** Com barra lateral larga: recolher sozinha abaixo de 1280 px é a largura automática. */
-const comBarraLarga = computed(
-  () => layoutFormat.value === 'secoes' || layoutFormat.value === 'ladrilhos',
-)
+const comBarraLarga = computed(() => layoutFormat.value === 'secoes')
 
 function alternarRecolher(ligado: boolean) {
   setNavigatorWidth(ligado ? 'auto' : 'larga')
 }
 
-const densidades = computed<Array<{ valor: NavigatorDensity; label: string }>>(() => [
-  { valor: 'confortavel', label: t('settings.aparencia.densidade.confortavel.label') },
-  { valor: 'compacta', label: t('settings.aparencia.densidade.compacta.label') },
-])
-
 const avisos = computed<Array<{ valor: NavigatorBadges; label: string }>>(() => [
   { valor: 'numero', label: t('settings.aparencia.navegacao.avisos.numero') },
   { valor: 'ponto', label: t('settings.aparencia.navegacao.avisos.ponto') },
 ])
-
-const dicaDaDensidade = computed(() =>
-  navigatorDensity.value === 'compacta'
-    ? t('settings.aparencia.densidade.compacta.hintBarra')
-    : t('settings.aparencia.densidade.confortavel.hint'),
-)
 
 const dicaDosAvisos = computed(() =>
   t(`settings.aparencia.navegacao.avisos.${navigatorBadges.value}Dica`),
@@ -208,7 +193,6 @@ function alternarExplicacoes(ligado: boolean) {
             v-bind="opcao.maquete"
             :formato="layoutFormat"
             :todos="navigatorMode === 'lista'"
-            :densa="navigatorDensity === 'compacta'"
             :selo="navigatorBadges"
           />
           <span class="opcao__pe">
@@ -250,7 +234,6 @@ function alternarExplicacoes(ligado: boolean) {
             <SettingsLayoutMockup
               :formato="opcao.valor"
               :todos="navigatorMode === 'lista'"
-              :densa="navigatorDensity === 'compacta'"
               :selo="navigatorBadges"
             />
             <span class="opcao__pe">
@@ -309,22 +292,6 @@ function alternarExplicacoes(ligado: boolean) {
                 @update:model-value="setNavigatorBadges"
               />
               <small class="grupo__ajuda">{{ dicaDosAvisos }}</small>
-            </fieldset>
-
-            <fieldset v-if="layoutFormat === 'ladrilhos'" class="grupo">
-              <legend id="aparencia-densidade-titulo" class="grupo__titulo grupo__titulo--fino">
-                {{ t('settings.aparencia.navegacao.densidade.titulo') }}
-              </legend>
-              <SelectButton
-                :model-value="navigatorDensity"
-                :options="densidades"
-                option-label="label"
-                option-value="valor"
-                :allow-empty="false"
-                aria-labelledby="aparencia-densidade-titulo"
-                @update:model-value="setNavigatorDensity"
-              />
-              <small class="grupo__ajuda">{{ dicaDaDensidade }}</small>
             </fieldset>
           </div>
 
