@@ -39,6 +39,17 @@ const { t } = useI18n()
 const route = useRoute()
 const parceiroStore = useParceiroStore()
 
+/**
+ * O logo da empresa no lugar da pata (perfil da empresa, 16/12/2026). O endereço que não abriu
+ * (arquivo apagado, rede) volta para a pata; um logo novo tenta de novo.
+ */
+const logoQueFalhou = ref<string | null>(null)
+const logoDaEmpresa = computed(() => {
+  const logo = parceiroStore.parceiroLogo
+
+  return logo && logo !== logoQueFalhou.value ? logo : null
+})
+
 const noInicio = computed(() => route.path === '/inicio')
 
 const empresas = ref<InstanceType<typeof ShellEmpresa> | null>(null)
@@ -125,7 +136,20 @@ function abasDe(destino: Destino) {
         :title="`${parceiroStore.parceiroNome}\n${t('shell.user.trocarEmpresa')}`"
         @click="empresas?.alternar($event)"
       >
-        <span class="topo-app__pata" aria-hidden="true"><img src="/pata.png" alt="" /></span>
+        <!-- O logo da empresa, quando ela tem um (perfil da empresa, 16/12/2026); senão, a pata. -->
+        <span
+          class="topo-app__pata"
+          :class="{ 'topo-app__pata--logo': logoDaEmpresa }"
+          aria-hidden="true"
+        >
+          <img
+            v-if="logoDaEmpresa"
+            :src="logoDaEmpresa"
+            alt=""
+            @error="logoQueFalhou = logoDaEmpresa"
+          />
+          <img v-else src="/pata.png" alt="" />
+        </span>
         <strong class="topo-app__empresa" dir="auto">{{ parceiroStore.parceiroNome }}</strong>
         <i class="ph ph-caret-up-down topo-app__trocar" aria-hidden="true" />
       </button>
@@ -416,6 +440,18 @@ function abasDe(destino: Destino) {
 .topo-app__pata img {
   width: 24px;
   height: 24px;
+  object-fit: contain;
+}
+
+/* Logo de empresa é feito para fundo claro: quadro branco, o logo inteiro dentro. */
+.topo-app__pata--logo {
+  overflow: hidden;
+  background: #fff;
+}
+
+.topo-app__pata--logo img {
+  width: 28px;
+  height: 28px;
   object-fit: contain;
 }
 

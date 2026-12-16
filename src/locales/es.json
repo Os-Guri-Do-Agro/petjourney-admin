@@ -3105,6 +3105,33 @@
             "tocar": "Toque el enlace que aparezca"
           }
         }
+      },
+      "logo": {
+        "titulo": "Logo",
+        "alt": "Logo de {nome}",
+        "onde": "Los tutores lo ven en el perfil del negocio en la app, en la página pública y en las invitaciones.",
+        "dica": "PNG, JPG o WebP. Cuadrado o casi, con fondo claro, queda mejor.",
+        "enviar": "Subir logo",
+        "trocar": "Cambiar logo",
+        "tirar": "Quitar logo",
+        "enviado": "Logo subido",
+        "trocado": "Logo cambiado",
+        "tirado": "Logo quitado. El negocio aparece con sus iniciales.",
+        "tipo": "Usa una imagen PNG, JPG o WebP.",
+        "grande": "El logo supera {n} MB. Elige un archivo más pequeño.",
+        "grandeForaDoJpeg": "El logo en PNG o WebP llega hasta {n} MB. Elige uno más pequeño o uno en JPG, que llega hasta {jpeg} MB.",
+        "semRota": "La subida del logo todavía no llegó al servidor. En cuanto llegue, solo tienes que subirlo de nuevo."
+      },
+      "noApp": {
+        "titulo": "Cómo se ve en la app",
+        "legenda": "Así ven los tutores el negocio en la app. Justo debajo vienen la solicitud de cita, los servicios, el horario y la dirección.",
+        "atalho": {
+          "ligar": "Llamar",
+          "whatsapp": "WhatsApp",
+          "mapa": "Cómo llegar",
+          "site": "Sitio web",
+          "email": "Correo"
+        }
       }
     },
     "auditoria": {

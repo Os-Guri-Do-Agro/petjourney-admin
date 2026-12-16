@@ -16,7 +16,7 @@ import {
   profissional,
   USUARIO_ID,
 } from '../base/clinica'
-import { CUPONS, RESGATES } from '../dados/portal'
+import { CADASTRO, CUPONS, RESGATES } from '../dados/portal'
 import { agora } from '../relogio'
 import { erro, ok, rota, vazio } from '../roteador'
 import { tokensDaDemonstracao } from '../sessao'
@@ -81,7 +81,8 @@ export function registrarNucleo() {
       parceiro: {
         id: PARCEIRO_ID,
         nome: PARCEIRO_NOME,
-        logoUrl: null,
+        /* O logo enviado na tela do Estabelecimento (fica até recarregar a página). */
+        logoUrl: CADASTRO.logoUrl,
         statusAuditoria: 'APROVADO',
         motivoAuditoria: null,
         cnpj: CNPJ,

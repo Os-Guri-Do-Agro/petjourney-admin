@@ -3105,6 +3105,33 @@
             "tocar": "Dodirnite link koji se pojavi"
           }
         }
+      },
+      "logo": {
+        "titulo": "Logo",
+        "alt": "Logo: {nome}",
+        "onde": "Staratelji ga vide na profilu objekta u aplikaciji, na javnoj stranici i u pozivnicama.",
+        "dica": "PNG, JPG ili WebP. Najbolje izgleda kvadratni ili skoro kvadratni, na svetloj pozadini.",
+        "enviar": "Pošalji logo",
+        "trocar": "Promeni logo",
+        "tirar": "Ukloni logo",
+        "enviado": "Logo je poslat",
+        "trocado": "Logo je promenjen",
+        "tirado": "Logo je uklonjen. Objekat se prikazuje sa inicijalima.",
+        "tipo": "Koristite sliku u formatu PNG, JPG ili WebP.",
+        "grande": "Logo je veći od {n} MB. Izaberite manju datoteku.",
+        "grandeForaDoJpeg": "Logo u formatu PNG ili WebP može imati do {n} MB. Izaberite manji ili JPG, koji može imati do {jpeg} MB.",
+        "semRota": "Slanje loga još nije stiglo na server. Kad stigne, samo ga pošaljite ponovo."
+      },
+      "noApp": {
+        "titulo": "Kako izgleda u aplikaciji",
+        "legenda": "Ovako staratelji vide objekat u aplikaciji. Odmah ispod su zahtev za termin, usluge, radno vreme i adresa.",
+        "atalho": {
+          "ligar": "Pozovi",
+          "whatsapp": "WhatsApp",
+          "mapa": "Kako stići",
+          "site": "Sajt",
+          "email": "Imejl"
+        }
       }
     },
     "auditoria": {

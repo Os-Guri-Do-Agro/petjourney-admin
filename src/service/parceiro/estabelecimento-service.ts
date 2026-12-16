@@ -7,7 +7,7 @@
  * (`docs/integracao-portal-parceiro/lacunas-da-api.md`, L2). O formato é o de
  * `EstabelecimentoInternoDto`.
  */
-import { apiFetch } from '../api'
+import { ApiError, apiFetch } from '../api'
 import type { ApiEnvelope } from '../api-envelope'
 import type {
   DiaEspecialRespostaDto,
@@ -19,6 +19,7 @@ import type {
   RemoverDiasEspeciaisDto,
   TipoPaginaPublica,
 } from '../contrato/openapi'
+import { FOTO_JPEG_MAX_BYTES, MB, type TetosDoArquivo } from './upload-de-imagem'
 
 type ParceiroQuery = {
   parceiroId?: string | null
@@ -107,6 +108,11 @@ export type Estabelecimento = {
   verificacao?: { ok: boolean; comoResolver: 'IDENTIDADE' | null }
   funcionamento: Funcionamento
   podeEditar: boolean
+  /**
+   * O logo da empresa (perfil da empresa, 16/12/2026). Pedido à API junto com a rota de envio
+   * (lacuna D49); enquanto não vem, a tela usa o do painel (`dashboard.parceiro.logoUrl`).
+   */
+  logoUrl?: string | null
 }
 
 export type RequisitoParaPublicar = (typeof REQUISITOS_PARA_PUBLICAR)[number]
@@ -296,4 +302,43 @@ export function obterQrDaPagina(tipo: TipoDaPaginaPublica, params?: ParceiroQuer
   return dados(
     apiFetch<ApiEnvelope<QrDaPagina>>(`${caminho}${separador}tipo=${encodeURIComponent(tipo)}`),
   )
+}
+
+/* ------------------------------------------------------------------------------- o logo */
+
+/** PNG, JPG e WebP. O SVG fica fora: pode levar script, e o logo aparece no app e no site. */
+export const LOGO_ACEITO = 'image/png,image/jpeg,image/webp'
+
+/** A API reduz o logo a 512 px antes de gravar: o JPEG vai até 30 MB, como as fotos; PNG e WebP até 10 MB. */
+export const TETOS_DO_LOGO: TetosDoArquivo = { jpeg: FOTO_JPEG_MAX_BYTES, imagem: 10 * MB }
+
+/** PNG, JPG ou WebP pelo tipo; sem tipo (o navegador nem sempre diz), pela extensão. */
+export function ehLogoAceito(arquivo: Pick<File, 'name' | 'type'>) {
+  if (arquivo.type) return LOGO_ACEITO.split(',').includes(arquivo.type)
+  return /\.(png|jpe?g|jfif|webp)$/i.test(arquivo.name)
+}
+
+/**
+ * Envia o logo da empresa (só o DONO): o arquivo no campo `file`, reduzido e gravado pela API, que
+ * devolve o endereço novo. Rota pedida ao Nicolas em 16/12/2026 (lacuna D49); antes dela, 404.
+ */
+export function enviarLogo(arquivo: File, params?: ParceiroQuery) {
+  const form = new FormData()
+  form.append('file', arquivo)
+  return dados(
+    apiFetch<ApiEnvelope<{ logoUrl: string }>>(comParceiro('/logo', params), {
+      method: 'PUT',
+      body: form,
+    }),
+  )
+}
+
+/** Tira o logo: a casa volta a aparecer com as iniciais. */
+export async function removerLogo(params?: ParceiroQuery) {
+  await apiFetch<unknown>(comParceiro('/logo', params), { method: 'DELETE' })
+}
+
+/** 404 sem código: a rota do logo ainda não chegou à API (não é "logo não encontrado"). */
+export function semRotaDoLogo(err: unknown) {
+  return err instanceof ApiError && err.statusCode === 404 && !err.codigo
 }

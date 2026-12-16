@@ -643,7 +643,25 @@ const HORA = /^([01]\d|2[0-3]):[0-5]\d$/
 function registrarEstabelecimento() {
   const B = `${P}/estabelecimento`
 
-  rota('GET', B, () => ok<Estabelecimento>(estabelecimento()))
+  rota('GET', B, () => ok<Estabelecimento>({ ...estabelecimento(), logoUrl: CADASTRO.logoUrl }))
+
+  /*
+   * O logo da empresa (perfil da empresa, 16/12/2026; a rota foi pedida à API, lacuna D49): a
+   * imagem vira um endereço do navegador, que vale até recarregar a página.
+   */
+  rota('PUT', `${B}/logo`, (pedido) => {
+    const arquivo = pedido.corpo instanceof FormData ? pedido.corpo.get('file') : null
+    if (!(arquivo instanceof Blob)) return erro(400, 'LOGO_INVALIDO', 'Envie a imagem do logo.')
+    if (CADASTRO.logoUrl?.startsWith('blob:')) URL.revokeObjectURL(CADASTRO.logoUrl)
+    CADASTRO.logoUrl = URL.createObjectURL(arquivo)
+    return ok({ logoUrl: CADASTRO.logoUrl })
+  })
+
+  rota('DELETE', `${B}/logo`, () => {
+    if (CADASTRO.logoUrl?.startsWith('blob:')) URL.revokeObjectURL(CADASTRO.logoUrl)
+    CADASTRO.logoUrl = null
+    return vazio()
+  })
 
   rota('PUT', B, (pedido) => {
     const dados = corpoDe<DadosDoEstabelecimento>(pedido)

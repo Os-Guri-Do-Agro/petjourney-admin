@@ -3105,6 +3105,33 @@
             "tocar": "Toque no link que aparecer"
           }
         }
+      },
+      "logo": {
+        "titulo": "Logo",
+        "alt": "Logo de {nome}",
+        "onde": "Aparece para os responsáveis no perfil da casa no app, na página pública e nos convites.",
+        "dica": "PNG, JPG ou WebP. Quadrado ou quase, com fundo claro, fica melhor.",
+        "enviar": "Enviar logo",
+        "trocar": "Trocar logo",
+        "tirar": "Tirar logo",
+        "enviado": "Logo enviado",
+        "trocado": "Logo trocado",
+        "tirado": "Logo tirado. A casa aparece com as iniciais.",
+        "tipo": "Use uma imagem PNG, JPG ou WebP.",
+        "grande": "O logo passa de {n} MB. Escolha um arquivo menor.",
+        "grandeForaDoJpeg": "O logo em PNG ou WebP vai até {n} MB. Escolha um menor ou um em JPG, que vai até {jpeg} MB.",
+        "semRota": "O envio do logo ainda não chegou ao servidor. Assim que chegar, é só enviar de novo."
+      },
+      "noApp": {
+        "titulo": "Como aparece no app",
+        "legenda": "É assim que os responsáveis veem a casa no app. Logo abaixo vêm o pedido de horário, os serviços, o horário e o endereço.",
+        "atalho": {
+          "ligar": "Ligar",
+          "whatsapp": "WhatsApp",
+          "mapa": "Como chegar",
+          "site": "Site",
+          "email": "E-mail"
+        }
       }
     },
     "auditoria": {

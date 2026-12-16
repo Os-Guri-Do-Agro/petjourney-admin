@@ -3105,6 +3105,33 @@
             "tocar": "Tap the link that appears"
           }
         }
+      },
+      "logo": {
+        "titulo": "Logo",
+        "alt": "{nome} logo",
+        "onde": "Pet parents see it on your profile in the app, on your public page and in invitations.",
+        "dica": "PNG, JPG or WebP. Square or close to it, on a light background, works best.",
+        "enviar": "Upload logo",
+        "trocar": "Change logo",
+        "tirar": "Remove logo",
+        "enviado": "Logo uploaded",
+        "trocado": "Logo changed",
+        "tirado": "Logo removed. Your business now shows its initials.",
+        "tipo": "Use a PNG, JPG or WebP image.",
+        "grande": "The logo is over {n} MB. Choose a smaller file.",
+        "grandeForaDoJpeg": "A PNG or WebP logo can be up to {n} MB. Choose a smaller one or a JPG, which can be up to {jpeg} MB.",
+        "semRota": "Logo upload hasn't reached the server yet. Once it does, just upload it again."
+      },
+      "noApp": {
+        "titulo": "How it looks in the app",
+        "legenda": "This is how pet parents see your business in the app. Right below come appointment requests, services, opening hours and the address.",
+        "atalho": {
+          "ligar": "Call",
+          "whatsapp": "WhatsApp",
+          "mapa": "Directions",
+          "site": "Website",
+          "email": "Email"
+        }
       }
     },
     "auditoria": {

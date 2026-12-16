@@ -57,6 +57,17 @@ const CONSULTA_COMPACTA = '(max-width: 900px)'
 const { t } = useI18n()
 const route = useRoute()
 const parceiroStore = useParceiroStore()
+
+/**
+ * O logo da empresa no lugar da pata (perfil da empresa, 16/12/2026). O endereço que não abriu
+ * (arquivo apagado, rede) volta para a pata; um logo novo tenta de novo.
+ */
+const logoQueFalhou = ref<string | null>(null)
+const logoDaEmpresa = computed(() => {
+  const logo = parceiroStore.parceiroLogo
+
+  return logo && logo !== logoQueFalhou.value ? logo : null
+})
 const usuarioPerfilStore = useUsuarioPerfilStore()
 
 /** A lista das empresas da conta, aberta pelo bloco da empresa no topo da barra. */
@@ -355,8 +366,19 @@ onUnmounted(() => {
             :title="`${parceiroStore.parceiroNome}\n${t('shell.user.trocarEmpresa')}`"
             @click="empresas?.alternar($event)"
           >
-            <span class="barra__pata" aria-hidden="true">
-              <img src="/pata.png" alt="" />
+            <!-- O logo da empresa, quando ela tem um (perfil da empresa, 16/12/2026); senão, a pata. -->
+            <span
+              class="barra__pata"
+              :class="{ 'barra__pata--logo': logoDaEmpresa }"
+              aria-hidden="true"
+            >
+              <img
+                v-if="logoDaEmpresa"
+                :src="logoDaEmpresa"
+                alt=""
+                @error="logoQueFalhou = logoDaEmpresa"
+              />
+              <img v-else src="/pata.png" alt="" />
             </span>
             <span class="barra__empresa shell-rotulo">
               <!-- `dir="auto"`: no árabe, o nome em letras latinas era cortado pelo começo
@@ -625,6 +647,17 @@ onUnmounted(() => {
   width: 26px;
   height: 26px;
   object-fit: contain;
+}
+
+/* Logo de empresa é feito para fundo claro: quadro branco, o logo inteiro dentro. */
+.barra__pata--logo {
+  overflow: hidden;
+  background: #fff;
+}
+
+.barra__pata--logo img {
+  width: 30px;
+  height: 30px;
 }
 
 .barra__empresa {

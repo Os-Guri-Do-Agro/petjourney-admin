@@ -36,6 +36,8 @@ import EstabelecimentoDiaGaveta from '@/components/parceiro/estabelecimento/Esta
 import EstabelecimentoDiasEspeciais from '@/components/parceiro/estabelecimento/EstabelecimentoDiasEspeciais.vue'
 import EstabelecimentoHorariosGaveta from '@/components/parceiro/estabelecimento/EstabelecimentoHorariosGaveta.vue'
 import EstabelecimentoLinkPublico from '@/components/parceiro/estabelecimento/EstabelecimentoLinkPublico.vue'
+import EstabelecimentoLogo from '@/components/parceiro/estabelecimento/EstabelecimentoLogo.vue'
+import EstabelecimentoNoApp from '@/components/parceiro/estabelecimento/EstabelecimentoNoApp.vue'
 import EstabelecimentoPerfilGaveta, {
   type ParteDoPerfil,
 } from '@/components/parceiro/estabelecimento/EstabelecimentoPerfilGaveta.vue'
@@ -436,6 +438,17 @@ async function salvarSemana(dias: HorarioDoDia[]) {
 }
 
 const comHorario = computed(() => temHorario(estabelecimento.value?.horarios ?? []))
+
+/* ---------------------------------------------------------------------------------- logo */
+
+/** O logo da empresa: o do estabelecimento quando a API mandar (D49); até lá, o do painel. */
+const logoUrl = computed(() => estabelecimento.value?.logoUrl ?? store.parceiroLogo)
+
+/** Enviado ou tirado: o menu e a prévia trocam na hora, sem reler a tela. */
+function aoTrocarLogo(url: string | null) {
+  store.definirLogo(url)
+  if (estabelecimento.value) estabelecimento.value = { ...estabelecimento.value, logoUrl: url }
+}
 
 /** "Aberto agora, fecha às 18:00" ou "Fechado agora, abre seg., 08:00", como a API calculou. */
 const agora = computed(() => {
@@ -874,61 +887,85 @@ async function salvarSlug(slug: string) {
           </template>
         </UiSecao>
 
-        <UiSecao
-          v-if="perfil"
-          :titulo="t('parceiro.estabelecimento.endereco.titulo')"
-          icone="ph ph-map-pin"
-          folha
-        >
-          <template v-if="podeEditar" #acoes>
-            <Button
-              icon="ph ph-pencil-simple"
-              :label="t('parceiro.estabelecimento.editar')"
-              severity="secondary"
-              outlined
-              size="small"
-              @click="abrirPerfil('endereco')"
+        <!-- À direita: o logo, o endereço e como tudo isso aparece para o responsável no app. -->
+        <div v-if="perfil" class="coluna">
+          <UiSecao
+            :titulo="t('parceiro.estabelecimento.logo.titulo')"
+            icone="ph ph-image-square"
+            folha
+          >
+            <EstabelecimentoLogo
+              :logo-url="logoUrl"
+              :nome="perfil.nomePublico || store.parceiroNome"
+              :pode-editar="podeEditar"
+              :parceiro-id="store.parceiroId ?? undefined"
+              @trocado="aoTrocarLogo"
             />
-          </template>
+          </UiSecao>
 
-          <div class="endereco">
-            <address v-if="enderecoEmLinhas.length" class="endereco__linhas">
-              <span v-for="linha in enderecoEmLinhas" :key="linha">{{ linha }}</span>
-            </address>
-            <p v-else class="dado__vazio">{{ t('parceiro.estabelecimento.endereco.vazio') }}</p>
-            <ul class="endereco__na-pagina">
-              <li>
-                <i
-                  :class="perfil.mostrarEndereco ? 'ph ph-eye' : 'ph ph-eye-slash'"
-                  aria-hidden="true"
-                />
-                {{
-                  perfil.mostrarEndereco
-                    ? t('parceiro.estabelecimento.endereco.mostraRua')
-                    : t('parceiro.estabelecimento.endereco.soBairro')
-                }}
-              </li>
-              <li>
-                <i class="ph ph-map-trifold" aria-hidden="true" />
-                {{ mapa }}
-              </li>
-            </ul>
-            <Button
-              v-if="linkDoMapa"
-              as="a"
-              :href="linkDoMapa"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="endereco__mapa"
-              icon="ph ph-arrow-square-out"
-              icon-pos="right"
-              :label="t('parceiro.estabelecimento.endereco.conferirNoMapa')"
-              severity="secondary"
-              outlined
-              size="small"
-            />
-          </div>
-        </UiSecao>
+          <UiSecao
+            :titulo="t('parceiro.estabelecimento.endereco.titulo')"
+            icone="ph ph-map-pin"
+            folha
+          >
+            <template v-if="podeEditar" #acoes>
+              <Button
+                icon="ph ph-pencil-simple"
+                :label="t('parceiro.estabelecimento.editar')"
+                severity="secondary"
+                outlined
+                size="small"
+                @click="abrirPerfil('endereco')"
+              />
+            </template>
+
+            <div class="endereco">
+              <address v-if="enderecoEmLinhas.length" class="endereco__linhas">
+                <span v-for="linha in enderecoEmLinhas" :key="linha">{{ linha }}</span>
+              </address>
+              <p v-else class="dado__vazio">{{ t('parceiro.estabelecimento.endereco.vazio') }}</p>
+              <ul class="endereco__na-pagina">
+                <li>
+                  <i
+                    :class="perfil.mostrarEndereco ? 'ph ph-eye' : 'ph ph-eye-slash'"
+                    aria-hidden="true"
+                  />
+                  {{
+                    perfil.mostrarEndereco
+                      ? t('parceiro.estabelecimento.endereco.mostraRua')
+                      : t('parceiro.estabelecimento.endereco.soBairro')
+                  }}
+                </li>
+                <li>
+                  <i class="ph ph-map-trifold" aria-hidden="true" />
+                  {{ mapa }}
+                </li>
+              </ul>
+              <Button
+                v-if="linkDoMapa"
+                as="a"
+                :href="linkDoMapa"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="endereco__mapa"
+                icon="ph ph-arrow-square-out"
+                icon-pos="right"
+                :label="t('parceiro.estabelecimento.endereco.conferirNoMapa')"
+                severity="secondary"
+                outlined
+                size="small"
+              />
+            </div>
+          </UiSecao>
+
+          <UiSecao
+            :titulo="t('parceiro.estabelecimento.noApp.titulo')"
+            icone="ph ph-device-mobile"
+            folha
+          >
+            <EstabelecimentoNoApp :perfil="perfil" :logo-url="logoUrl" :agora="agora" />
+          </UiSecao>
+        </div>
       </div>
 
       <!-- ====================================================================== horários -->
@@ -1077,6 +1114,14 @@ async function salvarSlug(slug: string) {
   .aba--uma {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* A coluna da direita do Perfil: três seções empilhadas, com o vão das abas. */
+.coluna {
+  display: grid;
+  align-content: start;
+  gap: 28px;
+  min-width: 0;
 }
 
 .consulta {

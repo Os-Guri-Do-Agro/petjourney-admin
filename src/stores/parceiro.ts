@@ -137,6 +137,16 @@ export const useParceiroStore = defineStore('parceiro', () => {
       String(i18n.global.t('shell.barra.empresaProvisoria')),
   )
 
+  /** O logo da empresa em uso (perfil da empresa, 16/12/2026): `null` sem logo ou antes do painel. */
+  const parceiroLogo = computed(() => dashboard.value?.parceiro.logoUrl ?? null)
+
+  /** O logo mudou nesta sessão (enviado ou tirado): o painel guardado passa a ter o novo. */
+  function definirLogo(logoUrl: string | null) {
+    if (dashboard.value) {
+      dashboard.value = { ...dashboard.value, parceiro: { ...dashboard.value.parceiro, logoUrl } }
+    }
+  }
+
   /* Na produção, sem as do dinheiro: o Financeiro ainda está em teste (`financeiro-em-teste.ts`). */
   const permissoes = computed(
     () => new Set<Permissao>(permissoesNoPortal(eu.value?.permissoes ?? [])),
@@ -451,6 +461,8 @@ export const useParceiroStore = defineStore('parceiro', () => {
     menuComProgramas,
     programasAtivos,
     parceiroNome,
+    parceiroLogo,
+    definirLogo,
     temPermissao,
     aguardaCrmv,
     modulo,
