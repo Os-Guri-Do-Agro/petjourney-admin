@@ -21428,5 +21428,244 @@
       "feita": "Hitan slučaj je u čekaonici. Klinički tim je obavešten.",
       "tipoCriado": "Vrsta pregleda Hitan slučaj (30 minuta) je upravo napravljena."
     }
+  },
+  "cirurgia": {
+    "titulo": "Operacija",
+    "voltar": "Nazad na pregled",
+    "mais": "Više",
+    "cancelar": "Otkaži",
+    "alguem": "Neko iz tima",
+    "agora": "Sada",
+    "desde": "od {hora}",
+    "entendi": "Razumem",
+    "fases": "Faze operacije",
+    "fase": {
+      "PRE_OPERATORIO": "Preoperativno",
+      "INTRAOPERATORIO": "Intraoperativno",
+      "RECUPERACAO": "Oporavak",
+      "ALTA": "Otpust",
+      "CANCELADA": "Otkazana"
+    },
+    "cancelada": "Operacija otkazana {dia} u {hora}",
+    "semSala": "Bez sale",
+    "semAsa": "ASA nije unet",
+    "asaCurta": "ASA {asa}",
+    "emergencia": "Hitno",
+    "asa": {
+      "I": "Zdrav pacijent",
+      "II": "Blaga sistemska bolest",
+      "III": "Teška sistemska bolest",
+      "IV": "Teška sistemska bolest koja stalno ugrožava život",
+      "V": "Na samrti, bez izgleda za preživljavanje bez operacije"
+    },
+    "papel": {
+      "CIRURGIAO": "Hirurg",
+      "ANESTESISTA": "Anesteziolog",
+      "AUXILIAR": "Asistent",
+      "INSTRUMENTADOR": "Instrumentar",
+      "CIRCULANTE": "Cirkulišuća sestra"
+    },
+    "equipe": {
+      "editar": "Izmeni",
+      "editarEquipe": "Izmeni tim",
+      "semAnestesista": "Nema anesteziologa: operacija počinje samo kada je jedan u timu."
+    },
+    "mudou": {
+      "titulo": "Neko drugi je izmenio karton",
+      "lista": "Promenjeno: {lista}. Proverite i uradite ponovo.",
+      "nada": "Karton je ponovo učitan. Proverite i uradite ponovo.",
+      "fase": "faza (sada {fase})",
+      "procedimento": "procedura",
+      "sala": "sala",
+      "asa": "ASA klasa",
+      "emergencia": "oznaka hitnosti",
+      "equipe": "tim",
+      "anestesia": "anesteziološki karton",
+      "alta": "otpust",
+      "liberacao": "objava vlasniku",
+      "checklist": "{n} stavka kontrolne liste | {n} stavke kontrolne liste | {n} stavki kontrolne liste",
+      "farmacos": "{n} lek | {n} leka | {n} lekova",
+      "pontos": "{n} tačka praćenja | {n} tačke praćenja | {n} tačaka praćenja",
+      "intercorrencias": "{n} komplikacija | {n} komplikacije | {n} komplikacija",
+      "contatos": "{n} kontakt sa vlasnikom | {n} kontakta sa vlasnikom | {n} kontakata sa vlasnikom"
+    },
+    "recusa": {
+      "mudou": "Nešto se promenilo posle označavanja. Ponovo proverite označene stavke.",
+      "pesoDivergente": "Težina u anesteziološkom kartonu: {ficha}; provereno na kontrolnoj listi: {conferido}."
+    },
+    "fechado": {
+      "FINALIZADO": "Pregled završen",
+      "ANULADO": "Pregled poništen",
+      "RASCUNHO": "Pregled u toku",
+      "texto": "Hirurški karton je samo za čitanje."
+    },
+    "erro": {
+      "carregar": "Hirurški karton nije moguće učitati.",
+      "passar": "Fazu operacije nije moguće promeniti."
+    },
+    "acao": {
+      "iniciar": "Započni operaciju",
+      "terminar": "Završi operaciju",
+      "iniciarTitulo": "Započeti operaciju za {pet}?",
+      "iniciarTexto": "Karton prelazi u intraoperativnu fazu i lista pre početka se zatvara. Faza se ne vraća.",
+      "terminarTitulo": "Završiti operaciju za {pet}?",
+      "terminarTexto": "Karton prelazi u oporavak. Faza se ne vraća.",
+      "iniciarFeito": "Operacija započeta: {fase}",
+      "terminarFeito": "Operacija završena: {fase}"
+    },
+    "vazio": {
+      "titulo": "Nema hirurškog kartona u ovom pregledu",
+      "texto": "Otvorite karton da sastavite tim i proverite listu pre početka.",
+      "textoFechado": "Pregled je zatvoren i nije imao hirurški karton.",
+      "textoSemPermissao": "Ko piše u kartonu pacijenta otvara hirurški karton.",
+      "guia": "Kako operacija napreduje",
+      "passo1": "Otvorite karton",
+      "passo1Texto": "Procedura, sala, ASA i tim, sa hirurgom i anesteziologom koji imaju CRMV.",
+      "passo2": "Proverite listu",
+      "passo2Texto": "Identitet, težina i alergije provereni; post i saglasnost prema onome što sistem zna.",
+      "passo3": "Prođite kroz faze",
+      "passo3Texto": "Preoperativno, intraoperativno, oporavak i otpust. Faza ide samo napred.",
+      "abrir": "Otvori hirurški karton",
+      "outroTipo": "Ovaj pregled nije operacija",
+      "outroTipoTexto": "Hirurški karton se otvara u pregledima tipa Operacija ili Hitno."
+    },
+    "cancelamento": {
+      "acao": "Otkaži operaciju",
+      "titulo": "Otkaži operaciju",
+      "aviso": "Otkazana operacija se ne vraća. Karton ostaje u pregledu, samo za čitanje, sa razlogom.",
+      "motivo": "Razlog otkazivanja",
+      "dica": "{n} od {max} znakova (najmanje {min})",
+      "voltar": "Nazad",
+      "confirmar": "Otkaži operaciju",
+      "feito": "Operacija otkazana",
+      "erro": "Operaciju nije moguće otkazati."
+    },
+    "gaveta": {
+      "abrir": "Otvori hirurški karton",
+      "editar": "Procedura i tim",
+      "passos": "Koraci kartona",
+      "passo": {
+        "procedimento": "Procedura",
+        "equipe": "Tim"
+      },
+      "dica": {
+        "procedimento": "Šta će se raditi, gde i anesteziološki rizik.",
+        "equipe": "Ko operiše i ko daje anesteziju moraju imati CRMV."
+      },
+      "voltar": "Nazad",
+      "continuar": "Nastavi",
+      "salvar": "Sačuvaj",
+      "confirmarAbrir": "Otvori karton",
+      "alterada": "Neko drugi je izmenio karton dok ste ga uređivali. Karton je ponovo učitan: proverite i sačuvajte još jednom.",
+      "aberta": "Hirurški karton otvoren",
+      "erro": "Hirurški karton nije moguće sačuvati."
+    },
+    "campo": {
+      "procedimento": "Procedura",
+      "procedimentoExemplo": "Npr.: Elektivna orhiektomija",
+      "faltaProcedimento": "Upišite proceduru.",
+      "emergencia": "Hitno",
+      "emergenciaDica": "Kod hitnog slučaja sala nije obavezna, a saglasnost se može izostaviti uz obrazloženje.",
+      "emergenciaFixa": "Menja se samo u preoperativnoj fazi.",
+      "sala": "Sala",
+      "escolherSala": "Izaberite operacionu salu",
+      "semSala": "Bez sale",
+      "faltaSala": "Izaberite salu.",
+      "salaDica": "Prikazuju se samo sale za operacije.",
+      "asa": "ASA klasa",
+      "asaDica": "Anesteziološki rizik, od I do V.",
+      "escolherPessoa": "Izaberite osobu",
+      "faltaCirurgiao": "Izaberite ko operiše.",
+      "crmvDica": "Prikazuju se samo osobe sa CRMV u profilu.",
+      "anestesistaDica": "Može biti sam hirurg. Operacija počinje samo sa anesteziologom.",
+      "apoio": "Podrška",
+      "pessoaDoApoio": "Osoba podrške {n}",
+      "papelDoApoio": "Uloga podrške {n}",
+      "tirarDoApoio": "Ukloni podršku {n}",
+      "faltaPessoa": "Izaberite osobu ili uklonite red.",
+      "adicionarApoio": "Dodaj osobu",
+      "equipeMax": "Najviše {n} osoba u timu.",
+      "carregandoSalas": "Učitavaju se sale"
+    },
+    "checklist": {
+      "PRE": {
+        "titulo": "Pre početka",
+        "descricao": "Sve označeno da bi operacija počela.",
+        "foraDaFase": "Zatvoreno: označava se samo u preoperativnoj fazi."
+      },
+      "POS": {
+        "titulo": "Posle operacije",
+        "descricao": "Sve označeno za otpust.",
+        "foraDaFase": "Zatvoreno: označava se samo u intraoperativnoj fazi i oporavku."
+      },
+      "contagem": "{n} od {total}",
+      "contagemRotulo": "{n} od {total} stavki označeno",
+      "item": {
+        "IDENTIFICACAO_DO_PACIENTE": "Identitet pacijenta",
+        "PESO_CONFERIDO": "Težina proverena",
+        "JEJUM_DE_ALIMENTO": "Post od hrane",
+        "JEJUM_DE_AGUA": "Post od vode",
+        "TERMO_ACEITO": "Saglasnost prihvaćena",
+        "EXAMES_PRE_OPERATORIOS": "Preoperativne analize",
+        "ALERGIAS_CONFERIDAS": "Alergije proverene",
+        "ACESSO_VENOSO": "Venski pristup",
+        "MEDICACAO_EM_USO_CONFERIDA": "Lekovi u upotrebi provereni",
+        "MATERIAL_CONFERIDO": "Materijal proveren",
+        "RECUPERACAO_DA_CONSCIENCIA": "Povratak svesti",
+        "DOR_AVALIADA": "Bol procenjen",
+        "TEMPERATURA_CONFERIDA": "Temperatura proverena",
+        "CURATIVO_E_SUTURA_CONFERIDOS": "Zavoj i šavovi provereni",
+        "ANALGESIA_PROGRAMADA": "Analgezija zakazana",
+        "INSTRUCOES_DE_ALTA_ENTREGUES": "Uputstva za otpust predata"
+      },
+      "situacao": {
+        "CONFERIDO": "Provereno",
+        "NAO_SE_APLICA": "Ne primenjuje se",
+        "DISPENSADO": "Izostavljeno"
+      },
+      "acao": {
+        "CONFERIDO": "Proveri",
+        "NAO_SE_APLICA": "Ne primenjuje se",
+        "DISPENSADO": "Izostavi",
+        "conferirDeNovo": "Proveri ponovo"
+      },
+      "naoMarcado": "Nije označeno",
+      "naoSeDispensa": "Ne može se izostaviti",
+      "marcadoPor": "{situacao}: {nome} u {hora}",
+      "relatadas": "prijavljeno: {n} h",
+      "sistema": {
+        "peso": "U sistemu: {peso}, {origem}",
+        "pesoOrigem": {
+          "EXAME": "sa kliničkog pregleda",
+          "CADASTRO": "iz profila"
+        },
+        "semPeso": "Nema težine u sistemu: unesite težinu pre provere.",
+        "jejum": "Priprema traži {n} h",
+        "semJejum": "Priprema ne traži post",
+        "termo": {
+          "ACEITO": "Vlasnik je prihvatio saglasnost",
+          "RECUSADO": "Vlasnik je odbio saglasnost",
+          "PENDENTE": "Saglasnost poslata, čeka se vlasnik",
+          "AUSENTE": "Nema saglasnosti za operaciju u ovom pregledu"
+        },
+        "exames": "Nema rezultata analiza u poslednjih 30 dana | {n} rezultat analize u poslednjih 30 dana | {n} rezultata analiza u poslednjih 30 dana | {n} rezultata analiza u poslednjih 30 dana",
+        "alergias": "Alergije: {lista}",
+        "semAlergias": "Nema zabeleženih alergija"
+      },
+      "horas": "Sati",
+      "horasRotulo": "Prijavljeni sati: {item}",
+      "maisOpcoes": "Više opcija: {item}",
+      "mudou": "Promenjeno posle označavanja: proverite ponovo.",
+      "falta": "Još nije označeno.",
+      "jejumConta": "Traženo u pripremi: {exigido} h; prijavljeno: {relatado} h.",
+      "dispensa": {
+        "rotulo": "Obrazloženje izostavljanja",
+        "dica": "{n} od {max} znakova (najmanje {min})",
+        "confirmar": "Izostavi"
+      },
+      "erro": "Stavku nije moguće označiti.",
+      "verItens": "Prikaži stavke",
+      "esconderItens": "Sakrij stavke"
+    }
   }
 }

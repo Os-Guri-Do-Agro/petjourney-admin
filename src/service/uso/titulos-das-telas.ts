@@ -32,6 +32,7 @@ export const TITULOS_DAS_TELAS: Readonly<Record<string, string>> = {
   '/clinica/fila': 'Fila de espera',
   '/clinica/atendimentos': 'Atendimentos',
   '/clinica/atendimento/:encounterId': 'Atendimento',
+  '/clinica/atendimento/:encounterId/cirurgia': 'Atendimento · Cirurgia',
   '/clinica/internacao': 'Internação',
   '/clinica/internacao/:internacaoId': 'Internação · Paciente internado',
   '/clinica/internacao/plantao': 'Internação · Plantão',

@@ -21428,5 +21428,244 @@
       "feita": "Emergency in the waiting room. The clinical team has been notified.",
       "tipoCriado": "The Emergency appointment type (30 minutes) has just been created."
     }
+  },
+  "cirurgia": {
+    "titulo": "Surgery",
+    "voltar": "Back to the visit",
+    "mais": "More",
+    "cancelar": "Cancel",
+    "alguem": "Someone on the team",
+    "agora": "Now",
+    "desde": "since {hora}",
+    "entendi": "Got it",
+    "fases": "Surgery phases",
+    "fase": {
+      "PRE_OPERATORIO": "Pre-operative",
+      "INTRAOPERATORIO": "Intra-operative",
+      "RECUPERACAO": "Recovery",
+      "ALTA": "Discharge",
+      "CANCELADA": "Cancelled"
+    },
+    "cancelada": "Surgery cancelled on {dia} at {hora}",
+    "semSala": "No room",
+    "semAsa": "ASA not given",
+    "asaCurta": "ASA {asa}",
+    "emergencia": "Emergency",
+    "asa": {
+      "I": "Healthy patient",
+      "II": "Mild systemic disease",
+      "III": "Severe systemic disease",
+      "IV": "Severe systemic disease that is a constant threat to life",
+      "V": "Moribund, not expected to survive without the surgery"
+    },
+    "papel": {
+      "CIRURGIAO": "Surgeon",
+      "ANESTESISTA": "Anaesthetist",
+      "AUXILIAR": "Assistant",
+      "INSTRUMENTADOR": "Scrub nurse",
+      "CIRCULANTE": "Circulating nurse"
+    },
+    "equipe": {
+      "editar": "Edit",
+      "editarEquipe": "Edit the team",
+      "semAnestesista": "No anaesthetist: the surgery only starts with one on the team."
+    },
+    "mudou": {
+      "titulo": "Someone else changed the record",
+      "lista": "Changed: {lista}. Check and do it again.",
+      "nada": "The record was read again. Check and do it again.",
+      "fase": "the phase (now {fase})",
+      "procedimento": "the procedure",
+      "sala": "the room",
+      "asa": "the ASA class",
+      "emergencia": "the emergency flag",
+      "equipe": "the team",
+      "anestesia": "the anaesthesia record",
+      "alta": "the discharge",
+      "liberacao": "the release to the owner",
+      "checklist": "{n} checklist item | {n} checklist items",
+      "farmacos": "{n} drug | {n} drugs",
+      "pontos": "{n} monitoring point | {n} monitoring points",
+      "intercorrencias": "{n} complication | {n} complications",
+      "contatos": "{n} contact with the owner | {n} contacts with the owner"
+    },
+    "recusa": {
+      "mudou": "Something changed after the item was marked. Check the flagged items again.",
+      "pesoDivergente": "Weight in the anaesthesia record: {ficha}; checked in the checklist: {conferido}."
+    },
+    "fechado": {
+      "FINALIZADO": "Visit finalised",
+      "ANULADO": "Visit voided",
+      "RASCUNHO": "Visit in progress",
+      "texto": "The surgical record is read-only."
+    },
+    "erro": {
+      "carregar": "Could not load the surgical record.",
+      "passar": "Could not change the surgery phase."
+    },
+    "acao": {
+      "iniciar": "Start the surgery",
+      "terminar": "End the surgery",
+      "iniciarTitulo": "Start {pet}'s surgery?",
+      "iniciarTexto": "The record moves to intra-operative and the before-starting checklist closes. The phase does not go back.",
+      "terminarTitulo": "End {pet}'s surgery?",
+      "terminarTexto": "The record moves to recovery. The phase does not go back.",
+      "iniciarFeito": "Surgery started: {fase}",
+      "terminarFeito": "Surgery ended: {fase}"
+    },
+    "vazio": {
+      "titulo": "No surgical record in this visit",
+      "texto": "Open the record to set up the team and check the checklist before starting.",
+      "textoFechado": "The visit is closed and had no surgical record.",
+      "textoSemPermissao": "Whoever writes in the medical record opens the surgical record.",
+      "guia": "How the surgery moves",
+      "passo1": "Open the record",
+      "passo1Texto": "Procedure, room, ASA and team, with a surgeon and an anaesthetist with a CRMV.",
+      "passo2": "Check the checklist",
+      "passo2Texto": "Identification, weight and allergies checked; fasting and consent against what the system knows.",
+      "passo3": "Go through the phases",
+      "passo3Texto": "Pre-operative, intra-operative, recovery and discharge. The phase only moves forward.",
+      "abrir": "Open the surgical record",
+      "outroTipo": "This visit is not a surgery",
+      "outroTipoTexto": "The surgical record is opened in Surgery or Emergency visits."
+    },
+    "cancelamento": {
+      "acao": "Cancel the surgery",
+      "titulo": "Cancel the surgery",
+      "aviso": "A cancelled surgery does not come back. The record stays in the visit, read-only, with the reason.",
+      "motivo": "Reason for cancelling",
+      "dica": "{n} of {max} characters (minimum {min})",
+      "voltar": "Back",
+      "confirmar": "Cancel the surgery",
+      "feito": "Surgery cancelled",
+      "erro": "Could not cancel the surgery."
+    },
+    "gaveta": {
+      "abrir": "Open the surgical record",
+      "editar": "Procedure and team",
+      "passos": "Record steps",
+      "passo": {
+        "procedimento": "Procedure",
+        "equipe": "Team"
+      },
+      "dica": {
+        "procedimento": "What will be done, where, and the anaesthetic risk.",
+        "equipe": "Whoever operates and whoever anaesthetizes need a CRMV."
+      },
+      "voltar": "Back",
+      "continuar": "Continue",
+      "salvar": "Save",
+      "confirmarAbrir": "Open the record",
+      "alterada": "Someone else changed the record while you were editing. The record was read again: check and save once more.",
+      "aberta": "Surgical record opened",
+      "erro": "Could not save the surgical record."
+    },
+    "campo": {
+      "procedimento": "Procedure",
+      "procedimentoExemplo": "E.g.: Elective orchiectomy",
+      "faltaProcedimento": "Write the procedure.",
+      "emergencia": "Emergency",
+      "emergenciaDica": "In an emergency the room is optional and the consent can be waived with a justification.",
+      "emergenciaFixa": "Only changes in pre-operative.",
+      "sala": "Room",
+      "escolherSala": "Choose the operating room",
+      "semSala": "No room",
+      "faltaSala": "Choose the room.",
+      "salaDica": "Only surgery rooms are listed.",
+      "asa": "ASA class",
+      "asaDica": "The anaesthetic risk, from I to V.",
+      "escolherPessoa": "Choose the person",
+      "faltaCirurgiao": "Choose who operates.",
+      "crmvDica": "Only people with a CRMV on file are listed.",
+      "anestesistaDica": "Can be the surgeon. The surgery only starts with an anaesthetist.",
+      "apoio": "Support",
+      "pessoaDoApoio": "Support person {n}",
+      "papelDoApoio": "Support role {n}",
+      "tirarDoApoio": "Remove support {n}",
+      "faltaPessoa": "Choose the person or remove the row.",
+      "adicionarApoio": "Add person",
+      "equipeMax": "Up to {n} people on the team.",
+      "carregandoSalas": "Loading the rooms"
+    },
+    "checklist": {
+      "PRE": {
+        "titulo": "Before starting",
+        "descricao": "Everything marked for the surgery to start.",
+        "foraDaFase": "Closed: marked only in pre-operative."
+      },
+      "POS": {
+        "titulo": "After the surgery",
+        "descricao": "Everything marked for the discharge.",
+        "foraDaFase": "Closed: marked only in intra-operative and recovery."
+      },
+      "contagem": "{n} of {total}",
+      "contagemRotulo": "{n} of {total} items marked",
+      "item": {
+        "IDENTIFICACAO_DO_PACIENTE": "Patient identification",
+        "PESO_CONFERIDO": "Weight checked",
+        "JEJUM_DE_ALIMENTO": "Food fasting",
+        "JEJUM_DE_AGUA": "Water fasting",
+        "TERMO_ACEITO": "Consent form accepted",
+        "EXAMES_PRE_OPERATORIOS": "Pre-operative tests",
+        "ALERGIAS_CONFERIDAS": "Allergies checked",
+        "ACESSO_VENOSO": "Venous access",
+        "MEDICACAO_EM_USO_CONFERIDA": "Current medication checked",
+        "MATERIAL_CONFERIDO": "Equipment checked",
+        "RECUPERACAO_DA_CONSCIENCIA": "Recovery of consciousness",
+        "DOR_AVALIADA": "Pain assessed",
+        "TEMPERATURA_CONFERIDA": "Temperature checked",
+        "CURATIVO_E_SUTURA_CONFERIDOS": "Dressing and sutures checked",
+        "ANALGESIA_PROGRAMADA": "Pain relief scheduled",
+        "INSTRUCOES_DE_ALTA_ENTREGUES": "Discharge instructions handed over"
+      },
+      "situacao": {
+        "CONFERIDO": "Checked",
+        "NAO_SE_APLICA": "Not applicable",
+        "DISPENSADO": "Waived"
+      },
+      "acao": {
+        "CONFERIDO": "Check",
+        "NAO_SE_APLICA": "Not applicable",
+        "DISPENSADO": "Waive",
+        "conferirDeNovo": "Check again"
+      },
+      "naoMarcado": "Not marked",
+      "naoSeDispensa": "Cannot be waived",
+      "marcadoPor": "{situacao} by {nome} at {hora}",
+      "relatadas": "{n} h reported",
+      "sistema": {
+        "peso": "In the system: {peso}, {origem}",
+        "pesoOrigem": {
+          "EXAME": "from the physical exam",
+          "CADASTRO": "from the profile"
+        },
+        "semPeso": "No weight in the system: record the weight before checking.",
+        "jejum": "The preparation asks for {n} h",
+        "semJejum": "The preparation asks for no fasting",
+        "termo": {
+          "ACEITO": "Consent accepted by the owner",
+          "RECUSADO": "Consent refused by the owner",
+          "PENDENTE": "Consent sent, waiting for the owner",
+          "AUSENTE": "No surgery consent in this visit"
+        },
+        "exames": "No test results in the last 30 days | 1 test result in the last 30 days | {n} test results in the last 30 days",
+        "alergias": "Allergies: {lista}",
+        "semAlergias": "No allergies recorded"
+      },
+      "horas": "Hours",
+      "horasRotulo": "Hours reported: {item}",
+      "maisOpcoes": "More options: {item}",
+      "mudou": "Changed after it was marked: check again.",
+      "falta": "Still to mark.",
+      "jejumConta": "Asked in the preparation: {exigido} h; reported: {relatado} h.",
+      "dispensa": {
+        "rotulo": "Reason for waiving",
+        "dica": "{n} of {max} characters (minimum {min})",
+        "confirmar": "Waive"
+      },
+      "erro": "Could not mark the item.",
+      "verItens": "Show the items",
+      "esconderItens": "Hide the items"
+    }
   }
 }

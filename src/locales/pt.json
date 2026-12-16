@@ -21428,5 +21428,244 @@
       "feita": "Emergência na sala de espera. A equipe clínica foi avisada.",
       "tipoCriado": "O tipo de atendimento Emergência (30 minutos) foi criado agora."
     }
+  },
+  "cirurgia": {
+    "titulo": "Cirurgia",
+    "voltar": "Voltar ao atendimento",
+    "mais": "Mais",
+    "cancelar": "Cancelar",
+    "alguem": "Alguém da equipe",
+    "agora": "Agora",
+    "desde": "desde {hora}",
+    "entendi": "Entendi",
+    "fases": "Fases da cirurgia",
+    "fase": {
+      "PRE_OPERATORIO": "Pré-operatório",
+      "INTRAOPERATORIO": "Intraoperatório",
+      "RECUPERACAO": "Recuperação",
+      "ALTA": "Alta",
+      "CANCELADA": "Cancelada"
+    },
+    "cancelada": "Cirurgia cancelada em {dia}, às {hora}",
+    "semSala": "Sem sala",
+    "semAsa": "ASA não informada",
+    "asaCurta": "ASA {asa}",
+    "emergencia": "Emergência",
+    "asa": {
+      "I": "Paciente saudável",
+      "II": "Doença sistêmica leve",
+      "III": "Doença sistêmica grave",
+      "IV": "Doença sistêmica grave, com risco constante de vida",
+      "V": "Moribundo, sem expectativa de sobreviver sem a cirurgia"
+    },
+    "papel": {
+      "CIRURGIAO": "Cirurgião",
+      "ANESTESISTA": "Anestesista",
+      "AUXILIAR": "Auxiliar",
+      "INSTRUMENTADOR": "Instrumentador",
+      "CIRCULANTE": "Circulante"
+    },
+    "equipe": {
+      "editar": "Editar",
+      "editarEquipe": "Editar a equipe",
+      "semAnestesista": "Sem anestesista: a cirurgia só começa com um na equipe."
+    },
+    "mudou": {
+      "titulo": "Outra pessoa mexeu na ficha",
+      "lista": "Mudou: {lista}. Confira e faça de novo.",
+      "nada": "A ficha foi lida de novo. Confira e faça de novo.",
+      "fase": "a fase (agora {fase})",
+      "procedimento": "o procedimento",
+      "sala": "a sala",
+      "asa": "a classificação ASA",
+      "emergencia": "a marcação de emergência",
+      "equipe": "a equipe",
+      "anestesia": "a ficha anestésica",
+      "alta": "a alta",
+      "liberacao": "a liberação ao responsável",
+      "checklist": "{n} item do checklist | {n} itens do checklist",
+      "farmacos": "{n} fármaco | {n} fármacos",
+      "pontos": "{n} ponto da monitoração | {n} pontos da monitoração",
+      "intercorrencias": "{n} intercorrência | {n} intercorrências",
+      "contatos": "{n} contato com o responsável | {n} contatos com o responsável"
+    },
+    "recusa": {
+      "mudou": "Alguma coisa mudou depois da marcação. Confira de novo os itens apontados.",
+      "pesoDivergente": "Peso da ficha anestésica: {ficha}; conferido no checklist: {conferido}."
+    },
+    "fechado": {
+      "FINALIZADO": "Atendimento finalizado",
+      "ANULADO": "Atendimento anulado",
+      "RASCUNHO": "Atendimento em andamento",
+      "texto": "A ficha cirúrgica fica só para leitura."
+    },
+    "erro": {
+      "carregar": "Não foi possível carregar a ficha cirúrgica.",
+      "passar": "Não foi possível mudar a fase da cirurgia."
+    },
+    "acao": {
+      "iniciar": "Iniciar a cirurgia",
+      "terminar": "Terminar a cirurgia",
+      "iniciarTitulo": "Iniciar a cirurgia de {pet}?",
+      "iniciarTexto": "A ficha passa para o intraoperatório e o checklist de antes de começar fecha. A fase não volta.",
+      "terminarTitulo": "Terminar a cirurgia de {pet}?",
+      "terminarTexto": "A ficha passa para a recuperação. A fase não volta.",
+      "iniciarFeito": "Cirurgia iniciada: {fase}",
+      "terminarFeito": "Cirurgia terminada: {fase}"
+    },
+    "vazio": {
+      "titulo": "Nenhuma ficha cirúrgica neste atendimento",
+      "texto": "Abra a ficha para montar a equipe e conferir o checklist antes de começar.",
+      "textoFechado": "O atendimento está fechado e não teve ficha cirúrgica.",
+      "textoSemPermissao": "Quem escreve no prontuário abre a ficha cirúrgica.",
+      "guia": "Como a cirurgia anda",
+      "passo1": "Abra a ficha",
+      "passo1Texto": "Procedimento, sala, ASA e equipe, com cirurgião e anestesista com CRMV.",
+      "passo2": "Confira o checklist",
+      "passo2Texto": "Identificação, peso e alergias conferidos; jejum e termo contra o que o sistema sabe.",
+      "passo3": "Passe pelas fases",
+      "passo3Texto": "Pré-operatório, intraoperatório, recuperação e alta. A fase só anda para a frente.",
+      "abrir": "Abrir a ficha cirúrgica",
+      "outroTipo": "Este atendimento não é de cirurgia",
+      "outroTipoTexto": "A ficha cirúrgica é aberta nos atendimentos do tipo Cirurgia ou Emergência."
+    },
+    "cancelamento": {
+      "acao": "Cancelar a cirurgia",
+      "titulo": "Cancelar a cirurgia",
+      "aviso": "A cirurgia cancelada não volta. A ficha fica no atendimento, só para leitura, com o motivo.",
+      "motivo": "Motivo do cancelamento",
+      "dica": "{n} de {max} caracteres (mínimo {min})",
+      "voltar": "Voltar",
+      "confirmar": "Cancelar a cirurgia",
+      "feito": "Cirurgia cancelada",
+      "erro": "Não foi possível cancelar a cirurgia."
+    },
+    "gaveta": {
+      "abrir": "Abrir a ficha cirúrgica",
+      "editar": "Procedimento e equipe",
+      "passos": "Etapas da ficha",
+      "passo": {
+        "procedimento": "Procedimento",
+        "equipe": "Equipe"
+      },
+      "dica": {
+        "procedimento": "O que será feito, onde e o risco anestésico.",
+        "equipe": "Quem opera e quem anestesia precisam de CRMV."
+      },
+      "voltar": "Voltar",
+      "continuar": "Continuar",
+      "salvar": "Salvar",
+      "confirmarAbrir": "Abrir a ficha",
+      "alterada": "Outra pessoa mexeu na ficha enquanto você editava. A ficha foi lida de novo: confira e salve outra vez.",
+      "aberta": "Ficha cirúrgica aberta",
+      "erro": "Não foi possível salvar a ficha cirúrgica."
+    },
+    "campo": {
+      "procedimento": "Procedimento",
+      "procedimentoExemplo": "Ex.: Orquiectomia eletiva",
+      "faltaProcedimento": "Escreva o procedimento.",
+      "emergencia": "Emergência",
+      "emergenciaDica": "Na emergência a sala é opcional e o termo pode ser dispensado com justificativa.",
+      "emergenciaFixa": "Só muda no pré-operatório.",
+      "sala": "Sala",
+      "escolherSala": "Escolha a sala de cirurgia",
+      "semSala": "Sem sala",
+      "faltaSala": "Escolha a sala.",
+      "salaDica": "Só aparecem as salas do tipo cirurgia.",
+      "asa": "Classificação ASA",
+      "asaDica": "O risco anestésico, de I a V.",
+      "escolherPessoa": "Escolha a pessoa",
+      "faltaCirurgiao": "Escolha quem opera.",
+      "crmvDica": "Só aparece quem tem CRMV no cadastro.",
+      "anestesistaDica": "Pode ser o próprio cirurgião. A cirurgia só começa com anestesista.",
+      "apoio": "Apoio",
+      "pessoaDoApoio": "Pessoa do apoio {n}",
+      "papelDoApoio": "Papel do apoio {n}",
+      "tirarDoApoio": "Tirar o apoio {n}",
+      "faltaPessoa": "Escolha a pessoa ou tire a linha.",
+      "adicionarApoio": "Adicionar pessoa",
+      "equipeMax": "Até {n} pessoas na equipe.",
+      "carregandoSalas": "Carregando as salas"
+    },
+    "checklist": {
+      "PRE": {
+        "titulo": "Antes de começar",
+        "descricao": "Tudo marcado para a cirurgia começar.",
+        "foraDaFase": "Fechado: só se marca no pré-operatório."
+      },
+      "POS": {
+        "titulo": "Depois da cirurgia",
+        "descricao": "Tudo marcado para a alta.",
+        "foraDaFase": "Fechado: só se marca no intraoperatório e na recuperação."
+      },
+      "contagem": "{n} de {total}",
+      "contagemRotulo": "{n} de {total} itens marcados",
+      "item": {
+        "IDENTIFICACAO_DO_PACIENTE": "Identificação do paciente",
+        "PESO_CONFERIDO": "Peso conferido",
+        "JEJUM_DE_ALIMENTO": "Jejum de alimento",
+        "JEJUM_DE_AGUA": "Jejum de água",
+        "TERMO_ACEITO": "Termo de consentimento aceito",
+        "EXAMES_PRE_OPERATORIOS": "Exames pré-operatórios",
+        "ALERGIAS_CONFERIDAS": "Alergias conferidas",
+        "ACESSO_VENOSO": "Acesso venoso",
+        "MEDICACAO_EM_USO_CONFERIDA": "Medicação em uso conferida",
+        "MATERIAL_CONFERIDO": "Material conferido",
+        "RECUPERACAO_DA_CONSCIENCIA": "Recuperação da consciência",
+        "DOR_AVALIADA": "Dor avaliada",
+        "TEMPERATURA_CONFERIDA": "Temperatura conferida",
+        "CURATIVO_E_SUTURA_CONFERIDOS": "Curativo e sutura conferidos",
+        "ANALGESIA_PROGRAMADA": "Analgesia programada",
+        "INSTRUCOES_DE_ALTA_ENTREGUES": "Instruções de alta entregues"
+      },
+      "situacao": {
+        "CONFERIDO": "Conferido",
+        "NAO_SE_APLICA": "Não se aplica",
+        "DISPENSADO": "Dispensado"
+      },
+      "acao": {
+        "CONFERIDO": "Conferir",
+        "NAO_SE_APLICA": "Não se aplica",
+        "DISPENSADO": "Dispensar",
+        "conferirDeNovo": "Conferir de novo"
+      },
+      "naoMarcado": "Não marcado",
+      "naoSeDispensa": "Não se dispensa",
+      "marcadoPor": "{situacao} por {nome} às {hora}",
+      "relatadas": "{n} h relatadas",
+      "sistema": {
+        "peso": "No sistema: {peso}, {origem}",
+        "pesoOrigem": {
+          "EXAME": "do exame físico",
+          "CADASTRO": "do cadastro"
+        },
+        "semPeso": "Sem peso no sistema: registre o peso antes de conferir.",
+        "jejum": "O preparo pede {n} h",
+        "semJejum": "O preparo não pede jejum",
+        "termo": {
+          "ACEITO": "Termo aceito pelo responsável",
+          "RECUSADO": "Termo recusado pelo responsável",
+          "PENDENTE": "Termo enviado, esperando o responsável",
+          "AUSENTE": "Nenhum termo de cirurgia neste atendimento"
+        },
+        "exames": "Nenhum resultado de exame nos últimos 30 dias | 1 resultado de exame nos últimos 30 dias | {n} resultados de exame nos últimos 30 dias",
+        "alergias": "Alergias: {lista}",
+        "semAlergias": "Nenhuma alergia registrada"
+      },
+      "horas": "Horas",
+      "horasRotulo": "Horas relatadas: {item}",
+      "maisOpcoes": "Mais opções: {item}",
+      "mudou": "Mudou depois da marcação: confira de novo.",
+      "falta": "Falta marcar.",
+      "jejumConta": "Pedido no preparo: {exigido} h; relatado: {relatado} h.",
+      "dispensa": {
+        "rotulo": "Justificativa da dispensa",
+        "dica": "{n} de {max} caracteres (mínimo {min})",
+        "confirmar": "Dispensar"
+      },
+      "erro": "Não foi possível marcar o item.",
+      "verItens": "Ver os itens",
+      "esconderItens": "Esconder os itens"
+    }
   }
 }
