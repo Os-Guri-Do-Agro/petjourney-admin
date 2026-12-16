@@ -289,7 +289,12 @@ onUnmounted(() => controle?.abort())
       auto-resize
       maxlength="500"
       :disabled="desabilitado"
+      :aria-describedby="`${id}-observacao-dica`"
     />
+    <!-- LGPD (PJ-43IFYL): a observação vai ao titular, como está escrita, no pacote dos dados dele. -->
+    <small :id="`${id}-observacao-dica`" class="eg__dica">{{
+      t('lgpd.pedidos.observacaoVai')
+    }}</small>
   </section>
 
   <template v-if="!semEmergencia">

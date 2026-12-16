@@ -20776,7 +20776,7 @@
         "VINCULO_COM_O_APP": "Ligação com o app",
         "LEITURA_DO_APP": "O que a clínica lê do app",
         "TERMO_CLINICO": "Termo clínico",
-        "GRAVACAO_DA_CONSULTA": "Gravação da consulta",
+        "GRAVACAO_DA_CONSULTA": "Autorização para gravar a consulta",
         "AUTORIZACAO_DO_HOTEL": "Autorização do check-in",
         "TERMO_DO_HOTEL": "Termo de responsabilidade do hotel"
       },
@@ -20827,6 +20827,108 @@
           "titulo": "A prova da clínica",
           "texto": "Filtre e exporte em CSV quando o titular ou a ANPD pedirem."
         }
+      }
+    },
+    "pedidos": {
+      "titulo": "Pedidos do titular",
+      "resumo": "Os pedidos de \"quero meus dados\", com o prazo legal de 15 dias corridos",
+      "resumoAbertos": "{n} pedido esperando resposta | {n} pedidos esperando resposta",
+      "resumoVencidos": "{n} pedido passou do prazo | {n} pedidos passaram do prazo",
+      "resumoEmDia": "Nenhum pedido esperando resposta",
+      "abertos": "Abertos",
+      "encerrados": "Encerrados",
+      "filtro": "Mostrar os pedidos",
+      "carregando": "Carregando os pedidos",
+      "erro": "Não deu para carregar os pedidos.",
+      "naoAbriu": "Não deu para abrir este pedido.",
+      "mais": "Ver mais",
+      "abrir": "Abrir",
+      "recebidoEm": "Recebido em {dia}",
+      "diaEHora": "{dia}, às {hora}",
+      "observacaoVai": "Vai no pedido de dados do titular, como está escrita.",
+      "encerradoNaExclusao": "O cliente pediu a exclusão dos dados: o pedido foi encerrado e o pacote, apagado.",
+      "status": {
+        "ABERTO": "Aberto",
+        "GERANDO": "Gerando",
+        "PRONTO": "Pronto",
+        "ENTREGUE": "Entregue",
+        "RECUSADO": "Recusado",
+        "ENCERRADO_NA_EXCLUSAO": "Encerrado na exclusão"
+      },
+      "canal": {
+        "PRESENCIAL": "Presencial",
+        "EMAIL": "E-mail",
+        "TELEFONE": "Telefone",
+        "WHATSAPP": "WhatsApp",
+        "CORRESPONDENCIA": "Correspondência",
+        "OUTRO": "Outro"
+      },
+      "entrega": {
+        "canal": {
+          "EM_MAOS": "Em mãos",
+          "EMAIL": "E-mail",
+          "OUTRO": "Outro"
+        }
+      },
+      "prazo": {
+        "venceu": "Venceu em {dia}",
+        "hoje": "Vence hoje",
+        "emDias": "Vence amanhã | Vence em {n} dias"
+      },
+      "vazio": {
+        "titulo": "Nenhum pedido esperando resposta",
+        "texto": "Quando um cliente pedir os dados que a clínica tem dele, registre o pedido na ficha: o prazo legal de 15 dias corridos começa a contar ali.",
+        "encerradosTitulo": "Nenhum pedido encerrado",
+        "encerradosTexto": "Os pedidos entregues, recusados ou encerrados na exclusão ficam aqui."
+      },
+      "guia": {
+        "titulo": "Como o pedido anda",
+        "abrirPacientes": "Abrir pacientes",
+        "registrar": {
+          "titulo": "Registrar na ficha",
+          "texto": "Na ficha do paciente, no menu do responsável, \"Pedido de dados do titular\"."
+        },
+        "gerar": {
+          "titulo": "Gerar e conferir",
+          "texto": "A clínica gera o pacote com os dados e lê o resumo antes de entregar."
+        },
+        "entregar": {
+          "titulo": "Entregar em até 15 dias",
+          "texto": "Registre a entrega, ou a recusa com o motivo, dentro do prazo."
+        }
+      },
+      "novo": {
+        "acao": "Pedido de dados do titular",
+        "titulo": "Pedido de dados do titular",
+        "dica": "Registre aqui quando {nome} pedir os dados que a clínica tem dele (LGPD, art. 18).",
+        "canal": "Por onde pediu",
+        "canalEscolha": "Escolha o canal",
+        "canalObrigatorio": "Escolha por onde o titular pediu.",
+        "motivo": "O que pediu",
+        "motivoDica": "De {min} a {max} caracteres. Fica só no pedido.",
+        "identidade": "Conferi a identidade de quem pede",
+        "identidadeDica": "Com um documento com foto ou pelo contato do cadastro.",
+        "identidadeObrigatoria": "Confira a identidade de quem pede antes de registrar.",
+        "prazo": "O prazo legal é de 15 dias corridos e começa hoje: vence em {dia}.",
+        "confirmar": "Registrar pedido",
+        "erro": "Não deu para registrar o pedido.",
+        "feito": "Pedido registrado. O prazo de 15 dias começou a contar.",
+        "jaExistia": "Este cliente já tinha um pedido aberto: é este.",
+        "abrirQueFicou": "Abrir o cadastro que ficou"
+      },
+      "fato": {
+        "titular": "Titular",
+        "canal": "Por onde pediu",
+        "motivo": "O que pediu",
+        "recebido": "Recebido em",
+        "identidade": "Identidade",
+        "identidadeConferida": "Conferida pela equipe",
+        "prazo": "Prazo",
+        "venceEm": "Vence em {dia}",
+        "entregue": "Entregue em",
+        "recusado": "Recusado em",
+        "motivoRecusa": "Motivo da recusa",
+        "encerrado": "Encerrado em"
       }
     }
   },

@@ -1,18 +1,25 @@
 /**
- * LGPD da clínica: o relatório de consentimentos dos responsáveis (lista com cursor e o CSV).
+ * LGPD da clínica: o relatório de consentimentos dos responsáveis (lista com cursor e o CSV) e os
+ * pedidos de dados do titular (a lista, o detalhe e o registro).
  *
  * As linhas saem dos clientes e pets da demonstração, com a mesma semente a cada carga: a ligação
  * com o app e o que a clínica lê dele, os termos clínicos e a gravação da consulta (a clínica de
- * exemplo não tem o Hotel ligado, então nada do check-in). O período segue a regra da API: sem filtro, os últimos 90 dias da clínica; mais de
- * 366 dias ou datas fora de ordem dão 400 `LGPD_PERIODO_INVALIDO`.
+ * exemplo não tem o Hotel ligado, então nada do check-in). O período segue a regra da API: sem
+ * filtro, os últimos 90 dias da clínica; mais de 366 dias ou datas fora de ordem dão 400
+ * `LGPD_PERIODO_INVALIDO`.
  */
-import type { LinhaDeConsentimento, TipoDeConsentimento } from '@/service/parceiro/lgpd-service'
+import {
+  DIAS_DO_PRAZO,
+  type LinhaDeConsentimento,
+  type PedidoDoTitular,
+  type TipoDeConsentimento,
+} from '@/service/parceiro/lgpd-service'
 
 import { criarSorteio } from '../aleatorio'
 import { CLIENTES, pacientesDoCliente } from '../base/cadastro'
 import { EQUIPE } from '../base/clinica'
-import { hoje, instante, somarDias } from '../relogio'
-import { arquivo, erro, ok, paginar, rota } from '../roteador'
+import { agoraIso, hoje, instante, somarDias } from '../relogio'
+import { arquivo, corpoDe, erro, ok, paginar, rota } from '../roteador'
 
 const LGPD = '/parceiro/portal/lgpd'
 
@@ -232,12 +239,151 @@ function csvDe(linhas: LinhaDeConsentimento[]) {
   ]
     .map((linha) => linha.map(celula).join(';'))
     .join('\r\n')
-  return `﻿${corpo}\r\n`
+  return `\uFEFF${corpo}\r\n`
+}
+
+/* ------------------------------------------------------------------- pedidos do titular */
+
+/*
+ * Cinco pedidos de exemplo: um perto de vencer, um vencido, um pronto para entregar, um entregue e
+ * um recusado. Registrar mexe na memória (até recarregar a página).
+ */
+const PEDIDOS: PedidoDoTitular[] = []
+
+function pedidoDeExemplo(
+  n: number,
+  clienteIndice: number,
+  diasAtras: number,
+  extra: Partial<PedidoDoTitular>,
+): PedidoDoTitular | null {
+  const cliente = CLIENTES[clienteIndice]
+  if (!cliente) return null
+  const dataDoPedido = somarDias(hoje(), -diasAtras)
+  return {
+    id: `demo-titular-${String(n).padStart(3, '0')}`,
+    clienteId: cliente.id,
+    clienteNome: cliente.nome,
+    status: 'ABERTO',
+    canalDoPedido: 'PRESENCIAL',
+    motivo: 'Pediu uma cópia de todos os dados do cadastro e das consultas.',
+    identidadeConferida: true,
+    recebidoEm: instante(dataDoPedido, '10:15'),
+    dataDoPedido,
+    venceEm: somarDias(dataDoPedido, DIAS_DO_PRAZO),
+    vencido: somarDias(dataDoPedido, DIAS_DO_PRAZO) < hoje(),
+    geracaoErro: null,
+    prontoEm: null,
+    expiraEm: null,
+    pacoteDisponivel: false,
+    pacoteTamanho: null,
+    anexosIncluidos: 0,
+    anexosFora: 0,
+    baixadas: 0,
+    baixadasMaximo: 5,
+    entregueEm: null,
+    canalDaEntrega: null,
+    recusadoEm: null,
+    motivoRecusa: null,
+    encerradoNaExclusaoEm: null,
+    ...extra,
+  }
+}
+
+function montarPedidos() {
+  const exemplos = [
+    pedidoDeExemplo(1, 3, 13, { canalDoPedido: 'EMAIL' }),
+    pedidoDeExemplo(2, 11, 17, {
+      canalDoPedido: 'WHATSAPP',
+      motivo: 'Quer saber quais dados a clínica guarda sobre a família e o gato.',
+    }),
+    pedidoDeExemplo(3, 5, 4, {
+      status: 'PRONTO',
+      prontoEm: instante(somarDias(hoje(), -1), '16:20'),
+      expiraEm: instante(somarDias(hoje(), 6), '16:20'),
+      pacoteDisponivel: true,
+      pacoteTamanho: 184_320,
+      anexosIncluidos: 4,
+      baixadas: 1,
+    }),
+    pedidoDeExemplo(4, 9, 40, {
+      status: 'ENTREGUE',
+      canalDoPedido: 'TELEFONE',
+      vencido: false,
+      prontoEm: instante(somarDias(hoje(), -38), '11:00'),
+      entregueEm: instante(somarDias(hoje(), -37), '09:30'),
+      canalDaEntrega: 'EM_MAOS',
+      baixadas: 1,
+      anexosIncluidos: 2,
+    }),
+    pedidoDeExemplo(5, 14, 60, {
+      status: 'RECUSADO',
+      canalDoPedido: 'OUTRO',
+      vencido: false,
+      recusadoEm: instante(somarDias(hoje(), -58), '15:00'),
+      motivoRecusa: 'Identidade não confirmada: quem pediu não era a titular do cadastro.',
+    }),
+  ]
+  for (const exemplo of exemplos) if (exemplo) PEDIDOS.push(exemplo)
+}
+
+montarPedidos()
+
+const STATUS_ABERTOS = new Set(['ABERTO', 'GERANDO', 'PRONTO'])
+
+function pedidoPorId(id: string) {
+  return PEDIDOS.find((p) => p.id === id) ?? null
 }
 
 /* ------------------------------------------------------------------------------ as rotas */
 
 export function registrarLgpd() {
+  rota('GET', `${LGPD}/pedidos-do-titular`, ({ query }) => {
+    const abertos = (query.get('situacao') ?? 'ABERTOS') !== 'ENCERRADOS'
+    const clienteId = query.get('clienteId')
+    const lista = PEDIDOS.filter(
+      (p) => STATUS_ABERTOS.has(p.status) === abertos && (!clienteId || p.clienteId === clienteId),
+    ).sort((a, b) => b.recebidoEm.localeCompare(a.recebidoEm))
+    return ok(paginar(lista, query, 30))
+  })
+
+  rota('GET', `${LGPD}/pedidos-do-titular/:id`, ({ params }) => {
+    const pedido = pedidoPorId(params.id ?? '')
+    if (!pedido) {
+      return erro(403, 'OWNERSHIP_FORBIDDEN', 'Você não tem acesso a este pedido.')
+    }
+    return ok(pedido)
+  })
+
+  rota('POST', `${LGPD}/pedidos-do-titular`, (pedido) => {
+    const corpo = corpoDe<{
+      clienteId: string
+      canal: PedidoDoTitular['canalDoPedido']
+      motivo: string
+      identidadeConferida: boolean
+    }>(pedido)
+    if (corpo.identidadeConferida !== true) {
+      return erro(
+        422,
+        'EXPORTACAO_IDENTIDADE_NAO_CONFERIDA',
+        'Confirme que conferiu a identidade de quem pede antes de registrar o pedido.',
+      )
+    }
+    const aberto = PEDIDOS.find(
+      (p) => p.clienteId === corpo.clienteId && STATUS_ABERTOS.has(p.status),
+    )
+    if (aberto) return ok({ pedido: aberto, jaExistia: true }, 201)
+    const cliente = CLIENTES.find((c) => c.id === corpo.clienteId)
+    if (!cliente) return erro(403, 'OWNERSHIP_FORBIDDEN', 'Você não tem acesso a este cliente.')
+    const novo = pedidoDeExemplo(PEDIDOS.length + 1, CLIENTES.indexOf(cliente), 0, {
+      canalDoPedido: corpo.canal ?? 'PRESENCIAL',
+      motivo: String(corpo.motivo ?? '').trim(),
+      recebidoEm: agoraIso(),
+    })
+    if (!novo) return erro(500, 'DEMONSTRACAO_FALHOU', 'A demonstração não conseguiu responder.')
+    PEDIDOS.push(novo)
+    return ok({ pedido: novo, jaExistia: false }, 201)
+  })
+
   rota('GET', `${LGPD}/consentimentos`, ({ query }) => {
     const filtro = filtroDe(query)
     if ('invalido' in filtro) return periodoInvalido(filtro.invalido)

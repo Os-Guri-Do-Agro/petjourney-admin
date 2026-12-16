@@ -1,6 +1,7 @@
 /**
  * Os rótulos da LGPD da clínica (guia `lgpd-da-clinica.md`) nos 6 idiomas (`lgpd.*`): os seis tipos
- * de consentimento e o detalhe de cada um, o canal, a situação e quem encerrou.
+ * de consentimento e o detalhe de cada um, o canal, a situação e quem encerrou; no pedido do
+ * titular, o status, os canais e o prazo.
  *
  * As datas da API vêm no fuso da clínica (`2026-12-09T21:28:55-03:00`): o dia e a hora saem do
  * próprio texto, sem passar pelo fuso de quem olha. Às 23h de Brasília, um computador em outro fuso
@@ -10,7 +11,15 @@ import { useI18n } from 'vue-i18n'
 
 import { diaPorExtenso } from '@/components/cadastro/useRotulosDoCadastro'
 import { INTL_LOCALE, type Locale } from '@/i18n/locales'
-import type { LinhaDeConsentimento } from '@/service/parceiro/lgpd-service'
+import type {
+  CanalDaEntrega,
+  CanalDoPedidoDoTitular,
+  LinhaDeConsentimento,
+  PedidoDoTitular,
+  StatusDoPedidoDoTitular,
+} from '@/service/parceiro/lgpd-service'
+
+import { prazoDoPedido } from './prazo-do-titular'
 
 /** Os detalhes que têm nome na tela; outro valor (novo na API) aparece como veio. */
 const ITENS_CONHECIDOS = new Set([
@@ -91,5 +100,47 @@ export function useRotulosDaLgpd() {
       : t('lgpd.consentimentos.encerradoEm', { dia: quando })
   }
 
-  return { dia, tipo, item, canal, estado, encerramento, intl }
+  /* ------------------------------------------------------------ pedidos do titular */
+
+  function statusDoPedido(valor: StatusDoPedidoDoTitular) {
+    return t(`lgpd.pedidos.status.${valor}`)
+  }
+
+  function canalDoPedido(valor: CanalDoPedidoDoTitular) {
+    return t(`lgpd.pedidos.canal.${valor}`)
+  }
+
+  function canalDaEntrega(valor: CanalDaEntrega) {
+    return t(`lgpd.pedidos.entrega.canal.${valor}`)
+  }
+
+  /**
+   * O prazo do pedido aberto, como selo: "Venceu em 12 de dez." em vermelho; "Vence hoje" e os 3
+   * dias do aviso em atenção; antes disso, sem cor.
+   */
+  function prazo(pedido: Pick<PedidoDoTitular, 'venceEm' | 'vencido'>, hoje: string) {
+    const { momento, dias } = prazoDoPedido(pedido, hoje)
+    if (momento === 'VENCIDO') {
+      return { texto: t('lgpd.pedidos.prazo.venceu', { dia: dia(pedido.venceEm) }), tom: 'risco' }
+    }
+    if (momento === 'NO_DIA') return { texto: t('lgpd.pedidos.prazo.hoje'), tom: 'atencao' }
+    return {
+      texto: t('lgpd.pedidos.prazo.emDias', { n: dias }, dias),
+      tom: momento === 'PERTO' ? 'atencao' : '',
+    }
+  }
+
+  return {
+    dia,
+    tipo,
+    item,
+    canal,
+    estado,
+    encerramento,
+    statusDoPedido,
+    canalDoPedido,
+    canalDaEntrega,
+    prazo,
+    intl,
+  }
 }

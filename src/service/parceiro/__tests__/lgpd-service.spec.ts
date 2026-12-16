@@ -93,3 +93,50 @@ describe('lgpd-service: consentimentos (PJ-KLSP99)', () => {
     )
   })
 })
+
+describe('lgpd-service: pedidos do titular (PJ-43IFYL)', () => {
+  it('lista pela situação, com o cursor e 30 por página', async () => {
+    const { listarPedidosDoTitular } = await loadService()
+    const fetchMock = mockFetch(() => envelope({ itens: [], proximoCursor: null }))
+
+    await listarPedidosDoTitular({ situacao: 'ENCERRADOS', cursor: 'c9' }, { parceiroId: 'p1' })
+
+    expect(String(fetchMock.mock.calls[0]?.[0])).toBe(
+      'https://api.exemplo.test/parceiro/portal/lgpd/pedidos-do-titular?parceiroId=p1&situacao=ENCERRADOS&cursor=c9&limit=30',
+    )
+  })
+
+  it('registra com a conferência da identidade e devolve se já existia', async () => {
+    const { registrarPedidoDoTitular } = await loadService()
+    const fetchMock = mockFetch(() => envelope({ pedido: { id: 'e1' }, jaExistia: true }))
+
+    const resposta = await registrarPedidoDoTitular(
+      { clienteId: 'cli-1', canal: 'EMAIL', motivo: 'Quer os dados', identidadeConferida: true },
+      { parceiroId: 'p1' },
+    )
+
+    const [url, init] = fetchMock.mock.calls[0] ?? []
+    expect(String(url)).toBe(
+      'https://api.exemplo.test/parceiro/portal/lgpd/pedidos-do-titular?parceiroId=p1',
+    )
+    expect(init?.method).toBe('POST')
+    expect(JSON.parse(String(init?.body))).toEqual({
+      clienteId: 'cli-1',
+      canal: 'EMAIL',
+      motivo: 'Quer os dados',
+      identidadeConferida: true,
+    })
+    expect(resposta.jaExistia).toBe(true)
+  })
+
+  it('lê um pedido pelo id, que vai codificado no caminho', async () => {
+    const { lerPedidoDoTitular } = await loadService()
+    const fetchMock = mockFetch(() => envelope({ id: 'a/b' }))
+
+    await lerPedidoDoTitular('a/b')
+
+    expect(String(fetchMock.mock.calls[0]?.[0])).toBe(
+      'https://api.exemplo.test/parceiro/portal/lgpd/pedidos-do-titular/a%2Fb',
+    )
+  })
+})

@@ -20776,7 +20776,7 @@
         "VINCULO_COM_O_APP": "Link with the app",
         "LEITURA_DO_APP": "What the clinic reads from the app",
         "TERMO_CLINICO": "Clinical form",
-        "GRAVACAO_DA_CONSULTA": "Consultation recording",
+        "GRAVACAO_DA_CONSULTA": "Permission to record the consultation",
         "AUTORIZACAO_DO_HOTEL": "Check-in authorization",
         "TERMO_DO_HOTEL": "Hotel liability form"
       },
@@ -20827,6 +20827,108 @@
           "titulo": "The clinic's proof",
           "texto": "Filter and export as CSV when the data subject or the ANPD asks."
         }
+      }
+    },
+    "pedidos": {
+      "titulo": "Data subject requests",
+      "resumo": "\"I want my data\" requests, with the 15-calendar-day legal deadline",
+      "resumoAbertos": "{n} request awaiting a reply | {n} requests awaiting a reply",
+      "resumoVencidos": "{n} request is overdue | {n} requests are overdue",
+      "resumoEmDia": "No requests awaiting a reply",
+      "abertos": "Open",
+      "encerrados": "Closed",
+      "filtro": "Show requests",
+      "carregando": "Loading the requests",
+      "erro": "Couldn't load the requests.",
+      "naoAbriu": "Couldn't open this request.",
+      "mais": "See more",
+      "abrir": "Open",
+      "recebidoEm": "Received on {dia}",
+      "diaEHora": "{dia} at {hora}",
+      "observacaoVai": "Goes into the data subject request exactly as written.",
+      "encerradoNaExclusao": "The client asked for their data to be deleted: the request was closed and the package deleted.",
+      "status": {
+        "ABERTO": "Open",
+        "GERANDO": "Generating",
+        "PRONTO": "Ready",
+        "ENTREGUE": "Handed over",
+        "RECUSADO": "Refused",
+        "ENCERRADO_NA_EXCLUSAO": "Closed by data deletion"
+      },
+      "canal": {
+        "PRESENCIAL": "In person",
+        "EMAIL": "Email",
+        "TELEFONE": "Phone",
+        "WHATSAPP": "WhatsApp",
+        "CORRESPONDENCIA": "Letter",
+        "OUTRO": "Other"
+      },
+      "entrega": {
+        "canal": {
+          "EM_MAOS": "In person",
+          "EMAIL": "Email",
+          "OUTRO": "Other"
+        }
+      },
+      "prazo": {
+        "venceu": "Overdue since {dia}",
+        "hoje": "Due today",
+        "emDias": "Due tomorrow | Due in {n} days"
+      },
+      "vazio": {
+        "titulo": "No requests awaiting a reply",
+        "texto": "When a client asks for the data the clinic holds about them, record the request on the record page: the 15-calendar-day legal deadline starts there.",
+        "encerradosTitulo": "No closed requests",
+        "encerradosTexto": "Requests that were handed over, refused or closed by data deletion show up here."
+      },
+      "guia": {
+        "titulo": "How a request moves",
+        "abrirPacientes": "Open patients",
+        "registrar": {
+          "titulo": "Record it on the patient page",
+          "texto": "On the patient page, in the guardian's menu, \"Data subject request\"."
+        },
+        "gerar": {
+          "titulo": "Generate and check",
+          "texto": "The clinic generates the data package and reads the summary before handing it over."
+        },
+        "entregar": {
+          "titulo": "Hand over within 15 days",
+          "texto": "Record the handover, or the refusal with the reason, within the deadline."
+        }
+      },
+      "novo": {
+        "acao": "Data subject request",
+        "titulo": "Data subject request",
+        "dica": "Record here when {nome} asks for the data the clinic holds about them (LGPD, art. 18).",
+        "canal": "How they asked",
+        "canalEscolha": "Choose the channel",
+        "canalObrigatorio": "Choose how the data subject asked.",
+        "motivo": "What they asked for",
+        "motivoDica": "From {min} to {max} characters. Stays only in the request.",
+        "identidade": "I checked the identity of the person asking",
+        "identidadeDica": "With a photo ID or through the contact on file.",
+        "identidadeObrigatoria": "Check the identity of the person asking before recording.",
+        "prazo": "The legal deadline is 15 calendar days and starts today: due on {dia}.",
+        "confirmar": "Record request",
+        "erro": "Couldn't record the request.",
+        "feito": "Request recorded. The 15-day deadline has started.",
+        "jaExistia": "This client already had an open request: this is it.",
+        "abrirQueFicou": "Open the record that was kept"
+      },
+      "fato": {
+        "titular": "Data subject",
+        "canal": "How they asked",
+        "motivo": "What they asked for",
+        "recebido": "Received on",
+        "identidade": "Identity",
+        "identidadeConferida": "Checked by the team",
+        "prazo": "Deadline",
+        "venceEm": "Due on {dia}",
+        "entregue": "Handed over on",
+        "recusado": "Refused on",
+        "motivoRecusa": "Reason for refusal",
+        "encerrado": "Closed on"
       }
     }
   },

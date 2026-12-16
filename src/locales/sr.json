@@ -20776,7 +20776,7 @@
         "VINCULO_COM_O_APP": "Veza sa aplikacijom",
         "LEITURA_DO_APP": "Šta klinika čita iz aplikacije",
         "TERMO_CLINICO": "Klinički obrazac",
-        "GRAVACAO_DA_CONSULTA": "Snimanje pregleda",
+        "GRAVACAO_DA_CONSULTA": "Dozvola za snimanje pregleda",
         "AUTORIZACAO_DO_HOTEL": "Ovlašćenje pri prijemu",
         "TERMO_DO_HOTEL": "Obrazac o odgovornosti hotela"
       },
@@ -20827,6 +20827,108 @@
           "titulo": "Dokaz klinike",
           "texto": "Filtriraj i izvezi u CSV kada lice na koje se podaci odnose ili ANPD zatraži."
         }
+      }
+    },
+    "pedidos": {
+      "titulo": "Zahtevi lica na koje se podaci odnose",
+      "resumo": "Zahtevi \"želim svoje podatke\", sa zakonskim rokom od 15 kalendarskih dana",
+      "resumoAbertos": "{n} zahtev čeka odgovor | {n} zahteva čekaju odgovor | {n} zahteva čeka odgovor",
+      "resumoVencidos": "{n} zahtev je prekoračio rok | {n} zahteva su prekoračila rok | {n} zahteva je prekoračilo rok",
+      "resumoEmDia": "Nema zahteva koji čekaju odgovor",
+      "abertos": "Otvoreni",
+      "encerrados": "Zatvoreni",
+      "filtro": "Prikaži zahteve",
+      "carregando": "Učitavaju se zahtevi",
+      "erro": "Zahtevi nisu mogli da se učitaju.",
+      "naoAbriu": "Ovaj zahtev nije mogao da se otvori.",
+      "mais": "Prikaži još",
+      "abrir": "Otvori",
+      "recebidoEm": "Primljen {dia}",
+      "diaEHora": "{dia}, u {hora}",
+      "observacaoVai": "Ide u zahtev lica na koje se podaci odnose, tačno kako je napisano.",
+      "encerradoNaExclusao": "Klijent je tražio brisanje podataka: zahtev je zatvoren, a paket obrisan.",
+      "status": {
+        "ABERTO": "Otvoren",
+        "GERANDO": "Pravi se",
+        "PRONTO": "Spreman",
+        "ENTREGUE": "Predat",
+        "RECUSADO": "Odbijen",
+        "ENCERRADO_NA_EXCLUSAO": "Zatvoren brisanjem podataka"
+      },
+      "canal": {
+        "PRESENCIAL": "Lično",
+        "EMAIL": "E-pošta",
+        "TELEFONE": "Telefon",
+        "WHATSAPP": "WhatsApp",
+        "CORRESPONDENCIA": "Pismo",
+        "OUTRO": "Drugo"
+      },
+      "entrega": {
+        "canal": {
+          "EM_MAOS": "Lično",
+          "EMAIL": "E-pošta",
+          "OUTRO": "Drugo"
+        }
+      },
+      "prazo": {
+        "venceu": "Rok je istekao {dia}",
+        "hoje": "Rok ističe danas",
+        "emDias": "Rok ističe za {n} dan | Rok ističe za {n} dana | Rok ističe za {n} dana"
+      },
+      "vazio": {
+        "titulo": "Nema zahteva koji čekaju odgovor",
+        "texto": "Kada klijent zatraži podatke koje klinika ima o njemu, zabeleži zahtev u kartonu: zakonski rok od 15 kalendarskih dana počinje tada.",
+        "encerradosTitulo": "Nema zatvorenih zahteva",
+        "encerradosTexto": "Ovde su predati, odbijeni zahtevi i oni zatvoreni brisanjem podataka."
+      },
+      "guia": {
+        "titulo": "Kako zahtev ide",
+        "abrirPacientes": "Otvori pacijente",
+        "registrar": {
+          "titulo": "Zabeleži u kartonu",
+          "texto": "U kartonu pacijenta, u meniju staratelja, \"Zahtev za podatke lica\"."
+        },
+        "gerar": {
+          "titulo": "Napravi i proveri",
+          "texto": "Klinika pravi paket sa podacima i čita rezime pre predaje."
+        },
+        "entregar": {
+          "titulo": "Predaj u roku od 15 dana",
+          "texto": "Zabeleži predaju, ili odbijanje sa razlogom, u roku."
+        }
+      },
+      "novo": {
+        "acao": "Zahtev za podatke lica",
+        "titulo": "Zahtev za podatke lica",
+        "dica": "Zabeleži ovde kada {nome} zatraži podatke koje klinika ima o njemu (LGPD, čl. 18).",
+        "canal": "Kako je tražio/la",
+        "canalEscolha": "Izaberi kanal",
+        "canalObrigatorio": "Izaberi kako je lice tražilo podatke.",
+        "motivo": "Šta je tražio/la",
+        "motivoDica": "Od {min} do {max} znakova. Ostaje samo u zahtevu.",
+        "identidade": "Proverio/la sam identitet podnosioca",
+        "identidadeDica": "Ličnim dokumentom sa fotografijom ili preko kontakta iz kartona.",
+        "identidadeObrigatoria": "Proveri identitet podnosioca pre beleženja.",
+        "prazo": "Zakonski rok je 15 kalendarskih dana i počinje danas: ističe {dia}.",
+        "confirmar": "Zabeleži zahtev",
+        "erro": "Zahtev nije mogao da se zabeleži.",
+        "feito": "Zahtev je zabeležen. Rok od 15 dana je počeo.",
+        "jaExistia": "Ovaj klijent je već imao otvoren zahtev: to je ovaj.",
+        "abrirQueFicou": "Otvori karton koji je ostao"
+      },
+      "fato": {
+        "titular": "Lice na koje se podaci odnose",
+        "canal": "Kako je tražio/la",
+        "motivo": "Šta je tražio/la",
+        "recebido": "Primljen",
+        "identidade": "Identitet",
+        "identidadeConferida": "Proverio tim",
+        "prazo": "Rok",
+        "venceEm": "Ističe {dia}",
+        "entregue": "Predat",
+        "recusado": "Odbijen",
+        "motivoRecusa": "Razlog odbijanja",
+        "encerrado": "Zatvoren"
       }
     }
   },

@@ -45,6 +45,7 @@ import TratamentosDaFicha from '@/components/tratamentos/TratamentosDaFicha.vue'
 import DocumentosDoPaciente from '@/components/documentos/DocumentosDoPaciente.vue'
 import VacinasDaFicha from '@/components/vacinas/VacinasDaFicha.vue'
 import VinculoCartao from '@/components/cadastro/VinculoCartao.vue'
+import PedidoDoTitularNaFicha from '@/components/lgpd/PedidoDoTitularNaFicha.vue'
 import UiPagina from '@/components/ui/UiPagina.vue'
 import UiVazioIlustrado from '@/components/ui/UiVazioIlustrado.vue'
 import { useFusoDaClinica } from '@/composables/useFusoDaClinica'
@@ -409,6 +410,8 @@ const itensDoMenu = computed(() => {
 })
 
 const menuDoResponsavel = ref<InstanceType<typeof Menu> | null>(null)
+/* O pedido de dados do titular (LGPD, PJ-43IFYL): de quem tem `lgpd.gerir`. */
+const pedidoDoTitular = ref<InstanceType<typeof PedidoDoTitularNaFicha> | null>(null)
 
 const itensDoResponsavel = computed(() => [
   ...(podeEscrever.value
@@ -417,6 +420,15 @@ const itensDoResponsavel = computed(() => [
           label: t('cadastro.mesclar.acaoResponsavel'),
           icon: 'ph ph-git-merge',
           command: () => (mesclando.value = 'cliente'),
+        },
+      ]
+    : []),
+  ...(store.temPermissao('lgpd.gerir')
+    ? [
+        {
+          label: t('lgpd.pedidos.novo.acao'),
+          icon: 'ph ph-file-lock',
+          command: () => pedidoDoTitular.value?.abrir(),
         },
       ]
     : []),
@@ -1086,6 +1098,11 @@ watch(excluindo, (aberta) => {
         v-model:visible="excluindo"
         :cliente="paciente?.cliente ?? null"
         @excluido="aposExcluir"
+      />
+      <PedidoDoTitularNaFicha
+        ref="pedidoDoTitular"
+        :cliente="paciente?.cliente ?? null"
+        @mesclado="carregar"
       />
     </template>
   </UiPagina>

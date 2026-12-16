@@ -20776,7 +20776,7 @@
         "VINCULO_COM_O_APP": "Vínculo con la app",
         "LEITURA_DO_APP": "Lo que la clínica lee de la app",
         "TERMO_CLINICO": "Formulario clínico",
-        "GRAVACAO_DA_CONSULTA": "Grabación de la consulta",
+        "GRAVACAO_DA_CONSULTA": "Autorización para grabar la consulta",
         "AUTORIZACAO_DO_HOTEL": "Autorización del check-in",
         "TERMO_DO_HOTEL": "Formulario de responsabilidad del hotel"
       },
@@ -20827,6 +20827,108 @@
           "titulo": "La prueba de la clínica",
           "texto": "Filtra y exporta en CSV cuando el titular o la ANPD lo pidan."
         }
+      }
+    },
+    "pedidos": {
+      "titulo": "Solicitudes del titular",
+      "resumo": "Las solicitudes de \"quiero mis datos\", con el plazo legal de 15 días corridos",
+      "resumoAbertos": "{n} solicitud esperando respuesta | {n} solicitudes esperando respuesta",
+      "resumoVencidos": "{n} solicitud pasó el plazo | {n} solicitudes pasaron el plazo",
+      "resumoEmDia": "Ninguna solicitud esperando respuesta",
+      "abertos": "Abiertas",
+      "encerrados": "Cerradas",
+      "filtro": "Mostrar las solicitudes",
+      "carregando": "Cargando las solicitudes",
+      "erro": "No se pudieron cargar las solicitudes.",
+      "naoAbriu": "No se pudo abrir esta solicitud.",
+      "mais": "Ver más",
+      "abrir": "Abrir",
+      "recebidoEm": "Recibida el {dia}",
+      "diaEHora": "{dia}, a las {hora}",
+      "observacaoVai": "Va en la solicitud de datos del titular, tal como está escrita.",
+      "encerradoNaExclusao": "El cliente pidió eliminar sus datos: la solicitud se cerró y el paquete se borró.",
+      "status": {
+        "ABERTO": "Abierta",
+        "GERANDO": "Generando",
+        "PRONTO": "Lista",
+        "ENTREGUE": "Entregada",
+        "RECUSADO": "Rechazada",
+        "ENCERRADO_NA_EXCLUSAO": "Cerrada por eliminación"
+      },
+      "canal": {
+        "PRESENCIAL": "En persona",
+        "EMAIL": "Correo",
+        "TELEFONE": "Teléfono",
+        "WHATSAPP": "WhatsApp",
+        "CORRESPONDENCIA": "Carta",
+        "OUTRO": "Otro"
+      },
+      "entrega": {
+        "canal": {
+          "EM_MAOS": "En mano",
+          "EMAIL": "Correo",
+          "OUTRO": "Otro"
+        }
+      },
+      "prazo": {
+        "venceu": "Venció el {dia}",
+        "hoje": "Vence hoy",
+        "emDias": "Vence mañana | Vence en {n} días"
+      },
+      "vazio": {
+        "titulo": "Ninguna solicitud esperando respuesta",
+        "texto": "Cuando un cliente pida los datos que la clínica tiene de él, registra la solicitud en la ficha: el plazo legal de 15 días corridos empieza a contar ahí.",
+        "encerradosTitulo": "Ninguna solicitud cerrada",
+        "encerradosTexto": "Las solicitudes entregadas, rechazadas o cerradas por eliminación quedan aquí."
+      },
+      "guia": {
+        "titulo": "Cómo avanza la solicitud",
+        "abrirPacientes": "Abrir pacientes",
+        "registrar": {
+          "titulo": "Registrar en la ficha",
+          "texto": "En la ficha del paciente, en el menú del responsable, \"Solicitud de datos del titular\"."
+        },
+        "gerar": {
+          "titulo": "Generar y revisar",
+          "texto": "La clínica genera el paquete con los datos y lee el resumen antes de entregarlo."
+        },
+        "entregar": {
+          "titulo": "Entregar en hasta 15 días",
+          "texto": "Registra la entrega, o el rechazo con el motivo, dentro del plazo."
+        }
+      },
+      "novo": {
+        "acao": "Solicitud de datos del titular",
+        "titulo": "Solicitud de datos del titular",
+        "dica": "Regístrala aquí cuando {nome} pida los datos que la clínica tiene de él (LGPD, art. 18).",
+        "canal": "Por dónde lo pidió",
+        "canalEscolha": "Elige el canal",
+        "canalObrigatorio": "Elige por dónde lo pidió el titular.",
+        "motivo": "Qué pidió",
+        "motivoDica": "De {min} a {max} caracteres. Queda solo en la solicitud.",
+        "identidade": "Verifiqué la identidad de quien lo pide",
+        "identidadeDica": "Con un documento con foto o por el contacto del registro.",
+        "identidadeObrigatoria": "Verifica la identidad de quien lo pide antes de registrar.",
+        "prazo": "El plazo legal es de 15 días corridos y empieza hoy: vence el {dia}.",
+        "confirmar": "Registrar solicitud",
+        "erro": "No se pudo registrar la solicitud.",
+        "feito": "Solicitud registrada. El plazo de 15 días empezó a contar.",
+        "jaExistia": "Este cliente ya tenía una solicitud abierta: es esta.",
+        "abrirQueFicou": "Abrir el registro que quedó"
+      },
+      "fato": {
+        "titular": "Titular",
+        "canal": "Por dónde lo pidió",
+        "motivo": "Qué pidió",
+        "recebido": "Recibida el",
+        "identidade": "Identidad",
+        "identidadeConferida": "Verificada por el equipo",
+        "prazo": "Plazo",
+        "venceEm": "Vence el {dia}",
+        "entregue": "Entregada el",
+        "recusado": "Rechazada el",
+        "motivoRecusa": "Motivo del rechazo",
+        "encerrado": "Cerrada el"
       }
     }
   },
