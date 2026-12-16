@@ -11,6 +11,9 @@
  * Cadastrar só aparece para quem escreve (`paciente.escrever` e módulo que não está só para
  * consulta). As colunas de atendimento da demonstração (último e próximo) ficam de fora: elas
  * vêm com a agenda e o prontuário (E3 e E4).
+ *
+ * As fotos vêm em URL assinada que vence (PJ-WCNJ09): ao voltar para a aba depois de 5 minutos, ou
+ * quando uma foto falha, a lista lê de novo por cima do que está à vista, sem esmaecer.
  */
 import Button from 'primevue/button'
 import IconField from 'primevue/iconfield'
@@ -24,6 +27,7 @@ import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import NovoPacienteGaveta from '@/components/cadastro/NovoPacienteGaveta.vue'
+import { useRenovacaoDasFotos } from '@/components/cadastro/renovacao-das-fotos'
 import {
   alertasPorGravidade,
   ICONE_DO_ALERTA,
@@ -111,6 +115,7 @@ async function buscar() {
     itens.value = pagina.itens
     proximoCursor.value = pagina.proximoCursor
     jaCarregou.value = true
+    fotos.lida()
   } catch (err) {
     if (atual !== pedido) return
 
@@ -120,8 +125,50 @@ async function buscar() {
   }
 }
 
+/** A API dá no máximo 100 por página: é o que a renovação relê de uma vez. */
+const MAXIMO_DA_PAGINA = 100
+
+/** Uma renovação das fotos em andamento: "Carregar mais" espera ela acabar. */
+const renovando = ref(false)
+
+/**
+ * A mesma lista de novo, por cima da que está à vista (sem esmaecer nem piscar), para as URLs das
+ * fotos virem novas (PJ-WCNJ09). Relê o que já estava aberto, até 100. Falhando, fica a lista de
+ * antes: a foto que não carregar cai no desenho do avatar.
+ */
+async function renovarAsFotos() {
+  if (carregando.value || carregandoMais.value || !jaCarregou.value || !itens.value.length) return
+
+  const atual = ++pedido
+  renovando.value = true
+
+  try {
+    const pagina = await listarPacientes(
+      {
+        q: termo.value,
+        especie: especie.value,
+        ativo: situacao.value === 'ativos',
+        limit: Math.min(MAXIMO_DA_PAGINA, Math.max(PAGINA, itens.value.length)),
+      },
+      parceiroQuery(),
+    )
+
+    if (atual !== pedido) return
+
+    itens.value = pagina.itens
+    proximoCursor.value = pagina.proximoCursor
+    fotos.lida()
+  } catch {
+    /* Sem aviso: é uma releitura que a pessoa não pediu. */
+  } finally {
+    renovando.value = false
+  }
+}
+
+const fotos = useRenovacaoDasFotos(() => void renovarAsFotos())
+
 async function carregarMais() {
-  if (!proximoCursor.value) return
+  if (!proximoCursor.value || renovando.value) return
 
   carregandoMais.value = true
 
@@ -420,6 +467,7 @@ watch(
               :especie="ESPECIE_DO_AVATAR[paciente.especie] ?? null"
               :foto-url="paciente.fotoUrl"
               tamanho="md"
+              @falhou="fotos.aoFalhar()"
             />
 
             <span class="ui-linha__texto">

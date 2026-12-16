@@ -93,6 +93,8 @@ describe('a foto, quando existe, é o avatar', () => {
     expect(tela.find('img').exists()).toBe(false)
     expect(tela.text()).toBe('ME')
     expect(tela.find('svg').exists()).toBe(true)
+    /* Quem mostra a lista fica sabendo, para ler de novo e trazer outra URL (PJ-WCNJ09). */
+    expect(tela.emitted('falhou')).toHaveLength(1)
 
     await tela.setProps({ fotoUrl: 'https://cofre.exemplo/mel.jpg?assinatura=2' })
 

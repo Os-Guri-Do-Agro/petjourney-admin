@@ -44,8 +44,19 @@ const props = withDefaults(
   { especie: null, fotoUrl: '', tamanho: 'sm' },
 )
 
+/**
+ * A imagem não carregar avisa quem mostra a lista: a URL pode ter vencido, e a tela lê de novo
+ * para trazer outra (PJ-WCNJ09).
+ */
+const emit = defineEmits<{ falhou: [] }>()
+
 /** A imagem não carregou: vale até chegar outra `fotoUrl`. */
 const falhou = ref(false)
+
+function aoFalhar() {
+  falhou.value = true
+  emit('falhou')
+}
 
 watch(
   () => props.fotoUrl,
@@ -107,7 +118,7 @@ const icone = computed(() => {
       :src="fotoUrl"
       :alt="''"
       loading="lazy"
-      @error="falhou = true"
+      @error="aoFalhar"
     />
 
     <template v-else>

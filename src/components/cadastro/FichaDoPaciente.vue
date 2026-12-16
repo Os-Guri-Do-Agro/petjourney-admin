@@ -36,6 +36,7 @@ import InativarGaveta from '@/components/cadastro/InativarGaveta.vue'
 import MesclarGaveta from '@/components/cadastro/MesclarGaveta.vue'
 import { origemDoCampo, textoDeCasa } from '@/components/cadastro/origem-dos-campos'
 import PacienteGaveta from '@/components/cadastro/PacienteGaveta.vue'
+import { useRenovacaoDasFotos } from '@/components/cadastro/renovacao-das-fotos'
 import SeloDeOrigem from '@/components/cadastro/SeloDeOrigem.vue'
 import {
   alertasPorGravidade,
@@ -125,6 +126,9 @@ async function lerAFicha() {
 
 const naoVeio = (parte: NomeDaParteDaFicha) => semPermissao.value.includes(parte)
 
+/** A foto em URL que vence: a ficha a renova sozinha (veja `renovarAFoto`). */
+const fotos = useRenovacaoDasFotos(() => void renovarAFoto())
+
 async function carregar() {
   carregando.value = true
   erro.value = ''
@@ -135,6 +139,7 @@ async function carregar() {
     partes.value = lida.partes
     semPermissao.value = lida.semPermissao
     paciente.value = lida.paciente
+    fotos.lida()
   } catch (err) {
     /* De outra clínica ou de cliente anonimizado: o mesmo 403, sem dizer se existe (1.3, 1.11). */
     if (err instanceof ApiError && err.statusCode === 403 && err.codigo === 'OWNERSHIP_FORBIDDEN') {
@@ -361,13 +366,38 @@ async function tirarFoto() {
   }
 }
 
-/** A URL assinada vale 15 minutos: se a imagem falhar, a ficha vem de novo (seção 1.3). */
-let fotoRecarregada = false
+/**
+ * A URL assinada da foto vence (15 minutos, PJ-WCNJ09): se a imagem falhar, ou ao voltar para a aba
+ * depois de 5 minutos, o paciente vem de novo e só a foto troca. O resto da ficha (as partes, o
+ * filtro da linha do tempo, o que está aberto) fica como está. Falhando, fica o desenho do avatar.
+ */
+async function renovarAFoto() {
+  const atual = paciente.value
+  if (!atual) return
+
+  try {
+    const lido = await obterPaciente(atual.id, parceiroQuery())
+    if (paciente.value?.id !== lido.id) return
+    paciente.value = { ...paciente.value, temFoto: lido.temFoto, fotoUrl: lido.fotoUrl }
+    fotos.lida()
+  } catch {
+    /* Sem aviso: é uma releitura que a pessoa não pediu. */
+  }
+}
+
+/** A foto não carregou: o avatar entra no lugar até chegar outra URL. */
+const fotoFalhou = ref(false)
+
+watch(
+  () => paciente.value?.fotoUrl,
+  () => {
+    fotoFalhou.value = false
+  },
+)
 
 function aoFalharFoto() {
-  if (fotoRecarregada) return
-  fotoRecarregada = true
-  void carregar()
+  fotoFalhou.value = true
+  fotos.aoFalhar()
 }
 
 /* --------------------------------------------------------------------------- reativar */
@@ -711,7 +741,7 @@ watch(excluindo, (aberta) => {
           <section class="ui-folha ui-cartao fp__cartao" aria-labelledby="fp-paciente">
             <header class="fp__pet">
               <img
-                v-if="paciente.fotoUrl"
+                v-if="paciente.fotoUrl && !fotoFalhou"
                 class="fp__foto"
                 :src="paciente.fotoUrl"
                 :alt="t('cadastro.foto.alt', { nome: paciente.nome })"
