@@ -346,3 +346,77 @@ describe('conta que já é da equipe', () => {
     })
   })
 })
+
+/*
+ * Promover a DONO pede o aceite da pessoa (PJ-67NL9J): o convite é para quem já está na equipe, e a
+ * tela o mostra como convite de dono, com aceitar e recusar, e não como "Você já faz parte".
+ */
+describe('promoção a dono', () => {
+  const PROMOCAO = {
+    ...PREVIA,
+    papel: 'DONO' as const,
+    contaConectada: { jaFazParte: true, papelAtual: 'OPERADOR' as const, paraEstaConta: true },
+    promocao: true,
+  }
+
+  it('pelo link: o convite de dono, com aceitar; aceitar diz que agora é dono', async () => {
+    guardarTokenDoConvite('token-promocao')
+    equipe.previaDoConvitePorLink.mockResolvedValue(PROMOCAO)
+    equipe.aceitarConvitePorLink.mockResolvedValue({
+      parceiroId: 'parceiro-1',
+      papel: 'DONO',
+      jaEraMembro: true,
+    })
+
+    const tela = await abrirTela()
+
+    expect(tela.find('.canhoto .carimbo').exists()).toBe(false)
+    expect(tela.text()).toContain(
+      'Você foi convidado(a) para ser dono de Aurora Clínica e Hotel Veterinário.',
+    )
+
+    await botao(tela, 'Aceitar convite').trigger('click')
+    await flushPromises()
+
+    expect(equipe.aceitarConvitePorLink).toHaveBeenCalledWith('token-promocao')
+    expect(ultimoAviso()).toMatchObject({
+      summary: 'Agora você é dono',
+      detail: 'Você passou a ser dono de Aurora Clínica e Hotel Veterinário.',
+    })
+  })
+
+  it('pelo link: recusar diz que o papel continua o mesmo', async () => {
+    guardarTokenDoConvite('token-promocao')
+    equipe.previaDoConvitePorLink.mockResolvedValue(PROMOCAO)
+    equipe.recusarConvitePorLink.mockResolvedValue(undefined)
+    equipe.listarMeusConvites.mockResolvedValue([])
+
+    const tela = await abrirTela()
+    await botao(tela, 'Recusar').trigger('click')
+    await flushPromises()
+
+    expect(tela.text()).toContain('Você continua com o mesmo papel na equipe.')
+  })
+
+  it('na caixa: a linha diz o que é ser dono e aceita ali mesmo', async () => {
+    equipe.listarMeusConvites.mockResolvedValue([
+      {
+        conviteId: 'convite-dono',
+        parceiro: PREVIA.parceiro,
+        papel: 'DONO',
+        convidadoPorNome: 'Helena Prado',
+        expiraEm: '2026-11-11T15:00:00.000Z',
+        aceitaPor: 'CAIXA',
+        promocao: true,
+      },
+    ])
+
+    const tela = await abrirTela()
+
+    expect(tela.text()).toContain(
+      'Você foi convidado(a) para ser dono de Aurora Clínica e Hotel Veterinário. Como dono, você responde pela conta e pode gerir a equipe e o cadastro.',
+    )
+    expect(botao(tela, 'Aceitar').exists()).toBe(true)
+    expect(botao(tela, 'Recusar').exists()).toBe(true)
+  })
+})

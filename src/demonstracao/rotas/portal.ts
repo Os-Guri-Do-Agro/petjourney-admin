@@ -434,6 +434,34 @@ function registrarEquipe() {
     ) {
       return erro(409, 'EQUIPE_ULTIMO_DONO', 'A empresa precisa de pelo menos um dono.')
     }
+    /* Promover a DONO vira convite que a pessoa aceita (PJ-67NL9J); o papel fica como estava. */
+    if (papel === 'DONO' && alvo.papel !== 'DONO') {
+      if (CONVITES.some((c) => c.promocaoDe === alvo.usuarioId)) {
+        return erro(
+          409,
+          'CONVITE_JA_PENDENTE',
+          'Já existe um convite esperando resposta para essa pessoa.',
+        )
+      }
+      const criadoEm = agoraIso()
+      const convite: ConviteDaDemo = {
+        id: idDe('demo-convite', CONVITES.length + 10),
+        email: alvo.email ?? '',
+        papel: 'DONO',
+        criadoEm,
+        expiraEm: somarMinutos(criadoEm, 7 * 24 * 60),
+        promocaoDe: alvo.usuarioId,
+        nome: alvo.nome,
+      }
+      CONVITES.push(convite)
+      return ok<MembroAtualizadoDto>({
+        usuarioId: alvo.usuarioId,
+        nome: alvo.nome,
+        papel: alvo.papel,
+        promocaoPendente: { conviteId: convite.id, expiraEm: convite.expiraEm as string },
+        desde: alvo.desde,
+      })
+    }
     alvo.papel = papel
     return ok<MembroAtualizadoDto>({
       usuarioId: alvo.usuarioId,

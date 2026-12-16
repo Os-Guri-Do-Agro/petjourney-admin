@@ -2491,6 +2491,12 @@
             "texto": "Open the link with this account: the company joins your portal, and you switch between them in the account menu."
           }
         }
+      },
+      "promocao": {
+        "texto": "You have been invited to be an owner of {empresa}. As an owner, you are responsible for the account and can manage the team and the registration details.",
+        "aceito": "You are now an owner",
+        "aceitoDetalhe": "You are now an owner of {empresa}.",
+        "recusado": "You keep the same role on the team."
       }
     },
     "equipe": {
@@ -2537,9 +2543,9 @@
           "botao": "Leave team"
         },
         "dono": {
-          "titulo": "Make {nome} an owner?",
-          "mensagem": "Owners invite and remove people, manage the wallet and the PIX key, and request withdrawals.",
-          "botao": "Make owner"
+          "titulo": "Invite {nome} to be an owner?",
+          "mensagem": "{nome} gets an invitation by email and in the portal, and the role only changes once they accept. Owners invite and remove people, manage the wallet and the PIX key, and request withdrawals.",
+          "botao": "Send the invitation"
         },
         "operador": {
           "titulo": "Make {nome} an operator?",
@@ -2550,6 +2556,11 @@
           "titulo": "Cancel the invite to {email}?",
           "mensagem": "The link sent to this email stops working.",
           "botao": "Cancel invite"
+        },
+        "cancelarPromocao": {
+          "titulo": "Cancel the owner invitation for {nome}?",
+          "mensagem": "{nome} keeps their current role, and the link that was sent stops working.",
+          "botao": "Cancel the invitation"
         }
       },
       "toast": {
@@ -2627,7 +2638,16 @@
           "texto": "Front desk, veterinarian, caregiver: the role decides what each person sees in the menu."
         }
       },
-      "limiteDoDia": "The limit is {n} invitation a day. | The limit is {n} invitations a day."
+      "limiteDoDia": "The limit is {n} invitation a day. | The limit is {n} invitations a day.",
+      "promocao": {
+        "aguardando": "Waiting for them to accept",
+        "validoAte": "Owner invitation sent, valid until {data}",
+        "reenviar": "Resend the owner invitation",
+        "cancelar": "Cancel the owner invitation",
+        "enviado": "Owner invitation sent",
+        "enviadoDetalhe": "{nome} becomes an owner once they accept the invitation.",
+        "cancelado": "Owner invitation cancelled"
+      }
     },
     "profissionais": {
       "titulo": "Professionals",

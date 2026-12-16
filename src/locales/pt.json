@@ -2491,6 +2491,12 @@
             "texto": "Abra o link com esta conta: a empresa entra no portal, e você troca de uma para outra pelo menu da conta."
           }
         }
+      },
+      "promocao": {
+        "texto": "Você foi convidado(a) para ser dono de {empresa}. Como dono, você responde pela conta e pode gerir a equipe e o cadastro.",
+        "aceito": "Agora você é dono",
+        "aceitoDetalhe": "Você passou a ser dono de {empresa}.",
+        "recusado": "Você continua com o mesmo papel na equipe."
       }
     },
     "equipe": {
@@ -2537,9 +2543,9 @@
           "botao": "Sair da equipe"
         },
         "dono": {
-          "titulo": "Tornar {nome} dono?",
-          "mensagem": "Quem é dono convida e remove pessoas, cuida da carteira e da chave PIX e pede saques.",
-          "botao": "Tornar dono"
+          "titulo": "Convidar {nome} para ser dono?",
+          "mensagem": "{nome} recebe um convite por e-mail e no portal, e o papel só muda quando a pessoa aceitar. Quem é dono convida e remove pessoas, cuida da carteira e da chave PIX e pede saques.",
+          "botao": "Enviar o convite"
         },
         "operador": {
           "titulo": "Tornar {nome} operador?",
@@ -2550,6 +2556,11 @@
           "titulo": "Cancelar o convite para {email}?",
           "mensagem": "O link enviado para esse e-mail para de funcionar.",
           "botao": "Cancelar convite"
+        },
+        "cancelarPromocao": {
+          "titulo": "Cancelar o convite de dono para {nome}?",
+          "mensagem": "{nome} continua com o papel de agora, e o link enviado para de funcionar.",
+          "botao": "Cancelar o convite"
         }
       },
       "toast": {
@@ -2627,7 +2638,16 @@
           "texto": "Recepção, veterinário, cuidador: a função decide o que cada pessoa vê no menu."
         }
       },
-      "limiteDoDia": "O limite é de {n} convite por dia. | O limite é de {n} convites por dia."
+      "limiteDoDia": "O limite é de {n} convite por dia. | O limite é de {n} convites por dia.",
+      "promocao": {
+        "aguardando": "Aguardando a pessoa aceitar",
+        "validoAte": "Convite de dono enviado, vale até {data}",
+        "reenviar": "Reenviar o convite de dono",
+        "cancelar": "Cancelar o convite de dono",
+        "enviado": "Convite de dono enviado",
+        "enviadoDetalhe": "{nome} passa a ser dono quando aceitar o convite.",
+        "cancelado": "Convite de dono cancelado"
+      }
     },
     "profissionais": {
       "titulo": "Profissionais",

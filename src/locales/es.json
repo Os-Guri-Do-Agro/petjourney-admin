@@ -2491,6 +2491,12 @@
             "texto": "Abra el enlace con esta cuenta: la empresa entra en el portal, y usted cambia de una a otra en el menú de la cuenta."
           }
         }
+      },
+      "promocao": {
+        "texto": "Te invitaron a ser dueño de {empresa}. Como dueño, respondes por la cuenta y puedes administrar el equipo y el registro.",
+        "aceito": "Ahora eres dueño",
+        "aceitoDetalhe": "Pasaste a ser dueño de {empresa}.",
+        "recusado": "Sigues con el mismo rol en el equipo."
       }
     },
     "equipe": {
@@ -2537,9 +2543,9 @@
           "botao": "Salir del equipo"
         },
         "dono": {
-          "titulo": "¿Hacer dueño a {nome}?",
-          "mensagem": "Quien es dueño invita y quita personas, administra la billetera y la clave PIX y pide retiros.",
-          "botao": "Hacer dueño"
+          "titulo": "¿Invitar a {nome} a ser dueño?",
+          "mensagem": "{nome} recibe una invitación por correo y en el portal, y el rol solo cambia cuando la acepte. Quien es dueño invita y quita personas, administra la billetera y la clave PIX y pide retiros.",
+          "botao": "Enviar la invitación"
         },
         "operador": {
           "titulo": "¿Hacer operador a {nome}?",
@@ -2550,6 +2556,11 @@
           "titulo": "¿Cancelar la invitación para {email}?",
           "mensagem": "El enlace enviado a ese correo deja de funcionar.",
           "botao": "Cancelar invitación"
+        },
+        "cancelarPromocao": {
+          "titulo": "¿Cancelar la invitación de dueño para {nome}?",
+          "mensagem": "{nome} sigue con el rol actual, y el enlace enviado deja de funcionar.",
+          "botao": "Cancelar la invitación"
         }
       },
       "toast": {
@@ -2627,7 +2638,16 @@
           "texto": "Recepción, veterinario, cuidador: la función decide lo que cada persona ve en el menú."
         }
       },
-      "limiteDoDia": "El límite es de {n} invitación por día. | El límite es de {n} invitaciones por día."
+      "limiteDoDia": "El límite es de {n} invitación por día. | El límite es de {n} invitaciones por día.",
+      "promocao": {
+        "aguardando": "Esperando que la persona acepte",
+        "validoAte": "Invitación de dueño enviada, vale hasta el {data}",
+        "reenviar": "Reenviar la invitación de dueño",
+        "cancelar": "Cancelar la invitación de dueño",
+        "enviado": "Invitación de dueño enviada",
+        "enviadoDetalhe": "{nome} pasa a ser dueño cuando acepte la invitación.",
+        "cancelado": "Invitación de dueño cancelada"
+      }
     },
     "profissionais": {
       "titulo": "Profesionales",

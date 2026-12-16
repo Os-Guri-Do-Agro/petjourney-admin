@@ -16,6 +16,10 @@
  * Sem o link: os convites que chegaram para esta conta (`meus-convites`). O convite novo só se
  * aceita pelo link, então a linha dele só diz para abrir o e-mail; o antigo (`CAIXA`) ainda aceita
  * aqui.
+ *
+ * A promoção a dono (`promocao: true`, PJ-67NL9J) é um convite para quem já está na equipe: aceita
+ * aqui (`CAIXA`) ou pelo link, só com a conta promovida. A prévia dela diz que a conta já faz parte,
+ * mas a tela não a trata como "Você já faz parte": mostra o convite de dono, com aceitar e recusar.
  */
 import Button from 'primevue/button'
 import Skeleton from 'primevue/skeleton'
@@ -78,11 +82,15 @@ const tituloDaTela = computed(() => {
 const resumoDaTela = computed(
   () =>
     ({
-      link: t('parceiro.convite.link.corpo'),
+      link: previa.value?.promocao
+        ? t('parceiro.convite.promocao.texto', { empresa: previa.value.parceiro.nome })
+        : t('parceiro.convite.link.corpo'),
       caixa: t('parceiro.convite.caixa.vazioDica'),
-      recusado: previa.value?.convidadoPorNome
-        ? t('parceiro.convite.recusado.corpoComNome', { nome: previa.value.convidadoPorNome })
-        : t('parceiro.convite.recusado.corpo'),
+      recusado: previa.value?.promocao
+        ? t('parceiro.convite.promocao.recusado')
+        : previa.value?.convidadoPorNome
+          ? t('parceiro.convite.recusado.corpoComNome', { nome: previa.value.convidadoPorNome })
+          : t('parceiro.convite.recusado.corpo'),
       jaMembro: previa.value
         ? t('parceiro.convite.jaMembroCorpoComEmpresa', { empresa: previa.value.parceiro.nome })
         : t('parceiro.convite.jaMembroCorpo'),
@@ -170,10 +178,18 @@ function deQuem(convite: Pick<MeuConviteDto, 'convidadoPorNome' | 'papel'>) {
  * foi fechado (`jaEraMembro`). `empresa` vem da prévia ou da linha da caixa; sem ela, a frase
  * genérica.
  */
-async function entrarNaEquipe(aceito: ConviteAceitoDto, empresa?: string) {
+async function entrarNaEquipe(aceito: ConviteAceitoDto, empresa?: string, promocao = false) {
   store.setParceiroId(aceito.parceiroId)
 
-  if (aceito.jaEraMembro) {
+  /* A promoção aceita: quem já era da equipe agora é dono (o /eu volta com o papel novo). */
+  if (promocao) {
+    toast.add({
+      severity: 'success',
+      summary: t('parceiro.convite.promocao.aceito'),
+      detail: empresa ? t('parceiro.convite.promocao.aceitoDetalhe', { empresa }) : undefined,
+      life: 4000,
+    })
+  } else if (aceito.jaEraMembro) {
     toast.add({
       severity: 'success',
       summary: t('parceiro.convite.jaNaEquipe'),
@@ -244,7 +260,8 @@ async function carregarPrevia() {
      */
     const conta = previa.value.contaConectada
 
-    if (conta?.jaFazParte) {
+    /* A promoção a dono é sempre para quem já faz parte: segue como convite, com aceitar e recusar. */
+    if (conta?.jaFazParte && !previa.value.promocao) {
       estado.value = conta.paraEstaConta ? 'jaMembro' : 'contaErrada'
     }
   } catch (err) {
@@ -268,7 +285,7 @@ async function decidirPeloLink(aceitar: boolean) {
     if (aceitar) {
       const aceito = await aceitarConvitePorLink(valor)
       esquecerTokenDoConvite()
-      await entrarNaEquipe(aceito, previa.value?.parceiro.nome)
+      await entrarNaEquipe(aceito, previa.value?.parceiro.nome, Boolean(previa.value?.promocao))
       return
     }
 
@@ -337,11 +354,24 @@ async function decidirPelaCaixa(convite: MeuConviteDto, aceitar: boolean) {
 
   try {
     if (aceitar) {
-      await entrarNaEquipe(await aceitarConviteDaCaixa(convite.conviteId), convite.parceiro.nome)
+      await entrarNaEquipe(
+        await aceitarConviteDaCaixa(convite.conviteId),
+        convite.parceiro.nome,
+        convite.promocao,
+      )
       return
     }
 
     await recusarConviteDaCaixa(convite.conviteId)
+    /* Recusar a promoção deixa o papel como estava: a tela diz isso. */
+    if (convite.promocao) {
+      toast.add({
+        severity: 'success',
+        summary: t('parceiro.convite.recusado.titulo'),
+        detail: t('parceiro.convite.promocao.recusado'),
+        life: 4000,
+      })
+    }
     await carregarCaixa()
   } catch (err) {
     avisarErro(err)
@@ -419,7 +449,11 @@ onMounted(() => {
 
               <p v-if="previa" class="bilhete__papel">
                 <i :class="ICONE_DO_PAPEL[previa.papel]" aria-hidden="true" />
-                <span>{{ t(`parceiro.equipe.papelDica.${previa.papel}`) }}</span>
+                <!-- A promoção diz o que muda para quem já está na equipe. -->
+                <span v-if="previa.promocao">
+                  {{ t('parceiro.convite.promocao.texto', { empresa: previa.parceiro.nome }) }}
+                </span>
+                <span v-else>{{ t(`parceiro.equipe.papelDica.${previa.papel}`) }}</span>
               </p>
             </template>
           </div>
@@ -630,7 +664,11 @@ onMounted(() => {
                 }}
               </template>
             </span>
-            <span v-if="convite.aceitaPor === 'LINK'" class="ui-linha__meta caixa__dica">
+            <span v-if="convite.promocao" class="ui-linha__meta caixa__dica">
+              <i class="ph ph-crown-simple" aria-hidden="true" />
+              {{ t('parceiro.convite.promocao.texto', { empresa: convite.parceiro.nome }) }}
+            </span>
+            <span v-else-if="convite.aceitaPor === 'LINK'" class="ui-linha__meta caixa__dica">
               <i class="ph ph-envelope-simple" aria-hidden="true" />
               {{ t('parceiro.convite.caixa.abraOEmail') }}
             </span>

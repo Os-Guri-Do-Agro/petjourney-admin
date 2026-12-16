@@ -8,6 +8,10 @@
  * Quem é OPERADOR vê nomes e papéis (a API não manda o e-mail para ele) e só pode sair. As regras
  * (último dono, limite de convites, link expirado) são da API; aqui se decide a reação pelo
  * `codigo` e se mostra a `message`, que já chega no idioma da sessão.
+ *
+ * Promover a DONO não muda o papel na hora (PJ-67NL9J): sai um convite de dono que a pessoa aceita.
+ * Enquanto isso, a linha dela diz "Aguardando a pessoa aceitar" e o menu dela reenvia ou cancela o
+ * convite. Rebaixar continua valendo na hora.
  */
 import Button from 'primevue/button'
 import Menu from 'primevue/menu'
@@ -21,6 +25,7 @@ import { useRouter } from 'vue-router'
 import ConfirmActionDialog from '@/components/common/ConfirmActionDialog.vue'
 import EquipeConviteGaveta from '@/components/parceiro/EquipeConviteGaveta.vue'
 import EquipeFuncoesGaveta from '@/components/parceiro/EquipeFuncoesGaveta.vue'
+import { convitesDeEntrada, promocaoDoMembro } from '@/components/parceiro/promocao-a-dono'
 import type { PassoDoGuia } from '@/components/ui/UiPassos.vue'
 import UiVazioIlustrado from '@/components/ui/UiVazioIlustrado.vue'
 import { invalidarPendenciasDoPortal } from '@/composables/usePendenciasDoPortal'
@@ -91,6 +96,12 @@ async function carregar() {
   }
 }
 
+/** Os convites de quem vai entrar; a promoção a dono aparece na linha do membro. */
+const convitesPendentes = computed(() => convitesDeEntrada(equipe.value?.convites))
+
+const promocaoDe = (membro: MembroEquipeDto) =>
+  promocaoDoMembro(equipe.value?.convites, membro.usuarioId)
+
 /** Depois de convidar, cancelar ou mexer em alguém: a lista e o selo de convites do menu mudam juntos. */
 async function recarregarDepoisDeMudar() {
   invalidarPendenciasDoPortal()
@@ -113,11 +124,15 @@ function iniciais(nome: string) {
 
 /* ------------------------------------------------------------------------- reações */
 
-/** Códigos em que a lista na tela ficou velha: alguém mexeu antes. */
+/**
+ * Códigos em que a lista na tela ficou velha: alguém mexeu antes. `CONVITE_JA_PENDENTE` na promoção:
+ * o convite de dono já existe, e a linha passa a mostrá-lo.
+ */
 const CODIGOS_DE_LISTA_VELHA = new Set([
   'EQUIPE_MEMBRO_NAO_ENCONTRADO',
   'CONVITE_NAO_ENCONTRADO',
   'EQUIPE_APENAS_DONO',
+  'CONVITE_JA_PENDENTE',
 ])
 
 function avisarErro(err: unknown) {
@@ -227,12 +242,27 @@ function reenviar(convite: ConvitePendenteDto) {
   })
 }
 
+/** O convite de dono de novo: o link anterior para de valer, como em qualquer convite. */
+function reenviarPromocao(membro: MembroEquipeDto, convite: ConvitePendenteDto) {
+  void comLinhaOcupada(membro.usuarioId, async () => {
+    await reenviarConvite(convite.id, parceiroQuery())
+    toast.add({
+      severity: 'success',
+      summary: t('parceiro.equipe.toast.reenviado'),
+      detail: t('parceiro.equipe.toast.reenviadoDetalhe'),
+      life: 4000,
+    })
+    await recarregarDepoisDeMudar()
+  })
+}
+
 /* ------------------------------------------------------------------------- confirmações */
 
 type Confirmacao =
   | { tipo: 'remover' | 'dono' | 'operador'; membro: MembroEquipeDto }
   | { tipo: 'sair' }
   | { tipo: 'cancelarConvite'; convite: ConvitePendenteDto }
+  | { tipo: 'cancelarPromocao'; membro: MembroEquipeDto; convite: ConvitePendenteDto }
 
 const confirmacao = ref<Confirmacao | null>(null)
 const confirmacaoVisivel = ref(false)
@@ -262,7 +292,7 @@ const textoDaConfirmacao = computed(() => {
     mensagem: t(`${base}.mensagem`, valores),
     botao: t(`${base}.botao`),
     tom:
-      pedido.tipo === 'dono' || pedido.tipo === 'operador'
+      pedido.tipo === 'dono' || pedido.tipo === 'operador' || pedido.tipo === 'cancelarPromocao'
         ? ('warn' as const)
         : ('danger' as const),
   }
@@ -296,6 +326,21 @@ function confirmar() {
 
   const { membro } = pedido
 
+  /* Cancelar a promoção: o papel fica como estava. */
+  if (pedido.tipo === 'cancelarPromocao') {
+    const { convite } = pedido
+    void comLinhaOcupada(membro.usuarioId, async () => {
+      await cancelarConvite(convite.id, parceiroQuery())
+      toast.add({
+        severity: 'success',
+        summary: t('parceiro.equipe.promocao.cancelado'),
+        life: 3000,
+      })
+      await recarregarDepoisDeMudar()
+    })
+    return
+  }
+
   if (pedido.tipo === 'remover') {
     void comLinhaOcupada(membro.usuarioId, async () => {
       await removerDaEquipe(membro.usuarioId, parceiroQuery())
@@ -308,16 +353,26 @@ function confirmar() {
   const papel: PapelParceiro = pedido.tipo === 'dono' ? 'DONO' : 'OPERADOR'
 
   void comLinhaOcupada(membro.usuarioId, async () => {
-    await trocarPapelDoMembro(membro.usuarioId, papel, parceiroQuery())
-    toast.add({
-      severity: 'success',
-      summary: t('parceiro.equipe.toast.papelTrocado'),
-      detail: t('parceiro.equipe.toast.papelTrocadoDetalhe', {
-        nome: membro.nome,
-        papel: t(`parceiro.equipe.papel.${papel}`).toLowerCase(),
-      }),
-      life: 4000,
-    })
+    const atualizado = await trocarPapelDoMembro(membro.usuarioId, papel, parceiroQuery())
+    /* Promover vira convite (`promocaoPendente`); rebaixar vale na hora. */
+    toast.add(
+      atualizado.promocaoPendente
+        ? {
+            severity: 'success',
+            summary: t('parceiro.equipe.promocao.enviado'),
+            detail: t('parceiro.equipe.promocao.enviadoDetalhe', { nome: membro.nome }),
+            life: 5000,
+          }
+        : {
+            severity: 'success',
+            summary: t('parceiro.equipe.toast.papelTrocado'),
+            detail: t('parceiro.equipe.toast.papelTrocadoDetalhe', {
+              nome: membro.nome,
+              papel: t(`parceiro.equipe.papel.${atualizado.papel}`).toLowerCase(),
+            }),
+            life: 4000,
+          },
+    )
     await recarregarDepoisDeMudar()
   })
 }
@@ -481,19 +536,38 @@ function acoesDe(membro: MembroEquipeDto): MenuItem[] {
     return []
   }
 
+  /* Com o convite de dono esperando: reenviar ou cancelar, no lugar de promover de novo. */
+  const promocao = promocaoDe(membro)
+  const papel: MenuItem[] = promocao
+    ? [
+        {
+          label: t('parceiro.equipe.promocao.reenviar'),
+          icon: 'ph ph-paper-plane-tilt',
+          command: () => reenviarPromocao(membro, promocao),
+        },
+        {
+          label: t('parceiro.equipe.promocao.cancelar'),
+          icon: 'ph ph-x',
+          command: () => pedirConfirmacao({ tipo: 'cancelarPromocao', membro, convite: promocao }),
+        },
+      ]
+    : [
+        membro.papel === 'OPERADOR'
+          ? {
+              label: t('parceiro.equipe.tornarDono'),
+              icon: 'ph ph-crown-simple',
+              command: () => pedirConfirmacao({ tipo: 'dono', membro }),
+            }
+          : {
+              label: t('parceiro.equipe.tornarOperador'),
+              icon: 'ph ph-user',
+              command: () => pedirConfirmacao({ tipo: 'operador', membro }),
+            },
+      ]
+
   return [
     ...funcoes,
-    membro.papel === 'OPERADOR'
-      ? {
-          label: t('parceiro.equipe.tornarDono'),
-          icon: 'ph ph-crown-simple',
-          command: () => pedirConfirmacao({ tipo: 'dono', membro }),
-        }
-      : {
-          label: t('parceiro.equipe.tornarOperador'),
-          icon: 'ph ph-user',
-          command: () => pedirConfirmacao({ tipo: 'operador', membro }),
-        },
+    ...papel,
     { separator: true },
     {
       label: t('parceiro.equipe.remover'),
@@ -527,7 +601,7 @@ const passosDaEquipe = computed<PassoDoGuia[]>(() => {
 
   return [
     passo('convidar', 'ph ph-envelope-simple', {
-      feito: Boolean(equipe.value?.convites.length),
+      feito: Boolean(convitesPendentes.value.length),
       acao: {
         rotulo: t('parceiro.equipe.convidar'),
         icone: 'ph ph-user-plus',
@@ -613,9 +687,21 @@ onMounted(async () => {
               <i class="ph ph-identification-badge" aria-hidden="true" />
               {{ nomesDasFuncoes(membro.papeisOperacionais) }}
             </span>
+            <span v-if="promocaoDe(membro)?.expiraEm" class="ui-linha__meta pessoa__funcoes">
+              <i class="ph ph-crown-simple" aria-hidden="true" />
+              {{
+                t('parceiro.equipe.promocao.validoAte', {
+                  data: formatarData(promocaoDe(membro)?.expiraEm ?? ''),
+                })
+              }}
+            </span>
           </span>
 
           <span class="ui-linha__fim">
+            <span v-if="promocaoDe(membro)" class="ui-selo ui-selo--contorno">
+              <i class="ph ph-hourglass-medium" aria-hidden="true" />
+              {{ t('parceiro.equipe.promocao.aguardando') }}
+            </span>
             <span class="ui-selo" :class="SELO_DO_PAPEL[membro.papel].classe">
               <i :class="SELO_DO_PAPEL[membro.papel].icone" aria-hidden="true" />
               {{ t(`parceiro.equipe.papel.${membro.papel}`) }}
@@ -640,17 +726,17 @@ onMounted(async () => {
     </section>
 
     <section
-      v-if="equipe && equipe.convites.length && souDono"
+      v-if="equipe && convitesPendentes.length && souDono"
       class="equipe__bloco"
       aria-labelledby="equipe-convites"
     >
       <h2 id="equipe-convites" class="equipe__subtitulo">
         {{ t('parceiro.equipe.convites.titulo') }}
-        <span class="ui-num equipe__conta">{{ equipe.convites.length }}</span>
+        <span class="ui-num equipe__conta">{{ convitesPendentes.length }}</span>
       </h2>
 
       <ul class="ui-lista ui-folha">
-        <li v-for="convite in equipe.convites" :key="convite.id" class="ui-linha pessoa">
+        <li v-for="convite in convitesPendentes" :key="convite.id" class="ui-linha pessoa">
           <span class="pessoa__avatar pessoa__avatar--convite" aria-hidden="true">
             <i class="ph ph-envelope-simple" />
           </span>

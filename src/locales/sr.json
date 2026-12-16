@@ -2491,6 +2491,12 @@
             "texto": "Otvorite link sa ovim nalogom: firma ulazi u portal, a između firmi prelazite u meniju naloga."
           }
         }
+      },
+      "promocao": {
+        "texto": "Pozvani ste da budete vlasnik u kompaniji {empresa}. Kao vlasnik, odgovarate za nalog i možete da upravljate timom i podacima o registraciji.",
+        "aceito": "Sada ste vlasnik",
+        "aceitoDetalhe": "Postali ste vlasnik u kompaniji {empresa}.",
+        "recusado": "Zadržavate istu ulogu u timu."
       }
     },
     "equipe": {
@@ -2537,9 +2543,9 @@
           "botao": "Napustite tim"
         },
         "dono": {
-          "titulo": "Postaviti osobu {nome} za vlasnika?",
-          "mensagem": "Vlasnik poziva i uklanja osobe, upravlja novčanikom i PIX ključem i traži isplate.",
-          "botao": "Postavite za vlasnika"
+          "titulo": "Pozvati osobu {nome} da bude vlasnik?",
+          "mensagem": "Osoba {nome} dobija poziv e-poštom i u portalu, a uloga se menja tek kada ga prihvati. Vlasnik poziva i uklanja osobe, upravlja novčanikom i PIX ključem i traži isplate.",
+          "botao": "Pošaljite poziv"
         },
         "operador": {
           "titulo": "Postaviti osobu {nome} za operatera?",
@@ -2549,6 +2555,11 @@
         "cancelarConvite": {
           "titulo": "Otkazati poziv za {email}?",
           "mensagem": "Link poslat na tu adresu prestaje da radi.",
+          "botao": "Otkažite poziv"
+        },
+        "cancelarPromocao": {
+          "titulo": "Otkazati poziv za vlasnika za osobu {nome}?",
+          "mensagem": "Osoba {nome} zadržava sadašnju ulogu, a poslati link prestaje da važi.",
           "botao": "Otkažite poziv"
         }
       },
@@ -2627,7 +2638,16 @@
           "texto": "Recepcija, veterinar, negovatelj: uloga određuje šta svaka osoba vidi u meniju."
         }
       },
-      "limiteDoDia": "Ograničenje je {n} poziv dnevno. | Ograničenje je {n} poziva dnevno. | Ograničenje je {n} poziva dnevno."
+      "limiteDoDia": "Ograničenje je {n} poziv dnevno. | Ograničenje je {n} poziva dnevno. | Ograničenje je {n} poziva dnevno.",
+      "promocao": {
+        "aguardando": "Čeka se da osoba prihvati",
+        "validoAte": "Poziv za vlasnika je poslat, važi do {data}",
+        "reenviar": "Ponovo pošaljite poziv za vlasnika",
+        "cancelar": "Otkažite poziv za vlasnika",
+        "enviado": "Poziv za vlasnika je poslat",
+        "enviadoDetalhe": "Osoba {nome} postaje vlasnik kada prihvati poziv.",
+        "cancelado": "Poziv za vlasnika je otkazan"
+      }
     },
     "profissionais": {
       "titulo": "Stručnjaci",
