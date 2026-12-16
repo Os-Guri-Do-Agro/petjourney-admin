@@ -11,6 +11,7 @@ export const TITULOS_DAS_TELAS: Readonly<Record<string, string>> = {
   '/inicio': 'Visão geral',
   '/perfil': 'Perfil',
   '/settings': 'Configurações',
+  '/onboarding': 'Configuração inicial',
 
   '/parceiro/selecionar': 'Escolher empresa',
   '/parceiro/convite': 'Convite para a equipe',

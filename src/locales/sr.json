@@ -10402,7 +10402,8 @@
       "reservasCanceladasPeloApp": "{total} rezervacija otkazana preko aplikacije | {total} rezervacije otkazane preko aplikacije | {total} rezervacija otkazano preko aplikacije",
       "pedidosDeReserva": "{total} zahtev za rezervaciju čeka odgovor | {total} zahteva za rezervaciju čekaju odgovor | {total} zahteva za rezervaciju čeka odgovor",
       "outra": "{total} stavka na čekanju | {total} stavke na čekanju | {total} stavki na čekanju",
-      "pedidosDoTitular": "{total} zahtev nosioca podataka čeka odgovor | {total} zahteva nosioca podataka čekaju odgovor | {total} zahteva nosilaca podataka čeka odgovor"
+      "pedidosDoTitular": "{total} zahtev nosioca podataka čeka odgovor | {total} zahteva nosioca podataka čekaju odgovor | {total} zahteva nosilaca podataka čeka odgovor",
+      "onboardingPendente": "{total} korak početnog podešavanja | {total} koraka početnog podešavanja | {total} koraka početnog podešavanja"
     }
   },
   "cadastro": {
@@ -21012,6 +21013,147 @@
     "semNome": {
       "tipo": "Pregled",
       "profissional": "Stručnjak"
+    }
+  },
+  "onboarding": {
+    "titulo": "Početno podešavanje",
+    "menu": "Početno podešavanje",
+    "resumo": "Rešeno {feitos} od {total} koraka",
+    "fazerDepois": "Uradiću kasnije",
+    "passos": "Koraci podešavanja",
+    "passoDeTotal": "Korak {n} od {total}",
+    "erroAoLer": "Podešavanje trenutno nije moguće učitati.",
+    "erroAoSalvar": "Čuvanje trenutno nije uspelo. Pokušajte ponovo.",
+    "editar": "Izmeni",
+    "estado": {
+      "FEITO": "Urađeno",
+      "PULADO": "Preskočeno",
+      "PENDENTE": "Preostalo",
+      "obrigatorio": "Obavezno",
+      "indisponivel": "Trenutno nedostupno"
+    },
+    "acao": {
+      "voltar": "Nazad",
+      "continuar": "Nastavi",
+      "pular": "Preskoči ovaj korak",
+      "salvarEContinuar": "Sačuvaj i nastavi"
+    },
+    "passo": {
+      "TIPO": {
+        "titulo": "Vrsta ustanove",
+        "descricao": "Šta je vaša ustanova. Vrsta određuje koji su moduli uključeni."
+      },
+      "AREAS": {
+        "titulo": "Šta ćete koristiti",
+        "descricao": "Izaberite oblasti svakodnevnog rada. One samo uređuju meni i kontrolnu tablu: ništa se ne uključuje ni isključuje."
+      },
+      "ESTABELECIMENTO": {
+        "titulo": "Podaci o ustanovi",
+        "descricao": "Javni naziv, vremenska zona i telefon, kako će ih vlasnici ljubimaca videti."
+      },
+      "EXPEDIENTE": {
+        "titulo": "Radno vreme",
+        "descricao": "Dani i sati kada ustanova radi."
+      },
+      "SERVICOS": {
+        "titulo": "Usluge",
+        "descricao": "Šta ustanova nudi: vrste pregleda u klinici ili usluge i cene hotela."
+      },
+      "ESPACOS": {
+        "titulo": "Prostori",
+        "descricao": "Sobe, ležajevi i smeštaj gde se pruža nega."
+      },
+      "EQUIPE": {
+        "titulo": "Tim",
+        "descricao": "Pozovite one koji rade s vama i upišite stručnjake."
+      },
+      "FINANCEIRO": {
+        "titulo": "Finansije",
+        "descricao": "Kasa, računi i cene. Računi se otvaraju sami kada se finansije prvi put otvore."
+      },
+      "REVISAO": {
+        "titulo": "Pregled",
+        "descricao": "Proverite šta je urađeno i završite. Ono što je ostavljeno za kasnije može se uraditi bilo kada."
+      }
+    },
+    "tipo": {
+      "cadastradoComo": "Registrovano kao",
+      "semTipo": "Još nije izabrana nijedna vrsta.",
+      "escolher": "Izaberi vrstu",
+      "acrescentar": "Dodaj drugu vrstu"
+    },
+    "areas": {
+      "nome": {
+        "AGENDA": "Raspored",
+        "PRONTUARIO": "Medicinska dokumentacija",
+        "VACINACAO": "Vakcinacija",
+        "INTERNACAO": "Hospitalizacija",
+        "ESTOQUE": "Zalihe",
+        "FINANCEIRO": "Finansije",
+        "HOTEL": "Hotel i dnevni boravak",
+        "ONG": "Udruženje",
+        "BANHO_TOSA": "Kupanje i šišanje"
+      },
+      "descricao": {
+        "AGENDA": "Raspored, red čekanja, onlajn zahtevi, predpregled i izostanci",
+        "PRONTUARIO": "Pregledi, dokumentacija, recepti, dokumenti i kontrole",
+        "VACINACAO": "Vakcine i knjižica vakcinacije",
+        "INTERNACAO": "Hospitalizacija, ležajevi i izveštaji",
+        "ESTOQUE": "Zalihe proizvoda i vakcina",
+        "FINANCEIRO": "Kasa, računi, cene, fakture i isplate",
+        "HOTEL": "Rezervacije, gosti, rutina i kuća",
+        "ONG": "Životinje i rad udruženja",
+        "BANHO_TOSA": "Raspored kupanja i šišanja"
+      },
+      "comoResolver": {
+        "CATEGORIA": "Dodajte vrstu ustanove u koraku 1.",
+        "SUPORTE": "Obratite se podršci da biste koristili ovu oblast."
+      },
+      "vemComACategoria": "Dolazi s registrovanom vrstom. Možete je izabrati odmah.",
+      "nenhuma": "Nijedna oblast nije označena: ostaje samo komercijalni portal. Možete izabrati kasnije."
+    },
+    "estabelecimento": {
+      "nomePublico": "Javni naziv",
+      "fuso": "Vremenska zona",
+      "telefone": "Telefon",
+      "semValor": "Nije popunjeno",
+      "preencher": "Popuni podatke",
+      "fusoComReservas": "Vaš hotel ima otvorene rezervacije; vremenska zona se ne menja dok one postoje."
+    },
+    "expediente": {
+      "definir": "Odredi radno vreme",
+      "semHorario": "Radno vreme još nije određeno."
+    },
+    "pacote": {
+      "titulo": "Početni paket klinike",
+      "descricao": "Uobičajene vrste pregleda i soba, bez cena. Ono što već postoji ostaje kako jeste.",
+      "criar": "Napravi početni paket",
+      "pronto": "Početni paket je spreman",
+      "CRIADO": "Napravljeno",
+      "JA_EXISTIA": "Već je postojalo"
+    },
+    "atalho": {
+      "agenda": "Podesi raspored",
+      "casa": "Podesi kuću hotela",
+      "internacao": "Otvori hospitalizaciju",
+      "equipe": "Pozovi tim",
+      "profissionais": "Upiši stručnjake",
+      "financeiro": "Otvori finansije"
+    },
+    "financeiro": {
+      "depois": "Pogledaću kasnije"
+    },
+    "revisao": {
+      "concluir": "Završi podešavanje",
+      "concluido": "Podešavanje je završeno",
+      "faltando": "Za završetak nedostaje: {passos}."
+    },
+    "indisponivel": {
+      "PARCEIRO_SUSPENSO": "Registracija je suspendovana. Ovaj korak se vraća kada se ponovo aktivira.",
+      "AGUARDA_APROVACAO": "Ovaj korak se otvara kada registracija bude odobrena.",
+      "AGUARDA_IDENTIDADE": "Ovaj korak se otvara kada identitet bude proveren.",
+      "SEM_MODULO": "Modul ovog koraka nije uključen.",
+      "FALTAM_OBRIGATORIOS": "Rešite obavezne korake pre završetka."
     }
   },
   "acompanhamento": {

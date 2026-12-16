@@ -21,10 +21,13 @@ import { agora } from '../relogio'
 import { erro, ok, rota, vazio } from '../roteador'
 import { tokensDaDemonstracao } from '../sessao'
 import { registrarMenu, resumoDoMenuNaDemonstracao } from './menu'
+import { registrarOnboarding, resumoDoOnboardingNaDemonstracao } from './onboarding'
 
 export function registrarNucleo() {
   /* O menu da pessoa (PJ-1DOHZZ) é da moldura também: lido antes de qualquer tela. */
   registrarMenu()
+  /* O assistente de configuração (PJ-JIZWGB) também: o `/eu` traz o resumo dele. */
+  registrarOnboarding()
 
   /* Qualquer e-mail e senha entram, como a dona da clínica de exemplo. */
   rota('POST', '/auth/login', () => ok(tokensDaDemonstracao()))
@@ -68,14 +71,7 @@ export function registrarNucleo() {
       modulos: modulos(),
       elegiveis: ['CLINICA'],
       /* O assistente do primeiro acesso já foi feito, sem áreas escolhidas: o menu inteiro. */
-      onboarding: {
-        estado: 'CONCLUIDO',
-        concluido: true,
-        passoAtual: null,
-        pendentes: [],
-        areas: [],
-        podeGerir: true,
-      },
+      onboarding: resumoDoOnboardingNaDemonstracao(),
       menu: resumoDoMenuNaDemonstracao(),
     }),
   )

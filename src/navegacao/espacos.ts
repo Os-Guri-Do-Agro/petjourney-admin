@@ -420,6 +420,7 @@ const RECEITA_DA_ONG: ReceitaDeDestino[] = [
 ]
 
 const ICONE_DO_PORTAL: Record<string, string> = {
+  '/onboarding': 'ph ph-list-checks',
   '/parceiro/programas': 'ph ph-squares-four',
   '/parceiro/divulgacao': 'ph ph-megaphone-simple',
   '/parceiro/acessos': 'ph ph-key',

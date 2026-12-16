@@ -10402,7 +10402,8 @@
       "reservasCanceladasPeloApp": "{total} booking cancelled in the app | {total} bookings cancelled in the app",
       "pedidosDeReserva": "{total} booking request awaiting a reply | {total} booking requests awaiting a reply",
       "outra": "{total} item to handle | {total} items to handle",
-      "pedidosDoTitular": "{total} data subject request awaiting a reply | {total} data subject requests awaiting a reply"
+      "pedidosDoTitular": "{total} data subject request awaiting a reply | {total} data subject requests awaiting a reply",
+      "onboardingPendente": "{total} set-up step left | {total} set-up steps left"
     }
   },
   "cadastro": {
@@ -21012,6 +21013,147 @@
     "semNome": {
       "tipo": "Appointment",
       "profissional": "Professional"
+    }
+  },
+  "onboarding": {
+    "titulo": "Initial set-up",
+    "menu": "Initial set-up",
+    "resumo": "{feitos} of {total} steps done",
+    "fazerDepois": "Do it later",
+    "passos": "Set-up steps",
+    "passoDeTotal": "Step {n} of {total}",
+    "erroAoLer": "We couldn't load the set-up right now.",
+    "erroAoSalvar": "We couldn't save right now. Try again.",
+    "editar": "Edit",
+    "estado": {
+      "FEITO": "Done",
+      "PULADO": "Skipped",
+      "PENDENTE": "To do",
+      "obrigatorio": "Required",
+      "indisponivel": "Not available now"
+    },
+    "acao": {
+      "voltar": "Back",
+      "continuar": "Continue",
+      "pular": "Skip this step",
+      "salvarEContinuar": "Save and continue"
+    },
+    "passo": {
+      "TIPO": {
+        "titulo": "Type of business",
+        "descricao": "What your business is. The type decides which modules are on."
+      },
+      "AREAS": {
+        "titulo": "What you will use",
+        "descricao": "Choose your day-to-day areas. They only arrange the menu and the dashboard: nothing is switched on or off."
+      },
+      "ESTABELECIMENTO": {
+        "titulo": "Business details",
+        "descricao": "Public name, time zone and phone, as pet owners will see them."
+      },
+      "EXPEDIENTE": {
+        "titulo": "Opening hours",
+        "descricao": "The days and hours your business is open."
+      },
+      "SERVICOS": {
+        "titulo": "Services",
+        "descricao": "What your business offers: the clinic's appointment types or the hotel's services and rates."
+      },
+      "ESPACOS": {
+        "titulo": "Spaces",
+        "descricao": "The rooms, beds and accommodation where care takes place."
+      },
+      "EQUIPE": {
+        "titulo": "Team",
+        "descricao": "Invite the people who work with you and add your professionals."
+      },
+      "FINANCEIRO": {
+        "titulo": "Finance",
+        "descricao": "Till, accounts and prices. The accounts are created the first time finance opens."
+      },
+      "REVISAO": {
+        "titulo": "Review",
+        "descricao": "Check what was done and finish. Anything left for later can be done at any time."
+      }
+    },
+    "tipo": {
+      "cadastradoComo": "Registered as",
+      "semTipo": "No type chosen yet.",
+      "escolher": "Choose the type",
+      "acrescentar": "Add another type"
+    },
+    "areas": {
+      "nome": {
+        "AGENDA": "Diary",
+        "PRONTUARIO": "Medical records",
+        "VACINACAO": "Vaccination",
+        "INTERNACAO": "Inpatient care",
+        "ESTOQUE": "Stock",
+        "FINANCEIRO": "Finance",
+        "HOTEL": "Hotel and day care",
+        "ONG": "Charity",
+        "BANHO_TOSA": "Grooming"
+      },
+      "descricao": {
+        "AGENDA": "Diary, queue, online requests, pre-visit and missed appointments",
+        "PRONTUARIO": "Visits, medical records, prescriptions, documents and follow-ups",
+        "VACINACAO": "Vaccines and vaccination card",
+        "INTERNACAO": "Inpatient care, beds and reports",
+        "ESTOQUE": "Product and vaccine stock",
+        "FINANCEIRO": "Till, accounts, prices, invoices and payouts",
+        "HOTEL": "Bookings, guests, routine and the house",
+        "ONG": "The animals and the charity's work",
+        "BANHO_TOSA": "Grooming diary"
+      },
+      "comoResolver": {
+        "CATEGORIA": "Add the type of business in step 1.",
+        "SUPORTE": "Contact support to use this area."
+      },
+      "vemComACategoria": "Comes with the registered type. You can choose it now.",
+      "nenhuma": "No area selected: only the commercial portal stays. You can choose later."
+    },
+    "estabelecimento": {
+      "nomePublico": "Public name",
+      "fuso": "Time zone",
+      "telefone": "Phone",
+      "semValor": "Not filled in",
+      "preencher": "Fill in the details",
+      "fusoComReservas": "Your hotel has open bookings; the time zone can't change while they exist."
+    },
+    "expediente": {
+      "definir": "Set the hours",
+      "semHorario": "No hours set yet."
+    },
+    "pacote": {
+      "titulo": "Clinic starter pack",
+      "descricao": "The usual appointment types and the room, without prices. Anything that already exists stays as it is.",
+      "criar": "Create the starter pack",
+      "pronto": "Starter pack ready",
+      "CRIADO": "Created",
+      "JA_EXISTIA": "Already existed"
+    },
+    "atalho": {
+      "agenda": "Set up the diary",
+      "casa": "Set up the hotel house",
+      "internacao": "Open inpatient care",
+      "equipe": "Invite the team",
+      "profissionais": "Add professionals",
+      "financeiro": "Open finance"
+    },
+    "financeiro": {
+      "depois": "I'll see later"
+    },
+    "revisao": {
+      "concluir": "Finish the set-up",
+      "concluido": "Set-up finished",
+      "faltando": "To finish, still missing: {passos}."
+    },
+    "indisponivel": {
+      "PARCEIRO_SUSPENSO": "The registration is suspended. This step returns when it is reactivated.",
+      "AGUARDA_APROVACAO": "This step opens once the registration is approved.",
+      "AGUARDA_IDENTIDADE": "This step opens once the identity is verified.",
+      "SEM_MODULO": "The module for this step is not on.",
+      "FALTAM_OBRIGATORIOS": "Complete the required steps before finishing."
     }
   },
   "acompanhamento": {

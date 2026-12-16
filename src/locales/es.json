@@ -10402,7 +10402,8 @@
       "reservasCanceladasPeloApp": "{total} reserva cancelada por la app | {total} reservas canceladas por la app",
       "pedidosDeReserva": "{total} solicitud de reserva esperando respuesta | {total} solicitudes de reserva esperando respuesta",
       "outra": "{total} pendiente | {total} pendientes",
-      "pedidosDoTitular": "{total} solicitud de datos del titular esperando respuesta | {total} solicitudes de datos del titular esperando respuesta"
+      "pedidosDoTitular": "{total} solicitud de datos del titular esperando respuesta | {total} solicitudes de datos del titular esperando respuesta",
+      "onboardingPendente": "{total} paso de la configuración inicial | {total} pasos de la configuración inicial"
     }
   },
   "cadastro": {
@@ -21012,6 +21013,147 @@
     "semNome": {
       "tipo": "Atención",
       "profissional": "Profesional"
+    }
+  },
+  "onboarding": {
+    "titulo": "Configuración inicial",
+    "menu": "Configuración inicial",
+    "resumo": "{feitos} de {total} pasos resueltos",
+    "fazerDepois": "Hacerlo después",
+    "passos": "Pasos de la configuración",
+    "passoDeTotal": "Paso {n} de {total}",
+    "erroAoLer": "No se pudo cargar la configuración ahora.",
+    "erroAoSalvar": "No se pudo guardar ahora. Inténtalo de nuevo.",
+    "editar": "Editar",
+    "estado": {
+      "FEITO": "Hecho",
+      "PULADO": "Omitido",
+      "PENDENTE": "Falta",
+      "obrigatorio": "Obligatorio",
+      "indisponivel": "No disponible ahora"
+    },
+    "acao": {
+      "voltar": "Volver",
+      "continuar": "Continuar",
+      "pular": "Omitir este paso",
+      "salvarEContinuar": "Guardar y continuar"
+    },
+    "passo": {
+      "TIPO": {
+        "titulo": "Tipo de establecimiento",
+        "descricao": "Qué es tu establecimiento. El tipo decide qué módulos quedan activos."
+      },
+      "AREAS": {
+        "titulo": "Lo que vas a usar",
+        "descricao": "Elige las áreas del día a día. Solo ordenan el menú y el panel: nada se activa ni se desactiva."
+      },
+      "ESTABELECIMENTO": {
+        "titulo": "Datos del establecimiento",
+        "descricao": "Nombre público, zona horaria y teléfono, como los verán los responsables."
+      },
+      "EXPEDIENTE": {
+        "titulo": "Horario de atención",
+        "descricao": "Los días y horarios en que el establecimiento atiende."
+      },
+      "SERVICOS": {
+        "titulo": "Servicios",
+        "descricao": "Lo que ofrece el establecimiento: los tipos de atención de la clínica o los servicios y tarifas del hotel."
+      },
+      "ESPACOS": {
+        "titulo": "Espacios",
+        "descricao": "Las salas, camas y alojamientos donde ocurren las atenciones."
+      },
+      "EQUIPE": {
+        "titulo": "Equipo",
+        "descricao": "Invita a quien trabaja contigo y registra a los profesionales."
+      },
+      "FINANCEIRO": {
+        "titulo": "Finanzas",
+        "descricao": "Caja, cuentas y precios. Las cuentas se crean solas la primera vez que se abren las finanzas."
+      },
+      "REVISAO": {
+        "titulo": "Revisión",
+        "descricao": "Revisa lo que se hizo y termina. Lo que quedó para después se puede hacer en cualquier momento."
+      }
+    },
+    "tipo": {
+      "cadastradoComo": "Registrado como",
+      "semTipo": "Aún no se eligió ningún tipo.",
+      "escolher": "Elegir el tipo",
+      "acrescentar": "Agregar otro tipo"
+    },
+    "areas": {
+      "nome": {
+        "AGENDA": "Agenda",
+        "PRONTUARIO": "Historia clínica",
+        "VACINACAO": "Vacunación",
+        "INTERNACAO": "Internación",
+        "ESTOQUE": "Inventario",
+        "FINANCEIRO": "Finanzas",
+        "HOTEL": "Hotel y guardería",
+        "ONG": "ONG",
+        "BANHO_TOSA": "Baño y peluquería"
+      },
+      "descricao": {
+        "AGENDA": "Agenda, fila, solicitudes en línea, preconsulta y ausencias",
+        "PRONTUARIO": "Atenciones, historia clínica, recetas, documentos y controles",
+        "VACINACAO": "Vacunas y carné de vacunación",
+        "INTERNACAO": "Internación, camas y partes",
+        "ESTOQUE": "Inventario de productos y vacunas",
+        "FINANCEIRO": "Caja, cuentas, precios, facturas y repartos",
+        "HOTEL": "Reservas, huéspedes, rutina y la casa",
+        "ONG": "Los animales y el trabajo de la ONG",
+        "BANHO_TOSA": "Agenda de baño y peluquería"
+      },
+      "comoResolver": {
+        "CATEGORIA": "Agrega el tipo de establecimiento en el paso 1.",
+        "SUPORTE": "Habla con soporte para usar esta área."
+      },
+      "vemComACategoria": "Viene con el tipo del registro. Puedes elegirla ya.",
+      "nenhuma": "Ninguna área marcada: queda solo el portal comercial. Puedes elegir después."
+    },
+    "estabelecimento": {
+      "nomePublico": "Nombre público",
+      "fuso": "Zona horaria",
+      "telefone": "Teléfono",
+      "semValor": "Falta completar",
+      "preencher": "Completar los datos",
+      "fusoComReservas": "Tu hotel tiene reservas abiertas; la zona horaria no cambia mientras existan."
+    },
+    "expediente": {
+      "definir": "Definir el horario",
+      "semHorario": "Aún no hay horario definido."
+    },
+    "pacote": {
+      "titulo": "Paquete inicial de la clínica",
+      "descricao": "Los tipos de atención de siempre y la sala, sin precio. Lo que ya existe queda como está.",
+      "criar": "Crear el paquete inicial",
+      "pronto": "Paquete inicial listo",
+      "CRIADO": "Creado",
+      "JA_EXISTIA": "Ya existía"
+    },
+    "atalho": {
+      "agenda": "Configurar la agenda",
+      "casa": "Configurar la casa del hotel",
+      "internacao": "Abrir la internación",
+      "equipe": "Invitar al equipo",
+      "profissionais": "Registrar a los profesionales",
+      "financeiro": "Abrir las finanzas"
+    },
+    "financeiro": {
+      "depois": "Lo veo después"
+    },
+    "revisao": {
+      "concluir": "Terminar la configuración",
+      "concluido": "Configuración terminada",
+      "faltando": "Para terminar, falta: {passos}."
+    },
+    "indisponivel": {
+      "PARCEIRO_SUSPENSO": "El registro está suspendido. Este paso vuelve cuando se reactive.",
+      "AGUARDA_APROVACAO": "Este paso se abre cuando se apruebe el registro.",
+      "AGUARDA_IDENTIDADE": "Este paso se abre cuando se verifique la identidad.",
+      "SEM_MODULO": "El módulo de este paso no está activo.",
+      "FALTAM_OBRIGATORIOS": "Resuelve los pasos obligatorios antes de terminar."
     }
   },
   "acompanhamento": {

@@ -28,6 +28,7 @@ import ShellNavegacao from '@/components/layout/ShellNavegacao.vue'
 import ShellPendencia from '@/components/layout/ShellPendencia.vue'
 import ShellTermos from '@/components/layout/ShellTermos.vue'
 import ShellTopo from '@/components/layout/ShellTopo.vue'
+import { useAberturaDoAssistente } from '@/components/onboarding/useAberturaDoAssistente'
 import FeedbackSaqueDialog from '@/components/parceiro/FeedbackSaqueDialog.vue'
 import ValidarCupomDialog from '@/components/parceiro/ValidarCupomDialog.vue'
 import UiRabiscos from '@/components/ui/UiRabiscos.vue'
@@ -68,6 +69,9 @@ const empresasAbertas = ref(false)
  */
 const { espacos, menu, aqui, lugar } = oferecerEspacos()
 const { aviso: avisoDoMenu } = useMenuDoParceiro()
+
+/* O dono novo cai no assistente de configuração na primeira tela da visita (PJ-JIZWGB). */
+useAberturaDoAssistente()
 const { open: abrirResgate, canOpen: podeResgatar } = useCupomResgateModal()
 const { visible: cupomEmBreveVisivel, open: abrirCupomEmBreve } = useCupomComingSoon()
 const cupomLigado = CUPOM_FEATURE_ENABLED

@@ -5,6 +5,7 @@ import type {
   ContagemDePendencia,
   TomDePendencia,
 } from '@/features/clinico/composables/useClinicoPendencias'
+import { CAMINHO_DO_ASSISTENTE, deveAbrirOAssistente } from '@/components/onboarding/passos'
 import { useAcessoAosModulos } from '@/composables/useAcessoAosModulos'
 import { usePendenciasDoPortal } from '@/composables/usePendenciasDoPortal'
 import { useParceiroStore } from '@/stores/parceiro'
@@ -629,6 +630,18 @@ export function useAppNavigation() {
   const portalItems = computed<AppNavigationItem[]>(() => {
     void locale.value
     const items: AppNavigationItem[] = []
+
+    /*
+     * A configuração inicial (PJ-JIZWGB): só para o dono, enquanto não foi concluída. O selo é o
+     * `onboardingPendente` das pendências (rota `/onboarding`): os passos que faltam.
+     */
+    if (deveAbrirOAssistente(parceiroStore.eu?.onboarding)) {
+      items.push({
+        label: t('onboarding.menu'),
+        to: CAMINHO_DO_ASSISTENTE,
+        icon: 'ph ph-list-checks',
+      })
+    }
 
     /* Com os dois programas ativos, Programas não tem mais o que pedir e sai do menu. */
     if (parceiroStore.menuComProgramas) {
