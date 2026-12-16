@@ -1,0 +1,58 @@
+{
+  "id": "R14",
+  "card": "PJ-LJEOMH",
+  "titulo": "O painel do hotel abre com dois pedidos",
+  "sub": "O \"Painel do dia\" do Hotel passa a abrir com uma resposta só da API (hóspedes, rotina do dia, passagem do turno, reservas de hoje e saídas com o que falta para liberar), mais o catálogo da casa. Antes eram várias leituras, e mais uma por saída do dia.",
+  "onde": "portal-dev depois da subida da 0.15.0 (antes, no portal local)",
+  "contas": "Portal: portal-demo · Portal (equipe): qa-vacina-enfermagem com a função Cuidador, só nos passos 4 a 6",
+  "antes": "Entre com a portal-demo e abra a aba Rede (F12 › Rede) com o filtro \"Fetch/XHR\". O teste rende mais com alguém saindo hoje (Hotel › \"Hoje\" › \"Hóspedes\", recorte \"Saem hoje\"); sem saída hoje, a coluna \"Saem hoje\" mostra \"Nenhuma saída prevista para hoje.\" e os passos 2 e 5 ficam sem o que conferir.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Hotel › \"Hoje\" › aba \"Painel do dia\". Limpe a Rede (o ícone de proibido) e aperte F5",
+      "ve": "O painel com \"Chegam hoje\", \"Na casa\" e \"Saem hoje\" e o bloco \"O que pede ação\" (ou \"Nada pedindo ação agora\"). Na Rede, para o painel saem só \"painel?parceiroId=…\" (200) e \"catalogos?parceiroId=…\", além dos pedidos que todo o portal faz ao carregar (menu, pendências, avisos). Não aparecem \"hospedes?…\", \"prancheta?…\", \"reservas?…\" nem um pedido por hospedagem."
+    },
+    {
+      "lado": "P",
+      "faz": "Olhe a coluna \"Saem hoje\"",
+      "ve": "Cada saída tem a hora prevista, o tempo (\"em …\" ou \"Atrasou …\") e os selos de \"O que falta para liberar\": \"Falta pesar\", \"Conferir pertences\", \"Ocorrência sem contato\" e, para a dona, \"Saldo R$ …\" quando há valor em aberto. Quem não tem nada pendente mostra \"Pronto para sair\" e o botão \"Fazer check-out\" em destaque. Nenhum pedido novo sai na Rede para montar os selos."
+    },
+    {
+      "lado": "P",
+      "faz": "Vá para a aba \"Hóspedes\", limpe a Rede e volte para \"Painel do dia\"",
+      "ve": "Ao voltar, sai de novo \"painel?parceiroId=…\" (e, no máximo, \"catalogos?…\"), sem nenhum dos pedidos antigos."
+    },
+    {
+      "lado": "P",
+      "faz": "Dona: Portal › \"Equipe\" › \"⋯\" na linha \"Enfermagem QA Vacina\" › \"Definir funções\" › marque \"Cuidador\" (deixe \"Enfermagem\" marcada) › \"Salvar funções\"",
+      "ve": "Aviso \"Funções salvas\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Enfermagem, em uma janela anônima (se ela já estava aberta, aperte F5): Hotel › \"Hoje\" › \"Painel do dia\", com a Rede aberta",
+      "ve": "O mesmo painel, com os mesmos pedidos (\"painel?…\" e \"catalogos?…\"). Em \"Saem hoje\" não aparece nenhum selo \"Saldo …\": quem não vê valores não recebe o saldo. Uma saída que para a dona só tinha o saldo aparece aqui como \"Pronto para sair\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Dona: \"Equipe\" › \"⋯\" na linha \"Enfermagem QA Vacina\" › \"Definir funções\" › desmarque \"Cuidador\" › \"Salvar funções\"",
+      "ve": "\"Funções salvas\". Na janela da Enfermagem, depois do F5, o Hotel volta a sair do menu dela."
+    }
+  ],
+  "eBug": [
+    "Ao abrir o \"Painel do dia\" aparecem \"hospedes?…\", \"reservas?…\" ou um pedido por hospedagem, sem aviso na tela.",
+    "A Enfermagem com a função Cuidador vê \"Saldo …\" em alguma saída.",
+    "Uma saída com \"Falta pesar\", \"Conferir pertences\" ou \"Ocorrência sem contato\" aparece como \"Pronto para sair\".",
+    "O painel mostra quem chega, está na casa ou sai diferente das abas \"Hóspedes\" e \"Rotina\" no mesmo momento."
+  ],
+  "naoEBug": [
+    "\"atual?parceiroId=…\" aparece junto com o aviso \"A passagem do turno tem mais pendências do que cabem no painel. Buscando a lista inteira…\": a passagem veio cortada e o painel busca a lista inteira.",
+    "Em uma casa com rotina muito grande, a resposta do painel pode vir cortada; aí ele busca a parte que faltou pela rota de sempre (por exemplo, \"prancheta?…\").",
+    "Para quem não vê valores, a saída que só tem saldo em aberto aparece como \"Pronto para sair\": o saldo não trava o check-out.",
+    "\"Passar o turno\" busca a lista da equipe só quando é aberto."
+  ],
+  "conhecido": [
+    "Os cartões de \"Chegam hoje\" ainda não dizem se o hóspede pode entrar ou se falta documento."
+  ],
+  "soNoCelular": [],
+  "obs": ""
+}

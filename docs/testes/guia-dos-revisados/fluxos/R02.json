@@ -1,0 +1,69 @@
+{
+  "id": "R02",
+  "card": "PJ-FJAKM1",
+  "titulo": "Aprovar o afiliado mostra o que falta: identidade do dono e CNPJ",
+  "sub": "Com o cadastro aprovado sozinho, a conferência foi para os programas: aprovar o Afiliado (ou o Participativo) no CMS exige a identidade de um dono verificada e o CNPJ confirmado na Receita, ou conferido à mão com protocolo. Quando falta algo, a janela lista o que falta; e, se o dono mudou o cadastro depois que a fila abriu, a aprovação não vale para os dados novos.",
+  "onde": "CMS de desenvolvimento, depois da subida do develop do CMS (antes, no CMS local); o lado do portal no portal-dev (0.14.0)",
+  "contas": "CMS: a sua conta de admin · Portal (dono novo): a conta criada no R01",
+  "antes": "Depende do R01: o dono novo, com a empresa \"Clínica veterinária\", o CNPJ de gerador, o \"Programa de Afiliados\" pedido no cadastro e a identidade ainda não enviada. Para o passo 2, tenha à mão duas fotos JPG quaisquer (uma para o documento, outra para a selfie) e um CPF válido de gerador de testes, caso o campo venha vazio. Deixe o CMS e o portal abertos lado a lado.",
+  "passos": [
+    {
+      "lado": "C",
+      "faz": "Filas › Solicitações de modos › na linha do dono novo (chip \"Afiliado\"), \"Aprovar\"",
+      "ve": "A janela \"Ainda falta para aprovar o afiliado\", com o nome da empresa e \"· Afiliado\" embaixo, \"Para aprovar o afiliado, falta:\" e dois itens: \"a identidade de um dono verificada\" e \"a consulta do CNPJ na Receita\". Abaixo, \"A identidade do dono é conferida em Identidade e CRMV. Depois, aprove de novo.\", com \"Fechar\" e \"Aprovar de novo\". O pedido continua na fila."
+    },
+    {
+      "lado": "P",
+      "faz": "Dono novo: menu da conta (o nome no canto) › \"Configurações\" › aba \"Perfil\" › seção \"Verificação de identidade\" › \"Verificar identidade\": o CPF, \"Documento com foto\" e \"Selfie segurando o documento\" com as fotos › role até o aviso de privacidade e envie",
+      "ve": "A gaveta mostra \"Em análise\", e a seção diz \"Em análise desde\" (hoje). Em Portal › Estabelecimento, o requisito \"Identidade do dono verificada\" passa a mostrar \"Em análise\"."
+    },
+    {
+      "lado": "C",
+      "faz": "Filas › Identidade e CRMV › aba \"Em análise\" › \"Conferir\" na linha do dono novo › \"Aprovar\" › confirme com \"Aprovar\"",
+      "ve": "O aviso da decisão, com o protocolo, e o envio sai de \"Em análise\". Se abrir a conferência de um CRMV, feche: o dono novo não tem CRMV. No portal, depois de recarregar, o Estabelecimento mostra \"Identidade do dono verificada\" \"(pronto)\"."
+    },
+    {
+      "lado": "P",
+      "faz": "CMS: abra Filas › Solicitações de modos e deixe a tela parada, sem recarregar. Portal, dono novo: Configurações › aba \"Empresa\" › \"Categoria\": acrescente \"Pet shop\" › \"Salvar alterações\"",
+      "ve": "No portal, o aviso \"Cadastro atualizado\". No CMS nada muda: a fila é a da tela de antes da troca."
+    },
+    {
+      "lado": "C",
+      "faz": "CMS, na mesma tela, sem recarregar: \"Aprovar\" na linha do dono novo",
+      "ve": "Agora a janela é \"A Receita não confirmou o CNPJ\", com \"Não conseguimos consultar o CNPJ deste parceiro na Receita agora. Reconsulte o CNPJ e tente aprovar de novo, ou aprove com o CNPJ conferido à mão, dizendo como conferiu.\", o bloco \"CNPJ na Receita\" com \"Reconsultar na Receita\" e o botão \"Conferi o CNPJ à mão\". A identidade não aparece mais como falta. Se a Receita confirmar o CNPJ do gerador, esta janela não aparece e vem direto o \"Fila recarregada\" do passo 7."
+    },
+    {
+      "lado": "C",
+      "faz": "\"Conferi o CNPJ à mão\" › em \"Como você conferiu?\", escreva só ok › \"Aprovar com o CNPJ conferido à mão\"",
+      "ve": "Embaixo do campo, a dica \"De 5 a 500 caracteres. O texto fica no protocolo da aprovação.\" A janela recusa com \"Para aprovar com o CNPJ conferido à mão, mande o CNPJ que você conferiu e o motivo (de 5 a 500 caracteres).\" e nada é aprovado."
+    },
+    {
+      "lado": "C",
+      "faz": "Troque o texto por um motivo de verdade (por exemplo, Cartão CNPJ conferido no site da Receita) › \"Aprovar com o CNPJ conferido à mão\"",
+      "ve": "A janela fecha e fica o aviso \"Fila recarregada\", com \"O cadastro deste parceiro mudou depois que a tela foi carregada (CNPJ, categorias ou CRMV). Recarregue a fila, confira de novo e aprove.\" A fila recarrega sozinha e o pedido do dono novo continua nela: a aprovação não valeu para o cadastro que mudou."
+    },
+    {
+      "lado": "C",
+      "faz": "\"Aprovar\" de novo na linha recarregada › \"Conferi o CNPJ à mão\" › o mesmo motivo › \"Aprovar com o CNPJ conferido à mão\"; depois, no portal, recarregue Portal › Divulgação",
+      "ve": "Aviso \"Afiliado aprovado\" com \"Aprovado com o CNPJ conferido à mão (protocolo CNP-…)\" e o botão \"Copiar protocolo\"; a linha sai da fila. No portal, a Divulgação troca \"O código aparece quando o programa de afiliados estiver ativo\" por \"Seu código é\" e o código de indicação."
+    }
+  ],
+  "eBug": [
+    "O afiliado é aprovado sem a identidade de um dono verificada, ou sem o CNPJ confirmado na Receita nem conferido à mão.",
+    "Faltando duas coisas, a janela mostra só uma, ou um erro genérico no lugar da lista.",
+    "Depois da troca de categoria no portal, o \"Aprovar\" da tela antiga aprova o afiliado sem recarregar a fila.",
+    "O motivo curto da conferência à mão aprova o afiliado."
+  ],
+  "naoEBug": [
+    "Cada \"Aprovar\" consulta a Receita de novo: por isso leva alguns segundos.",
+    "O aviso \"Fila recarregada\" fica na tela até o próximo \"Aprovar\".",
+    "A identidade aprovada é da pessoa: vale em todas as empresas em que ela é dona.",
+    "O protocolo CNP fica no registro da aprovação; o dono não vê o motivo no portal."
+  ],
+  "conhecido": [
+    "Com a identidade e a consulta do CNPJ faltando juntas, a primeira janela lista as duas e não oferece a conferência à mão; ela só aparece quando a identidade já está aprovada.",
+    "A API de dev leva de 2 a 5 segundos por gravação, e a consulta à Receita soma mais alguns."
+  ],
+  "soNoCelular": [],
+  "obs": "O subtítulo da fila \"Solicitações de modos\" ainda mostra uma frase técnica sobre como a lista é montada, que não diz nada a quem usa o CMS."
+}

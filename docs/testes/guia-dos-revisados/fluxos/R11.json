@@ -1,0 +1,65 @@
+{
+  "id": "R11",
+  "card": "PJ-2CUH2E",
+  "titulo": "Início do hotel no app: Reservas, Hóspedes e Gestão, e a rotina no topo",
+  "sub": "O início do hotel no app do parceiro troca \"Vender\", \"O dia\" e \"A casa\" por Reservas, Hóspedes e Gestão, e \"Ações\" vira \"Precisa de você\". O quadro \"Hoje\" ganha uma linha com a próxima tarefa da rotina e o total de atrasadas, o mesmo número do cartão de pendências, e cada grupo de cartões para em 3 com um \"Mais N\" que abre a lista.",
+  "onde": "app do parceiro no celular, com o app de testes do develop",
+  "contas": "App (perfil do parceiro): portal-demo",
+  "antes": "Nada a preparar: a casa da conta portal-demo já tem hóspedes, chegadas e rotina. Os números mudam com o dia e a hora; o teste confere a forma da tela e que os números batem entre si, não um valor fixo. Para ver o \"Mais N\", algum grupo (chegadas, saídas ou hóspedes que pedem atenção) precisa ter 5 ou mais; com 4, aparecem os 4 cartões.",
+  "passos": [
+    {
+      "lado": "A",
+      "faz": "Perfil do parceiro › \"Hotel\" (\"Quem entra, quem está e quem sai hoje\")",
+      "ve": "No alto, \"Hotel\" com \"Clínica e Hotel Demo\" e a data. O quadro \"Hoje\" com \"Chegam\", \"Na casa\" e \"Saem\", cada um com o seu número, e embaixo a linha da rotina: \"Próxima: (tarefa) às (hora)\", por exemplo \"Próxima: Refeição às 18:00\", com \"N hóspedes · N atrasadas\" e um ponto vermelho quando há atrasadas; sem próxima tarefa hoje, \"Nada mais na rotina hoje\" ou \"Rotina em dia\". Os nomes antigos (\"Vender\", \"O dia\", \"A casa\", \"Ações\") não aparecem."
+    },
+    {
+      "lado": "A",
+      "faz": "Toque na linha da rotina, no quadro \"Hoje\"",
+      "ve": "Abre a \"Rotina do turno\"."
+    },
+    {
+      "lado": "A",
+      "faz": "Volte ao início do hotel › em \"Precisa de você\", ache o cartão das tarefas atrasadas",
+      "ve": "O cartão \"N tarefas atrasadas na rotina do hotel\" traz o mesmo N do \"N atrasadas\" da linha da rotina no quadro \"Hoje\"."
+    },
+    {
+      "lado": "A",
+      "faz": "Passe os cartões de \"Precisa de você\" com o dedo, até o fim",
+      "ve": "Em cada grupo, no máximo 3 cartões e depois um \"Mais N\": \"Mais N chegadas hoje\", \"Mais N saídas\" ou \"Mais N hóspedes pedem atenção\". Nunca \"Mais 1\": sobrando um, ele aparece como cartão. Atraso de um dia ou mais vem em dias, como \"Saída 12:00 · atrasou 3 dias\"."
+    },
+    {
+      "lado": "A",
+      "faz": "Toque em um \"Mais N saídas\" ou \"Mais N hóspedes pedem atenção\"; volte e toque em um \"Mais N chegadas hoje\", se houver",
+      "ve": "Saídas e atenção abrem \"Hóspedes na casa\"; chegadas abre \"Reservas\"."
+    },
+    {
+      "lado": "A",
+      "faz": "Volte ao início do hotel › desça até \"Acesso rápido\" › \"Hóspedes\"",
+      "ve": "Em \"Acesso rápido\", \"Reservas\" e \"Hóspedes\" lado a lado e \"Gestão\" largo embaixo, cada um com as telas dele escritas por baixo (em \"Hóspedes\": \"Hóspedes na casa, Rotina do turno\"). O toque abre \"Hóspedes\" com \"Hóspedes na casa\" (\"Quem está na casa e o que pede atenção\") e \"Rotina do turno\" (\"As tarefas do turno, a ronda e a passagem\")."
+    },
+    {
+      "lado": "A",
+      "faz": "Menu › \"Configurações\" › \"Idioma\" › \"العربية\" › volte ao início do hotel; depois volte para Português",
+      "ve": "A tela espelhada, da direita para a esquerda, com todos os textos em árabe e nenhum nome de chave no lugar de texto; os cartões de \"Precisa de você\" passam com o dedo no sentido certo."
+    }
+  ],
+  "eBug": [
+    "o número de atrasadas do topo é diferente do cartão de pendências;",
+    "aparece um cartão \"Mais 1\"."
+  ],
+  "naoEBug": [
+    "\"Mais N chegadas hoje\" abre a lista \"Reservas\" inteira, e não só as chegadas de hoje; \"Mais N saídas\" e \"Mais N hóspedes pedem atenção\" abrem \"Hóspedes na casa\".",
+    "Com 4 em um grupo aparecem os 4 cartões, sem \"Mais\": o \"Mais\" só vem a partir de 5.",
+    "\"Saem\" conta também quem já passou da hora de sair em dias anteriores e continua na casa."
+  ],
+  "conhecido": [
+    "A \"Rotina do turno\" abre no corte \"Próximas horas\" e conta só as atrasadas desse corte, que podem ser menos que o total do início (em 14/12, 508 contra 725). Já era assim antes deste card.",
+    "Os textos em espanhol, inglês, árabe e sérvio não passaram por quem fala a língua."
+  ],
+  "soNoCelular": [
+    "Passar os cartões de \"Precisa de você\" com o dedo, também em árabe.",
+    "Puxar a tela para atualizar os números.",
+    "A linha da rotina e o ponto vermelho legíveis no tema claro e no escuro."
+  ],
+  "obs": "Em 14/12 a tela foi conferida no navegador, no tamanho de um celular, contra a API de dev; falta ver no aparelho, Android e iOS."
+}

@@ -1,0 +1,62 @@
+{
+  "id": "R13",
+  "card": "PJ-00PEYS",
+  "titulo": "O dono define o menu padrão da equipe",
+  "sub": "A dona monta, em Configurações › \"Aparência\", o menu de quem ainda não arrumou o próprio. Quem já arrumou o seu continua com ele; quem restaura o padrão passa a ver o da dona.",
+  "onde": "portal-dev depois da subida da 0.15.0 (antes, no portal local)",
+  "contas": "Portal: portal-demo (dona) · Portal (equipe): qa-vacina-enfermagem, em uma janela anônima",
+  "antes": "Faça depois do R12: a portal-demo precisa estar seguindo o padrão (\"Restaurar o padrão\" apagado em \"Personalizar menu\"). Este teste muda de verdade o menu padrão da Clínica e Hotel Demo, que vale para toda a equipe que segue o padrão, e o menu da qa-vacina-enfermagem; o último passo devolve os dois. A qa-vacina-enfermagem precisa estar só com a função Enfermagem: com a portal-demo, Portal › \"Equipe\" › \"⋯\" na linha \"Enfermagem QA Vacina\" › \"Definir funções\" › só \"Enfermagem\" marcada › \"Salvar funções\" (aviso \"Funções salvas\"). Entre com a portal-demo no Chrome e com a qa-vacina-enfermagem em uma janela anônima, as duas com a aba Rede aberta (F12 › Rede).",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Enfermagem: nome no pé da barra › \"Personalizar menu\" › fixe \"Agenda\" › \"Pronto\"",
+      "ve": "A gaveta dela só tem o que ela pode abrir: sem o espaço Hotel e sem \"Caixa\", \"Financeiro\", \"Recebíveis\" e \"Notas fiscais\". \"Agenda\" vai para \"Fixados\" e o pé mostra \"Salvo na sua conta\". A partir daqui ela tem menu próprio."
+    },
+    {
+      "lado": "P",
+      "faz": "Dona: menu da conta › \"Configurações\" › aba \"Aparência\" › seção \"Itens do menu\" › \"Menu padrão da equipe\". Anote o que o padrão já tem escondido ou fixado",
+      "ve": "A seção diz \"Esconda o que você não usa, fixe no topo o que abre toda hora e mude a ordem. No menu padrão da equipe, você monta o que vê quem ainda não arrumou o próprio.\" e tem os botões \"Personalizar menu\" e \"Menu padrão da equipe\". Abre a gaveta \"Menu padrão da equipe\", com \"É o menu de quem ainda não arrumou o próprio, como a recepção que acabou de entrar. Quem já arrumou o seu continua com ele.\" e sem \"Restaurar o padrão\" no pé. Na Rede, um GET \"padrao?superficie=PORTAL&parceiroId=…\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Dona, na gaveta do padrão: esconda as telas \"Financeiro\" e \"Notas fiscais\" (espaço Financeiro) e \"Relatórios\" (Clínica); fixe \"Vacinas\". Espere o pé da gaveta e feche com \"Pronto\"",
+      "ve": "Enquanto ela mexe, a barra dela não muda. O pé mostra \"Salvando…\" e depois \"Salvo como padrão da equipe\"; na Rede, um PUT \"padrao?…\" com 200 e, logo depois, um GET \"menu?…\". Como a dona segue o padrão, a barra dela passa a mostrar o padrão novo: \"Vacinas\" em \"Fixados\" e sem as três telas escondidas."
+    },
+    {
+      "lado": "P",
+      "faz": "Enfermagem: aperte F5",
+      "ve": "O menu dela não muda: \"Agenda\" continua em \"Fixados\" e \"Relatórios\" e \"Vacinas\" continuam na Clínica. Quem já arrumou o próprio menu não recebe o padrão."
+    },
+    {
+      "lado": "P",
+      "faz": "Enfermagem: \"Personalizar menu\" › \"Restaurar o padrão\" › \"Restaurar o padrão\"",
+      "ve": "\"O menu voltou ao padrão do estabelecimento\". Agora o menu dela é o da dona: \"Vacinas\" em \"Fixados\", \"Agenda\" de volta à seção dela e \"Relatórios\" fora da Clínica. \"Restaurar o padrão\" fica apagado."
+    },
+    {
+      "lado": "P",
+      "faz": "Enfermagem: menu da conta › \"Configurações\" › \"Aparência\" › \"Itens do menu\"",
+      "ve": "Só o botão \"Personalizar menu\", sem \"Menu padrão da equipe\", e a descrição \"Esconda o que você não usa, fixe no topo o que abre toda hora e mude a ordem. Fica na sua conta e vale em qualquer computador e no app.\""
+    },
+    {
+      "lado": "P",
+      "faz": "Dona: \"Menu padrão da equipe\" › mostre de novo \"Financeiro\", \"Notas fiscais\" e \"Relatórios\" (o olho de cada uma) e tire o alfinete de \"Vacinas\", até o padrão ficar como você anotou no passo 2 › \"Pronto\". Enfermagem: F5",
+      "ve": "\"Salvo como padrão da equipe\". A barra da dona volta ao que era e, depois do F5, a Enfermagem volta a ver \"Relatórios\" na Clínica e nada fixado."
+    }
+  ],
+  "eBug": [
+    "A Enfermagem vê o botão \"Menu padrão da equipe\" ou consegue abrir a gaveta do padrão.",
+    "Mudar o padrão muda o menu de quem já tinha arrumado o próprio (passo 4).",
+    "Depois de \"Restaurar o padrão\", o menu da Enfermagem não é o padrão da dona.",
+    "A gaveta da Enfermagem mostra uma tela que ela não pode abrir, como o Hotel ou o \"Caixa\"."
+  ],
+  "naoEBug": [
+    "A gaveta do padrão não tem prévia na barra nem \"Restaurar o padrão\": a barra da dona só muda depois de salvar.",
+    "Se a dona tiver arrumado o próprio menu, ela não vê o padrão novo na barra dela: só quem segue o padrão vê.",
+    "Esconder no padrão uma tela que a pessoa nem pode abrir (a tela \"Financeiro\", para a Enfermagem) não muda nada para ela."
+  ],
+  "conhecido": [
+    "A recusa da API para quem não é dono (\"Só o dono do estabelecimento define o menu padrão da equipe.\") não dá para provocar pela tela: o botão nem aparece para quem não é dono."
+  ],
+  "soNoCelular": [],
+  "obs": "Se o passo 2 mostrar o padrão já mexido por outra rodada, o passo 7 devolve o padrão a esse estado, e não ao do catálogo."
+}

@@ -1,0 +1,64 @@
+{
+  "id": "R08",
+  "card": "PJ-V7KGUO",
+  "titulo": "PDF do documento anulado continua abrindo para a equipe",
+  "sub": "Anular um documento derruba o link do PDF, e com ele a equipe perdia o documento. Agora o anulado abre só dentro do portal, em \"Ver PDF anulado\": a API entrega o arquivo a cada abertura, para quem está logado, sem link que dê para passar adiante.",
+  "onde": "portal-dev (0.14.0, já no ar)",
+  "contas": "Portal: portal-demo",
+  "antes": "Emita um documento só para anular: Clínica › Pacientes › \"Fubá\" › caixa \"Documentos\" › \"Novo documento\" › \"Tipo de documento\" \"Atestado de saúde\" › \"Data do exame\" de hoje (se a tela marcar outro campo em destaque, preencha) › \"Emitir\" › a senha Teste@123 › aviso \"Documento emitido.\" Deixe a aba Rede aberta durante o teste (F12 › Rede).",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Na ficha da Fubá, na linha do atestado emitido, \"Abrir PDF\"",
+      "ve": "O PDF abre em uma aba nova do navegador. Deixe essa aba aberta: é o link antigo, usado no passo 3."
+    },
+    {
+      "lado": "P",
+      "faz": "De volta à ficha: \"Anular\" › \"Motivo\": Emitido no paciente errado, teste do guia › \"Anular documento\"",
+      "ve": "A gaveta \"Anular documento\" avisa que o link do PDF deixa de abrir e que a equipe continua vendo o documento em \"Ver PDF anulado\"; o motivo tem a dica \"Pelo menos 10 letras. Fica no registro, com o seu nome e a hora.\" Depois, o aviso \"Documento anulado.\"; a linha ganha o selo \"Anulado\", e o botão de PDF passa a ser \"Ver PDF anulado\" (\"Abrir PDF\" e \"Anular\" somem)."
+    },
+    {
+      "lado": "P",
+      "faz": "Na aba do passo 1, recarregue a página (F5)",
+      "ve": "O PDF não abre mais: o navegador mostra um erro no lugar do documento. O link antigo morreu com a anulação."
+    },
+    {
+      "lado": "P",
+      "faz": "Na ficha, \"Ver PDF anulado\"",
+      "ve": "Enquanto carrega, \"Abrindo o PDF…\". Depois, a gaveta com o título \"Atestado de saúde\", o selo \"Anulado\", \"em\" e a data de hoje (por exemplo, \"em 16 de dezembro de 2026\"), \"Motivo:\" com o motivo do passo 2 e o PDF dentro da gaveta, sem abrir outra aba. Na aba Rede, um pedido com /pdf/arquivo no endereço, com o código 200, o tipo application/pdf e, nos cabeçalhos da resposta, Cache-Control: no-store, private."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Fechar\" › \"Ver PDF anulado\" de novo",
+      "ve": "O PDF abre de novo, e a aba Rede mostra outro pedido ao /pdf/arquivo: cada abertura busca o arquivo na API, nada fica guardado no navegador."
+    },
+    {
+      "lado": "P",
+      "faz": "Clínica › Prontuários › aba \"Documentos\" › \"Todos\" › \"Todas as situações\": \"Anulado\"",
+      "ve": "O atestado da Fubá aparece com o selo \"Anulado\" e \"Ver PDF anulado\", que abre a mesma gaveta, com o selo, a data e o motivo."
+    },
+    {
+      "lado": "P",
+      "faz": "Na ficha da Fubá: \"Novo documento\" › \"Atestado de saúde\" › \"Salvar rascunho\"",
+      "ve": "Aviso \"Rascunho salvo.\" A linha tem o selo \"Rascunho\", com \"Continuar\" e \"Descartar\", sem botão de PDF. Termine com \"Descartar\"."
+    }
+  ],
+  "eBug": [
+    "Depois de anular, o link antigo do PDF continua abrindo (passado o tempo descrito no quadro Já se sabe).",
+    "O documento anulado fica sem PDF para a equipe, ou \"Ver PDF anulado\" abre o arquivo por um link que dá para copiar e abrir fora do portal.",
+    "A gaveta do anulado não mostra o selo \"Anulado\", a data ou o motivo."
+  ],
+  "naoEBug": [
+    "Cada abertura do anulado pede o PDF de novo à API: é de propósito, para nada ficar guardado no navegador.",
+    "A gaveta não diz quem anulou: o nome fica no registro, e a tela mostra só a data e o motivo.",
+    "A verificação pública do documento passa a dizer \"anulado\", sem o motivo.",
+    "O rascunho não tem PDF: o documento só vira PDF ao ser emitido."
+  ],
+  "conhecido": [
+    "O link antigo pode abrir por alguns instantes depois da anulação: no dev, menos de 2 segundos; em produção, até 60 segundos.",
+    "Cada pessoa abre até 60 PDFs por hora; passou disso, a gaveta mostra \"Você chegou ao limite de 60 PDFs abertos por hora. Tente de novo mais tarde.\"",
+    "A API de dev leva de 2 a 5 segundos por gravação: espere o aviso antes do passo seguinte."
+  ],
+  "soNoCelular": [],
+  "obs": "O limite de 60 PDFs por hora e o caso de muitos PDFs abertos ao mesmo tempo no servidor (a gaveta mostra \"Muitos PDFs sendo abertos neste momento. Aguarde alguns instantes e tente de novo.\" com \"Tentar de novo\") não dá para provocar com facilidade pelo navegador e ficaram fora dos passos."
+}

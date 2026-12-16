@@ -1,0 +1,60 @@
+{
+  "id": "R16",
+  "card": "PJ-KLSP99",
+  "titulo": "Consentimentos da clínica com filtro e CSV",
+  "sub": "A tela de consentimentos da LGPD mostra o que os responsáveis aceitaram ou recusaram, com filtro por tipo, situação, período e cliente, e exporta o recorte em CSV para entregar ao titular ou à ANPD.",
+  "onde": "portal-dev depois da subida da 0.15.0 (antes, no portal local)",
+  "contas": "Portal: portal-demo · Portal (equipe): qa-vacina-enfermagem, só com a função Enfermagem",
+  "antes": "A LGPD não está no menu: abra pelo endereço /lgpd/consentimentos. Tenha à mão o Excel e o Bloco de Notas para o CSV, e deixe a aba Rede aberta (F12 › Rede). A qa-vacina-enfermagem precisa estar só com a função Enfermagem: com a portal-demo, Portal › \"Equipe\" › \"⋯\" na linha \"Enfermagem QA Vacina\" › \"Definir funções\" › só \"Enfermagem\" marcada › \"Salvar funções\" (aviso \"Funções salvas\").",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Dona: no endereço do portal, acrescente /lgpd/consentimentos (por exemplo, portal-dev.petjourney.health/lgpd/consentimentos)",
+      "ve": "O título \"LGPD\" com as abas \"Consentimentos\" e \"Pedidos do titular\", o resumo \"O que os responsáveis aceitaram ou recusaram, de … a …\" (os últimos 90 dias), os filtros \"Tipo\", \"Situação\", \"Período\" e \"Cliente\", o botão \"Exportar CSV\" e a tabela com \"Data\", \"Tipo e item\", \"Cliente e animal\", \"Canal\", \"Versão do texto\", \"Concedido\" e \"Situação\", do mais novo para o mais antigo. Na Rede, \"consentimentos?parceiroId=…&limit=50\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Se houver \"Ver mais\" no fim da tabela, clique",
+      "ve": "Mais linhas entram embaixo das que já estavam, sem repetir e sem voltar ao topo. Na Rede, outro \"consentimentos?…\" com &cursor=. Sem \"Ver mais\", a clínica tem até 50 consentimentos no período."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Tipo\" › um tipo que aparece na tabela (por exemplo, \"Termo clínico\"). Depois, em \"Cliente\", digite parte do nome de um cliente da tabela e escolha-o",
+      "ve": "A tabela fica só com as linhas daquele tipo e daquele cliente. Na Rede, \"consentimentos?…\" com &tipo= e depois com &clienteId=. Sem resultado: \"Nenhum consentimento com estes filtros\" e o botão \"Limpar filtros\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Com os filtros ligados, \"Exportar CSV\". Abra o arquivo no Bloco de Notas e depois no Excel",
+      "ve": "Baixa \"consentimentos_AAAA-MM-DD_AAAA-MM-DD.csv\" (o início e o fim do período). No Bloco de Notas, a primeira linha é \"data;tipo;item;cliente_id;cliente;responsavel_anterior;paciente;canal;versao;concedido;estado;encerrado_em;encerrado_por;quem\", tudo separado por ponto e vírgula, com os acentos dos nomes certos. No Excel, as 14 colunas ficam cada uma na sua, com os acentos certos e só as linhas do filtro, inclusive as que a tela ainda não tinha carregado."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Limpar filtros\". Em \"Período\", escolha no calendário de 01/12/2025 até hoje",
+      "ve": "A tela recusa com \"O período do relatório é inválido. Use datas em ordem e no máximo 366 dias.\", o período fica marcado em vermelho, aparece \"Voltar aos últimos 90 dias\" e \"Exportar CSV\" fica apagado. \"Voltar aos últimos 90 dias\" traz a tabela de volta."
+    },
+    {
+      "lado": "P",
+      "faz": "Enfermagem, em uma janela anônima: abra /lgpd/consentimentos",
+      "ve": "No lugar da tabela, o cadeado \"Só o dono e a gestão abrem a LGPD\", com \"Os consentimentos e os pedidos de dados do titular são de quem responde pela clínica. Peça ao dono, se precisar.\", e sem \"Exportar CSV\". Na Rede, nenhum \"consentimentos?…\"."
+    }
+  ],
+  "eBug": [
+    "O CSV abre com os acentos trocados (por exemplo, VinÃ­cius no lugar de Vinícius) ou com tudo em uma coluna só no Excel.",
+    "O CSV traz linhas fora do filtro ou do período da tela.",
+    "A Enfermagem vê a tabela ou consegue exportar.",
+    "\"Ver mais\" repete linhas ou volta ao começo da tabela."
+  ],
+  "naoEBug": [
+    "A LGPD não está no menu: abre só pelo endereço e pelas abas.",
+    "No CSV, tipo, situação e concedido vêm em código (TERMO_CLINICO, VIGENTE, true ou false) e a data vem completa, com o fuso: o arquivo é para quem cruza os dados.",
+    "Uma célula que começa com =, +, - ou @ ganha um apóstrofo na frente: é a proteção contra fórmula no Excel.",
+    "O período é escolhido só no calendário, sem digitar, e não passa de hoje."
+  ],
+  "conhecido": [
+    "A LGPD ainda não tem lugar no menu: o catálogo do menu da API não tem uma chave para ela, então a tela abre só pelo endereço.",
+    "A portal-demo não tem linhas \"Anonimizado\" nem \"Responsável anterior\": esses dois casos não dá para ver aqui.",
+    "Acima de 10.000 linhas, o CSV é recusado com \"O relatório tem linhas demais para um arquivo só. Diminua o período ou filtre por tipo.\", mas a casa de teste não chega a tanto."
+  ],
+  "soNoCelular": [],
+  "obs": "Sem período escolhido, o arquivo leva no nome o período que a tela mostra (os últimos 90 dias)."
+}

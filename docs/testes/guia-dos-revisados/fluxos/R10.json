@@ -1,0 +1,71 @@
+{
+  "id": "R10",
+  "card": "PJ-GGY682",
+  "titulo": "Hotel no app: hóspede novo cadastrado dentro da reserva",
+  "sub": "Na nova reserva do app do parceiro, o passo do animal ganha \"Cadastrar novo\": o pet e o responsável vão junto com a reserva, em uma chamada só, e nada fica cadastrado se a reserva não for criada. O telefone (ou o CPF) de um cliente que já é da casa vira uma pergunta antes de criar um cadastro repetido. Antes, a casa só com o Hotel não tinha onde cadastrar o hóspede no app.",
+  "onde": "app do parceiro no celular, com o app de testes do develop",
+  "contas": "App (perfil do parceiro): portal-demo · Portal: portal-demo",
+  "antes": "O teste cria de verdade, na Clínica e Hotel Demo, três pets e dois responsáveis novos, com três reservas pendentes no app e uma no portal. Para achar tudo depois, comece cada nome por QA Guia: pets QA Guia Pipoca, QA Guia Biscoito, QA Guia Farofa e QA Guia Nada; responsáveis QA Guia Ana, QA Guia Outra Pessoa e QA Guia Sem Reserva (o QA Guia Nada e o QA Guia Sem Reserva não podem ficar no cadastro). Telefones que ninguém da casa usa: (11) 91612-1612 para a QA Guia Ana e (11) 91612-1699 para o QA Guia Sem Reserva; telefone de enchimento, como 99999-9999, não dispara o aviso de repetido. Datas: a semana que vem, todas iguais, com 4 acomodações livres para cachorro de porte médio (se faltar, use outras datas nos passos 7 e 8: só os passos 2, 4 e 5 precisam das mesmas). No app, Menu › \"Dados simulados no hotel\" desligado: ligado, a reserva com hóspede novo fica só no aparelho e não chega à API. No fim, cancele as quatro reservas de teste (no app: na reserva, \"Mais ações\" › \"Cancelar reserva\"); os cadastros QA Guia ficam na casa.",
+  "passos": [
+    {
+      "lado": "A",
+      "faz": "Perfil do parceiro › \"Hotel\" › \"Acesso rápido\" › \"Reservas\" › \"Reservas\" › o + no alto (\"Nova reserva\") › passo \"Animal\" › \"Cadastrar novo\" › \"Nome do pet\": QA Guia Pipoca; \"Espécie\": \"Cachorro\"; sem porte › \"Continuar\"",
+      "ve": "Embaixo da busca, \"Cadastrar novo\" com \"O pet e o responsável entram no cadastro da casa junto com a reserva.\" No cadastro, o subtítulo vira \"Os dados do hóspede novo\" e aparece \"Procurar um hóspede já cadastrado\". Sem o porte, \"Continuar\" não anda e o campo diz \"Escolha o porte. É por ele que o hotel escolhe a acomodação.\""
+    },
+    {
+      "lado": "A",
+      "faz": "\"Porte\": \"Médio\" › \"Continuar\" › passo \"Responsável\": \"Cliente novo\" › \"Nome do responsável\": QA Guia Ana; \"Telefone\": (11) 91612-1612 › \"Continuar\" › passo \"Período\": toque na entrada e na saída › em \"Acomodação\", uma livre › \"Continuar\" › passo \"Serviços\": \"Continuar\"",
+      "ve": "Em \"Acomodação\", quantas servem (\"N acomodações servem\") e as que não servem riscadas, com o motivo. Em \"Conferir\": \"QA Guia Pipoca\", \"Cachorro · Médio\", \"Responsável: QA Guia Ana (cliente novo)\" e \"O cadastro é feito junto com a reserva: se a reserva não for criada, nada fica cadastrado.\"; embaixo, o \"Orçamento\" com as diárias, \"Total\" e \"Sinal\", antes de criar."
+    },
+    {
+      "lado": "A",
+      "faz": "\"Criar reserva\" › na reserva que abre, \"Abrir a ficha\"",
+      "ve": "O aviso \"Reserva de QA Guia Pipoca criada.\" com \"Ela confirma quando o pagamento cobrir o sinal.\" A reserva abre com \"Pendente, à espera do sinal\", \"Criada há menos de uma hora.\" e a linha \"QA Guia Pipoca e QA Guia Ana entraram no cadastro da casa\", com \"O resto do cadastro, como o endereço, se completa na ficha.\" \"Abrir a ficha\" abre a ficha da QA Guia Pipoca."
+    },
+    {
+      "lado": "A",
+      "faz": "Volte a \"Reservas\" › + › \"Cadastrar novo\": QA Guia Nada, \"Cachorro\", \"Médio\" › \"Cliente novo\": QA Guia Sem Reserva, (11) 91612-1699 › \"Período\": as mesmas datas do passo 2 › em \"Acomodação\", outra livre (anote qual) › \"Continuar\" até \"Conferir\" e pare ali, sem tocar em \"Criar reserva\"",
+      "ve": "A acomodação da QA Guia Pipoca aparece riscada, com \"ocupada\", e não deixa tocar. A conferência mostra a acomodação anotada e o orçamento."
+    },
+    {
+      "lado": "P",
+      "faz": "Com o app parado na conferência: Hotel › Reservas › \"Nova reserva\" › \"Hóspede\": um cachorro de porte médio já cadastrado › as mesmas datas › a acomodação anotada no passo 4 › \"Criar reserva\"",
+      "ve": "A reserva nasce no portal e ocupa essa acomodação nessas datas."
+    },
+    {
+      "lado": "A",
+      "faz": "No app, sem sair da conferência e sem puxar para atualizar: \"Criar reserva\". Depois, para conferir que nada ficou: \"Alterar\" (ao lado de \"Animal\") › \"Continuar\" › \"Cliente da casa\" › procure QA Guia; volte um passo › \"Procurar um hóspede já cadastrado\" › procure QA Guia",
+      "ve": "A reserva não é criada: aviso \"Não foi possível criar a reserva\" e, perto do botão, \"Esta acomodação já está reservada nesse período, contando a higienização. Escolha outro horário ou outra acomodação.\"; a conferência passa a pedir \"Escolha a acomodação\". Na busca de clientes, só a QA Guia Ana; na de animais, só a QA Guia Pipoca: QA Guia Sem Reserva e QA Guia Nada não foram cadastrados."
+    },
+    {
+      "lado": "A",
+      "faz": "Saia dessa reserva › + › \"Cadastrar novo\": QA Guia Biscoito, \"Cachorro\", \"Médio\" › \"Cliente novo\": QA Guia Outra Pessoa, (11) 91612-1612 (o telefone da QA Guia Ana) › outra acomodação livre › \"Continuar\" até \"Conferir\" › \"Criar reserva\" › \"Usar este cadastro\"",
+      "ve": "No lugar de \"Criar reserva\", \"Já existe QA Guia Ana (•••• 1612) na casa.\" com \"Usar este cadastro\" e \"É outra pessoa\", o telefone só com o final. Depois de \"Usar este cadastro\": \"Reserva de QA Guia Biscoito criada.\" e, na reserva, \"QA Guia Biscoito entrou no cadastro da casa\" (só o pet), com a QA Guia Ana como responsável."
+    },
+    {
+      "lado": "A",
+      "faz": "+ › \"Cadastrar novo\": QA Guia Farofa, \"Cachorro\", \"Médio\" › \"Cliente novo\": QA Guia Outra Pessoa, (11) 91612-1612 › outra acomodação livre › \"Conferir\" › \"Criar reserva\" › \"É outra pessoa\"",
+      "ve": "A mesma pergunta; depois de \"É outra pessoa\": \"Reserva de QA Guia Farofa criada.\" e, na reserva, \"QA Guia Farofa e QA Guia Outra Pessoa entraram no cadastro da casa\": um segundo cliente com o mesmo telefone da QA Guia Ana."
+    }
+  ],
+  "eBug": [
+    "sobra cliente ou animal depois de uma reserva recusada;",
+    "o aviso de duplicado mostra o telefone inteiro."
+  ],
+  "naoEBug": [
+    "A reserva com hóspede novo nasce pendente e confirma quando o pagamento registrado cobre o sinal.",
+    "O cadastro feito pela reserva não liga o app do responsável nem manda aviso a ele: o convite para o app é o de sempre, pela ficha.",
+    "Com o CPF repetido, e não o telefone, a pergunta só oferece \"Usar este cadastro\": o CPF é único na casa.",
+    "A acomodação ocupada aparece riscada e não se escolhe; a recusa da API só aparece quando outra reserva entra no meio, como no passo 5.",
+    "O hóspede novo não leva acompanhante."
+  ],
+  "conhecido": [
+    "A lista de espera continua só com animal já cadastrado: o hóspede novo não entra nela."
+  ],
+  "soNoCelular": [
+    "O teclado não cobre os campos do cadastro (nome, telefone) nem o rodapé com \"Criar reserva\" e a pergunta do telefone repetido.",
+    "A vibração ao tocar \"Continuar\" sem o porte, ao receber a pergunta e ao criar a reserva.",
+    "O calendário do período com o dedo."
+  ],
+  "obs": "Em 14/12 os 6 passos do card e a regra do CPF passaram no navegador (app-web) contra a API de dev; falta ver no aparelho, Android e iOS."
+}

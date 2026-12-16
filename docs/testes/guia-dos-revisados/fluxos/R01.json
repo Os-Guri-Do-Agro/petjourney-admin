@@ -1,0 +1,70 @@
+{
+  "id": "R01",
+  "card": "PJ-CDAZ5T",
+  "titulo": "Termos do parceiro e verificação para aparecer ao público",
+  "sub": "Desde 10/12 o estabelecimento se cadastra e já opera, sem esperar a PetJourney. O portal passou a pedir o aceite dos termos do parceiro em uma faixa no alto de toda tela (só o dono aceita) e a dizer que a identidade do dono verificada é o que libera a página pública e os convites de clientes para o app; o resto do portal não trava.",
+  "onde": "portal-dev (0.14.0, já no ar)",
+  "contas": "Portal: portal-demo · Portal (equipe): qa-vacina-enfermagem · Portal (dono novo): a conta criada antes de começar",
+  "antes": "Crie o dono novo, que serve também para os testes R02 e R03: o cadastro pelo portal não manda o aceite dos termos e a conta nasce sem a identidade verificada. Use um e-mail seu que receba mensagens, com um sufixo (por exemplo, seunome+dono1@gmail.com). Na entrada do portal-dev: \"Criar conta\" › \"Nome completo\" e \"E-mail\" › \"Continuar\" › \"Senha\" e \"Confirmar senha\" (Teste@123) › marque \"Li e aceito os termos de uso e a política de privacidade da PetJourney.\" › \"Criar conta\". O aviso \"Conta criada\" leva a Configurações, aba \"Empresa\", em \"Cadastre sua empresa parceira\": \"Nome da empresa\" (por exemplo, Clínica Teste do Guia), \"Categoria\" \"Clínica veterinária\", \"CNPJ\" válido tirado de um gerador de CNPJ de testes e \"Telefone comercial\" qualquer; na aba \"Programas\", marque o \"Programa de Afiliados\" (o cartão passa a dizer \"Vai no cadastro\") › \"Enviar cadastro\". A aba \"Empresa\" passa a mostrar \"Empresa credenciada\" e o menu ganha o espaço \"Clínica\". Os passos 1 a 3 pedem que os termos da Clínica e Hotel Demo ainda estejam sem aceite: se a faixa não aparecer para a portal-demo, alguém já aceitou; faça então só os passos 4 a 8, e o \"Aceitar\" com o dono novo.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Equipe: entre com a qa-vacina-enfermagem na Clínica e Hotel Demo › Clínica › Agenda",
+      "ve": "No alto do conteúdo, a faixa com o ícone de pergaminho, \"O dono da empresa precisa aceitar os termos do parceiro.\" e o link \"Ler os termos\", sem o botão \"Aceitar\" e sem X para fechar. A Agenda funciona como sempre."
+    },
+    {
+      "lado": "P",
+      "faz": "Dona: em outra janela, entre com a portal-demo › na faixa do alto, \"Ler os termos\"",
+      "ve": "Para a dona, a faixa diz \"Leia e aceite os termos do parceiro.\", com \"Ler os termos\" e \"Aceitar\". O link abre petjourney.health/termos-do-parceiro em outra aba (hoje a página dá 404: veja o quadro Já se sabe)."
+    },
+    {
+      "lado": "P",
+      "faz": "Dona: \"Aceitar\"; depois recarregue a página (F5). Na janela da qa-vacina-enfermagem, recarregue também",
+      "ve": "A faixa some sem recarregar e não volta com o F5. Na janela da equipe, ela some depois de recarregar: o aceite vale para a empresa toda."
+    },
+    {
+      "lado": "P",
+      "faz": "Dono novo: entre com a conta criada antes de começar › Clínica › Pacientes; depois Portal › Estabelecimento › aba \"Página pública\"",
+      "ve": "A faixa \"Leia e aceite os termos do parceiro.\" com \"Aceitar\" (não aceite ainda). Pacientes abre com \"Cadastrar paciente\". Em \"Página pública\": \"A página ainda não foi publicada\", \"Ela vai ao ar quando tudo abaixo estiver pronto.\" e \"Identidade do dono verificada\" \"(falta)\", com a dica \"Libera a página pública e os convites de clientes para o app.\" e o botão \"Verificar identidade\". \"Cadastro aprovado pela PetJourney\" não aparece. \"Publicar página\" fica desabilitado, com a dica \"Antes de publicar, preencha o que a página pública lista como faltando.\", e o \"Endereço da página\" diz \"O endereço da página fica disponível depois que a identidade do dono for verificada.\" Os outros itens (\"Nome público\", \"Fuso horário\", \"Um telefone de contato\") podem estar com \"(falta)\": não precisa preencher."
+    },
+    {
+      "lado": "P",
+      "faz": "Dono novo: Clínica › Pacientes › \"Cadastrar paciente\": em \"Responsável\", um cliente novo; em \"Pet\", um pet de qualquer espécie › \"Cadastrar paciente\"",
+      "ve": "O paciente é cadastrado normalmente. No lugar de \"Convidar para o app agora?\", aparece \"Falta verificar a identidade do dono\", com \"Para ligar clientes ao app, a identidade do dono da empresa precisa estar verificada. O resto da ficha funciona normalmente.\" e o botão \"Verificar identidade\". O botão de sair é \"Fechar\", e não \"Agora não\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Dono novo: \"Fechar\" › abra a ficha do pet › caixa \"No app do responsável\" › \"Convidar para o app\"",
+      "ve": "A caixa diz \"Este paciente ainda não está ligado ao app. Ligado, o responsável acompanha o que a clínica registra.\" A gaveta \"Convidar para o app\" abre com o mesmo aviso \"Falta verificar a identidade do dono\", sem código nem link de convite."
+    },
+    {
+      "lado": "P",
+      "faz": "Dono novo: \"Verificar identidade\" no aviso da gaveta",
+      "ve": "Abre Configurações, aba \"Perfil\", com a gaveta \"Verificação de identidade\" aberta (\"Nome completo, como no documento\", \"CPF\", \"Documento com foto\", \"Selfie segurando o documento\"). Feche sem enviar: o envio é o começo do R02."
+    },
+    {
+      "lado": "P",
+      "faz": "Dono novo: Configurações › aba \"Empresa\" › em \"Editar cadastro\", \"Categoria\": acrescente \"Hotel e creche\" › \"Salvar alterações\"; por fim, \"Aceitar\" na faixa dos termos",
+      "ve": "Aviso \"Cadastro atualizado\" com \"As alterações da empresa foram registradas.\" O espaço \"Hotel\" aparece no menu (se não aparecer, recarregue a página), sem pedido à PetJourney. Depois do \"Aceitar\", a faixa some."
+    }
+  ],
+  "eBug": [
+    "Sem a identidade do dono verificada, o portal trava pacientes, agenda ou atendimento: só a página pública e o convite para o app esperam a verificação.",
+    "Quem é da equipe sem ser dono vê o botão \"Aceitar\" ou consegue aceitar os termos.",
+    "Depois do \"Aceitar\", a faixa volta ao recarregar, ou continua para outra pessoa da mesma empresa.",
+    "Para quem acabou de se cadastrar, o Estabelecimento ainda lista \"Cadastro aprovado pela PetJourney\" como faltando."
+  ],
+  "naoEBug": [
+    "A faixa dos termos não tem X: some só quando um dono aceita, e o aceite vale para a empresa toda.",
+    "\"Publicar página\" fica desabilitado até a identidade do dono ser verificada, e o endereço da página só fica disponível depois dela.",
+    "O Hotel liga sozinho pela categoria \"Hotel e creche\"; a ONG continua passando pelo suporte.",
+    "No pé do menu pode aparecer \"Confirme sua identidade\" ou \"Falta pouco para emitir receitas\": é o pedido de antes para assinar receitas e prontuários, e não trava o resto."
+  ],
+  "conhecido": [
+    "\"Ler os termos\" abre petjourney.health/termos-do-parceiro, que hoje dá 404: a página dos termos ainda não foi publicada.",
+    "A mesma conta cadastra até 3 empresas, e a mesma rede de internet até 5 por dia; passou disso, o cadastro espera a equipe PetJourney.",
+    "A API de dev leva de 2 a 5 segundos por gravação: espere o aviso antes do passo seguinte."
+  ],
+  "soNoCelular": [],
+  "obs": "Alguns textos do cadastro da empresa ainda falam da análise de antes, embora o estabelecimento já nasça aprovado: \"O cadastro nasce em análise e a equipe PetJourney avalia.\", o resumo \"Vai para análise:\", a frase dos programas \"Marque agora e a equipe PetJourney decide tudo de uma vez, junto com o credenciamento.\" e o aviso depois de \"Enviar cadastro\" (\"Cadastro enviado\", com a promessa de resultado por e-mail)."
+}

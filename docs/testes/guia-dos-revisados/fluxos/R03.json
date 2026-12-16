@@ -1,0 +1,70 @@
+{
+  "id": "R03",
+  "card": "PJ-9GVQI3",
+  "titulo": "Revisão dos parceiros que entraram sozinhos",
+  "sub": "Como o estabelecimento se cadastra e já opera, o CMS ganhou a Revisão de parceiros: quem entrou sozinho, do mais novo para o mais antigo, com o CNPJ na Receita ao lado, para conferir depois e suspender se algo estiver errado. Suspenso, o parceiro fica só para consulta no portal; reativado, volta a operar sem perder a marca de que entrou sozinho.",
+  "onde": "CMS de desenvolvimento, depois da subida do develop do CMS (antes, no CMS local); o lado do portal no portal-dev (0.14.0)",
+  "contas": "CMS: a sua conta de admin · Portal (dono novo): a conta criada no R01",
+  "antes": "Depende do R01 (o dono novo) e, de preferência, do R02 (o afiliado dele já aprovado). Deixe o portal aberto com o dono novo em Clínica › Pacientes. O passo 7 cria um parceiro de teste no CMS: use um nome que deixe claro que é teste (por exemplo, Pet shop teste do guia).",
+  "passos": [
+    {
+      "lado": "C",
+      "faz": "Parceiros › Revisão de parceiros",
+      "ve": "O título \"Revisão de parceiros\", com \"Ninguém espera aprovação: o estabelecimento se cadastra e já opera. Confira quem entrou, compare o nome com a razão social da Receita e suspenda se algo estiver errado.\" Os filtros vêm em \"Entrou sozinho\" e \"Qualquer situação\"; a lista \"Entraram sozinhos\" diz o total e \"mais novos primeiro.\" O dono novo está no topo: em \"Parceiro\", o nome e \"CNPJ:\" com o número; em \"CNPJ na Receita\", a situação (por exemplo, \"Receita: não consultado\"); em \"Categoria\", as categorias; em \"Situação\", \"Aprovado\"; em \"Credenciamento\", \"Entrou sozinho\" com a data e a hora do cadastro."
+    },
+    {
+      "lado": "C",
+      "faz": "Na linha do dono novo, a engrenagem em \"Ações\"",
+      "ve": "O menu tem \"Detalhes\", \"Suspender\" (com \"Os módulos ficam só para consulta no portal. Pede motivo.\") e \"Disputa de CNPJ\". Não tem \"Rejeitar\" nem \"Aprovar\": quem entrou sozinho já está aprovado."
+    },
+    {
+      "lado": "C",
+      "faz": "\"Suspender\" › \"Motivo da decisão\": Suspensão de teste do guia, para conferir o portal › \"Confirmar\"",
+      "ve": "A janela \"Suspender parceiro\" diz \"No portal, os módulos ficam só para consulta até reativar. O motivo vai por e-mail para o prestador e aparece no app dele.\" e \"Mínimo de 3 caracteres. Capriche no texto: o prestador vai ler.\" Depois, o aviso \"Parceiro suspenso\" com o nome e \"no portal, os módulos ficam só para consulta até reativar.\"; na linha, \"Situação\" vira \"Suspenso\", com o motivo embaixo, e \"Credenciamento\" continua \"Entrou sozinho\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Dono novo: recarregue Clínica › Pacientes; depois menu da conta › \"Configurações\" › aba \"Empresa\"",
+      "ve": "Embaixo do título de Pacientes, \"O cadastro da empresa não está liberado: dá para consultar o que já foi registrado, mas não criar nem alterar.\", e o botão \"Cadastrar paciente\" some; o paciente do R01 continua na lista. Na aba \"Empresa\", \"Cadastro suspenso\", \"A operação está travada. Somente o suporte PetJourney pode reativar.\" e \"Motivo informado\" com o motivo do passo 3."
+    },
+    {
+      "lado": "C",
+      "faz": "Na linha do dono novo, a engrenagem › \"Reativar\" (com \"O parceiro volta a operar.\")",
+      "ve": "Aviso \"Parceiro reativado\" com o nome e \"voltou a operar.\" \"Situação\" volta a \"Aprovado\", sem o motivo, e \"Credenciamento\" continua \"Entrou sozinho\", com a mesma data: reativar não transforma o cadastro em \"Por uma pessoa\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Dono novo: recarregue Clínica › Pacientes; depois Configurações › aba \"Empresa\"",
+      "ve": "A frase de só consulta some e \"Cadastrar paciente\" volta. A aba \"Empresa\" volta a mostrar \"Empresa credenciada\"."
+    },
+    {
+      "lado": "C",
+      "faz": "Parceiros › Parceiros › \"Novo parceiro\": \"Nome do parceiro\" Pet shop teste do guia; em \"Categorias\", só \"Pet shop\"; sem CNPJ e sem o ID do dono › \"Criar parceiro\"; depois Parceiros › Revisão de parceiros › filtro \"Por uma pessoa\"",
+      "ve": "Antes de criar, a caixa \"Nasce aprovado\" avisa que o parceiro criado ali já sai aprovado por você. Aviso \"Parceiro criado com sucesso!\" com \"Nasceu aprovado por você, sem passar por fila.\" Na revisão, a lista \"Credenciados por uma pessoa\" traz o parceiro novo no topo, com \"Por\" e o seu nome em \"Credenciamento\"; no filtro \"Entrou sozinho\", ele não aparece."
+    },
+    {
+      "lado": "C",
+      "faz": "Filtros \"Todos os parceiros\" e \"Pendentes (fila antiga)\"",
+      "ve": "Se houver cadastro da fila antiga, a coluna \"Credenciamento\" diz \"Esperando decisão\" com \"Cadastro em\" e a data, e a engrenagem tem \"Aprovar\" (com \"Libera o cadastro pendente da fila antiga.\") e \"Rejeitar\". Sem nenhum, aparece \"Nenhum parceiro encontrado\" com \"Não há parceiros para os filtros escolhidos.\""
+    }
+  ],
+  "eBug": [
+    "Quem entrou sozinho não aparece na revisão, ou aparece fora da ordem do mais novo para o mais antigo.",
+    "Com o parceiro suspenso, o portal ainda deixa cadastrar paciente ou alterar o que já existe.",
+    "Reativar não devolve a escrita no portal, ou muda o credenciamento para \"Por uma pessoa\".",
+    "O parceiro criado no CMS aparece em \"Entrou sozinho\"."
+  ],
+  "naoEBug": [
+    "O suspenso continua lendo tudo o que já registrou: a suspensão fecha só a escrita.",
+    "O portal só percebe a suspensão e a reativação depois de recarregar a tela.",
+    "\"Rejeitar\" existe só para o cadastro pendente da fila antiga; quem entrou sozinho se resolve com \"Suspender\" ou \"Disputa de CNPJ\".",
+    "O parceiro criado no CMS sem o ID do dono não tem quem entre no portal: o dono é convidado depois."
+  ],
+  "conhecido": [
+    "A lista da revisão não traz a data da conferência do CNPJ à mão: o dono novo, aprovado com o CNPJ conferido à mão no R02, pode aparecer como \"Receita: não consultado\" ou \"Receita: a consulta falhou\". Em \"Detalhes\", a situação certa aparece.",
+    "Um cadastro pendente da fila antiga, parado, aparece também no filtro \"Por uma pessoa\".",
+    "A API de dev leva de 2 a 5 segundos por gravação: espere o aviso antes do passo seguinte."
+  ],
+  "soNoCelular": [],
+  "obs": "A \"Disputa de CNPJ\" ficou fora do teste porque limpa o CNPJ do dono novo e o suspende. O e-mail da suspensão vai para o e-mail do dono novo, se o ambiente de dev estiver mandando e-mails."
+}

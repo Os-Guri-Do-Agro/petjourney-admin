@@ -1,0 +1,61 @@
+{
+  "id": "R07",
+  "card": "PJ-V8KZN0",
+  "titulo": "Laudo do atendimento: foto JPEG de até 30 MB, o resto com 20 MB",
+  "sub": "A gaveta de anexar laudo não conferia nada antes de mandar. Agora confere cada arquivo pelo tipo (foto JPEG até 30 MB, que a API reduz; PDF, PNG e WebP até 20 MB) e o envio inteiro (40 MB somados); o que não cabe fica fora da lista, com o nome do arquivo e o teto que ele passou.",
+  "onde": "portal-dev (0.14.0, já no ar)",
+  "contas": "Portal: portal-demo",
+  "antes": "Um atendimento não anulado da Clínica e Hotel Demo (por exemplo, um da Fubá, em Clínica › Prontuários › aba \"Atendimentos\"). Arquivos do R04 (em D:\\PROJETOS\\arquivos-de-teste-dezembro): foto-25mb.jpg (o teto antigo daqui era 20 MB, por isso a foto precisa passar de 20 MB), grande-31mb.jpg e grande-25mb.pdf; mais dois, também prontos na mesma pasta: copia-25mb.jpg (cópia da foto-25mb.jpg) e grande-25mb.png (a mesma foto com a extensão .png). Os renomeados não chegam à API: a tela recusa pelo tamanho antes de mandar. Tetos desta tela: foto JPEG até 30 MB; PDF, PNG e WebP até 20 MB; até 4 arquivos e 40 MB somados por envio. O teste anexa um laudo, que o último passo remove.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Clínica › Prontuários › aba \"Atendimentos\" › o atendimento › seção \"Receita e documentos\" › cartão \"Laudos recebidos\" › \"Anexar laudo\"",
+      "ve": "A gaveta \"Anexar laudo\" com \"Arquivos\", \"Escolher arquivos\" e a dica \"PDF, PNG ou WebP até 20 MB e foto JPEG até 30 MB; até 4 por envio e 40 MB somados. Foto do iPhone (HEIC): converta para JPEG antes.\""
+    },
+    {
+      "lado": "P",
+      "faz": "\"Escolher arquivos\" › grande-31mb.jpg",
+      "ve": "\"grande-31mb.jpg passa de 30 MB. Escolha um arquivo menor.\" e o arquivo não entra na lista. A aba Rede não mostra envio."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Escolher arquivos\" › grande-25mb.png e grande-25mb.pdf, os dois de uma vez",
+      "ve": "Duas frases: \"grande-25mb.png passa de 20 MB. Escolha um menor ou a foto em JPEG, que vai até 30 MB.\" e \"grande-25mb.pdf passa de 20 MB. Escolha um arquivo menor.\"; nenhum dos dois entra na lista, e a frase do passo anterior sai."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Escolher arquivos\" › foto-25mb.jpg; depois \"Escolher arquivos\" › copia-25mb.jpg",
+      "ve": "A foto-25mb.jpg entra na lista, com o X para tirar. A cópia fica de fora: \"copia-25mb.jpg ficou de fora: o envio vai até 40 MB somados. Anexe este arquivo em outro envio.\""
+    },
+    {
+      "lado": "P",
+      "faz": "\"Exame\": Hemograma (guia 30 MB); \"Data do resultado\": hoje › \"Anexar\"",
+      "ve": "O botão fica carregando enquanto a foto sobe. Depois, o aviso \"Laudo anexado.\", a gaveta fecha e a lista mostra \"Hemograma (guia 30 MB)\" com \"Resultado de (hoje) · Imagem · só na clínica\" e \"Baixar\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Na linha do laudo, \"Baixar\"",
+      "ve": "A foto abre em outra aba, já reduzida pela API (bem menor que os 25 MB enviados)."
+    },
+    {
+      "lado": "P",
+      "faz": "Na linha do laudo, a lixeira › \"Motivo\": Teste do guia de 30 MB › \"Remover laudo\"",
+      "ve": "A gaveta \"Remover laudo\" explica \"O laudo de Hemograma (guia 30 MB) sai do atendimento e do app. O arquivo continua guardado no registro.\" Depois, a linha fica com \"removido\" e sem botões; o laudo nunca foi ao app."
+    }
+  ],
+  "eBug": [
+    "a foto JPEG de 25 MB é recusada pela tela;",
+    "o texto do limite ainda fala no teto antigo (20 MB) para a foto JPEG."
+  ],
+  "naoEBug": [
+    "PDF, PNG e WebP seguem com 20 MB: a API guarda esses como chegaram; só a foto JPEG ela reduz (a 4.096 px no lado maior).",
+    "O teto de 40 MB é do envio inteiro: a cópia de 25 MB cabe em outro envio.",
+    "O laudo anexado fica \"só na clínica\" até ir ao responsável, com o resumo do atendimento ou em \"Liberar ao responsável\".",
+    "O teto conta 1 MB como 1.024 KB, como o Explorador de Arquivos do Windows."
+  ],
+  "conhecido": [
+    "Na API de dev, a foto de 20 a 30 MB leva cerca de 1 minuto para subir."
+  ],
+  "soNoCelular": [],
+  "obs": "Achado na leitura do código: escolher de uma vez mais arquivos do que cabem (5 ou mais) deixa os excedentes de fora sem frase nenhuma, e um HEIC escolhido com \"Todos os arquivos\" mostra a frase do PrimeVue em inglês, \"Invalid file type\"."
+}

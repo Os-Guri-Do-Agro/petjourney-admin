@@ -1,0 +1,73 @@
+{
+  "id": "R12",
+  "card": "PJ-1DOHZZ",
+  "titulo": "O menu vem da conta e cada pessoa arruma o seu",
+  "sub": "O menu lateral passa a vir da API, e cada pessoa esconde, fixa no topo e muda a ordem das telas na gaveta \"Personalizar menu\". A escolha fica na conta: vale em outro navegador, junto com o formato do menu e o espaço onde o portal abre.",
+  "onde": "portal-dev depois da subida da 0.15.0 (antes, no portal local)",
+  "contas": "Portal: portal-demo, no Chrome e no Edge",
+  "antes": "Este teste muda o menu de verdade da portal-demo; o último passo o devolve ao padrão. Antes de começar, anote o formato do menu de agora (menu da conta › \"Formato do menu\") e deixe em \"Seções\". No Chrome, entre com a portal-demo, abra a aba Rede (F12 › Rede), deixe o filtro em \"Fetch/XHR\" e escreva portal/menu no campo de filtro para ver só os pedidos do menu. O Edge entra no passo 6.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Clique no seu nome no pé da barra (embaixo dele, \"Conta parceiro\") › \"Personalizar menu\"",
+      "ve": "Abre a gaveta \"Personalizar menu\" com a dica \"Esconda o que você não usa, fixe no topo o que você abre toda hora e arraste pela alça para mudar a ordem. Vale para você neste estabelecimento, no portal e no app.\", o campo \"Abrir o portal em\", o grupo \"No topo do menu\" e as telas de cada espaço (Clínica, Hotel, Financeiro, Portal), cada uma com a alça, o alfinete e o olho. Na Rede, um GET \"menu?superficie=PORTAL&parceiroId=…\"."
+    },
+    {
+      "lado": "P",
+      "faz": "No grupo Clínica, clique no olho de \"Pacientes\" (dica \"Esconder Pacientes do menu\") e no alfinete de \"Agenda\" (dica \"Fixar Agenda no topo\")",
+      "ve": "\"Pacientes\" fica com \"Escondida do menu\" e \"Agenda\" entra em \"No topo do menu\" (com \"1 de 8\", se nada estava fixado). A barra muda na hora: \"Pacientes\" some e \"Agenda\" sai da seção dela e vai para o grupo \"Fixados\", no alto da barra. O pé da gaveta mostra \"Salvando…\" e depois \"Salvo na sua conta\"; na Rede, um PUT \"preferencias?superficie=PORTAL&parceiroId=…\" com 200 (cliques rápidos vão no mesmo PUT)."
+    },
+    {
+      "lado": "P",
+      "faz": "Pela alça de \"Vacinas\" (dica \"Arraste para mudar a ordem, ou use as setas do teclado\"), arraste \"Vacinas\" para cima de \"Prontuários\". Em \"Abrir o portal em\", escolha \"Clínica\". \"Pronto\". Vá ao Início e aperte F5",
+      "ve": "Na barra, \"Vacinas\" passa a vir antes de \"Prontuários\". Depois do F5, o portal não fica no Início: abre direto na Clínica, na primeira tela dela no seu menu (\"Hoje\")."
+    },
+    {
+      "lado": "P",
+      "faz": "Abra de novo \"Personalizar menu\". No grupo Hotel, esconda \"Hoje\" (ele precisa estar com número na barra: as tarefas atrasadas da rotina; sem número, pule este passo). \"Pronto\"",
+      "ve": "\"Hoje\" do Hotel sai da seção, mas não some: vai para o grupo \"Precisa de atenção\", no alto da barra, acima de \"Fixados\", com o número dele."
+    },
+    {
+      "lado": "P",
+      "faz": "No menu da conta, em \"Formato do menu\", escolha \"No alto\"",
+      "ve": "A barra lateral some e cada espaço vira um menu no alto. Antes dos espaços aparece o botão \"Fixados\" (alfinete); ele abre um painel com \"Precisa de atenção\" (o \"Hoje\" do Hotel) e \"Fixados\" (a \"Agenda\"). Na Rede, um PUT \"preferencias?…\" logo depois da troca, que leva só o formato e não muda o resto do menu. Daqui em diante, o menu da conta abre pelo avatar no canto."
+    },
+    {
+      "lado": "P",
+      "faz": "No Edge, entre com a portal-demo. Olhe o menu; depois vá ao Início e aperte F5",
+      "ve": "Logo depois de carregar, o Edge mostra o mesmo menu do Chrome: formato \"No alto\", \"Agenda\" em \"Fixados\", \"Hoje\" do Hotel em \"Precisa de atenção\", sem \"Pacientes\" e com \"Vacinas\" antes de \"Prontuários\". A primeira entrada fica no Início; depois do F5, o portal abre na Clínica, em \"Hoje\"."
+    },
+    {
+      "lado": "P",
+      "faz": "No Chrome, abra o portal em uma segunda aba. Abra \"Personalizar menu\" nas duas. Na segunda aba, fixe \"Vacinas\" e espere \"Salvo na sua conta\". Volte à primeira aba, sem recarregar, e fixe \"Relatórios\" da Clínica",
+      "ve": "A primeira aba recusa com \"O seu menu foi alterado em outro aparelho enquanto você editava. Recarregue para ver a versão atual.\" e \"O menu abaixo já é o de agora: confira e arrume de novo, se precisar.\", e a gaveta passa a mostrar o menu salvo na segunda aba (\"Vacinas\" fixada, \"Relatórios\" não). Na Rede, o PUT volta 409 e logo depois sai um GET \"menu?…\". Nada do que a segunda aba salvou se perde."
+    },
+    {
+      "lado": "P",
+      "faz": "Feche a segunda aba e o Edge. Na gaveta, \"Restaurar o padrão\" › \"Restaurar o padrão\". Depois, no menu da conta (avatar no canto), volte o \"Formato do menu\" ao que você anotou antes de começar",
+      "ve": "A confirmação \"Restaurar o padrão?\" diz \"O que você escondeu, fixou e mudou de ordem volta ao padrão do estabelecimento. O formato do menu fica como está.\" Depois: \"O menu voltou ao padrão do estabelecimento\", \"Pacientes\" e \"Hoje\" do Hotel voltam às seções, os fixados saem do topo, \"Abrir o portal em\" volta ao do padrão e \"Restaurar o padrão\" fica apagado. O formato continua \"No alto\" até você trocá-lo. Na Rede, um DELETE \"preferencias?…\"."
+    }
+  ],
+  "eBug": [
+    "Uma mudança feita na gaveta não aparece na barra na hora, ou some depois do F5.",
+    "Depois de salvo, o menu do Edge é diferente do menu do Chrome.",
+    "Uma tela escondida com número de atenção some de vez, em vez de ir para \"Precisa de atenção\".",
+    "No passo 7, a primeira aba salva por cima da segunda sem a recusa, e o que a segunda salvou se perde.",
+    "\"Restaurar o padrão\" muda o formato do menu."
+  ],
+  "naoEBug": [
+    "Esconder só tira a tela do menu: ela continua abrindo pelo endereço.",
+    "Uma tela escondida com número neutro, que não pede ação, não sobe para \"Precisa de atenção\".",
+    "\"Restaurar o padrão\" fica apagado enquanto a conta segue o padrão do estabelecimento.",
+    "O Financeiro não está em \"Abrir o portal em\": as opções são o Início e os espaços Clínica, Hotel, ONG e Portal que a conta tem.",
+    "O portal abre no espaço escolhido só na primeira tela da visita (ao entrar ou no F5); depois, o Início abre normalmente.",
+    "\"Restaurar o padrão\" não mexe no formato do menu: o formato é da aparência e fica como estava."
+  ],
+  "conhecido": [
+    "Em um navegador onde a pessoa nunca entrou, a primeira entrada fica no Início; o espaço escolhido em \"Abrir o portal em\" vale a partir do F5 seguinte.",
+    "Algumas telas do catálogo da API ainda não existem no portal (planos, encaminhamentos, banho e tosa) e não aparecem na gaveta.",
+    "Cabem até 8 telas no topo: com 8 fixadas, o alfinete das outras fica apagado com a dica \"Cabem 8 telas no topo. Tire uma para fixar outra.\""
+  ],
+  "soNoCelular": [],
+  "obs": "O app do parceiro lê o mesmo menu da conta, mas ele não foi conferido neste teste."
+}

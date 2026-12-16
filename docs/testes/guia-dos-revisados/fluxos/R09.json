@@ -1,0 +1,59 @@
+{
+  "id": "R09",
+  "card": "PJ-PB2UB4",
+  "titulo": "PDF da receita cancelada continua abrindo para a equipe",
+  "sub": "Cancelar a receita derruba o link do PDF, que vale 15 minutos. A cancelada passou a abrir só dentro do portal, em \"Ver PDF\": a API entrega o arquivo a cada abertura, para quem está logado, sem link que dê para passar adiante.",
+  "onde": "portal-dev (0.14.0, já no ar)",
+  "contas": "Portal: portal-demo",
+  "antes": "Faça uma receita assinada só para cancelar: Clínica › Pacientes › \"Fubá\" › \"Histórico clínico\" › \"Atendimento avulso\"; na seção \"Receita e documentos\", caixa \"Receita\" › \"Prescrever\" › \"De onde vem o medicamento\" \"Nome livre\" › \"Nome do medicamento\" qualquer › marque \"Declaro que não é um medicamento controlado.\" › \"Dose\" \"Por quantidade\", com \"Quantidade por vez\" e \"Unidade\" › \"Escolha a via\" › \"Frequência\" › \"Duração\" › \"Salvar\" (aviso \"Prescrição salva.\") › \"Fazer a receita\" › \"Assinar\" › a senha Teste@123 › \"Assinar\" (aviso \"Receita assinada.\"). Deixe a aba Rede aberta durante o teste (F12 › Rede).",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Em \"Receitas\", na linha \"Receita\" com o código, \"Abrir o PDF\"",
+      "ve": "A linha mostra \"emitida em\" e \"válida até\". O PDF abre em uma aba nova do navegador. Deixe essa aba aberta: é o link antigo, que vale 15 minutos, usado no passo 3."
+    },
+    {
+      "lado": "P",
+      "faz": "De volta ao atendimento: \"Cancelar a receita\" › \"Motivo\": Dose prescrita errada, teste do guia › \"Cancelar a receita\"",
+      "ve": "A gaveta \"Cancelar a receita\" pede o motivo, com \"Voltar\" e \"Cancelar a receita\". Depois, o aviso \"Receita cancelada.\"; a linha ganha o selo \"Cancelada\" e \"Motivo:\" com o texto, e os botões passam a ser \"Ver PDF\" e \"Repetir\" (\"Abrir o PDF\" e \"Cancelar a receita\" somem). A dica de \"Receitas\" avisa que a cancelada não tem link e abre só ali, em \"Ver PDF\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Na aba do passo 1, recarregue a página (F5)",
+      "ve": "O PDF não abre mais, mesmo dentro dos 15 minutos: o navegador mostra um erro no lugar da receita."
+    },
+    {
+      "lado": "P",
+      "faz": "No atendimento, \"Ver PDF\" na receita cancelada",
+      "ve": "Enquanto carrega, \"Abrindo o PDF…\". Depois, a gaveta com o título \"Receita\" e o código, o selo \"Cancelada\", \"em\" e a data de hoje, \"Motivo:\" com o motivo do passo 2 e o PDF dentro da gaveta, sem abrir outra aba. Na aba Rede, um pedido com /receitas/ e /pdf/arquivo no endereço, com o código 200, o tipo application/pdf e, nos cabeçalhos da resposta, Cache-Control: no-store, private."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Fechar\"; recarregue a página do atendimento (F5) › \"Ver PDF\" de novo",
+      "ve": "Depois de recarregar, a receita continua \"Cancelada\", com \"Ver PDF\". O PDF abre de novo, e a aba Rede mostra outro pedido ao /pdf/arquivo: cada abertura busca o arquivo na API."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Prescrever\" outro medicamento pelo nome livre › \"Salvar\" › \"Fazer a receita\"",
+      "ve": "Aparece \"Receita em rascunho\" com \"Por assinar\", \"Descartar\" e \"Assinar\", sem botão de PDF. Termine com \"Descartar\"."
+    }
+  ],
+  "eBug": [
+    "Depois de cancelar, o link antigo do PDF continua abrindo (passado o tempo descrito no quadro Já se sabe).",
+    "A receita cancelada fica sem PDF para a equipe, ou \"Ver PDF\" abre o arquivo por um link que dá para copiar e abrir fora do portal.",
+    "A gaveta da cancelada não mostra o selo \"Cancelada\", a data ou o motivo."
+  ],
+  "naoEBug": [
+    "Cada abertura da cancelada pede o PDF de novo à API: é de propósito, para nada ficar guardado no navegador.",
+    "A gaveta não diz quem cancelou: o nome fica no registro, e a tela mostra só a data e o motivo.",
+    "O link da receita assinada vale 15 minutos; vencido, \"Abrir o PDF\" gera outro.",
+    "A cancelada continua com \"Repetir\", que leva as prescrições para um atendimento aberto do mesmo paciente."
+  ],
+  "conhecido": [
+    "O link antigo pode abrir por alguns instantes depois do cancelamento: no dev, menos de 2 segundos; em produção, até 60 segundos.",
+    "Cada pessoa abre até 60 PDFs por hora; passou disso, a gaveta mostra \"Você chegou ao limite de 60 PDFs abertos por hora. Tente de novo mais tarde.\"",
+    "A API de dev leva de 2 a 5 segundos por gravação: espere o aviso antes do passo seguinte."
+  ],
+  "soNoCelular": [],
+  "obs": "A dica da gaveta \"Cancelar a receita\" ainda diz \"O motivo fica na receita, com o seu nome e a hora. O PDF deixa de abrir, na clínica e no app.\", mas na clínica a cancelada continua abrindo em \"Ver PDF\". O atendimento avulso fica em rascunho na ficha da Fubá. O limite por hora e o de muitos PDFs ao mesmo tempo não dá para provocar com facilidade pelo navegador e ficaram fora dos passos."
+}

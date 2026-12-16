@@ -1,0 +1,56 @@
+{
+  "id": "R06",
+  "card": "PJ-EOUNUT",
+  "titulo": "Foto do boletim da internação de até 30 MB",
+  "sub": "A foto do boletim ao responsável tinha teto de 12 MB na tela. Agora JPEG, PNG e WebP vão até 30 MB, porque a API sempre reduz essa foto antes de gravar, e a recusa acima do teto sai em português, no campo, no lugar da frase em inglês do PrimeVue.",
+  "onde": "portal-dev (0.14.0, já no ar)",
+  "contas": "Portal: portal-demo",
+  "antes": "Um internado na Clínica e Hotel Demo cujo responsável usa o app: sem app, o cartão \"Boletim ao responsável\" diz \"Sem app: avise por telefone. Nada sai pelo app.\" e não deixa escrever. Se não houver, interne a Fubá (da Bruna, que usa o app): Clínica › Internação › aba \"Mapa\" › um leito \"Livre\" › \"Internar\", com o motivo e o peso de entrada; no fim, dê alta pela própria internação (\"Encerrar internação\"), sabendo que a Bruna recebe o boletim de alta no app. Arquivos do R04: foto-25mb.jpg (o teto antigo daqui era 12 MB) e grande-31mb.jpg. Teto desta tela: JPEG, PNG e WebP até 30 MB; PDF não entra. O teste escreve um rascunho de boletim, que o último passo descarta: nada sai para o app.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Clínica › Internação › aba \"Mapa\" › o leito do internado › cartão \"Boletim ao responsável\". Sem boletim aberto: \"Escrever boletim\" › \"Texto para o responsável\": Teste da foto de 30 MB (guia) › \"Salvar boletim\"",
+      "ve": "O boletim aparece na lista com o selo \"Rascunho\" (ou \"Retido\", se a ligação ainda é devida) e, à direita, o botão da câmera."
+    },
+    {
+      "lado": "P",
+      "faz": "No boletim aberto, o botão da câmera (\"Foto do boletim\")",
+      "ve": "A gaveta \"Foto do boletim\" com \"A foto pode mostrar pessoas e outros animais: confira antes. Ela vai sem localização.\", o botão \"Escolher foto\" e, embaixo, \"JPG, PNG ou WEBP, até 30 MB.\""
+    },
+    {
+      "lado": "P",
+      "faz": "\"Escolher foto\" › grande-31mb.jpg",
+      "ve": "\"A foto passa de 30 MB. Escolha uma menor.\" no lugar da dica, sem frase em inglês. Nenhum nome de arquivo aparece e a aba Rede não mostra envio."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Escolher foto\" › foto-25mb.jpg; \"Legenda\": Foto de 30 MB (guia) › \"Salvar foto\"",
+      "ve": "A frase de erro some e aparece \"foto-25mb.jpg\". O botão fica carregando enquanto a foto sobe; depois a gaveta fecha e o boletim ganha o selo \"com foto\"."
+    },
+    {
+      "lado": "P",
+      "faz": "No mesmo boletim, o botão da câmera de novo",
+      "ve": "A foto aparece no alto da gaveta, a legenda vem preenchida com \"Foto de 30 MB (guia)\", o rótulo do campo vira \"Trocar a foto\" e aparece \"Tirar foto\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Feche a gaveta › no rascunho escrito no passo 1, \"Descartar\" (se usou um boletim que já existia, tire a foto dele: câmera › \"Tirar foto\")",
+      "ve": "\"Rascunho descartado.\" e o boletim fica em cinza, \"Cancelado\": nada foi ao app do responsável."
+    }
+  ],
+  "eBug": [
+    "a foto JPEG de 25 MB é recusada pela tela;",
+    "o texto do limite ainda fala no teto antigo (12 MB)."
+  ],
+  "naoEBug": [
+    "A API reduz a foto do boletim a 1.600 px antes de gravar: a foto que volta é bem menor que a enviada.",
+    "PNG e WebP também vão até 30 MB aqui, pelo mesmo motivo.",
+    "O teto conta 1 MB como 1.024 KB, como o Explorador de Arquivos do Windows."
+  ],
+  "conhecido": [
+    "Na API de dev, a foto de 20 a 30 MB leva cerca de 1 minuto para subir.",
+    "A foto só entra em boletim aberto (rascunho, retido ou pronto para enviar), uma por boletim, e nunca no boletim de alta."
+  ],
+  "soNoCelular": [],
+  "obs": "Achado na leitura do código: um arquivo de tipo fora da lista (um HEIC do iPhone, escolhido com \"Todos os arquivos\" no seletor) ainda mostra a frase do PrimeVue em inglês, \"Invalid file type\", como a do tamanho mostrava antes."
+}

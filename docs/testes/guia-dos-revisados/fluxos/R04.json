@@ -1,0 +1,56 @@
+{
+  "id": "R04",
+  "card": "PJ-TXWDWH",
+  "titulo": "Verificação de identidade: foto de até 30 MB, PDF até 8 MB",
+  "sub": "A tela conferia 8 MB para qualquer arquivo e recusava a foto de celular de 108 ou 200 MP antes de mandar. Agora o teto vai pelo tipo: foto (JPEG, PNG ou WebP) até 30 MB, que a API reduz antes de gravar; o PDF do documento segue com 8 MB.",
+  "onde": "portal-dev (0.14.0, já no ar)",
+  "contas": "Portal: qa-vacina-enfermagem",
+  "antes": "Conta: a qa-vacina-enfermagem. A portal-demo não serve: a identidade dela já está aprovada e, aprovada, a gaveta só mostra o envio (a identidade é da pessoa e vale em todas as empresas dela). Em Configurações › \"Perfil\", a seção \"Verificação de identidade\" precisa dizer \"Você ainda não enviou.\", \"Você cancelou o envio de…\" ou \"Recusada em…\"; se disser \"Em análise desde…\", abra \"Ver envio\" › \"Cancelar envio\" › \"Cancelar envio\"; se disser \"Aprovada em…\", use outra conta sem a identidade enviada. Em 16/12 a qa-vacina-enfermagem estava como recusada (serve) e a luis.qa.clinica@petjourney.test ainda não tinha enviado (serve também). Se o CPF da gaveta vier vazio, use um CPF válido de gerador de testes. Arquivos: estão prontos em D:\\PROJETOS\\arquivos-de-teste-dezembro e servem também para os testes R05 a R07: foto-25mb.jpg (uma foto JPEG de verdade, de 22 MB), grande-31mb.jpg (mais de 30 MB com a extensão .jpg), grande-25mb.pdf (a mesma foto com a extensão .pdf) e, para a selfie, uma foto comum do celular. Os arquivos renomeados nunca chegam à API: a tela confere o tamanho pela extensão antes de mandar. Tetos desta tela: JPEG, PNG e WebP até 30 MB; PDF até 8 MB, só no documento e no verso. Deixe a aba Rede aberta (F12 › Rede). O teste cria um envio da identidade, que o último passo cancela.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Menu da conta (o nome no canto) › \"Perfil\" › seção \"Verificação de identidade\" › \"Verificar identidade\" (ou \"Enviar de novo\")",
+      "ve": "A gaveta \"Verificação de identidade\". Em \"Documento com foto\" e em \"Verso do documento (opcional)\", a dica \"JPG, PNG ou WEBP até 30 MB; PDF até 8 MB.\"; em \"Selfie segurando o documento\", \"JPG, PNG ou WEBP, até 30 MB.\" Nenhuma dica fala em 8 MB para a foto."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Documento com foto\" › \"Escolher arquivo\" › grande-31mb.jpg",
+      "ve": "Logo abaixo do campo, \"O arquivo passa de 30 MB.\" O arquivo não fica escolhido (o botão \"Escolher arquivo\" continua) e a aba Rede não mostra envio."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Documento com foto\" › \"Escolher arquivo\" › grande-25mb.pdf",
+      "ve": "No mesmo campo, \"O arquivo passa de 8 MB.\" no lugar da frase anterior: o PDF segue com o teto de 8 MB."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Documento com foto\" › \"Escolher arquivo\" › foto-25mb.jpg; \"Selfie segurando o documento\" › \"Escolher arquivo\" › a foto comum",
+      "ve": "A frase de erro some. Cada campo mostra o nome do arquivo e o tamanho (por exemplo, \"25,3 MB\"), com o X para tirar. O nome e o CPF vêm do perfil."
+    },
+    {
+      "lado": "P",
+      "faz": "Role até o aviso de privacidade › \"Li e entendi, enviar\"",
+      "ve": "O botão fica carregando enquanto a foto sobe. Depois, a gaveta mostra \"Em análise\", \"Enviada em\" (hoje), \"Prazo da conferência\" e \"Você recebe um e-mail quando for decidida.\"; a seção do Perfil diz \"Em análise desde (hoje). Sem conferência até (o prazo), o envio é cancelado.\" e o botão vira \"Ver envio\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Na gaveta, \"Cancelar envio\" › \"Cancelar envio\"",
+      "ve": "Antes de cancelar, \"Cancelar o envio? As fotos são apagadas na hora.\" com \"Voltar\" e \"Cancelar envio\". Depois, \"Cancelada\" e o formulário de \"Novo envio\" na mesma gaveta; a seção diz \"Você cancelou o envio de (hoje).\" e o botão vira \"Enviar de novo\"."
+    }
+  ],
+  "eBug": [
+    "a foto JPEG de 25 MB é recusada pela tela;",
+    "o texto do limite ainda fala no teto antigo (8 MB) para a foto."
+  ],
+  "naoEBug": [
+    "O PDF continua com 8 MB: a API guarda o PDF como chegou; a foto ela reduz antes de gravar (o documento a 2.000 px e a selfie a 1.600 px), e guarda em JPEG.",
+    "PNG e WebP também vão até 30 MB nesta tela, porque a API reduz e regrava em JPEG.",
+    "O teto conta 1 MB como 1.024 KB, como o Explorador de Arquivos do Windows. O celular conta 1 MB como 1.000 KB: uma foto que o celular mostra com 31 MB (29,6 MB no Windows) passa."
+  ],
+  "conhecido": [
+    "Na API de dev, a foto de 20 a 30 MB leva cerca de 1 minuto para subir (no hotel, a de 23,5 MB levou de 60 a 80 s): espere antes de concluir que travou.",
+    "A API aceita até 5 envios da identidade por dia por pessoa, contando os recusados; passou disso, aparece \"Você atingiu o limite de envios de documentos por hoje. Tente de novo amanhã.\" Este teste e o R05 usam 3."
+  ],
+  "soNoCelular": [],
+  "obs": "Achado na leitura do código: quando a API não consegue usar um arquivo que passou pela tela (por exemplo, um arquivo que não é imagem renomeado para .jpg, com menos de 30 MB), a frase dela, que a tela põe no campo, ainda termina em \"de até 8 MB.\"; é texto da API, não do portal."
+}

@@ -1,0 +1,45 @@
+{
+  "id": "R05",
+  "card": "PJ-SFSS3M",
+  "titulo": "Verificação de identidade: a imagem grande demais aponta o arquivo certo",
+  "sub": "Quando a API não consegue abrir uma imagem (o 422 de imagem grande demais), a resposta diz qual dos três arquivos foi: documento, verso ou selfie. A tela põe a frase nesse campo, como já fazia com o arquivo inválido, e não no pé da gaveta, para a pessoa saber qual trocar.",
+  "onde": "portal-dev (0.14.0, já no ar)",
+  "contas": "Portal: qa-vacina-enfermagem",
+  "antes": "Logo depois do R04, com o envio dele cancelado (a seção diz \"Você cancelou o envio de…\"): com um envio \"Em análise\", a API recusa antes de olhar as fotos. Arquivos: duas fotos comuns em JPEG e o pesado.png, uma imagem PNG de 7000 × 7000 pixels (49 megapixels; a API não abre PNG nem WebP acima de 40 megapixels), que fica pequena no disco e passa pelo teto de 30 MB da tela. O pesado.png está pronto em D:\\PROJETOS\\arquivos-de-teste-dezembro. Deixe a aba Rede aberta (F12 › Rede). Nada é gravado: os dois envios deste teste são recusados.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Menu da conta › \"Perfil\" › seção \"Verificação de identidade\" › \"Enviar de novo\" › \"Documento com foto\": uma foto comum; \"Selfie segurando o documento\": pesado.png",
+      "ve": "A tela aceita os dois arquivos: cada campo mostra o nome e o tamanho (o pesado.png com algumas centenas de KB), sem frase de erro."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Li e entendi, enviar\"",
+      "ve": "Depois de alguns segundos, só o campo \"Selfie segurando o documento\" mostra \"Esta imagem é grande demais para enviar. Use uma foto com resolução menor ou em JPEG.\" Nada aparece no pé da gaveta; o nome, o CPF e o documento continuam escolhidos. Na aba Rede, o envio volta 422."
+    },
+    {
+      "lado": "P",
+      "faz": "Na selfie, o X › \"Escolher arquivo\" › a outra foto comum; \"Verso do documento\" › \"Escolher arquivo\" › pesado.png › \"Li e entendi, enviar\"",
+      "ve": "Ao tirar a selfie no X, a frase dela some. Depois do envio, a mesma frase aparece só em \"Verso do documento\"; \"Documento com foto\" e \"Selfie segurando o documento\" ficam sem erro."
+    },
+    {
+      "lado": "P",
+      "faz": "No verso, o X › \"Fechar\"",
+      "ve": "A frase do verso some com o arquivo. A seção do Perfil continua com \"Você cancelou o envio de…\" e \"Enviar de novo\": nenhum envio nasceu das duas recusas."
+    }
+  ],
+  "eBug": [
+    "a mensagem aparece no topo (ou no pé) da gaveta, sem dizer qual arquivo."
+  ],
+  "naoEBug": [
+    "A frase é da API, no idioma da sessão; a tela só a põe no campo certo.",
+    "Com a frase no campo, \"Li e entendi, enviar\" não manda de novo: tire o arquivo no X e escolha outro.",
+    "Com dois arquivos pesados no mesmo envio, só o primeiro, na ordem documento, verso e selfie, ganha a frase: a API para no primeiro que recusa."
+  ],
+  "conhecido": [
+    "Cada envio recusado conta no limite de 5 envios da identidade por dia da pessoa (o R04 e este usam 3).",
+    "Se o pé da gaveta disser \"Você já tem documentos em análise. Aguarde a conferência ou cancele o envio para mandar outro.\", o envio do R04 não foi cancelado: cancele e repita."
+  ],
+  "soNoCelular": [],
+  "obs": "O pesado.png é o caso que só a API recusa: a tela confere tamanho e tipo, mas não o número de pixels."
+}

@@ -1,0 +1,63 @@
+{
+  "id": "R15",
+  "card": "PJ-WJZDAI",
+  "titulo": "A agenda do dia abre com um pedido só",
+  "sub": "A visão Dia da agenda da Clínica passa a vir em uma resposta só (horários, tipos, salas, quem atende, política e, para quem opera o caixa, a conta de cada horário) e se relê sozinha a cada minuto, sem piscar quando nada mudou.",
+  "onde": "portal-dev depois da subida da 0.15.0 (antes, no portal local)",
+  "contas": "Portal: portal-demo, em duas janelas · Portal (equipe): qa-vacina-enfermagem, só com a função Enfermagem",
+  "antes": "Entre com a portal-demo no Chrome, abra a aba Rede (F12 › Rede) com o filtro \"Fetch/XHR\" e deixe \"Desativar cache\" desmarcado (marcado, a releitura não volta 304). O passo 4 marca um horário de verdade hoje e o passo 6 o cancela. Em 15/12, o dia 03/12/2026 da portal-demo tinha 6 horários, 4 deles com conta. A qa-vacina-enfermagem precisa estar só com a função Enfermagem: com a portal-demo, Portal › \"Equipe\" › \"⋯\" na linha \"Enfermagem QA Vacina\" › \"Definir funções\" › só \"Enfermagem\" marcada › \"Salvar funções\" (aviso \"Funções salvas\").",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Clínica › \"Agenda\" (aba \"Calendário\"), visão \"Dia\", \"Por profissional\", no dia de hoje. Limpe a Rede e aperte F5",
+      "ve": "A agenda do dia, com uma coluna por profissional. Na Rede, para montar o dia sai só \"agenda?data=AAAA-MM-DD&agrupar=PROFISSIONAL&parceiroId=…\" (com a data de hoje). Não aparecem \"dia?…\", \"tipos-de-atendimento\", \"salas\", \"profissionais?ativo=true&atendeNaAgenda=true\", \"politica\" nem \"contas?atendimentoIds=…\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Troque o endereço para /clinica/agenda?data=2026-12-03 (ou volte com \"Dia anterior\" até 03/12)",
+      "ve": "Os horários de 3 de dezembro. Nos cartões com conta aparece o selo da conta (\"Paga\", \"Falta R$ …\" ou \"Valor a definir\"). Na Rede, um \"agenda?data=2026-12-03&agrupar=PROFISSIONAL&parceiroId=…\" e nenhum \"contas?…\": a conta vem na mesma resposta."
+    },
+    {
+      "lado": "P",
+      "faz": "Clique em \"Hoje\" e espere pouco mais de um minuto sem mexer, com esta aba do navegador à frente",
+      "ve": "Entre 60 e 70 segundos depois, sai sozinho um novo \"agenda?data=…\" com a situação 304, e a tela não pisca nem mostra carregando. Ele se repete a cada minuto enquanto a aba estiver à vista."
+    },
+    {
+      "lado": "P",
+      "faz": "Abra uma janela anônima, entre com a portal-demo › Clínica › \"Agenda\" › \"Marcar horário\": um paciente qualquer, o atendimento, o profissional, \"Dia\" hoje e uma \"Hora\" livre mais tarde › \"Marcar\"",
+      "ve": "O horário novo aparece na agenda da janela anônima."
+    },
+    {
+      "lado": "P",
+      "faz": "Volte à primeira janela e espere até um minuto, sem recarregar",
+      "ve": "Na releitura seguinte, \"agenda?data=…\" volta 200 (e não 304) e o horário novo aparece sozinho no dia, sem a tela piscar."
+    },
+    {
+      "lado": "P",
+      "faz": "Na primeira janela, clique no horário novo › \"⋯\" (\"Mais ações\") › \"Cancelar horário\" › \"Motivo\" \"Marcado em dobro\" › \"Cancelar o horário\"",
+      "ve": "A gaveta \"Cancelar horário\" avisa \"O horário fica no dia, riscado.\"; depois de confirmar, o cartão fica riscado na agenda."
+    },
+    {
+      "lado": "P",
+      "faz": "Na janela anônima, saia e entre com a qa-vacina-enfermagem. Abra /clinica/agenda?data=2026-12-03 com a Rede aberta",
+      "ve": "Os mesmos horários de 03/12, sem nenhum selo de conta. Na Rede, só \"agenda?data=2026-12-03…\", sem \"contas?…\"; clicando nele, a resposta traz contas na lista semPermissao."
+    }
+  ],
+  "eBug": [
+    "Ao abrir o dia aparecem os pedidos antigos (\"dia?…\", \"salas\", \"politica\", \"contas?…\") junto com \"agenda?…\".",
+    "A releitura de cada minuto pisca a tela, mostra carregando, fecha uma gaveta aberta ou troca o dia que está na tela.",
+    "O horário marcado na outra janela não aparece depois de um minuto.",
+    "A Enfermagem vê selo de conta ou o valor de algum horário."
+  ],
+  "naoEBug": [
+    "A visão \"Semana\" continua com os pedidos de antes: só a visão \"Dia\" mudou.",
+    "O primeiro \"agenda?…\" depois do F5 também pode voltar 304, se nada mudou desde a última leitura.",
+    "Com a aba do navegador escondida (outra aba à frente ou a janela minimizada), a releitura para; ao voltar, a agenda se relê na hora.",
+    "Com \"Desativar cache\" marcado, toda releitura volta 200."
+  ],
+  "conhecido": [
+    "O card diz que a recepção não vê a conta, mas a função Recepção opera o caixa e vê o selo. Quem não vê a conta é quem não opera o caixa, como a Enfermagem."
+  ],
+  "soNoCelular": [],
+  "obs": "Um dia sem nenhuma conta não mostra selo para ninguém: por isso o passo 2 usa o dia 03/12."
+}

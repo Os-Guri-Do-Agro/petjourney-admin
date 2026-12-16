@@ -1,0 +1,69 @@
+{
+  "id": "R17",
+  "card": "PJ-43IFYL",
+  "titulo": "Registrar o pedido de dados do titular",
+  "sub": "Quando um cliente pede os dados que a clínica tem dele (LGPD, art. 18), a equipe registra o pedido na ficha do paciente, com o canal, o que foi pedido e a identidade conferida, e o prazo legal de 15 dias corridos começa a contar.",
+  "onde": "portal-dev depois da subida da 0.15.0 (antes, no portal local)",
+  "contas": "Portal: portal-demo · Portal (equipe): qa-vacina-enfermagem, só com a função Enfermagem",
+  "antes": "Este teste cria de verdade, na Clínica e Hotel Demo, o cliente \"Titular Teste LGPD\" com o coelho \"Nino\" e um pedido de dados aberto, que passa a contar entre os pedidos esperando resposta. Se o cliente já existir de uma rodada anterior, pule o passo 2 e abra a ficha do Nino em Clínica › \"Pacientes\". A qa-vacina-enfermagem precisa estar só com a função Enfermagem: com a portal-demo, Portal › \"Equipe\" › \"⋯\" na linha \"Enfermagem QA Vacina\" › \"Definir funções\" › só \"Enfermagem\" marcada › \"Salvar funções\" (aviso \"Funções salvas\"). Deixe a aba Rede aberta (F12 › Rede).",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Dona: no endereço do portal, acrescente /lgpd/consentimentos (por exemplo, portal-dev.petjourney.health/lgpd/consentimentos) › aba \"Pedidos do titular\", em \"Abertos\"",
+      "ve": "O resumo diz quantos pedidos esperam resposta. Sem nenhum aberto, a tela mostra \"Nenhum pedido esperando resposta\" e o guia \"Como o pedido anda\", com \"Registrar na ficha\" e o botão \"Abrir pacientes\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Criar novo\" (o + da barra) › \"Paciente\" › \"Cliente novo\": \"Nome do responsável\" \"Titular Teste LGPD\", um \"Telefone\" válido e, em \"Observação\", \"Pediu os dados em 16/12\" › \"Continuar\" › \"Nome do pet\" \"Nino\", \"Espécie\" \"Coelho\" › \"Continuar\" até \"Cadastrar paciente\" › \"Agora não\" (ou \"Fechar\")",
+      "ve": "Embaixo de \"Observação\" aparece \"Vai no pedido de dados do titular, como está escrita.\" Depois de cadastrar, abre a ficha do Nino."
+    },
+    {
+      "lado": "P",
+      "faz": "Na ficha do Nino, no cartão do responsável, \"⋯\" (\"Mais ações do responsável\") › \"Pedido de dados do titular\"",
+      "ve": "O menu tem \"Juntar com outro responsável\", \"Pedido de dados do titular\" e \"Excluir a pedido do titular\" (não use este: ele apaga os dados do cliente). Abre a gaveta \"Pedido de dados do titular\" com \"Registre aqui quando Titular Teste LGPD pedir os dados que a clínica tem dele (LGPD, art. 18).\", os campos \"Por onde pediu\" e \"O que pediu\", a caixa \"Conferi a identidade de quem pede\" e \"O prazo legal é de 15 dias corridos e começa hoje: vence em …\", com a data de hoje mais 15 dias (em 16/12, 31 de dez. de 2026)."
+    },
+    {
+      "lado": "P",
+      "faz": "Sem preencher nada, \"Registrar pedido\". Depois, \"Por onde pediu\" \"E-mail\", \"O que pediu\" \"Cópia de todos os dados do Nino e meus\" e \"Registrar pedido\" de novo, ainda sem marcar a identidade",
+      "ve": "Na primeira vez: \"Escolha por onde o titular pediu.\", a dica \"De 3 a 500 caracteres. Fica só no pedido.\" em vermelho e \"Confira a identidade de quem pede antes de registrar.\" Na segunda, fica só o aviso da identidade. Nenhum POST sai na Rede."
+    },
+    {
+      "lado": "P",
+      "faz": "Marque \"Conferi a identidade de quem pede\" › \"Registrar pedido\"",
+      "ve": "Na Rede, um POST \"pedidos-do-titular…\" com 201. A gaveta passa a mostrar o pedido: o título \"Titular Teste LGPD\", o recado \"Pedido registrado. O prazo de 15 dias começou a contar.\", os selos \"Aberto\" e \"Vence em 15 dias\" e os dados \"Titular\", \"Por onde pediu\" (E-mail), \"O que pediu\", \"Recebido em\" (hoje, com a hora), \"Identidade\" (\"Conferida pela equipe\") e \"Prazo\" (\"Vence em …\")."
+    },
+    {
+      "lado": "P",
+      "faz": "Feche a gaveta. \"⋯\" › \"Pedido de dados do titular\" de novo, preencha igual, marque a identidade › \"Registrar pedido\"",
+      "ve": "Nenhum pedido novo: a gaveta abre o mesmo pedido, com o recado \"Este cliente já tinha um pedido aberto: é este.\""
+    },
+    {
+      "lado": "P",
+      "faz": "Abra /lgpd/pedidos-do-titular (a aba \"Pedidos do titular\"), em \"Abertos\"",
+      "ve": "A linha \"Titular Teste LGPD\" com o selo \"Vence em 15 dias\", \"Recebido em …\" com o canal e o que foi pedido, e o botão \"Abrir\", que abre a mesma gaveta. O resumo conta o pedido entre os que esperam resposta."
+    },
+    {
+      "lado": "P",
+      "faz": "Enfermagem, em uma janela anônima: Clínica › \"Pacientes\" › Nino; depois abra /lgpd/pedidos-do-titular",
+      "ve": "Na ficha, o cartão do responsável não tem o \"⋯\". Na LGPD, o cadeado \"Só o dono e a gestão abrem a LGPD\"."
+    }
+  ],
+  "eBug": [
+    "O pedido é registrado sem a identidade conferida, sem o canal ou com \"O que pediu\" fora de 3 a 500 caracteres.",
+    "Registrar de novo cria um segundo pedido aberto para o mesmo cliente.",
+    "O prazo não é de 15 dias corridos contados de hoje.",
+    "A Enfermagem vê \"Pedido de dados do titular\" ou abre a lista de pedidos."
+  ],
+  "naoEBug": [
+    "\"Gerar pacote\", \"Recusar\" e o resto do andamento do pedido são de outro card (o pacote do titular) e não fazem parte deste teste.",
+    "O número na aba \"Pedidos do titular\" é de outro card (o aviso de prazo) e passa a contar este pedido.",
+    "O POST volta 201 também quando o pedido já existia: a resposta diz que ele já existia, e a tela mostra o recado do passo 6.",
+    "A observação do cadastro não aparece na gaveta do pedido: ela vai, como está escrita, no pacote de dados."
+  ],
+  "conhecido": [
+    "A LGPD ainda não tem lugar no menu: o catálogo do menu da API não tem uma chave para ela, então a tela abre só pelo endereço.",
+    "As recusas da API para identidade não conferida e para cliente anonimizado não dão para provocar pela tela: a gaveta barra antes de enviar, e o \"⋯\" some no cliente anonimizado."
+  ],
+  "soNoCelular": [],
+  "obs": "O pedido de teste fica aberto e pode servir ao teste do pacote do titular; se não for usado, recuse-o antes de vencer para a casa não ficar com pedido vencido."
+}
