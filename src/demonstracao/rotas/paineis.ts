@@ -40,6 +40,7 @@ import { erro, ok, rota } from '../roteador'
 import { internacoesDoPaciente } from '../dados/internacao'
 import { registrarFonteDaLinhaDoTempo } from '../dados/prontuario'
 import { aplicacoesDoPaciente } from '../dados/vacinas'
+import { acompanhamentosComPioraSemContato } from './acompanhamento'
 import { fontes } from './fontes'
 
 /* ---------------------------------------------------------------------------------- blocos */
@@ -490,6 +491,14 @@ function pendencias(query: URLSearchParams): Pendencia[] {
       valor: fontes.tratamentosEmQueda(),
       tom: 'ATENCAO',
       rota: '/clinica/tratamentos',
+      destinosDoMenu: [],
+    },
+    {
+      chave: 'acompanhamentosComPiora',
+      modulo: 'CLINICA',
+      valor: acompanhamentosComPioraSemContato(),
+      tom: 'ATENCAO',
+      rota: '/clinica/acompanhamentos?situacao=PIOR&semContato=true',
       destinosDoMenu: [],
     },
     {

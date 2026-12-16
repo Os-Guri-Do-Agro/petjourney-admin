@@ -10423,7 +10423,8 @@
       "pedidosDeReserva": "{total} booking request awaiting a reply | {total} booking requests awaiting a reply",
       "outra": "{total} item to handle | {total} items to handle",
       "pedidosDoTitular": "{total} data subject request awaiting a reply | {total} data subject requests awaiting a reply",
-      "onboardingPendente": "{total} set-up step left | {total} set-up steps left"
+      "onboardingPendente": "{total} set-up step left | {total} set-up steps left",
+      "acompanhamentosComPiora": "{total} follow-up getting worse awaiting contact | {total} follow-ups getting worse awaiting contact"
     }
   },
   "cadastro": {
@@ -21240,6 +21241,86 @@
       "semTipo": "No type selected: no appointment gets the question.",
       "daquiEmDiante": "Applies to appointments finished from now on.",
       "salva": "Follow-up policy saved"
+    },
+    "situacao": {
+      "PIOR": "Worse",
+      "IGUAL": "Same",
+      "MELHOR": "Better"
+    },
+    "status": {
+      "AGENDADO": "Question scheduled for {quando}",
+      "ENVIADO": "Asked on {quando}, can answer until {ate}",
+      "ENVIADO_SEM_PRAZO": "Asked on {quando}, awaiting an answer",
+      "RESPONDIDO": "Answered on {quando}",
+      "SEM_RESPOSTA": "Asked on {quando}, no answer",
+      "CANCELADO": "Not sent: {motivo}",
+      "CANCELADO_SEM_MOTIVO": "Not sent"
+    },
+    "motivo": {
+      "SEM_CANAL_NO_APP": "the pet parent does not use the app with the clinic",
+      "DONO_MUDOU": "the pet changed pet parent",
+      "CONTA_ENCERRADA": "the pet parent's account was closed",
+      "NAO_AVISAR": "the pet parent asked not to be notified",
+      "OBITO": "the pet passed away",
+      "INTERNADO": "the pet is in hospital",
+      "ATENDIMENTO_ANULADO": "the appointment was voided",
+      "SUPERADO": "the question of a newer appointment applies",
+      "POLITICA_DESLIGADA": "the clinic turned the follow-up off",
+      "FORA_DO_PRAZO": "the time to send it has passed",
+      "EXCLUSAO_DO_TITULAR": "the pet parent asked for their data to be deleted"
+    },
+    "relato": {
+      "titulo": "Pet parent's report",
+      "apetite": "Appetite: {valor}",
+      "fezes": "Stool: {valor}",
+      "urina": "Urine: {valor}"
+    },
+    "contato": {
+      "titulo": "Record contact",
+      "nota": "Internal note",
+      "notaExemplo": "E.g. spoke with the pet parent, coming tomorrow at 9 am",
+      "soNaClinica": "Stays in the clinic only: never goes to the app.",
+      "confirmar": "Record contact",
+      "registrar": "Record contact",
+      "registrarDe": "Record contact about {nome}",
+      "registrado": "Contact recorded: {nome}",
+      "feito": "Contact recorded on {quando}",
+      "feitoPor": "Contact recorded on {quando}, by {nome}"
+    },
+    "lista": {
+      "titulo": "Follow-ups",
+      "resumo": "What pet parents reported in the app after the appointment. Those getting worse need a contact from the clinic.",
+      "todas": "All",
+      "filtroSituacao": "Situation reported by the pet parent",
+      "soSemContato": "Only without contact",
+      "soDoPaciente": "Only {nome}",
+      "soDeUmPaciente": "Only one patient",
+      "todosOsPacientes": "See all patients",
+      "erro": "Could not load the follow-ups.",
+      "semApp": "No app",
+      "verMais": "See more",
+      "verTodos": "See all",
+      "vazio": "No follow-ups yet",
+      "vazioTexto": "After the appointment is finished, the app asks the pet parent how the pet is doing. The answers show up here.",
+      "vazioPiora": "No worsening awaiting contact.",
+      "vazioFiltro": "No follow-ups with this filter.",
+      "diaEHora": "{dia} at {hora}",
+      "guia": {
+        "titulo": "How it works",
+        "politica": {
+          "titulo": "The clinic chooses when to ask",
+          "texto": "It comes on: one day after consultation, surgery and emergency. You can change the days and the types.",
+          "acao": "Adjust the follow-up"
+        },
+        "finaliza": {
+          "titulo": "The vet finishes the appointment",
+          "texto": "The question goes out at 10 am clinic time, to the pet parent who uses the app."
+        },
+        "responde": {
+          "titulo": "The pet parent answers",
+          "texto": "Better, the same or worse. If it got worse, the team gets an alert and records the contact here."
+        }
+      }
     }
   }
 }

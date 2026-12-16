@@ -15,6 +15,10 @@ import { computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 
+import {
+  ICONE_DOS_AVISOS_DO_ACOMPANHAMENTO,
+  rotaDoAvisoDoAcompanhamento,
+} from '@/components/acompanhamento/avisos-do-acompanhamento'
 import { ICONE_DOS_AVISOS_DA_LGPD, rotaDoAvisoDaLgpd } from '@/components/lgpd/avisos-da-lgpd'
 import { ICONE_DOS_AVISOS_DA_ONG, rotaDoAvisoDaOng } from '@/components/ong/regras-da-ong'
 import UiVazioIlustrado from '@/components/ui/UiVazioIlustrado.vue'
@@ -75,9 +79,14 @@ function rotaDoAviso(aviso: Aviso): string | null {
   /*
    * A ONG (PJ-TJ07TW): o aceite e a recusa abrem a ficha do animal; o CNPJ irregular, o perfil.
    * A LGPD (PJ-553BQ3): o prazo do pedido do titular perto de vencer abre o pedido.
+   * O acompanhamento (PJ-WRVOH6): a piora abre a lista com o filtro de piora sem contato.
    */
   const rota =
-    rotaDoAvisoDaLgpd(aviso) ?? rotaDoAvisoDaOng(aviso) ?? ROTA_DO_AVISO[aviso.tipo] ?? null
+    rotaDoAvisoDaLgpd(aviso) ??
+    rotaDoAvisoDoAcompanhamento(aviso) ??
+    rotaDoAvisoDaOng(aviso) ??
+    ROTA_DO_AVISO[aviso.tipo] ??
+    null
 
   /* Na produção o Financeiro está fechado (`financeiro-em-teste.ts`): o aviso dele só se lê. */
   return rota && !financeiroAberto() && ehRotaDoFinanceiro(rota.split('?')[0]!) ? null : rota
@@ -94,6 +103,7 @@ const ICONE_DO_AVISO: Record<string, string> = {
   CONTAS_A_PAGAR_VENCENDO: 'ph ph-receipt',
   ...ICONE_DOS_AVISOS_DA_ONG,
   ...ICONE_DOS_AVISOS_DA_LGPD,
+  ...ICONE_DOS_AVISOS_DO_ACOMPANHAMENTO,
 }
 
 const { t, locale } = useI18n()

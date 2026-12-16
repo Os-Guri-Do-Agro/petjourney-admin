@@ -115,6 +115,16 @@ export const ROTAS_DOS_MODULOS: readonly RotaDeModulo[] = [
     permissao: 'prontuario.ler',
     integrada: true,
   },
+  /*
+   * O acompanhamento depois do atendimento (PJ-WRVOH6): a recepção também lê a lista; registrar
+   * o contato é do prontuário com CRMV (a tela esconde o botão).
+   */
+  {
+    prefixo: '/clinica/acompanhamentos',
+    modulo: 'CLINICA',
+    permissao: 'agenda.ler',
+    integrada: true,
+  },
 
   /* Clínica: internação e estoque (E5, E6). */
   /*

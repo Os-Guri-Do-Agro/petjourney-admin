@@ -18,6 +18,7 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRouter } from 'vue-router'
 
+import { TOM_DA_SITUACAO } from '@/components/acompanhamento/useRotulosDoAcompanhamento'
 import { lerErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
 import { useRotulosDoCadastro } from '@/components/cadastro/useRotulosDoCadastro'
 import UiVazioIlustrado from '@/components/ui/UiVazioIlustrado.vue'
@@ -140,6 +141,8 @@ function titulo(item: ItemDaLinhaDoTempo) {
       ? t('internacao.naLinha', { situacao: t(`internacao.status.${item.situacao}`) })
       : t('internacao.titulo')
   }
+  /* O acompanhamento (PJ-WRVOH6) vem com `RELATO_DO_RESPONSAVEL`: nunca medição da clínica. */
+  if (item.tipo === 'ACOMPANHAMENTO') return t('acompanhamento.relato.titulo')
   if (item.tipo === 'ATENDIMENTO' && te(`agenda.config.tipo.kind.${item.titulo}`)) {
     return t(`agenda.config.tipo.kind.${item.titulo}`)
   }
@@ -162,7 +165,20 @@ function destino(item: ItemDaLinhaDoTempo) {
   if (item.tipo === 'FALTA') {
     return { path: '/clinica/agenda', query: { data: item.em.slice(0, 10), horario: item.id } }
   }
+  /* O detalhe do relato (apetite, comentário, o contato) mora na lista dos acompanhamentos. */
+  if (item.tipo === 'ACOMPANHAMENTO') {
+    return { path: '/clinica/acompanhamentos', query: { pacienteId: props.pacienteId } }
+  }
   return null
+}
+
+/** A situação que o responsável contou (melhor, igual ou pior), com o tom dela. */
+function situacaoDoRelato(item: ItemDaLinhaDoTempo) {
+  if (item.tipo !== 'ACOMPANHAMENTO') return null
+  const situacao = item.situacao
+  return situacao === 'PIOR' || situacao === 'IGUAL' || situacao === 'MELHOR'
+    ? { rotulo: t(`acompanhamento.situacao.${situacao}`), tom: TOM_DA_SITUACAO[situacao] }
+    : null
 }
 
 const anulado = (item: ItemDaLinhaDoTempo) => item.situacao === 'ANULADO'
@@ -249,6 +265,12 @@ async function abrir() {
               <span v-else-if="anulado(item)" class="ui-selo">{{
                 t('atendimento.situacao.ANULADO')
               }}</span>
+              <span
+                v-else-if="situacaoDoRelato(item)"
+                class="ui-selo"
+                :class="situacaoDoRelato(item)!.tom"
+                >{{ situacaoDoRelato(item)!.rotulo }}</span
+              >
             </strong>
             <span class="ui-linha__meta">{{ meta(item) }}</span>
           </span>

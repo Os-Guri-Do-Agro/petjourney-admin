@@ -10423,7 +10423,8 @@
       "pedidosDeReserva": "{total} solicitud de reserva esperando respuesta | {total} solicitudes de reserva esperando respuesta",
       "outra": "{total} pendiente | {total} pendientes",
       "pedidosDoTitular": "{total} solicitud de datos del titular esperando respuesta | {total} solicitudes de datos del titular esperando respuesta",
-      "onboardingPendente": "{total} paso de la configuración inicial | {total} pasos de la configuración inicial"
+      "onboardingPendente": "{total} paso de la configuración inicial | {total} pasos de la configuración inicial",
+      "acompanhamentosComPiora": "{total} seguimiento con empeoramiento esperando contacto | {total} seguimientos con empeoramiento esperando contacto"
     }
   },
   "cadastro": {
@@ -21240,6 +21241,86 @@
       "semTipo": "Ningún tipo marcado: ninguna atención recibe la pregunta.",
       "daquiEmDiante": "Vale para las atenciones finalizadas de ahora en adelante.",
       "salva": "Política de seguimiento guardada"
+    },
+    "situacao": {
+      "PIOR": "Peor",
+      "IGUAL": "Igual",
+      "MELHOR": "Mejor"
+    },
+    "status": {
+      "AGENDADO": "Pregunta programada para {quando}",
+      "ENVIADO": "Preguntado el {quando}, responde hasta el {ate}",
+      "ENVIADO_SEM_PRAZO": "Preguntado el {quando}, esperando respuesta",
+      "RESPONDIDO": "Respondido el {quando}",
+      "SEM_RESPOSTA": "Preguntado el {quando}, sin respuesta",
+      "CANCELADO": "No salió: {motivo}",
+      "CANCELADO_SEM_MOTIVO": "No salió"
+    },
+    "motivo": {
+      "SEM_CANAL_NO_APP": "el responsable no usa la app con la clínica",
+      "DONO_MUDOU": "la mascota cambió de responsable",
+      "CONTA_ENCERRADA": "la cuenta del responsable fue cerrada",
+      "NAO_AVISAR": "el responsable pidió no ser avisado",
+      "OBITO": "la mascota falleció",
+      "INTERNADO": "la mascota está internada",
+      "ATENDIMENTO_ANULADO": "la atención fue anulada",
+      "SUPERADO": "vale la pregunta de una atención más nueva",
+      "POLITICA_DESLIGADA": "la clínica desactivó el seguimiento",
+      "FORA_DO_PRAZO": "pasó la hora de enviarla",
+      "EXCLUSAO_DO_TITULAR": "el responsable pidió borrar sus datos"
+    },
+    "relato": {
+      "titulo": "Relato del responsable",
+      "apetite": "Apetito: {valor}",
+      "fezes": "Heces: {valor}",
+      "urina": "Orina: {valor}"
+    },
+    "contato": {
+      "titulo": "Registrar contacto",
+      "nota": "Nota interna",
+      "notaExemplo": "Ej.: hablé con la responsable, viene mañana a las 9 h",
+      "soNaClinica": "Queda solo en la clínica: nunca va a la app.",
+      "confirmar": "Registrar contacto",
+      "registrar": "Registrar contacto",
+      "registrarDe": "Registrar contacto sobre {nome}",
+      "registrado": "Contacto registrado: {nome}",
+      "feito": "Contacto registrado el {quando}",
+      "feitoPor": "Contacto registrado el {quando}, por {nome}"
+    },
+    "lista": {
+      "titulo": "Seguimientos",
+      "resumo": "Lo que los responsables contaron en la app después de la atención. Quien empeoró pide un contacto de la clínica.",
+      "todas": "Todas",
+      "filtroSituacao": "Situación contada por el responsable",
+      "soSemContato": "Solo sin contacto",
+      "soDoPaciente": "Solo de {nome}",
+      "soDeUmPaciente": "Solo de un paciente",
+      "todosOsPacientes": "Ver de todos los pacientes",
+      "erro": "No fue posible cargar los seguimientos.",
+      "semApp": "Sin la app",
+      "verMais": "Ver más",
+      "verTodos": "Ver todos",
+      "vazio": "Todavía no hay seguimientos",
+      "vazioTexto": "Después de finalizada la atención, la app le pregunta al responsable cómo está la mascota. Las respuestas aparecen aquí.",
+      "vazioPiora": "Ningún empeoramiento esperando contacto.",
+      "vazioFiltro": "Ningún seguimiento con este filtro.",
+      "diaEHora": "{dia} a las {hora}",
+      "guia": {
+        "titulo": "Cómo funciona",
+        "politica": {
+          "titulo": "La clínica elige cuándo preguntar",
+          "texto": "Viene activado: un día después de consulta, cirugía y emergencia. Se pueden cambiar los días y los tipos.",
+          "acao": "Ajustar el seguimiento"
+        },
+        "finaliza": {
+          "titulo": "El veterinario finaliza la atención",
+          "texto": "La pregunta sale a las 10 h de la clínica, para el responsable que usa la app."
+        },
+        "responde": {
+          "titulo": "El responsable responde",
+          "texto": "Mejor, igual o peor. Si empeoró, el equipo recibe un aviso y registra aquí el contacto."
+        }
+      }
     }
   }
 }

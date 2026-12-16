@@ -10423,7 +10423,8 @@
       "pedidosDeReserva": "{total} pedido de reserva esperando resposta | {total} pedidos de reserva esperando resposta",
       "outra": "{total} pendência | {total} pendências",
       "pedidosDoTitular": "{total} pedido de dados do titular esperando resposta | {total} pedidos de dados do titular esperando resposta",
-      "onboardingPendente": "{total} passo da configuração inicial | {total} passos da configuração inicial"
+      "onboardingPendente": "{total} passo da configuração inicial | {total} passos da configuração inicial",
+      "acompanhamentosComPiora": "{total} acompanhamento com piora esperando contato | {total} acompanhamentos com piora esperando contato"
     }
   },
   "cadastro": {
@@ -21240,6 +21241,86 @@
       "semTipo": "Nenhum tipo marcado: nenhum atendimento ganha a pergunta.",
       "daquiEmDiante": "Vale para os atendimentos finalizados daqui em diante.",
       "salva": "Política do acompanhamento salva"
+    },
+    "situacao": {
+      "PIOR": "Pior",
+      "IGUAL": "Igual",
+      "MELHOR": "Melhor"
+    },
+    "status": {
+      "AGENDADO": "Pergunta marcada para {quando}",
+      "ENVIADO": "Perguntado em {quando}, responde até {ate}",
+      "ENVIADO_SEM_PRAZO": "Perguntado em {quando}, esperando resposta",
+      "RESPONDIDO": "Respondido em {quando}",
+      "SEM_RESPOSTA": "Perguntado em {quando}, sem resposta",
+      "CANCELADO": "Não saiu: {motivo}",
+      "CANCELADO_SEM_MOTIVO": "Não saiu"
+    },
+    "motivo": {
+      "SEM_CANAL_NO_APP": "o responsável não usa o app com a clínica",
+      "DONO_MUDOU": "o pet mudou de responsável",
+      "CONTA_ENCERRADA": "a conta do responsável foi encerrada",
+      "NAO_AVISAR": "o responsável pediu para não ser avisado",
+      "OBITO": "o pet veio a óbito",
+      "INTERNADO": "o pet está internado",
+      "ATENDIMENTO_ANULADO": "o atendimento foi anulado",
+      "SUPERADO": "vale a pergunta de um atendimento mais novo",
+      "POLITICA_DESLIGADA": "a clínica desligou o acompanhamento",
+      "FORA_DO_PRAZO": "passou da hora de enviar",
+      "EXCLUSAO_DO_TITULAR": "o responsável pediu a exclusão dos dados"
+    },
+    "relato": {
+      "titulo": "Relato do responsável",
+      "apetite": "Apetite: {valor}",
+      "fezes": "Fezes: {valor}",
+      "urina": "Urina: {valor}"
+    },
+    "contato": {
+      "titulo": "Registrar contato",
+      "nota": "Nota interna",
+      "notaExemplo": "Ex.: falei com a responsável, vem amanhã às 9 h",
+      "soNaClinica": "Fica só na clínica: nunca vai ao app.",
+      "confirmar": "Registrar contato",
+      "registrar": "Registrar contato",
+      "registrarDe": "Registrar contato sobre {nome}",
+      "registrado": "Contato registrado: {nome}",
+      "feito": "Contato registrado em {quando}",
+      "feitoPor": "Contato registrado em {quando}, por {nome}"
+    },
+    "lista": {
+      "titulo": "Acompanhamentos",
+      "resumo": "O que os responsáveis contaram no app depois do atendimento. Quem piorou pede um contato da clínica.",
+      "todas": "Todas",
+      "filtroSituacao": "Situação contada pelo responsável",
+      "soSemContato": "Só sem contato",
+      "soDoPaciente": "Só de {nome}",
+      "soDeUmPaciente": "Só de um paciente",
+      "todosOsPacientes": "Ver de todos os pacientes",
+      "erro": "Não foi possível carregar os acompanhamentos.",
+      "semApp": "Sem o app",
+      "verMais": "Ver mais",
+      "verTodos": "Ver todos",
+      "vazio": "Nenhum acompanhamento ainda",
+      "vazioTexto": "Depois do atendimento finalizado, o app pergunta ao responsável como o pet está. As respostas aparecem aqui.",
+      "vazioPiora": "Nenhuma piora esperando contato.",
+      "vazioFiltro": "Nenhum acompanhamento com este filtro.",
+      "diaEHora": "{dia} às {hora}",
+      "guia": {
+        "titulo": "Como funciona",
+        "politica": {
+          "titulo": "A clínica escolhe quando perguntar",
+          "texto": "Vem ligado: um dia depois de consulta, cirurgia e emergência. Dá para mudar os dias e os tipos.",
+          "acao": "Ajustar o acompanhamento"
+        },
+        "finaliza": {
+          "titulo": "O veterinário finaliza o atendimento",
+          "texto": "A pergunta sai às 10 h da clínica, para o responsável que usa o app."
+        },
+        "responde": {
+          "titulo": "O responsável responde",
+          "texto": "Melhor, igual ou pior. Se piorou, a equipe recebe um aviso e registra aqui o contato."
+        }
+      }
     }
   }
 }

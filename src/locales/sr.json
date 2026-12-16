@@ -10423,7 +10423,8 @@
       "pedidosDeReserva": "{total} zahtev za rezervaciju čeka odgovor | {total} zahteva za rezervaciju čekaju odgovor | {total} zahteva za rezervaciju čeka odgovor",
       "outra": "{total} stavka na čekanju | {total} stavke na čekanju | {total} stavki na čekanju",
       "pedidosDoTitular": "{total} zahtev nosioca podataka čeka odgovor | {total} zahteva nosioca podataka čekaju odgovor | {total} zahteva nosilaca podataka čeka odgovor",
-      "onboardingPendente": "{total} korak početnog podešavanja | {total} koraka početnog podešavanja | {total} koraka početnog podešavanja"
+      "onboardingPendente": "{total} korak početnog podešavanja | {total} koraka početnog podešavanja | {total} koraka početnog podešavanja",
+      "acompanhamentosComPiora": "{total} praćenje sa pogoršanjem čeka kontakt | {total} praćenja sa pogoršanjem čekaju kontakt | {total} praćenja sa pogoršanjem čeka kontakt"
     }
   },
   "cadastro": {
@@ -21240,6 +21241,86 @@
       "semTipo": "Nijedan tip nije označen: nijedan pregled ne dobija pitanje.",
       "daquiEmDiante": "Važi za preglede završene od sada.",
       "salva": "Pravila praćenja su sačuvana"
+    },
+    "situacao": {
+      "PIOR": "Gore",
+      "IGUAL": "Isto",
+      "MELHOR": "Bolje"
+    },
+    "status": {
+      "AGENDADO": "Pitanje zakazano za {quando}",
+      "ENVIADO": "Pitano {quando}, odgovor do {ate}",
+      "ENVIADO_SEM_PRAZO": "Pitano {quando}, čeka se odgovor",
+      "RESPONDIDO": "Odgovoreno {quando}",
+      "SEM_RESPOSTA": "Pitano {quando}, bez odgovora",
+      "CANCELADO": "Nije poslato: {motivo}",
+      "CANCELADO_SEM_MOTIVO": "Nije poslato"
+    },
+    "motivo": {
+      "SEM_CANAL_NO_APP": "vlasnik ne koristi aplikaciju sa klinikom",
+      "DONO_MUDOU": "ljubimac je promenio vlasnika",
+      "CONTA_ENCERRADA": "nalog vlasnika je zatvoren",
+      "NAO_AVISAR": "vlasnik je tražio da ga ne obaveštavaju",
+      "OBITO": "ljubimac je uginuo",
+      "INTERNADO": "ljubimac je na bolničkom lečenju",
+      "ATENDIMENTO_ANULADO": "pregled je poništen",
+      "SUPERADO": "važi pitanje novijeg pregleda",
+      "POLITICA_DESLIGADA": "klinika je isključila praćenje",
+      "FORA_DO_PRAZO": "prošlo je vreme za slanje",
+      "EXCLUSAO_DO_TITULAR": "vlasnik je tražio brisanje podataka"
+    },
+    "relato": {
+      "titulo": "Izveštaj vlasnika",
+      "apetite": "Apetit: {valor}",
+      "fezes": "Stolica: {valor}",
+      "urina": "Urin: {valor}"
+    },
+    "contato": {
+      "titulo": "Zabeleži kontakt",
+      "nota": "Interna beleška",
+      "notaExemplo": "Npr. razgovarala sa vlasnicom, dolazi sutra u 9 h",
+      "soNaClinica": "Ostaje samo u klinici: nikad ne ide u aplikaciju.",
+      "confirmar": "Zabeleži kontakt",
+      "registrar": "Zabeleži kontakt",
+      "registrarDe": "Zabeleži kontakt za {nome}",
+      "registrado": "Kontakt je zabeležen: {nome}",
+      "feito": "Kontakt zabeležen {quando}",
+      "feitoPor": "Kontakt zabeležen {quando}, zabeležio/la {nome}"
+    },
+    "lista": {
+      "titulo": "Praćenja",
+      "resumo": "Šta su vlasnici rekli u aplikaciji posle pregleda. Kome je gore, traži kontakt klinike.",
+      "todas": "Sve",
+      "filtroSituacao": "Stanje koje je opisao vlasnik",
+      "soSemContato": "Samo bez kontakta",
+      "soDoPaciente": "Samo {nome}",
+      "soDeUmPaciente": "Samo jedan pacijent",
+      "todosOsPacientes": "Prikaži sve pacijente",
+      "erro": "Nije moguće učitati praćenja.",
+      "semApp": "Bez aplikacije",
+      "verMais": "Prikaži još",
+      "verTodos": "Prikaži sve",
+      "vazio": "Još nema praćenja",
+      "vazioTexto": "Posle završenog pregleda, aplikacija pita vlasnika kako je ljubimac. Odgovori se pojavljuju ovde.",
+      "vazioPiora": "Nema pogoršanja koja čekaju kontakt.",
+      "vazioFiltro": "Nema praćenja sa ovim filterom.",
+      "diaEHora": "{dia} u {hora}",
+      "guia": {
+        "titulo": "Kako radi",
+        "politica": {
+          "titulo": "Klinika bira kada se pita",
+          "texto": "Uključeno je: dan posle konsultacije, operacije i hitnog slučaja. Dani i tipovi mogu da se promene.",
+          "acao": "Podesi praćenje"
+        },
+        "finaliza": {
+          "titulo": "Veterinar završava pregled",
+          "texto": "Pitanje stiže u 10 h po vremenu klinike, vlasniku koji koristi aplikaciju."
+        },
+        "responde": {
+          "titulo": "Vlasnik odgovara",
+          "texto": "Bolje, isto ili gore. Ako je gore, tim dobija obaveštenje i ovde beleži kontakt."
+        }
+      }
     }
   }
 }
