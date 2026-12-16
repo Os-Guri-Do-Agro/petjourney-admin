@@ -10338,7 +10338,8 @@
       "agendaDeRecebiveis": "Raspored",
       "conciliacao": "Usklađivanje",
       "recorrentes": "Ponavljajući",
-      "relatoriosDoFinanceiro": "Izveštaji"
+      "relatoriosDoFinanceiro": "Izveštaji",
+      "exames": "Analize"
     },
     "abasAria": "Ekrani: {destino}",
     "secoes": {
@@ -12697,7 +12698,8 @@
       "EXAME_FISICO": "Klinički pregled",
       "DIAGNOSTICO": "Dijagnoza",
       "CONDUTA": "Terapija i plan",
-      "RECEITA": "Recept i dokumenti"
+      "RECEITA": "Recept i dokumenti",
+      "EXAMES": "Analize"
     },
     "lista": {
       "todos": "Svi",
@@ -21427,6 +21429,211 @@
       "erro": "Hitan slučaj nije otvoren. Pokušajte ponovo.",
       "feita": "Hitan slučaj je u čekaonici. Klinički tim je obavešten.",
       "tipoCriado": "Vrsta pregleda Hitan slučaj (30 minuta) je upravo napravljena."
+    }
+  },
+  "exames": {
+    "titulo": "Analize",
+    "descricao": "Zahtevi iz ovog pregleda i rezultat svake analize, sa opsegom pacijenta.",
+    "carregando": "Učitavanje analiza…",
+    "erroAoCarregar": "Analize nije moguće učitati.",
+    "tentarDeNovo": "Pokušaj ponovo",
+    "fechar": "Zatvori",
+    "voltar": "Nazad",
+    "vazio": "Nema traženih analiza u ovom pregledu. Zatražite ih iz kataloga ili po nazivu; rezultat se unosi ovde.",
+    "vazioSemPedir": "Nema traženih analiza u ovom pregledu.",
+    "pedidoDe": "Zahtev od {dia}",
+    "urgente": "Hitno",
+    "porQuem": "zatražio {nome}",
+    "coletadoEm": "uzorak uzet {dia}",
+    "canceladoEm": "otkazano {dia}",
+    "concluidoEm": "završeno {dia}",
+    "esperandoHa": "čeka {n} dan | čeka {n} dana | čeka {n} dana",
+    "indicacaoNaLinha": "Sumnja: {texto}",
+    "motivoNaLinha": "Razlog otkazivanja: {texto}",
+    "maisDoPedido": "Još radnji za zahtev",
+    "foraDoCatalogo": "Van kataloga",
+    "foraDaFaixa": "{n} vrednost van opsega | {n} vrednosti van opsega | {n} vrednosti van opsega",
+    "grupo": {
+      "LABORATORIO": "Laboratorija",
+      "IMAGEM": "Snimanje",
+      "OUTROS": "Ostalo"
+    },
+    "status": {
+      "SOLICITADO": "Čeka uzorak",
+      "COLETADO": "Čeka rezultat",
+      "CONCLUIDO": "Završeno",
+      "CANCELADO": "Otkazano"
+    },
+    "estadoDoResultado": {
+      "SEM": "Bez rezultata",
+      "RASCUNHO": "Nacrt",
+      "FINAL": "Završeno",
+      "RETIFICADO": "Ispravljeno",
+      "criticoSemContato": "Kritično, bez kontakta",
+      "criticoComContato": "Kritično, kontakt obavljen",
+      "noApp": "U aplikaciji"
+    },
+    "flag": {
+      "ABAIXO": "Ispod",
+      "DENTRO": "U opsegu",
+      "ACIMA": "Iznad",
+      "CRITICO_ABAIXO": "Kritično, ispod",
+      "CRITICO_ACIMA": "Kritično, iznad",
+      "SEM_REFERENCIA": "Bez reference"
+    },
+    "escala": {
+      "negativo": "Negativno"
+    },
+    "tipoValor": {
+      "NUMERICO": "Broj",
+      "ESCALA": "Skala (negativno do +++)",
+      "TEXTO": "Tekst"
+    },
+    "faixaEtaria": {
+      "FILHOTE": "mladunče",
+      "ADULTO": "odrasla jedinka",
+      "IDOSO": "starija jedinka"
+    },
+    "pedir": {
+      "acao": "Zatraži analize",
+      "titulo": "Zatraži analize",
+      "doCatalogo": "Iz kataloga",
+      "procurar": "Pretraži katalog",
+      "carregando": "Učitavanje kataloga…",
+      "erroDoCatalogo": "Katalog analiza nije moguće učitati.",
+      "daClinica": "Klinike",
+      "nadaNaBusca": "Nema analize u katalogu sa tim nazivom. Zatražite je po nazivu, ispod.",
+      "catalogoVazio": "Katalog još nema analiza. Zatražite je po nazivu, ispod.",
+      "foraDoCatalogo": "Van kataloga",
+      "livreDica": "Naziv analize, kako ide laboratoriji",
+      "adicionar": "Dodaj",
+      "tirar": "Ukloni {nome}",
+      "escolhidos": "{n} izabrana analiza, do {max} | {n} izabrane analize, do {max} | {n} izabranih analiza, do {max}",
+      "nenhum": "Izaberite bar jednu analizu.",
+      "indicacao": "Klinička sumnja",
+      "indicacaoDica": "Šta laboratorija treba da zna",
+      "laboratorio": "Laboratorija",
+      "laboratorioDica": "Interna ili naziv laboratorije",
+      "urgente": "Hitno",
+      "urgenteDica": "Zahtev se vidi označen u pregledu i u redu klinike.",
+      "documento": "Napravi i zahtev u PDF-u",
+      "documentoDica": "Nacrt PDF-a ide u Recept i dokumenti, za potpis i izdavanje.",
+      "confirmar": "Zatraži {n} analizu | Zatraži {n} analize | Zatraži {n} analiza",
+      "feito": "Analize su zatražene.",
+      "feitoComDocumento": "Analize su zatražene. PDF zahteva je u Recept i dokumenti, za potpis.",
+      "erro": "Analize nije moguće zatražiti.",
+      "demais": "Zahtev može imati najviše {n} analiza. Podelite ga na dva zahteva."
+    },
+    "coleta": {
+      "acao": "Zabeleži uzorak",
+      "titulo": "Zabeleži uzimanje uzorka",
+      "dica": "Za zahtev: {exames}.",
+      "dia": "Datum uzimanja uzorka",
+      "confirmar": "Zabeleži",
+      "feita": "Uzimanje uzorka je zabeleženo.",
+      "erro": "Uzimanje uzorka nije moguće zabeležiti."
+    },
+    "cancelar": {
+      "acao": "Otkaži zahtev",
+      "titulo": "Otkaži zahtev",
+      "dica": "Zahtev ({exames}) izlazi iz reda i ostaje u pregledu, označen kao otkazan.",
+      "motivo": "Razlog",
+      "motivoCurto": "Napišite razlog, sa najmanje {min} slova.",
+      "confirmar": "Otkaži zahtev",
+      "feito": "Zahtev je otkazan.",
+      "erro": "Zahtev nije moguće otkazati."
+    },
+    "resultado": {
+      "titulo": "Rezultat analize",
+      "digitar": "Unesi rezultat",
+      "continuar": "Nastavi",
+      "ver": "Vidi rezultat",
+      "erroAoLer": "Rezultat nije moguće otvoriti.",
+      "erroAoSalvar": "Rezultat nije moguće sačuvati.",
+      "semResultado": "Ova analiza još nema rezultat.",
+      "faixaPara": "Opseg za: {quem}",
+      "porte": "veličina {porte}",
+      "porteEstimado": "veličina {porte}, procenjena po težini",
+      "semReferenciaDica": "{n} parametar bez reference: veterinar još nije pregledao katalog. Opseg laboratorije, ako je unet, važi. | {n} parametra bez reference: veterinar još nije pregledao katalog. Opseg laboratorije, ako je unet, važi. | {n} parametara bez reference: veterinar još nije pregledao katalog. Opseg laboratorije, ako je unet, važi.",
+      "dataDaColeta": "Datum uzimanja uzorka",
+      "dataDoResultado": "Datum rezultata",
+      "dataDoResultadoDica": "Danas, ako ostane prazno",
+      "valores": "Vrednosti",
+      "comFaixaDoLaboratorio": "Nalaz ima opseg laboratorije",
+      "faixaDoLaboratorioDica": "Unesite oba kraja: opseg laboratorije važi umesto našeg.",
+      "parametro": "Parametar",
+      "valor": "Vrednost",
+      "faixa": "Opseg",
+      "faixaDoLaboratorio": "Opseg laboratorije",
+      "faixaDe": "{min} do {max}",
+      "nossa": "Naš: {faixa}",
+      "semReferencia": "Bez reference",
+      "doLaboratorio": "od laboratorije",
+      "min": "Min.",
+      "max": "Maks.",
+      "minDe": "Minimum opsega laboratorije za {nome}",
+      "maxDe": "Maksimum opsega laboratorije za {nome}",
+      "valorDe": "Vrednost za {nome}",
+      "escolher": "Izaberi",
+      "nomeDoParametro": "Naziv parametra",
+      "tipoDoValor": "Tip vrednosti",
+      "unidade": "Jedinica",
+      "tirar": "Ukloni {nome}",
+      "adicionarParametro": "Dodaj parametar",
+      "laudo": "Priloženi nalaz",
+      "laudoDica": "Jedan od nalaza iz ovog pregleda",
+      "interpretacao": "Tumačenje za vlasnika",
+      "interpretacaoDica": "Ide u aplikaciju sa rezultatom, kada bude objavljen.",
+      "observacao": "Interna napomena",
+      "observacaoDica": "Ostaje samo u klinici: nikad ne ide u aplikaciju ni u kopiju kartona.",
+      "corrija": "Ispravite označene redove pre čuvanja.",
+      "demais": "Rezultat može imati najviše {n} vrednosti.",
+      "salvar": "Sačuvaj nacrt",
+      "salvoAs": "Nacrt sačuvan u {hora}",
+      "preenchidos": "Nijedna vrednost nije uneta | {n} vrednost uneta | {n} vrednosti unete | {n} vrednosti uneto",
+      "problema": {
+        "FAIXA_INCOMPLETA": "Unesite oba kraja opsega laboratorije.",
+        "FAIXA_INVERTIDA": "Minimum opsega je veći od maksimuma.",
+        "LIVRE_SEM_NOME": "Dajte naziv parametru.",
+        "LIVRE_SEM_VALOR": "Unesite vrednost parametra."
+      }
+    },
+    "fila": {
+      "resumo": "Zahtevi za analize klinike, od najnovijeg.",
+      "filtroRotulo": "Prikaži",
+      "filtro": {
+        "TODOS": "Svi",
+        "SOLICITADO": "Čeka uzorak",
+        "COLETADO": "Čeka rezultat",
+        "CONCLUIDO": "Završeni",
+        "CANCELADO": "Otkazani"
+      },
+      "vazio": "Još nema traženih analiza",
+      "vazioDoFiltro": {
+        "TODOS": "Nema zahteva za analize.",
+        "SOLICITADO": "Nema zahteva koji čekaju uzorak.",
+        "COLETADO": "Nema uzetih uzoraka koji čekaju rezultat.",
+        "CONCLUIDO": "Nema završenih zahteva.",
+        "CANCELADO": "Nema otkazanih zahteva."
+      },
+      "verMais": "Prikaži još",
+      "guia": {
+        "titulo": "Kako analize stižu ovde",
+        "texto": "Analize se traže u pregledu; ovaj red prikazuje šta čeka uzorak i rezultat.",
+        "abrir": {
+          "titulo": "Otvorite pregled",
+          "texto": "U pregledu pacijenta, kartica Analize.",
+          "acao": "Vidi preglede"
+        },
+        "pedir": {
+          "titulo": "Zatražite analize",
+          "texto": "Iz kataloga ili po nazivu, sa kliničkom sumnjom."
+        },
+        "digitar": {
+          "titulo": "Zabeležite uzorak i rezultat",
+          "texto": "Svaka vrednost se vidi sa opsegom pacijenta."
+        }
+      }
     }
   },
   "cirurgia": {

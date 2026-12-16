@@ -433,6 +433,8 @@ const PATIENT_ROUTES = [
     to: '/clinica/historico-liberado',
     icon: 'ph ph-share-network',
   },
+  /* A fila dos pedidos de exame (PJ-P5V8I0): o selo dos coletados sem resultado mora aqui. */
+  { key: 'exames.titulo', to: '/clinica/exames', icon: 'ph ph-flask' },
   /* Os documentos da clínica toda (N35): o selo dos termos esperando aceite mora aqui. */
   { key: 'documentos.titulo', to: '/clinica/documentos', icon: 'ph ph-files' },
   /* Os pedidos de cópia do prontuário (E4-06c): só existem pela API (`copia.gerir`). */

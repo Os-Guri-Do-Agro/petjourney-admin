@@ -187,6 +187,8 @@ const RECEITA_DA_CLINICA: ReceitaDeDestino[] = [
     secao: 'atendimento',
     abas: [
       { rota: '/clinica/atendimentos', chave: 'espacos.abas.atendimentos' },
+      /* A fila dos pedidos de exame (PJ-P5V8I0): o que espera coleta e resultado. */
+      { rota: '/clinica/exames', chave: 'espacos.abas.exames' },
       { rota: '/clinica/documentos', chave: 'espacos.abas.documentos' },
       { rota: '/clinica/copias-do-prontuario', chave: 'espacos.abas.copias' },
       { rota: '/clinica/bulario', chave: 'espacos.abas.bulario' },

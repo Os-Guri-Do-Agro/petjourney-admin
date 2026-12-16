@@ -10338,7 +10338,8 @@
       "agendaDeRecebiveis": "Schedule",
       "conciliacao": "Reconciliation",
       "recorrentes": "Recurring",
-      "relatoriosDoFinanceiro": "Reports"
+      "relatoriosDoFinanceiro": "Reports",
+      "exames": "Tests"
     },
     "abasAria": "{destino} screens",
     "secoes": {
@@ -12697,7 +12698,8 @@
       "EXAME_FISICO": "Physical exam",
       "DIAGNOSTICO": "Diagnosis",
       "CONDUTA": "Plan",
-      "RECEITA": "Prescription and documents"
+      "RECEITA": "Prescription and documents",
+      "EXAMES": "Tests"
     },
     "lista": {
       "todos": "All",
@@ -21427,6 +21429,211 @@
       "erro": "Could not open the emergency. Try again.",
       "feita": "Emergency in the waiting room. The clinical team has been notified.",
       "tipoCriado": "The Emergency appointment type (30 minutes) has just been created."
+    }
+  },
+  "exames": {
+    "titulo": "Tests",
+    "descricao": "The requests from this visit and the result of each test, with the patient range.",
+    "carregando": "Loading the tests…",
+    "erroAoCarregar": "Could not load the tests.",
+    "tentarDeNovo": "Try again",
+    "fechar": "Close",
+    "voltar": "Back",
+    "vazio": "No tests requested in this visit. Request them from the catalogue or by name; results are entered right here.",
+    "vazioSemPedir": "No tests requested in this visit.",
+    "pedidoDe": "Request from {dia}",
+    "urgente": "Urgent",
+    "porQuem": "by {nome}",
+    "coletadoEm": "collected on {dia}",
+    "canceladoEm": "cancelled on {dia}",
+    "concluidoEm": "completed on {dia}",
+    "esperandoHa": "waiting for {n} day | waiting for {n} days",
+    "indicacaoNaLinha": "Suspicion: {texto}",
+    "motivoNaLinha": "Cancellation reason: {texto}",
+    "maisDoPedido": "More request actions",
+    "foraDoCatalogo": "Not in the catalogue",
+    "foraDaFaixa": "{n} value out of range | {n} values out of range",
+    "grupo": {
+      "LABORATORIO": "Laboratory",
+      "IMAGEM": "Imaging",
+      "OUTROS": "Other"
+    },
+    "status": {
+      "SOLICITADO": "Waiting for collection",
+      "COLETADO": "Waiting for result",
+      "CONCLUIDO": "Completed",
+      "CANCELADO": "Cancelled"
+    },
+    "estadoDoResultado": {
+      "SEM": "No result",
+      "RASCUNHO": "Draft",
+      "FINAL": "Finalised",
+      "RETIFICADO": "Amended",
+      "criticoSemContato": "Critical, no contact",
+      "criticoComContato": "Critical, contact made",
+      "noApp": "In the app"
+    },
+    "flag": {
+      "ABAIXO": "Low",
+      "DENTRO": "Within",
+      "ACIMA": "High",
+      "CRITICO_ABAIXO": "Critical, low",
+      "CRITICO_ACIMA": "Critical, high",
+      "SEM_REFERENCIA": "No reference"
+    },
+    "escala": {
+      "negativo": "Negative"
+    },
+    "tipoValor": {
+      "NUMERICO": "Number",
+      "ESCALA": "Scale (negative to +++)",
+      "TEXTO": "Text"
+    },
+    "faixaEtaria": {
+      "FILHOTE": "young",
+      "ADULTO": "adult",
+      "IDOSO": "senior"
+    },
+    "pedir": {
+      "acao": "Request tests",
+      "titulo": "Request tests",
+      "doCatalogo": "From the catalogue",
+      "procurar": "Search the catalogue",
+      "carregando": "Loading the catalogue…",
+      "erroDoCatalogo": "Could not load the test catalogue.",
+      "daClinica": "Clinic",
+      "nadaNaBusca": "No catalogue test with that name. Request it by name, just below.",
+      "catalogoVazio": "The catalogue has no tests yet. Request it by name, just below.",
+      "foraDoCatalogo": "Not in the catalogue",
+      "livreDica": "Test name, as it goes to the laboratory",
+      "adicionar": "Add",
+      "tirar": "Remove {nome}",
+      "escolhidos": "{n} test chosen, up to {max} | {n} tests chosen, up to {max}",
+      "nenhum": "Choose at least one test.",
+      "indicacao": "Clinical suspicion",
+      "indicacaoDica": "What the laboratory needs to know",
+      "laboratorio": "Laboratory",
+      "laboratorioDica": "In-house or the laboratory name",
+      "urgente": "Urgent",
+      "urgenteDica": "The request shows as urgent in the visit and in the clinic queue.",
+      "documento": "Also create the PDF request",
+      "documentoDica": "The PDF draft goes to Prescription and documents, to sign and issue.",
+      "confirmar": "Request {n} test | Request {n} tests",
+      "feito": "Tests requested.",
+      "feitoComDocumento": "Tests requested. The PDF request is in Prescription and documents, to sign.",
+      "erro": "Could not request the tests.",
+      "demais": "A request takes up to {n} tests. Split it into two requests."
+    },
+    "coleta": {
+      "acao": "Record collection",
+      "titulo": "Record the collection",
+      "dica": "For the request of {exames}.",
+      "dia": "Collection date",
+      "confirmar": "Record",
+      "feita": "Collection recorded.",
+      "erro": "Could not record the collection."
+    },
+    "cancelar": {
+      "acao": "Cancel the request",
+      "titulo": "Cancel the request",
+      "dica": "The request of {exames} leaves the queue and stays in the visit, marked as cancelled.",
+      "motivo": "Reason",
+      "motivoCurto": "Write the reason, with at least {min} letters.",
+      "confirmar": "Cancel the request",
+      "feito": "Request cancelled.",
+      "erro": "Could not cancel the request."
+    },
+    "resultado": {
+      "titulo": "Test result",
+      "digitar": "Enter result",
+      "continuar": "Continue",
+      "ver": "View result",
+      "erroAoLer": "Could not open the result.",
+      "erroAoSalvar": "Could not save the result.",
+      "semResultado": "This test has no result yet.",
+      "faixaPara": "Range for {quem}",
+      "porte": "size {porte}",
+      "porteEstimado": "size {porte}, estimated from weight",
+      "semReferenciaDica": "{n} parameter with no reference: the catalogue has not been reviewed by a veterinarian yet. The laboratory range, if entered, applies. | {n} parameters with no reference: the catalogue has not been reviewed by a veterinarian yet. The laboratory range, if entered, applies.",
+      "dataDaColeta": "Collection date",
+      "dataDoResultado": "Result date",
+      "dataDoResultadoDica": "Today, if left blank",
+      "valores": "Values",
+      "comFaixaDoLaboratorio": "The report has the laboratory range",
+      "faixaDoLaboratorioDica": "Enter both ends: the laboratory range applies instead of ours.",
+      "parametro": "Parameter",
+      "valor": "Value",
+      "faixa": "Range",
+      "faixaDoLaboratorio": "Laboratory range",
+      "faixaDe": "{min} to {max}",
+      "nossa": "Ours: {faixa}",
+      "semReferencia": "No reference",
+      "doLaboratorio": "from the laboratory",
+      "min": "Min.",
+      "max": "Max.",
+      "minDe": "Laboratory range minimum for {nome}",
+      "maxDe": "Laboratory range maximum for {nome}",
+      "valorDe": "Value of {nome}",
+      "escolher": "Choose",
+      "nomeDoParametro": "Parameter name",
+      "tipoDoValor": "Value type",
+      "unidade": "Unit",
+      "tirar": "Remove {nome}",
+      "adicionarParametro": "Add parameter",
+      "laudo": "Attached report",
+      "laudoDica": "One of the reports from this visit",
+      "interpretacao": "Interpretation for the owner",
+      "interpretacaoDica": "Goes to the app with the result, once it is released.",
+      "observacao": "Internal note",
+      "observacaoDica": "Stays at the clinic: never goes to the app or to the record copy.",
+      "corrija": "Fix the marked rows before saving.",
+      "demais": "A result takes up to {n} values.",
+      "salvar": "Save draft",
+      "salvoAs": "Draft saved at {hora}",
+      "preenchidos": "No values filled in | {n} value filled in | {n} values filled in",
+      "problema": {
+        "FAIXA_INCOMPLETA": "Enter both ends of the laboratory range.",
+        "FAIXA_INVERTIDA": "The range minimum is above the maximum.",
+        "LIVRE_SEM_NOME": "Give the parameter a name.",
+        "LIVRE_SEM_VALOR": "Enter the parameter value."
+      }
+    },
+    "fila": {
+      "resumo": "The clinic test requests, newest first.",
+      "filtroRotulo": "Show",
+      "filtro": {
+        "TODOS": "All",
+        "SOLICITADO": "Waiting for collection",
+        "COLETADO": "Waiting for result",
+        "CONCLUIDO": "Completed",
+        "CANCELADO": "Cancelled"
+      },
+      "vazio": "No tests requested yet",
+      "vazioDoFiltro": {
+        "TODOS": "No test requests.",
+        "SOLICITADO": "No requests waiting for collection.",
+        "COLETADO": "No collected tests waiting for a result.",
+        "CONCLUIDO": "No completed requests.",
+        "CANCELADO": "No cancelled requests."
+      },
+      "verMais": "See more",
+      "guia": {
+        "titulo": "How tests get here",
+        "texto": "Tests are requested in the visit; this queue shows what is waiting for collection and result.",
+        "abrir": {
+          "titulo": "Open the visit",
+          "texto": "In the patient visit, the Tests tab.",
+          "acao": "See visits"
+        },
+        "pedir": {
+          "titulo": "Request the tests",
+          "texto": "From the catalogue or by name, with the clinical suspicion."
+        },
+        "digitar": {
+          "titulo": "Record collection and result",
+          "texto": "Each value shows with the patient range."
+        }
+      }
     }
   },
   "cirurgia": {

@@ -79,6 +79,13 @@ export const ROTAS_DOS_MODULOS: readonly RotaDeModulo[] = [
     permissao: 'prontuario.ler',
     integrada: true,
   },
+  /* A fila de pedidos de exame (PJ-P5V8I0): o selo dos coletados sem resultado leva para cá. */
+  {
+    prefixo: '/clinica/exames',
+    modulo: 'CLINICA',
+    permissao: 'prontuario.ler',
+    integrada: true,
+  },
   /* Os documentos da clínica toda (N35): o selo de termos pendentes leva para cá. */
   {
     prefixo: '/clinica/documentos',

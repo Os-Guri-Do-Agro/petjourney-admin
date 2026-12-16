@@ -55,6 +55,7 @@ import FinalizarAtendimentoGaveta from './FinalizarAtendimentoGaveta.vue'
 import PreConsultaNoAtendimento from './PreConsultaNoAtendimento.vue'
 import ReceitaDoAtendimento from './ReceitaDoAtendimento.vue'
 import DocumentosDoPaciente from '@/components/documentos/DocumentosDoPaciente.vue'
+import ExamesDoAtendimento from '@/components/exames/ExamesDoAtendimento.vue'
 import ContaDaOrigemGaveta from '@/components/financeiro/ContaDaOrigemGaveta.vue'
 import LaudosDoAtendimento from '@/components/documentos/LaudosDoAtendimento.vue'
 import { ABAS, type AbaDoAtendimento } from './rascunho-do-atendimento'
@@ -739,6 +740,13 @@ const aguardaSelo = computed(
         :somente-leitura="somenteLeitura"
         :falta-diagnostico="faltaNa('DIAGNOSTICO')"
       />
+      <!-- Os exames pedidos e o resultado de cada um (PJ-P5V8I0). -->
+      <ExamesDoAtendimento
+        v-else-if="secao === 'EXAMES'"
+        :atendimento="atendimento"
+        :esperar-gravar="edicao.esperarGravar"
+        @mudou="edicao.reler"
+      />
       <template v-else-if="secao === 'RECEITA'">
         <ReceitaDoAtendimento
           :atendimento="atendimento"
@@ -1000,10 +1008,34 @@ const aguardaSelo = computed(
   gap: 10px 16px;
 }
 
+/*
+ * Seis abas desde os Exames (PJ-P5V8I0): no tablet, a fileira rola de lado em vez de quebrar
+ * "Exame físico" e "Receita e documentos" em duas linhas.
+ */
+.ad__barra {
+  min-width: 0;
+}
+
+.ad__barra > .p-selectbutton {
+  max-width: 100%;
+  overflow-x: auto;
+  /* Como as abas de destino (UiAbas): rola sem barra, e a aba cortada na borda mostra que há mais. */
+  scrollbar-width: none;
+}
+
+.ad__barra > .p-selectbutton::-webkit-scrollbar {
+  display: none;
+}
+
+.ad__barra > .p-selectbutton :deep(.p-togglebutton) {
+  flex: none;
+}
+
 .ad__aba {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  white-space: nowrap;
 }
 
 .ad__aba-falta {

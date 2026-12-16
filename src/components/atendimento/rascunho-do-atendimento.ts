@@ -65,9 +65,12 @@ export const SECOES: readonly SecaoDoAtendimento[] = [
   'CONDUTA',
 ]
 
-/** As abas da tela: as quatro seções do PATCH e a receita (E4-03), que grava por rotas próprias. */
-export type AbaDoAtendimento = SecaoDoAtendimento | 'RECEITA'
-export const ABAS: readonly AbaDoAtendimento[] = [...SECOES, 'RECEITA']
+/**
+ * As abas da tela: as quatro seções do PATCH, os exames pedidos (PJ-P5V8I0) e a receita (E4-03).
+ * Exames e receita gravam por rotas próprias.
+ */
+export type AbaDoAtendimento = SecaoDoAtendimento | 'EXAMES' | 'RECEITA'
+export const ABAS: readonly AbaDoAtendimento[] = [...SECOES, 'EXAMES', 'RECEITA']
 
 /** O campo da anamnese de cada marca da pré-consulta (o `marca` do `CampoSugerido`). */
 export const CAMPO_DA_MARCA: Record<CampoDaAnamnese, keyof AnamneseNaTela> = {

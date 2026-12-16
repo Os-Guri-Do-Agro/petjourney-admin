@@ -10338,7 +10338,8 @@
       "agendaDeRecebiveis": "Agenda",
       "conciliacao": "Conciliação",
       "recorrentes": "Recorrentes",
-      "relatoriosDoFinanceiro": "Relatórios"
+      "relatoriosDoFinanceiro": "Relatórios",
+      "exames": "Exames"
     },
     "abasAria": "Telas de {destino}",
     "secoes": {
@@ -12697,7 +12698,8 @@
       "EXAME_FISICO": "Exame físico",
       "DIAGNOSTICO": "Diagnóstico",
       "CONDUTA": "Conduta",
-      "RECEITA": "Receita e documentos"
+      "RECEITA": "Receita e documentos",
+      "EXAMES": "Exames"
     },
     "lista": {
       "todos": "Todos",
@@ -21427,6 +21429,211 @@
       "erro": "Não deu para abrir a emergência. Tente de novo.",
       "feita": "Emergência na sala de espera. A equipe clínica foi avisada.",
       "tipoCriado": "O tipo de atendimento Emergência (30 minutos) foi criado agora."
+    }
+  },
+  "exames": {
+    "titulo": "Exames",
+    "descricao": "Os pedidos deste atendimento e o resultado de cada exame, com a faixa do paciente.",
+    "carregando": "Carregando os exames…",
+    "erroAoCarregar": "Não foi possível carregar os exames.",
+    "tentarDeNovo": "Tentar de novo",
+    "fechar": "Fechar",
+    "voltar": "Voltar",
+    "vazio": "Nenhum exame pedido neste atendimento. Peça do catálogo ou pelo nome; o resultado se digita aqui mesmo.",
+    "vazioSemPedir": "Nenhum exame pedido neste atendimento.",
+    "pedidoDe": "Pedido de {dia}",
+    "urgente": "Urgente",
+    "porQuem": "por {nome}",
+    "coletadoEm": "coletado em {dia}",
+    "canceladoEm": "cancelado em {dia}",
+    "concluidoEm": "concluído em {dia}",
+    "esperandoHa": "esperando há {n} dia | esperando há {n} dias",
+    "indicacaoNaLinha": "Suspeita: {texto}",
+    "motivoNaLinha": "Motivo do cancelamento: {texto}",
+    "maisDoPedido": "Mais ações do pedido",
+    "foraDoCatalogo": "Fora do catálogo",
+    "foraDaFaixa": "{n} valor fora da faixa | {n} valores fora da faixa",
+    "grupo": {
+      "LABORATORIO": "Laboratório",
+      "IMAGEM": "Imagem",
+      "OUTROS": "Outros"
+    },
+    "status": {
+      "SOLICITADO": "Esperando coleta",
+      "COLETADO": "Esperando resultado",
+      "CONCLUIDO": "Concluído",
+      "CANCELADO": "Cancelado"
+    },
+    "estadoDoResultado": {
+      "SEM": "Sem resultado",
+      "RASCUNHO": "Rascunho",
+      "FINAL": "Finalizado",
+      "RETIFICADO": "Retificado",
+      "criticoSemContato": "Crítico sem contato",
+      "criticoComContato": "Crítico, contato feito",
+      "noApp": "No app"
+    },
+    "flag": {
+      "ABAIXO": "Abaixo",
+      "DENTRO": "Dentro",
+      "ACIMA": "Acima",
+      "CRITICO_ABAIXO": "Crítico, abaixo",
+      "CRITICO_ACIMA": "Crítico, acima",
+      "SEM_REFERENCIA": "Sem referência"
+    },
+    "escala": {
+      "negativo": "Negativo"
+    },
+    "tipoValor": {
+      "NUMERICO": "Número",
+      "ESCALA": "Escala (negativo a +++)",
+      "TEXTO": "Texto"
+    },
+    "faixaEtaria": {
+      "FILHOTE": "filhote",
+      "ADULTO": "adulto",
+      "IDOSO": "idoso"
+    },
+    "pedir": {
+      "acao": "Pedir exames",
+      "titulo": "Pedir exames",
+      "doCatalogo": "Do catálogo",
+      "procurar": "Procurar no catálogo",
+      "carregando": "Carregando o catálogo…",
+      "erroDoCatalogo": "Não foi possível carregar o catálogo de exames.",
+      "daClinica": "Da clínica",
+      "nadaNaBusca": "Nenhum exame do catálogo com esse nome. Peça pelo nome, logo abaixo.",
+      "catalogoVazio": "O catálogo ainda não tem exames. Peça pelo nome, logo abaixo.",
+      "foraDoCatalogo": "Fora do catálogo",
+      "livreDica": "Nome do exame, como vai ao laboratório",
+      "adicionar": "Adicionar",
+      "tirar": "Tirar {nome}",
+      "escolhidos": "{n} exame escolhido, de até {max} | {n} exames escolhidos, de até {max}",
+      "nenhum": "Escolha ao menos um exame.",
+      "indicacao": "Suspeita clínica",
+      "indicacaoDica": "O que o laboratório precisa saber",
+      "laboratorio": "Laboratório",
+      "laboratorioDica": "Interno ou o nome do laboratório",
+      "urgente": "Urgente",
+      "urgenteDica": "O pedido aparece marcado no atendimento e na fila da clínica.",
+      "documento": "Gerar também o pedido em PDF",
+      "documentoDica": "O rascunho do PDF fica em Receita e documentos, para assinar e emitir.",
+      "confirmar": "Pedir {n} exame | Pedir {n} exames",
+      "feito": "Exames pedidos.",
+      "feitoComDocumento": "Exames pedidos. O PDF do pedido está em Receita e documentos, para assinar.",
+      "erro": "Não foi possível pedir os exames.",
+      "demais": "Um pedido leva até {n} exames. Divida em dois pedidos."
+    },
+    "coleta": {
+      "acao": "Registrar coleta",
+      "titulo": "Registrar a coleta",
+      "dica": "Do pedido de {exames}.",
+      "dia": "Dia da coleta",
+      "confirmar": "Registrar",
+      "feita": "Coleta registrada.",
+      "erro": "Não foi possível registrar a coleta."
+    },
+    "cancelar": {
+      "acao": "Cancelar o pedido",
+      "titulo": "Cancelar o pedido",
+      "dica": "O pedido de {exames} sai da fila e continua no atendimento, marcado como cancelado.",
+      "motivo": "Motivo",
+      "motivoCurto": "Escreva o motivo, com ao menos {min} letras.",
+      "confirmar": "Cancelar o pedido",
+      "feito": "Pedido cancelado.",
+      "erro": "Não foi possível cancelar o pedido."
+    },
+    "resultado": {
+      "titulo": "Resultado do exame",
+      "digitar": "Digitar resultado",
+      "continuar": "Continuar",
+      "ver": "Ver resultado",
+      "erroAoLer": "Não foi possível abrir o resultado.",
+      "erroAoSalvar": "Não foi possível salvar o resultado.",
+      "semResultado": "Este exame ainda não tem resultado.",
+      "faixaPara": "Faixa para {quem}",
+      "porte": "porte {porte}",
+      "porteEstimado": "porte {porte}, estimado pelo peso",
+      "semReferenciaDica": "{n} parâmetro sem referência: o catálogo ainda não foi revisado por um veterinário. A faixa do laboratório, se digitada, vale. | {n} parâmetros sem referência: o catálogo ainda não foi revisado por um veterinário. A faixa do laboratório, se digitada, vale.",
+      "dataDaColeta": "Data da coleta",
+      "dataDoResultado": "Data do resultado",
+      "dataDoResultadoDica": "Hoje, se ficar em branco",
+      "valores": "Valores",
+      "comFaixaDoLaboratorio": "O laudo traz a faixa do laboratório",
+      "faixaDoLaboratorioDica": "Digite as duas pontas: a faixa do laboratório vale no lugar da nossa.",
+      "parametro": "Parâmetro",
+      "valor": "Valor",
+      "faixa": "Faixa",
+      "faixaDoLaboratorio": "Faixa do laboratório",
+      "faixaDe": "{min} a {max}",
+      "nossa": "Nossa: {faixa}",
+      "semReferencia": "Sem referência",
+      "doLaboratorio": "do laboratório",
+      "min": "Mín.",
+      "max": "Máx.",
+      "minDe": "Mínimo da faixa do laboratório para {nome}",
+      "maxDe": "Máximo da faixa do laboratório para {nome}",
+      "valorDe": "Valor de {nome}",
+      "escolher": "Escolher",
+      "nomeDoParametro": "Nome do parâmetro",
+      "tipoDoValor": "Tipo do valor",
+      "unidade": "Unidade",
+      "tirar": "Tirar {nome}",
+      "adicionarParametro": "Adicionar parâmetro",
+      "laudo": "Laudo anexado",
+      "laudoDica": "Um dos laudos deste atendimento",
+      "interpretacao": "Interpretação para o responsável",
+      "interpretacaoDica": "Vai ao app junto com o resultado, quando ele for liberado.",
+      "observacao": "Observação interna",
+      "observacaoDica": "Fica só na clínica: nunca vai ao app nem à cópia do prontuário.",
+      "corrija": "Corrija as linhas marcadas antes de salvar.",
+      "demais": "Um resultado leva até {n} valores.",
+      "salvar": "Salvar rascunho",
+      "salvoAs": "Rascunho salvo às {hora}",
+      "preenchidos": "Nenhum valor preenchido | {n} valor preenchido | {n} valores preenchidos",
+      "problema": {
+        "FAIXA_INCOMPLETA": "Digite as duas pontas da faixa do laboratório.",
+        "FAIXA_INVERTIDA": "O mínimo da faixa passa do máximo.",
+        "LIVRE_SEM_NOME": "Dê um nome ao parâmetro.",
+        "LIVRE_SEM_VALOR": "Digite o valor do parâmetro."
+      }
+    },
+    "fila": {
+      "resumo": "Os pedidos de exame da clínica, do mais novo ao mais antigo.",
+      "filtroRotulo": "Mostrar",
+      "filtro": {
+        "TODOS": "Todos",
+        "SOLICITADO": "Esperando coleta",
+        "COLETADO": "Esperando resultado",
+        "CONCLUIDO": "Concluídos",
+        "CANCELADO": "Cancelados"
+      },
+      "vazio": "Nenhum exame pedido ainda",
+      "vazioDoFiltro": {
+        "TODOS": "Nenhum pedido de exame.",
+        "SOLICITADO": "Nenhum pedido esperando coleta.",
+        "COLETADO": "Nenhum exame coletado esperando resultado.",
+        "CONCLUIDO": "Nenhum pedido concluído.",
+        "CANCELADO": "Nenhum pedido cancelado."
+      },
+      "verMais": "Ver mais",
+      "guia": {
+        "titulo": "Como os exames chegam aqui",
+        "texto": "Os exames são pedidos no atendimento; esta fila mostra o que espera coleta e resultado.",
+        "abrir": {
+          "titulo": "Abra o atendimento",
+          "texto": "Na consulta do paciente, a aba Exames.",
+          "acao": "Ver atendimentos"
+        },
+        "pedir": {
+          "titulo": "Peça os exames",
+          "texto": "Do catálogo ou pelo nome, com a suspeita clínica."
+        },
+        "digitar": {
+          "titulo": "Registre a coleta e o resultado",
+          "texto": "Cada valor aparece com a faixa do paciente."
+        }
+      }
     }
   },
   "cirurgia": {

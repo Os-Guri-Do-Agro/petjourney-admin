@@ -134,6 +134,7 @@ import {
   type Resposta,
 } from '../roteador'
 import { agoraIso, diaDaSemana, hoje, somarDias, somarMinutos } from '../relogio'
+import { registrarExames } from './exames'
 
 const CLINICA = '/parceiro/portal/clinica'
 const ATENDIMENTO = `${CLINICA}/atendimentos/:id`
@@ -1539,4 +1540,6 @@ export function registrarProntuario() {
   registrarDocumentos()
   registrarCatalogos()
   registrarCopias()
+  /* Os exames pedidos no atendimento (PJ-P5V8I0): parte do prontuário. */
+  registrarExames()
 }

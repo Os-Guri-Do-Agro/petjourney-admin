@@ -60,6 +60,7 @@ export const TITULOS_DAS_TELAS: Readonly<Record<string, string>> = {
   '/clinica/historico-liberado': 'Histórico liberado',
   '/clinica/copias-do-prontuario': 'Cópias do prontuário',
   '/clinica/documentos': 'Documentos da clínica',
+  '/clinica/exames': 'Pedidos de exame',
   '/clinica/financeiro': 'Financeiro · Caixa',
   '/clinica/financeiro/contas': 'Financeiro · Contas',
   '/clinica/financeiro/notas': 'Financeiro · Notas fiscais',
