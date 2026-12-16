@@ -20991,7 +20991,8 @@
   "menuPersonalizado": {
     "barra": {
       "atencao": "Traži pažnju",
-      "fixados": "Zakačeno"
+      "fixados": "Zakačeno",
+      "maisAreas": "Još oblasti"
     },
     "gaveta": {
       "titulo": "Prilagodi meni",

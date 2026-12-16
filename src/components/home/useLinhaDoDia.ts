@@ -304,10 +304,16 @@ export function useLinhaDoDia(opcoes: {
       const chegadas = new Map(
         (sala && !sala.falhou ? sala.itens : []).map((item) => [item.id, item.quando ?? null]),
       )
+      /*
+       * Fora das áreas que o dono escolheu (PJ-YI5IA3), o bloco zerado sai da resposta e vem em
+       * `blocosForaDasAreas`: é um dia sem horário, não uma falha.
+       */
+      const foraDasAreas = (lido.blocosForaDasAreas ?? []).includes('atendimentos')
       const atendimentos = lido.blocos.atendimentos
-      if (!atendimentos || atendimentos.falhou) throw new Error('atendimentos')
+      if (!atendimentos && !foraDasAreas) throw new Error('atendimentos')
+      if (atendimentos?.falhou) throw new Error('atendimentos')
 
-      const contas: ContaDoDia[] = atendimentos.itens.flatMap((item) => {
+      const contas: ContaDoDia[] = (atendimentos?.itens ?? []).flatMap((item) => {
         const estado = ESTADO_DO_PAINEL[item.status ?? '']
         if (!estado || !item.quando) return []
         const nome = item.pacienteNome ?? ''

@@ -16,6 +16,7 @@ import { defineComponent } from 'vue'
 import { useAppNavigation } from '@/composables/useAppNavigation'
 import i18n from '@/i18n'
 import type {
+  AreaDoPortal,
   ChaveDoMenu,
   DestinoDoMenuDto,
   MenuDoParceiroDto,
@@ -233,7 +234,12 @@ function mapa(): Espaco[] {
   ]
 }
 
-type Arrumacao = { oculto?: boolean; fixado?: boolean; precisaDeAtencao?: boolean }
+type Arrumacao = {
+  oculto?: boolean
+  fixado?: boolean
+  precisaDeAtencao?: boolean
+  areas?: AreaDoPortal[]
+}
 
 function menuDaApi(
   chaves: Array<ChaveDoMenu | [ChaveDoMenu, Arrumacao]>,
@@ -246,7 +252,7 @@ function menuDaApi(
       chave,
       fixado: arrumacao.fixado ?? false,
       oculto: arrumacao.oculto ?? false,
-      areas: [],
+      areas: arrumacao.areas ?? [],
       precisaDeAtencao: arrumacao.precisaDeAtencao ?? false,
     }
   })
@@ -373,6 +379,88 @@ describe('montarMenuNaTela', () => {
     expect(naTela.fixados.map((item) => item.chave)).toEqual(['portal.equipe', 'clinica.agenda'])
     expect(naTela.fixados[0]!.espaco.id).toBe('portal')
     expect(ids(naTela.espacos[0])).not.toContain('agenda')
+  })
+  describe('com as áreas do assistente (PJ-YI5IA3)', () => {
+    const AREAS = {
+      escolhidas: ['AGENDA', 'FINANCEIRO'] as AreaDoPortal[],
+      rotuloDeMaisAreas: 'Mais áreas',
+    }
+
+    /* A API lista o que está nas áreas e o que tem dado fora delas (o resto vem em foraDasAreas). */
+    const listado = () =>
+      menuDaApi([
+        ['clinica.hoje', { areas: ['AGENDA'] }],
+        ['clinica.agenda', { areas: ['AGENDA'] }],
+        ['clinica.pendencias', { areas: ['AGENDA', 'PRONTUARIO'] }],
+        'clinica.pacientes',
+        ['clinica.prontuarios', { areas: ['PRONTUARIO'] }],
+        ['clinica.caixa', { areas: ['FINANCEIRO'] }],
+        ['clinica.financeiro', { areas: ['FINANCEIRO'] }],
+        'portal.equipe',
+        'portal.estabelecimento',
+      ])
+
+    it('o que tem dado fora das áreas vai para "Mais áreas", a última seção do espaço', () => {
+      const naTela = montarMenuNaTela(mapa(), listado(), null, AREAS)
+      const clinica = naTela.espacos.find((e) => e.id === 'clinica')!
+
+      expect(clinica.secoes.map((s) => s.id)).toEqual(['dia', 'atendimento', 'maisAreas'])
+      expect(clinica.secoes[clinica.secoes.length - 1]).toMatchObject({ rotulo: 'Mais áreas' })
+      expect(clinica.secoes[2]!.destinos.map((d) => d.id)).toEqual(['prontuarios'])
+      /* De mais de uma área, basta uma escolhida; sem área (Pacientes, Portal), fica onde está. */
+      expect(clinica.secoes[0]!.destinos.map((d) => d.id)).toEqual(['hoje', 'agenda', 'pendencias'])
+      expect(clinica.secoes[1]!.destinos.map((d) => d.id)).toEqual(['pacientes'])
+      expect(ids(naTela.espacos.find((e) => e.id === 'portal'))).toEqual([
+        '/parceiro/equipe',
+        '/parceiro/estabelecimento',
+      ])
+    })
+
+    it('nada com dado some: todo destino listado continua no menu', () => {
+      const naTela = montarMenuNaTela(mapa(), listado(), null, AREAS)
+      const antes = montarMenuNaTela(mapa(), listado(), null, null)
+      const todos = (espacos: Espaco[]) =>
+        espacos.flatMap((e) => e.destinos.map((d) => d.id)).sort()
+
+      expect(todos(naTela.espacos)).toEqual(todos(antes.espacos))
+    })
+
+    it('o espaço que só tem "Mais áreas" desce para o fim do menu', () => {
+      const naTela = montarMenuNaTela(mapa(), listado(), null, {
+        ...AREAS,
+        escolhidas: ['PRONTUARIO'],
+      })
+
+      expect(naTela.espacos.map((e) => e.id)).toEqual(['clinica', 'portal', 'financeiro'])
+      expect(naTela.espacos[naTela.espacos.length - 1]!.secoes.map((s) => s.id)).toEqual([
+        'maisAreas',
+      ])
+    })
+
+    it('fixado e escondido seguem a escolha da pessoa, mesmo fora das áreas', () => {
+      const naTela = montarMenuNaTela(
+        mapa(),
+        menuDaApi([
+          'clinica.hoje',
+          ['clinica.prontuarios', { areas: ['PRONTUARIO'], fixado: true }],
+          ['clinica.caixa', { areas: ['FINANCEIRO'], oculto: true }],
+          'clinica.financeiro',
+        ]),
+        null,
+        { ...AREAS, escolhidas: ['AGENDA'] },
+      )
+
+      expect(naTela.fixados.map((f) => f.chave)).toEqual(['clinica.prontuarios'])
+      expect(naTela.espacos.flatMap((e) => e.destinos.map((d) => d.id))).not.toContain('caixa')
+    })
+
+    it('sem área escolhida, ou sem a resposta da API, o menu é o de sempre', () => {
+      const semAreas = montarMenuNaTela(mapa(), listado(), null, { ...AREAS, escolhidas: [] })
+      const semApi = montarMenuNaTela(mapa(), null, null, AREAS)
+
+      expect(semAreas.espacos.flatMap((e) => e.secoes.map((s) => s.id))).not.toContain('maisAreas')
+      expect(semApi.espacos).toEqual(mapa())
+    })
   })
 })
 

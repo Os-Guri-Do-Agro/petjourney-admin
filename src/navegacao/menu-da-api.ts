@@ -13,6 +13,7 @@
  * (lacuna D3). A chave não muda; o lugar dela no portal é o desta tabela.
  */
 import type {
+  AreaDoPortal,
   ChaveDoMenu,
   DestinoDoMenuDto,
   EspacoInicialDoMenu,
@@ -158,19 +159,48 @@ function refazerEspaco(espaco: Espaco, secoes: SecaoDoEspaco[]): Espaco {
 }
 
 /**
+ * As áreas que o dono escolheu no assistente (PJ-YI5IA3, guia `onboarding-do-parceiro.md`), e o nome
+ * da seção que junta o que tem dado fora delas. Sem área escolhida, o menu é o de sempre.
+ */
+export type AreasDoMenu = {
+  escolhidas: readonly AreaDoPortal[]
+  rotuloDeMaisAreas: string
+}
+
+/**
+ * O destino listado pela API é de área que o dono não escolheu: a API só o lista porque tem dado
+ * (o que não tem vem em `foraDasAreas`). Destino sem área (Portal, Pacientes) nunca é de fora.
+ */
+function foraDasEscolhidas(destino: DestinoDoMenuDto, escolhidas: ReadonlySet<AreaDoPortal>) {
+  return (
+    escolhidas.size > 0 &&
+    destino.areas.length > 0 &&
+    !destino.areas.some((area) => escolhidas.has(area))
+  )
+}
+
+/**
  * O menu da tela: o mapa do portal recortado e arrumado pela resposta da API.
  *
  * `acesas` são as chaves que os selos de agora acendem (`chavesAcesas`, do polling de pendências);
  * `null` enquanto as pendências não chegaram, e aí vale o `precisaDeAtencao` que veio no GET.
+ *
+ * Com áreas escolhidas (PJ-YI5IA3), o que a API lista fora delas (tem dado, e o que tem dado nunca
+ * some) vai para a seção "Mais áreas", a última do espaço; o espaço que só tem dela vai para o fim
+ * do menu. Fixados e escondidos seguem a escolha da pessoa. Sem a resposta da API, nada muda: a
+ * área nunca esconde nada sozinha.
  */
 export function montarMenuNaTela(
   espacos: Espaco[],
   menu: MenuLido | null,
   acesas: ReadonlySet<ChaveDoMenu> | null,
+  areas: AreasDoMenu | null = null,
 ): MenuNaTela {
   if (!menu) {
     return { atencao: [], fixados: [], espacos, daApi: false }
   }
+
+  const escolhidas = new Set(areas?.escolhidas ?? [])
 
   const daApi = new Map<ChaveDoMenu, DestinoDoMenuDto>()
   const posicao = new Map<ChaveDoMenu, number>()
@@ -191,6 +221,7 @@ export function montarMenuNaTela(
   }
 
   const espacosDoMenu = espacos.flatMap((espaco) => {
+    const deFora: Destino[] = []
     const secoes = espaco.secoes.flatMap((secao) => {
       const ficam = secao.destinos.filter((destino) => {
         const chave = chaveDoDestino(espaco.id, destino.id)
@@ -213,6 +244,11 @@ export function montarMenuNaTela(
           return false
         }
 
+        if (foraDasEscolhidas(naApi, escolhidas)) {
+          deFora.push(destino)
+          return false
+        }
+
         return true
       })
 
@@ -225,8 +261,21 @@ export function montarMenuNaTela(
       return ordenados.length ? [{ ...secao, destinos: ordenados }] : []
     })
 
+    if (deFora.length && areas) {
+      const emOrdem = [...deFora].sort((a, b) => ordemDe(a, espaco) - ordemDe(b, espaco))
+
+      secoes.push({ id: 'maisAreas', rotulo: areas.rotuloDeMaisAreas, destinos: emOrdem })
+    }
+
     return secoes.length ? [refazerEspaco(espaco, secoes)] : []
   })
+
+  /* O espaço que ficou só com "Mais áreas" (o Hotel de quem escolheu só a agenda) desce para o fim. */
+  const soDeFora = (espaco: Espaco) => espaco.secoes.every((secao) => secao.id === 'maisAreas')
+  const espacosEmOrdem = [
+    ...espacosDoMenu.filter((espaco) => !soDeFora(espaco)),
+    ...espacosDoMenu.filter(soDeFora),
+  ]
 
   const fixados = menu.fixados.flatMap((chave) => fixadosAchados.get(chave) ?? [])
 
@@ -236,7 +285,7 @@ export function montarMenuNaTela(
 
   atencao.sort((a, b) => (posicao.get(a.chave) ?? 0) - (posicao.get(b.chave) ?? 0))
 
-  return { atencao, fixados, espacos: espacosDoMenu, daApi: true }
+  return { atencao, fixados, espacos: espacosEmOrdem, daApi: true }
 }
 
 /* ------------------------------------------------------------------- a tela de personalizar */

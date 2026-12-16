@@ -207,6 +207,14 @@ function idDaGaveta(espaco: Espaco) {
   return `gaveta-do-espaco-${espaco.id}`
 }
 
+/**
+ * A seção leva título quando o espaço tem mais de uma. "Mais áreas" (PJ-YI5IA3) leva sempre: é ela
+ * que diz por que o destino está ali, também no espaço que só tem ela.
+ */
+function comTitulo(espaco: Espaco, secao: string) {
+  return espaco.secoes.length > 1 || secao === 'maisAreas'
+}
+
 function idDaSecao(espaco: Espaco, secao: string) {
   return `secao-${espaco.id}-${secao}`
 }
@@ -353,11 +361,13 @@ function destinoAtivo(id: string, espaco: Espaco) {
               :key="secao.id"
               class="secao"
               role="group"
-              :aria-labelledby="espaco.secoes.length > 1 ? idDaSecao(espaco, secao.id) : undefined"
-              :aria-label="espaco.secoes.length > 1 ? undefined : espaco.rotulo"
+              :aria-labelledby="
+                comTitulo(espaco, secao.id) ? idDaSecao(espaco, secao.id) : undefined
+              "
+              :aria-label="comTitulo(espaco, secao.id) ? undefined : espaco.rotulo"
             >
               <span
-                v-if="espaco.secoes.length > 1"
+                v-if="comTitulo(espaco, secao.id)"
                 :id="idDaSecao(espaco, secao.id)"
                 class="secao__titulo shell-rotulo"
               >

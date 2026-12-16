@@ -348,6 +348,19 @@ function ligar() {
       { immediate: true },
     )
 
+    /*
+     * O dono mudou as áreas no assistente (PJ-YI5IA3): a API lista outros destinos (o que saiu das
+     * áreas e não tem dado deixa de vir). O `/eu` relido traz as áreas novas; o menu relê atrás.
+     */
+    watch(
+      () => store.eu?.onboarding?.areas?.join(','),
+      (agora, antes) => {
+        if (antes !== undefined && agora !== antes && lidoAgora.value) {
+          void carregar({ comFormato: false })
+        }
+      },
+    )
+
     /* O catálogo mudou (versão nova da API): relê. */
     watch(
       () => store.eu?.menu?.versaoDoCatalogo,

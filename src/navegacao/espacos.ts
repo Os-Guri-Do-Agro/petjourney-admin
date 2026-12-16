@@ -10,6 +10,7 @@ import {
 } from '@/composables/useAppNavigation'
 import { guardarCaminhoDeAbertura, useMenuDoParceiro } from '@/composables/useMenuDoParceiro'
 import { saudePublicaNoMenu } from '@/features/saude-publica/prototipo'
+import { useParceiroStore } from '@/stores/parceiro'
 import type { LugarDoTrilha } from '@/theme/trilha/rotas'
 
 import { caminhoDeAbertura, chavesAcesas, montarMenuNaTela } from './menu-da-api'
@@ -61,6 +62,8 @@ export type IdDaSecao =
   | 'empresa'
   | 'acompanhamento'
   | 'acao'
+  /** O que tem dado fora das áreas que o dono escolheu (PJ-YI5IA3): só o menu da API monta. */
+  | 'maisAreas'
 
 export type SecaoDoEspaco = {
   id: IdDaSecao
@@ -816,6 +819,7 @@ function criarEspacos() {
   const route = useRoute()
   const navegacao = useAppNavigation()
   const menuDaApi = useMenuDoParceiro()
+  const parceiroStore = useParceiroStore()
 
   /* Tudo o que a pessoa abre: as telas, a busca e o Início leem daqui. */
   const espacos = computed(() => {
@@ -836,7 +840,20 @@ function criarEspacos() {
       ? chavesAcesas(navegacao.pendenciasDoPortal.lista.value)
       : null,
   )
-  const menu = computed(() => montarMenuNaTela(espacos.value, menuDaApi.menu.value, acesas.value))
+  /*
+   * As áreas do assistente (PJ-YI5IA3) só arrumam: o que tem dado fora delas vai para "Mais áreas".
+   * Sem o onboarding lido (`indisponivel`), o menu inteiro, como antes.
+   */
+  const areas = computed(() => {
+    const onboarding = parceiroStore.eu?.onboarding
+
+    return onboarding && !onboarding.indisponivel && onboarding.areas.length
+      ? { escolhidas: onboarding.areas, rotuloDeMaisAreas: t('menuPersonalizado.barra.maisAreas') }
+      : null
+  })
+  const menu = computed(() =>
+    montarMenuNaTela(espacos.value, menuDaApi.menu.value, acesas.value, areas.value),
+  )
 
   const aqui = computed(() => localizar(espacos.value, route.path))
 

@@ -20991,7 +20991,8 @@
   "menuPersonalizado": {
     "barra": {
       "atencao": "Precisa de atenção",
-      "fixados": "Fixados"
+      "fixados": "Fixados",
+      "maisAreas": "Mais áreas"
     },
     "gaveta": {
       "titulo": "Personalizar menu",

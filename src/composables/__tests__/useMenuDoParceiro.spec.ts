@@ -93,6 +93,39 @@ describe('useMenuDoParceiro', () => {
     ).toEqual(['clinica.caixa'])
   })
 
+  it('o dono mudou as áreas no assistente: o menu relê (a API lista outros destinos)', async () => {
+    servico.lerMenu.mockResolvedValue(menuDaApi())
+    useMenuDoParceiro()
+    const store = useParceiroStore()
+    const comAreas = (areas: string[]) =>
+      ({
+        onboarding: {
+          estado: 'CONCLUIDO',
+          concluido: true,
+          passoAtual: null,
+          pendentes: [],
+          areas,
+          podeGerir: true,
+        },
+      }) as unknown as typeof store.eu
+
+    store.eu = comAreas([])
+    await abrirParceiro()
+    expect(servico.lerMenu).toHaveBeenCalledTimes(1)
+
+    /* O /eu relido depois de salvar as áreas. */
+    store.eu = comAreas(['AGENDA', 'FINANCEIRO'])
+    await nextTick()
+    await vi.runOnlyPendingTimersAsync()
+    expect(servico.lerMenu).toHaveBeenCalledTimes(2)
+
+    /* O mesmo /eu de novo (outra leitura do contexto) não relê. */
+    store.eu = comAreas(['AGENDA', 'FINANCEIRO'])
+    await nextTick()
+    await vi.runOnlyPendingTimersAsync()
+    expect(servico.lerMenu).toHaveBeenCalledTimes(2)
+  })
+
   it('sem resposta da API, fica o menu de sempre, sem erro', async () => {
     servico.lerMenu.mockRejectedValue(new TypeError('Failed to fetch'))
     const { menu, lidoAgora } = useMenuDoParceiro()

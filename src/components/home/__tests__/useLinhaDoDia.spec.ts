@@ -233,4 +233,39 @@ describe('as iniciais do pet pela API', () => {
 
     escopo.stop()
   })
+
+  it('agenda fora das áreas escolhidas (bloco zerado tirado da resposta) é um dia sem horário, não falha', async () => {
+    lerMeuDia.mockResolvedValue({
+      fuso: 'America/Sao_Paulo',
+      blocos: { salaDeEspera: { falhou: false, itens: [] } },
+      blocosForaDasAreas: ['atendimentos'],
+    })
+
+    const escopo = effectScope()
+    const dia = escopo.run(() =>
+      useLinhaDoDia({ clinica: () => true, clinicaPelaApi: () => true, hotel: () => false }),
+    )!
+
+    await vi.waitFor(() => expect(dia.clinica.value.carga).toBe('pronta'))
+    expect(dia.clinica.value.contas).toEqual([])
+
+    escopo.stop()
+  })
+
+  it('agenda ausente sem estar fora das áreas continua sendo falha', async () => {
+    lerMeuDia.mockResolvedValue({
+      fuso: 'America/Sao_Paulo',
+      blocos: { salaDeEspera: { falhou: false, itens: [] } },
+      blocosForaDasAreas: [],
+    })
+
+    const escopo = effectScope()
+    const dia = escopo.run(() =>
+      useLinhaDoDia({ clinica: () => true, clinicaPelaApi: () => true, hotel: () => false }),
+    )!
+
+    await vi.waitFor(() => expect(dia.clinica.value.carga).toBe('falhou'))
+
+    escopo.stop()
+  })
 })
