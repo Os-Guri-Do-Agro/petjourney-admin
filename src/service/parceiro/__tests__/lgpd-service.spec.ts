@@ -82,7 +82,9 @@ describe('lgpd-service: consentimentos (PJ-KLSP99)', () => {
     expect(String(fetchMock.mock.calls[0]?.[0])).toBe(
       'https://api.exemplo.test/parceiro/portal/lgpd/consentimentos.csv?parceiroId=p1&estado=REVOGADO&de=2026-12-01&ate=2026-12-15',
     )
-    expect(arquivo).toBeInstanceOf(Blob)
+    /* O tipo e o tamanho, e não `instanceof Blob`: no Node 22 do CI o `blob()` do Response devolve o
+       Blob do Node, que não é o do jsdom. */
+    expect(arquivo.type).toContain('text/csv')
     expect(arquivo.size).toBeGreaterThan(0)
   })
 
