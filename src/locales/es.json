@@ -21667,5 +21667,154 @@
       "verItens": "Ver los ítems",
       "esconderItens": "Ocultar los ítems"
     }
+  },
+  "planoCronico": {
+    "menu": {
+      "modelos": "Plantillas de plan",
+      "daClinica": "De la clínica",
+      "meus": "Mis plantillas"
+    },
+    "kind": {
+      "RETORNO": "Control",
+      "EXAME_DE_CONTROLE": "Examen de control",
+      "PESAGEM": "Pesaje",
+      "REAVALIACAO_DE_MEDICACAO": "Revisión de la medicación"
+    },
+    "passo": {
+      "quando": {
+        "INICIO_DO_PLANO": "{total} día después del inicio | {total} días después del inicio",
+        "PASSO_ANTERIOR": "{total} día después del paso anterior | {total} días después del paso anterior",
+        "zero": {
+          "INICIO_DO_PLANO": "al inicio del plan",
+          "PASSO_ANTERIOR": "justo después del paso anterior"
+        }
+      },
+      "repeticao": "cada {dias}, {vezes}",
+      "dias": "{total} día | {total} días",
+      "vezes": "{total} vez | {total} veces",
+      "curto": {
+        "INICIO_DO_PLANO": "el día {total}",
+        "PASSO_ANTERIOR": "{total} día después del anterior | {total} días después del anterior",
+        "zero": {
+          "INICIO_DO_PLANO": "al inicio",
+          "PASSO_ANTERIOR": "justo después del anterior"
+        }
+      }
+    },
+    "modelos": {
+      "resumo": {
+        "CLINICA": "El seguimiento de cada enfermedad crónica, armado una vez y aplicado al paciente en segundos. Vale para todo el equipo.",
+        "PESSOAL": "Tus plantillas de seguimiento: solo tú las ves y las usas en la consulta."
+      },
+      "novo": "Nueva plantilla",
+      "noLimite": "Se alcanzó el límite de plantillas en uso. Archiva una plantilla que ya no uses.",
+      "filtro": "Mostrar plantillas",
+      "emUso": "En uso",
+      "arquivados": "Archivadas",
+      "limite": "En uso: {ativos} de {maximo}",
+      "erro": "No se pudieron cargar las plantillas de plan.",
+      "todasAsEspecies": "Todas las especies",
+      "listaDeEspecies": "{primeiras} y {ultima}",
+      "passosNoPlano": "{total} paso en el plan | {total} pasos en el plan",
+      "sugeridoPor": "Sugerida por el diagnóstico {codigo}",
+      "vazio": {
+        "CLINICA": "Todavía no hay plantillas de plan de la clínica",
+        "PESSOAL": "Todavía no tienes plantillas de plan"
+      },
+      "vazioTexto": "Una plantilla reúne los pasos del seguimiento de una enfermedad crónica: control, examen de control, pesaje y revisión de la medicación, cada uno con su fecha.",
+      "guia": {
+        "titulo": "Cómo funciona",
+        "monte": {
+          "titulo": "Arma la plantilla",
+          "texto": "Por ejemplo, enfermedad renal: control en 15 días, examen en 30, pesaje cada mes y revisión de la medicación en 90."
+        },
+        "aplique": {
+          "titulo": "Aplícala al paciente",
+          "texto": "En la consulta, el veterinario elige la plantilla y el plan nace con la fecha de cada paso."
+        },
+        "acompanhe": {
+          "titulo": "Sigue los pasos",
+          "texto": "Cada paso tiene fecha y situación. Lo que la clínica ya hace, como el control atendido y el peso medido, cierra el paso solo."
+        }
+      },
+      "semArquivados": "No hay plantillas archivadas",
+      "verEmUso": "Ver las plantillas en uso",
+      "subir": "Subir {nome}",
+      "descer": "Bajar {nome}",
+      "editar": "Editar",
+      "editarDe": "Editar {nome}",
+      "maisAcoes": "Más acciones de {nome}",
+      "duplicar": "Duplicar",
+      "copiarPara": {
+        "PESSOAL": "Copiar a mis plantillas",
+        "CLINICA": "Copiar a la clínica"
+      },
+      "copiadoPara": {
+        "PESSOAL": "{nome} se copió a tus plantillas.",
+        "CLINICA": "{nome} se copió a las plantillas de la clínica."
+      },
+      "arquivar": "Archivar",
+      "desarquivar": "Desarchivar",
+      "criado": "Plantilla {nome} creada.",
+      "salvo": "Plantilla {nome} guardada.",
+      "duplicado": "Copia creada: {nome}.",
+      "arquivado": "{nome} se archivó. Los planes ya creados con ella siguen.",
+      "desarquivado": "{nome} volvió a la lista."
+    },
+    "modelo": {
+      "novo": "Nueva plantilla de plan",
+      "editar": "Editar plantilla de plan",
+      "criar": "Crear plantilla",
+      "oModelo": "La plantilla",
+      "nome": "Nombre",
+      "nomeExemplo": "Ej.: Enfermedad renal crónica",
+      "nomeObrigatorio": "Dale un nombre a la plantilla, de hasta {max} caracteres.",
+      "especies": "Especies",
+      "especiesDica": "Sin especie elegida, la plantilla vale para todas.",
+      "diagnostico": "Diagnóstico que sugiere la plantilla",
+      "diagnosticoExemplo": "Busca por código o por nombre",
+      "diagnosticoDica": "En la consulta con este diagnóstico, la plantilla aparece destacada. Siempre elige el veterinario.",
+      "diagnosticoEscolha": "Elige un diagnóstico de la lista o borra el campo.",
+      "descricao": "Descripción",
+      "opcional": "(opcional)",
+      "osPassos": "Los pasos",
+      "totalNoPlano": "{total} paso en el plan, de hasta {max} | {total} pasos en el plan, de hasta {max}",
+      "passouDoTeto": "El plan acepta hasta {max} pasos, contando las repeticiones. Reduce las repeticiones o divídelo en dos plantillas.",
+      "tipoDoPasso": "Tipo del paso {numero}",
+      "subirPasso": "Subir el paso {numero}",
+      "descerPasso": "Bajar el paso {numero}",
+      "tirarPasso": "Quitar el paso {numero}",
+      "contarDe": "Contar desde",
+      "ancora": {
+        "INICIO_DO_PLANO": "Inicio del plan",
+        "PASSO_ANTERIOR": "Paso anterior"
+      },
+      "ancoraDica": {
+        "PASSO_ANTERIOR": "Los días cuentan desde que se haga el paso anterior: hasta entonces, el paso queda sin fecha."
+      },
+      "diasDepois": "Días después",
+      "tolerancia": "Tolerancia en días",
+      "repetir": "Repetir este paso",
+      "aCada": "Cada cuántos días",
+      "vezes": "Cuántas veces",
+      "exames": "Exámenes del paso",
+      "examesEscolha": "Elige de 1 a 8 exámenes",
+      "examesErro": "No se pudieron cargar los exámenes del catálogo.",
+      "exameForaDoCatalogo": "Examen fuera del catálogo",
+      "instrucao": "Instrucción para el responsable",
+      "instrucaoExemplo": "Ej.: Ven en ayunas de 8 horas",
+      "instrucaoVaiAoApp": "Le llega al responsable en la app, junto con el paso.",
+      "adicionarPasso": "Agregar paso",
+      "passosNoMaximo": "La plantilla tiene como máximo {max} pasos.",
+      "invalido": {
+        "dias": "Indica los días después, de 0 a {max}.",
+        "tolerancia": "Indica la tolerancia, de 0 a {max} días.",
+        "ancora": "El primer paso cuenta desde el inicio del plan.",
+        "aCada": "Indica cada cuántos días se repite el paso, de 1 a {max}.",
+        "vezes": "Indica cuántas veces se repite el paso, de {min} a {max}.",
+        "exames": "Elige de {min} a {max} exámenes."
+      },
+      "passosDica": "Los días cuentan desde el inicio del plan o desde que se haga el paso anterior. La tolerancia es cuántos días después de la fecha el paso sigue en plazo."
+    }
   }
 }

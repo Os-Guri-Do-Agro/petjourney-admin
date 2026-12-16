@@ -21667,5 +21667,154 @@
       "verItens": "Prikaži stavke",
       "esconderItens": "Sakrij stavke"
     }
+  },
+  "planoCronico": {
+    "menu": {
+      "modelos": "Šabloni plana",
+      "daClinica": "Klinike",
+      "meus": "Moji šabloni"
+    },
+    "kind": {
+      "RETORNO": "Kontrolni pregled",
+      "EXAME_DE_CONTROLE": "Kontrolna analiza",
+      "PESAGEM": "Merenje težine",
+      "REAVALIACAO_DE_MEDICACAO": "Provera terapije"
+    },
+    "passo": {
+      "quando": {
+        "INICIO_DO_PLANO": "{total} dan posle početka | {total} dana posle početka | {total} dana posle početka",
+        "PASSO_ANTERIOR": "{total} dan posle prethodnog koraka | {total} dana posle prethodnog koraka | {total} dana posle prethodnog koraka",
+        "zero": {
+          "INICIO_DO_PLANO": "na početku plana",
+          "PASSO_ANTERIOR": "odmah posle prethodnog koraka"
+        }
+      },
+      "repeticao": "svakih {dias}, {vezes}",
+      "dias": "{total} dan | {total} dana | {total} dana",
+      "vezes": "{total} put | {total} puta | {total} puta",
+      "curto": {
+        "INICIO_DO_PLANO": "na dan {total}",
+        "PASSO_ANTERIOR": "{total} dan posle prethodnog | {total} dana posle prethodnog | {total} dana posle prethodnog",
+        "zero": {
+          "INICIO_DO_PLANO": "na početku",
+          "PASSO_ANTERIOR": "odmah posle prethodnog"
+        }
+      }
+    },
+    "modelos": {
+      "resumo": {
+        "CLINICA": "Praćenje svake hronične bolesti, napravljeno jednom i primenjeno na pacijenta za par sekundi. Važi za ceo tim.",
+        "PESSOAL": "Vaši šabloni praćenja: samo ih vi vidite i koristite na pregledu."
+      },
+      "novo": "Novi šablon",
+      "noLimite": "Dostignut je limit šablona u upotrebi. Arhivirajte šablon koji više ne koristite.",
+      "filtro": "Prikaži šablone",
+      "emUso": "U upotrebi",
+      "arquivados": "Arhivirani",
+      "limite": "U upotrebi: {ativos} od {maximo}",
+      "erro": "Nije moguće učitati šablone plana.",
+      "todasAsEspecies": "Sve vrste",
+      "listaDeEspecies": "{primeiras} i {ultima}",
+      "passosNoPlano": "{total} korak u planu | {total} koraka u planu | {total} koraka u planu",
+      "sugeridoPor": "Predlaže ga dijagnoza {codigo}",
+      "vazio": {
+        "CLINICA": "Klinika još nema šablone plana",
+        "PESSOAL": "Još nemate svoje šablone plana"
+      },
+      "vazioTexto": "Šablon objedinjuje korake praćenja hronične bolesti: kontrolni pregled, kontrolnu analizu, merenje težine i proveru terapije, svaki sa svojim datumom.",
+      "guia": {
+        "titulo": "Kako funkcioniše",
+        "monte": {
+          "titulo": "Napravite šablon",
+          "texto": "Na primer, bolest bubrega: kontrola za 15 dana, analiza za 30, merenje svakog meseca i provera terapije za 90."
+        },
+        "aplique": {
+          "titulo": "Primenite ga na pacijenta",
+          "texto": "Na pregledu veterinar bira šablon i plan nastaje sa datumom svakog koraka."
+        },
+        "acompanhe": {
+          "titulo": "Pratite korake",
+          "texto": "Svaki korak ima datum i stanje. Ono što klinika već radi, kao obavljena kontrola i izmerena težina, samo zatvara korak."
+        }
+      },
+      "semArquivados": "Nema arhiviranih šablona",
+      "verEmUso": "Prikaži šablone u upotrebi",
+      "subir": "Pomeri {nome} gore",
+      "descer": "Pomeri {nome} dole",
+      "editar": "Izmeni",
+      "editarDe": "Izmeni {nome}",
+      "maisAcoes": "Još radnji za {nome}",
+      "duplicar": "Dupliraj",
+      "copiarPara": {
+        "PESSOAL": "Kopiraj u moje",
+        "CLINICA": "Kopiraj u kliniku"
+      },
+      "copiadoPara": {
+        "PESSOAL": "{nome} je kopiran u vaše šablone.",
+        "CLINICA": "{nome} je kopiran u šablone klinike."
+      },
+      "arquivar": "Arhiviraj",
+      "desarquivar": "Vrati iz arhive",
+      "criado": "Šablon {nome} je napravljen.",
+      "salvo": "Šablon {nome} je sačuvan.",
+      "duplicado": "Napravljena je kopija: {nome}.",
+      "arquivado": "{nome} je arhiviran. Planovi već napravljeni iz njega se nastavljaju.",
+      "desarquivado": "{nome} se vratio na listu."
+    },
+    "modelo": {
+      "novo": "Novi šablon plana",
+      "editar": "Izmena šablona plana",
+      "criar": "Napravi šablon",
+      "oModelo": "Šablon",
+      "nome": "Naziv",
+      "nomeExemplo": "Npr.: Hronična bolest bubrega",
+      "nomeObrigatorio": "Dajte šablonu naziv, do {max} znakova.",
+      "especies": "Vrste",
+      "especiesDica": "Bez izabrane vrste, šablon važi za sve.",
+      "diagnostico": "Dijagnoza koja predlaže šablon",
+      "diagnosticoExemplo": "Tražite po šifri ili nazivu",
+      "diagnosticoDica": "Na pregledu sa ovom dijagnozom šablon je istaknut. Uvek bira veterinar.",
+      "diagnosticoEscolha": "Izaberite dijagnozu sa liste ili obrišite polje.",
+      "descricao": "Opis",
+      "opcional": "(neobavezno)",
+      "osPassos": "Koraci",
+      "totalNoPlano": "{total} korak u planu, od najviše {max} | {total} koraka u planu, od najviše {max} | {total} koraka u planu, od najviše {max}",
+      "passouDoTeto": "Plan prima najviše {max} koraka, računajući ponavljanja. Smanjite ponavljanja ili podelite u dva šablona.",
+      "tipoDoPasso": "Vrsta koraka {numero}",
+      "subirPasso": "Pomeri korak {numero} gore",
+      "descerPasso": "Pomeri korak {numero} dole",
+      "tirarPasso": "Ukloni korak {numero}",
+      "contarDe": "Računaj od",
+      "ancora": {
+        "INICIO_DO_PLANO": "Početka plana",
+        "PASSO_ANTERIOR": "Prethodnog koraka"
+      },
+      "ancoraDica": {
+        "PASSO_ANTERIOR": "Dani se računaju od trenutka kada se prethodni korak obavi: do tada korak nema datum."
+      },
+      "diasDepois": "Dana posle",
+      "tolerancia": "Tolerancija u danima",
+      "repetir": "Ponavljaj ovaj korak",
+      "aCada": "Na koliko dana",
+      "vezes": "Koliko puta",
+      "exames": "Analize u koraku",
+      "examesEscolha": "Izaberite od 1 do 8 analiza",
+      "examesErro": "Nije moguće učitati analize iz kataloga.",
+      "exameForaDoCatalogo": "Analiza van kataloga",
+      "instrucao": "Uputstvo za vlasnika",
+      "instrucaoExemplo": "Npr.: Dođite posle 8 sati gladovanja",
+      "instrucaoVaiAoApp": "Stiže vlasniku u aplikaciji, zajedno sa korakom.",
+      "adicionarPasso": "Dodaj korak",
+      "passosNoMaximo": "Šablon ima najviše {max} koraka.",
+      "invalido": {
+        "dias": "Unesite broj dana posle, od 0 do {max}.",
+        "tolerancia": "Unesite toleranciju, od 0 do {max} dana.",
+        "ancora": "Prvi korak se računa od početka plana.",
+        "aCada": "Unesite na koliko dana se korak ponavlja, od 1 do {max}.",
+        "vezes": "Unesite koliko puta se korak ponavlja, od {min} do {max}.",
+        "exames": "Izaberite od {min} do {max} analiza."
+      },
+      "passosDica": "Dani se računaju od početka plana ili od trenutka kada se prethodni korak obavi. Tolerancija je koliko dana posle datuma je korak još u roku."
+    }
   }
 }

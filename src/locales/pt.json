@@ -21667,5 +21667,154 @@
       "verItens": "Ver os itens",
       "esconderItens": "Esconder os itens"
     }
+  },
+  "planoCronico": {
+    "menu": {
+      "modelos": "Modelos de plano",
+      "daClinica": "Da clínica",
+      "meus": "Meus modelos"
+    },
+    "kind": {
+      "RETORNO": "Retorno",
+      "EXAME_DE_CONTROLE": "Exame de controle",
+      "PESAGEM": "Pesagem",
+      "REAVALIACAO_DE_MEDICACAO": "Reavaliação da medicação"
+    },
+    "passo": {
+      "quando": {
+        "INICIO_DO_PLANO": "{total} dia depois do início | {total} dias depois do início",
+        "PASSO_ANTERIOR": "{total} dia depois do passo anterior | {total} dias depois do passo anterior",
+        "zero": {
+          "INICIO_DO_PLANO": "no início do plano",
+          "PASSO_ANTERIOR": "logo depois do passo anterior"
+        }
+      },
+      "repeticao": "a cada {dias}, {vezes}",
+      "dias": "{total} dia | {total} dias",
+      "vezes": "{total} vez | {total} vezes",
+      "curto": {
+        "INICIO_DO_PLANO": "no dia {total}",
+        "PASSO_ANTERIOR": "{total} dia depois do anterior | {total} dias depois do anterior",
+        "zero": {
+          "INICIO_DO_PLANO": "no início",
+          "PASSO_ANTERIOR": "logo depois do anterior"
+        }
+      }
+    },
+    "modelos": {
+      "resumo": {
+        "CLINICA": "O acompanhamento de cada doença crônica, montado uma vez e aplicado no paciente em segundos. Vale para a equipe toda.",
+        "PESSOAL": "Os seus modelos de acompanhamento: só você vê e usa no atendimento."
+      },
+      "novo": "Novo modelo",
+      "noLimite": "O limite de modelos em uso foi atingido. Arquive um modelo que não usa mais.",
+      "filtro": "Mostrar modelos",
+      "emUso": "Em uso",
+      "arquivados": "Arquivados",
+      "limite": "Em uso: {ativos} de {maximo}",
+      "erro": "Não foi possível carregar os modelos de plano.",
+      "todasAsEspecies": "Todas as espécies",
+      "listaDeEspecies": "{primeiras} e {ultima}",
+      "passosNoPlano": "{total} passo no plano | {total} passos no plano",
+      "sugeridoPor": "Sugerido pelo diagnóstico {codigo}",
+      "vazio": {
+        "CLINICA": "Nenhum modelo de plano da clínica ainda",
+        "PESSOAL": "Nenhum modelo de plano seu ainda"
+      },
+      "vazioTexto": "Um modelo junta os passos do acompanhamento de uma doença crônica: retorno, exame de controle, pesagem e reavaliação da medicação, cada um com a data dele.",
+      "guia": {
+        "titulo": "Como funciona",
+        "monte": {
+          "titulo": "Monte o modelo",
+          "texto": "Por exemplo, doença renal: retorno em 15 dias, exame em 30, pesagem todo mês e reavaliação da medicação em 90."
+        },
+        "aplique": {
+          "titulo": "Aplique no paciente",
+          "texto": "No atendimento, o veterinário escolhe o modelo e o plano nasce com a data de cada passo."
+        },
+        "acompanhe": {
+          "titulo": "Acompanhe os passos",
+          "texto": "Cada passo tem data e situação. O que a clínica já faz, como o retorno atendido e o peso aferido, fecha o passo sozinho."
+        }
+      },
+      "semArquivados": "Nenhum modelo arquivado",
+      "verEmUso": "Ver os modelos em uso",
+      "subir": "Subir {nome}",
+      "descer": "Descer {nome}",
+      "editar": "Editar",
+      "editarDe": "Editar {nome}",
+      "maisAcoes": "Mais ações de {nome}",
+      "duplicar": "Duplicar",
+      "copiarPara": {
+        "PESSOAL": "Copiar para os meus",
+        "CLINICA": "Copiar para a clínica"
+      },
+      "copiadoPara": {
+        "PESSOAL": "{nome} foi copiado para os seus modelos.",
+        "CLINICA": "{nome} foi copiado para os modelos da clínica."
+      },
+      "arquivar": "Arquivar",
+      "desarquivar": "Desarquivar",
+      "criado": "Modelo {nome} criado.",
+      "salvo": "Modelo {nome} salvo.",
+      "duplicado": "Cópia criada: {nome}.",
+      "arquivado": "{nome} foi arquivado. Os planos já criados com ele seguem.",
+      "desarquivado": "{nome} voltou para a lista."
+    },
+    "modelo": {
+      "novo": "Novo modelo de plano",
+      "editar": "Editar modelo de plano",
+      "criar": "Criar modelo",
+      "oModelo": "O modelo",
+      "nome": "Nome",
+      "nomeExemplo": "Ex.: Doença renal crônica",
+      "nomeObrigatorio": "Dê um nome ao modelo, com até {max} letras.",
+      "especies": "Espécies",
+      "especiesDica": "Sem espécie escolhida, o modelo vale para todas.",
+      "diagnostico": "Diagnóstico que sugere o modelo",
+      "diagnosticoExemplo": "Busque pelo código ou pelo nome",
+      "diagnosticoDica": "No atendimento com este diagnóstico, o modelo aparece em destaque. Quem escolhe é sempre o veterinário.",
+      "diagnosticoEscolha": "Escolha um diagnóstico da lista, ou apague o campo.",
+      "descricao": "Descrição",
+      "opcional": "(opcional)",
+      "osPassos": "Os passos",
+      "totalNoPlano": "{total} passo no plano, de até {max} | {total} passos no plano, de até {max}",
+      "passouDoTeto": "O plano aceita até {max} passos, contando as repetições. Diminua as repetições ou divida em dois modelos.",
+      "tipoDoPasso": "Tipo do passo {numero}",
+      "subirPasso": "Subir o passo {numero}",
+      "descerPasso": "Descer o passo {numero}",
+      "tirarPasso": "Tirar o passo {numero}",
+      "contarDe": "Contar a partir de",
+      "ancora": {
+        "INICIO_DO_PLANO": "Início do plano",
+        "PASSO_ANTERIOR": "Passo anterior"
+      },
+      "ancoraDica": {
+        "PASSO_ANTERIOR": "Os dias contam de quando o passo anterior for feito: até lá, o passo fica sem data."
+      },
+      "diasDepois": "Dias depois",
+      "tolerancia": "Tolerância em dias",
+      "repetir": "Repetir este passo",
+      "aCada": "A cada quantos dias",
+      "vezes": "Quantas vezes",
+      "exames": "Exames do passo",
+      "examesEscolha": "Escolha de 1 a 8 exames",
+      "examesErro": "Não foi possível carregar os exames do catálogo.",
+      "exameForaDoCatalogo": "Exame fora do catálogo",
+      "instrucao": "Instrução ao responsável",
+      "instrucaoExemplo": "Ex.: Venha em jejum de 8 horas",
+      "instrucaoVaiAoApp": "Vai ao responsável no app, junto com o passo.",
+      "adicionarPasso": "Adicionar passo",
+      "passosNoMaximo": "O modelo tem no máximo {max} passos.",
+      "invalido": {
+        "dias": "Informe os dias depois, de 0 a {max}.",
+        "tolerancia": "Informe a tolerância, de 0 a {max} dias.",
+        "ancora": "O primeiro passo conta do início do plano.",
+        "aCada": "Informe a cada quantos dias o passo repete, de 1 a {max}.",
+        "vezes": "Informe quantas vezes o passo repete, de {min} a {max}.",
+        "exames": "Escolha de {min} a {max} exames."
+      },
+      "passosDica": "Os dias contam do início do plano ou de quando o passo anterior for feito. A tolerância é quantos dias depois da data o passo ainda está no prazo."
+    }
   }
 }

@@ -8,6 +8,7 @@ import { registrarInternacao } from './internacao'
 import { registrarLgpd } from './lgpd'
 import { registrarNucleo } from './nucleo'
 import { registrarPaineis } from './paineis'
+import { registrarPlanos } from './planos'
 import { registrarPortal } from './portal'
 import { registrarProntuario } from './prontuario'
 import { registrarTelas } from './telas'
@@ -25,6 +26,7 @@ export function registrarRotas() {
   registrarPaineis()
   registrarLgpd()
   registrarAcompanhamento()
+  registrarPlanos()
   registrarTelas()
   registrarTriagemDaDemo()
 }

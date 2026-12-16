@@ -21667,5 +21667,154 @@
       "verItens": "Show the items",
       "esconderItens": "Hide the items"
     }
+  },
+  "planoCronico": {
+    "menu": {
+      "modelos": "Plan templates",
+      "daClinica": "Clinic",
+      "meus": "My templates"
+    },
+    "kind": {
+      "RETORNO": "Follow-up visit",
+      "EXAME_DE_CONTROLE": "Monitoring test",
+      "PESAGEM": "Weigh-in",
+      "REAVALIACAO_DE_MEDICACAO": "Medication review"
+    },
+    "passo": {
+      "quando": {
+        "INICIO_DO_PLANO": "{total} day after the start | {total} days after the start",
+        "PASSO_ANTERIOR": "{total} day after the previous step | {total} days after the previous step",
+        "zero": {
+          "INICIO_DO_PLANO": "at the start of the plan",
+          "PASSO_ANTERIOR": "right after the previous step"
+        }
+      },
+      "repeticao": "every {dias}, {vezes}",
+      "dias": "{total} day | {total} days",
+      "vezes": "{total} time | {total} times",
+      "curto": {
+        "INICIO_DO_PLANO": "on day {total}",
+        "PASSO_ANTERIOR": "{total} day after the previous one | {total} days after the previous one",
+        "zero": {
+          "INICIO_DO_PLANO": "at the start",
+          "PASSO_ANTERIOR": "right after the previous one"
+        }
+      }
+    },
+    "modelos": {
+      "resumo": {
+        "CLINICA": "The follow-up for each chronic condition, set up once and applied to the patient in seconds. Shared with the whole team.",
+        "PESSOAL": "Your own follow-up templates: only you see them and use them in visits."
+      },
+      "novo": "New template",
+      "noLimite": "The limit of templates in use has been reached. Archive a template you no longer use.",
+      "filtro": "Show templates",
+      "emUso": "In use",
+      "arquivados": "Archived",
+      "limite": "In use: {ativos} of {maximo}",
+      "erro": "Could not load the plan templates.",
+      "todasAsEspecies": "All species",
+      "listaDeEspecies": "{primeiras} and {ultima}",
+      "passosNoPlano": "{total} step in the plan | {total} steps in the plan",
+      "sugeridoPor": "Suggested by diagnosis {codigo}",
+      "vazio": {
+        "CLINICA": "No clinic plan templates yet",
+        "PESSOAL": "No plan templates of yours yet"
+      },
+      "vazioTexto": "A template gathers the follow-up steps for a chronic condition: follow-up visit, monitoring test, weigh-in and medication review, each with its own date.",
+      "guia": {
+        "titulo": "How it works",
+        "monte": {
+          "titulo": "Build the template",
+          "texto": "For example, kidney disease: follow-up in 15 days, test in 30, monthly weigh-in and medication review in 90."
+        },
+        "aplique": {
+          "titulo": "Apply it to the patient",
+          "texto": "During the visit, the vet picks the template and the plan starts with the date of each step."
+        },
+        "acompanhe": {
+          "titulo": "Follow the steps",
+          "texto": "Each step has a date and a status. What the clinic already does, such as the follow-up visit seen and the weight recorded, closes the step on its own."
+        }
+      },
+      "semArquivados": "No archived templates",
+      "verEmUso": "See templates in use",
+      "subir": "Move {nome} up",
+      "descer": "Move {nome} down",
+      "editar": "Edit",
+      "editarDe": "Edit {nome}",
+      "maisAcoes": "More actions for {nome}",
+      "duplicar": "Duplicate",
+      "copiarPara": {
+        "PESSOAL": "Copy to my templates",
+        "CLINICA": "Copy to the clinic"
+      },
+      "copiadoPara": {
+        "PESSOAL": "{nome} was copied to your templates.",
+        "CLINICA": "{nome} was copied to the clinic templates."
+      },
+      "arquivar": "Archive",
+      "desarquivar": "Restore",
+      "criado": "Template {nome} created.",
+      "salvo": "Template {nome} saved.",
+      "duplicado": "Copy created: {nome}.",
+      "arquivado": "{nome} was archived. Plans already created from it carry on.",
+      "desarquivado": "{nome} is back on the list."
+    },
+    "modelo": {
+      "novo": "New plan template",
+      "editar": "Edit plan template",
+      "criar": "Create template",
+      "oModelo": "The template",
+      "nome": "Name",
+      "nomeExemplo": "E.g.: Chronic kidney disease",
+      "nomeObrigatorio": "Give the template a name of up to {max} characters.",
+      "especies": "Species",
+      "especiesDica": "With no species selected, the template applies to all.",
+      "diagnostico": "Diagnosis that suggests the template",
+      "diagnosticoExemplo": "Search by code or name",
+      "diagnosticoDica": "In visits with this diagnosis, the template is highlighted. The vet always makes the choice.",
+      "diagnosticoEscolha": "Pick a diagnosis from the list, or clear the field.",
+      "descricao": "Description",
+      "opcional": "(optional)",
+      "osPassos": "The steps",
+      "totalNoPlano": "{total} step in the plan, of up to {max} | {total} steps in the plan, of up to {max}",
+      "passouDoTeto": "A plan accepts up to {max} steps, counting repetitions. Reduce the repetitions or split it into two templates.",
+      "tipoDoPasso": "Type of step {numero}",
+      "subirPasso": "Move step {numero} up",
+      "descerPasso": "Move step {numero} down",
+      "tirarPasso": "Remove step {numero}",
+      "contarDe": "Count from",
+      "ancora": {
+        "INICIO_DO_PLANO": "Plan start",
+        "PASSO_ANTERIOR": "Previous step"
+      },
+      "ancoraDica": {
+        "PASSO_ANTERIOR": "Days are counted from when the previous step is done: until then, the step has no date."
+      },
+      "diasDepois": "Days after",
+      "tolerancia": "Tolerance in days",
+      "repetir": "Repeat this step",
+      "aCada": "Every how many days",
+      "vezes": "How many times",
+      "exames": "Tests for this step",
+      "examesEscolha": "Pick 1 to 8 tests",
+      "examesErro": "Could not load the tests from the catalogue.",
+      "exameForaDoCatalogo": "Test no longer in the catalogue",
+      "instrucao": "Instruction for the owner",
+      "instrucaoExemplo": "E.g.: Come after an 8-hour fast",
+      "instrucaoVaiAoApp": "Sent to the owner in the app, along with the step.",
+      "adicionarPasso": "Add step",
+      "passosNoMaximo": "A template has at most {max} steps.",
+      "invalido": {
+        "dias": "Enter the days after, from 0 to {max}.",
+        "tolerancia": "Enter the tolerance, from 0 to {max} days.",
+        "ancora": "The first step counts from the start of the plan.",
+        "aCada": "Enter how often the step repeats, from 1 to {max} days.",
+        "vezes": "Enter how many times the step repeats, from {min} to {max}.",
+        "exames": "Pick {min} to {max} tests."
+      },
+      "passosDica": "Days are counted from the start of the plan or from when the previous step is done. The tolerance is how many days after the date the step is still on time."
+    }
   }
 }
