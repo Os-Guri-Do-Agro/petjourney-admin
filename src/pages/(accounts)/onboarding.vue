@@ -20,6 +20,13 @@
  *
  * Nunca prende ninguém: "Fazer depois" leva ao Início, e o item "Configuração inicial" do menu
  * traz de volta.
+ *
+ * ## Depois de concluída, e quem não é o dono (PJ-7ARC8U)
+ *
+ * Concluída, a tela abre na revisão, que diz isso e oferece "Reabrir configuração" (o item do menu
+ * tem o mesmo nome): reabrir volta ao passo das áreas, com as escolhas de antes. Quem não é o dono
+ * (o gestor) vê só os passos que ele consegue salvar (`podeEditar`), sem pular, confirmar,
+ * concluir nem reabrir; se a API recusar por não ser o dono, a tela para de oferecer a ação.
  */
 import Button from 'primevue/button'
 import { useToast } from 'primevue/usetoast'
@@ -30,13 +37,15 @@ import { RouterLink, useRoute, useRouter, type RouteLocationRaw } from 'vue-rout
 import PassoDasAreas from '@/components/onboarding/PassoDasAreas.vue'
 import {
   andamento,
+  estadoParaQuemVe,
   ICONE_DO_PASSO,
+  nenhumaAreaDisponivel,
   passoAnterior,
   passoDepoisDeSalvar,
   passoParaAbrir,
   passoSeguinte,
 } from '@/components/onboarding/passos'
-import { useOnboarding } from '@/components/onboarding/useOnboarding'
+import { useOnboarding, type ResultadoDaAcao } from '@/components/onboarding/useOnboarding'
 import EstabelecimentoHorariosGaveta from '@/components/parceiro/estabelecimento/EstabelecimentoHorariosGaveta.vue'
 import EstabelecimentoPerfilGaveta from '@/components/parceiro/estabelecimento/EstabelecimentoPerfilGaveta.vue'
 import EstabelecimentoSemana from '@/components/parceiro/estabelecimento/EstabelecimentoSemana.vue'
@@ -64,15 +73,20 @@ import { getParceiroCadastro } from '@/service/parceiro/parceiro-portal-service'
 import type { CategoriaParceiro } from '@/service/parceiro/types'
 import { useParceiroStore } from '@/stores/parceiro'
 import { formatPhone } from '@/utils/format/phone'
+import { SUPPORT_CONTACTS } from '@/utils/parceiro/support-contacts'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const toast = useToast()
 const store = useParceiroStore()
 const { espacos } = useEspacos()
 const onboarding = useOnboarding()
-const { estado } = onboarding
+const { podeGerir } = onboarding
+/** O assistente como quem olha o vê: o dono, todos os passos; o gestor, os que ele salva. */
+const estado = computed(() =>
+  onboarding.estado.value ? estadoParaQuemVe(onboarding.estado.value, podeGerir.value) : null,
+)
 
 const consulta = () => ({ parceiroId: store.parceiroId })
 
@@ -116,12 +130,15 @@ const erroDoDominio = ref<string | null>(null)
 const pacote = ref<PacoteInicial | null>(null)
 /** O rascunho das áreas marcadas, antes de salvar. */
 const areas = ref<AreaDoPortal[]>([])
+/** A área recusada por falta de módulo (409), com o caminho para ela. */
+const semModulo = ref<Extract<ResultadoDaAcao, { ok: false }>['semModulo']>(null)
 
 watch(
   chave,
   async (atual) => {
     erroDoDominio.value = null
     pacote.value = null
+    semModulo.value = null
 
     if (atual === 'TIPO' && !cadastro.value) {
       cadastro.value = await getParceiroCadastro(consulta()).catch(() => null)
@@ -173,10 +190,17 @@ const ROTA_DO_CADASTRO = { path: '/settings', query: { aba: 'empresa' } }
 
 /* ------------------------------------------------------------------------------- ÁREAS */
 
+/** Nenhuma área possível para o tipo do estabelecimento: a ação é só o portal comercial. */
+const soComercial = computed(() => nenhumaAreaDisponivel(estado.value?.opcoesDeArea ?? []))
+
 async function salvarAreas() {
+  semModulo.value = null
+  if (soComercial.value) areas.value = []
+
   const resultado = await onboarding.salvarAreas(areas.value)
 
   if (resultado.ok && estado.value) irPara(passoDepoisDeSalvar(estado.value, 'AREAS'))
+  if (!resultado.ok) semModulo.value = resultado.semModulo
 }
 
 /* ------------------------------------------------------------- ESTABELECIMENTO e EXPEDIENTE */
@@ -377,6 +401,23 @@ async function concluir() {
   if (resultado.codigo === 'ONBOARDING_PASSOS_OBRIGATORIOS') irPara(resultado.faltando[0] ?? null)
 }
 
+async function reabrir() {
+  const resultado = await onboarding.reabrir()
+
+  /* Já reaberta (em outra aba): o estado relido vale, sem frase de erro. */
+  if (!resultado.ok && resultado.codigo === 'ONBOARDING_NAO_CONCLUIDO') onboarding.erro.value = null
+  if (resultado.ok || resultado.codigo === 'ONBOARDING_NAO_CONCLUIDO') {
+    irPara(estado.value?.passoAtual ?? 'AREAS')
+  }
+}
+
+/** Quando a configuração foi concluída, no fuso de quem olha (só a data). */
+const concluidaEm = computed(() => {
+  const quando = estado.value?.concluidoEm
+
+  return quando ? new Date(quando).toLocaleDateString(locale.value) : null
+})
+
 /* -------------------------------------------------------------------------- o pé do passo */
 
 type Principal = {
@@ -402,12 +443,26 @@ const principal = computed<Principal | null>(() => {
       }
     : null
 
+  /* As áreas e a revisão são do dono; para quem não é, só seguir adiante. */
+  if ((atual.chave === 'AREAS' || atual.chave === 'REVISAO') && !podeGerir.value) return continuar
+
   if (atual.chave === 'AREAS') {
     return {
-      rotulo: t('onboarding.acao.salvarEContinuar'),
-      icone: 'ph ph-check',
+      rotulo: t(
+        soComercial.value ? 'onboarding.areas.soComercial' : 'onboarding.acao.salvarEContinuar',
+      ),
+      icone: soComercial.value ? 'ph ph-storefront' : 'ph ph-check',
       aoClicar: () => void salvarAreas(),
       carregando: onboarding.ocupado.value === 'areas',
+    }
+  }
+
+  if (atual.chave === 'REVISAO' && estado.value.concluido) {
+    return {
+      rotulo: t('onboarding.reabrir'),
+      icone: 'ph ph-arrow-counter-clockwise',
+      aoClicar: () => void reabrir(),
+      carregando: onboarding.ocupado.value === 'reabrir',
     }
   }
 
@@ -467,8 +522,7 @@ const atalhosNoCorpo = computed(() =>
 )
 
 const podePular = computed(
-  () =>
-    Boolean(passo.value?.pulavel) && passo.value?.estado === 'PENDENTE' && estado.value?.podeGerir,
+  () => Boolean(passo.value?.pulavel) && passo.value?.estado === 'PENDENTE' && podeGerir.value,
 )
 
 const podeDeixarParaDepois = computed(
@@ -476,7 +530,7 @@ const podeDeixarParaDepois = computed(
     passo.value?.chave === 'FINANCEIRO' &&
     passo.value.confirmavel &&
     passo.value.estado === 'PENDENTE' &&
-    estado.value?.podeGerir,
+    podeGerir.value,
 )
 
 async function pular() {
@@ -527,12 +581,17 @@ const faltando = computed(() =>
     icone="ph ph-list-checks"
     :carregando="!estado && !onboarding.falhouAoLer.value"
     :erro="onboarding.falhouAoLer.value ? t('onboarding.erroAoLer') : ''"
+    :vazio="Boolean(estado && !estado.passos.length)"
+    :vazio-titulo="t('onboarding.semPassos.titulo')"
+    :vazio-descricao="t('onboarding.semPassos.descricao')"
+    vazio-icone="ph ph-list-checks"
     :sem-acesso-de-parceiro="store.semAcessoParceiro"
     sem-abas
     @tentar-de-novo="carregar"
   >
     <template #acoes>
       <Button
+        v-if="!estado?.concluido"
         :as="RouterLink"
         to="/inicio"
         severity="secondary"
@@ -594,10 +653,34 @@ const faltando = computed(() =>
         </header>
 
         <div class="ui-cartao__corpo onb-corpo">
-          <p v-if="onboarding.erro.value || erroDoDominio" class="onb-erro" role="alert">
+          <div v-if="onboarding.erro.value || erroDoDominio" class="onb-erro" role="alert">
             <i class="ph ph-warning-circle" aria-hidden="true" />
-            {{ onboarding.erro.value ?? erroDoDominio }}
-          </p>
+            <span>{{ onboarding.erro.value ?? erroDoDominio }}</span>
+            <!-- A área recusada por falta de módulo: o caminho de comoResolver. -->
+            <Button
+              v-if="semModulo?.comoResolver === 'CATEGORIA'"
+              class="onb-erro__caminho"
+              size="small"
+              severity="secondary"
+              outlined
+              icon="ph ph-storefront"
+              :label="t('onboarding.areas.caminho.CATEGORIA')"
+              @click="irPara('TIPO')"
+            />
+            <Button
+              v-else-if="semModulo?.comoResolver === 'SUPORTE'"
+              as="a"
+              class="onb-erro__caminho"
+              size="small"
+              severity="secondary"
+              outlined
+              icon="ph ph-whatsapp-logo"
+              :href="SUPPORT_CONTACTS.whatsappHref"
+              target="_blank"
+              rel="noopener"
+              :label="t('onboarding.areas.caminho.SUPORTE')"
+            />
+          </div>
 
           <p v-if="!passo.disponivel && passo.motivoIndisponivel" class="onb-aviso">
             <i class="ph ph-lock-simple" aria-hidden="true" />
@@ -637,7 +720,8 @@ const faltando = computed(() =>
             v-else-if="passo.chave === 'AREAS'"
             v-model="areas"
             :opcoes="estado.opcoesDeArea"
-            :somente-leitura="!estado.podeGerir"
+            :somente-leitura="!podeGerir"
+            @ir-ao-tipo="irPara('TIPO')"
           />
 
           <!-- ESTABELECIMENTO -->
@@ -743,7 +827,15 @@ const faltando = computed(() =>
                 </span>
               </li>
             </ul>
-            <p v-if="faltando" class="onb-aviso">
+            <p v-if="estado.concluido" class="onb-aviso">
+              <i class="ph ph-check-circle" aria-hidden="true" />
+              {{
+                concluidaEm
+                  ? t('onboarding.revisao.concluidaEm', { data: concluidaEm })
+                  : t('onboarding.revisao.concluida')
+              }}
+            </p>
+            <p v-else-if="faltando" class="onb-aviso">
               <i class="ph ph-info" aria-hidden="true" />
               {{ t('onboarding.revisao.faltando', { passos: faltando }) }}
             </p>
@@ -949,6 +1041,7 @@ const faltando = computed(() =>
 
 .onb-erro {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: 8px;
   margin: 0;
@@ -957,7 +1050,17 @@ const faltando = computed(() =>
   line-height: 1.5;
 }
 
-.onb-erro i {
+/* A frase ocupa a linha; o caminho (área sem módulo) vai ao lado, ou embaixo no estreito. */
+.onb-erro > span {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.onb-erro__caminho {
+  flex: none;
+}
+
+.onb-erro > i {
   margin-top: 2px;
   color: var(--risco-tinta);
   font-size: 16px;

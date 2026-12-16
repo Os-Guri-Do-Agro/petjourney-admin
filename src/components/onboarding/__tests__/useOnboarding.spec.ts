@@ -171,11 +171,32 @@ describe('useOnboarding', () => {
       ok: false,
       codigo: 'ONBOARDING_PASSOS_OBRIGATORIOS',
       faltando: ['ESTABELECIMENTO'],
+      semModulo: null,
     })
     expect(servico.lerOnboarding).toHaveBeenCalledTimes(2)
   })
 
-  it('outro erro (ONBOARDING_APENAS_DONO) só mostra a frase, sem reler', async () => {
+  it('outro erro (ONBOARDING_TAXA_EXCEDIDA) só mostra a frase, sem reler', async () => {
+    servico.lerOnboarding.mockResolvedValue(estadoDaApi())
+    servico.pularPasso.mockRejectedValue(
+      new ApiError('Muitas tentativas. Tente daqui a pouco.', 429, 'Too Many Requests', undefined, {
+        codigo: 'ONBOARDING_TAXA_EXCEDIDA',
+        detalhes: { janela: 'ESCRITA', tenteDeNovoEmSegundos: 60 },
+      }),
+    )
+
+    const { erro, ler, pular, podeGerir } = useOnboarding()
+
+    await ler()
+    const resultado = await pular('EXPEDIENTE')
+
+    expect(resultado).toMatchObject({ ok: false, codigo: 'ONBOARDING_TAXA_EXCEDIDA' })
+    expect(erro.value).toBe('Muitas tentativas. Tente daqui a pouco.')
+    expect(servico.lerOnboarding).toHaveBeenCalledTimes(1)
+    expect(podeGerir.value).toBe(true)
+  })
+
+  it('com ONBOARDING_APENAS_DONO (PJ-7ARC8U), a tela para de oferecer as ações e o menu relê', async () => {
     servico.lerOnboarding.mockResolvedValue(estadoDaApi())
     servico.pularPasso.mockRejectedValue(
       new ApiError('Só o dono configura.', 403, 'Forbidden', undefined, {
@@ -183,14 +204,83 @@ describe('useOnboarding', () => {
       }),
     )
 
-    const { erro, ler, pular } = useOnboarding()
+    const { erro, ler, pular, podeGerir } = useOnboarding()
 
     await ler()
+    expect(podeGerir.value).toBe(true)
     const resultado = await pular('EXPEDIENTE')
 
     expect(resultado).toMatchObject({ ok: false, codigo: 'ONBOARDING_APENAS_DONO' })
     expect(erro.value).toBe('Só o dono configura.')
-    expect(servico.lerOnboarding).toHaveBeenCalledTimes(1)
+    /* A leitura de novo ainda diz podeGerir (cache, outra aba): a recusa vale mesmo assim. */
+    expect(servico.lerOnboarding).toHaveBeenCalledTimes(2)
+    expect(podeGerir.value).toBe(false)
+    expect(acesso.obterEuNoParceiro).toHaveBeenCalled()
+  })
+
+  it('com ONBOARDING_AREA_SEM_MODULO (PJ-7ARC8U), devolve a área e o caminho, e relê', async () => {
+    servico.lerOnboarding.mockResolvedValue(estadoDaApi())
+    servico.definirAreas.mockRejectedValue(
+      new ApiError('Esta área precisa do módulo Hotel.', 409, 'Conflict', undefined, {
+        codigo: 'ONBOARDING_AREA_SEM_MODULO',
+        detalhes: { area: 'HOTEL', modulo: 'HOTEL', modulos: ['HOTEL'], comoResolver: 'CATEGORIA' },
+      }),
+    )
+
+    const { erro, ler, salvarAreas } = useOnboarding()
+
+    await ler()
+    const resultado = await salvarAreas(['AGENDA', 'HOTEL'])
+
+    expect(resultado).toEqual({
+      ok: false,
+      codigo: 'ONBOARDING_AREA_SEM_MODULO',
+      faltando: [],
+      semModulo: { area: 'HOTEL', comoResolver: 'CATEGORIA' },
+    })
+    expect(erro.value).toBe('Esta área precisa do módulo Hotel.')
+    expect(servico.lerOnboarding).toHaveBeenCalledTimes(2)
+  })
+
+  it('reabrir (PJ-7ARC8U) volta a configuração a em andamento e relê o /eu (o menu muda)', async () => {
+    servico.lerOnboarding.mockResolvedValue(
+      estadoDaApi({ estado: 'CONCLUIDO', concluido: true, passoAtual: null, pendentes: [] }),
+    )
+    servico.reabrirOnboarding.mockResolvedValue(
+      estadoDaApi({ areas: ['AGENDA'], passoAtual: 'AREAS', pendentes: ['AREAS'] }),
+    )
+
+    const { estado, ler, reabrir } = useOnboarding()
+
+    await ler()
+    const resultado = await reabrir()
+
+    expect(resultado).toEqual({ ok: true })
+    expect(servico.reabrirOnboarding).toHaveBeenCalledWith({ parceiroId: 'parceiro-1' })
+    expect(estado.value?.concluido).toBe(false)
+    expect(estado.value?.passoAtual).toBe('AREAS')
+    expect(estado.value?.areas).toEqual(['AGENDA'])
+    expect(acesso.obterEuNoParceiro).toHaveBeenCalled()
+    expect(pendencias.invalidarPendenciasDoPortal).toHaveBeenCalled()
+  })
+
+  it('reabrir o que já foi reaberto (ONBOARDING_NAO_CONCLUIDO) relê o estado', async () => {
+    servico.lerOnboarding
+      .mockResolvedValueOnce(estadoDaApi({ estado: 'CONCLUIDO', concluido: true }))
+      .mockResolvedValueOnce(estadoDaApi({ passoAtual: 'AREAS' }))
+    servico.reabrirOnboarding.mockRejectedValue(
+      new ApiError('A configuração não está concluída.', 409, 'Conflict', undefined, {
+        codigo: 'ONBOARDING_NAO_CONCLUIDO',
+      }),
+    )
+
+    const { estado, ler, reabrir } = useOnboarding()
+
+    await ler()
+    const resultado = await reabrir()
+
+    expect(resultado).toMatchObject({ ok: false, codigo: 'ONBOARDING_NAO_CONCLUIDO' })
+    expect(estado.value?.concluido).toBe(false)
   })
 
   it('uma ação de cada vez: a segunda, no meio da primeira, não sai', async () => {

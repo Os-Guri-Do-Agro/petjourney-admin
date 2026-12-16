@@ -7,6 +7,7 @@ import type {
   ChaveDoPasso,
   EstadoDoOnboarding,
   OnboardingNoEu,
+  OpcaoDeArea,
 } from '@/service/parceiro/onboarding-service'
 
 export const ICONE_DO_PASSO: Record<ChaveDoPasso, string> = {
@@ -49,6 +50,53 @@ export function deveAbrirOAssistente(onboarding: OnboardingNoEu | null | undefin
     !onboarding.concluido &&
     onboarding.estado !== 'CONCLUIDO',
   )
+}
+
+/**
+ * O item do assistente no menu (PJ-7ARC8U): "Configuração inicial" enquanto falta concluir,
+ * "Reabrir configuração" depois. Só para quem pode gerir (o dono); sem leitura do onboarding
+ * (`indisponivel`), nenhum.
+ */
+export function itemDoMenuDoAssistente(
+  onboarding: OnboardingNoEu | null | undefined,
+): 'inicial' | 'reabrir' | null {
+  if (!onboarding || !onboarding.podeGerir || onboarding.indisponivel) return null
+
+  return onboarding.concluido || onboarding.estado === 'CONCLUIDO' ? 'reabrir' : 'inicial'
+}
+
+/**
+ * O assistente como quem olha o vê (PJ-7ARC8U). O dono vê todos os passos; quem não é o dono (o
+ * gestor), só os que ele consegue salvar (`podeEditar`), e o passo dele para abrir é o primeiro
+ * desses que ainda falta.
+ */
+export function estadoParaQuemVe<E extends Pick<EstadoDoOnboarding, 'passos' | 'passoAtual'>>(
+  estado: E,
+  podeGerir: boolean,
+): E {
+  if (podeGerir) return estado
+
+  const passos = estado.passos.filter((passo) => passo.podeEditar)
+  const atual = passos.find((passo) => passo.disponivel && passo.estado === 'PENDENTE')
+
+  return { ...estado, passos, passoAtual: atual?.chave ?? null }
+}
+
+/**
+ * As áreas que a tela oferece. Banho e tosa só aparece com o módulo ligado: indisponível, o
+ * caminho seria acrescentar o tipo, e isso não liga agenda de banho (a tela não promete o que o
+ * estabelecimento não tem).
+ */
+export function areasQueAparecem(opcoes: readonly OpcaoDeArea[]): OpcaoDeArea[] {
+  return opcoes.filter((opcao) => opcao.area !== 'BANHO_TOSA' || opcao.disponivel)
+}
+
+/**
+ * Nenhuma área dá para escolher (banho e tosa, pet shop, adestramento: ainda sem módulo de
+ * operação). A tela diz isso e oferece só o portal comercial (as áreas vazias).
+ */
+export function nenhumaAreaDisponivel(opcoes: readonly OpcaoDeArea[]) {
+  return opcoes.length > 0 && opcoes.every((opcao) => !opcao.disponivel)
 }
 
 /**

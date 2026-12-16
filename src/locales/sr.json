@@ -21108,7 +21108,13 @@
         "SUPORTE": "Obratite se podršci da biste koristili ovu oblast."
       },
       "vemComACategoria": "Dolazi s registrovanom vrstom. Možete je izabrati odmah.",
-      "nenhuma": "Nijedna oblast nije označena: ostaje samo komercijalni portal. Možete izabrati kasnije."
+      "nenhuma": "Nijedna oblast nije označena: ostaje samo komercijalni portal. Možete izabrati kasnije.",
+      "naoDisponivelParaOTipo": "Oblasti korišćenja još nisu dostupne za vašu vrstu ustanove. Za sada portal ostaje sa komercijalnim delom.",
+      "soComercial": "Koristi samo komercijalni portal",
+      "caminho": {
+        "CATEGORIA": "Idi na korak 1",
+        "SUPORTE": "Obrati se podršci"
+      }
     },
     "estabelecimento": {
       "nomePublico": "Javni naziv",
@@ -21144,7 +21150,9 @@
     "revisao": {
       "concluir": "Završi podešavanje",
       "concluido": "Podešavanje je završeno",
-      "faltando": "Za završetak nedostaje: {passos}."
+      "faltando": "Za završetak nedostaje: {passos}.",
+      "concluidaEm": "Podešavanje je završeno {data}. Da biste pregledali oblasti i korake, ponovo ga otvorite.",
+      "concluida": "Podešavanje je završeno. Da biste pregledali oblasti i korake, ponovo ga otvorite."
     },
     "indisponivel": {
       "PARCEIRO_SUSPENSO": "Registracija je suspendovana. Ovaj korak se vraća kada se ponovo aktivira.",
@@ -21152,6 +21160,12 @@
       "AGUARDA_IDENTIDADE": "Ovaj korak se otvara kada identitet bude proveren.",
       "SEM_MODULO": "Modul ovog koraka nije uključen.",
       "FALTAM_OBRIGATORIOS": "Rešite obavezne korake pre završetka."
+    },
+    "menuReabrir": "Ponovo otvori podešavanje",
+    "reabrir": "Ponovo otvori podešavanje",
+    "semPassos": {
+      "titulo": "Ovde nema ničega za vaše podešavanje",
+      "descricao": "Početno podešavanje pripada vlasniku ustanove. Kada bude koraka koji možete da sačuvate, pojaviće se ovde."
     }
   },
   "acompanhamento": {

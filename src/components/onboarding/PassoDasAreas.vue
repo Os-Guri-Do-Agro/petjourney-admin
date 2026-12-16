@@ -6,14 +6,21 @@
  * Cada área é uma linha com a caixa de marcar, o que ela põe no menu e, quando não dá para escolher
  * agora, o porquê no lugar da caixa. Sem nenhuma marcada, o portal fica só com a parte comercial, e
  * a tela diz isso em vez de calar.
+ *
+ * A área sem módulo (PJ-7ARC8U) mostra o caminho: acrescentar o tipo de estabelecimento no passo 1,
+ * ou falar com o suporte (ONG). Sem nenhuma área possível (banho e tosa, pet shop, adestramento), a
+ * tela diz que ainda não está disponível para o tipo do estabelecimento; a ação do passo vira "só o
+ * portal comercial".
  */
+import Button from 'primevue/button'
 import Checkbox from 'primevue/checkbox'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import type { AreaDoPortal, OpcaoDeArea } from '@/service/parceiro/onboarding-service'
+import { SUPPORT_CONTACTS } from '@/utils/parceiro/support-contacts'
 
-import { ICONE_DA_AREA } from './passos'
+import { areasQueAparecem, ICONE_DA_AREA, nenhumaAreaDisponivel } from './passos'
 
 const props = defineProps<{
   opcoes: OpcaoDeArea[]
@@ -21,12 +28,19 @@ const props = defineProps<{
   somenteLeitura?: boolean
 }>()
 
+const emit = defineEmits<{
+  /** O caminho de `comoResolver: CATEGORIA`: o passo do tipo de estabelecimento. */
+  irAoTipo: []
+}>()
+
 const escolhidas = defineModel<AreaDoPortal[]>({ required: true })
 
 const { t } = useI18n()
 
+const nenhumaPossivel = computed(() => nenhumaAreaDisponivel(props.opcoes))
+
 const linhas = computed(() =>
-  props.opcoes.map((opcao) => ({
+  areasQueAparecem(props.opcoes).map((opcao) => ({
     ...opcao,
     marcada: escolhidas.value.includes(opcao.area),
     id: `onb-area-${opcao.area}`,
@@ -42,6 +56,11 @@ function alternar(area: AreaDoPortal, marcar: boolean) {
 
 <template>
   <div class="onb-areas">
+    <p v-if="nenhumaPossivel" class="onb-areas__aviso" role="status">
+      <i class="ph ph-info" aria-hidden="true" />
+      {{ t('onboarding.areas.naoDisponivelParaOTipo') }}
+    </p>
+
     <ul class="onb-areas__lista">
       <li
         v-for="linha in linhas"
@@ -62,22 +81,47 @@ function alternar(area: AreaDoPortal, marcar: boolean) {
         <span class="ui-ladrilho ui-ladrilho--p onb-area__icone" aria-hidden="true">
           <i :class="ICONE_DA_AREA[linha.area]" />
         </span>
-        <label class="onb-area__texto" :for="linha.id">
-          <strong>{{ t(`onboarding.areas.nome.${linha.area}`) }}</strong>
-          <small>{{ t(`onboarding.areas.descricao.${linha.area}`) }}</small>
-          <small v-if="!linha.disponivel && linha.comoResolver" class="onb-area__porque">
+        <span class="onb-area__texto">
+          <label :for="linha.id">
+            <strong>{{ t(`onboarding.areas.nome.${linha.area}`) }}</strong>
+            <small>{{ t(`onboarding.areas.descricao.${linha.area}`) }}</small>
+          </label>
+          <!-- Nenhuma possível: o aviso de cima já diz o porquê, uma vez só. -->
+          <small
+            v-if="!linha.disponivel && linha.comoResolver && !nenhumaPossivel"
+            class="onb-area__porque"
+          >
             <i class="ph ph-info" aria-hidden="true" />
-            {{ t(`onboarding.areas.comoResolver.${linha.comoResolver}`) }}
+            <span>{{ t(`onboarding.areas.comoResolver.${linha.comoResolver}`) }}</span>
+            <Button
+              v-if="linha.comoResolver === 'CATEGORIA' && !somenteLeitura"
+              class="onb-area__caminho"
+              link
+              size="small"
+              :label="t('onboarding.areas.caminho.CATEGORIA')"
+              @click="emit('irAoTipo')"
+            />
+            <Button
+              v-else-if="linha.comoResolver === 'SUPORTE'"
+              as="a"
+              class="onb-area__caminho"
+              link
+              size="small"
+              :href="SUPPORT_CONTACTS.whatsappHref"
+              target="_blank"
+              rel="noopener"
+              :label="t('onboarding.areas.caminho.SUPORTE')"
+            />
           </small>
           <small v-else-if="linha.situacao === 'VEM_COM_A_CATEGORIA'" class="onb-area__porque">
             <i class="ph ph-hourglass-medium" aria-hidden="true" />
             {{ t('onboarding.areas.vemComACategoria') }}
           </small>
-        </label>
+        </span>
       </li>
     </ul>
 
-    <p v-if="!escolhidas.length" class="onb-areas__nenhuma">
+    <p v-if="!escolhidas.length && !nenhumaPossivel" class="onb-areas__nenhuma">
       <i class="ph ph-storefront" aria-hidden="true" />
       {{ t('onboarding.areas.nenhuma') }}
     </p>
@@ -130,6 +174,11 @@ function alternar(area: AreaDoPortal, marcar: boolean) {
   display: grid;
   min-width: 0;
   gap: 2px;
+}
+
+.onb-area__texto label {
+  display: grid;
+  gap: 2px;
   cursor: pointer;
 }
 
@@ -145,11 +194,25 @@ function alternar(area: AreaDoPortal, marcar: boolean) {
   line-height: 1.35;
 }
 
+/* O porquê corre como texto: o ícone, a frase e o caminho na mesma linha, quebrando como frase. */
 .onb-area__porque {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+  display: block;
   color: var(--tinta-2) !important;
+}
+
+.onb-area__porque i {
+  margin-inline-end: 4px;
+  vertical-align: -2px;
+}
+
+/* O caminho é um link do tamanho do texto ao lado, sem o respiro de botão. */
+.onb-area__caminho.p-button {
+  display: inline-flex;
+  margin-inline-start: 6px;
+  padding: 0;
+  font-size: 12.5px;
+  font-weight: 650;
+  vertical-align: baseline;
 }
 
 .onb-area--indisponivel .onb-area__icone,
@@ -157,8 +220,25 @@ function alternar(area: AreaDoPortal, marcar: boolean) {
   opacity: 0.55;
 }
 
-.onb-area--indisponivel .onb-area__texto {
+.onb-area--indisponivel .onb-area__texto label {
   cursor: default;
+}
+
+/* Nenhuma área possível para o tipo do estabelecimento: o aviso antes da lista. */
+.onb-areas__aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  color: var(--tinta);
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.onb-areas__aviso i {
+  margin-top: 1px;
+  color: var(--tinta-2);
+  font-size: 17px;
 }
 
 .onb-areas__nenhuma {

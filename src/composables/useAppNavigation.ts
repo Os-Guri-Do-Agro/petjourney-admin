@@ -5,7 +5,7 @@ import type {
   ContagemDePendencia,
   TomDePendencia,
 } from '@/features/clinico/composables/useClinicoPendencias'
-import { CAMINHO_DO_ASSISTENTE, deveAbrirOAssistente } from '@/components/onboarding/passos'
+import { CAMINHO_DO_ASSISTENTE, itemDoMenuDoAssistente } from '@/components/onboarding/passos'
 import { useAcessoAosModulos } from '@/composables/useAcessoAosModulos'
 import { usePendenciasDoPortal } from '@/composables/usePendenciasDoPortal'
 import { useParceiroStore } from '@/stores/parceiro'
@@ -632,12 +632,15 @@ export function useAppNavigation() {
     const items: AppNavigationItem[] = []
 
     /*
-     * A configuração inicial (PJ-JIZWGB): só para o dono, enquanto não foi concluída. O selo é o
-     * `onboardingPendente` das pendências (rota `/onboarding`): os passos que faltam.
+     * A configuração (PJ-JIZWGB, PJ-7ARC8U), só para o dono: "Configuração inicial" enquanto não
+     * foi concluída, com o selo `onboardingPendente` das pendências (os passos que faltam), e
+     * "Reabrir configuração" depois.
      */
-    if (deveAbrirOAssistente(parceiroStore.eu?.onboarding)) {
+    const itemDoAssistente = itemDoMenuDoAssistente(parceiroStore.eu?.onboarding)
+
+    if (itemDoAssistente) {
       items.push({
-        label: t('onboarding.menu'),
+        label: t(itemDoAssistente === 'reabrir' ? 'onboarding.menuReabrir' : 'onboarding.menu'),
         to: CAMINHO_DO_ASSISTENTE,
         icon: 'ph ph-list-checks',
       })

@@ -21108,7 +21108,13 @@
         "SUPORTE": "Habla con soporte para usar esta área."
       },
       "vemComACategoria": "Viene con el tipo del registro. Puedes elegirla ya.",
-      "nenhuma": "Ninguna área marcada: queda solo el portal comercial. Puedes elegir después."
+      "nenhuma": "Ninguna área marcada: queda solo el portal comercial. Puedes elegir después.",
+      "naoDisponivelParaOTipo": "Las áreas de uso aún no están disponibles para tu tipo de establecimiento. Por ahora, el portal queda con la parte comercial.",
+      "soComercial": "Usar solo el portal comercial",
+      "caminho": {
+        "CATEGORIA": "Ir al paso 1",
+        "SUPORTE": "Hablar con soporte"
+      }
     },
     "estabelecimento": {
       "nomePublico": "Nombre público",
@@ -21144,7 +21150,9 @@
     "revisao": {
       "concluir": "Terminar la configuración",
       "concluido": "Configuración terminada",
-      "faltando": "Para terminar, falta: {passos}."
+      "faltando": "Para terminar, falta: {passos}.",
+      "concluidaEm": "Configuración concluida el {data}. Para revisar las áreas y los pasos, reábrela.",
+      "concluida": "Configuración concluida. Para revisar las áreas y los pasos, reábrela."
     },
     "indisponivel": {
       "PARCEIRO_SUSPENSO": "El registro está suspendido. Este paso vuelve cuando se reactive.",
@@ -21152,6 +21160,12 @@
       "AGUARDA_IDENTIDADE": "Este paso se abre cuando se verifique la identidad.",
       "SEM_MODULO": "El módulo de este paso no está activo.",
       "FALTAM_OBRIGATORIOS": "Resuelve los pasos obligatorios antes de terminar."
+    },
+    "menuReabrir": "Reabrir configuración",
+    "reabrir": "Reabrir configuración",
+    "semPassos": {
+      "titulo": "Nada que configurar aquí para ti",
+      "descricao": "La configuración inicial es del dueño del establecimiento. Cuando haya un paso que puedas guardar, aparecerá aquí."
     }
   },
   "acompanhamento": {

@@ -21108,7 +21108,13 @@
         "SUPORTE": "Contact support to use this area."
       },
       "vemComACategoria": "Comes with the registered type. You can choose it now.",
-      "nenhuma": "No area selected: only the commercial portal stays. You can choose later."
+      "nenhuma": "No area selected: only the commercial portal stays. You can choose later.",
+      "naoDisponivelParaOTipo": "The usage areas are not available yet for your type of business. For now, the portal keeps the commercial part.",
+      "soComercial": "Use only the commercial portal",
+      "caminho": {
+        "CATEGORIA": "Go to step 1",
+        "SUPORTE": "Contact support"
+      }
     },
     "estabelecimento": {
       "nomePublico": "Public name",
@@ -21144,7 +21150,9 @@
     "revisao": {
       "concluir": "Finish the setup",
       "concluido": "Setup finished",
-      "faltando": "To finish, still missing: {passos}."
+      "faltando": "To finish, still missing: {passos}.",
+      "concluidaEm": "Setup completed on {data}. To review the areas and steps, reopen it.",
+      "concluida": "Setup completed. To review the areas and steps, reopen it."
     },
     "indisponivel": {
       "PARCEIRO_SUSPENSO": "The registration is suspended. This step returns when it is reactivated.",
@@ -21152,6 +21160,12 @@
       "AGUARDA_IDENTIDADE": "This step opens once the identity is verified.",
       "SEM_MODULO": "The module for this step is not on.",
       "FALTAM_OBRIGATORIOS": "Complete the required steps before finishing."
+    },
+    "menuReabrir": "Reopen setup",
+    "reabrir": "Reopen setup",
+    "semPassos": {
+      "titulo": "Nothing for you to set up here",
+      "descricao": "The initial setup belongs to the business owner. When there is a step you can save, it shows up here."
     }
   },
   "acompanhamento": {

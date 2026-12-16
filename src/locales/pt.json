@@ -21108,7 +21108,13 @@
         "SUPORTE": "Fale com o suporte para usar esta área."
       },
       "vemComACategoria": "Vem com o tipo do cadastro. Pode escolher já.",
-      "nenhuma": "Nenhuma área marcada: fica só o portal comercial. Dá para escolher depois."
+      "nenhuma": "Nenhuma área marcada: fica só o portal comercial. Dá para escolher depois.",
+      "naoDisponivelParaOTipo": "As áreas de uso ainda não estão disponíveis para o seu tipo de estabelecimento. Por enquanto, o portal fica com a parte comercial.",
+      "soComercial": "Usar só o portal comercial",
+      "caminho": {
+        "CATEGORIA": "Ir ao passo 1",
+        "SUPORTE": "Falar com o suporte"
+      }
     },
     "estabelecimento": {
       "nomePublico": "Nome público",
@@ -21144,7 +21150,9 @@
     "revisao": {
       "concluir": "Concluir a configuração",
       "concluido": "Configuração concluída",
-      "faltando": "Para concluir, falta: {passos}."
+      "faltando": "Para concluir, falta: {passos}.",
+      "concluidaEm": "Configuração concluída em {data}. Para rever as áreas e os passos, reabra.",
+      "concluida": "Configuração concluída. Para rever as áreas e os passos, reabra."
     },
     "indisponivel": {
       "PARCEIRO_SUSPENSO": "O cadastro está suspenso. Este passo volta quando ele for reativado.",
@@ -21152,6 +21160,12 @@
       "AGUARDA_IDENTIDADE": "Este passo abre quando a identidade for conferida.",
       "SEM_MODULO": "O módulo deste passo não está ligado.",
       "FALTAM_OBRIGATORIOS": "Resolva os passos obrigatórios antes de concluir."
+    },
+    "menuReabrir": "Reabrir configuração",
+    "reabrir": "Reabrir configuração",
+    "semPassos": {
+      "titulo": "Nada para você configurar aqui",
+      "descricao": "A configuração inicial é do dono do estabelecimento. Quando houver um passo que você pode salvar, ele aparece aqui."
     }
   },
   "acompanhamento": {
