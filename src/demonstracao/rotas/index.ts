@@ -9,6 +9,7 @@ import { registrarNucleo } from './nucleo'
 import { registrarPaineis } from './paineis'
 import { registrarPortal } from './portal'
 import { registrarProntuario } from './prontuario'
+import { registrarTelas } from './telas'
 import { registrarVacinasEstoque } from './vacinas-estoque'
 
 export function registrarRotas() {
@@ -21,4 +22,5 @@ export function registrarRotas() {
   registrarVacinasEstoque()
   registrarPaineis()
   registrarLgpd()
+  registrarTelas()
 }

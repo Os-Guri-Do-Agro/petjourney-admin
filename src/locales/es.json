@@ -20696,6 +20696,25 @@
       "metaPor": "Versión {versao} · publicada el {quando}, por {nome}"
     }
   },
+  "painelDoHotel": {
+    "erro": "No se pudo cargar el panel del día.",
+    "naoCarregou": "Esta parte no cargó esta vez.",
+    "saidasNaoCarregaram": "No se pudieron revisar las salidas de hoy. Abre la estadía para ver lo que falta.",
+    "saidasCortadas": "Hay más salidas de las que muestra el panel. Ver los huéspedes",
+    "passagemCortada": "El traspaso del turno tiene más pendientes de los que caben en el panel. Buscando la lista completa…",
+    "passagemCortadaNaRotina": "El traspaso del turno tiene más pendientes de los que caben en el panel. La lista completa está en Rutina.",
+    "hospede": "Huésped",
+    "verReserva": "Ver la reserva",
+    "verEstadia": "Ver la estadía",
+    "semChegadasTexto": "Las reservas con entrada prevista para hoy aparecen aquí, con el camino al check-in.",
+    "tour": {
+      "chegam": "Hora, foto y alojamiento de quien llega hoy. La etiqueta dice si la reserva ya está confirmada; el botón lleva a la reserva, donde se hace el check-in.",
+      "pauta": "De lo más grave a lo menos: incidente sin contacto, informe retenido y rutina atrasada. Cada línea lleva adonde se resuelve."
+    },
+    "maisChegadas": "{total} llegada más en las reservas | {total} llegadas más en las reservas",
+    "maisSaidas": "{total} salida más en la lista de huéspedes | {total} salidas más en la lista de huéspedes",
+    "chegadasCortadas": "Puede haber más llegadas de las que muestra el panel. Ver las reservas"
+  },
   "lgpd": {
     "titulo": "LGPD",
     "sim": "Sí",

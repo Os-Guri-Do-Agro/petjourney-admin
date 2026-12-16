@@ -340,6 +340,8 @@ export const ROTAS_DOS_MODULOS: readonly RotaDeModulo[] = [
   /* A prancheta com o turno, e a rotina da casa (E7-05): ler é `hotel.ler` (o veterinário também). */
   { prefixo: '/hotel/rotina', modulo: 'HOTEL', permissao: 'hotel.ler', integrada: true },
   { prefixo: '/hotel/rotina-padrao', modulo: 'HOTEL', permissao: 'hotel.ler', integrada: true },
+  /* O painel do dia, numa resposta só (`telas/painel`, PJ-LJEOMH): ler é `hotel.ler`. */
+  { prefixo: '/hotel/painel', modulo: 'HOTEL', permissao: 'hotel.ler', integrada: true },
   /* O resumo (E7-06): `hotel.ler`, ou só o faturamento (o financeiro não lê a casa). */
   {
     prefixo: '/hotel/resumo',

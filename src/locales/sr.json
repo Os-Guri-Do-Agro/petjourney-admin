@@ -20696,6 +20696,25 @@
       "metaPor": "Verzija {versao} · objavio/la {nome}, {quando}"
     }
   },
+  "painelDoHotel": {
+    "erro": "Nije moguće učitati tablu dana.",
+    "naoCarregou": "Ovaj deo se ovaj put nije učitao.",
+    "saidasNaoCarregaram": "Nije moguće proveriti današnje odlaske. Otvorite boravak da vidite šta nedostaje.",
+    "saidasCortadas": "Ima više odlazaka nego što tabla prikazuje. Pogledajte goste",
+    "passagemCortada": "Primopredaja smene ima više obaveza nego što staje na tablu. Učitava se cela lista…",
+    "passagemCortadaNaRotina": "Primopredaja smene ima više obaveza nego što staje na tablu. Cela lista je u Rutini.",
+    "hospede": "Gost",
+    "verReserva": "Pogledaj rezervaciju",
+    "verEstadia": "Pogledaj boravak",
+    "semChegadasTexto": "Ovde se pojavljuju rezervacije sa dolaskom planiranim za danas, sa putem do prijave.",
+    "tour": {
+      "chegam": "Vreme, lice i smeštaj svakoga ko danas stiže. Oznaka kaže da li je rezervacija potvrđena; dugme otvara rezervaciju, gde se radi prijava.",
+      "pauta": "Od najozbiljnijeg ka manje ozbiljnom: incident bez kontakta, zadržan izveštaj i zakasnela rutina. Svaki red vodi tamo gde se rešava."
+    },
+    "maisChegadas": "Još {total} dolazak u rezervacijama | Još {total} dolaska u rezervacijama | Još {total} dolazaka u rezervacijama",
+    "maisSaidas": "Još {total} odlazak na listi gostiju | Još {total} odlaska na listi gostiju | Još {total} odlazaka na listi gostiju",
+    "chegadasCortadas": "Možda ima više dolazaka nego što tabla prikazuje. Pogledajte rezervacije"
+  },
   "lgpd": {
     "titulo": "LGPD",
     "sim": "Da",

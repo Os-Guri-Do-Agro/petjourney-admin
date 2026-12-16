@@ -20696,6 +20696,25 @@
       "metaPor": "Version {versao} · published on {quando} by {nome}"
     }
   },
+  "painelDoHotel": {
+    "erro": "We couldn't load today's board.",
+    "naoCarregou": "This part didn't load this time.",
+    "saidasNaoCarregaram": "We couldn't check today's departures. Open the stay to see what's missing.",
+    "saidasCortadas": "There are more departures than the board shows. See the guests",
+    "passagemCortada": "The shift handover has more pending items than fit on the board. Loading the full list…",
+    "passagemCortadaNaRotina": "The shift handover has more pending items than fit on the board. The full list is in Routine.",
+    "hospede": "Guest",
+    "verReserva": "View booking",
+    "verEstadia": "View stay",
+    "semChegadasTexto": "Bookings with check-in planned for today show up here, with the way to check-in.",
+    "tour": {
+      "chegam": "Time, face and room of everyone arriving today. The badge says whether the booking is confirmed; the button opens the booking, where check-in happens.",
+      "pauta": "From most to least serious: incident with no contact, held report and overdue routine. Each line takes you where it gets solved."
+    },
+    "maisChegadas": "{total} more arrival in bookings | {total} more arrivals in bookings",
+    "maisSaidas": "{total} more departure in the guest list | {total} more departures in the guest list",
+    "chegadasCortadas": "There may be more arrivals than the board shows. See the bookings"
+  },
   "lgpd": {
     "titulo": "LGPD",
     "sim": "Yes",
