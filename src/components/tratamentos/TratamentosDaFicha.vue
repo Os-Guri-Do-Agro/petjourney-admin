@@ -9,11 +9,14 @@
  * horário que quase ninguém registra e, no crítico, o alerta da equipe com o "Registrar contato".
  * O crítico se marca aqui também (`prontuario.escrever`). O que o responsável não compartilha diz
  * só isso.
+ *
+ * Na ficha, os tratamentos vêm na tela numa resposta (`telas/ficha`, PJ-M22BEZ); a faixa só lê
+ * sozinha sem a parte, com ela cortada e depois de marcar o crítico.
  */
 import Button from 'primevue/button'
 import ToggleSwitch from 'primevue/toggleswitch'
 import { useToast } from 'primevue/usetoast'
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { lerErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
@@ -33,13 +36,18 @@ import {
   somarDias,
   type Tratamento,
 } from '@/service/parceiro/adesao-service'
+import { usoDaParte, type ParteDaFicha } from '@/service/parceiro/telas-service'
 
 import ContatoGaveta from './ContatoGaveta.vue'
 import FaixaDaAdesao from './FaixaDaAdesao.vue'
 import SeloDaReavaliacao from './SeloDaReavaliacao.vue'
 import { useFrasesDaAdesao } from './useFrasesDaAdesao'
 
-const props = defineProps<{ pacienteId: string }>()
+const props = defineProps<{
+  pacienteId: string
+  /** A parte que veio na ficha; sem ela, a caixa lê sozinha. */
+  parte?: ParteDaFicha<'tratamentos'>
+}>()
 
 const { t } = useI18n()
 const toast = useToast()
@@ -72,11 +80,20 @@ async function carregar() {
   }
 }
 
-onMounted(carregar)
-watch(
-  () => props.pacienteId,
-  () => void carregar(),
-)
+/** A parte da ficha; sem ela, falhando ou cortada, a rota de sempre. */
+function usarAParte() {
+  const { dados, pedirARota } = usoDaParte(props.parte)
+  if (dados) {
+    itens.value = dados.itens
+    truncado.value = dados.truncado
+    lido.value = true
+    erro.value = ''
+    carregando.value = false
+  }
+  if (pedirARota || !dados) void carregar()
+}
+
+watch(() => [props.pacienteId, props.parte] as const, usarAParte, { immediate: true })
 
 const emCurso = computed(() => itens.value.filter((item) => item.situacao !== 'ENCERRADO'))
 const encerrados = computed(() => itens.value.filter((item) => item.situacao === 'ENCERRADO'))

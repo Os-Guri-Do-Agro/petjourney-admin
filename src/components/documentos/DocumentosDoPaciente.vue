@@ -7,10 +7,14 @@
  * Rascunho continua na gaveta; emitido abre o PDF de 15 minutos; o termo pendente registra o aceite
  * no balcão; emitido se anula com motivo. O anulado só se vê pela API, no visualizador
  * (`PdfPelaApiGaveta`, PJ-V7KGUO): nunca por link.
+ *
+ * Na ficha, a primeira página vem na tela numa resposta (`telas/ficha`, PJ-M22BEZ); as seguintes vêm
+ * da rota de sempre, com o `proximoCursor` que veio. Sem a parte, falhando ou cortada (`truncado`,
+ * cursor nulo), a rota de sempre do começo.
  */
 import Button from 'primevue/button'
 import { useToast } from 'primevue/usetoast'
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { lerErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
@@ -22,6 +26,7 @@ import {
   pdfDoDocumento,
   type Documento,
 } from '@/service/parceiro/documentos-service'
+import { usoDaParte, type ParteDaFicha } from '@/service/parceiro/telas-service'
 import { abrirAbaVazia, levarAoArquivo } from '@/utils/arquivo-assinado'
 
 import AceiteGaveta from './AceiteGaveta.vue'
@@ -38,8 +43,10 @@ const props = withDefaults(
     atendimentoId?: string | null
     /** O atendimento deixa criar (o rascunho com esta aba no lock, ou sem atendimento). */
     podeCriar?: boolean
+    /** Na ficha: a primeira página que veio na tela; sem ela, a caixa lê sozinha. */
+    parte?: ParteDaFicha<'documentos'>
   }>(),
-  { atendimentoId: null, podeCriar: true },
+  { atendimentoId: null, podeCriar: true, parte: undefined },
 )
 const emit = defineEmits<{ versao: [versao: number] }>()
 
@@ -81,11 +88,22 @@ async function carregar(mais = false) {
   }
 }
 
-onMounted(() => void carregar())
-watch(
-  () => [props.pacienteId, props.atendimentoId],
-  () => void carregar(),
-)
+/** A primeira página da ficha; sem ela (no atendimento também), falhando ou cortada, a rota. */
+function usarAParte() {
+  const { dados, pedirARota } = usoDaParte(props.parte)
+  if (dados) {
+    itens.value = dados.itens
+    cursor.value = dados.proximoCursor
+    lido.value = true
+    erro.value = ''
+    carregando.value = false
+  }
+  if (pedirARota || !dados) void carregar()
+}
+
+watch(() => [props.pacienteId, props.atendimentoId, props.parte] as const, usarAParte, {
+  immediate: true,
+})
 
 const TOM: Record<string, string> = { RASCUNHO: 'atencao', ANULADO: '' }
 

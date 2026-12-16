@@ -6,6 +6,9 @@
  * aguarda idade, em dia), cortado na dose da vez e na seguinte; os pontos da série saem do `total`.
  * O histórico, com as anuladas riscadas, fica recolhido. Aplicar, registrar de outro lugar e anular
  * só para quem tem `vacina.aplicar`.
+ *
+ * Na ficha, o plano e o histórico vêm na tela numa resposta (`telas/ficha`, PJ-M22BEZ); o cartão só
+ * lê sozinho sem a parte e depois de aplicar, registrar ou anular.
  */
 import Button from 'primevue/button'
 import { computed, onMounted, ref, watch } from 'vue'
@@ -21,6 +24,7 @@ import DoseExternaGaveta from '@/components/vacinas/DoseExternaGaveta.vue'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import { lerPacote, type Vacina } from '@/service/parceiro/catalogos-service'
 import { listarProfissionais } from '@/service/parceiro/profissionais-service'
+import { usoDaParte, type ParteDaFicha } from '@/service/parceiro/telas-service'
 import {
   lerHistorico,
   lerPlano,
@@ -37,6 +41,8 @@ const props = defineProps<{
   especie: string
   ativo: boolean
   responsavel: string
+  /** A parte que veio na ficha; sem ela, o cartão lê sozinho. */
+  parte?: ParteDaFicha<'vacinas'>
 }>()
 
 const { t, te } = useI18n()
@@ -161,14 +167,29 @@ function mudou() {
   void carregar()
 }
 
-watch(() => props.pacienteId, mudou)
+/**
+ * A parte da ficha; sem ela, falhando ou cortada, as rotas de sempre. A ficha troca de paciente sem
+ * remontar (o "abrir o que ficou" de um mesclado) e traz a parte nova junto.
+ */
+function usarAParte() {
+  const { dados, pedirARota } = usoDaParte(props.parte)
+  recado.value = []
+  if (dados) {
+    plano.value = dados.plano
+    historico.value = dados.historico
+    erro.value = ''
+    carregando.value = false
+  }
+  if (pedirARota || !dados) void carregar()
+}
+
+watch(() => [props.pacienteId, props.parte] as const, usarAParte, { immediate: true })
 
 /*
  * Veio do "Aplicar vacina" das Ações rápidas do Início (`?aplicar=vacina`): a ficha rola até as
  * vacinas e a gaveta de aplicar abre. O pedido sai da URL na hora: recarregar não reabre.
  */
 onMounted(() => {
-  void carregar()
   if (route.query.aplicar !== 'vacina') return
   /* Da lista de chamada vem também a vacina (`?vacina=`): a gaveta abre nela. */
   const vacinaId = typeof route.query.vacina === 'string' ? route.query.vacina : null

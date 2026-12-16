@@ -12,7 +12,7 @@
  */
 import { apiFetch } from '../api'
 import type { ApiEnvelope } from '../api-envelope'
-import type { TelaDaAgendaDto, TelaDoPainelDoHotelDto } from '../contrato/openapi'
+import type { TelaDaAgendaDto, TelaDaFichaDto, TelaDoPainelDoHotelDto } from '../contrato/openapi'
 
 type ParceiroQuery = { parceiroId?: string | null }
 
@@ -78,4 +78,44 @@ export function lerTelaDaAgenda(
     agrupar: filtro.agrupar,
     parceiroId: params?.parceiroId,
   })
+}
+
+/* -------------------------------------------------------------------------- ficha do paciente */
+
+export type TelaDaFicha = TelaDaFichaDto
+export type PartesDaFicha = TelaDaFichaDto['partes']
+export type NomeDaParteDaFicha = TelaDaFichaDto['semPermissao'][number]
+export type ParteDaFicha<K extends keyof PartesDaFicha> = NonNullable<PartesDaFicha[K]>
+
+/**
+ * A ficha do paciente (seção 5): o paciente (igual a `GET .../pacientes/:id`) e as partes da
+ * ficha, cada uma igual à rota de sempre dela. As cinco do prontuário (resumo do app, resumo dos
+ * documentos, linha do tempo, tratamentos, documentos) só com `prontuario.ler`: sem ela, nem vêm
+ * e aparecem em `semPermissao`. `Cache-Control: no-store`.
+ */
+export function lerTelaDaFicha(pacienteId: string, params?: ParceiroQuery) {
+  return ler<TelaDaFicha>(
+    `/parceiro/portal/clinica/telas/ficha/${encodeURIComponent(pacienteId)}`,
+    { parceiroId: params?.parceiroId },
+  )
+}
+
+/**
+ * O que um pedaço da tela faz com a parte que recebeu:
+ * - `dados`: o que mostrar já (a lista cortada também);
+ * - `naoLiberado`: `NAO_LIBERADO`, o estado "não liberado" que o pedaço já tem, sem "tentar de novo";
+ * - `pedirARota`: sem a parte (a tela não veio), com `ok: false` por outro motivo, ou cortada
+ *   (`truncado`, a lista inteira vem da rota de sempre, do começo).
+ */
+export function usoDaParte<T>(parte: ParteDaTela<T> | undefined | null): {
+  dados: T | null
+  naoLiberado: boolean
+  pedirARota: boolean
+} {
+  if (!parte) return { dados: null, naoLiberado: false, pedirARota: true }
+  if (parte.ok && parte.dados !== undefined) {
+    return { dados: parte.dados, naoLiberado: false, pedirARota: Boolean(parte.truncado) }
+  }
+  if (parte.motivo === 'NAO_LIBERADO') return { dados: null, naoLiberado: true, pedirARota: false }
+  return { dados: null, naoLiberado: false, pedirARota: true }
 }

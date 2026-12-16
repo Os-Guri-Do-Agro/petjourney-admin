@@ -11,6 +11,9 @@
  *   respondida têm "Reenviar", que abre o convite de novo (a API cancela a anterior).
  * - Os pedidos de correção que o responsável mandou pelo app, para marcar como resolvidos depois
  *   de corrigir o cadastro.
+ *
+ * Na ficha, o vínculo, as propostas e os pedidos vêm na tela numa resposta (`telas/ficha`,
+ * PJ-M22BEZ); o cartão só lê sozinho sem a parte e depois de mudar alguma coisa.
  */
 import Button from 'primevue/button'
 import Textarea from 'primevue/textarea'
@@ -25,6 +28,7 @@ import LigarAoAppGaveta from '@/components/cadastro/LigarAoAppGaveta.vue'
 import { useRotulosDoCadastro } from '@/components/cadastro/useRotulosDoCadastro'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import type { Paciente } from '@/service/parceiro/pacientes-service'
+import { usoDaParte, type ParteDaFicha } from '@/service/parceiro/telas-service'
 import {
   cancelarProposta,
   encerrarVinculo,
@@ -39,7 +43,12 @@ import {
   type Vinculo,
 } from '@/service/parceiro/vinculo-service'
 
-const props = defineProps<{ paciente: Paciente; podeEscrever: boolean }>()
+const props = defineProps<{
+  paciente: Paciente
+  podeEscrever: boolean
+  /** A parte que veio na ficha; sem ela, o cartão lê sozinho. */
+  parte?: ParteDaFicha<'vinculo'>
+}>()
 
 const { t } = useI18n()
 const toast = useToast()
@@ -55,6 +64,15 @@ const correcoes = ref<PedidoDeCorrecao[]>([])
 const carregando = ref(true)
 const erro = ref('')
 
+/** As propostas deste paciente e os pedidos de correção deste responsável. */
+function aplicar(atual: Vinculo | null, lista: Proposta[], abertas: PedidoDeCorrecao[]) {
+  vinculo.value = atual
+  propostas.value = lista.filter((proposta) =>
+    proposta.pets.some((pet) => pet.pacienteId === props.paciente.id),
+  )
+  correcoes.value = abertas.filter((pedido) => pedido.clienteId === props.paciente.cliente.id)
+}
+
 async function carregar() {
   carregando.value = true
   erro.value = ''
@@ -65,12 +83,7 @@ async function carregar() {
       listarPropostas(props.paciente.cliente.id, parceiroQuery()),
       listarCorrecoes(false, parceiroQuery()).catch(() => [] as PedidoDeCorrecao[]),
     ])
-
-    vinculo.value = atual
-    propostas.value = lista.filter((proposta) =>
-      proposta.pets.some((pet) => pet.pacienteId === props.paciente.id),
-    )
-    correcoes.value = abertas.filter((pedido) => pedido.clienteId === props.paciente.cliente.id)
+    aplicar(atual, lista, abertas)
   } catch (err) {
     erro.value = lerErroDoCadastro(err, t('cadastro.erros.carregar')).mensagem
   } finally {
@@ -93,11 +106,20 @@ async function atenderPedidoDeLigar() {
   if (podeConvidar.value) ligando.value = true
 }
 
-watch(
-  () => props.paciente.id,
-  () => void carregar(),
-  { immediate: true },
-)
+/** A parte da ficha; sem ela, ou com ela falhando, as rotas de sempre. */
+function usarAParte() {
+  const { dados, pedirARota } = usoDaParte(props.parte)
+  if (dados) {
+    aplicar(dados.vinculo ?? null, dados.propostas, dados.correcoes)
+    erro.value = ''
+    carregando.value = false
+  }
+  /* Sem estado "não liberado" aqui: qualquer falta da parte vai à rota de sempre. */
+  if (pedirARota || !dados) void carregar()
+  else void atenderPedidoDeLigar()
+}
+
+watch(() => [props.paciente.id, props.parte] as const, usarAParte, { immediate: true })
 
 /* ----------------------------------------------------------------------------- ligar */
 

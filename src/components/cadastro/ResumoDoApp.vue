@@ -9,6 +9,9 @@
  * a API recusa (`PET_SEM_ACESSO`) e o cartão diz isso numa linha: propor de novo mora no cartão do
  * app, logo abaixo. Chave desligada pelo responsável vira "não liberado", sem botão. Nada se guarda:
  * cada abertura da ficha lê de novo.
+ *
+ * Na ficha, o resumo vem pronto na tela numa resposta (`telas/ficha`, PJ-M22BEZ): `NAO_LIBERADO` é
+ * o "sem vínculo que valha" de sempre; o cartão só pede `.../resumo` quando a parte não veio.
  */
 import Button from 'primevue/button'
 import Skeleton from 'primevue/skeleton'
@@ -27,9 +30,15 @@ import {
   type ResumoDoPaciente,
   type SinalDoResumo,
 } from '@/service/parceiro/leitura-do-app-service'
+import { usoDaParte, type ParteDaFicha } from '@/service/parceiro/telas-service'
 import { criarUltimaLeitura } from '@/utils/ultima-leitura'
 
-const props = defineProps<{ pacienteId: string; nome: string }>()
+const props = defineProps<{
+  pacienteId: string
+  nome: string
+  /** A parte que veio na ficha; sem ela, o cartão lê sozinho. */
+  parte?: ParteDaFicha<'resumoDoApp'>
+}>()
 
 const { t, locale } = useI18n()
 const { parceiroQuery } = useParceiroPortal()
@@ -59,15 +68,20 @@ async function carregar() {
   }
 }
 
-/* A ficha troca de paciente sem remontar (o "abrir o que ficou" de um mesclado): lê de novo. */
-watch(
-  () => props.pacienteId,
-  () => {
-    resumo.value = null
-    void carregar()
-  },
-  { immediate: true },
-)
+/**
+ * A parte da ficha, ou a rota de sempre quando ela não veio, falhou ou veio cortada. A ficha troca
+ * de paciente sem remontar (o "abrir o que ficou" de um mesclado) e traz a parte nova junto.
+ */
+function usarAParte() {
+  const uso = usoDaParte(props.parte)
+  leitura.nova()
+  resumo.value = uso.dados
+  recusa.value = uso.naoLiberado ? { tipo: 'semVinculo' } : null
+  carregando.value = false
+  if (uso.pedirARota) void carregar()
+}
+
+watch(() => [props.pacienteId, props.parte] as const, usarAParte, { immediate: true })
 
 /* --------------------------------------------------------------------------- formatação */
 

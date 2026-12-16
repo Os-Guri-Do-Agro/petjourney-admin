@@ -12,6 +12,9 @@
  * Em destaque, o panorama e os achados; os exames repetidos, os remédios citados e a linha do
  * tempo ficam recolhidos. A `ref` é opaca: só liga o achado ao documento da linha do tempo. O
  * `aviso` do servidor vai sempre no pé.
+ *
+ * Na ficha, o resumo vem pronto na tela numa resposta (`telas/ficha`, PJ-M22BEZ): `NAO_LIBERADO`
+ * (sem vínculo ou sem a chave) esconde o cartão, como antes; só sem a parte o cartão lê sozinho.
  */
 import Button from 'primevue/button'
 import Skeleton from 'primevue/skeleton'
@@ -27,12 +30,17 @@ import {
   type RecusaDaLeitura,
   type ResumoDosDocumentos,
 } from '@/service/parceiro/leitura-do-app-service'
+import { usoDaParte, type ParteDaFicha } from '@/service/parceiro/telas-service'
 import { obterVinculo } from '@/service/parceiro/vinculo-service'
 import { criarUltimaLeitura } from '@/utils/ultima-leitura'
 
 type ItemDaLinha = ConteudoDoResumoDosDocumentos['linhaDoTempo'][number]
 
-const props = defineProps<{ pacienteId: string }>()
+const props = defineProps<{
+  pacienteId: string
+  /** A parte que veio na ficha; sem ela, o cartão lê sozinho (o vínculo e o resumo). */
+  parte?: ParteDaFicha<'resumoDosDocumentos'>
+}>()
 
 const { t } = useI18n()
 const { parceiroQuery } = useParceiroPortal()
@@ -83,12 +91,25 @@ async function carregar() {
   if (liberado.value) await lerResumo()
 }
 
-/* A ficha troca de paciente sem remontar (o "abrir o que ficou" de um mesclado): lê de novo. */
-watch(
-  () => props.pacienteId,
-  () => void carregar(),
-  { immediate: true },
-)
+/**
+ * A parte da ficha, ou a rota de sempre quando ela não veio ou falhou. A ficha troca de paciente
+ * sem remontar (o "abrir o que ficou" de um mesclado) e traz a parte nova junto.
+ */
+function usarAParte() {
+  const uso = usoDaParte(props.parte)
+  leitura.nova()
+  recusa.value = null
+  aberto.value = false
+  carregando.value = false
+  liberado.value = Boolean(uso.dados)
+  resumo.value = uso.dados
+
+  if (!uso.pedirARota) return
+  if (uso.dados) void lerResumo()
+  else void carregar()
+}
+
+watch(() => [props.pacienteId, props.parte] as const, usarAParte, { immediate: true })
 
 /* ------------------------------------------------------------------------------ o conteúdo */
 

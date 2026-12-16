@@ -13,6 +13,12 @@
  * Quem pode o quê vem do `/eu`: escrever pede `paciente.escrever` e um módulo que não esteja só
  * para consulta; juntar duplicados e excluir a pedido do titular, DONO ou GESTOR (a exclusão vale
  * também com o módulo só para consulta).
+ *
+ * A ficha abre com um pedido (`telas/ficha`, PJ-M22BEZ, guia `bff-telas.md` seção 5): o paciente e
+ * as partes (vínculo, vacinas e, com `prontuario.ler`, o resumo do app, o dos documentos, a linha
+ * do tempo, os tratamentos e os documentos) vão aos cartões, que só leem sozinhos quando a parte
+ * falha ou para a página seguinte. Sem a rota nova (404, 5xx) ou com 429, a ficha lê o paciente e
+ * cada cartão lê o seu, como antes.
  */
 import Button from 'primevue/button'
 import Menu from 'primevue/menu'
@@ -53,6 +59,11 @@ import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import PetAvatar from '@/features/hotel/components/base/PetAvatar.vue'
 import { ApiError } from '@/service/api'
 import {
+  lerTelaDaFicha,
+  type NomeDaParteDaFicha,
+  type PartesDaFicha,
+} from '@/service/parceiro/telas-service'
+import {
   editarAlerta,
   enviarFoto,
   FOTO_TIPOS,
@@ -81,9 +92,38 @@ const rotulos = useRotulosDoCadastro()
 const fusoDaClinica = useFusoDaClinica()
 
 const paciente = ref<Paciente | null>(null)
+/** As partes da ficha para os cartões; `null` quando a ficha veio do jeito de antes. */
+const partes = ref<PartesDaFicha | null>(null)
+/** As partes que a permissão da pessoa não alcança (nem foram lidas): o cartão nem aparece. */
+const semPermissao = ref<NomeDaParteDaFicha[]>([])
 const carregando = ref(true)
 const erro = ref('')
 const semAcesso = ref(false)
+
+/** A rota nova faltou (não existe, caiu, ou a pessoa abriu fichas demais na hora). */
+function telaFaltou(err: unknown) {
+  return (
+    err instanceof ApiError &&
+    (err.statusCode === 404 || err.statusCode >= 500 || err.codigo === 'TELA_TAXA_EXCEDIDA')
+  )
+}
+
+/** O paciente e as partes numa resposta; sem ela, só o paciente (cada cartão lê o seu). */
+async function lerAFicha() {
+  try {
+    const tela = await lerTelaDaFicha(props.pacienteId, parceiroQuery())
+    return { paciente: tela.paciente, partes: tela.partes, semPermissao: tela.semPermissao }
+  } catch (err) {
+    if (!telaFaltou(err)) throw err
+    return {
+      paciente: await obterPaciente(props.pacienteId, parceiroQuery()),
+      partes: null,
+      semPermissao: [],
+    }
+  }
+}
+
+const naoVeio = (parte: NomeDaParteDaFicha) => semPermissao.value.includes(parte)
 
 async function carregar() {
   carregando.value = true
@@ -91,7 +131,10 @@ async function carregar() {
   semAcesso.value = false
 
   try {
-    paciente.value = await obterPaciente(props.pacienteId, parceiroQuery())
+    const lida = await lerAFicha()
+    partes.value = lida.partes
+    semPermissao.value = lida.semPermissao
+    paciente.value = lida.paciente
   } catch (err) {
     /* De outra clínica ou de cliente anonimizado: o mesmo 403, sem dizer se existe (1.3, 1.11). */
     if (err instanceof ApiError && err.statusCode === 403 && err.codigo === 'OWNERSHIP_FORBIDDEN') {
@@ -843,26 +886,36 @@ watch(excluindo, (aberta) => {
 
           <!-- As vacinas pela API (E4-04): o plano, o histórico, aplicar e anular. -->
           <VacinasDaFicha
-            v-if="leVacinas"
+            v-if="leVacinas && !naoVeio('vacinas')"
             :paciente-id="paciente.id"
             :especie="paciente.especie"
             :ativo="paciente.ativo"
             :responsavel="paciente.cliente.nome"
+            :parte="partes?.vacinas"
           />
 
           <!-- O histórico clínico pela API (E4-01): atendimentos, atos, vacinas e faltas. -->
           <LinhaDoTempoDaFicha
-            v-if="leOApp"
+            v-if="leOApp && !naoVeio('linhaDoTempo')"
             :paciente-id="paciente.id"
             :ativo="paciente.ativo"
             :obito="Boolean(paciente.obitoEm)"
+            :parte="partes?.linhaDoTempo"
           />
 
           <!-- Os tratamentos em casa pela API (E4-05b): a faixa de doses, o alerta e o contato. -->
-          <TratamentosDaFicha v-if="leOApp" :paciente-id="paciente.id" />
+          <TratamentosDaFicha
+            v-if="leOApp && !naoVeio('tratamentos')"
+            :paciente-id="paciente.id"
+            :parte="partes?.tratamentos"
+          />
 
           <!-- Os documentos clínicos pela API (E4-06): emitir, aceite no balcão, PDF e anular. -->
-          <DocumentosDoPaciente v-if="leOApp" :paciente-id="paciente.id" />
+          <DocumentosDoPaciente
+            v-if="leOApp && !naoVeio('documentos')"
+            :paciente-id="paciente.id"
+            :parte="partes?.documentos"
+          />
         </div>
 
         <div class="fp__coluna">
@@ -937,19 +990,25 @@ watch(excluindo, (aberta) => {
 
           <!-- O que o app conta, com o consentimento do responsável (E2-03). -->
           <ResumoDoApp
-            v-if="!clienteAnonimizado && leOApp"
+            v-if="!clienteAnonimizado && leOApp && !naoVeio('resumoDoApp')"
             :paciente-id="paciente.id"
             :nome="paciente.nome"
+            :parte="partes?.resumoDoApp"
           />
 
           <!-- O resumo dos documentos por IA, com a chave `documentos` ligada (PJ-87WIZU). -->
-          <ResumoDosDocumentos v-if="!clienteAnonimizado && leOApp" :paciente-id="paciente.id" />
+          <ResumoDosDocumentos
+            v-if="!clienteAnonimizado && leOApp && !naoVeio('resumoDosDocumentos')"
+            :paciente-id="paciente.id"
+            :parte="partes?.resumoDosDocumentos"
+          />
 
           <!-- O app: o vínculo, as propostas e os pedidos de correção (E2-02). -->
           <VinculoCartao
-            v-if="!clienteAnonimizado"
+            v-if="!clienteAnonimizado && !naoVeio('vinculo')"
             :paciente="paciente"
             :pode-escrever="podeEscrever"
+            :parte="partes?.vinculo"
           />
 
           <!-- Quem pode buscar. -->

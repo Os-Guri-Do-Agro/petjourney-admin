@@ -7,10 +7,14 @@
  * Recolhida em dez linhas; o filtro é a contagem de cada tipo (com "1000+" acima do teto). O
  * atendimento abre o prontuário; a falta, o horário na agenda. O avulso (atendimento fora da
  * agenda) nasce aqui, no cabeçalho, para quem escreve no prontuário.
+ *
+ * Na ficha, a primeira página vem na tela numa resposta (`telas/ficha`, PJ-M22BEZ); as seguintes e
+ * os filtros vêm da rota de sempre, com o `proximoCursor` que veio. Sem a parte, falhando ou
+ * cortada (`truncado`, cursor nulo), a rota de sempre do começo.
  */
 import Button from 'primevue/button'
 import SelectButton from 'primevue/selectbutton'
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRouter } from 'vue-router'
 
@@ -26,8 +30,15 @@ import {
   type LinhaDoTempo,
   type TipoNaLinhaDoTempo,
 } from '@/service/parceiro/atendimentos-service'
+import { usoDaParte, type ParteDaFicha } from '@/service/parceiro/telas-service'
 
-const props = defineProps<{ pacienteId: string; ativo: boolean; obito: boolean }>()
+const props = defineProps<{
+  pacienteId: string
+  ativo: boolean
+  obito: boolean
+  /** A primeira página que veio na ficha; sem ela, a caixa lê sozinha. */
+  parte?: ParteDaFicha<'linhaDoTempo'>
+}>()
 
 const { t, te } = useI18n()
 const router = useRouter()
@@ -58,10 +69,13 @@ const cursor = ref<string | null>(null)
 const carregando = ref(false)
 const erro = ref('')
 const lida = ref(false)
+/** O filtro dos itens na tela: trocar o filtro só lê de novo quando ele muda de fato. */
+let filtroDosItens: TipoNaLinhaDoTempo | typeof TUDO = TUDO
 
 async function carregar(mais = false) {
   carregando.value = true
   erro.value = ''
+  filtroDosItens = filtro.value
   try {
     const pagina = await lerLinhaDoTempo(
       props.pacienteId,
@@ -83,16 +97,31 @@ async function carregar(mais = false) {
   }
 }
 
-watch(filtro, () => void carregar())
-watch(
-  () => props.pacienteId,
-  () => {
-    filtro.value = TUDO
-    contagens.value = null
-    void carregar()
-  },
-)
-onMounted(() => void carregar())
+watch(filtro, (novo) => {
+  if (novo !== filtroDosItens) void carregar()
+})
+
+/**
+ * A primeira página da ficha (sem filtro, com as contagens); sem ela, falhando ou cortada, a rota de
+ * sempre do começo. A ficha troca de paciente sem remontar e traz a parte nova junto.
+ */
+function usarAParte() {
+  const { dados, pedirARota } = usoDaParte(props.parte)
+  filtroDosItens = TUDO
+  filtro.value = TUDO
+  contagens.value = null
+  if (dados) {
+    itens.value = dados.itens
+    cursor.value = dados.proximoCursor
+    contagens.value = dados.contagens
+    lida.value = true
+    erro.value = ''
+    carregando.value = false
+  }
+  if (pedirARota || !dados) void carregar()
+}
+
+watch(() => [props.pacienteId, props.parte] as const, usarAParte, { immediate: true })
 
 const opcoesDeFiltro = computed(() => [
   { valor: TUDO, rotulo: t('atendimento.linha.tudo') },
