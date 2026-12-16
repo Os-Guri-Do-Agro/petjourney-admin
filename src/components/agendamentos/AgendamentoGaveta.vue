@@ -43,7 +43,9 @@ import PreConsultaDoHorario from '@/components/agendamentos/PreConsultaDoHorario
 import FaltaDoHorario from '@/components/faltas/FaltaDoHorario.vue'
 import ContaNaLinha from '@/components/financeiro/ContaNaLinha.vue'
 import JustificativaCampos from '@/components/faltas/JustificativaCampos.vue'
+import TriagemDoHorario from '@/components/triagem/TriagemDoHorario.vue'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
+import { criarChaveadorDeIdempotencia } from '@/service/idempotencia'
 import {
   diaLocal,
   DURACAO_MAX,
@@ -75,6 +77,7 @@ import {
 } from '@/service/parceiro/faltas-service'
 import { obterCliente, telefoneNaTela } from '@/service/parceiro/pacientes-service'
 import type { ContaResumo } from '@/service/parceiro/financeiro-integracoes-service'
+import { chegarComTriagem } from '@/service/parceiro/triagem-service'
 
 const OBSERVACAO_MAX = 500
 
@@ -326,7 +329,45 @@ function falhou(err: unknown) {
   erro.value = erroDoAviso(lido, t) ?? lido.mensagem
 }
 
+/* --------------------------------------------------------------------------- triagem */
+
+/** A triagem do horário (PJ-D9JIC4): a queixa e o sinal que a recepção escreveu vão com a chegada. */
+const triagemDoHorario = ref<InstanceType<typeof TriagemDoHorario> | null>(null)
+const chavesDaChegada = criarChaveadorDeIdempotencia()
+
+/** Banho e tosa não tem triagem (guia `triagem.md`): a seção nem aparece. */
+const ehBanho = computed(
+  () => props.tipos.find((tipo) => tipo.id === ag.value?.tipoId)?.kind === 'BANHO',
+)
+
+/** A chegada: simples, ou com a queixa e o sinal da triagem, numa mutação só (o desfazer leva os dois). */
+async function marcarChegada() {
+  const atual = ag.value
+  if (!atual) return
+  const triagem = triagemDoHorario.value?.paraAChegada() ?? null
+  if (triagem === false) return
+  enviando.value = 'chegada'
+  erro.value = ''
+
+  try {
+    const chave = chavesDaChegada.para({ id: atual.id, versao: atual.versao, triagem })
+    const mutacao = await chegarComTriagem(atual.id, atual.versao, triagem, chave, parceiroQuery())
+    chavesDaChegada.concluir()
+    emit(
+      'mudou',
+      mutacao,
+      t(triagem ? 'triagem.horario.feito.chegada' : 'agendamentos.feito.chegada'),
+    )
+  } catch (err) {
+    /* A chave fica para a repetição do mesmo pedido; a versão nova (409) já faz outra. */
+    falhou(err)
+  } finally {
+    enviando.value = null
+  }
+}
+
 async function agir(acao: 'confirmar-presenca' | 'chegada' | 'iniciar') {
+  if (acao === 'chegada') return marcarChegada()
   const atual = ag.value
   if (!atual) return
   enviando.value = acao
@@ -789,6 +830,17 @@ const itensDoMenu = computed<MenuItem[]>(() => {
             </li>
           </ul>
         </section>
+
+        <!-- A triagem (PJ-D9JIC4): a queixa e o sinal, na chegada e na sala de espera. -->
+        <TriagemDoHorario
+          ref="triagemDoHorario"
+          :agendamento-id="ag.id"
+          :status="ag.status"
+          :fuso="fuso"
+          :pode-escrever="podeEscrever"
+          :banho="ehBanho"
+          @alterado="(mensagem) => emit('alterado', mensagem)"
+        />
 
         <!-- O atendimento que o "Iniciar" abriu (E4-01). -->
         <RouterLink

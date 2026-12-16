@@ -11,6 +11,7 @@ import type {
   AtualizarBloqueioDto,
   AtualizarSalaDto,
   AtualizarTipoDeAtendimentoDto,
+  ChegadaDto,
   CriarBloqueioDto,
   CriarSalaDto,
   CriarTipoDeAtendimentoDto,
@@ -133,6 +134,7 @@ import {
   recusarPedido,
   sugestoesDoPedido,
 } from '../dados/agenda-pedidos'
+import { triagemNaChegada } from '../dados/triagem'
 import { agoraIso, diasEntre, FUSO, hoje, instante, somarDias, somarMinutos } from '../relogio'
 import {
   corpoDe,
@@ -336,9 +338,12 @@ function registrarAcoes() {
     return ok<Mutacao>(mutacaoDe(a, grupo, guardarDesfazer(retratos)))
   })
 
+  /* Com `triagem` (PJ-D9JIC4), a queixa e o sinal gravam junto, e o desfazer leva os dois. */
   registrar('POST', `${CLINICA}/agendamentos/:id/chegada`, (pedido) => {
     const a = exigirAgendamento(parametro(pedido, 'id'))
     if (!ANTES_DE_CHEGAR.includes(a.status)) statusInvalido(a, 'chegada')
+    const corpo = corpoDe<ChegadaDto>(pedido)
+    const desfazerATriagem = triagemNaChegada(a, corpo.triagem)
     const grupo = doGrupo(a)
     const retratos = retratar(grupo)
     for (const g of grupo) {
@@ -346,7 +351,7 @@ function registrarAcoes() {
       g.chegadaEm = agoraIso()
       tocar(g)
     }
-    return ok<Mutacao>(mutacaoDe(a, grupo, guardarDesfazer(retratos)))
+    return ok<Mutacao>(mutacaoDe(a, grupo, guardarDesfazer(retratos, [], desfazerATriagem)))
   })
 
   /* Iniciar abre o atendimento: o prontuário monta o `demo-atd-<id>`. */

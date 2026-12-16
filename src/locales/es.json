@@ -21297,5 +21297,47 @@
         }
       }
     }
+  },
+  "triagem": {
+    "horario": {
+      "titulo": "Triaje",
+      "tituloNaChegada": "Triaje a la llegada",
+      "dicaNaChegada": "¿El animal llegó mal? Escribe el motivo y llama a un profesional: los dos van junto con la llegada.",
+      "queixa": "Motivo",
+      "queixaPlaceholder": "¿Qué trajo al animal? Ej.: vomitando desde ayer",
+      "queixaConta": "{n}/{max}",
+      "queixaLonga": "El motivo admite hasta {max} caracteres.",
+      "queixaSoLeitura": "Con el color asignado, solo el profesional cambia el motivo, junto con el color nuevo.",
+      "semQueixa": "Sin motivo registrado.",
+      "sinalNaChegada": "Llamar a un profesional a la llegada",
+      "sinalNaChegadaDica": "El equipo clínico recibe el aviso en cuanto se registre la llegada.",
+      "sinalGravado": "Se llamará al equipo cuando llegue el animal.",
+      "sinalSoSobe": "Una vez activada, la alerta no se desactiva.",
+      "gravarAntes": "Guardar sin registrar la llegada",
+      "gravarAntesDica": "¿El responsable avisó por teléfono? Guárdalo ahora; se llama al equipo cuando llegue el animal.",
+      "ninguemChamado": "Ningún profesional llamado",
+      "chamarAgora": "Llamar a un profesional ahora",
+      "chamarAgoraDica": "El equipo clínico recibe el aviso en el momento.",
+      "chamada": "Equipo llamado a las {hora}",
+      "chamarDeNovo": "Llamar de nuevo",
+      "chamarDeNovoAs": "Puedes volver a llamar a las {hora}.",
+      "chamadaRecente": "Ya se llamó al equipo; puedes volver a llamar a las {hora}.",
+      "salvarQueixa": "Guardar el motivo",
+      "sinalLigado": "Alerta de atención activada a las {hora}",
+      "faltaTriar": "Falta triaje",
+      "faltaReavaliar": "Falta reevaluar",
+      "feito": {
+        "gravar": "Triaje guardado. Se llama al equipo cuando llegue el animal.",
+        "queixa": "Motivo guardado.",
+        "chamar": "Equipo llamado.",
+        "chamarDeNovo": "Equipo llamado de nuevo.",
+        "chegada": "Llegada registrada con el triaje"
+      },
+      "erros": {
+        "ler": "No se pudo cargar el triaje.",
+        "salvar": "No se pudo guardar el triaje.",
+        "alterada": "Otra persona acaba de cambiar el triaje. Mira cómo quedó."
+      }
+    }
   }
 }

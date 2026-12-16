@@ -11,6 +11,7 @@ import { registrarPaineis } from './paineis'
 import { registrarPortal } from './portal'
 import { registrarProntuario } from './prontuario'
 import { registrarTelas } from './telas'
+import { registrarTriagemDaDemo } from './triagem'
 import { registrarVacinasEstoque } from './vacinas-estoque'
 
 export function registrarRotas() {
@@ -25,4 +26,5 @@ export function registrarRotas() {
   registrarLgpd()
   registrarAcompanhamento()
   registrarTelas()
+  registrarTriagemDaDemo()
 }

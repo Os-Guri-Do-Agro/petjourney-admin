@@ -21297,5 +21297,47 @@
         }
       }
     }
+  },
+  "triagem": {
+    "horario": {
+      "titulo": "Trijaža",
+      "tituloNaChegada": "Trijaža pri dolasku",
+      "dicaNaChegada": "Životinja je stigla u lošem stanju? Upišite tegobu i pozovite stručnjaka: oboje ide uz dolazak.",
+      "queixa": "Tegoba",
+      "queixaPlaceholder": "Zbog čega je životinja došla? Npr.: povraća od juče",
+      "queixaConta": "{n}/{max}",
+      "queixaLonga": "Tegoba može imati najviše {max} znakova.",
+      "queixaSoLeitura": "Kada je boja dodeljena, tegobu menja samo stručnjak, zajedno sa novom bojom.",
+      "semQueixa": "Tegoba nije upisana.",
+      "sinalNaChegada": "Pozovi stručnjaka pri dolasku",
+      "sinalNaChegadaDica": "Klinički tim dobija obaveštenje čim se dolazak označi.",
+      "sinalGravado": "Tim će biti pozvan kada životinja stigne.",
+      "sinalSoSobe": "Kada se uključi, signal se ne isključuje.",
+      "gravarAntes": "Sačuvaj bez označavanja dolaska",
+      "gravarAntesDica": "Vlasnik je javio telefonom? Sačuvajte sada; tim se poziva kada životinja stigne.",
+      "ninguemChamado": "Nijedan stručnjak nije pozvan",
+      "chamarAgora": "Pozovi stručnjaka sada",
+      "chamarAgoraDica": "Klinički tim dobija obaveštenje odmah.",
+      "chamada": "Tim pozvan u {hora}",
+      "chamarDeNovo": "Pozovi ponovo",
+      "chamarDeNovoAs": "Ponovo možete pozvati u {hora}.",
+      "chamadaRecente": "Tim je već pozvan; ponovo možete pozvati u {hora}.",
+      "salvarQueixa": "Sačuvaj tegobu",
+      "sinalLigado": "Signal pažnje uključen u {hora}",
+      "faltaTriar": "Čeka trijažu",
+      "faltaReavaliar": "Čeka ponovnu procenu",
+      "feito": {
+        "gravar": "Trijaža sačuvana. Tim se poziva kada životinja stigne.",
+        "queixa": "Tegoba sačuvana.",
+        "chamar": "Tim pozvan.",
+        "chamarDeNovo": "Tim ponovo pozvan.",
+        "chegada": "Dolazak označen sa trijažom"
+      },
+      "erros": {
+        "ler": "Trijaža nije mogla da se učita.",
+        "salvar": "Trijaža nije mogla da se sačuva.",
+        "alterada": "Neko drugi je upravo izmenio trijažu. Pogledajte kako sada izgleda."
+      }
+    }
   }
 }

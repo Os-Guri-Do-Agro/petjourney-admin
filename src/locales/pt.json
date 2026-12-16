@@ -21297,5 +21297,47 @@
         }
       }
     }
+  },
+  "triagem": {
+    "horario": {
+      "titulo": "Triagem",
+      "tituloNaChegada": "Triagem na chegada",
+      "dicaNaChegada": "O animal chegou mal? Escreva a queixa e chame um profissional: os dois vão junto com a chegada.",
+      "queixa": "Queixa",
+      "queixaPlaceholder": "O que trouxe o animal? Ex.: vomitando desde ontem",
+      "queixaConta": "{n}/{max}",
+      "queixaLonga": "A queixa vai até {max} caracteres.",
+      "queixaSoLeitura": "Com a cor dada, a queixa só muda com o profissional, junto com a cor nova.",
+      "semQueixa": "Sem queixa registrada.",
+      "sinalNaChegada": "Chamar um profissional na chegada",
+      "sinalNaChegadaDica": "A equipe clínica é avisada assim que a chegada for marcada.",
+      "sinalGravado": "A equipe será chamada quando o animal chegar.",
+      "sinalSoSobe": "Depois de ligado, o sinal não desliga.",
+      "gravarAntes": "Gravar sem marcar a chegada",
+      "gravarAntesDica": "O responsável avisou por telefone? Grave agora; a equipe é chamada quando o animal chegar.",
+      "ninguemChamado": "Nenhum profissional chamado",
+      "chamarAgora": "Chamar um profissional agora",
+      "chamarAgoraDica": "A equipe clínica é avisada na hora.",
+      "chamada": "Equipe chamada às {hora}",
+      "chamarDeNovo": "Chamar de novo",
+      "chamarDeNovoAs": "Dá para chamar de novo às {hora}.",
+      "chamadaRecente": "A equipe já foi chamada; dá para chamar de novo às {hora}.",
+      "salvarQueixa": "Salvar a queixa",
+      "sinalLigado": "Sinal de atenção ligado às {hora}",
+      "faltaTriar": "Falta triar",
+      "faltaReavaliar": "Falta reavaliar",
+      "feito": {
+        "gravar": "Triagem gravada. A equipe é chamada quando o animal chegar.",
+        "queixa": "Queixa salva.",
+        "chamar": "Equipe chamada.",
+        "chamarDeNovo": "Equipe chamada de novo.",
+        "chegada": "Chegada marcada com a triagem"
+      },
+      "erros": {
+        "ler": "Não foi possível ler a triagem.",
+        "salvar": "Não foi possível gravar a triagem.",
+        "alterada": "Outra pessoa mudou a triagem agora. Veja como ficou."
+      }
+    }
   }
 }

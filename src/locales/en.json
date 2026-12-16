@@ -21297,5 +21297,47 @@
         }
       }
     }
+  },
+  "triagem": {
+    "horario": {
+      "titulo": "Triage",
+      "tituloNaChegada": "Triage on arrival",
+      "dicaNaChegada": "Did the animal arrive unwell? Write the complaint and call a professional: both go with the arrival.",
+      "queixa": "Complaint",
+      "queixaPlaceholder": "What brought the animal in? E.g.: vomiting since yesterday",
+      "queixaConta": "{n}/{max}",
+      "queixaLonga": "The complaint can be up to {max} characters.",
+      "queixaSoLeitura": "Once a color is given, only the professional can change the complaint, together with the new color.",
+      "semQueixa": "No complaint recorded.",
+      "sinalNaChegada": "Call a professional on arrival",
+      "sinalNaChegadaDica": "The clinical team is notified as soon as the arrival is marked.",
+      "sinalGravado": "The team will be called when the animal arrives.",
+      "sinalSoSobe": "Once on, the alert cannot be turned off.",
+      "gravarAntes": "Save without marking the arrival",
+      "gravarAntesDica": "Did the owner call ahead? Save it now; the team is called when the animal arrives.",
+      "ninguemChamado": "No professional called",
+      "chamarAgora": "Call a professional now",
+      "chamarAgoraDica": "The clinical team is notified right away.",
+      "chamada": "Team called at {hora}",
+      "chamarDeNovo": "Call again",
+      "chamarDeNovoAs": "You can call again at {hora}.",
+      "chamadaRecente": "The team has already been called; you can call again at {hora}.",
+      "salvarQueixa": "Save the complaint",
+      "sinalLigado": "Attention alert on at {hora}",
+      "faltaTriar": "Needs triage",
+      "faltaReavaliar": "Needs reassessment",
+      "feito": {
+        "gravar": "Triage saved. The team is called when the animal arrives.",
+        "queixa": "Complaint saved.",
+        "chamar": "Team called.",
+        "chamarDeNovo": "Team called again.",
+        "chegada": "Arrival marked with triage"
+      },
+      "erros": {
+        "ler": "Could not load the triage.",
+        "salvar": "Could not save the triage.",
+        "alterada": "Someone else just changed the triage. See how it looks now."
+      }
+    }
   }
 }
