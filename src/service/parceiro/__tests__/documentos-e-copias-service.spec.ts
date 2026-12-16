@@ -132,8 +132,9 @@ describe('documentos clínicos pela API', () => {
 describe('o PDF do documento anulado, pela API (PJ-V7KGUO)', () => {
   it('pede o arquivo com o token, sem cache, e devolve o blob', async () => {
     const { documentos } = await carregar()
+    /* Corpo em texto, e não um Blob: o Response do Node 22 (o do CI) não lê o Blob do jsdom. */
     const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
-      new Response(new Blob(['%PDF-1.4'], { type: 'application/pdf' }), {
+      new Response('%PDF-1.4', {
         status: 200,
         headers: { 'content-type': 'application/pdf', 'cache-control': 'no-store, private' },
       }),
