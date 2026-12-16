@@ -31,6 +31,7 @@ import {
   EQUIPE_MAX,
   PAPEIS_DE_APOIO,
   PROCEDIMENTO_MAX,
+  PROCEDIMENTO_MIN,
   type Asa,
   type Cirurgia,
   type MembroDaEquipe,
@@ -38,6 +39,8 @@ import {
 } from '@/service/parceiro/cirurgia-service'
 import { criarChaveadorDeIdempotencia } from '@/service/idempotencia'
 import { listarProfissionais, type Profissional } from '@/service/parceiro/profissionais-service'
+
+import { tamanho } from './ficha-cirurgica'
 
 const props = defineProps<{
   atendimentoId: string
@@ -191,7 +194,7 @@ function tirarApoio(indice: number) {
 
 /* --------------------------------------------------------------------------- validar */
 
-const faltaProcedimento = computed(() => !procedimento.value.trim())
+const faltaProcedimento = computed(() => tamanho(procedimento.value) < PROCEDIMENTO_MIN)
 const faltaSala = computed(() => !emergencia.value && !salaId.value)
 const faltaCirurgiao = computed(() => !cirurgiao.value)
 const apoioIncompleto = computed(() => apoio.value.some((a) => !a.profissionalId))
@@ -339,7 +342,7 @@ async function salvar() {
             :disabled="salvando"
           />
           <small v-if="tentou && faltaProcedimento" class="eg__invalido">
-            {{ t('cirurgia.campo.faltaProcedimento') }}
+            {{ t('cirurgia.campo.faltaProcedimento', { min: PROCEDIMENTO_MIN }) }}
           </small>
         </section>
 

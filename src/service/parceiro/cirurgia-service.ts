@@ -152,8 +152,12 @@ export const JUSTIFICATIVA_MAX = 300
 export const MOTIVO_DO_CANCELAMENTO_MIN = 10
 export const MOTIVO_DO_CANCELAMENTO_MAX = 300
 
-/** O procedimento: obrigatório (o exemplo do contrato é "Ovariohisterectomia"). */
-export const PROCEDIMENTO_MAX = 200
+/**
+ * O procedimento: de 3 a 120 caracteres depois de aparar (os `TEXTOS` de `regras/limites.ts` da
+ * API, os mesmos dos CHECKs do banco; o exemplo do contrato é "Ovariohisterectomia").
+ */
+export const PROCEDIMENTO_MIN = 3
+export const PROCEDIMENTO_MAX = 120
 
 /** As fases em que a ficha (procedimento, sala, ASA, equipe) ainda muda. */
 export const FASES_DA_FICHA: readonly FaseDaFicha[] = ['PRE_OPERATORIO', 'INTRAOPERATORIO']

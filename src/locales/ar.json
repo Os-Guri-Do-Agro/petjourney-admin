@@ -21770,7 +21770,7 @@
     "campo": {
       "procedimento": "الإجراء",
       "procedimentoExemplo": "مثال: استئصال الخصيتين الاختياري",
-      "faltaProcedimento": "اكتب الإجراء.",
+      "faltaProcedimento": "اكتب الإجراء، بما لا يقل عن {min} أحرف.",
       "emergencia": "طوارئ",
       "emergenciaDica": "في الطوارئ تكون الغرفة اختيارية ويمكن الاستغناء عن الموافقة مع تبرير.",
       "emergenciaFixa": "لا يتغير إلا في مرحلة ما قبل الجراحة.",

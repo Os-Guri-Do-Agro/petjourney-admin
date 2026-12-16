@@ -21770,7 +21770,7 @@
     "campo": {
       "procedimento": "Procedimiento",
       "procedimentoExemplo": "Ej.: Orquiectomía electiva",
-      "faltaProcedimento": "Escriba el procedimiento.",
+      "faltaProcedimento": "Escriba el procedimiento, con al menos {min} caracteres.",
       "emergencia": "Emergencia",
       "emergenciaDica": "En la emergencia la sala es opcional y el consentimiento puede dispensarse con justificación.",
       "emergenciaFixa": "Solo cambia en el preoperatorio.",

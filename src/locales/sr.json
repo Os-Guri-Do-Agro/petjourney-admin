@@ -21770,7 +21770,7 @@
     "campo": {
       "procedimento": "Procedura",
       "procedimentoExemplo": "Npr.: Elektivna orhiektomija",
-      "faltaProcedimento": "Upišite proceduru.",
+      "faltaProcedimento": "Upišite proceduru, sa najmanje {min} znaka.",
       "emergencia": "Hitno",
       "emergenciaDica": "Kod hitnog slučaja sala nije obavezna, a saglasnost se može izostaviti uz obrazloženje.",
       "emergenciaFixa": "Menja se samo u preoperativnoj fazi.",

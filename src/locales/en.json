@@ -21770,7 +21770,7 @@
     "campo": {
       "procedimento": "Procedure",
       "procedimentoExemplo": "E.g.: Elective orchiectomy",
-      "faltaProcedimento": "Write the procedure.",
+      "faltaProcedimento": "Write the procedure, with at least {min} characters.",
       "emergencia": "Emergency",
       "emergenciaDica": "In an emergency the room is optional and the consent can be waived with a justification.",
       "emergenciaFixa": "Only changes in pre-operative.",
