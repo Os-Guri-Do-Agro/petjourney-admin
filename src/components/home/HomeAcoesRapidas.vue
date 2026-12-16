@@ -382,13 +382,18 @@ async function escolhido(paciente: PacienteNaLista) {
   outline-offset: 3px;
 }
 
+/*
+ * No claro, as cores levam branco até ficarem tão claras quanto o lilás do hotel ("Atender agora"),
+ * que fica como está: a mesma cor, em tom mais pastel (pedido do Luís, 16/12). O barro, mais
+ * fechado, leva mais branco. No escuro, cada bloco usa o fundo escuro da cor, sem branco.
+ */
 .bloco--pets {
-  --tom-fundo: var(--pets-fundo);
+  --tom-fundo: color-mix(in oklab, var(--pets-fundo), white 30%);
   --tom-tinta: var(--pets-tinta);
 }
 
 .bloco--clinica {
-  --tom-fundo: var(--clinica-fundo);
+  --tom-fundo: color-mix(in oklab, var(--clinica-fundo), white 30%);
   --tom-tinta: var(--clinica-tinta);
 }
 
@@ -399,13 +404,26 @@ async function escolhido(paciente: PacienteNaLista) {
 
 /* Rosa e barro: o pastel cheio deles (o "-fundo" do claro é quase branco) e, no escuro, o fundo. */
 .bloco--rosa {
-  --tom-fundo: var(--dado-rosa, var(--risco-fundo));
+  --tom-fundo: color-mix(in oklab, var(--dado-rosa, var(--risco-fundo)), white 30%);
   --tom-tinta: var(--dado-rosa-tinta, var(--risco-tinta));
 }
 
 .bloco--barro {
-  --tom-fundo: var(--dado-barro, var(--atencao-fundo));
+  --tom-fundo: color-mix(in oklab, var(--dado-barro, var(--atencao-fundo)), white 40%);
   --tom-tinta: var(--dado-barro-tinta, var(--atencao-tinta));
+}
+
+.bloco--portal {
+  --tom-fundo: color-mix(in oklab, var(--portal-fundo), white 30%);
+  --tom-tinta: var(--portal-tinta);
+}
+
+.app-dark .bloco--pets {
+  --tom-fundo: var(--pets-fundo);
+}
+
+.app-dark .bloco--clinica {
+  --tom-fundo: var(--clinica-fundo);
 }
 
 .app-dark .bloco--rosa {
@@ -416,9 +434,8 @@ async function escolhido(paciente: PacienteNaLista) {
   --tom-fundo: var(--dado-barro-fundo, var(--atencao-fundo));
 }
 
-.bloco--portal {
+.app-dark .bloco--portal {
   --tom-fundo: var(--portal-fundo);
-  --tom-tinta: var(--portal-tinta);
 }
 
 @media (prefers-reduced-motion: reduce) {
