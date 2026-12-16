@@ -10398,7 +10398,10 @@
       "outra": "{total} stavka na čekanju | {total} stavke na čekanju | {total} stavki na čekanju",
       "pedidosDoTitular": "{total} zahtev nosioca podataka čeka odgovor | {total} zahteva nosioca podataka čekaju odgovor | {total} zahteva nosilaca podataka čeka odgovor",
       "onboardingPendente": "{total} korak početnog podešavanja | {total} koraka početnog podešavanja | {total} koraka početnog podešavanja",
-      "acompanhamentosComPiora": "{total} praćenje sa pogoršanjem čeka kontakt | {total} praćenja sa pogoršanjem čekaju kontakt | {total} praćenja sa pogoršanjem čeka kontakt"
+      "acompanhamentosComPiora": "{total} praćenje sa pogoršanjem čeka kontakt | {total} praćenja sa pogoršanjem čekaju kontakt | {total} praćenja sa pogoršanjem čeka kontakt",
+      "triagemSemClassificacao": "{total} pacijent čeka trijažu | {total} pacijenta čekaju trijažu | {total} pacijenata čeka trijažu",
+      "esperaAcimaDoAlvo": "{total} pacijent čeka duže od cilja | {total} pacijenta čekaju duže od cilja | {total} pacijenata čeka duže od cilja",
+      "cadastrosDeEmergenciaParaCompletar": "{total} upis hitnog slučaja za dopunu | {total} upisa hitnih slučajeva za dopunu | {total} upisa hitnih slučajeva za dopunu"
     }
   },
   "cadastro": {
@@ -21362,7 +21365,8 @@
     },
     "fila": {
       "botao": "Trijaža",
-      "botaoDe": "Trijaža za {pet}"
+      "botaoDe": "Trijaža za {pet}",
+      "cadastroRapido": "Dopuni upis"
     },
     "gaveta": {
       "tituloDar": "Odredi boju",
@@ -21391,7 +21395,38 @@
       "erros": {
         "historico": "Istoriju boja nije moguće učitati.",
         "salvar": "Boju nije moguće sačuvati. Pokušajte ponovo."
-      }
+      },
+      "titulo": "Trijaža",
+      "cadastroRapido": "Brz upis",
+      "cadastroRapidoDica": "Ovaj upis je napravljen u žurbi tokom hitnog slučaja. Dopunite podatke o životinji i vlasniku.",
+      "clienteRepetido": "Telefon vlasnika pripada klijentu koji je već upisan. Ako je to ista osoba, spojite dva upisa.",
+      "completarCadastro": "Dopuni upis",
+      "mesclarComCliente": "Spoji sa ovim klijentom"
+    },
+    "emergencia": {
+      "botao": "Hitan slučaj",
+      "titulo": "Hitan slučaj",
+      "lede": "Životinja odmah ulazi u čekaonicu sa signalom pažnje, a klinički tim dobija obaveštenje odmah. Podaci se dopunjuju kasnije.",
+      "animal": "Životinja",
+      "animalNovo": "Nova životinja",
+      "animalDaCasa": "Već upisana",
+      "soDaCasa": "Izaberite pacijenta koji je već upisan. Za upis nove životinje potrebna je dozvola za upis pacijenata.",
+      "nomeDoAnimal": "Ime životinje",
+      "semNome": "Bez imena",
+      "faltaEspecie": "Izaberite vrstu.",
+      "faltaEspecieOutra": "Navedite koja je vrsta (do 60 znakova).",
+      "responsavel": "Vlasnik",
+      "responsavelDica": "Bez imena i telefona, upisuje se kao neidentifikovan vlasnik.",
+      "faltaResponsavel": "Ime vlasnika ima od {min} do {max} znakova.",
+      "faltaPaciente": "Izaberite pacijenta.",
+      "queixaExemplo": "Npr.: udaren autom, krvari",
+      "quemAtende": "Ko prima",
+      "quemAtendeDica": "Sada nije bilo moguće sam izabrati veterinara. Navedite ko prima.",
+      "faltaProfissional": "Izaberite ko prima.",
+      "abrir": "Otvori hitan slučaj",
+      "erro": "Hitan slučaj nije otvoren. Pokušajte ponovo.",
+      "feita": "Hitan slučaj je u čekaonici. Klinički tim je obavešten.",
+      "tipoCriado": "Vrsta pregleda Hitan slučaj (30 minuta) je upravo napravljena."
     }
   }
 }

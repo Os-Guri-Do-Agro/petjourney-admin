@@ -17,6 +17,10 @@
  * A sala de espera é a da triagem (PJ-3KJADS): quem espera vem na ordem do servidor (a cor, depois o
  * sinal sem cor, depois a chegada), com a cor, os selos "falta triar" e "falta reavaliar", a queixa e
  * a espera acima da meta em destaque. O botão "Triagem" abre a gaveta da cor; cada escrita relê.
+ *
+ * O botão "Emergência" (PJ-0S45CJ), no cartão do resumo (no alto nas duas larguras), abre a
+ * emergência avulsa: criada, a gaveta da triagem dela abre em seguida. O aviso do sino (`?triagem=<agendamento>`) abre o Meu dia
+ * com a triagem daquele horário em foco.
  */
 import { PhInfo, PhWarning, PhWarningOctagon } from '@phosphor-icons/vue'
 import Button from 'primevue/button'
@@ -24,10 +28,11 @@ import SelectButton from 'primevue/selectbutton'
 import Skeleton from 'primevue/skeleton'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import { useAtalhosDoDia } from '@/components/meu-dia/atalhos-do-dia'
 import CorDaTriagem from '@/components/triagem/CorDaTriagem.vue'
+import EmergenciaGaveta from '@/components/triagem/EmergenciaGaveta.vue'
 import TriagemGaveta from '@/components/triagem/TriagemGaveta.vue'
 import UiPagina from '@/components/ui/UiPagina.vue'
 import type { PassoDoGuia } from '@/components/ui/UiPassos.vue'
@@ -35,6 +40,7 @@ import UiVazioIlustrado from '@/components/ui/UiVazioIlustrado.vue'
 import { useClinicFormat } from '@/features/clinico/composables/useClinicFormat'
 import type { HorarioDoDia, ModeloDoMeuDia } from '@/features/clinico/composables/modelo-do-meu-dia'
 import PetAvatar from '@/features/hotel/components/base/PetAvatar.vue'
+import type { EmergenciaCriada } from '@/service/parceiro/triagem-service'
 import { horaNaParede, intlDe } from '@/utils/format/parede'
 
 const props = defineProps<{ dia: ModeloDoMeuDia }>()
@@ -296,13 +302,97 @@ const ICONE_DO_TOM = { risco: PhWarningOctagon, atencao: PhWarning, neutro: PhIn
 /* ------------------------------------------------------------------------------ a triagem */
 
 /** Quem está com a gaveta da triagem aberta (fica o mesmo enquanto o Meu dia relê). */
-const naTriagem = ref<{ id: string; nome: string } | null>(null)
+const naTriagem = ref<{
+  id: string
+  nome: string
+  pacienteId: string | null
+  recado: string
+} | null>(null)
 const gavetaDaTriagem = ref(false)
 
 function abrirTriagem(item: HorarioDoDia) {
-  naTriagem.value = { id: item.id, nome: props.dia.pet(item.petId)?.nome ?? '' }
+  naTriagem.value = {
+    id: item.id,
+    nome: props.dia.pet(item.petId)?.nome ?? '',
+    pacienteId: item.petId,
+    recado: '',
+  }
   gavetaDaTriagem.value = true
 }
+
+/* ---------------------------------------------------------------------- a emergência avulsa */
+
+const gavetaDaEmergencia = ref(false)
+/** Quem marca horário abre a emergência (a API pede `agenda.escrever`), só na clínica de verdade. */
+const podeAbrirEmergencia = computed(() => Boolean(props.dia.triagem) && podeMarcar.value)
+/** A emergência que acabou de abrir: a gaveta dela espera a da emergência terminar de fechar. */
+let emergenciaCriada: EmergenciaCriada | null = null
+/** "Emergência" com a triagem aberta: a gaveta da emergência espera a da triagem fechar. */
+let emergenciaEsperando = false
+
+function abrirEmergencia() {
+  if (gavetaDaTriagem.value) {
+    emergenciaEsperando = true
+    gavetaDaTriagem.value = false
+    return
+  }
+  gavetaDaEmergencia.value = true
+}
+
+function aoFecharTriagem() {
+  if (!emergenciaEsperando) return
+  emergenciaEsperando = false
+  gavetaDaEmergencia.value = true
+}
+
+function aoCriarEmergencia(criada: EmergenciaCriada) {
+  emergenciaCriada = criada
+  void props.dia.carregar()
+}
+
+function aoFecharEmergencia() {
+  const criada = emergenciaCriada
+  emergenciaCriada = null
+  if (!criada) return
+  const doHorario = criada.agendamento.agendamentos.find((a) => a.id === criada.id)
+  naTriagem.value = {
+    id: criada.id,
+    nome: doHorario?.paciente.nome ?? '',
+    pacienteId: criada.pacienteId,
+    recado: criada.tipoCriado
+      ? `${t('triagem.emergencia.feita')} ${t('triagem.emergencia.tipoCriado')}`
+      : t('triagem.emergencia.feita'),
+  }
+  gavetaDaTriagem.value = true
+}
+
+/*
+ * O aviso do sino (TRIAGEM_EMERGENCIA_NA_SALA) abre `?triagem=<agendamento>`: depois que o dia chega,
+ * a triagem daquele horário abre em foco, e a busca sai do endereço (recarregar não reabre).
+ */
+const route = useRoute()
+const router = useRouter()
+
+watch(
+  () => [route.query.triagem, props.dia.carregando, Boolean(props.dia.triagem)] as const,
+  ([alvo, carregando, comTriagem]) => {
+    if (typeof alvo !== 'string' || !alvo || carregando || !comTriagem) return
+    const item = [...props.dia.naRecepcao, ...props.dia.emConsulta, ...props.dia.aSeguir].find(
+      (horario) => horario.id === alvo,
+    )
+    naTriagem.value = {
+      id: alvo,
+      nome: item ? (props.dia.pet(item.petId)?.nome ?? '') : '',
+      pacienteId: item?.petId ?? null,
+      recado: '',
+    }
+    gavetaDaTriagem.value = true
+    const resto = { ...route.query }
+    delete resto.triagem
+    void router.replace({ query: resto })
+  },
+  { immediate: true },
+)
 
 /** A triagem que vale mostrar: só de quem está na sala de espera. */
 function triagemDe(item: HorarioDoDia) {
@@ -360,18 +450,37 @@ const opcoesDeEscopo = computed(() => [
               <p>{{ dia.dataDeHoje }}</p>
             </div>
 
-            <SelectButton
-              v-if="dia.escopo"
-              class="resumo__escopo"
-              size="small"
-              :model-value="dia.escopo.atual"
-              :options="opcoesDeEscopo"
-              option-label="rotulo"
-              option-value="valor"
-              :allow-empty="false"
-              :aria-label="t('clinico.meuDia.escopo.rotulo')"
-              @update:model-value="(valor: 'PROFISSIONAL' | 'CLINICA') => dia.escopo?.trocar(valor)"
-            />
+            <!--
+              O escopo do dia e a emergência avulsa (PJ-0S45CJ): no alto, à mão nas duas larguras. O
+              animal entra na sala de espera com o sinal, e a equipe clínica é avisada na hora.
+            -->
+            <div v-if="dia.escopo || podeAbrirEmergencia" class="resumo__acoes">
+              <SelectButton
+                v-if="dia.escopo"
+                class="resumo__escopo"
+                size="small"
+                :model-value="dia.escopo.atual"
+                :options="opcoesDeEscopo"
+                option-label="rotulo"
+                option-value="valor"
+                :allow-empty="false"
+                :aria-label="t('clinico.meuDia.escopo.rotulo')"
+                @update:model-value="
+                  (valor: 'PROFISSIONAL' | 'CLINICA') => dia.escopo?.trocar(valor)
+                "
+              />
+              <Button
+                v-if="podeAbrirEmergencia"
+                class="resumo__emergencia"
+                size="small"
+                severity="danger"
+                outlined
+                icon="ph ph-siren"
+                :label="t('triagem.emergencia.botao')"
+                data-emergencia
+                @click="abrirEmergencia"
+              />
+            </div>
 
             <div v-if="dia.progressoDoDia.total" class="resumo__andamento">
               <span class="resumo__barra" aria-hidden="true">
@@ -630,7 +739,7 @@ const opcoesDeEscopo = computed(() => [
       aberta, a página encolhe e a fila não pode ficar espremida embaixo do painel.
     -->
     <div class="corpo-largura">
-      <div class="corpo" :class="{ 'corpo--com-gaveta': gavetaDaTriagem }">
+      <div class="corpo" :class="{ 'corpo--com-gaveta': gavetaDaTriagem || gavetaDaEmergencia }">
         <!-- A fila: recepção e depois horários, de ponta a ponta, sem caixa. -->
         <section class="secao" aria-labelledby="foco-fila">
           <header class="secao__cabeca">
@@ -697,6 +806,10 @@ const opcoesDeEscopo = computed(() => [
                       <span v-if="triagemDe(item)!.faltaReavaliar" class="ui-selo ui-selo--atencao">
                         <i class="ph ph-arrow-counter-clockwise" aria-hidden="true" />
                         {{ t('triagem.horario.faltaReavaliar') }}
+                      </span>
+                      <span v-if="triagemDe(item)!.cadastroRapido" class="ui-selo">
+                        <i class="ph ph-user-circle-dashed" aria-hidden="true" />
+                        {{ t('triagem.fila.cadastroRapido') }}
                       </span>
                     </template>
                   </span>
@@ -888,8 +1001,17 @@ const opcoesDeEscopo = computed(() => [
       v-model:visible="gavetaDaTriagem"
       :agendamento-id="naTriagem?.id ?? null"
       :nome="naTriagem?.nome ?? ''"
+      :paciente-id="naTriagem?.pacienteId ?? null"
+      :recado="naTriagem?.recado ?? ''"
       :fuso="dia.triagem.fuso"
       @mudou="dia.carregar"
+      @fechou="aoFecharTriagem"
+    />
+    <EmergenciaGaveta
+      v-if="podeAbrirEmergencia"
+      v-model:visible="gavetaDaEmergencia"
+      @criada="aoCriarEmergencia"
+      @fechou="aoFecharEmergencia"
     />
   </UiPagina>
 </template>
@@ -1001,10 +1123,21 @@ const opcoesDeEscopo = computed(() => [
   line-height: 1.4;
 }
 
+.resumo__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
 .resumo__escopo {
   align-self: flex-start;
   justify-self: start;
   width: auto;
+}
+
+.resumo__emergencia {
+  margin-inline-start: auto;
 }
 
 /* Um bloco do painel não veio (a leitura passou do tempo): a frase e o tentar de novo, no topo. */

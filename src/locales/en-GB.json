@@ -10398,7 +10398,10 @@
       "outra": "{total} item to handle | {total} items to handle",
       "pedidosDoTitular": "{total} data subject request awaiting a reply | {total} data subject requests awaiting a reply",
       "onboardingPendente": "{total} set-up step left | {total} set-up steps left",
-      "acompanhamentosComPiora": "{total} follow-up getting worse awaiting contact | {total} follow-ups getting worse awaiting contact"
+      "acompanhamentosComPiora": "{total} follow-up getting worse awaiting contact | {total} follow-ups getting worse awaiting contact",
+      "triagemSemClassificacao": "{total} patient waiting for triage | {total} patients waiting for triage",
+      "esperaAcimaDoAlvo": "{total} patient waiting beyond the target | {total} patients waiting beyond the target",
+      "cadastrosDeEmergenciaParaCompletar": "{total} emergency record to complete | {total} emergency records to complete"
     }
   },
   "cadastro": {
@@ -21362,7 +21365,8 @@
     },
     "fila": {
       "botao": "Triage",
-      "botaoDe": "Triage for {pet}"
+      "botaoDe": "Triage for {pet}",
+      "cadastroRapido": "Complete record"
     },
     "gaveta": {
       "tituloDar": "Set the colour",
@@ -21391,7 +21395,38 @@
       "erros": {
         "historico": "Could not load the colour history.",
         "salvar": "Could not save the colour. Try again."
-      }
+      },
+      "titulo": "Triage",
+      "cadastroRapido": "Quick record",
+      "cadastroRapidoDica": "This record was made in a hurry during the emergency. Complete the animal's and the guardian's details.",
+      "clienteRepetido": "The guardian's phone belongs to an existing client. If it is the same person, merge the two records.",
+      "completarCadastro": "Complete the record",
+      "mesclarComCliente": "Merge with this client"
+    },
+    "emergencia": {
+      "botao": "Emergency",
+      "titulo": "Emergency",
+      "lede": "The animal goes straight to the waiting room with the attention flag, and the clinical team is notified straight away. The record can be completed later.",
+      "animal": "The animal",
+      "animalNovo": "New animal",
+      "animalDaCasa": "Already registered",
+      "soDaCasa": "Choose a patient already registered. Registering a new animal requires the permission to register patients.",
+      "nomeDoAnimal": "Animal's name",
+      "semNome": "No name",
+      "faltaEspecie": "Choose the species.",
+      "faltaEspecieOutra": "Say which species (up to 60 characters).",
+      "responsavel": "The guardian",
+      "responsavelDica": "With no name or phone, it is saved as an unidentified guardian.",
+      "faltaResponsavel": "The guardian's name takes {min} to {max} characters.",
+      "faltaPaciente": "Choose the patient.",
+      "queixaExemplo": "E.g.: hit by a car, bleeding",
+      "quemAtende": "Who attends",
+      "quemAtendeDica": "No veterinary surgeon could be picked automatically right now. Say who attends.",
+      "faltaProfissional": "Choose who attends.",
+      "abrir": "Open the emergency",
+      "erro": "Could not open the emergency. Try again.",
+      "feita": "Emergency in the waiting room. The clinical team has been notified.",
+      "tipoCriado": "The Emergency appointment type (30 minutes) has just been created."
     }
   }
 }

@@ -11,6 +11,9 @@
  * - **A cor** (PJ-3KJADS): só um profissional (`triagem.classificar` e ficha ativa) dá, a quem está
  *   na sala de espera. Baixar a prioridade pede motivo. Os nomes das cores e dos níveis vêm da escala
  *   (`GET triagem/escala`), nos 6 idiomas: a tela não repete a tabela.
+ * - **A emergência avulsa** (PJ-0S45CJ): um clique abre o cadastro rápido (o animal novo pode ficar
+ *   sem nome; o responsável, sem identificar), o agendamento de emergência já na sala de espera e a
+ *   triagem com o sinal. A equipe clínica é avisada na hora. O `Idempotency-Key` é obrigatório.
  *
  * Toda escrita leva `Idempotency-Key`: o clique duplo não grava duas vezes. O erro decide a tela
  * pelo `codigo` (`lerErroDaTriagem`); a `message` da API já vem no idioma.
@@ -22,6 +25,8 @@ import type { ApiEnvelope } from '../api-envelope'
 import type {
   ChegadaDto,
   ClassificacaoDaTriagemDto,
+  EmergenciaAvulsaCriadaDto,
+  EmergenciaAvulsaDto,
   EscalaDto,
   HistoricoDaTriagemDto,
   MutacaoDaAgendaDto,
@@ -42,6 +47,11 @@ export type EscalaDaTriagem = EscalaDto
 export type NivelDaEscala = NivelDaEscalaDto
 export type HistoricoDaTriagem = HistoricoDaTriagemDto
 export type Reavaliacao = ReavaliacaoDto
+export type EmergenciaAvulsa = EmergenciaAvulsaDto
+export type EmergenciaCriada = EmergenciaAvulsaCriadaDto
+export type EspecieDaEmergencia = NonNullable<EmergenciaAvulsaDto['paciente']>['especie']
+/** Quem pode atender a emergência, quando o servidor não acha um sozinho (422). */
+export type CandidatoDaEmergencia = { id: string; nome: string }
 
 /** As cinco cores, da mais urgente à menos (a ordem da escala quando ela ainda não chegou). */
 export const CORES_DA_TRIAGEM: readonly CorDaTriagem[] = [
@@ -63,6 +73,13 @@ export const QUEIXA_MAX = 200
 
 /** "Chamar de novo" no máximo uma vez a cada 10 minutos por chegada (o servidor manda a hora). */
 export const INTERVALO_ENTRE_CHAMADAS_MIN = 10
+
+/** Os limites do cadastro rápido da emergência (em code points, como a API conta). */
+export const NOME_DO_ANIMAL_MAX = 80
+export const ESPECIE_OUTRA_MAX = 60
+export const NOME_DO_RESPONSAVEL_MIN = 2
+export const NOME_DO_RESPONSAVEL_MAX = 120
+export const TELEFONE_MAX = 30
 
 const CLINICA = '/parceiro/portal/clinica'
 
@@ -160,6 +177,117 @@ export function classificarTriagem(
       comQuery(doAgendamento(agendamentoId, '/triagem/classificacao'), params),
       comIdempotencia(chave, { method: 'PUT', body: JSON.stringify(classificacao) }),
     ),
+  )
+}
+
+/**
+ * A emergência avulsa (`POST triagem/emergencias`): o cadastro rápido, o agendamento de emergência
+ * já na sala de espera e a triagem com o sinal, numa transação. A chave é obrigatória: nasce quando
+ * o formulário abre e se repete no reenvio, e o clique duplo não cria duas emergências.
+ */
+export function abrirEmergencia(corpo: EmergenciaAvulsa, chave: string, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<EmergenciaCriada>>(
+      comQuery(`${CLINICA}/triagem/emergencias`, params),
+      comIdempotencia(chave, { method: 'POST', body: JSON.stringify(corpo) }),
+    ),
+  )
+}
+
+/** O formulário da emergência, como a tela guarda. */
+export type FormularioDaEmergencia = {
+  /** O animal novo (cadastro rápido) ou um paciente da casa. */
+  animal: 'NOVO' | 'CADASTRADO'
+  pacienteId: string | null
+  especie: EspecieDaEmergencia | null
+  especieOutra: string
+  nome: string
+  responsavel: string
+  telefone: string
+  queixa: string
+  profissionalId: string | null
+}
+
+/** O que falta ou passa do tamanho, campo a campo (vazio: o corpo vai). */
+export type FaltaNaEmergencia =
+  | 'PACIENTE'
+  | 'ESPECIE'
+  | 'ESPECIE_OUTRA'
+  | 'NOME'
+  | 'RESPONSAVEL'
+  | 'TELEFONE'
+  | 'QUEIXA'
+  | 'PROFISSIONAL'
+
+/**
+ * O que impede de abrir a emergência. `pedeProfissional`: o servidor já respondeu que não acha
+ * quem atende (422), e a pessoa precisa escolher.
+ */
+export function faltasDaEmergencia(
+  f: FormularioDaEmergencia,
+  pedeProfissional = false,
+): FaltaNaEmergencia[] {
+  const faltas: FaltaNaEmergencia[] = []
+  const tamanho = tamanhoDaQueixa
+  if (f.animal === 'CADASTRADO') {
+    if (!f.pacienteId) faltas.push('PACIENTE')
+  } else {
+    if (!f.especie) faltas.push('ESPECIE')
+    if (f.especie === 'OUTRO') {
+      const n = tamanho(f.especieOutra)
+      if (n < 1 || n > ESPECIE_OUTRA_MAX) faltas.push('ESPECIE_OUTRA')
+    }
+    if (tamanho(f.nome) > NOME_DO_ANIMAL_MAX) faltas.push('NOME')
+    const responsavel = tamanho(f.responsavel)
+    if (
+      responsavel &&
+      (responsavel < NOME_DO_RESPONSAVEL_MIN || responsavel > NOME_DO_RESPONSAVEL_MAX)
+    ) {
+      faltas.push('RESPONSAVEL')
+    }
+    if (tamanho(f.telefone) > TELEFONE_MAX) faltas.push('TELEFONE')
+  }
+  if (!queixaCabe(f.queixa)) faltas.push('QUEIXA')
+  if (pedeProfissional && !f.profissionalId) faltas.push('PROFISSIONAL')
+  return faltas
+}
+
+/**
+ * O corpo da emergência: o paciente da casa (`pacienteId`) ou o animal novo (`paciente`, com o
+ * responsável novo só se alguém escreveu o nome ou o telefone; sem nada, o servidor grava "Responsável
+ * não identificado"). A queixa e quem atende só quando há.
+ */
+export function corpoDaEmergencia(f: FormularioDaEmergencia): EmergenciaAvulsa {
+  const corpo: EmergenciaAvulsa = {}
+  if (f.animal === 'CADASTRADO') {
+    if (f.pacienteId) corpo.pacienteId = f.pacienteId
+  } else if (f.especie) {
+    const nome = f.nome.trim()
+    corpo.paciente = { especie: f.especie }
+    if (nome) corpo.paciente.nome = nome
+    if (f.especie === 'OUTRO') corpo.paciente.especieOutra = f.especieOutra.trim()
+    const responsavel = f.responsavel.trim()
+    const telefone = f.telefone.trim()
+    if (responsavel || telefone) {
+      corpo.cliente = {}
+      if (responsavel) corpo.cliente.nome = responsavel
+      if (telefone) corpo.cliente.telefone = telefone
+    }
+  }
+  const queixa = f.queixa.trim()
+  if (queixa) corpo.queixa = queixa
+  if (f.profissionalId) corpo.profissionalId = f.profissionalId
+  return corpo
+}
+
+/** Os veterinários que o 422 `TRIAGEM_SEM_PROFISSIONAL` oferece (a tela pergunta quem atende). */
+export function candidatosDoErro(err: unknown): CandidatoDaEmergencia[] {
+  if (!(err instanceof ApiError)) return []
+  const lista = err.detalhes.candidatos
+  if (!Array.isArray(lista)) return []
+  return lista.filter(
+    (c): c is CandidatoDaEmergencia =>
+      Boolean(c) && typeof c.id === 'string' && typeof c.nome === 'string',
   )
 }
 

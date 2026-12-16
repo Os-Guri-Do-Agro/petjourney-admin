@@ -10,6 +10,11 @@
  * histórico das cores com quem deu, o motivo e a queixa da hora.
  *
  * Cada escrita avisa o Meu dia (`mudou`), que relê a fila: a ordem é sempre a do servidor.
+ *
+ * A emergência avulsa (PJ-0S45CJ) abre aqui logo depois de criada, com o recado de que a equipe foi
+ * avisada. O cadastro feito às pressas (`cadastroRapido`) ganha o atalho para completar a ficha e,
+ * quando o telefone do responsável novo é o de um cliente da casa (`clienteRepetidoId`), o atalho
+ * para mesclar com ele.
  */
 import Button from 'primevue/button'
 import RadioButton from 'primevue/radiobutton'
@@ -50,6 +55,10 @@ const props = defineProps<{
   /** O nome do animal, no título. */
   nome: string
   fuso: string
+  /** O paciente do horário: o atalho para completar o cadastro rápido. */
+  pacienteId?: string | null
+  /** Um recado em cima (a emergência que acabou de abrir). */
+  recado?: string
 }>()
 
 const visible = defineModel<boolean>('visible', { default: false })
@@ -57,6 +66,8 @@ const visible = defineModel<boolean>('visible', { default: false })
 const emit = defineEmits<{
   /** A triagem mudou: o Meu dia relê a fila. */
   mudou: []
+  /** Terminou de fechar: quem abre outra gaveta em seguida espera por isto. */
+  fechou: []
 }>()
 
 const { t } = useI18n()
@@ -68,6 +79,7 @@ const podeEscrever = computed(() => store.temPermissao('agenda.escrever'))
 const classifica = computed(() => store.temPermissao('triagem.classificar'))
 const leHistorico = computed(() => store.temPermissao('prontuario.ler'))
 const gereEquipe = computed(() => store.temPermissao('equipe.gerir'))
+const completaCadastro = computed(() => store.temPermissao('paciente.escrever'))
 const temFicha = computed(() => Boolean(store.eu?.profissional?.ativo))
 
 /** O 403 da cor nesta gaveta: sem ficha (o recado) ou sem permissão (some o formulário). */
@@ -252,11 +264,17 @@ const idDoMotivo = computed(() => `triagem-cor-motivo-${props.agendamentoId ?? '
 <template>
   <CadastroGaveta
     v-model:visible="visible"
-    :titulo="nome"
+    :titulo="nome || t('triagem.gaveta.titulo')"
     icone="ph ph-traffic-signal"
     largura="32rem"
+    @fechou="emit('fechou')"
   >
     <template v-if="agendamentoId">
+      <p v-if="recado" class="trg__feito" role="status" data-recado>
+        <i class="ph ph-siren" aria-hidden="true" />
+        <span>{{ recado }}</span>
+      </p>
+
       <TriagemDoHorario
         ref="triagemDoHorario"
         :agendamento-id="agendamentoId"
@@ -363,6 +381,45 @@ const idDoMotivo = computed(() => `triagem-cor-motivo-${props.agendamentoId ?? '
         <i class="ph ph-check-circle" aria-hidden="true" />
         <span>{{ feito }}</span>
       </p>
+
+      <!-- A emergência cadastrada às pressas: completar a ficha e, com o telefone repetido, mesclar. -->
+      <section
+        v-if="atual?.cadastroRapido && pacienteId && completaCadastro"
+        class="eg__secao trg__rapido"
+        data-cadastro-rapido
+      >
+        <span class="eg__rotulo">{{ t('triagem.gaveta.cadastroRapido') }}</span>
+        <p class="trg__texto">{{ t('triagem.gaveta.cadastroRapidoDica') }}</p>
+        <p v-if="atual.clienteRepetidoId" class="trg__texto">
+          {{ t('triagem.gaveta.clienteRepetido') }}
+        </p>
+        <span class="trg__atalhos">
+          <Button
+            :as="RouterLink"
+            :to="`/clinica/ficha/${pacienteId}`"
+            size="small"
+            severity="secondary"
+            outlined
+            icon="ph ph-user-circle-plus"
+            :label="t('triagem.gaveta.completarCadastro')"
+            data-completar
+          />
+          <Button
+            v-if="atual.clienteRepetidoId"
+            :as="RouterLink"
+            :to="{
+              path: `/clinica/ficha/${pacienteId}`,
+              query: { mesclar: atual.clienteRepetidoId },
+            }"
+            size="small"
+            severity="secondary"
+            outlined
+            icon="ph ph-git-merge"
+            :label="t('triagem.gaveta.mesclarComCliente')"
+            data-mesclar
+          />
+        </span>
+      </section>
 
       <!-- O histórico das cores: quem deu, quando, o motivo de baixar e a queixa da hora. -->
       <section
@@ -522,6 +579,16 @@ const idDoMotivo = computed(() => `triagem-cor-motivo-${props.agendamentoId ?? '
   color: var(--ok-tinta);
   font-size: 13.5px;
   font-weight: 600;
+}
+
+.trg__rapido .trg__texto {
+  color: var(--tinta-2);
+}
+
+.trg__atalhos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .trg__historico {

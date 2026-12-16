@@ -10398,7 +10398,10 @@
       "outra": "{total} pendência | {total} pendências",
       "pedidosDoTitular": "{total} pedido de dados do titular esperando resposta | {total} pedidos de dados do titular esperando resposta",
       "onboardingPendente": "{total} passo da configuração inicial | {total} passos da configuração inicial",
-      "acompanhamentosComPiora": "{total} acompanhamento com piora esperando contato | {total} acompanhamentos com piora esperando contato"
+      "acompanhamentosComPiora": "{total} acompanhamento com piora esperando contato | {total} acompanhamentos com piora esperando contato",
+      "triagemSemClassificacao": "{total} paciente esperando a triagem | {total} pacientes esperando a triagem",
+      "esperaAcimaDoAlvo": "{total} paciente esperando além da meta | {total} pacientes esperando além da meta",
+      "cadastrosDeEmergenciaParaCompletar": "{total} cadastro de emergência para completar | {total} cadastros de emergência para completar"
     }
   },
   "cadastro": {
@@ -21362,7 +21365,8 @@
     },
     "fila": {
       "botao": "Triagem",
-      "botaoDe": "Triagem de {pet}"
+      "botaoDe": "Triagem de {pet}",
+      "cadastroRapido": "Completar cadastro"
     },
     "gaveta": {
       "tituloDar": "Dar a cor",
@@ -21391,7 +21395,38 @@
       "erros": {
         "historico": "Não foi possível carregar o histórico das cores.",
         "salvar": "Não foi possível gravar a cor. Tente de novo."
-      }
+      },
+      "titulo": "Triagem",
+      "cadastroRapido": "Cadastro rápido",
+      "cadastroRapidoDica": "Este cadastro foi feito às pressas na emergência. Complete os dados do animal e do responsável.",
+      "clienteRepetido": "O telefone do responsável é o de um cliente da casa. Se for a mesma pessoa, mescle os dois cadastros.",
+      "completarCadastro": "Completar o cadastro",
+      "mesclarComCliente": "Mesclar com este cliente"
+    },
+    "emergencia": {
+      "botao": "Emergência",
+      "titulo": "Emergência",
+      "lede": "O animal entra agora na sala de espera com o sinal de atenção, e a equipe clínica é avisada na hora. O cadastro se completa depois.",
+      "animal": "O animal",
+      "animalNovo": "Animal novo",
+      "animalDaCasa": "Já cadastrado",
+      "soDaCasa": "Escolha um paciente da casa. Cadastrar um animal novo pede a permissão de cadastrar pacientes.",
+      "nomeDoAnimal": "Nome do animal",
+      "semNome": "Sem nome",
+      "faltaEspecie": "Escolha a espécie.",
+      "faltaEspecieOutra": "Diga qual é a espécie (até 60 caracteres).",
+      "responsavel": "O responsável",
+      "responsavelDica": "Sem nome nem telefone, entra como responsável não identificado.",
+      "faltaResponsavel": "O nome do responsável vai de {min} a {max} caracteres.",
+      "faltaPaciente": "Escolha o paciente.",
+      "queixaExemplo": "Ex.: atropelado, sangrando",
+      "quemAtende": "Quem atende",
+      "quemAtendeDica": "Nenhum veterinário pôde ser escolhido sozinho agora. Diga quem atende.",
+      "faltaProfissional": "Escolha quem atende.",
+      "abrir": "Abrir a emergência",
+      "erro": "Não deu para abrir a emergência. Tente de novo.",
+      "feita": "Emergência na sala de espera. A equipe clínica foi avisada.",
+      "tipoCriado": "O tipo de atendimento Emergência (30 minutos) foi criado agora."
     }
   }
 }

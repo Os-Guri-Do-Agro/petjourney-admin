@@ -25,7 +25,7 @@ import Menu from 'primevue/menu'
 import { useToast } from 'primevue/usetoast'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RouterLink, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import AlertaGaveta from '@/components/cadastro/AlertaGaveta.vue'
 import AutorizadoGaveta from '@/components/cadastro/AutorizadoGaveta.vue'
@@ -651,6 +651,32 @@ function aposMesclar() {
   void carregar()
 }
 
+/*
+ * A emergência avulsa (PJ-0S45CJ): o responsável novo entrou com o telefone de um cliente da casa, e a
+ * triagem leva para cá com `?mesclar=<cliente da casa>`. A gaveta de juntar responsável abre com ele
+ * já escolhido (o lado a lado mostra o que fica), e a busca sai do endereço.
+ */
+const route = useRoute()
+const mesclarCom = ref<string | null>(null)
+
+watch(
+  () => [route.query.mesclar, paciente.value?.cliente.id] as const,
+  ([outro, clienteDaFicha]) => {
+    if (typeof outro !== 'string' || !outro || !clienteDaFicha) return
+    const resto = { ...route.query }
+    delete resto.mesclar
+    void router.replace({ query: resto })
+    if (outro === clienteDaFicha || !podeEscrever.value) return
+    mesclarCom.value = outro
+    mesclando.value = 'cliente'
+  },
+  { immediate: true },
+)
+
+watch(mesclando, (tipo) => {
+  if (tipo !== 'cliente') mesclarCom.value = null
+})
+
 /* Depois da exclusão a ficha não abre mais (403) ou some: a lista volta quando a gaveta fecha. */
 const excluiu = ref(false)
 
@@ -1180,6 +1206,7 @@ watch(excluindo, (aberta) => {
         :visible="mesclando !== null"
         :tipo="mesclando ?? 'paciente'"
         :paciente="paciente"
+        :outro-cliente-id="mesclarCom"
         @update:visible="(aberta: boolean) => !aberta && (mesclando = null)"
         @mesclado="aposMesclar"
       />

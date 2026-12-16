@@ -10398,7 +10398,10 @@
       "outra": "{total} pendiente | {total} pendientes",
       "pedidosDoTitular": "{total} solicitud de datos del titular esperando respuesta | {total} solicitudes de datos del titular esperando respuesta",
       "onboardingPendente": "{total} paso de la configuración inicial | {total} pasos de la configuración inicial",
-      "acompanhamentosComPiora": "{total} seguimiento con empeoramiento esperando contacto | {total} seguimientos con empeoramiento esperando contacto"
+      "acompanhamentosComPiora": "{total} seguimiento con empeoramiento esperando contacto | {total} seguimientos con empeoramiento esperando contacto",
+      "triagemSemClassificacao": "{total} paciente esperando el triaje | {total} pacientes esperando el triaje",
+      "esperaAcimaDoAlvo": "{total} paciente esperando más allá de la meta | {total} pacientes esperando más allá de la meta",
+      "cadastrosDeEmergenciaParaCompletar": "{total} registro de emergencia para completar | {total} registros de emergencia para completar"
     }
   },
   "cadastro": {
@@ -21362,7 +21365,8 @@
     },
     "fila": {
       "botao": "Triaje",
-      "botaoDe": "Triaje de {pet}"
+      "botaoDe": "Triaje de {pet}",
+      "cadastroRapido": "Completar registro"
     },
     "gaveta": {
       "tituloDar": "Definir el color",
@@ -21391,7 +21395,38 @@
       "erros": {
         "historico": "No se pudo cargar el historial de colores.",
         "salvar": "No se pudo guardar el color. Inténtalo de nuevo."
-      }
+      },
+      "titulo": "Triaje",
+      "cadastroRapido": "Registro rápido",
+      "cadastroRapidoDica": "Este registro se hizo con prisa durante la emergencia. Completa los datos del animal y del responsable.",
+      "clienteRepetido": "El teléfono del responsable es el de un cliente ya registrado. Si es la misma persona, une los dos registros.",
+      "completarCadastro": "Completar el registro",
+      "mesclarComCliente": "Unir con este cliente"
+    },
+    "emergencia": {
+      "botao": "Emergencia",
+      "titulo": "Emergencia",
+      "lede": "El animal entra ahora a la sala de espera con la señal de atención, y el equipo clínico recibe el aviso al instante. El registro se completa después.",
+      "animal": "El animal",
+      "animalNovo": "Animal nuevo",
+      "animalDaCasa": "Ya registrado",
+      "soDaCasa": "Elige un paciente ya registrado. Registrar un animal nuevo requiere el permiso de registrar pacientes.",
+      "nomeDoAnimal": "Nombre del animal",
+      "semNome": "Sin nombre",
+      "faltaEspecie": "Elige la especie.",
+      "faltaEspecieOutra": "Indica cuál es la especie (hasta 60 caracteres).",
+      "responsavel": "El responsable",
+      "responsavelDica": "Sin nombre ni teléfono, queda como responsable no identificado.",
+      "faltaResponsavel": "El nombre del responsable tiene de {min} a {max} caracteres.",
+      "faltaPaciente": "Elige el paciente.",
+      "queixaExemplo": "Ej.: atropellado, sangrando",
+      "quemAtende": "Quién atiende",
+      "quemAtendeDica": "Ahora no se pudo elegir un veterinario automáticamente. Indica quién atiende.",
+      "faltaProfissional": "Elige quién atiende.",
+      "abrir": "Abrir la emergencia",
+      "erro": "No se pudo abrir la emergencia. Inténtalo de nuevo.",
+      "feita": "Emergencia en la sala de espera. El equipo clínico recibió el aviso.",
+      "tipoCriado": "El tipo de atención Emergencia (30 minutos) se acaba de crear."
     }
   }
 }

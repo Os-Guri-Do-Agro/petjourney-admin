@@ -252,3 +252,27 @@ describe('juntar paciente: a espera e os erros (N55)', () => {
     expect(wrapper.emitted('mesclado')).toBeUndefined()
   })
 })
+
+describe('juntar responsável já escolhido (a emergência, PJ-0S45CJ)', () => {
+  it('abre direto no lado a lado com o cliente da casa do mesmo telefone', async () => {
+    servico.obterCliente.mockResolvedValue({
+      ...cliente('cli7', 'Rita Souza'),
+      cpf: '12345678909',
+    } as never)
+    const wrapper = mount(MesclarGaveta, {
+      props: { tipo: 'cliente', paciente: PACIENTE, visible: false, outroClienteId: 'cli7' },
+      global: {
+        plugins: [i18n, PrimeVue],
+        stubs: { CadastroGaveta: { template: '<div><slot /><slot name="pe" /></div>' } },
+      },
+    })
+    montados.push(wrapper)
+    await wrapper.setProps({ visible: true })
+    await flushPromises()
+
+    expect(servico.obterCliente).toHaveBeenCalledWith('cli7', { parceiroId: 'p1' })
+    expect(wrapper.find('.ms__previa').text()).toContain('Rita Souza')
+    expect(wrapper.find('.ms__comparacao').text()).toContain('12345678909')
+    expect(servico.listarClientes).not.toHaveBeenCalled()
+  })
+})

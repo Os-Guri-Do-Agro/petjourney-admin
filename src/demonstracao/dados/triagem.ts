@@ -114,6 +114,10 @@ type Guardada = {
   faltaReavaliar: boolean
   reavaliacoes: Reavaliacao[]
   versao: number
+  /** A emergência avulsa (PJ-0S45CJ): de onde veio, o cadastro às pressas e o telefone repetido. */
+  origem: 'CHEGADA' | 'EMERGENCIA_AVULSA'
+  cadastroRapido: boolean
+  clienteRepetidoId: string | null
 }
 
 const TRIAGENS = new Map<string, Guardada>()
@@ -134,6 +138,9 @@ function nova(): Guardada {
     faltaReavaliar: false,
     reavaliacoes: [],
     versao: 0,
+    origem: 'CHEGADA',
+    cadastroRapido: false,
+    clienteRepetidoId: null,
   }
 }
 
@@ -184,9 +191,9 @@ export function triagemDto(a: AgendamentoDaDemo): Triagem {
     faltaReavaliar: Boolean(g?.faltaReavaliar),
     sinalEm: g?.sinalEm ?? null,
     proximaChamadaEm: g ? proximaChamada(g, a.chegadaEm) : null,
-    cadastroRapido: false,
-    clienteRepetidoId: null,
-    origem: g ? 'CHEGADA' : null,
+    cadastroRapido: Boolean(g?.cadastroRapido),
+    clienteRepetidoId: g?.clienteRepetidoId ?? null,
+    origem: g?.origem ?? null,
     registradaEm: g?.registradaEm ?? null,
     classificadaEm: g?.classificadaEm ?? null,
     classificadaPorProfissionalId: g?.classificadaPor ?? null,
@@ -381,4 +388,27 @@ export function classificarTriagem(
 export function historicoDaTriagem(a: AgendamentoDaDemo): HistoricoDaTriagem {
   const id = principal(a)
   return { agendamentoId: id, reavaliacoes: TRIAGENS.get(id)?.reavaliacoes ?? [] }
+}
+
+/**
+ * A triagem da emergência avulsa (`POST triagem/emergencias`): o sinal ligado desde já, a queixa
+ * e, se o novo veio com o telefone de um cliente da casa, o par a mesclar.
+ */
+export function triagemDaEmergencia(
+  a: AgendamentoDaDemo,
+  extra: { queixa?: string; cadastroRapido: boolean; clienteRepetidoId: string | null },
+) {
+  const em = agoraIso()
+  TRIAGENS.set(principal(a), {
+    ...nova(),
+    queixa: extra.queixa?.trim() || null,
+    sinalDeAtencao: true,
+    sinalEm: em,
+    registradaEm: em,
+    versao: 1,
+    origem: 'EMERGENCIA_AVULSA',
+    cadastroRapido: extra.cadastroRapido,
+    clienteRepetidoId: extra.clienteRepetidoId,
+  })
+  return triagemDto(a)
 }

@@ -21,6 +21,10 @@ import {
 } from '@/components/acompanhamento/avisos-do-acompanhamento'
 import { ICONE_DOS_AVISOS_DA_LGPD, rotaDoAvisoDaLgpd } from '@/components/lgpd/avisos-da-lgpd'
 import { ICONE_DOS_AVISOS_DA_ONG, rotaDoAvisoDaOng } from '@/components/ong/regras-da-ong'
+import {
+  ICONE_DOS_AVISOS_DA_TRIAGEM,
+  rotaDoAvisoDaTriagem,
+} from '@/components/triagem/avisos-da-triagem'
 import UiVazioIlustrado from '@/components/ui/UiVazioIlustrado.vue'
 import { ehRotaDoFinanceiro } from '@/composables/useAppNavigation'
 import { useAvisosDoParceiro } from '@/composables/useAvisosDoParceiro'
@@ -80,8 +84,10 @@ function rotaDoAviso(aviso: Aviso): string | null {
    * A ONG (PJ-TJ07TW): o aceite e a recusa abrem a ficha do animal; o CNPJ irregular, o perfil.
    * A LGPD (PJ-553BQ3): o prazo do pedido do titular perto de vencer abre o pedido.
    * O acompanhamento (PJ-WRVOH6): a piora abre a lista com o filtro de piora sem contato.
+   * A triagem (PJ-0S45CJ): o chamado da sala de espera abre o Meu dia com o horário em foco.
    */
   const rota =
+    rotaDoAvisoDaTriagem(aviso) ??
     rotaDoAvisoDaLgpd(aviso) ??
     rotaDoAvisoDoAcompanhamento(aviso) ??
     rotaDoAvisoDaOng(aviso) ??
@@ -104,6 +110,7 @@ const ICONE_DO_AVISO: Record<string, string> = {
   ...ICONE_DOS_AVISOS_DA_ONG,
   ...ICONE_DOS_AVISOS_DA_LGPD,
   ...ICONE_DOS_AVISOS_DO_ACOMPANHAMENTO,
+  ...ICONE_DOS_AVISOS_DA_TRIAGEM,
 }
 
 const { t, locale } = useI18n()

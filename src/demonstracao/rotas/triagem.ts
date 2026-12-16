@@ -2,10 +2,13 @@
  * A triagem na demonstração (guia `triagem.md`): ler a triagem de um horário, o registro da
  * recepção (a queixa, o sinal e o "chamar de novo"), a escala, a cor e o histórico das cores. Os dados
  * moram em `dados/triagem.ts`; a chegada com a triagem é a rota da agenda (`rotas/agenda.ts`), e a
- * sala de espera na ordem da fila é o Meu dia (`rotas/paineis.ts`).
+ * sala de espera na ordem da fila é o Meu dia (`rotas/paineis.ts`). A emergência avulsa (PJ-0S45CJ)
+ * mora em `dados/triagem-emergencia.ts`.
  */
 import type {
   ClassificacaoDaTriagem,
+  EmergenciaAvulsa,
+  EmergenciaCriada,
   EscalaDaTriagem,
   HistoricoDaTriagem,
   RegistroDaTriagem,
@@ -20,6 +23,7 @@ import {
   registrarTriagem,
   triagemDto,
 } from '../dados/triagem'
+import { abrirEmergenciaDaDemo } from '../dados/triagem-emergencia'
 import { corpoDe, erro, ok, rota, type Manipulador, type Metodo } from '../roteador'
 
 const CLINICA = '/parceiro/portal/clinica'
@@ -65,4 +69,12 @@ export function registrarTriagemDaDemo() {
   registrar('GET', `${CLINICA}/agendamentos/:id/triagem/historico`, ({ params }) =>
     ok<HistoricoDaTriagem>(historicoDaTriagem(exigirAgendamento(params.id ?? ''))),
   )
+
+  registrar('POST', `${CLINICA}/triagem/emergencias`, (pedido) => {
+    const { criada, repetida } = abrirEmergenciaDaDemo(
+      corpoDe<EmergenciaAvulsa>(pedido),
+      pedido.headers.get('Idempotency-Key'),
+    )
+    return ok<EmergenciaCriada>(criada, repetida ? 200 : 201)
+  })
 }

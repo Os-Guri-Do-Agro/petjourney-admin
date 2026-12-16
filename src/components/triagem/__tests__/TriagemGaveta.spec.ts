@@ -91,14 +91,20 @@ function triagem(extra: Partial<Triagem> = {}): Triagem {
 
 const montados: VueWrapper[] = []
 
-async function montar() {
+async function montar(extra: Record<string, unknown> = {}) {
   const wrapper = mount(TriagemGaveta, {
-    props: { agendamentoId: 'ag1', nome: 'Fubá', fuso: 'America/Sao_Paulo', visible: true },
+    props: {
+      agendamentoId: 'ag1',
+      nome: 'Fubá',
+      fuso: 'America/Sao_Paulo',
+      visible: true,
+      ...extra,
+    },
     global: {
       plugins: [i18n, PrimeVue],
       stubs: {
         CadastroGaveta: { template: '<div><slot /><slot name="pe" /></div>' },
-        RouterLink: { template: '<a><slot /></a>' },
+        RouterLink: { props: ['to'], template: '<a :data-to="JSON.stringify(to)"><slot /></a>' },
       },
     },
   })
@@ -276,5 +282,43 @@ describe('TriagemGaveta', () => {
     expect(historico).toContain('Baixou')
     expect(historico).toContain('Motivo: Estabilizou')
     expect(historico).toContain('Queixa: convulsionou')
+  })
+
+  it('a emergência recém-aberta mostra o recado e o cadastro rápido leva à ficha', async () => {
+    loja.permissoes.add('paciente.escrever')
+    servico.lerTriagem.mockResolvedValue(
+      triagem({ origem: 'EMERGENCIA_AVULSA', cadastroRapido: true, clienteRepetidoId: null }),
+    )
+    const wrapper = await montar({
+      pacienteId: 'pac9',
+      recado: 'Emergência na sala de espera. A equipe clínica foi avisada.',
+    })
+    expect(wrapper.find('[data-recado]').text()).toContain('A equipe clínica foi avisada')
+    const rapido = wrapper.find('[data-cadastro-rapido]')
+    expect(rapido.text()).toContain('Completar o cadastro')
+    expect(rapido.find('[data-completar]').attributes('data-to')).toContain('/clinica/ficha/pac9')
+    expect(rapido.find('[data-mesclar]').exists()).toBe(false)
+  })
+
+  it('com o telefone de um cliente da casa, oferece mesclar com ele', async () => {
+    loja.permissoes.add('paciente.escrever')
+    servico.lerTriagem.mockResolvedValue(
+      triagem({ origem: 'EMERGENCIA_AVULSA', cadastroRapido: true, clienteRepetidoId: 'cli7' }),
+    )
+    const wrapper = await montar({ pacienteId: 'pac9' })
+    const mesclar = wrapper.find('[data-mesclar]')
+    expect(mesclar.text()).toContain('Mesclar com este cliente')
+    expect(JSON.parse(mesclar.attributes('data-to')!)).toEqual({
+      path: '/clinica/ficha/pac9',
+      query: { mesclar: 'cli7' },
+    })
+  })
+
+  it('sem paciente.escrever, o cadastro rápido não mostra os atalhos', async () => {
+    servico.lerTriagem.mockResolvedValue(
+      triagem({ cadastroRapido: true, clienteRepetidoId: 'cli7' }),
+    )
+    const wrapper = await montar({ pacienteId: 'pac9' })
+    expect(wrapper.find('[data-cadastro-rapido]').exists()).toBe(false)
   })
 })

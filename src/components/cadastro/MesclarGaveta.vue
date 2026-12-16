@@ -45,7 +45,15 @@ import {
 } from '@/service/parceiro/pacientes-service'
 import { ESPECIE_DO_AVATAR } from '@/utils/parceiro/acesso-na-lista'
 
-const props = defineProps<{ tipo: 'paciente' | 'cliente'; paciente: Paciente | null }>()
+const props = defineProps<{
+  tipo: 'paciente' | 'cliente'
+  paciente: Paciente | null
+  /**
+   * O outro responsável já escolhido (a emergência avulsa, PJ-0S45CJ: o cliente da casa com o mesmo
+   * telefone do responsável novo). A gaveta abre direto no lado a lado.
+   */
+  outroClienteId?: string | null
+}>()
 const emit = defineEmits<{ mesclado: [] }>()
 const visible = defineModel<boolean>('visible', { default: false })
 
@@ -82,6 +90,9 @@ watch(visible, (aberta) => {
   outroCliente.value = null
   erro.value = ''
   listaAberta.value = false
+
+  if (props.tipo === 'cliente' && props.outroClienteId)
+    void escolherClientePorId(props.outroClienteId)
 })
 
 let espera: ReturnType<typeof setTimeout> | undefined
@@ -220,6 +231,25 @@ async function escolherCliente(item: ClienteDaLista) {
     if (escolhido.value?.id === item.id) outroCliente.value = lido
   } catch (err) {
     if (escolhido.value?.id === item.id) {
+      erro.value = lerErroDoCadastro(err, t('cadastro.erros.carregar')).mensagem
+    }
+  }
+}
+
+/** O outro responsável que veio escolhido: o nome chega com o cadastro dele. */
+async function escolherClientePorId(id: string) {
+  escolhido.value = { id, nome: '' }
+  outroCliente.value = null
+  erro.value = ''
+
+  try {
+    const lido = await obterCliente(id, parceiroQuery())
+    if (escolhido.value?.id !== id) return
+    escolhido.value = { id, nome: lido.nome }
+    outroCliente.value = lido
+  } catch (err) {
+    if (escolhido.value?.id === id) {
+      escolhido.value = null
       erro.value = lerErroDoCadastro(err, t('cadastro.erros.carregar')).mensagem
     }
   }

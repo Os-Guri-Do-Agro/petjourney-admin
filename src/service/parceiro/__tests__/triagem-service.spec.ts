@@ -278,3 +278,103 @@ describe('a cor da triagem', () => {
     ).toEqual({ cor: 'VERMELHO', versao: 1, queixa: 'convulsão' })
   })
 })
+
+describe('a emergência avulsa', () => {
+  const VAZIO = {
+    animal: 'NOVO' as const,
+    pacienteId: null,
+    especie: null,
+    especieOutra: '',
+    nome: '',
+    responsavel: '',
+    telefone: '',
+    queixa: '',
+    profissionalId: null,
+  }
+
+  it('vai por POST na clínica, com o corpo e a Idempotency-Key', async () => {
+    const { abrirEmergencia } = await loadService()
+    const fetchMock = responder(201, { statusCode: 201, data: { id: 'ag9' } })
+    await abrirEmergencia({ paciente: { especie: 'CACHORRO' } }, 'chave-1', { parceiroId: 'p1' })
+    expect(ultima(fetchMock)).toEqual({
+      metodo: 'POST',
+      caminho: '/parceiro/portal/clinica/triagem/emergencias?parceiroId=p1',
+      corpo: { paciente: { especie: 'CACHORRO' } },
+      chave: 'chave-1',
+    })
+  })
+
+  it('só a espécie e a queixa: o responsável fica de fora (não identificado)', async () => {
+    const { corpoDaEmergencia } = await loadService()
+    expect(
+      corpoDaEmergencia({ ...VAZIO, especie: 'CACHORRO', queixa: '  cão grande, atropelado ' }),
+    ).toEqual({ paciente: { especie: 'CACHORRO' }, queixa: 'cão grande, atropelado' })
+  })
+
+  it('o animal novo leva o nome, a outra espécie e o responsável que se souber', async () => {
+    const { corpoDaEmergencia } = await loadService()
+    expect(
+      corpoDaEmergencia({
+        ...VAZIO,
+        especie: 'OUTRO',
+        especieOutra: ' furão ',
+        nome: 'Pipoca',
+        telefone: '(67) 99999-0000',
+        profissionalId: 'pr2',
+      }),
+    ).toEqual({
+      paciente: { especie: 'OUTRO', nome: 'Pipoca', especieOutra: 'furão' },
+      cliente: { telefone: '(67) 99999-0000' },
+      profissionalId: 'pr2',
+    })
+  })
+
+  it('o paciente da casa vai só pelo id, sem responsável', async () => {
+    const { corpoDaEmergencia } = await loadService()
+    expect(
+      corpoDaEmergencia({
+        ...VAZIO,
+        animal: 'CADASTRADO',
+        pacienteId: 'pac1',
+        especie: 'GATO',
+        responsavel: 'Rita',
+      }),
+    ).toEqual({ pacienteId: 'pac1' })
+  })
+
+  it('o que falta: a espécie, a outra espécie, o paciente e quem atende depois do 422', async () => {
+    const { faltasDaEmergencia } = await loadService()
+    expect(faltasDaEmergencia(VAZIO)).toEqual(['ESPECIE'])
+    expect(faltasDaEmergencia({ ...VAZIO, especie: 'OUTRO' })).toEqual(['ESPECIE_OUTRA'])
+    expect(faltasDaEmergencia({ ...VAZIO, especie: 'GATO', responsavel: 'R' })).toEqual([
+      'RESPONSAVEL',
+    ])
+    expect(faltasDaEmergencia({ ...VAZIO, animal: 'CADASTRADO' })).toEqual(['PACIENTE'])
+    expect(faltasDaEmergencia({ ...VAZIO, especie: 'GATO' }, true)).toEqual(['PROFISSIONAL'])
+    expect(faltasDaEmergencia({ ...VAZIO, especie: 'GATO', queixa: 'x'.repeat(201) })).toEqual([
+      'QUEIXA',
+    ])
+  })
+
+  it('o 422 sem quem atende traz os candidatos', async () => {
+    const { abrirEmergencia, candidatosDoErro, lerErroDaTriagem } = await loadService()
+    responder(422, {
+      statusCode: 422,
+      message: 'Diga quem atende.',
+      codigo: 'TRIAGEM_SEM_PROFISSIONAL',
+      candidatos: [
+        { id: 'pr1', nome: 'Dra. Helena' },
+        { id: 'pr2', nome: 'Dr. Caio' },
+      ],
+    })
+    const err = await abrirEmergencia({ paciente: { especie: 'GATO' } }, 'k').catch(
+      (e: unknown) => e,
+    )
+    expect(lerErroDaTriagem(err, 'x').codigo).toBe('TRIAGEM_SEM_PROFISSIONAL')
+    expect(candidatosDoErro(err)).toEqual([
+      { id: 'pr1', nome: 'Dra. Helena' },
+      { id: 'pr2', nome: 'Dr. Caio' },
+    ])
+    expect(candidatosDoErro(new Error('rede'))).toEqual([])
+  })
+})
