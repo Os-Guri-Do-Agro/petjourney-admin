@@ -13338,7 +13338,8 @@
         "texto": "Nacrt postaje zapis. Sažetak stiže staratelju tek kada se objavi."
       },
       "abrirAgenda": "Otvori raspored"
-    }
+    },
+    "fichaCirurgica": "Hirurški karton"
   },
   "adesao": {
     "erro": "Terapije nisu mogle da se učitaju.",

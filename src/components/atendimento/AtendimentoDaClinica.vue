@@ -60,6 +60,7 @@ import ContaDaOrigemGaveta from '@/components/financeiro/ContaDaOrigemGaveta.vue
 import LaudosDoAtendimento from '@/components/documentos/LaudosDoAtendimento.vue'
 import { ABAS, type AbaDoAtendimento } from './rascunho-do-atendimento'
 import { useEdicaoDoAtendimento } from './useEdicaoDoAtendimento'
+import { TIPOS_COM_CIRURGIA } from '@/service/parceiro/cirurgia-service'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -90,6 +91,11 @@ const edicao = useEdicaoDoAtendimento(id, { parceiroQuery, podeEscrever })
 const { atendimento, rascunho, gravacao } = edicao
 
 const somenteLeitura = computed(() => !edicao.editando.value)
+
+/** Cirurgia e emergência têm a ficha cirúrgica, numa tela própria (PJ-NHSIRS). */
+const temFichaCirurgica = computed(() =>
+  (TIPOS_COM_CIRURGIA as readonly string[]).includes(atendimento.value?.tipo ?? ''),
+)
 
 /* ------------------------------------------------------------------------- as seções */
 
@@ -570,6 +576,16 @@ const aguardaSelo = computed(
         outlined
         data-botao-conta
         @click="contaAberta = true"
+      />
+      <Button
+        v-if="temFichaCirurgica"
+        :as="RouterLink"
+        :to="`/clinica/atendimento/${id}/cirurgia`"
+        icon="ph ph-first-aid-kit"
+        :label="t('atendimento.fichaCirurgica')"
+        severity="secondary"
+        outlined
+        data-botao-cirurgia
       />
       <template v-if="atendimento.status === 'FINALIZADO'">
         <Button

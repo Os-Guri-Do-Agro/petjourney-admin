@@ -13338,7 +13338,8 @@
         "texto": "The draft becomes a record. The summary reaches the owner only after it is released."
       },
       "abrirAgenda": "Open the schedule"
-    }
+    },
+    "fichaCirurgica": "Surgical record"
   },
   "adesao": {
     "erro": "Could not load the treatments.",
