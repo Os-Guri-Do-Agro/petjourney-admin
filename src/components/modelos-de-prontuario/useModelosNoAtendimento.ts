@@ -15,13 +15,18 @@
  * limites, casas demais) fica no campo com o motivo e não volta a ir até mudar; o resto da seção
  * grava. A faixa de referência e os obrigatórios vazios se calculam na tela, pela mesma regra do
  * servidor, sem esperar a leitura.
+ *
+ * A evolução (PJ-XE1763) não vem no `GET` do atendimento: o texto se lê aqui (`evolucao.texto`) e
+ * grava pelo mesmo complemento, na seção `EVOLUCAO` (`dados.texto`).
  */
 import { computed, getCurrentScope, onScopeDispose, reactive, ref, type Ref } from 'vue'
 
-import type { useEdicaoDoAtendimento } from '@/components/atendimento/useEdicaoDoAtendimento'
+import type {
+  SecaoDaGravacao,
+  useEdicaoDoAtendimento,
+} from '@/components/atendimento/useEdicaoDoAtendimento'
 import { ApiError } from '@/service/api'
 import type { ModeloDeProntuario } from '@/service/parceiro/modelos-de-prontuario-service'
-import type { SecaoDoAtendimento } from '@/service/parceiro/atendimentos-service'
 import {
   aplicarModelo,
   lerModelosDoAtendimento,
@@ -89,10 +94,10 @@ export function referenciaDe(
 /** A resposta que o servidor recusou (400 `ATENDIMENTO_INVALIDO`): o valor, o motivo e a frase. */
 export type Recusa = { valor: string; motivo: string; mensagem: string }
 
-/** As seções que gravam pelo autosave da edição; a evolução tem o dela. */
-const SECAO_DA_EDICAO: Partial<Record<SecaoComModelo, SecaoDoAtendimento>> = {
-  ANAMNESE: 'ANAMNESE',
-  EXAME_FISICO: 'EXAME_FISICO',
+/** A nota de evolução como o servidor guarda: sem espaço nas pontas; vazia é `null`. */
+export function textoDaEvolucao(texto: string | null | undefined) {
+  const limpo = (texto ?? '').trim()
+  return limpo ? limpo : null
 }
 
 type RespostaMandada = { campoId: string; valor: ValorDoCampo }
@@ -144,6 +149,7 @@ export function useModelosNoAtendimento(
         return
       }
       sincronizar(resposta)
+      sincronizarEvolucao(resposta)
       lido.value = resposta
       erroDaLeitura.value = null
     } catch (err) {
@@ -242,6 +248,41 @@ export function useModelosNoAtendimento(
     }
   }
 
+  /* ------------------------------------------------------------------- a evolução */
+
+  /** A nota de evolução na tela (o digitado, antes de o servidor aceitar). */
+  const evolucao = ref('')
+  /** O que o servidor tem; `undefined` antes da primeira leitura (nada vai antes de ler). */
+  let evolucaoEnviada: string | null | undefined
+
+  /** Só a leitura de `GET .../modelos` traz a evolução: o que a pessoa não gravou fica. */
+  function sincronizarEvolucao(novo: ModelosDoAtendimento) {
+    const emDia =
+      evolucaoEnviada === undefined || textoDaEvolucao(evolucao.value) === evolucaoEnviada
+    evolucaoEnviada = textoDaEvolucao(novo.evolucao.texto)
+    if (emDia) evolucao.value = novo.evolucao.texto ?? ''
+  }
+
+  function escreverEvolucao(texto: string) {
+    evolucao.value = texto
+    edicao.pedirGravacao('EVOLUCAO')
+  }
+
+  /** Outro atendimento na mesma tela ("Abrir a anterior"): nada do anterior fica. */
+  function esquecer() {
+    pedido++
+    lido.value = null
+    erroDaLeitura.value = null
+    evolucao.value = ''
+    evolucaoEnviada = undefined
+  }
+
+  function evolucaoPendente() {
+    if (evolucaoEnviada === undefined) return undefined
+    const agora = textoDaEvolucao(evolucao.value)
+    return agora === evolucaoEnviada ? undefined : agora
+  }
+
   /** O valor do campo na tela (o da leitura, se a tela ainda não tem). */
   function valorDe(campo: CampoAplicado): ValorDoCampo {
     return campo.id in respostas ? (respostas[campo.id] ?? null) : normalizar(campo.valor)
@@ -253,12 +294,11 @@ export function useModelosNoAtendimento(
     respostas[campoId] = normalizar(valor)
     const recusa = recusas[campoId]
     if (recusa && recusa.valor !== assinar(valor)) delete recusas[campoId]
-    const daEdicao = SECAO_DA_EDICAO[secao]
-    if (daEdicao) edicao.pedirGravacao(daEdicao)
+    edicao.pedirGravacao(secao)
   }
 
   /** O que a seção tem por gravar: os campos mudados, menos os recusados que não mudaram. */
-  function pendentes(secao: SecaoComModelo | SecaoDoAtendimento): RespostaMandada[] {
+  function pendentes(secao: SecaoDaGravacao): RespostaMandada[] {
     return Object.keys(respostas)
       .filter((campoId) => secaoDoCampo[campoId] === secao)
       .filter((campoId) => {
@@ -308,14 +348,21 @@ export function useModelosNoAtendimento(
   const tirarComplemento = edicao.complementar({
     pendente(secao) {
       const lista = pendentes(secao)
-      return lista.length ? { modelos: { respostas: lista } } : null
+      const texto = secao === 'EVOLUCAO' ? evolucaoPendente() : undefined
+      if (!lista.length && texto === undefined) return null
+      return {
+        ...(texto === undefined ? {} : { texto }),
+        ...(lista.length ? { modelos: { respostas: lista } } : {}),
+      }
     },
-    aceito(_secao, mandado, versao) {
+    aceito(secao, mandado, versao) {
       const lista = respostasDe(mandado)
-      if (!lista.length) return
+      const comTexto = secao === 'EVOLUCAO' && 'texto' in mandado
+      if (!lista.length && !comTexto) return
+      if (comTexto) evolucaoEnviada = (mandado.texto as string | null) ?? null
       for (const resposta of lista) enviadas[resposta.campoId] = assinar(resposta.valor)
       versaoAceita = Math.max(versaoAceita, versao)
-      agendarLeitura()
+      if (lista.length) agendarLeitura()
     },
     async recusado(_secao, erro, mandado) {
       const lista = respostasDe(mandado)
@@ -342,7 +389,7 @@ export function useModelosNoAtendimento(
       /* O 409 traz só os ids dos blocos: outro conjunto, relê para remontar. */
       const ids = (atual.modelos as { aplicacoes?: { id: string }[] } | undefined)?.aplicacoes
       if (!Array.isArray(ids)) return
-      if (secao !== 'ANAMNESE' && secao !== 'EXAME_FISICO') return
+      if (secao === 'DIAGNOSTICO' || secao === 'CONDUTA') return
       const daTela = daSecao(secao).map((aplicacao) => aplicacao.id)
       const doServidor = ids.map((item) => item.id)
       if (daTela.length !== doServidor.length || doServidor.some((x) => !daTela.includes(x))) {
@@ -366,7 +413,16 @@ export function useModelosNoAtendimento(
    * autosave grava (nada do que foi escrito some).
    */
   async function adotarTexto(secao: SecaoComModelo, antes: string | null, texto: string) {
-    if (secao === 'EVOLUCAO') return
+    if (secao === 'EVOLUCAO') {
+      /* A releitura traz a evolução com o texto do modelo; se a pessoa escreveu durante o pedido,
+         o que ela escreveu fica e o texto do modelo vai depois. */
+      await carregar()
+      const agora = evolucao.value
+      if (textoDaEvolucao(agora) !== textoDaEvolucao(antes) && !agora.includes(texto)) {
+        escreverEvolucao(juntarTexto(agora, texto))
+      }
+      return
+    }
     await edicao.reler()
     const servidor =
       secao === 'ANAMNESE'
@@ -386,7 +442,7 @@ export function useModelosNoAtendimento(
     if (!rascunho) return null
     if (secao === 'ANAMNESE') return rascunho.anamnese.historia
     if (secao === 'EXAME_FISICO') return rascunho.exame.observacao
-    return null
+    return evolucao.value
   }
 
   const aplicando = ref(false)
@@ -498,6 +554,9 @@ export function useModelosNoAtendimento(
     faltamParaFinalizar,
     valorDe,
     responder,
+    evolucao,
+    escreverEvolucao,
+    esquecer,
   }
 }
 

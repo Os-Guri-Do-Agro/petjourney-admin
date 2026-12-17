@@ -13,6 +13,8 @@
  * - **Complementos** (PJ-22G29Q): outro módulo soma chaves ao `dados` da seção (as respostas dos
  *   modelos aplicados, `dados.modelos`). Com o núcleo da seção em dia, o PATCH leva só o
  *   complemento (campo ausente fica no servidor).
+ * - **Evolução** (PJ-XE1763): a seção `EVOLUCAO` não tem núcleo no rascunho (não vem no `GET` do
+ *   atendimento); grava só pelo complemento (`dados.texto` e `dados.modelos`), na mesma fila.
  */
 import { computed, onBeforeUnmount, reactive, ref, watch, type Ref } from 'vue'
 
@@ -48,26 +50,29 @@ export type SituacaoDaGravacao = 'salvo' | 'pendente' | 'salvando' | 'falhou'
 /** Por que a aba perdeu a edição no meio: o rascunho dela ficou guardado na sessão. */
 export type PerdaDaEdicao = 'OUTRO_DISPOSITIVO' | 'ASSUMIDA' | null
 
+/** As seções que gravam pelo PATCH: as do rascunho e a evolução, que só tem complemento. */
+export type SecaoDaGravacao = SecaoDoAtendimento | 'EVOLUCAO'
+
 /**
  * O que outro módulo soma ao PATCH de uma seção (as respostas dos modelos aplicados): chaves de
  * `dados` além do núcleo, gravadas na mesma fila, com a mesma versão e o mesmo lock.
  */
 export interface ComplementoDaGravacao {
   /** As chaves de `dados` que a seção ainda tem por gravar, ou `null`. */
-  pendente(secao: SecaoDoAtendimento): Record<string, unknown> | null
+  pendente(secao: SecaoDaGravacao): Record<string, unknown> | null
   /** O servidor aceitou o que foi mandado; `versao` é a da resposta. */
-  aceito(secao: SecaoDoAtendimento, mandado: Record<string, unknown>, versao: number): void
+  aceito(secao: SecaoDaGravacao, mandado: Record<string, unknown>, versao: number): void
   /**
    * O servidor recusou o PATCH que levava o complemento. `true`: o complemento resolveu (tirou o
    * que foi recusado) e a seção tenta de novo; `false`: o erro segue como sempre.
    */
   recusado?(
-    secao: SecaoDoAtendimento,
+    secao: SecaoDaGravacao,
     erro: ApiError,
     mandado: Record<string, unknown>,
   ): Promise<boolean> | boolean
   /** O 409 `ATENDIMENTO_ALTERADO` trouxe o estado atual da seção. */
-  alterado?(secao: SecaoDoAtendimento, atual: Record<string, unknown>): void
+  alterado?(secao: SecaoDaGravacao, atual: Record<string, unknown>): void
 }
 
 const CHAVE_DO_GUARDADO = (id: string) => `pj.prontuario.guardado.${id}`
@@ -124,7 +129,7 @@ export function useEdicaoDoAtendimento(
     situacao: 'salvo' as SituacaoDaGravacao,
     ultimaEm: null as Date | null,
     erro: null as unknown,
-    secaoComErro: null as SecaoDoAtendimento | null,
+    secaoComErro: null as SecaoDaGravacao | null,
   })
 
   /** Esta aba tem o lock de um rascunho e pode gravar. */
@@ -271,6 +276,7 @@ export function useEdicaoDoAtendimento(
         rascunho.value = guardado.rascunho
         esquecerGuardado(id.value)
         for (const secao of SECOES) agendar(secao, true)
+        agendar('EVOLUCAO', true)
       }
     } finally {
       assumindo.value = false
@@ -315,12 +321,12 @@ export function useEdicaoDoAtendimento(
   }
 
   /** O que os complementos têm por gravar na seção, juntos. */
-  function pendenteDosComplementos(secao: SecaoDoAtendimento): Record<string, unknown> | null {
+  function pendenteDosComplementos(secao: SecaoDaGravacao): Record<string, unknown> | null {
     const partes = [...complementos].flatMap((c) => c.pendente(secao) ?? [])
     return partes.length ? Object.assign({}, ...partes) : null
   }
 
-  const sujas = new Set<SecaoDoAtendimento>()
+  const sujas = new Set<SecaoDaGravacao>()
   let espera: ReturnType<typeof setTimeout> | null = null
   let emVoo: Promise<void> | null = null
 
@@ -330,15 +336,14 @@ export function useEdicaoDoAtendimento(
     espera = null
   }
 
-  function agendar(secao: SecaoDoAtendimento, forcar = false) {
+  /** O núcleo da seção é o que o servidor já tem (a evolução não tem núcleo no rascunho). */
+  function nucleoEmDia(atual: RascunhoNaTela, secao: SecaoDaGravacao) {
+    return secao === 'EVOLUCAO' || assinaturaDaSecao(atual, secao) === enviado[secao]
+  }
+
+  function agendar(secao: SecaoDaGravacao, forcar = false) {
     if (!editando.value || !rascunho.value) return
-    if (
-      !forcar &&
-      assinaturaDaSecao(rascunho.value, secao) === enviado[secao] &&
-      !pendenteDosComplementos(secao)
-    ) {
-      return
-    }
+    if (!forcar && nucleoEmDia(rascunho.value, secao) && !pendenteDosComplementos(secao)) return
     sujas.add(secao)
     gravacao.situacao = 'pendente'
     if (espera) clearTimeout(espera)
@@ -371,15 +376,15 @@ export function useEdicaoDoAtendimento(
     let recusadoSeguido = 0
 
     while (sujas.size && rascunho.value && editando.value) {
-      const secao = sujas.values().next().value as SecaoDoAtendimento
+      const secao = sujas.values().next().value as SecaoDaGravacao
       sujas.delete(secao)
-      const nucleo = dadosDaSecao(rascunho.value, secao)
+      const nucleo = secao === 'EVOLUCAO' ? null : dadosDaSecao(rascunho.value, secao)
       const assinatura = JSON.stringify(nucleo)
       const extra = pendenteDosComplementos(secao)
-      const nucleoEmDia = assinatura === enviado[secao]
-      if (nucleoEmDia && !extra) continue
+      const emDia = secao === 'EVOLUCAO' || assinatura === enviado[secao]
+      if (emDia && !extra) continue
       /* Com o núcleo em dia, só o complemento: o campo ausente fica como está no servidor. */
-      const dados = nucleoEmDia ? { ...extra } : { ...nucleo, ...extra }
+      const dados = emDia ? { ...extra } : { ...nucleo, ...extra }
 
       try {
         const resposta = await gravarSecao(
@@ -389,7 +394,7 @@ export function useEdicaoDoAtendimento(
         )
         versao.value = resposta.versao
         edicao.lock = resposta.lock
-        enviado[secao] = assinatura
+        if (secao !== 'EVOLUCAO') enviado[secao] = assinatura
         if (extra) for (const c of complementos) c.aceito(secao, extra, resposta.versao)
         alteradoSeguido = 0
         if (gravacao.secaoComErro === secao) {
@@ -578,7 +583,7 @@ export function useEdicaoDoAtendimento(
     versaoDoAto,
     adotar,
     complementar,
-    pedirGravacao: (secao: SecaoDoAtendimento) => agendar(secao),
+    pedirGravacao: (secao: SecaoDaGravacao) => agendar(secao),
     temGuardado: () => Boolean(lerGuardado(id.value)),
     descartarGuardado: () => esquecerGuardado(id.value),
   }

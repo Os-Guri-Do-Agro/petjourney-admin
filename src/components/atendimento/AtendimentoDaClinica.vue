@@ -49,6 +49,7 @@ import AnularAtendimentoGaveta from './AnularAtendimentoGaveta.vue'
 import AnularAtoGaveta from './AnularAtoGaveta.vue'
 import AtoGaveta from './AtoGaveta.vue'
 import CondutaDoAtendimento from './CondutaDoAtendimento.vue'
+import EvolucaoDoAtendimento from './EvolucaoDoAtendimento.vue'
 import DiagnosticoDoAtendimento from './DiagnosticoDoAtendimento.vue'
 import ExameDoAtendimento from './ExameDoAtendimento.vue'
 import AtendimentoFinalizadoDialogo from './AtendimentoFinalizadoDialogo.vue'
@@ -73,7 +74,7 @@ import { useEdicaoDoAtendimento } from './useEdicaoDoAtendimento'
 import { TIPOS_COM_CIRURGIA } from '@/service/parceiro/cirurgia-service'
 import { intlDe } from '@/utils/format/parede'
 
-const { t, locale } = useI18n()
+const { t, te, locale } = useI18n()
 const fusoDaClinica = useFusoDaClinica()
 const route = useRoute()
 const router = useRouter()
@@ -154,6 +155,15 @@ const paciente = computed(() => {
 })
 
 const titulo = computed(() => paciente.value?.nome ?? '')
+
+/** As partes que cada autor escreveu, no Registro (PJ-XE1763: a evolução entra na autoria). */
+function secoesDoAutor(secoes: readonly string[]) {
+  return secoes
+    .map((valor) => `atendimento.registro.secaoDoAutor.${valor}`)
+    .filter((chave) => te(chave))
+    .map((chave) => t(chave))
+    .join(', ')
+}
 
 const resumo = computed(() => {
   const a = atendimento.value
@@ -490,7 +500,7 @@ const modelos = useModelosNoAtendimento(id, { parceiroQuery, edicao })
 
 /* "Abrir a anterior" troca o atendimento na mesma tela: os blocos são os do novo. */
 watch(id, (novo) => {
-  modelos.lido.value = null
+  modelos.esquecer()
   if (novo) void modelos.carregar()
 })
 
@@ -750,6 +760,7 @@ const aguardaSelo = computed(
           option-value="valor"
           :allow-empty="false"
           :aria-label="t('atendimento.secoes')"
+          data-tour="prontuario-secoes"
           @update:model-value="irPara"
         >
           <template #option="{ option }">
@@ -898,6 +909,41 @@ const aguardaSelo = computed(
         :somente-leitura="somenteLeitura"
         :falta-diagnostico="faltaNa('DIAGNOSTICO')"
       />
+      <!-- A nota de evolução (PJ-XE1763): o texto e os modelos de evolução se leem com os modelos. -->
+      <EvolucaoDoAtendimento
+        v-else-if="secao === 'EVOLUCAO'"
+        :texto="modelos.evolucao.value"
+        :somente-leitura="somenteLeitura"
+        :sem-leitura="!modelos.lido.value"
+        :erro-da-leitura="!!modelos.erroDaLeitura.value"
+        @update:texto="modelos.escreverEvolucao"
+        @tentar="modelos.carregar"
+      >
+        <template v-if="podeAplicarModelo" #acoes>
+          <Button
+            type="button"
+            size="small"
+            severity="secondary"
+            outlined
+            icon="ph ph-note-pencil"
+            :label="t('modelosNoAtendimento.botao')"
+            data-abrir-modelos
+            @click="abrirModelos('EVOLUCAO')"
+          />
+        </template>
+        <ModelosAplicados
+          secao="EVOLUCAO"
+          :aplicacoes="modelos.porSecao.value.EVOLUCAO"
+          :somente-leitura="somenteLeitura"
+          :removendo="modelos.removendo.value"
+          :valor-de="modelos.valorDe"
+          :recusas="modelos.recusas"
+          :faltando="modelos.faltando.value"
+          :destacar-faltas="faltaNa('MODELO_CAMPO_OBRIGATORIO')"
+          @remover="removerModelo"
+          @responder="modelos.responder"
+        />
+      </EvolucaoDoAtendimento>
       <!-- Os exames pedidos e o resultado de cada um (PJ-P5V8I0). -->
       <ExamesDoAtendimento
         v-else-if="secao === 'EXAMES'"
@@ -992,6 +1038,7 @@ const aguardaSelo = computed(
                   {{
                     [
                       t(`atendimento.registro.papel.${autor.papel}`),
+                      secoesDoAutor(autor.secoes),
                       autor.conselho === 'CRMV' && autor.registro
                         ? `CRMV ${autor.registro}${autor.uf ? `-${autor.uf}` : ''}`
                         : '',

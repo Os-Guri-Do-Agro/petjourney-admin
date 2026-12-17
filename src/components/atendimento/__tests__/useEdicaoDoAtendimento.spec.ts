@@ -152,6 +152,25 @@ describe('useEdicaoDoAtendimento: complementos (respostas dos modelos)', () => {
     tela.unmount()
   })
 
+  it('a evolução grava só pelo complemento, na seção EVOLUCAO', async () => {
+    const tela = montar(ref('at-1'))
+    await flushPromises()
+    const edicao = edicaoMontada!
+    const complemento = complementoCom(() => ({ texto: 'Melhorou.' }))
+    edicao.complementar(complemento)
+
+    edicao.pedirGravacao('EVOLUCAO')
+    expect(await edicao.esperarGravar()).toBe(true)
+
+    expect(servico.gravarSecao).toHaveBeenCalledWith(
+      'at-1',
+      expect.objectContaining({ secao: 'EVOLUCAO', dados: { texto: 'Melhorou.' } }),
+      undefined,
+    )
+    expect(complemento.aceito).toHaveBeenCalledWith('EVOLUCAO', { texto: 'Melhorou.' }, 2)
+    tela.unmount()
+  })
+
   it('a resposta recusada sai pelo complemento e a seção grava de novo sem ela', async () => {
     const tela = montar(ref('at-1'))
     await flushPromises()

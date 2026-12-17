@@ -12747,7 +12747,8 @@
       "DIAGNOSTICO": "Diagnóstico",
       "CONDUTA": "Conduta",
       "RECEITA": "Receita e documentos",
-      "EXAMES": "Exames"
+      "EXAMES": "Exames",
+      "EVOLUCAO": "Evolução"
     },
     "lista": {
       "todos": "Todos",
@@ -13203,7 +13204,16 @@
       },
       "adendoInterno": "Adendo interno",
       "adendoParaOResponsavel": "Adendo para o responsável",
-      "maisAdendos": "E mais {n} adendos."
+      "maisAdendos": "E mais {n} adendos.",
+      "secaoDoAutor": {
+        "ANAMNESE": "Anamnese",
+        "EXAME_FISICO": "Exame físico",
+        "DIAGNOSTICO": "Diagnóstico",
+        "CONDUTA": "Conduta",
+        "PRESCRICAO": "Prescrição",
+        "EVOLUCAO": "Evolução",
+        "ODONTOGRAMA": "Odontograma"
+      }
     },
     "senha": {
       "rotulo": "Sua senha",
@@ -23670,6 +23680,14 @@
     "falta": {
       "geral": "As perguntas obrigatórias dos modelos aplicados.",
       "quais": "A pergunta obrigatória do modelo: {perguntas}. | As perguntas obrigatórias dos modelos: {perguntas}."
+    },
+    "evolucao": {
+      "descricao": "Como o paciente evoluiu desde a última consulta. Muito usada no retorno.",
+      "nota": "Nota de evolução",
+      "notaDica": "O que mudou, o que se manteve e o que vem a seguir.",
+      "rotulo": "Texto da evolução",
+      "contador": "{usados} de {limite} caracteres",
+      "naoLeu": "A evolução não abriu, por isso a caixa está travada."
     }
   },
   "importacaoHistorico": {

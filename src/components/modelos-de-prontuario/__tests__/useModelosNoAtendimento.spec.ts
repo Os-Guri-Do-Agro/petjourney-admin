@@ -431,3 +431,85 @@ describe('useModelosNoAtendimento: responder', () => {
     ).toBeNull()
   })
 })
+
+describe('useModelosNoAtendimento: a evolução', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    servico.lerModelosDoAtendimento.mockResolvedValue({
+      atendimentoId: 'at-1',
+      status: 'RASCUNHO',
+      versao: 5,
+      evolucao: { texto: 'Melhorou do vômito.' },
+      aplicacoes: [],
+      faltamParaFinalizar: [],
+    } as never)
+  })
+  afterEach(() => {
+    vi.clearAllMocks()
+    vi.useRealTimers()
+  })
+
+  it('o texto vem da leitura dos modelos e grava na seção EVOLUCAO só quando muda', async () => {
+    const { modelos, edicao } = montar()
+    const [complemento] = edicao.complementos
+    expect(complemento!.pendente('EVOLUCAO')).toBeNull()
+
+    await modelos.carregar()
+    expect(modelos.evolucao.value).toBe('Melhorou do vômito.')
+    expect(complemento!.pendente('EVOLUCAO')).toBeNull()
+
+    modelos.escreverEvolucao('Melhorou do vômito. Come bem.  ')
+    expect(edicao.pedirGravacao).toHaveBeenCalledWith('EVOLUCAO')
+    expect(complemento!.pendente('EVOLUCAO')).toEqual({ texto: 'Melhorou do vômito. Come bem.' })
+    expect(complemento!.pendente('ANAMNESE')).toBeNull()
+
+    complemento!.aceito('EVOLUCAO', { texto: 'Melhorou do vômito. Come bem.' }, 6)
+    expect(complemento!.pendente('EVOLUCAO')).toBeNull()
+  })
+
+  it('apagar a nota manda null', async () => {
+    const { modelos, edicao } = montar()
+    await modelos.carregar()
+    modelos.escreverEvolucao('   ')
+    expect(edicao.complementos[0]!.pendente('EVOLUCAO')).toEqual({ texto: null })
+  })
+
+  it('o modelo de evolução aplicado: a releitura traz o texto dele para a tela', async () => {
+    servico.aplicarModelo.mockResolvedValue({
+      id: 'at-1',
+      versao: 6,
+      semMudanca: false,
+      lock: null,
+      aplicacao: { ...aplicacao('ap-ev'), secao: 'EVOLUCAO', textoAnexado: 'S: ... O: ...' },
+      textoAnexadoEm: 'texto',
+    } as never)
+    const { modelos, edicao } = montar()
+    await modelos.carregar()
+    servico.lerModelosDoAtendimento.mockResolvedValue({
+      atendimentoId: 'at-1',
+      status: 'RASCUNHO',
+      versao: 6,
+      evolucao: { texto: 'Melhorou do vômito.\n\nS: ... O: ...' },
+      aplicacoes: [{ ...aplicacao('ap-ev'), secao: 'EVOLUCAO' }],
+      faltamParaFinalizar: [],
+    } as never)
+
+    await modelos.aplicar({ id: 'mod-ev', versao: 1, secao: 'EVOLUCAO' })
+
+    expect(modelos.evolucao.value).toBe('Melhorou do vômito.\n\nS: ... O: ...')
+    expect(edicao.complementos[0]!.pendente('EVOLUCAO')).toBeNull()
+    expect(modelos.porSecao.value.EVOLUCAO.map((a) => a.id)).toEqual(['ap-ev'])
+  })
+
+  it('outro atendimento na mesma tela: a nota do anterior sai e nada vai antes da leitura nova', async () => {
+    const { modelos, edicao } = montar()
+    await modelos.carregar()
+    modelos.escreverEvolucao('Texto do atendimento anterior.')
+
+    modelos.esquecer()
+
+    expect(modelos.lido.value).toBeNull()
+    expect(modelos.evolucao.value).toBe('')
+    expect(edicao.complementos[0]!.pendente('EVOLUCAO')).toBeNull()
+  })
+})

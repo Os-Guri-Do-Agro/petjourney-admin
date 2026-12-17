@@ -12747,7 +12747,8 @@
       "DIAGNOSTICO": "Dijagnoza",
       "CONDUTA": "Terapija i plan",
       "RECEITA": "Recept i dokumenti",
-      "EXAMES": "Analize"
+      "EXAMES": "Analize",
+      "EVOLUCAO": "Evolucija"
     },
     "lista": {
       "todos": "Svi",
@@ -13203,7 +13204,16 @@
       },
       "adendoInterno": "Interni dodatak",
       "adendoParaOResponsavel": "Dodatak za vlasnika",
-      "maisAdendos": "I još {n} dodataka."
+      "maisAdendos": "I još {n} dodataka.",
+      "secaoDoAutor": {
+        "ANAMNESE": "Anamneza",
+        "EXAME_FISICO": "Klinički pregled",
+        "DIAGNOSTICO": "Dijagnoza",
+        "CONDUTA": "Terapija i plan",
+        "PRESCRICAO": "Recept",
+        "EVOLUCAO": "Evolucija",
+        "ODONTOGRAMA": "Odontogram"
+      }
     },
     "senha": {
       "rotulo": "Vaša lozinka",
@@ -23670,6 +23680,14 @@
     "falta": {
       "geral": "Obavezna pitanja primenjenih šablona.",
       "quais": "Obavezno pitanje šablona: {perguntas}. | Obavezna pitanja šablona: {perguntas}. | Obavezna pitanja šablona: {perguntas}."
+    },
+    "evolucao": {
+      "descricao": "Kako je pacijent napredovao od poslednjeg pregleda. Često se koristi na kontroli.",
+      "nota": "Beleška o toku",
+      "notaDica": "Šta se promenilo, šta je ostalo isto i šta sledi.",
+      "rotulo": "Tekst beleške",
+      "contador": "{usados} od {limite} znakova",
+      "naoLeu": "Evolucija se nije učitala, pa je polje zaključano."
     }
   },
   "importacaoHistorico": {

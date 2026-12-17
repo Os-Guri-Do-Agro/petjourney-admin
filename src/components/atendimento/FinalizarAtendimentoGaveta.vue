@@ -65,7 +65,7 @@ const props = defineProps<{
   /** Grava o que está pendente antes de finalizar; `false` quando não deu. */
   esperarGravar: () => Promise<boolean>
   /** As perguntas obrigatórias dos modelos ainda vazias, com a parte e o modelo. */
-  faltasDosModelos?: { rotulo: string; secao: AbaDoAtendimento | 'EVOLUCAO'; modeloNome: string }[]
+  faltasDosModelos?: { rotulo: string; secao: AbaDoAtendimento; modeloNome: string }[]
 }>()
 const aberta = defineModel<boolean>('visible', { default: false })
 const emit = defineEmits<{
@@ -209,11 +209,8 @@ const fraseDosModelos = computed(() => {
   return t('modelosNoAtendimento.falta.quais', { perguntas }, lista.length)
 })
 
-/** A parte da primeira pergunta que falta (a evolução ainda não é aba: fica sem atalho). */
-const secaoDosModelos = computed(() => {
-  const secao = props.faltasDosModelos?.[0]?.secao
-  return secao && secao !== 'EVOLUCAO' ? secao : null
-})
+/** A parte da primeira pergunta que falta. */
+const secaoDosModelos = computed(() => props.faltasDosModelos?.[0]?.secao ?? null)
 
 function fraseDaFalta(codigo: string) {
   if (codigo === 'MODELO_CAMPO_OBRIGATORIO') return fraseDosModelos.value

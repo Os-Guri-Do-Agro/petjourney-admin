@@ -12747,7 +12747,8 @@
       "DIAGNOSTICO": "Diagnosis",
       "CONDUTA": "Plan",
       "RECEITA": "Prescription and documents",
-      "EXAMES": "Tests"
+      "EXAMES": "Tests",
+      "EVOLUCAO": "Progress note"
     },
     "lista": {
       "todos": "All",
@@ -13203,7 +13204,16 @@
       },
       "adendoInterno": "Internal addendum",
       "adendoParaOResponsavel": "Addendum for the owner",
-      "maisAdendos": "And {n} more addenda."
+      "maisAdendos": "And {n} more addenda.",
+      "secaoDoAutor": {
+        "ANAMNESE": "History",
+        "EXAME_FISICO": "Physical exam",
+        "DIAGNOSTICO": "Diagnosis",
+        "CONDUTA": "Plan",
+        "PRESCRICAO": "Prescription",
+        "EVOLUCAO": "Progress note",
+        "ODONTOGRAMA": "Dental chart"
+      }
     },
     "senha": {
       "rotulo": "Your password",
@@ -23670,6 +23680,14 @@
     "falta": {
       "geral": "The required questions of the applied templates.",
       "quais": "The required template question: {perguntas}. | The required template questions: {perguntas}."
+    },
+    "evolucao": {
+      "descricao": "How the patient has progressed since the last visit. Often used at follow-ups.",
+      "nota": "Progress note",
+      "notaDica": "What changed, what stayed the same and what comes next.",
+      "rotulo": "Progress text",
+      "contador": "{usados} of {limite} characters",
+      "naoLeu": "The progress note did not load, so the box is locked."
     }
   },
   "importacaoHistorico": {
