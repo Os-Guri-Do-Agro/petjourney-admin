@@ -22821,5 +22821,154 @@
         }
       }
     }
+  },
+  "kits": {
+    "titulo": {
+      "CLINICA": "Kompleti klinike",
+      "PESSOAL": "Moji kompleti"
+    },
+    "menu": {
+      "daClinica": "Kompleti klinike",
+      "meus": "Moji kompleti"
+    },
+    "resumo": {
+      "CLINICA": "Uobičajeni recept za svaki slučaj, složen jednom i primenjen na pregledu za nekoliko sekundi. Važi za ceo tim.",
+      "PESSOAL": "Vaši kompleti za recepte: samo vi ih vidite i primenjujete na pregledu."
+    },
+    "todasAsEspecies": "Sve vrste",
+    "listaDeEspecies": "{primeiras} i {ultima}",
+    "ponto": {
+      "INICIO": "Početak raspona",
+      "MEIO": "Sredina raspona",
+      "FIM": "Kraj raspona"
+    },
+    "tipo": {
+      "MEDICAMENTO": "Lek",
+      "EXAME": "Analiza",
+      "ORIENTACAO": "Uputstvo"
+    },
+    "vazio": {
+      "CLINICA": "Klinika još nema komplete",
+      "PESSOAL": "Još nemate komplete"
+    },
+    "vazioTexto": "Komplet okuplja lekove, analize i uputstvo za čest slučaj. Na pregledu se doza računa iz težine svakog pacijenta.",
+    "guia": {
+      "titulo": "Kako funkcioniše",
+      "monte": {
+        "titulo": "Složite komplet",
+        "texto": "Na primer, akutni gastroenteritis: lekovi sa putem primene, na koliko sati i koliko dana, analize i uputstvo vlasniku."
+      },
+      "aplique": {
+        "titulo": "Primenite ga na pregledu",
+        "texto": "Veterinar bira komplet i proverava pregled pre primene. Lekovi postaju recept, a analize nalog za analize."
+      },
+      "dose": {
+        "titulo": "Svaki pacijent ima svoju dozu",
+        "texto": "Komplet ne čuva dozu, samo tačku u rasponu iz priručnika. Doza se računa iz vrste i težine pacijenta."
+      }
+    },
+    "lista": {
+      "emUso": "U upotrebi",
+      "arquivados": "Arhivirani",
+      "filtro": "Prikaži komplete",
+      "erro": "Kompleti nisu mogli da se učitaju.",
+      "novo": "Novi komplet",
+      "noLimite": "Kompleti u upotrebi su dostigli ograničenje: arhivirajte jedan da biste napravili drugi.",
+      "limite": "U upotrebi: {ativos} od {maximo}",
+      "remedios": "{n} lek | {n} leka | {n} lekova",
+      "exames": "{n} analiza | {n} analize | {n} analiza",
+      "orientacoes": "{n} uputstvo | {n} uputstva | {n} uputstava",
+      "criado": "Komplet napravljen: {nome}.",
+      "salvo": "Komplet sačuvan: {nome}.",
+      "duplicado": "Kopija napravljena: {nome}.",
+      "copiadoPara": {
+        "CLINICA": "Kopirano u komplete klinike: {nome}.",
+        "PESSOAL": "Kopirano u vaše komplete: {nome}."
+      },
+      "arquivado": "Komplet arhiviran: {nome}.",
+      "desarquivado": "Komplet je vraćen, na kraj liste: {nome}.",
+      "ordemSalva": "{nome} je na poziciji {posicao}.",
+      "duplicar": "Dupliraj",
+      "copiarPara": {
+        "CLINICA": "Kopiraj u kliniku",
+        "PESSOAL": "Kopiraj u moje"
+      },
+      "arquivar": "Arhiviraj",
+      "desarquivar": "Vrati iz arhive",
+      "semArquivados": "Nema arhiviranih kompleta.",
+      "verEmUso": "Prikaži one u upotrebi",
+      "dicaDaOrdem": "Prevucite red da promenite redosled: to je redosled izbora na pregledu.",
+      "subir": "Pomeri {nome} gore",
+      "descer": "Pomeri {nome} dole",
+      "editar": "Izmeni",
+      "editarDe": "Izmeni {nome}",
+      "maisAcoes": "Još radnji za {nome}"
+    },
+    "gaveta": {
+      "novo": "Novi komplet",
+      "editar": "Izmena kompleta",
+      "criar": "Napravi komplet",
+      "erroAoLer": "Komplet nije mogao da se otvori.",
+      "oKit": "Komplet",
+      "nome": "Naziv",
+      "nomeExemplo": "Akutni gastroenteritis kod psa",
+      "nomeObrigatorio": "Unesite naziv do {max} znakova.",
+      "especies": "Vrste",
+      "especiesDica": "Bez izabrane vrste, komplet važi za sve. Sa vrstama, pojavljuje se samo na njihovim pregledima.",
+      "indicacao": "Indikacija",
+      "indicacaoExemplo": "Kada koristiti ovaj komplet",
+      "indicacaoDica": "Samo za tim: nikad ne ide vlasniku.",
+      "osItens": "Stavke",
+      "contagem": "{itens} od {maxItens} stavki · {remedios} od {maxRemedios} lekova",
+      "itensDica": "Redom kojim idu u recept. Lek nema dozu: ona se računa iz težine pacijenta na pregledu.",
+      "itensNoMaximo": "Komplet je dostigao {max} stavki.",
+      "remediosNoMaximo": "Komplet je dostigao {max} lekova.",
+      "relido": "Panel sada prikazuje trenutnu verziju: proverite je i sačuvajte ponovo."
+    },
+    "item": {
+      "semNome": "Bez naziva u katalogu",
+      "examesErro": "Analize nisu mogle da se učitaju.",
+      "subir": "Pomeri stavku {numero} gore",
+      "descer": "Pomeri stavku {numero} dole",
+      "tirar": "Ukloni stavku {numero}",
+      "remedio": "Lek",
+      "buscarRemedio": "Pretražite priručnik po nazivu ili aktivnoj supstanci",
+      "trocar": "Promeni",
+      "saiuDoCatalogo": "Izašao iz kataloga",
+      "saiuDica": "Na pregledu će ovaj lek biti nedostupan: promenite ga ili ga uklonite iz kompleta.",
+      "via": "Put primene",
+      "escolherVia": "Izaberite put primene",
+      "frequencia": "Na koliko sati",
+      "duracao": "Koliko dana",
+      "continuo": "Stalna upotreba",
+      "reavaliar": "Ponovna procena za",
+      "ponto": "Tačka u rasponu iz priručnika",
+      "pontoDica": "Komplet ne čuva dozu. Na pregledu se računa iz ove tačke raspona za vrstu pacijenta, sa njegovom težinom.",
+      "instrucoes": "Uputstva",
+      "instrucoesExemplo": "Davati uz hranu",
+      "instrucoesVao": "Ide vlasniku u receptu.",
+      "exame": "Analiza",
+      "escolherExame": "Izaberite analizu",
+      "exameDica": "Analize iz kompleta postaju nalog za analize na pregledu.",
+      "orientacao": "Uputstvo",
+      "orientacaoExemplo": "Nuditi svežu vodu po volji i laganu hranu u malim porcijama.",
+      "orientacaoVai": "Ide vlasniku u uputstvima sa pregleda.",
+      "adicionar": {
+        "MEDICAMENTO": "Dodaj lek",
+        "EXAME": "Dodaj analizu",
+        "ORIENTACAO": "Dodaj uputstvo"
+      },
+      "falta": {
+        "remedio": "Izaberite lek iz priručnika.",
+        "remedioRepetido": "Ovaj lek je već u kompletu.",
+        "via": "Izaberite put primene.",
+        "frequencia": "Izaberite na koliko sati.",
+        "duracao": "Unesite od 1 do {max} dana, ili označite stalnu upotrebu.",
+        "reavaliar": "Ponovna procena ide od {min} do {max} dana.",
+        "exame": "Izaberite analizu.",
+        "exameRepetido": "Ova analiza je već u kompletu.",
+        "orientacao": "Napišite uputstvo."
+      }
+    }
   }
 }

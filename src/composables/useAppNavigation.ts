@@ -270,6 +270,9 @@ const CLINICAL_BLOCKS: readonly BlocoDeModulo[] = [
       /* Os modelos de plano de acompanhamento (PJ-VQD00P): os da clínica e os seus. */
       { key: 'planoCronico.menu.modelos', to: '/clinica/planos-modelo', icon: 'ph ph-path' },
       { key: 'planoCronico.menu.meus', to: '/clinica/meus-planos-modelo', icon: 'ph ph-path' },
+      /* Os kits de prescrição (PJ-4F5HPF): os da clínica e os seus. */
+      { key: 'kits.menu.daClinica', to: '/clinica/kits', icon: 'ph ph-first-aid-kit' },
+      { key: 'kits.menu.meus', to: '/clinica/meus-kits', icon: 'ph ph-first-aid-kit' },
     ],
   },
 ]

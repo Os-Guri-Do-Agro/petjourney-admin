@@ -156,6 +156,17 @@ export const ROTAS_DOS_MODULOS: readonly RotaDeModulo[] = [
     permissao: 'prontuario.ler',
     integrada: true,
   },
+  /*
+   * Os kits de prescrição (PJ-4F5HPF): os da clínica para quem gere o catálogo (o dono e o gestor),
+   * os seus para o veterinário que escreve prontuário. A recepção não abre nenhum dos dois.
+   */
+  { prefixo: '/clinica/kits', modulo: 'CLINICA', permissao: 'catalogo.gerir', integrada: true },
+  {
+    prefixo: '/clinica/meus-kits',
+    modulo: 'CLINICA',
+    permissao: 'prontuario.escrever',
+    integrada: true,
+  },
   /* A lista de chamada e as aplicadas pela API (E4-04, PJ-VQVQ0C). */
   { prefixo: '/clinica/vacinas', modulo: 'CLINICA', permissao: 'agenda.ler', integrada: true },
   /* Os tratamentos em casa pela API (E4-05b, PJ-LU09N7). */

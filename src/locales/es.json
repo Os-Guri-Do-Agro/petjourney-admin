@@ -22821,5 +22821,154 @@
         }
       }
     }
+  },
+  "kits": {
+    "titulo": {
+      "CLINICA": "Kits de la clínica",
+      "PESSOAL": "Mis kits"
+    },
+    "menu": {
+      "daClinica": "Kits de la clínica",
+      "meus": "Mis kits"
+    },
+    "resumo": {
+      "CLINICA": "La receta de siempre de cada caso, armada una vez y aplicada en la consulta en segundos. Vale para todo el equipo.",
+      "PESSOAL": "Tus kits de prescripción: solo tú los ves y los aplicas en la consulta."
+    },
+    "todasAsEspecies": "Todas las especies",
+    "listaDeEspecies": "{primeiras} y {ultima}",
+    "ponto": {
+      "INICIO": "Inicio del rango",
+      "MEIO": "Mitad del rango",
+      "FIM": "Final del rango"
+    },
+    "tipo": {
+      "MEDICAMENTO": "Medicamento",
+      "EXAME": "Examen",
+      "ORIENTACAO": "Indicación"
+    },
+    "vazio": {
+      "CLINICA": "Todavía no hay kits de la clínica",
+      "PESSOAL": "Todavía no tienes kits"
+    },
+    "vazioTexto": "Un kit reúne los medicamentos, los exámenes y la indicación de un caso común. En la consulta, la dosis sale del peso de cada paciente.",
+    "guia": {
+      "titulo": "Cómo funciona",
+      "monte": {
+        "titulo": "Arma el kit",
+        "texto": "Por ejemplo, gastroenteritis aguda: los medicamentos con la vía, cada cuántas horas y por cuántos días, los exámenes y la indicación al responsable."
+      },
+      "aplique": {
+        "titulo": "Aplícalo en la consulta",
+        "texto": "El veterinario elige el kit y revisa la vista previa antes de aplicarlo. Los medicamentos se vuelven receta; los exámenes, una orden de examen."
+      },
+      "dose": {
+        "titulo": "La dosis es de cada paciente",
+        "texto": "El kit no guarda dosis, solo el punto del rango del vademécum. La cuenta sale de la especie y del peso de quien se atiende."
+      }
+    },
+    "lista": {
+      "emUso": "En uso",
+      "arquivados": "Archivados",
+      "filtro": "Mostrar los kits",
+      "erro": "No se pudieron cargar los kits.",
+      "novo": "Nuevo kit",
+      "noLimite": "Los kits en uso llegaron al límite: archiva uno para crear otro.",
+      "limite": "En uso: {ativos} de {maximo}",
+      "remedios": "{n} medicamento | {n} medicamentos",
+      "exames": "{n} examen | {n} exámenes",
+      "orientacoes": "{n} indicación | {n} indicaciones",
+      "criado": "Kit creado: {nome}.",
+      "salvo": "Kit guardado: {nome}.",
+      "duplicado": "Copia creada: {nome}.",
+      "copiadoPara": {
+        "CLINICA": "Copiado a los kits de la clínica: {nome}.",
+        "PESSOAL": "Copiado a tus kits: {nome}."
+      },
+      "arquivado": "Kit archivado: {nome}.",
+      "desarquivado": "Kit de vuelta, al final de la lista: {nome}.",
+      "ordemSalva": "{nome} pasó a la posición {posicao}.",
+      "duplicar": "Duplicar",
+      "copiarPara": {
+        "CLINICA": "Copiar a la clínica",
+        "PESSOAL": "Copiar a los míos"
+      },
+      "arquivar": "Archivar",
+      "desarquivar": "Desarchivar",
+      "semArquivados": "Ningún kit archivado.",
+      "verEmUso": "Ver los en uso",
+      "dicaDaOrdem": "Arrastra la fila para cambiar el orden: es el orden de la elección en la consulta.",
+      "subir": "Subir {nome}",
+      "descer": "Bajar {nome}",
+      "editar": "Editar",
+      "editarDe": "Editar {nome}",
+      "maisAcoes": "Más acciones de {nome}"
+    },
+    "gaveta": {
+      "novo": "Nuevo kit",
+      "editar": "Editar kit",
+      "criar": "Crear kit",
+      "erroAoLer": "No se pudo abrir el kit.",
+      "oKit": "El kit",
+      "nome": "Nombre",
+      "nomeExemplo": "Gastroenteritis aguda en el perro",
+      "nomeObrigatorio": "Pon un nombre de hasta {max} caracteres.",
+      "especies": "Especies",
+      "especiesDica": "Sin especie elegida, el kit vale para todas. Con especies, solo aparece en la consulta de ellas.",
+      "indicacao": "Indicación clínica",
+      "indicacaoExemplo": "Cuándo usar este kit",
+      "indicacaoDica": "Solo para el equipo: nunca va al responsable.",
+      "osItens": "Los ítems",
+      "contagem": "{itens} de {maxItens} ítems · {remedios} de {maxRemedios} medicamentos",
+      "itensDica": "En el orden en que van a la receta. El medicamento no lleva dosis: sale del peso del paciente en la consulta.",
+      "itensNoMaximo": "El kit llegó a {max} ítems.",
+      "remediosNoMaximo": "El kit llegó a {max} medicamentos.",
+      "relido": "El panel ya muestra la versión actual: revísala y guarda de nuevo."
+    },
+    "item": {
+      "semNome": "Sin nombre en el catálogo",
+      "examesErro": "No se pudieron cargar los exámenes.",
+      "subir": "Subir el ítem {numero}",
+      "descer": "Bajar el ítem {numero}",
+      "tirar": "Quitar el ítem {numero}",
+      "remedio": "Medicamento",
+      "buscarRemedio": "Busca en el vademécum por nombre o principio activo",
+      "trocar": "Cambiar",
+      "saiuDoCatalogo": "Salió del catálogo",
+      "saiuDica": "En la consulta, este medicamento sale como no disponible: cámbialo o quítalo del kit.",
+      "via": "Vía",
+      "escolherVia": "Elige la vía",
+      "frequencia": "Cada cuántas horas",
+      "duracao": "Por cuántos días",
+      "continuo": "Uso continuo",
+      "reavaliar": "Reevaluar en",
+      "ponto": "Punto del rango del vademécum",
+      "pontoDica": "El kit no guarda dosis. En la consulta, sale de este punto del rango de la especie del paciente, con su peso.",
+      "instrucoes": "Instrucciones",
+      "instrucoesExemplo": "Dar junto con la comida",
+      "instrucoesVao": "Va al responsable en la receta.",
+      "exame": "Examen",
+      "escolherExame": "Elige el examen",
+      "exameDica": "Los exámenes del kit se vuelven una orden de examen en la consulta.",
+      "orientacao": "Indicación",
+      "orientacaoExemplo": "Ofrecer agua fresca a voluntad y comida ligera en porciones pequeñas.",
+      "orientacaoVai": "Va al responsable en las indicaciones de la consulta.",
+      "adicionar": {
+        "MEDICAMENTO": "Agregar medicamento",
+        "EXAME": "Agregar examen",
+        "ORIENTACAO": "Agregar indicación"
+      },
+      "falta": {
+        "remedio": "Elige el medicamento del vademécum.",
+        "remedioRepetido": "Este medicamento ya está en el kit.",
+        "via": "Elige la vía.",
+        "frequencia": "Elige cada cuántas horas.",
+        "duracao": "Indica de 1 a {max} días, o marca uso continuo.",
+        "reavaliar": "La reevaluación va de {min} a {max} días.",
+        "exame": "Elige el examen.",
+        "exameRepetido": "Este examen ya está en el kit.",
+        "orientacao": "Escribe la indicación."
+      }
+    }
   }
 }

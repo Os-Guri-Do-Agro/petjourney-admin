@@ -22821,5 +22821,154 @@
         }
       }
     }
+  },
+  "kits": {
+    "titulo": {
+      "CLINICA": "Clinic kits",
+      "PESSOAL": "My kits"
+    },
+    "menu": {
+      "daClinica": "Clinic kits",
+      "meus": "My kits"
+    },
+    "resumo": {
+      "CLINICA": "The usual prescription for each case, set up once and applied in the visit in seconds. The whole team uses it.",
+      "PESSOAL": "Your prescription kits: only you see and apply them in the visit."
+    },
+    "todasAsEspecies": "All species",
+    "listaDeEspecies": "{primeiras} and {ultima}",
+    "ponto": {
+      "INICIO": "Low end of range",
+      "MEIO": "Middle of range",
+      "FIM": "High end of range"
+    },
+    "tipo": {
+      "MEDICAMENTO": "Medication",
+      "EXAME": "Test",
+      "ORIENTACAO": "Guidance"
+    },
+    "vazio": {
+      "CLINICA": "No clinic kits yet",
+      "PESSOAL": "No kits of yours yet"
+    },
+    "vazioTexto": "A kit brings together the medications, tests and guidance for a common case. In the visit, the dose comes from each patient's weight.",
+    "guia": {
+      "titulo": "How it works",
+      "monte": {
+        "titulo": "Build the kit",
+        "texto": "For example, acute gastroenteritis: the medications with route, how often and for how many days, the tests and the guidance for the owner."
+      },
+      "aplique": {
+        "titulo": "Apply it in the visit",
+        "texto": "The vet picks the kit and checks the preview before applying it. Medications become prescriptions; tests become a test order."
+      },
+      "dose": {
+        "titulo": "Each patient gets their own dose",
+        "texto": "The kit stores no dose, only the point in the formulary range. The dose comes from the species and weight of the patient being seen."
+      }
+    },
+    "lista": {
+      "emUso": "In use",
+      "arquivados": "Archived",
+      "filtro": "Show kits",
+      "erro": "Could not load the kits.",
+      "novo": "New kit",
+      "noLimite": "Kits in use have reached the limit: archive one to create another.",
+      "limite": "In use: {ativos} of {maximo}",
+      "remedios": "{n} medication | {n} medications",
+      "exames": "{n} test | {n} tests",
+      "orientacoes": "{n} guidance note | {n} guidance notes",
+      "criado": "Kit created: {nome}.",
+      "salvo": "Kit saved: {nome}.",
+      "duplicado": "Copy created: {nome}.",
+      "copiadoPara": {
+        "CLINICA": "Copied to the clinic kits: {nome}.",
+        "PESSOAL": "Copied to your kits: {nome}."
+      },
+      "arquivado": "Kit archived: {nome}.",
+      "desarquivado": "Kit restored, at the end of the list: {nome}.",
+      "ordemSalva": "{nome} moved to position {posicao}.",
+      "duplicar": "Duplicate",
+      "copiarPara": {
+        "CLINICA": "Copy to the clinic",
+        "PESSOAL": "Copy to mine"
+      },
+      "arquivar": "Archive",
+      "desarquivar": "Restore",
+      "semArquivados": "No archived kits.",
+      "verEmUso": "See kits in use",
+      "dicaDaOrdem": "Drag a row to change the order: it is the order of the choice in the visit.",
+      "subir": "Move {nome} up",
+      "descer": "Move {nome} down",
+      "editar": "Edit",
+      "editarDe": "Edit {nome}",
+      "maisAcoes": "More actions for {nome}"
+    },
+    "gaveta": {
+      "novo": "New kit",
+      "editar": "Edit kit",
+      "criar": "Create kit",
+      "erroAoLer": "Could not open the kit.",
+      "oKit": "The kit",
+      "nome": "Name",
+      "nomeExemplo": "Acute gastroenteritis in dogs",
+      "nomeObrigatorio": "Give it a name of up to {max} characters.",
+      "especies": "Species",
+      "especiesDica": "With no species chosen, the kit applies to all. With species, it only shows up in their visits.",
+      "indicacao": "Indication",
+      "indicacaoExemplo": "When to use this kit",
+      "indicacaoDica": "For the team only: never goes to the owner.",
+      "osItens": "The items",
+      "contagem": "{itens} of {maxItens} items · {remedios} of {maxRemedios} medications",
+      "itensDica": "In the order they go to the prescription. Medications carry no dose: it comes from the patient's weight in the visit.",
+      "itensNoMaximo": "The kit has reached {max} items.",
+      "remediosNoMaximo": "The kit has reached {max} medications.",
+      "relido": "The drawer now shows the current version: check it and save again."
+    },
+    "item": {
+      "semNome": "No name in the catalog",
+      "examesErro": "Could not load the tests.",
+      "subir": "Move item {numero} up",
+      "descer": "Move item {numero} down",
+      "tirar": "Remove item {numero}",
+      "remedio": "Medication",
+      "buscarRemedio": "Search the formulary by name or active ingredient",
+      "trocar": "Change",
+      "saiuDoCatalogo": "Left the catalog",
+      "saiuDica": "In the visit, this medication will be unavailable: change it or remove it from the kit.",
+      "via": "Route",
+      "escolherVia": "Choose the route",
+      "frequencia": "How often (hours)",
+      "duracao": "For how many days",
+      "continuo": "Ongoing use",
+      "reavaliar": "Reassess in",
+      "ponto": "Point in the formulary range",
+      "pontoDica": "The kit stores no dose. In the visit, it comes from this point in the range for the patient's species, with their weight.",
+      "instrucoes": "Instructions",
+      "instrucoesExemplo": "Give with food",
+      "instrucoesVao": "Goes to the owner on the prescription.",
+      "exame": "Test",
+      "escolherExame": "Choose the test",
+      "exameDica": "The kit's tests become a test order in the visit.",
+      "orientacao": "Guidance",
+      "orientacaoExemplo": "Offer fresh water freely and light food in small portions.",
+      "orientacaoVai": "Goes to the owner in the visit guidance.",
+      "adicionar": {
+        "MEDICAMENTO": "Add medication",
+        "EXAME": "Add test",
+        "ORIENTACAO": "Add guidance"
+      },
+      "falta": {
+        "remedio": "Choose the medication from the formulary.",
+        "remedioRepetido": "This medication is already in the kit.",
+        "via": "Choose the route.",
+        "frequencia": "Choose how often.",
+        "duracao": "Enter 1 to {max} days, or tick ongoing use.",
+        "reavaliar": "Reassessment goes from {min} to {max} days.",
+        "exame": "Choose the test.",
+        "exameRepetido": "This test is already in the kit.",
+        "orientacao": "Write the guidance."
+      }
+    }
   }
 }

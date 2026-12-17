@@ -194,6 +194,9 @@ const RECEITA_DA_CLINICA: ReceitaDeDestino[] = [
       { rota: '/clinica/documentos', chave: 'espacos.abas.documentos' },
       { rota: '/clinica/copias-do-prontuario', chave: 'espacos.abas.copias' },
       { rota: '/clinica/bulario', chave: 'espacos.abas.bulario' },
+      /* Os kits de prescrição (PJ-4F5HPF): a receita de sempre, ao lado do bulário. */
+      { rota: '/clinica/kits', chave: 'kits.menu.daClinica' },
+      { rota: '/clinica/meus-kits', chave: 'kits.menu.meus' },
     ],
     /* O resultado de um exame (PJ-9SZOMI) é parte do prontuário. */
     prefixos: ['/clinica/atendimento/', '/clinica/resultados/'],

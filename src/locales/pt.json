@@ -22821,5 +22821,154 @@
         }
       }
     }
+  },
+  "kits": {
+    "titulo": {
+      "CLINICA": "Kits da clínica",
+      "PESSOAL": "Meus kits"
+    },
+    "menu": {
+      "daClinica": "Kits da clínica",
+      "meus": "Meus kits"
+    },
+    "resumo": {
+      "CLINICA": "A receita de sempre de cada caso, montada uma vez e aplicada no atendimento em segundos. Vale para a equipe toda.",
+      "PESSOAL": "Os seus kits de prescrição: só você vê e aplica no atendimento."
+    },
+    "todasAsEspecies": "Todas as espécies",
+    "listaDeEspecies": "{primeiras} e {ultima}",
+    "ponto": {
+      "INICIO": "Início da faixa",
+      "MEIO": "Meio da faixa",
+      "FIM": "Fim da faixa"
+    },
+    "tipo": {
+      "MEDICAMENTO": "Remédio",
+      "EXAME": "Exame",
+      "ORIENTACAO": "Orientação"
+    },
+    "vazio": {
+      "CLINICA": "Nenhum kit da clínica ainda",
+      "PESSOAL": "Nenhum kit seu ainda"
+    },
+    "vazioTexto": "Um kit junta os remédios, os exames e a orientação de um caso comum. No atendimento, a dose sai do peso de cada paciente.",
+    "guia": {
+      "titulo": "Como funciona",
+      "monte": {
+        "titulo": "Monte o kit",
+        "texto": "Por exemplo, gastroenterite aguda: os remédios com a via, de quantas em quantas horas e por quantos dias, os exames e a orientação ao responsável."
+      },
+      "aplique": {
+        "titulo": "Aplique no atendimento",
+        "texto": "O veterinário escolhe o kit e confere a prévia antes de aplicar. Os remédios viram receita; os exames, um pedido de exame."
+      },
+      "dose": {
+        "titulo": "A dose é de cada paciente",
+        "texto": "O kit não guarda dose, só o ponto da faixa do bulário. A conta sai da espécie e do peso de quem está sendo atendido."
+      }
+    },
+    "lista": {
+      "emUso": "Em uso",
+      "arquivados": "Arquivados",
+      "filtro": "Mostrar os kits",
+      "erro": "Não foi possível carregar os kits.",
+      "novo": "Novo kit",
+      "noLimite": "Os kits em uso chegaram ao limite: arquive um para criar outro.",
+      "limite": "Em uso: {ativos} de {maximo}",
+      "remedios": "{n} remédio | {n} remédios",
+      "exames": "{n} exame | {n} exames",
+      "orientacoes": "{n} orientação | {n} orientações",
+      "criado": "Kit criado: {nome}.",
+      "salvo": "Kit salvo: {nome}.",
+      "duplicado": "Cópia criada: {nome}.",
+      "copiadoPara": {
+        "CLINICA": "Copiado para os kits da clínica: {nome}.",
+        "PESSOAL": "Copiado para os seus kits: {nome}."
+      },
+      "arquivado": "Kit arquivado: {nome}.",
+      "desarquivado": "Kit de volta, no fim da lista: {nome}.",
+      "ordemSalva": "{nome} foi para a posição {posicao}.",
+      "duplicar": "Duplicar",
+      "copiarPara": {
+        "CLINICA": "Copiar para a clínica",
+        "PESSOAL": "Copiar para os meus"
+      },
+      "arquivar": "Arquivar",
+      "desarquivar": "Desarquivar",
+      "semArquivados": "Nenhum kit arquivado.",
+      "verEmUso": "Ver os em uso",
+      "dicaDaOrdem": "Arraste a linha para mudar a ordem: é a ordem da escolha no atendimento.",
+      "subir": "Subir {nome}",
+      "descer": "Descer {nome}",
+      "editar": "Editar",
+      "editarDe": "Editar {nome}",
+      "maisAcoes": "Mais ações de {nome}"
+    },
+    "gaveta": {
+      "novo": "Novo kit",
+      "editar": "Editar kit",
+      "criar": "Criar kit",
+      "erroAoLer": "Não foi possível abrir o kit.",
+      "oKit": "O kit",
+      "nome": "Nome",
+      "nomeExemplo": "Gastroenterite aguda no cão",
+      "nomeObrigatorio": "Dê um nome de até {max} caracteres.",
+      "especies": "Espécies",
+      "especiesDica": "Sem espécie escolhida, o kit vale para todas. Com espécies, ele só aparece no atendimento delas.",
+      "indicacao": "Indicação",
+      "indicacaoExemplo": "Quando usar este kit",
+      "indicacaoDica": "Só para a equipe: nunca vai ao responsável.",
+      "osItens": "Os itens",
+      "contagem": "{itens} de {maxItens} itens · {remedios} de {maxRemedios} remédios",
+      "itensDica": "Na ordem em que vão à receita. O remédio não leva dose: ela sai do peso do paciente no atendimento.",
+      "itensNoMaximo": "O kit chegou a {max} itens.",
+      "remediosNoMaximo": "O kit chegou a {max} remédios.",
+      "relido": "A gaveta já mostra a versão atual: confira e salve de novo."
+    },
+    "item": {
+      "semNome": "Sem nome no catálogo",
+      "examesErro": "Não foi possível carregar os exames.",
+      "subir": "Subir o item {numero}",
+      "descer": "Descer o item {numero}",
+      "tirar": "Tirar o item {numero}",
+      "remedio": "Remédio",
+      "buscarRemedio": "Busque no bulário pelo nome ou pelo princípio ativo",
+      "trocar": "Trocar",
+      "saiuDoCatalogo": "Saiu do catálogo",
+      "saiuDica": "No atendimento, este remédio sai como indisponível: troque ou tire do kit.",
+      "via": "Via",
+      "escolherVia": "Escolha a via",
+      "frequencia": "De quantas em quantas horas",
+      "duracao": "Por quantos dias",
+      "continuo": "Uso contínuo",
+      "reavaliar": "Reavaliar em",
+      "ponto": "Ponto da faixa do bulário",
+      "pontoDica": "O kit não guarda dose. No atendimento, ela sai deste ponto da faixa da espécie do paciente, com o peso dele.",
+      "instrucoes": "Instruções",
+      "instrucoesExemplo": "Dar junto com a comida",
+      "instrucoesVao": "Vai ao responsável na receita.",
+      "exame": "Exame",
+      "escolherExame": "Escolha o exame",
+      "exameDica": "Os exames do kit viram um pedido de exame no atendimento.",
+      "orientacao": "Orientação",
+      "orientacaoExemplo": "Oferecer água fresca à vontade e comida leve em porções pequenas.",
+      "orientacaoVai": "Vai ao responsável nas orientações do atendimento.",
+      "adicionar": {
+        "MEDICAMENTO": "Adicionar remédio",
+        "EXAME": "Adicionar exame",
+        "ORIENTACAO": "Adicionar orientação"
+      },
+      "falta": {
+        "remedio": "Escolha o remédio no bulário.",
+        "remedioRepetido": "Este remédio já está no kit.",
+        "via": "Escolha a via.",
+        "frequencia": "Escolha de quantas em quantas horas.",
+        "duracao": "Informe de 1 a {max} dias, ou marque uso contínuo.",
+        "reavaliar": "A reavaliação vai de {min} a {max} dias.",
+        "exame": "Escolha o exame.",
+        "exameRepetido": "Este exame já está no kit.",
+        "orientacao": "Escreva a orientação."
+      }
+    }
   }
 }
