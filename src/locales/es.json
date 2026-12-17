@@ -24009,6 +24009,75 @@
       "erroDoRegistro": "No fue posible abrir este registro.",
       "lendo": "Leyendo el registro",
       "verMais": "Ver más"
+    },
+    "importar": {
+      "titulo": {
+        "PROCESSANDO": "Importando el historial…",
+        "PAUSADA": "Importación en pausa",
+        "FALHOU": "La importación se detuvo",
+        "desfazerParou": "Deshacer se detuvo",
+        "DESFAZENDO": "Deshaciendo la importación…",
+        "CONCLUIDA": "Importación concluida",
+        "DESFEITA": "Importación deshecha",
+        "CANCELADA": "Importación cancelada"
+      },
+      "texto": {
+        "PROCESSANDO": "Puede salir de esta pantalla: la grabación sigue en el servidor, y esta pantalla muestra dónde está cuando vuelva.",
+        "PAUSADA": "Al continuar, sigue desde el lote en que se detuvo. Ninguna fila se graba dos veces.",
+        "FALHOU": "Intente continuar: sigue desde el mismo lote, y ninguna fila se graba dos veces.",
+        "desfazerParou": "Intente continuar: deshacer sigue desde donde se detuvo.",
+        "DESFAZENDO": "Sale del historial lo que la importación grabó y nadie tocó después. Puede salir de esta pantalla: deshacer sigue en el servidor.",
+        "CONCLUIDA": "Los registros entraron en el historial de cada paciente, marcados como importados y solo para lectura.",
+        "DESFEITA": "Salió lo que la importación grabó y nadie tocó. Lo que el equipo anuló, editó o registró después se quedó, y el informe muestra por qué.",
+        "CANCELADA": "Estuvo detenida 30 días y se canceló. Lo que ya se había grabado se quedó, y se puede deshacer."
+      },
+      "confirmadaEm": "Confirmada el {data}",
+      "progresso": "{feitas} de {total} filas grabadas",
+      "progressoAria": "Progreso de la importación",
+      "numeros": {
+        "criados": "registro entró | registros entraron",
+        "duplicados": "ya existía | ya existían",
+        "fora": "fila no entró | filas no entraron",
+        "removidos": "registro salió | registros salieron",
+        "ficaram": "registro se quedó | registros se quedaron"
+      },
+      "codigo": "Código del error: {codigo}",
+      "pausar": "Pausar",
+      "continuar": "Continuar",
+      "outra": "Empezar otra importación",
+      "desfazer": "Deshacer",
+      "desfazerDeNovo": "Deshacer de nuevo",
+      "desfazerPergunta": "¿Deshacer la importación?",
+      "desfazerTexto": "Sale del historial lo que esta importación grabó y nadie tocó después. Se queda lo que el equipo tocó: vacuna anulada, editada, con recordatorio o con dosis registrada después, y alergia modificada. El informe muestra lo que se quedó y por qué.",
+      "voltar": "Volver",
+      "desfazerSemPermissao": "Deshacer quita registros de la historia clínica: queda con quien puede registrarlos (el dueño o un veterinario con ese permiso).",
+      "erro": {
+        "HISTORICO_OCUPADA": "Todavía se está grabando un lote. Espere unos segundos e inténtelo de nuevo.",
+        "HISTORICO_STATUS_INVALIDO": "La importación cambió mientras tanto. La pantalla ya muestra cómo está ahora.",
+        "SEM_PERMISSAO": "Su cuenta no puede quitar estos registros de la historia clínica. Pídalo al dueño o a un veterinario con ese permiso."
+      }
+    },
+    "relatorio": {
+      "titulo": "Fila por fila",
+      "texto": "Lo que pasó con cada fila de las planillas.",
+      "apagados": "Los detalles de cada fila salieron 30 días después del final. Quedan la fila, el destino y el motivo.",
+      "filtroPlanilha": "Planilla",
+      "todasAsPlanilhas": "Todas las planillas",
+      "filtroMostrar": "Mostrar",
+      "todas": "Todas las filas",
+      "filtroMotivo": "Motivo",
+      "todosOsMotivos": "Todos los motivos",
+      "vazio": "Ninguna fila con ese filtro.",
+      "erro": "No fue posible leer el informe.",
+      "mais": "Mostrar más",
+      "codigoAnimal": "Código {codigo}",
+      "abrirFicha": "Abrir la ficha"
+    },
+    "desfecho": {
+      "DESFEITA": "Salió",
+      "NADA_A_DESFAZER": "Nada que deshacer",
+      "FICOU_REGISTRO_POSTERIOR": "Se quedó: dosis registrada después",
+      "FICOU_EDITADO": "Se quedó: el equipo lo modificó"
     }
   }
 }

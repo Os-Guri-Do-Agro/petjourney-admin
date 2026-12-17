@@ -23,6 +23,7 @@ import type {
   PaginaVacinasDaPlanilhaDto,
   RespostaDoMapaDto,
   ResumoDoHistoricoDto,
+  operations,
 } from '../contrato/openapi'
 import { comIdempotencia } from '../idempotencia'
 import type { Permissao } from './acesso-service'
@@ -53,6 +54,47 @@ export type VacinasRespondidas = MapaRespondidoDto
 export type PacoteRecebido = PacoteRecebidoDto
 export type ArquivoDoPacote = PacoteRecebidoDto['arquivos'][number]
 export type SituacaoDoArquivo = ArquivoDoPacote['situacao']
+export type ProgressoDoDesfazerDoHistorico = NonNullable<ImportacaoDeHistoricoDto['desfazer']>
+
+type QueryDasLinhasDoHistorico = NonNullable<
+  operations['HistoricoController_linhas']['parameters']['query']
+>
+/** O que o desfazer fez com a linha: saiu, não tinha o que tirar, ou ficou porque a equipe mexeu. */
+export type DesfechoDoHistorico = NonNullable<QueryDasLinhasDoHistorico['desfecho']>
+export type FiltroDasLinhasDoHistorico = Pick<
+  QueryDasLinhasDoHistorico,
+  'tipo' | 'destino' | 'motivo' | 'desfecho'
+>
+
+/**
+ * Uma linha do relatório da importação. Tipo local: o contrato deste portal (gerado em 15/12) tipa
+ * `PaginaLinhasDeHistoricoDto.itens` com a linha do migrador do cadastro (`LinhaDoRelatorioDto`),
+ * e a API devolve `LinhaDoRelatorioDoHistoricoDto`
+ * (`src/importacao-de-base/historico/dto/historico.dto.ts`). Com o contrato gerado de novo, vira
+ * `components['schemas']['LinhaDoRelatorioDoHistoricoDto']`.
+ */
+export type LinhaDoRelatorioDoHistorico = {
+  tipo: TipoDeHistorico
+  numeroLinha: number
+  destino: DestinoDoHistorico
+  motivos: MotivoDoHistorico[]
+  pacienteId: string | null
+  /** AAAA-MM-DD na parede da clínica. */
+  dia: string | null
+  /** O que a linha criou (vacina, alerta ou registro). */
+  registroId: string | null
+  gravadaEm: string | null
+  desfecho: DesfechoDoHistorico | null
+  /** O código do animal como veio na planilha (some com a retenção). */
+  codigoAnimal: string | null
+  /** A vacina, a alergia, o arquivo, o título ou o peso, curto (some com a retenção). */
+  resumo: string | null
+}
+
+export type PaginaDeLinhasDoHistorico = {
+  itens: LinhaDoRelatorioDoHistorico[]
+  proximoCursor?: string | null
+}
 
 /** O de-para: até 50 nomes por página (as pendentes primeiro) e 200 respostas por chamada. */
 export const VACINAS_POR_PAGINA = 50
@@ -100,6 +142,44 @@ export const STATUS_ABERTOS: readonly StatusDoHistorico[] = [
 
 /** Acabou: dá para começar outra. */
 export const STATUS_FINAIS: readonly StatusDoHistorico[] = ['CONCLUIDA', 'DESFEITA', 'CANCELADA']
+
+/** O servidor trabalha sozinho (gravando ou desfazendo): a tela relê o status. */
+export const STATUS_EM_ANDAMENTO: readonly StatusDoHistorico[] = ['PROCESSANDO', 'DESFAZENDO']
+
+/** De quanto em quanto a tela relê a importação que anda (o teto é de 1.200 leituras por hora). */
+export const INTERVALO_DO_ACOMPANHAMENTO_MS = 2_000
+
+/** O relatório, de 50 em 50 linhas (a API aceita até 100). */
+export const LINHAS_DO_RELATORIO_POR_PAGINA = 50
+
+/** Parou no meio do desfazer (e não da gravação): continuar segue desfazendo. */
+export function parouNoDesfazer(importacao: ImportacaoDeHistorico) {
+  return (
+    importacao.status === 'FALHOU' &&
+    (importacao.desfazer?.fase === 'REGISTROS' ||
+      Boolean(importacao.ultimoErro?.startsWith('DESFAZER_')))
+  )
+}
+
+/**
+ * O desfazer vale com algo gravado e nada gravando agora: concluída, pausada, parada na gravação,
+ * cancelada depois de confirmar e, de novo, desfeita com o que ficou (o que já saiu não é olhado).
+ */
+export function podeDesfazerImportacao(importacao: ImportacaoDeHistorico) {
+  if (importacao.processadas <= 0 || !importacao.confirmadaEm) return false
+  switch (importacao.status) {
+    case 'CONCLUIDA':
+    case 'PAUSADA':
+    case 'CANCELADA':
+      return true
+    case 'FALHOU':
+      return !parouNoDesfazer(importacao)
+    case 'DESFEITA':
+      return (importacao.desfazer?.ficaram ?? 0) > 0
+    default:
+      return false
+  }
+}
 
 type ParceiroQuery = { parceiroId?: string | null }
 
@@ -274,4 +354,45 @@ export function confirmarImportacaoDeHistorico(id: string, params?: ParceiroQuer
 /** Antes de confirmar: nada foi gravado; as linhas e os arquivos recebidos saem do servidor. */
 export function descartarImportacaoDeHistorico(id: string, params?: ParceiroQuery) {
   return acaoDaImportacao<ImportacaoDeHistorico>(id, 'descartar', params)
+}
+
+/** Pausa entre lotes: o lote que está sendo gravado termina. */
+export function pausarImportacaoDeHistorico(id: string, params?: ParceiroQuery) {
+  return acaoDaImportacao<ImportacaoDeHistorico>(id, 'pausar', params)
+}
+
+/** Pausada ou parada: segue do mesmo lote (ou do mesmo ponto do desfazer, se foi ele que parou). */
+export function continuarImportacaoDeHistorico(id: string, params?: ParceiroQuery) {
+  return acaoDaImportacao<ImportacaoDeHistorico>(id, 'continuar', params)
+}
+
+/**
+ * Desfaz em segundo plano (DESFAZENDO, depois DESFEITA): sai só o que está como a importação gravou;
+ * vacina anulada, editada, com lembrete ou com dose depois, e alergia mexida, ficam (`desfecho`).
+ * Pede a mesma permissão por tipo do confirmar (403 `SEM_PERMISSAO`); 409 `HISTORICO_OCUPADA` com um
+ * lote no ar e `HISTORICO_STATUS_INVALIDO` sem nada gravado.
+ */
+export function desfazerImportacaoDeHistorico(id: string, params?: ParceiroQuery) {
+  return acaoDaImportacao<ImportacaoDeHistorico>(id, 'desfazer', params)
+}
+
+/** O relatório por linha, por cursor, com os filtros da API (as frases são do portal). */
+export function listarLinhasDoHistorico(
+  id: string,
+  pagina: FiltroDasLinhasDoHistorico & { limite?: number; cursor?: string | null } = {},
+  params?: ParceiroQuery,
+) {
+  return dados(
+    apiFetch<ApiEnvelope<PaginaDeLinhasDoHistorico>>(
+      comQuery(daImportacao(id, '/linhas'), {
+        parceiroId: params?.parceiroId,
+        tipo: pagina.tipo,
+        destino: pagina.destino,
+        motivo: pagina.motivo,
+        desfecho: pagina.desfecho,
+        limite: Math.min(pagina.limite ?? LINHAS_DO_RELATORIO_POR_PAGINA, 100),
+        cursor: pagina.cursor,
+      }),
+    ),
+  )
 }

@@ -8,15 +8,17 @@
  * pelo histórico.
  */
 import Button from 'primevue/button'
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 
 import { lerErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
+import HistoricoAndamento from '@/components/importacao-historico/HistoricoAndamento.vue'
 import HistoricoArquivos from '@/components/importacao-historico/HistoricoArquivos.vue'
 import HistoricoColunas from '@/components/importacao-historico/HistoricoColunas.vue'
 import HistoricoPassos from '@/components/importacao-historico/HistoricoPassos.vue'
 import HistoricoPrevia from '@/components/importacao-historico/HistoricoPrevia.vue'
+import HistoricoRelatorio from '@/components/importacao-historico/HistoricoRelatorio.vue'
 import HistoricoResultado from '@/components/importacao-historico/HistoricoResultado.vue'
 import HistoricoVacinas from '@/components/importacao-historico/HistoricoVacinas.vue'
 import UiPagina from '@/components/ui/UiPagina.vue'
@@ -51,6 +53,24 @@ const interrompido = computed(
 const vendoResultado = computed(
   () => (status.value === 'COM_DUVIDAS' || status.value === 'PRONTA') && !store.envio,
 )
+
+/*
+ * O botão que troca de passo mora no pé do passo anterior (ou numa linha lá embaixo, como o "Abrir"
+ * das importações anteriores): com os passos fora da vista, o passo novo começa do alto da página.
+ * Do alto mesmo, e não dos passos: rolada até o fim, a página ficaria presa ao pé enquanto o
+ * relatório cresce embaixo.
+ */
+const topo = ref<HTMLElement | null>(null)
+
+watch(
+  () => store.etapa,
+  async () => {
+    const el = topo.value
+    if (!el || el.getBoundingClientRect().top >= 0) return
+    await nextTick()
+    el.closest('.tela-historico')?.scrollIntoView({ block: 'start' })
+  },
+)
 </script>
 
 <template>
@@ -71,7 +91,7 @@ const vendoResultado = computed(
     </template>
 
     <div class="ih">
-      <div class="ui-folha ih__topo">
+      <div ref="topo" class="ui-folha ih__topo">
         <HistoricoPassos class="ih__passos" :etapa="store.etapa" />
         <p v-if="antesDeConfirmar" class="ih__garantia">
           <i class="ph ph-lock-simple" aria-hidden="true" />
@@ -94,19 +114,10 @@ const vendoResultado = computed(
       <HistoricoColunas v-else-if="store.etapa === 'colunas'" />
       <HistoricoVacinas v-else-if="store.etapa === 'vacinas'" />
       <HistoricoPrevia v-else-if="store.etapa === 'previa'" />
-      <section v-else class="ui-folha ui-cartao" aria-labelledby="ih-status">
-        <header class="ui-cartao__cabeca">
-          <span class="ui-ladrilho" aria-hidden="true"><i class="ph ph-hourglass-medium" /></span>
-          <span class="ui-cartao__titulos">
-            <h2 id="ih-status" class="ui-cartao__titulo">
-              {{ status ? t(`importacao.status.${status}`) : '' }}
-            </h2>
-            <p class="ui-cartao__descricao">
-              <bdi>{{ store.importacao?.arquivoNome }}</bdi>
-            </p>
-          </span>
-        </header>
-      </section>
+      <template v-else-if="store.importacao">
+        <HistoricoAndamento />
+        <HistoricoRelatorio />
+      </template>
     </div>
   </UiPagina>
 </template>

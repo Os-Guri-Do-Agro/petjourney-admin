@@ -24009,6 +24009,75 @@
       "erroDoRegistro": "Não foi possível abrir este registro.",
       "lendo": "Lendo o registro",
       "verMais": "Ver mais"
+    },
+    "importar": {
+      "titulo": {
+        "PROCESSANDO": "Importando o histórico…",
+        "PAUSADA": "Importação pausada",
+        "FALHOU": "A importação parou",
+        "desfazerParou": "O desfazer parou",
+        "DESFAZENDO": "Desfazendo a importação…",
+        "CONCLUIDA": "Importação concluída",
+        "DESFEITA": "Importação desfeita",
+        "CANCELADA": "Importação cancelada"
+      },
+      "texto": {
+        "PROCESSANDO": "Pode sair desta tela: a gravação segue no servidor, e esta tela mostra onde ela está quando você voltar.",
+        "PAUSADA": "Ao continuar, ela segue do lote em que parou. Nenhuma linha é gravada duas vezes.",
+        "FALHOU": "Tente continuar: ela segue do mesmo lote, e nenhuma linha é gravada duas vezes.",
+        "desfazerParou": "Tente continuar: o desfazer segue de onde parou.",
+        "DESFAZENDO": "Sai do histórico o que a importação gravou e ninguém mexeu depois. Pode sair desta tela: o desfazer segue no servidor.",
+        "CONCLUIDA": "Os registros entraram no histórico de cada paciente, marcados como importados e só para leitura.",
+        "DESFEITA": "Saiu o que a importação gravou e ninguém mexeu. O que a equipe anulou, editou ou registrou depois ficou, e o relatório mostra por quê.",
+        "CANCELADA": "Ficou parada 30 dias e foi cancelada. O que já tinha sido gravado ficou, e dá para desfazer."
+      },
+      "confirmadaEm": "Confirmada em {data}",
+      "progresso": "{feitas} de {total} linhas gravadas",
+      "progressoAria": "Progresso da importação",
+      "numeros": {
+        "criados": "registro entrou | registros entraram",
+        "duplicados": "já existia | já existiam",
+        "fora": "linha não entrou | linhas não entraram",
+        "removidos": "registro saiu | registros saíram",
+        "ficaram": "registro ficou | registros ficaram"
+      },
+      "codigo": "Código do erro: {codigo}",
+      "pausar": "Pausar",
+      "continuar": "Continuar",
+      "outra": "Começar outra importação",
+      "desfazer": "Desfazer",
+      "desfazerDeNovo": "Desfazer de novo",
+      "desfazerPergunta": "Desfazer a importação?",
+      "desfazerTexto": "Sai do histórico o que esta importação gravou e ninguém mexeu depois. Fica o que a equipe tocou: vacina anulada, editada, com lembrete ou com dose registrada depois, e alergia mexida. O relatório mostra o que ficou e por quê.",
+      "voltar": "Voltar",
+      "desfazerSemPermissao": "Desfazer tira registros do prontuário: fica com quem pode registrá-los (o dono ou um veterinário com essa permissão).",
+      "erro": {
+        "HISTORICO_OCUPADA": "Um lote ainda está sendo gravado. Espere alguns segundos e tente de novo.",
+        "HISTORICO_STATUS_INVALIDO": "A importação mudou enquanto isso. A tela já mostra como ela está agora.",
+        "SEM_PERMISSAO": "Sua conta não pode tirar estes registros do prontuário. Peça ao dono ou a um veterinário com essa permissão."
+      }
+    },
+    "relatorio": {
+      "titulo": "Linha por linha",
+      "texto": "O que aconteceu com cada linha das planilhas.",
+      "apagados": "Os detalhes de cada linha saíram 30 dias depois do fim. Ficam a linha, o destino e o motivo.",
+      "filtroPlanilha": "Planilha",
+      "todasAsPlanilhas": "Todas as planilhas",
+      "filtroMostrar": "Mostrar",
+      "todas": "Todas as linhas",
+      "filtroMotivo": "Motivo",
+      "todosOsMotivos": "Todos os motivos",
+      "vazio": "Nenhuma linha com esse filtro.",
+      "erro": "Não foi possível ler o relatório.",
+      "mais": "Mostrar mais",
+      "codigoAnimal": "Código {codigo}",
+      "abrirFicha": "Abrir a ficha"
+    },
+    "desfecho": {
+      "DESFEITA": "Saiu",
+      "NADA_A_DESFAZER": "Nada a desfazer",
+      "FICOU_REGISTRO_POSTERIOR": "Ficou: dose registrada depois",
+      "FICOU_EDITADO": "Ficou: a equipe mexeu"
     }
   }
 }

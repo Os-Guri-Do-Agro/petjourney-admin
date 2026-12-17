@@ -24009,6 +24009,75 @@
       "erroDoRegistro": "Ovaj zapis nije moguće otvoriti.",
       "lendo": "Čita se zapis",
       "verMais": "Prikaži još"
+    },
+    "importar": {
+      "titulo": {
+        "PROCESSANDO": "Uvozi se istorija…",
+        "PAUSADA": "Uvoz je pauziran",
+        "FALHOU": "Uvoz je stao",
+        "desfazerParou": "Poništavanje je stalo",
+        "DESFAZENDO": "Uvoz se poništava…",
+        "CONCLUIDA": "Uvoz je završen",
+        "DESFEITA": "Uvoz je poništen",
+        "CANCELADA": "Uvoz je otkazan"
+      },
+      "texto": {
+        "PROCESSANDO": "Možete napustiti ovaj ekran: snimanje se nastavlja na serveru, a ovaj ekran pokazuje dokle je stiglo kada se vratite.",
+        "PAUSADA": "Kada nastavite, uvoz kreće od serije na kojoj je stao. Nijedan red se ne snima dva puta.",
+        "FALHOU": "Pokušajte da nastavite: uvoz kreće od iste serije, i nijedan red se ne snima dva puta.",
+        "desfazerParou": "Pokušajte da nastavite: poništavanje kreće od mesta na kom je stalo.",
+        "DESFAZENDO": "Iz istorije izlazi ono što je uvoz snimio, a niko kasnije nije menjao. Možete napustiti ovaj ekran: poništavanje se nastavlja na serveru.",
+        "CONCLUIDA": "Zapisi su ušli u istoriju svakog pacijenta, označeni kao uvezeni i samo za čitanje.",
+        "DESFEITA": "Izašlo je ono što je uvoz snimio, a niko nije menjao. Ono što je tim poništio, izmenio ili kasnije zabeležio ostalo je, a izveštaj pokazuje zašto.",
+        "CANCELADA": "Stajao je 30 dana i otkazan je. Ono što je već snimljeno ostalo je, i može se poništiti."
+      },
+      "confirmadaEm": "Potvrđeno {data}",
+      "progresso": "Snimljeno {feitas} od {total} redova",
+      "progressoAria": "Napredak uvoza",
+      "numeros": {
+        "criados": "zapisa je ušlo | zapisa je ušlo | zapisa je ušlo",
+        "duplicados": "je već postojalo | je već postojalo | je već postojalo",
+        "fora": "redova nije ušlo | redova nije ušlo | redova nije ušlo",
+        "removidos": "zapisa je uklonjeno | zapisa je uklonjeno | zapisa je uklonjeno",
+        "ficaram": "zapisa je ostalo | zapisa je ostalo | zapisa je ostalo"
+      },
+      "codigo": "Kôd greške: {codigo}",
+      "pausar": "Pauziraj",
+      "continuar": "Nastavi",
+      "outra": "Započni drugi uvoz",
+      "desfazer": "Poništi",
+      "desfazerDeNovo": "Poništi ponovo",
+      "desfazerPergunta": "Poništiti uvoz?",
+      "desfazerTexto": "Iz istorije izlazi ono što je ovaj uvoz snimio, a niko kasnije nije menjao. Ostaje ono što je tim dirao: vakcina koja je poništena, izmenjena, ima podsetnik ili kasniju dozu, i izmenjena alergija. Izveštaj pokazuje šta je ostalo i zašto.",
+      "voltar": "Nazad",
+      "desfazerSemPermissao": "Poništavanje uklanja zapise iz kartona: to radi onaj ko sme da ih upisuje (vlasnik ili veterinar sa tom dozvolom).",
+      "erro": {
+        "HISTORICO_OCUPADA": "Jedna serija se još snima. Sačekajte nekoliko sekundi i pokušajte ponovo.",
+        "HISTORICO_STATUS_INVALIDO": "Uvoz se u međuvremenu promenio. Ekran sada pokazuje kakav je.",
+        "SEM_PERMISSAO": "Vaš nalog ne može da ukloni ove zapise iz kartona. Zamolite vlasnika ili veterinara sa tom dozvolom."
+      }
+    },
+    "relatorio": {
+      "titulo": "Red po red",
+      "texto": "Šta se desilo sa svakim redom tabela.",
+      "apagados": "Detalji svakog reda uklonjeni su 30 dana posle kraja. Ostaju red, odredište i razlog.",
+      "filtroPlanilha": "Tabela",
+      "todasAsPlanilhas": "Sve tabele",
+      "filtroMostrar": "Prikaži",
+      "todas": "Svi redovi",
+      "filtroMotivo": "Razlog",
+      "todosOsMotivos": "Svi razlozi",
+      "vazio": "Nema redova sa ovim filterom.",
+      "erro": "Izveštaj nije moguće pročitati.",
+      "mais": "Prikaži još",
+      "codigoAnimal": "Šifra {codigo}",
+      "abrirFicha": "Otvori karton"
+    },
+    "desfecho": {
+      "DESFEITA": "Uklonjeno",
+      "NADA_A_DESFAZER": "Nema šta da se poništi",
+      "FICOU_REGISTRO_POSTERIOR": "Ostalo: kasnije je upisana doza",
+      "FICOU_EDITADO": "Ostalo: tim ga je menjao"
     }
   }
 }

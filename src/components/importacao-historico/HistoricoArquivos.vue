@@ -461,6 +461,20 @@ function tomDoStatus(item: ImportacaoDeHistorico) {
               </template>
             </span>
           </span>
+          <!-- A confirmada abre no fim: o relatório e o desfazer. -->
+          <span v-if="item.confirmadaEm && store.podeTrocar" class="ui-linha__fim">
+            <Button
+              type="button"
+              size="small"
+              severity="secondary"
+              outlined
+              icon="ph ph-arrow-right"
+              icon-pos="right"
+              :label="t('importacao.historico.abrir')"
+              :aria-label="`${t('importacao.historico.abrir')}: ${item.arquivoNome || t('importacao.historico.semNome')}`"
+              @click="store.abrirAnterior(item)"
+            />
+          </span>
         </li>
       </ul>
     </section>

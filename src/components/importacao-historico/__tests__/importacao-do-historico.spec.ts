@@ -7,7 +7,11 @@ import type {
   ResumoDoHistorico,
   StatusDoHistorico,
 } from '@/service/parceiro/importacao-historico-service'
-import { tiposSemPermissao } from '@/service/parceiro/importacao-historico-service'
+import {
+  parouNoDesfazer,
+  podeDesfazerImportacao,
+  tiposSemPermissao,
+} from '@/service/parceiro/importacao-historico-service'
 import { useImportacaoDoHistoricoStore } from '@/stores/importacao-do-historico'
 
 const listar = vi.fn<(...args: unknown[]) => Promise<unknown>>()
@@ -17,6 +21,9 @@ const confirmar = vi.fn<(...args: unknown[]) => Promise<unknown>>()
 const responder = vi.fn<(...args: unknown[]) => Promise<unknown>>()
 const enviarPacote = vi.fn<(...args: unknown[]) => Promise<unknown>>()
 const dividir = vi.fn<(...args: unknown[]) => Promise<unknown>>()
+const pausar = vi.fn<(...args: unknown[]) => Promise<unknown>>()
+const continuar = vi.fn<(...args: unknown[]) => Promise<unknown>>()
+const desfazer = vi.fn<(...args: unknown[]) => Promise<unknown>>()
 
 vi.mock('@/service/parceiro/importacao-historico-service', async (original) => ({
   ...(await original<typeof import('@/service/parceiro/importacao-historico-service')>()),
@@ -26,6 +33,9 @@ vi.mock('@/service/parceiro/importacao-historico-service', async (original) => (
   confirmarImportacaoDeHistorico: (...args: unknown[]) => confirmar(...args),
   responderVacinasDoHistorico: (...args: unknown[]) => responder(...args),
   enviarPacoteDoHistorico: (...args: unknown[]) => enviarPacote(...args),
+  pausarImportacaoDeHistorico: (...args: unknown[]) => pausar(...args),
+  continuarImportacaoDeHistorico: (...args: unknown[]) => continuar(...args),
+  desfazerImportacaoDeHistorico: (...args: unknown[]) => desfazer(...args),
 }))
 
 vi.mock('@/components/importacao-historico/pacotes-do-historico', async (original) => ({
@@ -333,5 +343,147 @@ describe('store da importação do histórico: o zip dos anexos', () => {
     await store.enviarAnexos([ZIP])
     expect(dividir).not.toHaveBeenCalled()
     expect(enviarPacote).not.toHaveBeenCalled()
+  })
+})
+
+describe('store da importação do histórico: acompanhar, pausar e desfazer', () => {
+  function confirmada(status: StatusDoHistorico, extra: Partial<ImportacaoDeHistorico> = {}) {
+    return {
+      ...importacao(status),
+      confirmadaEm: '2026-12-17T10:00:00-03:00',
+      aGravar: 400,
+      processadas: 200,
+      criados: 200,
+      desfazer: null,
+      ...extra,
+    } as ImportacaoDeHistorico
+  }
+
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    for (const fn of [listar, obter, lerResumo, pausar, continuar, desfazer]) fn.mockReset()
+  })
+
+  it('a confirmada fica no passo de importar mesmo depois de acabar, até começar outra', async () => {
+    listar.mockResolvedValue({ itens: [confirmada('PROCESSANDO')], proximoCursor: null })
+    obter.mockResolvedValue(confirmada('CONCLUIDA', { processadas: 400, criados: 390 }))
+    const store = useImportacaoDoHistoricoStore()
+    await store.retomar()
+    expect(store.etapa).toBe('importar')
+
+    await store.atualizar()
+    expect(store.importacao?.status).toBe('CONCLUIDA')
+    expect(store.etapa).toBe('importar')
+
+    store.recomecar()
+    expect(store.importacao).toBeNull()
+    expect(store.etapa).toBe('arquivos')
+  })
+
+  it('a descartada antes de confirmar não fica no passo de importar', async () => {
+    const store = useImportacaoDoHistoricoStore()
+    store.importacao = importacao('CANCELADA')
+    expect(store.etapa).toBe('arquivos')
+  })
+
+  it('pausar e continuar trocam o status pela resposta da API', async () => {
+    listar.mockResolvedValue({ itens: [confirmada('PROCESSANDO')], proximoCursor: null })
+    pausar.mockResolvedValue(confirmada('PAUSADA'))
+    continuar.mockResolvedValue(confirmada('PROCESSANDO'))
+    const store = useImportacaoDoHistoricoStore()
+    await store.retomar()
+
+    await store.pausar()
+    expect(pausar).toHaveBeenCalledWith('imp-1', undefined)
+    expect(store.importacao?.status).toBe('PAUSADA')
+    expect(store.historico[0]?.status).toBe('PAUSADA')
+
+    await store.continuar()
+    expect(store.importacao?.status).toBe('PROCESSANDO')
+  })
+
+  it('uma leitura que volta depois de pausar não traz de volta o status antigo', async () => {
+    listar.mockResolvedValue({ itens: [confirmada('PROCESSANDO')], proximoCursor: null })
+    let responderLeitura: (valor: unknown) => void = () => undefined
+    obter.mockImplementation(() => new Promise((pronto) => (responderLeitura = pronto)))
+    pausar.mockResolvedValue(confirmada('PAUSADA'))
+    const store = useImportacaoDoHistoricoStore()
+    await store.retomar()
+
+    const leitura = store.atualizar()
+    await store.pausar()
+    responderLeitura(confirmada('PROCESSANDO', { processadas: 210 }))
+    await leitura
+    expect(store.importacao?.status).toBe('PAUSADA')
+  })
+
+  it('desfazer recusado (lote no ar) segue para a tela, e o status é relido', async () => {
+    listar.mockResolvedValue({ itens: [confirmada('PAUSADA')], proximoCursor: null })
+    desfazer.mockRejectedValue(
+      new ApiError('A importação está ocupada.', 409, 'Conflict', undefined, {
+        codigo: 'HISTORICO_OCUPADA',
+      }),
+    )
+    obter.mockResolvedValue(confirmada('PAUSADA', { processadas: 400 }))
+    const store = useImportacaoDoHistoricoStore()
+    await store.retomar()
+
+    await expect(store.desfazer()).rejects.toMatchObject({ codigo: 'HISTORICO_OCUPADA' })
+    await vi.waitFor(() => expect(store.importacao?.processadas).toBe(400))
+    expect(store.importacao?.status).toBe('PAUSADA')
+  })
+
+  it('abrir uma anterior confirmada leva ao fim dela; a descartada não abre', async () => {
+    const anterior = confirmada('CONCLUIDA', { id: 'imp-0' })
+    listar.mockResolvedValue({
+      itens: [anterior, importacao('CANCELADA', 'imp-x')],
+      proximoCursor: null,
+    })
+    obter.mockResolvedValue(anterior)
+    const store = useImportacaoDoHistoricoStore()
+    await store.retomar()
+    expect(store.importacao).toBeNull()
+
+    store.abrirAnterior(importacao('CANCELADA', 'imp-x'))
+    expect(store.importacao).toBeNull()
+
+    store.abrirAnterior(anterior)
+    expect(store.importacao?.id).toBe('imp-0')
+    expect(store.etapa).toBe('importar')
+    await vi.waitFor(() => expect(obter).toHaveBeenCalledWith('imp-0', undefined))
+  })
+})
+
+describe('podeDesfazerImportacao', () => {
+  function com(status: StatusDoHistorico, extra: Partial<ImportacaoDeHistorico> = {}) {
+    return {
+      ...importacao(status),
+      confirmadaEm: '2026-12-17T10:00:00-03:00',
+      processadas: 10,
+      desfazer: null,
+      ultimoErro: null,
+      ...extra,
+    } as ImportacaoDeHistorico
+  }
+
+  it('vale com algo gravado e nada gravando agora', () => {
+    expect(podeDesfazerImportacao(com('CONCLUIDA'))).toBe(true)
+    expect(podeDesfazerImportacao(com('PAUSADA'))).toBe(true)
+    expect(podeDesfazerImportacao(com('FALHOU'))).toBe(true)
+    expect(podeDesfazerImportacao(com('PROCESSANDO'))).toBe(false)
+    expect(podeDesfazerImportacao(com('DESFAZENDO'))).toBe(false)
+    expect(podeDesfazerImportacao(com('PAUSADA', { processadas: 0 }))).toBe(false)
+    expect(podeDesfazerImportacao(com('CANCELADA', { confirmadaEm: null }))).toBe(false)
+  })
+
+  it('desfeita, só de novo se algo ficou; parada no desfazer, só continuar', () => {
+    const desfeita = { fase: 'FIM', removidos: 5, ficaram: 0 } as const
+    expect(podeDesfazerImportacao(com('DESFEITA', { desfazer: desfeita }))).toBe(false)
+    expect(podeDesfazerImportacao(com('DESFEITA', { desfazer: { ...desfeita, ficaram: 2 } }))).toBe(
+      true,
+    )
+    const parada = com('FALHOU', { desfazer: { fase: 'REGISTROS', removidos: 1, ficaram: 0 } })
+    expect(parouNoDesfazer(parada)).toBe(true)
+    expect(podeDesfazerImportacao(parada)).toBe(false)
   })
 })

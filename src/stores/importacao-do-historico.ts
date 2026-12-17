@@ -10,6 +10,8 @@
  * 3. **Vacinas.** Os nomes que o catálogo não reconheceu: a vacina certa ou "deixar de fora".
  * 4. **Prévia.** O resumo do servidor (por tipo e por motivo), o zip dos anexos (em pacotes de até
  *    50 MB, um por vez) e o confirmar, que pede a permissão clínica de cada tipo que entra.
+ * 5. **Importar.** A gravação em segundo plano (pausar, continuar), o fim e o desfazer, que pede a
+ *    mesma permissão do confirmar. A importação confirmada fica neste passo até começar outra.
  *
  * As planilhas ficam na memória enquanto se navega pelo portal. A importação mora no servidor: ao
  * abrir a tela, a aberta mais recente volta pelo histórico, de qualquer aparelho.
@@ -51,13 +53,16 @@ import {
   STATUS_FINAIS,
   criarImportacaoDeHistorico,
   confirmarImportacaoDeHistorico,
+  continuarImportacaoDeHistorico,
   descartarImportacaoDeHistorico,
+  desfazerImportacaoDeHistorico,
   enviarLinhasDoHistorico,
   enviarPacoteDoHistorico,
   lerResumoDoHistorico,
   listarImportacoesDeHistorico,
   responderVacinasDoHistorico,
   obterImportacaoDeHistorico,
+  pausarImportacaoDeHistorico,
   type ArquivoDoPacote,
   type CampoDoHistorico,
   type ImportacaoDeHistorico,
@@ -195,8 +200,18 @@ export const useImportacaoDoHistoricoStore = defineStore('importacao-do-historic
   let filaDeAnexos: PacoteDoZip[] = []
   /* Outra importação (ou descartar) no meio do envio: o laço antigo para no próximo passo. */
   let vezDosAnexos = 0
-  /* Uma leitura que volta depois de uma ação (descartar) não pode desfazer o que ela mostrou. */
+  /*
+   * Uma leitura que volta depois de uma ação (descartar, pausar) não pode desfazer o que ela mostrou.
+   * A prévia e o status têm cada um a sua vez: o acompanhamento relê o status a cada 2 s, e isso não
+   * pode derrubar a prévia que ainda está chegando.
+   */
   const leitura = criarUltimaLeitura()
+  const leituraDoStatus = criarUltimaLeitura()
+
+  function invalidarLeituras() {
+    leitura.nova()
+    leituraDoStatus.nova()
+  }
 
   const tiposEscolhidos = computed(() =>
     TIPOS_DE_PLANILHA.filter((tipo) => Boolean(planilhas.value[tipo])),
@@ -234,7 +249,11 @@ export const useImportacaoDoHistoricoStore = defineStore('importacao-do-historic
 
   const etapa = computed<EtapaDoHistorico>(() => {
     const status = importacao.value?.status
-    if (!status || STATUS_FINAIS.includes(status)) return vista.value
+    if (!status) return vista.value
+    /* A confirmada fica no fim (o relatório e o desfazer) até começar outra; a descartada sai. */
+    if (STATUS_FINAIS.includes(status)) {
+      return importacao.value?.confirmadaEm ? 'importar' : vista.value
+    }
     if (ANTES_DE_CONFIRMAR.includes(status)) {
       return vista.value === 'previa' || vista.value === 'vacinas' ? vista.value : 'colunas'
     }
@@ -245,7 +264,7 @@ export const useImportacaoDoHistoricoStore = defineStore('importacao-do-historic
   /* ----------------------------------------------------------------------- as planilhas */
 
   function limparImportacao() {
-    leitura.nova()
+    invalidarLeituras()
     importacao.value = null
     envio.value = null
     recebidas.value = []
@@ -443,9 +462,9 @@ export const useImportacaoDoHistoricoStore = defineStore('importacao-do-historic
     const atual = importacao.value
     if (!atual) return
 
-    const vez = leitura.nova()
+    const vez = leituraDoStatus.nova()
     const nova = await obterImportacaoDeHistorico(atual.id, query())
-    if (leitura.valendo(vez) && importacao.value?.id === nova.id) {
+    if (leituraDoStatus.valendo(vez) && importacao.value?.id === nova.id) {
       importacao.value = nova
       historico.value = historico.value.map((item) => (item.id === nova.id ? nova : item))
     }
@@ -509,7 +528,7 @@ export const useImportacaoDoHistoricoStore = defineStore('importacao-do-historic
 
     const resposta = await responderVacinasDoHistorico(atual.id, respostas, query())
     if (importacao.value?.id === atual.id) {
-      leitura.nova()
+      invalidarLeituras()
       importacao.value = { ...importacao.value, status: resposta.status }
       resumo.value = null
     }
@@ -526,7 +545,7 @@ export const useImportacaoDoHistoricoStore = defineStore('importacao-do-historic
 
     try {
       const confirmada = await confirmarImportacaoDeHistorico(atual.id, query())
-      leitura.nova()
+      invalidarLeituras()
       importacao.value = confirmada
       historico.value = historico.value.map((item) =>
         item.id === confirmada.id ? confirmada : item,
@@ -550,6 +569,48 @@ export const useImportacaoDoHistoricoStore = defineStore('importacao-do-historic
     historico.value = historico.value.map((item) => (item.id === atual.id ? descartada : item))
     limparImportacao()
     vista.value = tiposEscolhidos.value.length ? 'colunas' : 'arquivos'
+  }
+
+  /* ------------------------------------------------------------------------ a gravação */
+
+  /**
+   * Pausar, continuar e desfazer: a resposta é o status novo, e uma leitura antiga que ainda volte
+   * não cobre ele. Recusada (409 com o job no ar, ou o status mudou), o status é relido.
+   */
+  async function agir(acao: (id: string) => Promise<ImportacaoDeHistorico>) {
+    const atual = importacao.value
+    if (!atual) return
+
+    try {
+      const nova = await acao(atual.id)
+      if (importacao.value?.id !== atual.id) return
+      invalidarLeituras()
+      importacao.value = nova
+      historico.value = historico.value.map((item) => (item.id === nova.id ? nova : item))
+    } catch (erro) {
+      void atualizar().catch(() => undefined)
+      throw erro
+    }
+  }
+
+  function pausar() {
+    return agir((id) => pausarImportacaoDeHistorico(id, query()))
+  }
+
+  function continuar() {
+    return agir((id) => continuarImportacaoDeHistorico(id, query()))
+  }
+
+  function desfazer() {
+    return agir((id) => desfazerImportacaoDeHistorico(id, query()))
+  }
+
+  /** Uma das anteriores, confirmada: o fim dela, com o relatório e o desfazer. */
+  function abrirAnterior(item: ImportacaoDeHistorico) {
+    if (!podeTrocar.value || !item.confirmadaEm) return
+    limparImportacao()
+    importacao.value = item
+    void atualizar().catch(() => undefined)
   }
 
   /* ---------------------------------------------------------------------------- os anexos */
@@ -758,5 +819,9 @@ export const useImportacaoDoHistoricoStore = defineStore('importacao-do-historic
     confirmar,
     retomar,
     descartar,
+    pausar,
+    continuar,
+    desfazer,
+    abrirAnterior,
   }
 })

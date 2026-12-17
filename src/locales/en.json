@@ -24009,6 +24009,75 @@
       "erroDoRegistro": "Could not open this record.",
       "lendo": "Reading the record",
       "verMais": "See more"
+    },
+    "importar": {
+      "titulo": {
+        "PROCESSANDO": "Importing the history…",
+        "PAUSADA": "Import paused",
+        "FALHOU": "The import stopped",
+        "desfazerParou": "Undoing stopped",
+        "DESFAZENDO": "Undoing the import…",
+        "CONCLUIDA": "Import complete",
+        "DESFEITA": "Import undone",
+        "CANCELADA": "Import cancelled"
+      },
+      "texto": {
+        "PROCESSANDO": "You can leave this screen: saving goes on at the server, and this screen shows where it is when you come back.",
+        "PAUSADA": "When you continue, it picks up from the batch where it stopped. No row is saved twice.",
+        "FALHOU": "Try continuing: it picks up from the same batch, and no row is saved twice.",
+        "desfazerParou": "Try continuing: undoing picks up where it stopped.",
+        "DESFAZENDO": "What the import saved and nobody changed afterwards leaves the history. You can leave this screen: undoing goes on at the server.",
+        "CONCLUIDA": "The records went into each patient’s history, marked as imported and read-only.",
+        "DESFEITA": "What the import saved and nobody changed is gone. What the team voided, edited or recorded afterwards stayed, and the report shows why.",
+        "CANCELADA": "It sat stopped for 30 days and was cancelled. What had already been saved stayed, and it can be undone."
+      },
+      "confirmadaEm": "Confirmed on {data}",
+      "progresso": "{feitas} of {total} rows saved",
+      "progressoAria": "Import progress",
+      "numeros": {
+        "criados": "record went in | records went in",
+        "duplicados": "already existed | already existed",
+        "fora": "row did not go in | rows did not go in",
+        "removidos": "record removed | records removed",
+        "ficaram": "record stayed | records stayed"
+      },
+      "codigo": "Error code: {codigo}",
+      "pausar": "Pause",
+      "continuar": "Continue",
+      "outra": "Start another import",
+      "desfazer": "Undo",
+      "desfazerDeNovo": "Undo again",
+      "desfazerPergunta": "Undo the import?",
+      "desfazerTexto": "What this import saved and nobody changed afterwards leaves the history. What the team touched stays: a vaccine that was voided, edited, has a reminder or a later dose, and an allergy that was changed. The report shows what stayed and why.",
+      "voltar": "Back",
+      "desfazerSemPermissao": "Undoing removes records from the medical record: it is for whoever can record them (the owner or a veterinarian with that permission).",
+      "erro": {
+        "HISTORICO_OCUPADA": "A batch is still being saved. Wait a few seconds and try again.",
+        "HISTORICO_STATUS_INVALIDO": "The import changed in the meantime. The screen now shows where it stands.",
+        "SEM_PERMISSAO": "Your account cannot remove these records from the medical record. Ask the owner or a veterinarian with that permission."
+      }
+    },
+    "relatorio": {
+      "titulo": "Row by row",
+      "texto": "What happened to each row of the spreadsheets.",
+      "apagados": "The details of each row were removed 30 days after the end. The row, where it went and the reason remain.",
+      "filtroPlanilha": "Spreadsheet",
+      "todasAsPlanilhas": "All spreadsheets",
+      "filtroMostrar": "Show",
+      "todas": "All rows",
+      "filtroMotivo": "Reason",
+      "todosOsMotivos": "All reasons",
+      "vazio": "No rows with this filter.",
+      "erro": "Could not read the report.",
+      "mais": "Show more",
+      "codigoAnimal": "Code {codigo}",
+      "abrirFicha": "Open the record"
+    },
+    "desfecho": {
+      "DESFEITA": "Removed",
+      "NADA_A_DESFAZER": "Nothing to undo",
+      "FICOU_REGISTRO_POSTERIOR": "Stayed: a later dose was recorded",
+      "FICOU_EDITADO": "Stayed: the team changed it"
     }
   }
 }
