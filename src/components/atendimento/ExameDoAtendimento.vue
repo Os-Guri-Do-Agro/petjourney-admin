@@ -162,6 +162,8 @@ const alterados = computed(
         <h2 id="sa-exame" class="ui-cartao__titulo">{{ t('atendimento.secao.EXAME_FISICO') }}</h2>
         <p class="ui-cartao__descricao">{{ t('atendimento.exame.descricao') }}</p>
       </span>
+      <!-- Aplicar um modelo (PJ-IK2J56). -->
+      <span v-if="$slots.acoes" class="ui-cartao__acoes"><slot name="acoes" /></span>
     </header>
 
     <div class="sa__form">
@@ -321,6 +323,9 @@ const alterados = computed(
           />
         </div>
       </section>
+
+      <!-- Os blocos dos modelos aplicados (PJ-IK2J56), depois da observação. -->
+      <slot />
     </div>
   </section>
 </template>

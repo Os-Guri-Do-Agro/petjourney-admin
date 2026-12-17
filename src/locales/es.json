@@ -23563,5 +23563,71 @@
         "opcaoRepetida": "Hay opciones repetidas."
       }
     }
+  },
+  "modelosNoAtendimento": {
+    "botao": "Aplicar plantilla",
+    "aplicado": "Plantilla aplicada: {nome}.",
+    "textoEntrou": "El texto entró después de lo que ya estaba escrito.",
+    "regra": {
+      "aceita": {
+        "entre": "acepta de {min} a {max}",
+        "desde": "acepta desde {min}",
+        "ate": "acepta hasta {max}"
+      },
+      "referencia": {
+        "entre": "referencia de {min} a {max}",
+        "desde": "referencia desde {min}",
+        "ate": "referencia hasta {max}"
+      }
+    },
+    "gaveta": {
+      "titulo": {
+        "ANAMNESE": "Plantilla en la anamnesis",
+        "EXAME_FISICO": "Plantilla en el examen físico",
+        "EVOLUCAO": "Plantilla en la evolución"
+      },
+      "dica": "Las plantillas que valen para {especie}, en el orden de cada lista.",
+      "noLimite": "Esta parte ya tiene {n} plantillas: quite una para aplicar otra.",
+      "erroDaLista": "No se pudieron cargar las plantillas.",
+      "vazio": "Ninguna plantilla para esta especie en esta parte de la atención.",
+      "daClinica": "De la clínica",
+      "meus": "Mis plantillas",
+      "aplicado": "Aplicada",
+      "trocar": "Otra plantilla",
+      "erroDaPrevia": "No se pudo abrir la plantilla.",
+      "semTexto": "Sin texto listo: la plantilla trae solo las preguntas.",
+      "jaAplicado": "Esta plantilla ya está en la atención.",
+      "fechar": "Cerrar",
+      "aplicar": "Aplicar",
+      "pendente": "Lo escrito aún no se guardó. Revise la conexión e intente de nuevo.",
+      "erroAoAplicar": "No se pudo aplicar la plantilla.",
+      "mudou": "La plantilla cambió mientras la miraba: revise la versión nueva y aplique de nuevo.",
+      "encurte": {
+        "ANAMNESE": "Acorte la historia y aplique de nuevo.",
+        "EXAME_FISICO": "Acorte la observación del examen y aplique de nuevo.",
+        "EVOLUCAO": "Acorte la nota de evolución y aplique de nuevo."
+      }
+    },
+    "bloco": {
+      "escopo": {
+        "CLINICA": "Plantilla de la clínica",
+        "PESSOAL": "Plantilla personal"
+      },
+      "aplicadoPor": "Aplicada por {nome} a las {hora}",
+      "remover": "Quitar",
+      "removerDe": "Quitar el bloque {nome}",
+      "manter": "Mantener",
+      "confirmarTitulo": "¿Quitar el bloque {nome}?",
+      "confirmarTexto": {
+        "ANAMNESE": "Las respuestas de este bloque salen de la atención. El texto que la plantilla puso en la historia se queda.",
+        "EXAME_FISICO": "Las respuestas de este bloque salen de la atención. El texto que la plantilla puso en la observación del examen se queda.",
+        "EVOLUCAO": "Las respuestas de este bloque salen de la atención. El texto que la plantilla puso en la nota de evolución se queda."
+      },
+      "confirmarSemTexto": "Las respuestas de este bloque salen de la atención.",
+      "soTexto": "Esta plantilla no tiene preguntas: solo entró el texto.",
+      "removido": "Bloque quitado: {nome}.",
+      "textoFicou": "El texto que puso la plantilla sigue en el campo.",
+      "erroAoRemover": "No se pudo quitar el bloque."
+    }
   }
 }

@@ -19,7 +19,7 @@ import Button from 'primevue/button'
 import Menu from 'primevue/menu'
 import SelectButton from 'primevue/selectbutton'
 import { useToast } from 'primevue/usetoast'
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { onBeforeRouteLeave, RouterLink, useRoute, useRouter } from 'vue-router'
 
@@ -60,6 +60,14 @@ import ExamesDoAtendimento from '@/components/exames/ExamesDoAtendimento.vue'
 import ContaDaOrigemGaveta from '@/components/financeiro/ContaDaOrigemGaveta.vue'
 import LaudosDoAtendimento from '@/components/documentos/LaudosDoAtendimento.vue'
 import PlanosDoPaciente from '@/components/plano/PlanosDoPaciente.vue'
+import AplicarModeloGaveta from '@/components/modelos-de-prontuario/AplicarModeloGaveta.vue'
+import ModelosAplicados from '@/components/modelos-de-prontuario/ModelosAplicados.vue'
+import { useModelosNoAtendimento } from '@/components/modelos-de-prontuario/useModelosNoAtendimento'
+import type {
+  Aplicacao,
+  ModeloAplicado,
+  SecaoComModelo,
+} from '@/service/parceiro/modelos-no-atendimento-service'
 import { ABAS, type AbaDoAtendimento } from './rascunho-do-atendimento'
 import { useEdicaoDoAtendimento } from './useEdicaoDoAtendimento'
 import { TIPOS_COM_CIRURGIA } from '@/service/parceiro/cirurgia-service'
@@ -464,6 +472,58 @@ const podeAnularAto = computed(() => {
   return a.status === 'RASCUNHO' ? edicao.editando.value : podeFinalizar.value
 })
 
+/* --------------------------------------------------------------- modelos de prontuário */
+
+/*
+ * Os modelos da clínica e os seus em cada parte (PJ-IK2J56): aplicar põe o texto depois do que já
+ * está escrito e o bloco de perguntas na parte. Aplicar pede o CRMV, como escrever no prontuário.
+ */
+const modelos = useModelosNoAtendimento(id, { parceiroQuery, edicao })
+
+/* "Abrir a anterior" troca o atendimento na mesma tela: os blocos são os do novo. */
+watch(id, (novo) => {
+  modelos.lido.value = null
+  if (novo) void modelos.carregar()
+})
+
+const podeAplicarModelo = computed(
+  () => edicao.editando.value && !store.aguardaCrmv('prontuario.escrever'),
+)
+const aplicarModeloAberto = ref(false)
+const secaoDoModelo = ref<SecaoComModelo>('ANAMNESE')
+
+function abrirModelos(secaoDoBotao: SecaoComModelo) {
+  secaoDoModelo.value = secaoDoBotao
+  aplicarModeloAberto.value = true
+}
+
+function modeloAplicado(resposta: Aplicacao, nome: string) {
+  toast.add({
+    severity: 'success',
+    summary: t('modelosNoAtendimento.aplicado', { nome }),
+    detail: resposta.textoAnexadoEm ? t('modelosNoAtendimento.textoEntrou') : undefined,
+    life: 4000,
+  })
+}
+
+async function removerModelo(aplicacao: ModeloAplicado) {
+  try {
+    if (!(await modelos.remover(aplicacao))) return
+    toast.add({
+      severity: 'success',
+      summary: t('modelosNoAtendimento.bloco.removido', { nome: aplicacao.modeloNome }),
+      detail: aplicacao.textoAnexado ? t('modelosNoAtendimento.bloco.textoFicou') : undefined,
+      life: 4000,
+    })
+  } catch (err) {
+    toast.add({
+      severity: 'error',
+      summary: lerErroDoCadastro(err, t('modelosNoAtendimento.bloco.erroAoRemover')).mensagem,
+      life: 6000,
+    })
+  }
+}
+
 /* ---------------------------------------------------------------------------- retorno */
 
 const tipos = ref<TipoDeAtendimento[]>([])
@@ -534,6 +594,7 @@ async function desfazer() {
 
 onMounted(async () => {
   await edicao.carregar()
+  if (atendimento.value) void modelos.carregar()
   if (podeEscrever.value) {
     tipos.value = await listarTipos({ ...parceiroQuery(), ativos: true }).catch(() => [])
   }
@@ -763,7 +824,27 @@ const aguardaSelo = computed(
           :somente-leitura="somenteLeitura"
           :pre-consulta="atendimento.preConsulta"
           :falta-queixa="faltaNa('QUEIXA')"
-        />
+        >
+          <template v-if="podeAplicarModelo" #acoes>
+            <Button
+              type="button"
+              size="small"
+              severity="secondary"
+              outlined
+              icon="ph ph-note-pencil"
+              :label="t('modelosNoAtendimento.botao')"
+              data-abrir-modelos
+              @click="abrirModelos('ANAMNESE')"
+            />
+          </template>
+          <ModelosAplicados
+            secao="ANAMNESE"
+            :aplicacoes="modelos.porSecao.value.ANAMNESE"
+            :somente-leitura="somenteLeitura"
+            :removendo="modelos.removendo.value"
+            @remover="removerModelo"
+          />
+        </AnamneseDoAtendimento>
       </template>
       <ExameDoAtendimento
         v-else-if="secao === 'EXAME_FISICO'"
@@ -772,7 +853,27 @@ const aguardaSelo = computed(
         :servidor="atendimento.exameFisico"
         :peso-de-casa="atendimento.pesoDeCasa"
         :peso-da-ficha="atendimento.status === 'RASCUNHO' ? atendimento.paciente.pesoDeCasa : null"
-      />
+      >
+        <template v-if="podeAplicarModelo" #acoes>
+          <Button
+            type="button"
+            size="small"
+            severity="secondary"
+            outlined
+            icon="ph ph-note-pencil"
+            :label="t('modelosNoAtendimento.botao')"
+            data-abrir-modelos
+            @click="abrirModelos('EXAME_FISICO')"
+          />
+        </template>
+        <ModelosAplicados
+          secao="EXAME_FISICO"
+          :aplicacoes="modelos.porSecao.value.EXAME_FISICO"
+          :somente-leitura="somenteLeitura"
+          :removendo="modelos.removendo.value"
+          @remover="removerModelo"
+        />
+      </ExameDoAtendimento>
       <DiagnosticoDoAtendimento
         v-else-if="secao === 'DIAGNOSTICO'"
         v-model="rascunho.diagnostico"
@@ -981,6 +1082,17 @@ const aguardaSelo = computed(
           v-model:visible="anularAtoAberto"
           :ato="atoParaAnular"
           @anulado="atoAnulado"
+        />
+        <AplicarModeloGaveta
+          v-if="podeAplicarModelo"
+          v-model:visible="aplicarModeloAberto"
+          :atendimento-id="atendimento.id"
+          :secao="secaoDoModelo"
+          :especie="atendimento.paciente.especie"
+          :aplicados-na-secao="modelos.porSecao.value[secaoDoModelo].length"
+          :aplicar="modelos.aplicar"
+          @aplicado="modeloAplicado"
+          @ja-aplicado="modelos.carregar"
         />
       </template>
       <DesfazerNaAgenda

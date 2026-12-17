@@ -428,6 +428,19 @@ export function useEdicaoDoAtendimento(
     if (typeof nova === 'number') versao.value = Math.max(versao.value, nova)
   }
 
+  /**
+   * Um valor que o servidor mudou por fora do autosave (o texto do modelo aplicado, que entra na
+   * história ou na observação do exame) entra no rascunho sem voltar ao servidor. A seção que estava
+   * em dia continua em dia; com algo por gravar, a próxima gravação leva o valor do servidor junto.
+   */
+  function adotar(secao: SecaoDoAtendimento, mudar: (atual: RascunhoNaTela) => void) {
+    const atual = rascunho.value
+    if (!atual) return
+    const emDia = assinaturaDaSecao(atual, secao) === enviado[secao]
+    mudar(atual)
+    if (emDia) enviado[secao] = assinaturaDaSecao(atual, secao)
+  }
+
   watch(
     () => rascunho.value?.anamnese,
     () => agendar('ANAMNESE'),
@@ -474,6 +487,7 @@ export function useEdicaoDoAtendimento(
 
   return {
     dispositivoId,
+    dispositivoRotulo,
     atendimento,
     rascunho,
     versao,
@@ -491,6 +505,7 @@ export function useEdicaoDoAtendimento(
     esperarGravar,
     tentarDeNovo,
     versaoDoAto,
+    adotar,
     temGuardado: () => Boolean(lerGuardado(id.value)),
     descartarGuardado: () => esquecerGuardado(id.value),
   }

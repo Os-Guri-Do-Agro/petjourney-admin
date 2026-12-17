@@ -23563,5 +23563,71 @@
         "opcaoRepetida": "There are repeated options."
       }
     }
+  },
+  "modelosNoAtendimento": {
+    "botao": "Apply template",
+    "aplicado": "Template applied: {nome}.",
+    "textoEntrou": "The text went in after what was already written.",
+    "regra": {
+      "aceita": {
+        "entre": "accepts {min} to {max}",
+        "desde": "accepts from {min}",
+        "ate": "accepts up to {max}"
+      },
+      "referencia": {
+        "entre": "reference {min} to {max}",
+        "desde": "reference from {min}",
+        "ate": "reference up to {max}"
+      }
+    },
+    "gaveta": {
+      "titulo": {
+        "ANAMNESE": "Template in the history",
+        "EXAME_FISICO": "Template in the physical exam",
+        "EVOLUCAO": "Template in the progress note"
+      },
+      "dica": "The templates that apply to {especie}, in the order of each list.",
+      "noLimite": "This part already has {n} templates: remove one to apply another.",
+      "erroDaLista": "Could not load the templates.",
+      "vazio": "No template for this species in this part of the visit.",
+      "daClinica": "Clinic",
+      "meus": "My templates",
+      "aplicado": "Applied",
+      "trocar": "Another template",
+      "erroDaPrevia": "Could not open the template.",
+      "semTexto": "No ready text: the template brings only the questions.",
+      "jaAplicado": "This template is already in the visit.",
+      "fechar": "Close",
+      "aplicar": "Apply",
+      "pendente": "What was written has not been saved yet. Check the connection and try again.",
+      "erroAoAplicar": "Could not apply the template.",
+      "mudou": "The template changed while you were looking: check the new version and apply again.",
+      "encurte": {
+        "ANAMNESE": "Shorten the history and apply again.",
+        "EXAME_FISICO": "Shorten the exam notes and apply again.",
+        "EVOLUCAO": "Shorten the progress note and apply again."
+      }
+    },
+    "bloco": {
+      "escopo": {
+        "CLINICA": "Clinic template",
+        "PESSOAL": "Personal template"
+      },
+      "aplicadoPor": "Applied by {nome} at {hora}",
+      "remover": "Remove",
+      "removerDe": "Remove the {nome} block",
+      "manter": "Keep",
+      "confirmarTitulo": "Remove the {nome} block?",
+      "confirmarTexto": {
+        "ANAMNESE": "The answers in this block leave the visit. The text the template put in the history stays.",
+        "EXAME_FISICO": "The answers in this block leave the visit. The text the template put in the exam notes stays.",
+        "EVOLUCAO": "The answers in this block leave the visit. The text the template put in the progress note stays."
+      },
+      "confirmarSemTexto": "The answers in this block leave the visit.",
+      "soTexto": "This template has no questions: only the text went in.",
+      "removido": "Block removed: {nome}.",
+      "textoFicou": "The text the template added stays in the field.",
+      "erroAoRemover": "Could not remove the block."
+    }
   }
 }

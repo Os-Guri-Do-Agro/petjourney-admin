@@ -6,7 +6,9 @@
 import { useI18n } from 'vue-i18n'
 
 import { useRotulosDoKit } from '@/components/kits/useRotulosDoKit'
+import { INTL_LOCALE, type Locale } from '@/i18n/locales'
 import type {
+  CampoDoModelo,
   ResumoDoModelo,
   SecaoDoModelo,
   TipoDoCampo,
@@ -29,7 +31,7 @@ export const ICONE_DO_TIPO: Record<TipoDoCampo, string> = {
 }
 
 export function useRotulosDoModelo() {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const doKit = useRotulosDoKit()
 
   function secao(valor: SecaoDoModelo) {
@@ -60,5 +62,60 @@ export function useRotulosDoModelo() {
       .join(' · ')
   }
 
-  return { secao, tipo, meta, especie: doKit.especie, especies: doKit.especies }
+  /** O número no idioma da tela, com as casas do campo (até 3). */
+  function numero(valor: number | null | undefined, casas?: number | null) {
+    if (valor === null || valor === undefined || !Number.isFinite(valor)) return ''
+    const maximo = Math.min(Math.max(casas ?? 3, 0), 3)
+    return new Intl.NumberFormat(INTL_LOCALE[locale.value as Locale], {
+      minimumFractionDigits: casas ? maximo : 0,
+      maximumFractionDigits: maximo,
+    }).format(valor)
+  }
+
+  /**
+   * O que a pergunta pede, numa linha (PJ-IK2J56): "Número · °C · aceita de 30 a 45 · referência
+   * de 37,5 a 39,2 · Obrigatória". A escolha mostra as opções.
+   */
+  function regra(campo: CampoComRegra) {
+    const casas = campo.casasDecimais
+    const n = (valor: number | null) => numero(valor, casas)
+    const faixa = (min: number | null, max: number | null, chave: 'aceita' | 'referencia') =>
+      min !== null && max !== null
+        ? t(`modelosNoAtendimento.regra.${chave}.entre`, { min: n(min), max: n(max) })
+        : min !== null
+          ? t(`modelosNoAtendimento.regra.${chave}.desde`, { min: n(min) })
+          : max !== null
+            ? t(`modelosNoAtendimento.regra.${chave}.ate`, { max: n(max) })
+            : ''
+    return [
+      tipo(campo.tipo),
+      campo.tipo === 'NUMERO' ? (campo.unidade ?? '') : '',
+      campo.tipo === 'NUMERO' ? faixa(campo.minimo, campo.maximo, 'aceita') : '',
+      campo.tipo === 'NUMERO'
+        ? faixa(campo.referenciaMinima, campo.referenciaMaxima, 'referencia')
+        : '',
+      campo.tipo === 'ESCOLHA_UNICA' || campo.tipo === 'ESCOLHA_MULTIPLA'
+        ? campo.opcoes.join(', ')
+        : '',
+      campo.obrigatorio ? t('modelosProntuario.campo.obrigatorio') : '',
+    ]
+      .filter(Boolean)
+      .join(' · ')
+  }
+
+  return { secao, tipo, meta, numero, regra, especie: doKit.especie, especies: doKit.especies }
 }
+
+/** O que uma pergunta tem para descrever a regra (o campo do modelo e o retrato no atendimento). */
+type CampoComRegra = Pick<
+  CampoDoModelo,
+  | 'tipo'
+  | 'obrigatorio'
+  | 'unidade'
+  | 'minimo'
+  | 'maximo'
+  | 'referenciaMinima'
+  | 'referenciaMaxima'
+  | 'casasDecimais'
+  | 'opcoes'
+>

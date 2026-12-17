@@ -23563,5 +23563,71 @@
         "opcaoRepetida": "Há opções repetidas."
       }
     }
+  },
+  "modelosNoAtendimento": {
+    "botao": "Aplicar modelo",
+    "aplicado": "Modelo aplicado: {nome}.",
+    "textoEntrou": "O texto entrou depois do que já estava escrito.",
+    "regra": {
+      "aceita": {
+        "entre": "aceita de {min} a {max}",
+        "desde": "aceita a partir de {min}",
+        "ate": "aceita até {max}"
+      },
+      "referencia": {
+        "entre": "referência de {min} a {max}",
+        "desde": "referência a partir de {min}",
+        "ate": "referência até {max}"
+      }
+    },
+    "gaveta": {
+      "titulo": {
+        "ANAMNESE": "Modelo na anamnese",
+        "EXAME_FISICO": "Modelo no exame físico",
+        "EVOLUCAO": "Modelo na evolução"
+      },
+      "dica": "Os modelos que valem para {especie}, na ordem de cada lista.",
+      "noLimite": "Esta parte já tem {n} modelos: remova um para aplicar outro.",
+      "erroDaLista": "Não foi possível carregar os modelos.",
+      "vazio": "Nenhum modelo para esta espécie nesta parte do atendimento.",
+      "daClinica": "Da clínica",
+      "meus": "Meus modelos",
+      "aplicado": "Aplicado",
+      "trocar": "Outro modelo",
+      "erroDaPrevia": "Não foi possível abrir o modelo.",
+      "semTexto": "Sem texto pronto: o modelo traz só as perguntas.",
+      "jaAplicado": "Este modelo já está no atendimento.",
+      "fechar": "Fechar",
+      "aplicar": "Aplicar",
+      "pendente": "O que foi escrito ainda não foi salvo. Confira a conexão e tente de novo.",
+      "erroAoAplicar": "Não foi possível aplicar o modelo.",
+      "mudou": "O modelo mudou enquanto você olhava: confira a versão nova e aplique de novo.",
+      "encurte": {
+        "ANAMNESE": "Encurte a história e aplique de novo.",
+        "EXAME_FISICO": "Encurte a observação do exame e aplique de novo.",
+        "EVOLUCAO": "Encurte a nota de evolução e aplique de novo."
+      }
+    },
+    "bloco": {
+      "escopo": {
+        "CLINICA": "Modelo da clínica",
+        "PESSOAL": "Modelo pessoal"
+      },
+      "aplicadoPor": "Aplicado por {nome} às {hora}",
+      "remover": "Remover",
+      "removerDe": "Remover o bloco {nome}",
+      "manter": "Manter",
+      "confirmarTitulo": "Remover o bloco {nome}?",
+      "confirmarTexto": {
+        "ANAMNESE": "As respostas deste bloco saem do atendimento. O texto que o modelo pôs na história fica.",
+        "EXAME_FISICO": "As respostas deste bloco saem do atendimento. O texto que o modelo pôs na observação do exame fica.",
+        "EVOLUCAO": "As respostas deste bloco saem do atendimento. O texto que o modelo pôs na nota de evolução fica."
+      },
+      "confirmarSemTexto": "As respostas deste bloco saem do atendimento.",
+      "soTexto": "Este modelo não tem perguntas: só o texto entrou.",
+      "removido": "Bloco removido: {nome}.",
+      "textoFicou": "O texto que o modelo pôs continua no campo.",
+      "erroAoRemover": "Não foi possível remover o bloco."
+    }
   }
 }

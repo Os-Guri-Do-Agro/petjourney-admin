@@ -146,6 +146,8 @@ defineExpose({ usarVazios, vaziosComSugestao })
         <h2 id="sa-anamnese" class="ui-cartao__titulo">{{ t('atendimento.secao.ANAMNESE') }}</h2>
         <p class="ui-cartao__descricao">{{ t('atendimento.anamnese.descricao') }}</p>
       </span>
+      <!-- Aplicar um modelo (PJ-IK2J56). -->
+      <span v-if="$slots.acoes" class="ui-cartao__acoes"><slot name="acoes" /></span>
     </header>
 
     <div class="sa__form">
@@ -370,6 +372,9 @@ defineExpose({ usarVazios, vaziosComSugestao })
           </div>
         </div>
       </section>
+
+      <!-- Os blocos dos modelos aplicados (PJ-IK2J56), depois do que a anamnese já tem. -->
+      <slot />
     </div>
   </section>
 </template>
