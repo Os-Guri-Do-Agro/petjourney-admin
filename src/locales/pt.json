@@ -2467,7 +2467,7 @@
       "caixa": {
         "titulo": "Seus convites",
         "vazio": "Nenhum convite pendente",
-        "vazioDica": "O convite chega por e-mail, com o link para aceitar.",
+        "vazioDica": "Os convites que você recebeu e o que fazer em cada um.",
         "deQuem": "{nome} convidou você como {papel}",
         "semNome": "Convite como {papel}",
         "abraOEmail": "Para aceitar, abra o link que enviamos para o seu e-mail.",

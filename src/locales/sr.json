@@ -2467,7 +2467,7 @@
       "caixa": {
         "titulo": "Vaši pozivi",
         "vazio": "Nema poziva na čekanju",
-        "vazioDica": "Poziv stiže e-poštom, sa linkom za prihvatanje.",
+        "vazioDica": "Pozivi koje ste dobili i šta da uradite sa svakim.",
         "deQuem": "Osoba {nome} vas je pozvala u ulozi: {papel}",
         "semNome": "Poziv u ulozi: {papel}",
         "abraOEmail": "Da biste prihvatili, otvorite link koji smo vam poslali e-poštom.",

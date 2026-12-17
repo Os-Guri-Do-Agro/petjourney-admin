@@ -2467,7 +2467,7 @@
       "caixa": {
         "titulo": "Your invites",
         "vazio": "No pending invites",
-        "vazioDica": "Invites arrive by email, with the link to accept.",
+        "vazioDica": "The invites you have received and what to do with each one.",
         "deQuem": "{nome} invited you as {papel}",
         "semNome": "Invite as {papel}",
         "abraOEmail": "To accept, open the link we sent to your email.",

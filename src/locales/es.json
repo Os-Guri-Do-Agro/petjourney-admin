@@ -2467,7 +2467,7 @@
       "caixa": {
         "titulo": "Sus invitaciones",
         "vazio": "Ninguna invitación pendiente",
-        "vazioDica": "La invitación llega por correo, con el enlace para aceptar.",
+        "vazioDica": "Las invitaciones que recibiste y qué hacer con cada una.",
         "deQuem": "{nome} lo invitó como {papel}",
         "semNome": "Invitación como {papel}",
         "abraOEmail": "Para aceptar, abra el enlace que le enviamos por correo.",
