@@ -14,6 +14,7 @@ import type {
   Parametro,
   Rascunho,
   Resultado,
+  Retificacao,
   TipoDeValor,
   ValorDigitado,
   ValorDoResultado,
@@ -210,6 +211,25 @@ export function corpoDoRascunho(
   if (extras.observacao.trim()) corpo.observacao = extras.observacao.trim()
   if (extras.interpretacao.trim()) corpo.interpretacao = extras.interpretacao.trim()
   return { corpo, chaves: comValor.map((linha) => linha.chave) }
+}
+
+/**
+ * O corpo da retificação (PJ-9SZOMI): o conteúdo inteiro, como no rascunho, mais o motivo e a versão
+ * do finalizado que está sendo retificado. A marca de crítico do antigo só liga: o antigo crítico
+ * manda `criticoManual: true` mesmo que a tela mostre a chave desligada.
+ */
+export function corpoDaRetificacao(
+  linhas: readonly LinhaDoValor[],
+  extras: ExtrasDoRascunho,
+  anterior: Pick<Resultado, 'versao' | 'criticoManual'>,
+  motivo: string,
+): { corpo: Retificacao; chaves: string[] } {
+  const { corpo, chaves } = corpoDoRascunho(
+    linhas,
+    { ...extras, criticoManual: extras.criticoManual || anterior.criticoManual },
+    anterior.versao,
+  )
+  return { corpo: { ...corpo, motivo: motivo.trim() }, chaves }
 }
 
 export function extrasDe(resultado: Resultado | null): ExtrasDoRascunho {

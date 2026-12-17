@@ -11,6 +11,9 @@
  *   sozinha quando o dono baixa.
  * - Prorrogar (uma vez, antes de vencer) e recusar são do responsável técnico: pedem o CRMV
  *   conferido de quem clica. O botão fica à vista com a explicação.
+ * - Resultado de exame crítico sem o contato no período (PJ-9SZOMI): 409
+ *   `EXAME_CRITICO_SEM_CONTATO` com os links para cada resultado; a geração que falha por isso
+ *   depois do 202 volta com `geracaoErro: CRITICO_SEM_CONTATO`, a mesma frase e "Gerar de novo".
  */
 import Button from 'primevue/button'
 import DatePicker from 'primevue/datepicker'
@@ -22,6 +25,7 @@ import { useI18n } from 'vue-i18n'
 import CadastroGaveta from '@/components/cadastro/CadastroGaveta.vue'
 import { lerErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
 import { useRotulosDoCadastro } from '@/components/cadastro/useRotulosDoCadastro'
+import CriticosSemContato from '@/components/exames/CriticosSemContato.vue'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import { motivoDaRecusa, useSeloDeAssinatura } from '@/composables/useSeloDeAssinatura'
 import { ApiError } from '@/service/api'
@@ -40,6 +44,7 @@ import {
   type PedidoDeCopia,
   type UrlDaCopia,
 } from '@/service/parceiro/copias-service'
+import { lerErroDoExame } from '@/service/parceiro/exames-service'
 import { abrirAbaVazia, levarAoArquivo } from '@/utils/arquivo-assinado'
 
 import { useFrasesDaCopia } from './useFrasesDaCopia'
@@ -72,6 +77,8 @@ const salvando = ref(false)
 const baixando = ref(false)
 const erro = ref('')
 const conselho = ref('')
+/** O 409 dos críticos sem contato no período: quantos e os ids (até 20). */
+const criticos = ref<{ resultados?: number; resultadoIds?: string[] } | null>(null)
 
 let relendo: ReturnType<typeof setTimeout> | null = null
 
@@ -120,6 +127,7 @@ watch([aberta, () => props.escolhido?.id] as const, ([agora]) => {
   tentou.value = false
   erro.value = ''
   conselho.value = ''
+  criticos.value = null
   if (props.escolhido?.status === 'GERANDO') relerDepois()
 })
 
@@ -246,6 +254,7 @@ async function gerar() {
   tentou.value = true
   erro.value = ''
   conselho.value = ''
+  criticos.value = null
   let periodo: { de?: string; ate?: string } = {}
   if (modo.value === 'periodo') {
     const [de, ate] = intervalo.value ?? []
@@ -267,6 +276,12 @@ async function gerar() {
         maximo: Number(detalhes.maximo) || 500,
       })
       modo.value = 'periodo'
+      tentou.value = false
+      return
+    }
+    if (err instanceof ApiError && err.codigo === 'EXAME_CRITICO_SEM_CONTATO') {
+      const lido = lerErroDoExame(err, t('copias.erro.gerar'))
+      criticos.value = { resultados: lido.resultados, resultadoIds: lido.resultadoIds }
       tentou.value = false
       return
     }
@@ -413,6 +428,16 @@ const tituloDoModo = computed(() => {
           <i class="ph ph-spinner-gap cg__girando" aria-hidden="true" />
           <span>{{ t('copias.gerando') }}</span>
         </p>
+        <CriticosSemContato
+          v-else-if="criticos"
+          quando="COPIA"
+          :resultados="criticos.resultados"
+          :resultado-ids="criticos.resultadoIds"
+        />
+        <CriticosSemContato
+          v-else-if="pedido.geracaoErro === 'CRITICO_SEM_CONTATO' && podeGerar"
+          quando="COPIA"
+        />
         <p v-else-if="pedido.geracaoErro && podeGerar" class="eg__erro" role="alert">
           <i class="ph ph-warning-circle" aria-hidden="true" />
           <span>{{ frases.falha(pedido.geracaoErro) }}</span>
@@ -602,7 +627,9 @@ const tituloDoModo = computed(() => {
           v-if="podeGerar"
           type="button"
           icon="ph ph-file-arrow-down"
-          :label="status === 'PRONTO' ? t('copias.gerarDeNovo') : t('copias.gerar')"
+          :label="
+            status === 'PRONTO' || pedido?.geracaoErro ? t('copias.gerarDeNovo') : t('copias.gerar')
+          "
           :loading="salvando"
           @click="gerar"
         />

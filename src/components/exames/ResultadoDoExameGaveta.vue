@@ -12,6 +12,13 @@
  *   certa fica marcada, com a frase da API.
  * - Sem `prontuario.escrever`, com o pedido cancelado ou com o resultado já finalizado, a gaveta só
  *   mostra.
+ *
+ * PJ-9SZOMI (guia, "Estados" e "Códigos de erro"):
+ * - "Finalizar" grava o rascunho e pede a confirmação; finalizar congela a marca de cada valor e
+ *   pede a senha da conta (ou a janela de 15 minutos). "Marcar como crítico" vai no rascunho.
+ * - O finalizado mostra o caminho até o responsável (contato do crítico e liberação ao app) e,
+ *   com `prontuario.finalizar`, "Retificar": o mesmo formulário, preenchido, com o motivo. A marca
+ *   de crítico do antigo só liga: na retificação a chave fica ligada e travada.
  */
 import Button from 'primevue/button'
 import DatePicker from 'primevue/datepicker'
@@ -20,38 +27,56 @@ import InputText from 'primevue/inputtext'
 import Select from 'primevue/select'
 import Textarea from 'primevue/textarea'
 import ToggleSwitch from 'primevue/toggleswitch'
+import { useToast } from 'primevue/usetoast'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { RouterLink } from 'vue-router'
 
+import SenhaDaAssinatura from '@/components/atendimento/SenhaDaAssinatura.vue'
+import { useSenhaDaAssinatura } from '@/components/atendimento/useSenhaDaAssinatura'
 import CadastroGaveta from '@/components/cadastro/CadastroGaveta.vue'
 import { useRotulosDoCadastro } from '@/components/cadastro/useRotulosDoCadastro'
 import { horaNaClinica, useFusoDaClinica } from '@/composables/useFusoDaClinica'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
+import { invalidarPendenciasDoPortal } from '@/composables/usePendenciasDoPortal'
+import {
+  motivoDaRecusa,
+  ROTA_DA_IDENTIDADE,
+  useSeloDeAssinatura,
+  type MotivoDaRecusa,
+} from '@/composables/useSeloDeAssinatura'
 import { listarLaudos, type Laudo } from '@/service/parceiro/documentos-service'
 import {
   campoDoValor,
   CASAS_MAX,
   dataDoDia,
   diaIso,
+  finalizarResultado,
   gravarRascunho,
   INTERPRETACAO_MAX,
   lerErroDoExame,
   lerResultado,
+  MOTIVO_DA_RETIFICACAO_MAX,
+  MOTIVO_DA_RETIFICACAO_MIN,
   NOME_DO_PARAMETRO_MAX,
   OBSERVACAO_MAX,
   parametrosDoExame,
+  retificarResultado,
   TEXTO_DO_VALOR_MAX,
   TIPOS_DE_VALOR,
   UNIDADE_MAX,
   VALORES_DA_ESCALA,
   VALORES_POR_RESULTADO_MAX,
+  type ErroDoExame,
   type ExameDoPedido,
   type Parametros,
   type PedidoDeExame,
   type Resultado,
 } from '@/service/parceiro/exames-service'
+import { criarChaveadorDeIdempotencia } from '@/service/idempotencia'
 
 import {
+  corpoDaRetificacao,
   corpoDoRascunho,
   extrasDe,
   faixaDoLaboratorio,
@@ -66,6 +91,7 @@ import {
 } from './rascunho-do-resultado'
 import { intlDe } from '@/utils/format/parede'
 
+import ResultadoAoResponsavel from './ResultadoAoResponsavel.vue'
 import ValoresDoResultado from './ValoresDoResultado.vue'
 
 const props = defineProps<{
@@ -84,9 +110,28 @@ const emit = defineEmits<{
 }>()
 
 const { t, locale } = useI18n()
+const toast = useToast()
 const fusoDaClinica = useFusoDaClinica()
 const rotulos = useRotulosDoCadastro()
-const { parceiroQuery } = useParceiroPortal()
+const { store, parceiroQuery } = useParceiroPortal()
+const selo = useSeloDeAssinatura()
+const senha = useSenhaDaAssinatura()
+const chaveador = criarChaveadorDeIdempotencia()
+
+const clinicaEscreve = computed(() => Boolean(store.modulo('CLINICA')?.podeEscrever))
+const podeFinalizar = computed(
+  () => clinicaEscreve.value && store.temPermissao('prontuario.finalizar'),
+)
+const podeLiberar = computed(() => clinicaEscreve.value && store.temPermissao('resumo.liberar'))
+
+/**
+ * `editar`: o rascunho (ou só leitura, quando não há o que editar); `finalizar`: a confirmação,
+ * com o rascunho já gravado; `retificar`: o formulário de novo, preenchido com o finalizado.
+ */
+type Modo = 'editar' | 'finalizar' | 'retificar'
+const modo = ref<Modo>('editar')
+const motivo = ref('')
+const recusa = ref<MotivoDaRecusa | null>(null)
 
 const carregando = ref(false)
 const erroDaLeitura = ref('')
@@ -116,12 +161,31 @@ const editavel = computed(
     (!resultado.value || resultado.value.status === 'RASCUNHO'),
 )
 
+/** O formulário aparece no rascunho que se edita e na retificação. */
+const comFormulario = computed(
+  () => modo.value === 'retificar' || (modo.value === 'editar' && editavel.value),
+)
+
+/** O finalizado que ainda pode ser retificado (o retificado já tem a versão nova). */
+const podeRetificar = computed(
+  () =>
+    podeFinalizar.value &&
+    props.pedido?.status !== 'CANCELADO' &&
+    resultado.value?.status === 'FINAL',
+)
+
+/** Na retificação, a marca de crítico do antigo só liga: a chave fica ligada e travada. */
+const criticoTravado = computed(
+  () => modo.value === 'retificar' && Boolean(resultado.value?.criticoManual),
+)
+
 function limparAvisos() {
   erro.value = ''
   aviso.value = ''
   erroDaLinha.value = null
   erroDaData.value = null
   tentou.value = false
+  recusa.value = null
 }
 
 function aplicar(lido: Resultado | null) {
@@ -143,11 +207,20 @@ async function carregarParametros() {
     : null
 }
 
+async function carregarLaudos() {
+  laudos.value =
+    (await listarLaudos(props.atendimentoId, parceiroQuery()).catch(() => null))?.itens.filter(
+      (laudo) => !laudo.removido,
+    ) ?? []
+}
+
 async function carregar() {
   const exame = props.exame
   if (!exame) return
   carregando.value = true
   erroDaLeitura.value = ''
+  modo.value = 'editar'
+  motivo.value = ''
   limparAvisos()
   salvoAs.value = ''
   try {
@@ -156,12 +229,7 @@ async function carregar() {
       exame.resultado ? lerResultado(exame.resultado.id, parceiroQuery()) : Promise.resolve(null),
     ])
     aplicar(lido)
-    if (editavel.value) {
-      laudos.value =
-        (await listarLaudos(props.atendimentoId, parceiroQuery()).catch(() => null))?.itens.filter(
-          (laudo) => !laudo.removido,
-        ) ?? []
-    }
+    if (editavel.value) await carregarLaudos()
   } catch (err) {
     erroDaLeitura.value = lerErroDoExame(err, t('exames.resultado.erroAoLer')).mensagem
   } finally {
@@ -171,6 +239,7 @@ async function carregar() {
 
 watch(aberta, (agora) => {
   if (agora) void carregar()
+  else senha.limpar()
 })
 
 /* ---------------------------------------------------------------------------- a tela */
@@ -295,6 +364,14 @@ function invalido(linha: LinhaDoValor, parte: 'valor' | 'faixa' | 'nome') {
 
 const preenchidos = computed(() => linhas.value.filter(temValor).length)
 
+/** Finalizar sem valor, sem interpretação e sem laudo: 400 `SEM_CONTEUDO`. */
+const temConteudo = computed(
+  () =>
+    preenchidos.value > 0 ||
+    Boolean(extras.value.interpretacao.trim()) ||
+    Boolean(extras.value.laudoId),
+)
+
 /* --------------------------------------------------------------------------- gravar */
 
 async function reler() {
@@ -309,22 +386,75 @@ async function reler() {
   emit('recarregar')
 }
 
-async function salvar() {
-  const exame = props.exame
-  if (!exame || !editavel.value) return
+/** O que o rascunho e a retificação conferem antes de mandar; `false` quando há o que corrigir. */
+function conferirLinhas() {
   tentou.value = true
   erro.value = ''
   aviso.value = ''
+  recusa.value = null
   erroDaLinha.value = null
   erroDaData.value = null
   if (linhas.value.some((linha) => problemaDaLinha(linha))) {
     erro.value = t('exames.resultado.corrija')
-    return
+    return false
   }
+  return true
+}
+
+/**
+ * Os erros do conteúdo (rascunho e retificação): `true` quando foi um deles. Outra pessoa mexeu
+ * antes (409 alterado ou imutável): a tela volta a mostrar o que vale agora.
+ */
+async function tratarErroDoConteudo(lido: ErroDoExame) {
+  switch (lido.codigo) {
+    case 'EXAME_RESULTADO_ALTERADO':
+    case 'EXAME_RESULTADO_IMUTAVEL':
+    case 'EXAME_RESULTADO_NAO_FINAL':
+      await reler().catch(() => undefined)
+      modo.value = 'editar'
+      aviso.value = lido.mensagem
+      tentou.value = false
+      emit('recarregar')
+      return true
+    case 'EXAME_PARAMETRO_DE_OUTRO_EXAME':
+      await carregarParametros().catch(() => undefined)
+      aplicar(resultado.value)
+      aviso.value = lido.mensagem
+      return true
+    case 'EXAME_PEDIDO_CANCELADO':
+      aviso.value = lido.mensagem
+      modo.value = 'editar'
+      emit('recarregar')
+      return true
+    case 'EXAME_VALORES_DEMAIS':
+      erro.value = t('exames.resultado.demais', { n: lido.limite ?? VALORES_POR_RESULTADO_MAX })
+      return true
+    case 'EXAME_RESULTADO_INVALIDO': {
+      const doValor = campoDoValor(lido.campo)
+      const chave = doValor ? chavesDoEnvio[doValor.indice] : undefined
+      if (doValor && chave) {
+        erroDaLinha.value = { chave, parte: doValor.parte, mensagem: lido.mensagem }
+      } else if (lido.campo === 'dataDaColeta' || lido.campo === 'dataDoResultado') {
+        erroDaData.value = { campo: lido.campo, mensagem: lido.mensagem }
+      } else {
+        erro.value = lido.mensagem
+      }
+      return true
+    }
+    default:
+      return false
+  }
+}
+
+/** Grava o rascunho; `true` quando gravou. */
+async function salvar() {
+  const exame = props.exame
+  if (!exame || !editavel.value) return false
+  if (!conferirLinhas()) return false
   const { corpo, chaves } = corpoDoRascunho(linhas.value, extras.value, versao.value)
   if (corpo.valores.length > VALORES_POR_RESULTADO_MAX) {
     erro.value = t('exames.resultado.demais', { n: VALORES_POR_RESULTADO_MAX })
-    return
+    return false
   }
   chavesDoEnvio = chaves
   salvando.value = true
@@ -335,48 +465,146 @@ async function salvar() {
     tentou.value = false
     salvoAs.value = horaNaClinica(new Date(), fusoDaClinica.value, intlDe(locale.value))
     emit('salvo', gravado)
+    return true
   } catch (err) {
     const lido = lerErroDoExame(err, t('exames.resultado.erroAoSalvar'))
-    switch (lido.codigo) {
-      case 'EXAME_RESULTADO_ALTERADO':
-      case 'EXAME_RESULTADO_IMUTAVEL':
-        /* Outra pessoa gravou (ou finalizou): a tela mostra o que vale agora. */
-        await reler().catch(() => undefined)
-        aviso.value = lido.mensagem
-        tentou.value = false
-        emit('recarregar')
-        break
-      case 'EXAME_PARAMETRO_DE_OUTRO_EXAME':
-        await carregarParametros().catch(() => undefined)
-        aplicar(resultado.value)
-        aviso.value = lido.mensagem
-        break
-      case 'EXAME_PEDIDO_CANCELADO':
-        aviso.value = lido.mensagem
-        emit('recarregar')
-        break
-      case 'EXAME_VALORES_DEMAIS':
-        erro.value = t('exames.resultado.demais', { n: lido.limite ?? VALORES_POR_RESULTADO_MAX })
-        break
-      case 'EXAME_RESULTADO_INVALIDO': {
-        const doValor = campoDoValor(lido.campo)
-        const chave = doValor ? chavesDoEnvio[doValor.indice] : undefined
-        if (doValor && chave) {
-          erroDaLinha.value = { chave, parte: doValor.parte, mensagem: lido.mensagem }
-        } else if (lido.campo === 'dataDaColeta' || lido.campo === 'dataDoResultado') {
-          erroDaData.value = { campo: lido.campo, mensagem: lido.mensagem }
-        } else {
-          erro.value = lido.mensagem
-        }
-        break
-      }
-      default:
-        erro.value = lido.mensagem
-    }
+    if (!(await tratarErroDoConteudo(lido))) erro.value = lido.mensagem
+    return false
   } finally {
     salvando.value = false
   }
 }
+
+/* ------------------------------------------------------------- finalizar e retificar */
+
+/** "Finalizar": grava o que está na tela e, gravado, pede a confirmação. */
+async function pedirFinalizacao() {
+  if (salvando.value) return
+  if (!(await salvar())) return
+  senha.limpar()
+  modo.value = 'finalizar'
+}
+
+/** O erro comum do finalizar e do retificar: senha, selo do CRMV e o resto na frase da API. */
+async function tratarErroDoAto(err: unknown, generico: string) {
+  if (senha.tratar(err)) return
+  const motivoDoSelo = motivoDaRecusa(err)
+  if (motivoDoSelo) {
+    recusa.value = motivoDoSelo
+    return
+  }
+  const lido = lerErroDoExame(err, generico)
+  if (await tratarErroDoConteudo(lido)) return
+  erro.value = lido.mensagem
+}
+
+/** Terminou o ato: o resultado novo vira o da gaveta, em leitura, e a lista do atendimento relê. */
+function aposOAto(novo: Resultado, mensagem: string) {
+  chaveador.concluir()
+  senha.concluir()
+  aplicar(novo)
+  modo.value = 'editar'
+  motivo.value = ''
+  salvoAs.value = ''
+  toast.add({ severity: 'success', summary: mensagem, life: 4000 })
+  invalidarPendenciasDoPortal()
+  emit('salvo', novo)
+}
+
+async function finalizar() {
+  const atual = resultado.value
+  if (!atual || salvando.value) return
+  erro.value = ''
+  recusa.value = null
+  salvando.value = true
+  try {
+    const corpo = { versao: atual.versao }
+    const novo = await finalizarResultado(
+      atual.id,
+      { ...corpo, ...senha.campo() },
+      chaveador.para({ id: atual.id, ...corpo }),
+      parceiroQuery(),
+    )
+    aposOAto(novo, t('exames.finalizar.feito'))
+  } catch (err) {
+    await tratarErroDoAto(err, t('exames.finalizar.erro'))
+  } finally {
+    salvando.value = false
+  }
+}
+
+async function entrarNaRetificacao() {
+  const atual = resultado.value
+  if (!atual || !podeRetificar.value) return
+  limparAvisos()
+  senha.limpar()
+  motivo.value = ''
+  aplicar(atual)
+  modo.value = 'retificar'
+  if (!laudos.value.length) await carregarLaudos()
+}
+
+function sairDaRetificacao() {
+  limparAvisos()
+  senha.limpar()
+  aplicar(resultado.value)
+  modo.value = 'editar'
+}
+
+const motivoValido = computed(() => {
+  const tamanho = motivo.value.trim().length
+  return tamanho >= MOTIVO_DA_RETIFICACAO_MIN && tamanho <= MOTIVO_DA_RETIFICACAO_MAX
+})
+
+async function retificar() {
+  const atual = resultado.value
+  if (!atual || salvando.value) return
+  if (!conferirLinhas()) return
+  if (!motivoValido.value) {
+    erro.value = t('exames.retificar.motivoCurto', { min: MOTIVO_DA_RETIFICACAO_MIN })
+    return
+  }
+  const { corpo, chaves } = corpoDaRetificacao(linhas.value, extras.value, atual, motivo.value)
+  if (corpo.valores.length > VALORES_POR_RESULTADO_MAX) {
+    erro.value = t('exames.resultado.demais', { n: VALORES_POR_RESULTADO_MAX })
+    return
+  }
+  chavesDoEnvio = chaves
+  salvando.value = true
+  try {
+    const novo = await retificarResultado(
+      atual.id,
+      { ...corpo, ...senha.campo() },
+      chaveador.para({ id: atual.id, ...corpo }),
+      parceiroQuery(),
+    )
+    tentou.value = false
+    aposOAto(novo, t('exames.retificar.feito'))
+  } catch (err) {
+    await tratarErroDoAto(err, t('exames.retificar.erro'))
+  } finally {
+    salvando.value = false
+  }
+}
+
+function enviar() {
+  if (modo.value === 'retificar') void retificar()
+  else void salvar()
+}
+
+/* O bloco do responsável gravou (contato ou liberação): a versão sobe. */
+function mudouNoApp(novo: Resultado) {
+  resultado.value = novo
+  versao.value = novo.versao
+  emit('salvo', novo)
+}
+
+const aguardaSelo = computed(() => selo.permissaoAguarda('prontuario.finalizar'))
+const motivoDoSelo = computed<MotivoDaRecusa | null>(
+  () => recusa.value ?? (aguardaSelo.value ? (selo.motivo.value ?? 'SEM_SELO') : null),
+)
+
+const preenchidosNoFinal = computed(() => resultado.value?.valores.length ?? 0)
 
 const titulo = computed(() => props.exame?.nome ?? t('exames.resultado.titulo'))
 </script>
@@ -400,19 +628,95 @@ const titulo = computed(() => props.exame?.nome ?? t('exames.resultado.titulo'))
     </div>
 
     <template v-else-if="exame">
-      <!-- Só leitura: o finalizado (com a faixa usada e a seta), ou quem não escreve. -->
-      <ValoresDoResultado
-        v-if="!editavel && resultado"
-        :resultado="resultado"
-        :para-quem="paraQuem"
-      />
-      <p v-else-if="!editavel" class="eg__dica">{{ t('exames.resultado.semResultado') }}</p>
+      <!-- A confirmação do finalizar, com o rascunho já gravado. -->
+      <div v-if="modo === 'finalizar'" class="eg rg" data-confirmar-final>
+        <p class="eg__dica">{{ t('exames.finalizar.dica') }}</p>
+        <ul class="rg__confirmar">
+          <li>
+            <i class="ph ph-list-numbers" aria-hidden="true" />
+            <span>{{
+              t('exames.resultado.preenchidos', { n: preenchidosNoFinal }, preenchidosNoFinal)
+            }}</span>
+          </li>
+          <li v-if="extras.criticoManual" class="rg__confirmar--critico">
+            <i class="ph ph-warning-octagon" aria-hidden="true" />
+            <span>{{ t('exames.finalizar.marcadoCritico') }}</span>
+          </li>
+          <li>
+            <i class="ph ph-device-mobile-slash" aria-hidden="true" />
+            <span>{{ t('exames.finalizar.naoPublica') }}</span>
+          </li>
+        </ul>
 
-      <form v-else id="resultado-exame" class="eg rg" novalidate @submit.prevent="salvar">
+        <SenhaDaAssinatura
+          v-if="senha.pedindo.value || senha.semSenhaPropria.value"
+          id="rg-senha"
+          v-model="senha.senha.value"
+          :erro="senha.erroDaSenha.value"
+          :sem-senha-propria="senha.semSenhaPropria.value"
+          :desabilitado="salvando"
+        />
+
+        <p v-if="motivoDoSelo" class="eg__erro" role="alert">
+          <i class="ph ph-seal-warning" aria-hidden="true" />
+          <span>{{ t(`atendimento.selo.${motivoDoSelo}`) }}</span>
+          <RouterLink v-if="motivoDoSelo === 'SEM_IDENTIDADE'" :to="ROTA_DA_IDENTIDADE">{{
+            t('atendimento.selo.verificar')
+          }}</RouterLink>
+        </p>
+        <p v-if="erro" class="eg__erro" role="alert">
+          <i class="ph ph-warning-circle" aria-hidden="true" />
+          <span>{{ erro }}</span>
+        </p>
+      </div>
+
+      <!-- Só leitura: o finalizado (com a faixa usada e a seta), ou quem não escreve. -->
+      <div v-else-if="!comFormulario && resultado" class="eg rg">
         <p v-if="aviso" class="eg__aviso" role="status">
           <i class="ph ph-arrows-clockwise" aria-hidden="true" />
           <span>{{ aviso }}</span>
         </p>
+        <ValoresDoResultado :resultado="resultado" :para-quem="paraQuem" />
+        <section
+          v-if="resultado.status !== 'RASCUNHO'"
+          class="eg__secao rg__responsavel"
+          aria-labelledby="rg-responsavel"
+        >
+          <span id="rg-responsavel" class="eg__rotulo">{{ t('exames.final.rotulo') }}</span>
+          <ResultadoAoResponsavel
+            :resultado="resultado"
+            :pode-contato="podeEscrever"
+            :pode-liberar="podeLiberar"
+            @mudou="mudouNoApp"
+            @alterado="reler"
+          />
+        </section>
+      </div>
+      <p v-else-if="!comFormulario" class="eg__dica">{{ t('exames.resultado.semResultado') }}</p>
+
+      <form v-else id="resultado-exame" class="eg rg" novalidate @submit.prevent="enviar">
+        <p v-if="aviso" class="eg__aviso" role="status">
+          <i class="ph ph-arrows-clockwise" aria-hidden="true" />
+          <span>{{ aviso }}</span>
+        </p>
+
+        <!-- A retificação: o motivo vai junto e o antigo fica guardado. -->
+        <section v-if="modo === 'retificar'" class="eg__secao">
+          <p class="eg__dica">{{ t('exames.retificar.dica') }}</p>
+          <label class="eg__rotulo" for="rg-motivo">{{ t('exames.retificar.motivo') }}</label>
+          <Textarea
+            id="rg-motivo"
+            v-model="motivo"
+            rows="2"
+            auto-resize
+            :maxlength="MOTIVO_DA_RETIFICACAO_MAX"
+            :invalid="tentou && !motivoValido"
+            :disabled="salvando"
+          />
+          <small class="eg__dica">{{
+            t('exames.retificar.motivoDica', { min: MOTIVO_DA_RETIFICACAO_MIN })
+          }}</small>
+        </section>
 
         <section class="rg__quem">
           <p v-if="paraQuem" class="rg__para-quem">
@@ -656,6 +960,26 @@ const titulo = computed(() => props.exame?.nome ?? t('exames.resultado.titulo'))
           />
         </section>
 
+        <!-- Crítico: só vai ao app depois do contato com o responsável. -->
+        <section class="eg__secao">
+          <label class="rg__chave rg__chave--critico" for="rg-critico">
+            <span>
+              <i class="ph ph-warning-octagon" aria-hidden="true" />
+              {{ t('exames.critico.marcar') }}
+            </span>
+            <ToggleSwitch
+              :model-value="extras.criticoManual || criticoTravado"
+              input-id="rg-critico"
+              :disabled="salvando || criticoTravado"
+              data-marcar-critico
+              @update:model-value="extras.criticoManual = Boolean($event)"
+            />
+          </label>
+          <small class="eg__dica">{{
+            criticoTravado ? t('exames.critico.travado') : t('exames.critico.marcarDica')
+          }}</small>
+        </section>
+
         <section v-if="opcoesDeLaudo.length" class="eg__secao">
           <label class="eg__rotulo" for="rg-laudo">
             {{ t('exames.resultado.laudo') }}
@@ -705,6 +1029,24 @@ const titulo = computed(() => props.exame?.nome ?? t('exames.resultado.titulo'))
           <small class="eg__dica">{{ t('exames.resultado.observacaoDica') }}</small>
         </section>
 
+        <template v-if="modo === 'retificar'">
+          <SenhaDaAssinatura
+            v-if="senha.pedindo.value || senha.semSenhaPropria.value"
+            id="rg-senha-retificar"
+            v-model="senha.senha.value"
+            :erro="senha.erroDaSenha.value"
+            :sem-senha-propria="senha.semSenhaPropria.value"
+            :desabilitado="salvando"
+          />
+          <p v-if="motivoDoSelo" class="eg__erro" role="alert">
+            <i class="ph ph-seal-warning" aria-hidden="true" />
+            <span>{{ t(`atendimento.selo.${motivoDoSelo}`) }}</span>
+            <RouterLink v-if="motivoDoSelo === 'SEM_IDENTIDADE'" :to="ROTA_DA_IDENTIDADE">{{
+              t('atendimento.selo.verificar')
+            }}</RouterLink>
+          </p>
+        </template>
+
         <p v-if="erro" class="eg__erro" role="alert">
           <i class="ph ph-warning-circle" aria-hidden="true" />
           <span>{{ erro }}</span>
@@ -713,31 +1055,97 @@ const titulo = computed(() => props.exame?.nome ?? t('exames.resultado.titulo'))
     </template>
 
     <template #pe>
-      <span v-if="editavel && !carregando" class="rg__estado" aria-live="polite">
-        <template v-if="salvoAs">
-          <i class="ph ph-cloud-check" aria-hidden="true" />
-          {{ t('exames.resultado.salvoAs', { hora: salvoAs }) }}
-        </template>
-        <template v-else>
-          {{ t('exames.resultado.preenchidos', { n: preenchidos }, preenchidos) }}
-        </template>
-      </span>
-      <Button
-        type="button"
-        severity="secondary"
-        outlined
-        :label="t('exames.fechar')"
-        :disabled="salvando"
-        @click="aberta = false"
-      />
-      <Button
-        v-if="editavel && !carregando && !erroDaLeitura"
-        type="submit"
-        form="resultado-exame"
-        icon="ph ph-floppy-disk"
-        :label="t('exames.resultado.salvar')"
-        :loading="salvando"
-      />
+      <!-- A confirmação do finalizar. -->
+      <template v-if="modo === 'finalizar'">
+        <Button
+          type="button"
+          severity="secondary"
+          outlined
+          :label="t('exames.voltar')"
+          :disabled="salvando"
+          @click="modo = 'editar'"
+        />
+        <Button
+          type="button"
+          icon="ph ph-seal-check"
+          :label="t('exames.finalizar.confirmar')"
+          :loading="salvando"
+          :disabled="senha.semSenhaPropria.value || (senha.pedindo.value && !senha.senha.value)"
+          data-confirmar-finalizar
+          @click="finalizar"
+        />
+      </template>
+
+      <!-- A retificação. -->
+      <template v-else-if="modo === 'retificar'">
+        <Button
+          type="button"
+          severity="secondary"
+          outlined
+          :label="t('exames.retificar.desistir')"
+          :disabled="salvando"
+          @click="sairDaRetificacao"
+        />
+        <Button
+          type="submit"
+          form="resultado-exame"
+          icon="ph ph-pencil-line"
+          :label="t('exames.retificar.confirmar')"
+          :loading="salvando"
+          :disabled="senha.semSenhaPropria.value || (senha.pedindo.value && !senha.senha.value)"
+          data-confirmar-retificar
+        />
+      </template>
+
+      <template v-else>
+        <span v-if="editavel && !carregando" class="rg__estado" aria-live="polite">
+          <template v-if="salvoAs">
+            <i class="ph ph-cloud-check" aria-hidden="true" />
+            {{ t('exames.resultado.salvoAs', { hora: salvoAs }) }}
+          </template>
+          <template v-else>
+            {{ t('exames.resultado.preenchidos', { n: preenchidos }, preenchidos) }}
+          </template>
+        </span>
+        <Button
+          type="button"
+          severity="secondary"
+          outlined
+          :label="t('exames.fechar')"
+          :disabled="salvando"
+          @click="aberta = false"
+        />
+        <Button
+          v-if="podeRetificar && !carregando && !erroDaLeitura"
+          type="button"
+          severity="secondary"
+          outlined
+          icon="ph ph-pencil-line"
+          :label="t('exames.retificar.acao')"
+          data-retificar
+          @click="entrarNaRetificacao"
+        />
+        <Button
+          v-if="editavel && !carregando && !erroDaLeitura"
+          type="submit"
+          form="resultado-exame"
+          :severity="podeFinalizar ? 'secondary' : undefined"
+          :outlined="podeFinalizar"
+          icon="ph ph-floppy-disk"
+          :label="t('exames.resultado.salvar')"
+          :loading="salvando && modo === 'editar'"
+          :disabled="salvando"
+        />
+        <Button
+          v-if="editavel && podeFinalizar && !carregando && !erroDaLeitura"
+          type="button"
+          icon="ph ph-seal-check"
+          :label="t('exames.finalizar.acao')"
+          :disabled="salvando || !temConteudo"
+          data-finalizar
+          @click="pedirFinalizacao"
+        />
+      </template>
     </template>
   </CadastroGaveta>
 </template>
@@ -904,6 +1312,49 @@ const titulo = computed(() => props.exame?.nome ?? t('exames.resultado.titulo'))
 
 .rg__mais {
   justify-self: start;
+}
+
+.rg__chave--critico {
+  justify-content: space-between;
+  width: 100%;
+  font-weight: 600;
+}
+
+.rg__chave--critico i {
+  color: var(--risco-tinta);
+}
+
+.rg__confirmar {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rg__confirmar li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--tinta);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.rg__confirmar i {
+  flex: none;
+  margin-top: 2px;
+  color: var(--tinta-2);
+  font-size: 16px;
+}
+
+.rg__confirmar--critico i {
+  color: var(--risco-tinta);
+}
+
+.rg__responsavel {
+  padding-top: 16px;
+  border-top: 1px solid var(--linha);
 }
 
 .rg__estado {

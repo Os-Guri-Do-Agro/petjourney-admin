@@ -19,6 +19,9 @@
  * Os cabeçalhos `X-Baixadas` não chegam ao navegador: depois de baixar, a gaveta relê o pedido. Um
  * download por vez (a API devolve `EXPORTACAO_ARQUIVO_INDISPONIVEL`/OCUPADO ao segundo): o botão
  * fica desligado enquanto baixa. Os erros mostram a frase da API.
+ * - Resultado de exame crítico sem o contato em algum animal do titular (PJ-9SZOMI): 409
+ *   `EXAME_CRITICO_SEM_CONTATO` (`reason: EXPORTACAO`) com os links para cada resultado; a geração
+ *   que falha por isso depois do 202 volta com `geracaoErro: CRITICO_SEM_CONTATO`.
  */
 import Button from 'primevue/button'
 import SelectButton from 'primevue/selectbutton'
@@ -28,6 +31,7 @@ import { useI18n } from 'vue-i18n'
 
 import CadastroGaveta from '@/components/cadastro/CadastroGaveta.vue'
 import { lerErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
+import CriticosSemContato from '@/components/exames/CriticosSemContato.vue'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import { invalidarPendenciasDoPortal } from '@/composables/usePendenciasDoPortal'
 import {
@@ -46,6 +50,7 @@ import {
   type CanalDaEntrega,
   type PedidoDoTitular,
 } from '@/service/parceiro/lgpd-service'
+import { lerErroDoExame } from '@/service/parceiro/exames-service'
 
 import { useHojeDaClinica } from './useHojeDaClinica'
 import { diaEHoraDaClinica, useRotulosDaLgpd } from './useRotulosDaLgpd'
@@ -76,6 +81,8 @@ const acao = ref<Acao | null>(null)
 const baixando = ref(false)
 const erro = ref('')
 const codigoDoErro = ref('')
+/** O 409 dos críticos sem contato (PJ-9SZOMI): quantos e os ids (até 20). */
+const criticos = ref<{ resultados?: number; resultadoIds?: string[] } | null>(null)
 /* O recado das ações (entrega, recusa); o de quem abriu vale até a primeira. */
 const recadoDaAcao = ref('')
 const releituraParou = ref(false)
@@ -91,6 +98,7 @@ watch(
     modo.value = 'ver'
     erro.value = ''
     codigoDoErro.value = ''
+    criticos.value = null
     recadoDaAcao.value = ''
     releituraParou.value = false
   },
@@ -182,10 +190,16 @@ async function gerar() {
   if (!item || ocupado.value) return
   acao.value = 'gerar'
   limparErro()
+  criticos.value = null
   try {
     trocar(await gerarPacoteDoTitular(item.id, parceiroQuery()))
   } catch (err) {
-    mostrarErro(err)
+    const lido = lerErroDoExame(err, t('lgpd.pedidos.acao.erro'))
+    if (lido.codigo === 'EXAME_CRITICO_SEM_CONTATO') {
+      criticos.value = { resultados: lido.resultados, resultadoIds: lido.resultadoIds }
+    } else {
+      mostrarErro(err)
+    }
     await sincronizar(item.id)
   } finally {
     acao.value = null
@@ -501,7 +515,21 @@ const fatos = computed(() => {
           />
         </div>
 
-        <p v-if="pedido.status === 'ABERTO' && pedido.geracaoErro" class="eg__erro" role="alert">
+        <CriticosSemContato
+          v-if="criticos"
+          quando="EXPORTACAO"
+          :resultados="criticos.resultados"
+          :resultado-ids="criticos.resultadoIds"
+        />
+        <CriticosSemContato
+          v-else-if="pedido.status === 'ABERTO' && pedido.geracaoErro === 'CRITICO_SEM_CONTATO'"
+          quando="EXPORTACAO"
+        />
+        <p
+          v-else-if="pedido.status === 'ABERTO' && pedido.geracaoErro"
+          class="eg__erro"
+          role="alert"
+        >
           <i class="ph ph-warning-circle" aria-hidden="true" />
           <span>{{ t('lgpd.pedidos.pacote.geracaoErro') }}</span>
         </p>
@@ -579,7 +607,11 @@ const fatos = computed(() => {
         <Button
           type="button"
           icon="ph ph-file-zip"
-          :label="t('lgpd.pedidos.pacote.gerar')"
+          :label="
+            pedido.geracaoErro
+              ? t('lgpd.pedidos.pacote.gerarDeNovo')
+              : t('lgpd.pedidos.pacote.gerar')
+          "
           :loading="acao === 'gerar'"
           :disabled="ocupado"
           @click="gerar"

@@ -3,7 +3,7 @@
  * enquanto gera, baixa com o token e relê a conta das baixadas, pede o canal antes de registrar a
  * entrega, mostra a frase da API nos erros e oferece "Gerar de novo" ao pacote que expirou.
  */
-import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import { flushPromises, mount, RouterLinkStub, type VueWrapper } from '@vue/test-utils'
 import PrimeVue from 'primevue/config'
 import SelectButton from 'primevue/selectbutton'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -84,7 +84,10 @@ async function montar(escolhido: PedidoDoTitular) {
     props: { escolhido, visible: true },
     global: {
       plugins: [i18n, PrimeVue],
-      stubs: { CadastroGaveta: { template: '<div><slot /><slot name="pe" /></div>' } },
+      stubs: {
+        CadastroGaveta: { template: '<div><slot /><slot name="pe" /></div>' },
+        RouterLink: RouterLinkStub,
+      },
     },
   })
   montados.push(wrapper)
@@ -240,6 +243,41 @@ describe('PedidoDoTitularGaveta', () => {
     expect(wrapper.text()).toContain('O pacote não está mais disponível')
     expect(wrapper.text()).not.toContain('Abra o resumo.html')
     expect(wrapper.findAll('button').some((b) => b.text() === 'Baixar')).toBe(false)
+    expect(botao(wrapper, 'Gerar de novo').exists()).toBe(true)
+  })
+
+  it('o 409 do crítico sem contato mostra quantos e um link para cada resultado (PJ-9SZOMI)', async () => {
+    servico.gerarPacoteDoTitular.mockRejectedValue(
+      new ApiError('Há resultado crítico sem contato.', 409, undefined, 'EXPORTACAO', {
+        codigo: 'EXAME_CRITICO_SEM_CONTATO',
+        detalhes: { resultados: 2, resultadoIds: ['res-1', 'res-2'] },
+      }),
+    )
+    servico.lerPedidoDoTitular.mockResolvedValue(pedido())
+    const wrapper = await montar(pedido())
+
+    await botao(wrapper, 'Gerar pacote').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.find('[data-criticos-sem-contato]').text()).toContain(
+      'Há 2 resultados críticos sem contato com o responsável. Registre o contato antes de gerar o pacote.',
+    )
+    expect(wrapper.findAllComponents(RouterLinkStub).map((link) => link.props('to'))).toEqual([
+      '/clinica/resultados/res-1',
+      '/clinica/resultados/res-2',
+    ])
+  })
+
+  it('a geração que parou no crítico sem contato leva aos pedidos de exame e oferece "Gerar de novo"', async () => {
+    const wrapper = await montar(pedido({ geracaoErro: 'CRITICO_SEM_CONTATO' }))
+
+    expect(wrapper.find('[data-criticos-sem-contato]').text()).toContain(
+      'Registre o contato e gere o pacote de novo.',
+    )
+    expect(wrapper.findComponent(RouterLinkStub).props('to')).toEqual({
+      path: '/clinica/exames',
+      query: { critico: 'SEM_CONTATO' },
+    })
     expect(botao(wrapper, 'Gerar de novo').exists()).toBe(true)
   })
 })

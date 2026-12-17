@@ -381,3 +381,107 @@ export function gravarRascunho(
   exame.resultadoId = r.id
   return r
 }
+
+/* ------------------------------------------- finalizar, retificar, contato e liberar */
+
+/** A marca de cada valor, como a API congela: a faixa do laboratório vale no lugar da nossa. */
+function congelar(r: Resultado, exameId: string | null) {
+  const nossos = exameId ? parametrosParaOPaciente(exameId, r.pacienteId).parametros : []
+  r.valores = r.valores.map((v) => {
+    const nossa = nossos.find((p) => p.id === v.parametroId)?.faixa ?? null
+    const min = v.faixaDoLaudo ? v.faixaMin : (nossa?.min ?? null)
+    const max = v.faixaDoLaudo ? v.faixaMax : (nossa?.max ?? null)
+    const numero = v.tipoValor === 'NUMERICO' ? v.valorNumero : null
+    const flag: ValorDoResultado['flag'] =
+      numero === null || min === null || max === null
+        ? 'SEM_REFERENCIA'
+        : numero < min
+          ? 'ABAIXO'
+          : numero > max
+            ? 'ACIMA'
+            : 'DENTRO'
+    return { ...v, faixaMin: min, faixaMax: max, fonteDaFaixa: nossa?.fonte ?? null, flag }
+  })
+  r.temCritico = r.criticoManual
+}
+
+/** Todo exame com resultado final: o pedido conclui. */
+function concluirSePronto(p: PedidoGuardado) {
+  const todos = p.exames.every((e) => {
+    const r = e.resultadoId ? RESULTADOS.get(e.resultadoId) : null
+    return r && r.status === 'FINAL'
+  })
+  if (todos && p.status !== 'CONCLUIDO' && p.status !== 'CANCELADO') {
+    p.status = 'CONCLUIDO'
+    p.concluidoEm = agoraIso()
+    p.coletadoEm ??= hoje()
+    p.versao += 1
+  }
+}
+
+export function onde(resultadoId: string) {
+  const r = RESULTADOS.get(resultadoId)
+  if (!r) return null
+  const achado = exameDoPedido(r.exameDoPedidoId)
+  return achado ? { resultado: r, ...achado } : null
+}
+
+export function finalizar(
+  r: Resultado,
+  p: PedidoGuardado,
+  exame: ExameGuardado,
+  quem: { nome: string; crmv: string | null },
+) {
+  congelar(r, exame.exameId)
+  Object.assign(r, {
+    status: 'FINAL',
+    versao: r.versao + 1,
+    dataDoResultado: r.dataDoResultado ?? hoje(),
+    finalizadoEm: agoraIso(),
+    finalizadoPorNome: quem.nome,
+    finalizadoPorCrmv: quem.crmv,
+  })
+  concluirSePronto(p)
+  return r
+}
+
+export function retificar(
+  antigo: Resultado,
+  p: PedidoGuardado,
+  exame: ExameGuardado,
+  corpo: Partial<Rascunho> & { motivo: string },
+  quem: { nome: string; crmv: string | null },
+) {
+  antigo.status = 'RETIFICADO'
+  antigo.versao += 1
+  exame.resultadoId = null
+  const novo = gravarRascunho(p, exame, {
+    ...corpo,
+    criticoManual: Boolean(corpo.criticoManual) || antigo.criticoManual,
+  })
+  novo.retificaId = antigo.id
+  novo.motivoRetificacao = corpo.motivo.trim()
+  antigo.retificadoPorId = novo.id
+  return finalizar(novo, p, exame, quem)
+}
+
+export function registrarContatoDoResultado(r: Resultado, canal: Resultado['contatoCanal']) {
+  if (!r.contatoRegistradoEm) {
+    r.contatoRegistradoEm = agoraIso()
+    r.contatoCanal = canal
+    r.versao += 1
+  }
+  return r
+}
+
+export function liberar(r: Resultado) {
+  if (!r.liberadoEm) {
+    r.liberadoEm = agoraIso()
+    r.versao += 1
+  }
+  return r
+}
+
+export function pedidoDto(p: PedidoGuardado) {
+  return dto(p)
+}

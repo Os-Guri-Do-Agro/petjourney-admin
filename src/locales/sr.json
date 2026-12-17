@@ -10429,7 +10429,9 @@
       "acompanhamentosComPiora": "{total} praćenje sa pogoršanjem čeka kontakt | {total} praćenja sa pogoršanjem čekaju kontakt | {total} praćenja sa pogoršanjem čeka kontakt",
       "triagemSemClassificacao": "{total} pacijent čeka trijažu | {total} pacijenta čekaju trijažu | {total} pacijenata čeka trijažu",
       "esperaAcimaDoAlvo": "{total} pacijent čeka duže od cilja | {total} pacijenta čekaju duže od cilja | {total} pacijenata čeka duže od cilja",
-      "cadastrosDeEmergenciaParaCompletar": "{total} upis hitnog slučaja za dopunu | {total} upisa hitnih slučajeva za dopunu | {total} upisa hitnih slučajeva za dopunu"
+      "cadastrosDeEmergenciaParaCompletar": "{total} upis hitnog slučaja za dopunu | {total} upisa hitnih slučajeva za dopunu | {total} upisa hitnih slučajeva za dopunu",
+      "examesAguardandoResultado": "{total} zahtev za analizu uzorkovan pre više od 7 dana bez rezultata | {total} zahteva za analizu uzorkovana pre više od 7 dana bez rezultata | {total} zahteva za analizu uzorkovano pre više od 7 dana bez rezultata",
+      "resultadosCriticosSemContato": "{total} kritičan rezultat bez kontakta sa vlasnikom | {total} kritična rezultata bez kontakta sa vlasnikom | {total} kritičnih rezultata bez kontakta sa vlasnikom"
     }
   },
   "cadastro": {
@@ -21663,6 +21665,79 @@
           "texto": "Svaka vrednost se vidi sa opsegom pacijenta."
         }
       }
+    },
+    "final": {
+      "rotulo": "Za vlasnika",
+      "finalizadoPor": "Završio {quem}, {quando}",
+      "finalizadoEm": "Završeno {quando}",
+      "porComCrmv": "{nome} ({crmv})",
+      "retifica": "Ispravka: {motivo}",
+      "retificado": "Ovaj rezultat je ispravljen: važi nova verzija.",
+      "abrirVersaoNova": "Otvori novu verziju"
+    },
+    "critico": {
+      "titulo": "Kritičan rezultat",
+      "semContato": "Razgovarajte sa vlasnikom i zabeležite kontakt. Tek tada rezultat može u aplikaciju.",
+      "comContato": "Kontakt sa vlasnikom zabeležen: {canal}, {quando}.",
+      "marcar": "Označi kao kritično",
+      "marcarDica": "Kritičan rezultat ide u aplikaciju tek kada klinika zabeleži kontakt sa vlasnikom.",
+      "travado": "Prethodni rezultat je bio kritičan: oznaka ostaje u ispravci."
+    },
+    "contato": {
+      "comoFalou": "Kako je klinika razgovarala sa vlasnikom",
+      "canal": {
+        "TELEFONE": "Telefon",
+        "PRESENCIAL": "Lično",
+        "MENSAGEM": "Poruka"
+      },
+      "registrar": "Zabeleži kontakt",
+      "feito": "Kontakt zabeležen.",
+      "erro": "Kontakt nije zabeležen."
+    },
+    "liberar": {
+      "rotulo": "Aplikacija vlasnika",
+      "acao": "Pošalji u aplikaciju",
+      "noApp": "U aplikaciji vlasnika od {quando}.",
+      "aindaNao": "Još nije u aplikaciji vlasnika.",
+      "deNovo": "Ispravljena verzija ne nasleđuje slanje: pošaljite ponovo.",
+      "dica": "Vlasnik dobija neutralno obaveštenje koje samo kaže da postoji rezultat za ljubimca.",
+      "feito": "Rezultat poslat u aplikaciju.",
+      "erro": "Rezultat nije poslat."
+    },
+    "finalizar": {
+      "acao": "Završi",
+      "confirmar": "Završi rezultat",
+      "dica": "Po završetku, svaka vrednost se označava kao ispod, unutar ili iznad opsega i više se ne menja. Za kasniju ispravku koristite ispravku rezultata.",
+      "marcadoCritico": "Označeno kao kritično: ide u aplikaciju tek posle kontakta sa vlasnikom.",
+      "naoPublica": "Završavanje ne šalje rezultat u aplikaciju: slanje dolazi posle.",
+      "feito": "Rezultat završen.",
+      "erro": "Rezultat nije završen."
+    },
+    "retificar": {
+      "acao": "Ispravi",
+      "confirmar": "Ispravi rezultat",
+      "desistir": "Nazad bez ispravke",
+      "dica": "Ispravite šta treba. Trenutni rezultat ostaje sačuvan, a nova verzija počinje da važi.",
+      "motivo": "Razlog ispravke",
+      "motivoDica": "Od {min} do 300 znakova. Ostaje u kartonu uz novu verziju.",
+      "motivoCurto": "Napišite razlog ispravke, sa najmanje {min} znakova.",
+      "feito": "Rezultat ispravljen. Pošaljite novu verziju u aplikaciju.",
+      "erro": "Rezultat nije ispravljen."
+    },
+    "criticos": {
+      "COPIA": "Postoji {n} kritičan rezultat bez kontakta sa vlasnikom. Zabeležite kontakt pre izrade kopije. | Postoje {n} kritična rezultata bez kontakta sa vlasnikom. Zabeležite kontakt pre izrade kopije. | Postoji {n} kritičnih rezultata bez kontakta sa vlasnikom. Zabeležite kontakt pre izrade kopije.",
+      "COPIASemNumero": "Postoji kritičan rezultat bez kontakta sa vlasnikom. Zabeležite kontakt i ponovo napravite kopiju.",
+      "EXPORTACAO": "Postoji {n} kritičan rezultat bez kontakta sa vlasnikom. Zabeležite kontakt pre izrade paketa. | Postoje {n} kritična rezultata bez kontakta sa vlasnikom. Zabeležite kontakt pre izrade paketa. | Postoji {n} kritičnih rezultata bez kontakta sa vlasnikom. Zabeležite kontakt pre izrade paketa.",
+      "EXPORTACAOSemNumero": "Postoji kritičan rezultat bez kontakta sa vlasnikom. Zabeležite kontakt i ponovo napravite paket.",
+      "abrir": "Otvori rezultat",
+      "abrirN": "Rezultat {n}",
+      "abrirFila": "Otvori zahteve za analize",
+      "maisRecentes": "Najnovijih {n}."
+    },
+    "tela": {
+      "doDia": "rezultat od {dia}",
+      "abrirAtendimento": "Otvori pregled",
+      "rascunho": "Ovaj rezultat je još nacrt: dovršite ga i završite u pregledu."
     }
   },
   "cirurgia": {

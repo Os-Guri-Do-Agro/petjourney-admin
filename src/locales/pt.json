@@ -10429,7 +10429,9 @@
       "acompanhamentosComPiora": "{total} acompanhamento com piora esperando contato | {total} acompanhamentos com piora esperando contato",
       "triagemSemClassificacao": "{total} paciente esperando a triagem | {total} pacientes esperando a triagem",
       "esperaAcimaDoAlvo": "{total} paciente esperando além da meta | {total} pacientes esperando além da meta",
-      "cadastrosDeEmergenciaParaCompletar": "{total} cadastro de emergência para completar | {total} cadastros de emergência para completar"
+      "cadastrosDeEmergenciaParaCompletar": "{total} cadastro de emergência para completar | {total} cadastros de emergência para completar",
+      "examesAguardandoResultado": "{total} pedido de exame coletado há mais de 7 dias sem resultado | {total} pedidos de exame coletados há mais de 7 dias sem resultado",
+      "resultadosCriticosSemContato": "{total} resultado crítico sem contato com o responsável | {total} resultados críticos sem contato com o responsável"
     }
   },
   "cadastro": {
@@ -21663,6 +21665,79 @@
           "texto": "Cada valor aparece com a faixa do paciente."
         }
       }
+    },
+    "final": {
+      "rotulo": "Para o responsável",
+      "finalizadoPor": "Finalizado por {quem} em {quando}",
+      "finalizadoEm": "Finalizado em {quando}",
+      "porComCrmv": "{nome} ({crmv})",
+      "retifica": "Retificação: {motivo}",
+      "retificado": "Este resultado foi retificado: a versão que vale é a nova.",
+      "abrirVersaoNova": "Abrir a versão nova"
+    },
+    "critico": {
+      "titulo": "Resultado crítico",
+      "semContato": "Fale com o responsável e registre o contato. Só depois o resultado pode ir ao app.",
+      "comContato": "Contato com o responsável registrado: {canal}, {quando}.",
+      "marcar": "Marcar como crítico",
+      "marcarDica": "O resultado crítico só vai ao app depois que a clínica registrar o contato com o responsável.",
+      "travado": "O resultado anterior era crítico: a marca continua na retificação."
+    },
+    "contato": {
+      "comoFalou": "Como a clínica falou com o responsável",
+      "canal": {
+        "TELEFONE": "Telefone",
+        "PRESENCIAL": "Pessoalmente",
+        "MENSAGEM": "Mensagem"
+      },
+      "registrar": "Registrar contato",
+      "feito": "Contato registrado.",
+      "erro": "Não foi possível registrar o contato."
+    },
+    "liberar": {
+      "rotulo": "App do responsável",
+      "acao": "Liberar ao app",
+      "noApp": "No app do responsável desde {quando}.",
+      "aindaNao": "Ainda não foi ao app do responsável.",
+      "deNovo": "A versão retificada não herda a liberação: libere de novo.",
+      "dica": "O responsável recebe um aviso neutro, que só diz que há um resultado do pet.",
+      "feito": "Resultado liberado ao app.",
+      "erro": "Não foi possível liberar o resultado."
+    },
+    "finalizar": {
+      "acao": "Finalizar",
+      "confirmar": "Finalizar resultado",
+      "dica": "Ao finalizar, cada valor fica marcado como abaixo, dentro ou acima da faixa e não muda mais. Para corrigir depois, use a retificação.",
+      "marcadoCritico": "Marcado como crítico: só vai ao app depois do contato com o responsável.",
+      "naoPublica": "Finalizar não manda ao app: a liberação vem depois.",
+      "feito": "Resultado finalizado.",
+      "erro": "Não foi possível finalizar o resultado."
+    },
+    "retificar": {
+      "acao": "Retificar",
+      "confirmar": "Retificar resultado",
+      "desistir": "Voltar sem retificar",
+      "dica": "Corrija o que precisar. O resultado de agora fica guardado e a versão nova passa a valer.",
+      "motivo": "Motivo da retificação",
+      "motivoDica": "De {min} a 300 caracteres. Fica no prontuário junto com a versão nova.",
+      "motivoCurto": "Escreva o motivo da retificação, com ao menos {min} caracteres.",
+      "feito": "Resultado retificado. Libere a versão nova ao app.",
+      "erro": "Não foi possível retificar o resultado."
+    },
+    "criticos": {
+      "COPIA": "Há {n} resultado crítico sem contato com o responsável. Registre o contato antes de gerar a cópia. | Há {n} resultados críticos sem contato com o responsável. Registre o contato antes de gerar a cópia.",
+      "COPIASemNumero": "Há resultado crítico sem contato com o responsável. Registre o contato e gere a cópia de novo.",
+      "EXPORTACAO": "Há {n} resultado crítico sem contato com o responsável. Registre o contato antes de gerar o pacote. | Há {n} resultados críticos sem contato com o responsável. Registre o contato antes de gerar o pacote.",
+      "EXPORTACAOSemNumero": "Há resultado crítico sem contato com o responsável. Registre o contato e gere o pacote de novo.",
+      "abrir": "Abrir o resultado",
+      "abrirN": "Resultado {n}",
+      "abrirFila": "Abrir os pedidos de exame",
+      "maisRecentes": "Os {n} mais recentes."
+    },
+    "tela": {
+      "doDia": "resultado de {dia}",
+      "abrirAtendimento": "Abrir o atendimento",
+      "rascunho": "Este resultado ainda é rascunho: termine e finalize no atendimento."
     }
   },
   "cirurgia": {

@@ -10429,7 +10429,9 @@
       "acompanhamentosComPiora": "{total} seguimiento con empeoramiento esperando contacto | {total} seguimientos con empeoramiento esperando contacto",
       "triagemSemClassificacao": "{total} paciente esperando el triaje | {total} pacientes esperando el triaje",
       "esperaAcimaDoAlvo": "{total} paciente esperando más allá de la meta | {total} pacientes esperando más allá de la meta",
-      "cadastrosDeEmergenciaParaCompletar": "{total} registro de emergencia para completar | {total} registros de emergencia para completar"
+      "cadastrosDeEmergenciaParaCompletar": "{total} registro de emergencia para completar | {total} registros de emergencia para completar",
+      "examesAguardandoResultado": "{total} solicitud de examen recolectada hace más de 7 días sin resultado | {total} solicitudes de examen recolectadas hace más de 7 días sin resultado",
+      "resultadosCriticosSemContato": "{total} resultado crítico sin contacto con el responsable | {total} resultados críticos sin contacto con el responsable"
     }
   },
   "cadastro": {
@@ -21663,6 +21665,79 @@
           "texto": "Cada valor aparece con el rango del paciente."
         }
       }
+    },
+    "final": {
+      "rotulo": "Para el responsable",
+      "finalizadoPor": "Finalizado por {quem} el {quando}",
+      "finalizadoEm": "Finalizado el {quando}",
+      "porComCrmv": "{nome} ({crmv})",
+      "retifica": "Rectificación: {motivo}",
+      "retificado": "Este resultado fue rectificado: la versión que vale es la nueva.",
+      "abrirVersaoNova": "Abrir la versión nueva"
+    },
+    "critico": {
+      "titulo": "Resultado crítico",
+      "semContato": "Hable con el responsable y registre el contacto. Solo después el resultado puede ir a la app.",
+      "comContato": "Contacto con el responsable registrado: {canal}, {quando}.",
+      "marcar": "Marcar como crítico",
+      "marcarDica": "El resultado crítico solo va a la app después de que la clínica registre el contacto con el responsable.",
+      "travado": "El resultado anterior era crítico: la marca sigue en la rectificación."
+    },
+    "contato": {
+      "comoFalou": "Cómo habló la clínica con el responsable",
+      "canal": {
+        "TELEFONE": "Teléfono",
+        "PRESENCIAL": "En persona",
+        "MENSAGEM": "Mensaje"
+      },
+      "registrar": "Registrar contacto",
+      "feito": "Contacto registrado.",
+      "erro": "No se pudo registrar el contacto."
+    },
+    "liberar": {
+      "rotulo": "App del responsable",
+      "acao": "Liberar a la app",
+      "noApp": "En la app del responsable desde {quando}.",
+      "aindaNao": "Todavía no está en la app del responsable.",
+      "deNovo": "La versión rectificada no hereda la liberación: libérela de nuevo.",
+      "dica": "El responsable recibe un aviso neutro, que solo dice que hay un resultado de la mascota.",
+      "feito": "Resultado liberado a la app.",
+      "erro": "No se pudo liberar el resultado."
+    },
+    "finalizar": {
+      "acao": "Finalizar",
+      "confirmar": "Finalizar resultado",
+      "dica": "Al finalizar, cada valor queda marcado como por debajo, dentro o por encima del rango y ya no cambia. Para corregirlo después, use la rectificación.",
+      "marcadoCritico": "Marcado como crítico: solo va a la app después del contacto con el responsable.",
+      "naoPublica": "Finalizar no lo envía a la app: la liberación viene después.",
+      "feito": "Resultado finalizado.",
+      "erro": "No se pudo finalizar el resultado."
+    },
+    "retificar": {
+      "acao": "Rectificar",
+      "confirmar": "Rectificar resultado",
+      "desistir": "Volver sin rectificar",
+      "dica": "Corrija lo que necesite. El resultado actual queda guardado y la versión nueva pasa a valer.",
+      "motivo": "Motivo de la rectificación",
+      "motivoDica": "De {min} a 300 caracteres. Queda en la historia clínica junto con la versión nueva.",
+      "motivoCurto": "Escriba el motivo de la rectificación, con al menos {min} caracteres.",
+      "feito": "Resultado rectificado. Libere la versión nueva a la app.",
+      "erro": "No se pudo rectificar el resultado."
+    },
+    "criticos": {
+      "COPIA": "Hay {n} resultado crítico sin contacto con el responsable. Registre el contacto antes de generar la copia. | Hay {n} resultados críticos sin contacto con el responsable. Registre el contacto antes de generar la copia.",
+      "COPIASemNumero": "Hay un resultado crítico sin contacto con el responsable. Registre el contacto y genere la copia de nuevo.",
+      "EXPORTACAO": "Hay {n} resultado crítico sin contacto con el responsable. Registre el contacto antes de generar el paquete. | Hay {n} resultados críticos sin contacto con el responsable. Registre el contacto antes de generar el paquete.",
+      "EXPORTACAOSemNumero": "Hay un resultado crítico sin contacto con el responsable. Registre el contacto y genere el paquete de nuevo.",
+      "abrir": "Abrir el resultado",
+      "abrirN": "Resultado {n}",
+      "abrirFila": "Abrir las solicitudes de examen",
+      "maisRecentes": "Los {n} más recientes."
+    },
+    "tela": {
+      "doDia": "resultado del {dia}",
+      "abrirAtendimento": "Abrir la atención",
+      "rascunho": "Este resultado todavía es un borrador: termínelo y finalícelo en la atención."
     }
   },
   "cirurgia": {

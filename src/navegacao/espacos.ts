@@ -194,7 +194,8 @@ const RECEITA_DA_CLINICA: ReceitaDeDestino[] = [
       { rota: '/clinica/copias-do-prontuario', chave: 'espacos.abas.copias' },
       { rota: '/clinica/bulario', chave: 'espacos.abas.bulario' },
     ],
-    prefixos: ['/clinica/atendimento/'],
+    /* O resultado de um exame (PJ-9SZOMI) é parte do prontuário. */
+    prefixos: ['/clinica/atendimento/', '/clinica/resultados/'],
   },
   {
     /*

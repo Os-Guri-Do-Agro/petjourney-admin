@@ -112,6 +112,16 @@ export const ROTAS_DOS_MODULOS: readonly RotaDeModulo[] = [
     permissao: 'prontuario.ler',
     integrada: true,
   },
+  /*
+   * Um resultado de exame (PJ-9SZOMI), `/clinica/resultados/:id`: a cópia e a exportação que param
+   * no crítico sem contato levam para cá. Contato e liberação pedem a permissão de cada um na tela.
+   */
+  {
+    prefixo: '/clinica/resultados',
+    modulo: 'CLINICA',
+    permissao: 'prontuario.ler',
+    integrada: true,
+  },
   /* Os documentos da clínica toda (N35): o selo de termos pendentes leva para cá. */
   {
     prefixo: '/clinica/documentos',

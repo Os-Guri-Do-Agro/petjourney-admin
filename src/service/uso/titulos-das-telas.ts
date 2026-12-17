@@ -61,6 +61,7 @@ export const TITULOS_DAS_TELAS: Readonly<Record<string, string>> = {
   '/clinica/copias-do-prontuario': 'Cópias do prontuário',
   '/clinica/documentos': 'Documentos da clínica',
   '/clinica/exames': 'Pedidos de exame',
+  '/clinica/resultados/:resultadoId': 'Resultado de exame',
   '/clinica/planos-modelo': 'Modelos de plano · Da clínica',
   '/clinica/meus-planos-modelo': 'Modelos de plano · Meus modelos',
   '/clinica/planos/:planoId': 'Plano de acompanhamento',

@@ -4,7 +4,10 @@
  * por estado, com quanto tempo o coletado espera o resultado. Cada pedido abre o atendimento na aba
  * Exames, onde se registra a coleta e se digita o resultado.
  *
- * O selo `examesAguardandoResultado` abre esta tela com `?status=COLETADO`.
+ * O selo `examesAguardandoResultado` abre esta tela com `?status=COLETADO`. O de
+ * `resultadosCriticosSemContato` abre com `?critico=SEM_CONTATO`, que a API ainda não filtra
+ * (lacuna D44): a linha do pedido com resultado crítico sem contato ganha o selo, para ser achada
+ * (PJ-9SZOMI).
  */
 import Button from 'primevue/button'
 import SelectButton from 'primevue/selectbutton'
@@ -84,6 +87,16 @@ watch(filtro, () => void carregar())
 
 function destino(item: PedidoDeExame) {
   return { path: `/clinica/atendimento/${item.atendimentoId}`, query: { secao: 'EXAMES' } }
+}
+
+/** O pedido tem resultado crítico que ainda espera o contato com o responsável. */
+function comCriticoSemContato(item: PedidoDeExame) {
+  return item.exames.some(
+    (exame) =>
+      exame.resultado?.status === 'FINAL' &&
+      exame.resultado.temCritico &&
+      !exame.resultado.contatoRegistrado,
+  )
 }
 
 function exames(item: PedidoDeExame) {
@@ -173,6 +186,14 @@ const resumo = computed(() => (lido.value ? t('exames.fila.resumo') : ''))
                   <span v-if="item.urgente" class="ui-selo ui-selo--risco">
                     <i class="ph ph-lightning" aria-hidden="true" />
                     {{ t('exames.urgente') }}
+                  </span>
+                  <span
+                    v-if="comCriticoSemContato(item)"
+                    class="ui-selo ui-selo--risco"
+                    data-critico-sem-contato
+                  >
+                    <i class="ph ph-warning-octagon" aria-hidden="true" />
+                    {{ t('exames.estadoDoResultado.criticoSemContato') }}
                   </span>
                 </strong>
                 <span class="ec__exames">{{ exames(item) }}</span>

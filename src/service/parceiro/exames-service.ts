@@ -9,15 +9,20 @@
 import { ApiError, apiFetch } from '../api'
 import type { ApiEnvelope } from '../api-envelope'
 import type {
+  CanalDoContatoDoExame,
   ColetaDoPedidoDto,
+  ContatoDoResultadoDto,
   CriarPedidoDeExameDto,
+  FinalizarResultadoDto,
   FlagDoValor,
   GravarResultadoDto,
   GrupoExame,
   ParametroDoExameDto,
   ParametrosDoExameDto,
   PedidoDeExameDto,
+  LiberarResultadoDto,
   ResultadoDeExameDto,
+  RetificarResultadoDto,
   StatusDoPedidoDeExame,
   StatusDoResultado,
   TipoDoValor,
@@ -39,6 +44,11 @@ export type StatusDoResultadoDoExame = StatusDoResultado
 export type TipoDeValor = TipoDoValor
 export type Flag = FlagDoValor
 export type Grupo = GrupoExame
+export type Finalizacao = FinalizarResultadoDto
+export type Retificacao = RetificarResultadoDto
+export type Contato = ContatoDoResultadoDto
+export type CanalDoContato = CanalDoContatoDoExame
+export type Liberacao = LiberarResultadoDto
 
 /**
  * O resumo do resultado vivo de um exame do pedido (rascunho ou final).
@@ -90,6 +100,16 @@ export const MOTIVO_DO_CANCELAMENTO_MIN = 5
 export const MOTIVO_DO_CANCELAMENTO_MAX = 300
 /** O número do valor: até 4 casas e menor que 1e9 em módulo. */
 export const CASAS_MAX = 4
+/** O motivo da retificação (PJ-9SZOMI): de 5 a 300. */
+export const MOTIVO_DA_RETIFICACAO_MIN = 5
+export const MOTIVO_DA_RETIFICACAO_MAX = 300
+
+/** Como a clínica falou com o responsável sobre o resultado crítico (sem texto livre). */
+export const CANAIS_DE_CONTATO: readonly CanalDoContatoDoExame[] = [
+  'TELEFONE',
+  'PRESENCIAL',
+  'MENSAGEM',
+]
 
 /** A escala do guia: "negativo, +, ++, +++". O texto vai como está. */
 export const VALORES_DA_ESCALA = ['negativo', '+', '++', '+++'] as const
@@ -227,6 +247,90 @@ export function lerResultado(resultadoId: string, params?: ParceiroQuery) {
   )
 }
 
+/** Um pedido, com o resumo do resultado vivo de cada exame (a tela de um resultado lê o paciente daqui). */
+export function lerPedido(pedidoId: string, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<PedidoDeExame>>(
+      comQuery(`${CLINICA}/pedidos-de-exame/${id(pedidoId)}`, { parceiroId: params?.parceiroId }),
+    ),
+  )
+}
+
+/*
+ * PJ-9SZOMI: finalizar, retificar, contato e liberar. Finalizar e retificar pedem a senha da conta
+ * ou a janela de 15 minutos (401 `ASSINATURA_SENHA_EXIGIDA`) e vão com a `Idempotency-Key`: a API
+ * deixa a senha fora do que guarda.
+ */
+
+/** O 401 da senha da assinatura (`ASSINATURA_SENHA_*`) pede a senha; qualquer outro 401 é queda. */
+const SENHA_NAO_E_QUEDA = {
+  manterSessaoEm401: (codigo: string | undefined) =>
+    Boolean(codigo?.startsWith('ASSINATURA_SENHA')),
+}
+
+/** Finaliza o rascunho na versão lida: cada valor ganha a marca, congelada (não muda mais). */
+export function finalizarResultado(
+  resultadoId: string,
+  corpo: Finalizacao,
+  chave: string,
+  params?: ParceiroQuery,
+) {
+  return dados(
+    apiFetch<ApiEnvelope<Resultado>>(
+      comQuery(`${CLINICA}/resultados/${id(resultadoId)}/finalizar`, {
+        parceiroId: params?.parceiroId,
+      }),
+      comIdempotencia(chave, json('POST', corpo)),
+      SENHA_NAO_E_QUEDA,
+    ),
+  )
+}
+
+/**
+ * Retifica o finalizado: ele vira RETIFICADO e a resposta é a versão nova (FINAL), que não herda a
+ * liberação. A marca de crítico do antigo vai junto, mande ou não `criticoManual`.
+ */
+export function retificarResultado(
+  resultadoId: string,
+  corpo: Retificacao,
+  chave: string,
+  params?: ParceiroQuery,
+) {
+  return dados(
+    apiFetch<ApiEnvelope<Resultado>>(
+      comQuery(`${CLINICA}/resultados/${id(resultadoId)}/retificar`, {
+        parceiroId: params?.parceiroId,
+      }),
+      comIdempotencia(chave, json('POST', corpo)),
+      SENHA_NAO_E_QUEDA,
+    ),
+  )
+}
+
+/** A clínica falou com o responsável (uma vez; repetido devolve como está). */
+export function registrarContato(resultadoId: string, corpo: Contato, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<Resultado>>(
+      comQuery(`${CLINICA}/resultados/${id(resultadoId)}/contato`, {
+        parceiroId: params?.parceiroId,
+      }),
+      json('POST', corpo),
+    ),
+  )
+}
+
+/** Libera ao app do responsável; o crítico sem contato dá 409 `EXAME_CRITICO_SEM_CONTATO`. */
+export function liberarResultado(resultadoId: string, corpo: Liberacao, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<Resultado>>(
+      comQuery(`${CLINICA}/resultados/${id(resultadoId)}/liberar`, {
+        parceiroId: params?.parceiroId,
+      }),
+      json('POST', corpo),
+    ),
+  )
+}
+
 /* -------------------------------------------------------------------------------- erros */
 
 /** O erro das rotas de exame, com o que cada código traz para a tela decidir. */
@@ -282,6 +386,13 @@ export function campoDoValor(campo: string | undefined) {
 /** O exame tem resultado que ainda se digita (sem resultado ou com rascunho). */
 export function resultadoAberto(exame: ExameDoPedido) {
   return !exame.resultado || exame.resultado.status === 'RASCUNHO'
+}
+
+/** O resultado crítico ainda sem o contato com o responsável: não vai ao app (PJ-9SZOMI). */
+export function criticoSemContato(
+  resultado: Pick<Resultado, 'status' | 'temCritico' | 'contatoRegistradoEm'>,
+) {
+  return resultado.status === 'FINAL' && resultado.temCritico && !resultado.contatoRegistradoEm
 }
 
 /** Pedido com algum resultado final (ou retificado): o cancelar some (409 EXAME_PEDIDO_COM_RESULTADO). */

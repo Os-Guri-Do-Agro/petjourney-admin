@@ -10429,7 +10429,9 @@
       "acompanhamentosComPiora": "{total} follow-up getting worse awaiting contact | {total} follow-ups getting worse awaiting contact",
       "triagemSemClassificacao": "{total} patient waiting for triage | {total} patients waiting for triage",
       "esperaAcimaDoAlvo": "{total} patient waiting beyond the target | {total} patients waiting beyond the target",
-      "cadastrosDeEmergenciaParaCompletar": "{total} emergency record to complete | {total} emergency records to complete"
+      "cadastrosDeEmergenciaParaCompletar": "{total} emergency record to complete | {total} emergency records to complete",
+      "examesAguardandoResultado": "{total} test order collected more than 7 days ago without a result | {total} test orders collected more than 7 days ago without a result",
+      "resultadosCriticosSemContato": "{total} critical result without contact with the owner | {total} critical results without contact with the owner"
     }
   },
   "cadastro": {
@@ -21663,6 +21665,79 @@
           "texto": "Each value shows with the patient range."
         }
       }
+    },
+    "final": {
+      "rotulo": "For the owner",
+      "finalizadoPor": "Finalised by {quem} on {quando}",
+      "finalizadoEm": "Finalised on {quando}",
+      "porComCrmv": "{nome} ({crmv})",
+      "retifica": "Correction: {motivo}",
+      "retificado": "This result was corrected: the new version is the one that counts.",
+      "abrirVersaoNova": "Open the new version"
+    },
+    "critico": {
+      "titulo": "Critical result",
+      "semContato": "Talk to the owner and record the contact. Only then can the result go to the app.",
+      "comContato": "Contact with the owner recorded: {canal}, {quando}.",
+      "marcar": "Mark as critical",
+      "marcarDica": "A critical result only goes to the app after the clinic records the contact with the owner.",
+      "travado": "The previous result was critical: the mark stays in the correction."
+    },
+    "contato": {
+      "comoFalou": "How the clinic talked to the owner",
+      "canal": {
+        "TELEFONE": "Phone",
+        "PRESENCIAL": "In person",
+        "MENSAGEM": "Message"
+      },
+      "registrar": "Record contact",
+      "feito": "Contact recorded.",
+      "erro": "Couldn't record the contact."
+    },
+    "liberar": {
+      "rotulo": "Owner's app",
+      "acao": "Release to the app",
+      "noApp": "In the owner's app since {quando}.",
+      "aindaNao": "Not in the owner's app yet.",
+      "deNovo": "The corrected version doesn't keep the release: release it again.",
+      "dica": "The owner gets a neutral notice that only says there is a result for the pet.",
+      "feito": "Result released to the app.",
+      "erro": "Couldn't release the result."
+    },
+    "finalizar": {
+      "acao": "Finalise",
+      "confirmar": "Finalise result",
+      "dica": "Once finalised, each value is marked as below, within or above the range and no longer changes. To fix it later, use a correction.",
+      "marcadoCritico": "Marked as critical: it only goes to the app after the contact with the owner.",
+      "naoPublica": "Finalising doesn't send it to the app: the release comes later.",
+      "feito": "Result finalised.",
+      "erro": "Couldn't finalise the result."
+    },
+    "retificar": {
+      "acao": "Correct",
+      "confirmar": "Correct result",
+      "desistir": "Back without correcting",
+      "dica": "Fix what you need. The current result is kept and the new version becomes the one that counts.",
+      "motivo": "Reason for the correction",
+      "motivoDica": "From {min} to 300 characters. It stays in the record with the new version.",
+      "motivoCurto": "Write the reason for the correction, with at least {min} characters.",
+      "feito": "Result corrected. Release the new version to the app.",
+      "erro": "Couldn't correct the result."
+    },
+    "criticos": {
+      "COPIA": "There is {n} critical result without contact with the owner. Record the contact before generating the copy. | There are {n} critical results without contact with the owner. Record the contact before generating the copy.",
+      "COPIASemNumero": "There is a critical result without contact with the owner. Record the contact and generate the copy again.",
+      "EXPORTACAO": "There is {n} critical result without contact with the owner. Record the contact before generating the package. | There are {n} critical results without contact with the owner. Record the contact before generating the package.",
+      "EXPORTACAOSemNumero": "There is a critical result without contact with the owner. Record the contact and generate the package again.",
+      "abrir": "Open the result",
+      "abrirN": "Result {n}",
+      "abrirFila": "Open the test orders",
+      "maisRecentes": "The {n} most recent."
+    },
+    "tela": {
+      "doDia": "result from {dia}",
+      "abrirAtendimento": "Open the visit",
+      "rascunho": "This result is still a draft: finish and finalise it in the visit."
     }
   },
   "cirurgia": {
