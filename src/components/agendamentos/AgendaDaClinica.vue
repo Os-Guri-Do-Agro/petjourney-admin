@@ -1262,6 +1262,7 @@ const passosDaAgenda = computed<PassoDoGuia[]>(() => {
       <Button
         type="button"
         icon="ph ph-calendar-plus"
+        data-tour="agenda-novo-horario"
         :label="t('agendamentos.marcar.titulo')"
         @click="abrirMarcacao()"
       />

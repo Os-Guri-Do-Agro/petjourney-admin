@@ -770,7 +770,7 @@ const passosDoTour = computed<PassoDoTour[]>(() => [
       </p>
 
       <!-- O caminho do hóspede pela casa: entra, fica, sai. -->
-      <div class="caminho">
+      <div class="caminho" data-tour="hotel-painel">
         <section class="posto posto--chegam ui-folha" aria-labelledby="posto-chegam">
           <header class="posto__cabeca">
             <span class="ui-ladrilho ui-ladrilho--ok" aria-hidden="true">

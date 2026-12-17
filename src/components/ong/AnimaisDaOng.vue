@@ -255,12 +255,17 @@ const vazioDoFiltro = computed(() => ({
       />
     </template>
 
-    <p v-if="modo === 'entregas'" class="oa__dica">
+    <!-- O convite de adoção mora na ficha do animal: o tour da ONG aponta esta dica (PJ-1R0O6T). -->
+    <p v-if="modo === 'entregas'" class="oa__dica" data-tour="ong-entregar">
       <i class="ph ph-info" aria-hidden="true" />
       <span>{{ t('ong.entregas.dica') }}</span>
     </p>
 
-    <section class="oa ui-folha" :aria-label="t(`espacos.ong.${modo}`)">
+    <section
+      class="oa ui-folha"
+      :data-tour="modo === 'animais' ? 'ong-animais' : undefined"
+      :aria-label="t(`espacos.ong.${modo}`)"
+    >
       <div class="oa__procura" role="search">
         <IconField class="oa__busca">
           <InputIcon class="ph ph-magnifying-glass" />

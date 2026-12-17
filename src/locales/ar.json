@@ -23323,6 +23323,23 @@
       "nao": "لا",
       "obrigado": "شكرًا! تصويتك يساعد الفريق على تحسين المقالات.",
       "naoAjudou": "نأسف لذلك. يمكن لدعم PetJourney مساعدتك في حالتك."
+    },
+    "tour": {
+      "passo": "الخطوة {atual} من {total}",
+      "pular": "تخطَّ",
+      "proximo": "التالي",
+      "concluir": "إنهاء",
+      "perguntaTitulo": "جولة أخرى لك",
+      "pergunta": "هل تريد مشاهدة \"{titulo}\" الآن؟ إنها قصيرة وتوضح ما يتغير في دورك.",
+      "ver": "شاهد الجولة",
+      "rever": "إعادة جولة",
+      "resumo": "{estado} · عدد الخطوات: {total}",
+      "estado": {
+        "NOVO": "لم تُشاهَد بعد",
+        "CONCLUIDO": "مكتملة",
+        "PULADO": "تم تخطيها",
+        "VISTO": "شوهدت جزئيًا"
+      }
     }
   },
   "suporteDoPortal": {

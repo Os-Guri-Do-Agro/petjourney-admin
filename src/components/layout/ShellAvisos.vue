@@ -206,6 +206,7 @@ function irPara(aviso: Aviso) {
     unstyled
     type="button"
     class="sino"
+    data-tour="sino"
     :aria-label="rotulo"
     :title="recolhida ? rotulo : undefined"
     aria-haspopup="dialog"

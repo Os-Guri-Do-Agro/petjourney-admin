@@ -25,6 +25,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute } from 'vue-router'
 
+import { ancoraDoCaminho } from '@/components/ajuda/ancoras-do-tour'
 import type { Espaco, Localizacao } from '@/navegacao/espacos'
 import type { DestinoNoMenu } from '@/navegacao/menu-da-api'
 
@@ -228,6 +229,7 @@ function destinoAtivo(id: string, espaco: Espaco) {
   <nav
     ref="mapa"
     class="mapa"
+    data-tour="menu-principal"
     :class="{
       'mapa--recolhida': recolhida,
       'mapa--corta-inicio': cortaInicio,
@@ -278,6 +280,7 @@ function destinoAtivo(id: string, espaco: Espaco) {
               'destino--bloqueado': item.destino.bloqueado,
             }"
             :to="item.destino.to"
+            :data-tour="ancoraDoCaminho(item.destino.to)"
             active-class=""
             exact-active-class=""
             :aria-current="ativoNoTopo(item) ? 'page' : undefined"
@@ -382,6 +385,7 @@ function destinoAtivo(id: string, espaco: Espaco) {
                       'destino--bloqueado': destino.bloqueado,
                     }"
                     :to="destino.to"
+                    :data-tour="ancoraDoCaminho(destino.to)"
                     active-class=""
                     exact-active-class=""
                     :aria-current="destinoAtivo(destino.id, espaco) ? 'page' : undefined"

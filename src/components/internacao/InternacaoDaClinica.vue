@@ -314,6 +314,7 @@ function abrir(id: string) {
 
       <UiSecao
         id="internacao-planta"
+        data-tour="internacao-mapa"
         :titulo="t('internacao.planta.titulo')"
         :descricao="t('internacao.planta.descricao')"
         icone="ph ph-bed"

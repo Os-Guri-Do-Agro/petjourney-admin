@@ -19,6 +19,8 @@ import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 
 import AjudaGaveta from '@/components/ajuda/AjudaGaveta.vue'
+import TourDoPortal from '@/components/ajuda/TourDoPortal.vue'
+import { useTourDoPortal } from '@/components/ajuda/tour-do-portal'
 import ComingSoonFeatureDialog from '@/components/common/ComingSoonFeatureDialog.vue'
 import MenuPersonalizarGaveta from '@/components/layout/MenuPersonalizarGaveta.vue'
 import { molduraPedida } from '@/components/layout/moldura'
@@ -154,6 +156,26 @@ watch(avisosAbertos, (aberta) => {
   if (aberta) fecharGaveta()
 })
 
+/*
+ * O tour do primeiro acesso (PJ-1R0O6T) no tablet: o passo que mora na barra abre a gaveta (de
+ * novo a cada passo, se a pessoa a fechou), e o tour fecha a gaveta que ele abriu quando sai dela.
+ */
+const { naGaveta: passoDoTourNaGaveta, execucao: tourEmCurso } = useTourDoPortal()
+let gavetaPeloTour = false
+
+watch(
+  () => [passoDoTourNaGaveta.value, tourEmCurso.value?.tour.chave, tourEmCurso.value?.indice],
+  () => {
+    if (passoDoTourNaGaveta.value && compacto.value && !gavetaAberta.value) {
+      gavetaAberta.value = true
+      gavetaPeloTour = true
+    } else if (!passoDoTourNaGaveta.value && gavetaPeloTour) {
+      gavetaPeloTour = false
+      gavetaAberta.value = false
+    }
+  },
+)
+
 function aoMudarTela(evento: MediaQueryListEvent) {
   compacto.value = evento.matches
 
@@ -242,7 +264,8 @@ function clicarCupom() {
 watch(
   () => route.fullPath,
   () => {
-    gavetaAberta.value = false
+    /* O tour trocando de tela com um passo na gaveta: ela fica aberta para o passo seguinte. */
+    if (!passoDoTourNaGaveta.value) gavetaAberta.value = false
   },
 )
 
@@ -362,6 +385,7 @@ onUnmounted(() => {
           <button
             type="button"
             class="barra__marca"
+            data-tour="seletor-de-clinica"
             aria-haspopup="menu"
             :aria-expanded="empresasAbertas"
             :aria-label="`${parceiroStore.parceiroNome}: ${t('shell.user.trocarEmpresa')}`"
@@ -492,6 +516,9 @@ onUnmounted(() => {
 
     <!-- O painel de ajuda é um só: o botão do pé da barra e o do menu no alto abrem o mesmo. -->
     <AjudaGaveta />
+
+    <!-- O tour do primeiro acesso (PJ-1R0O6T): o balão ao lado de cada parte do portal. -->
+    <TourDoPortal />
   </div>
 </template>
 

@@ -23323,6 +23323,23 @@
       "nao": "Ne",
       "obrigado": "Hvala! Tvoj glas pomaže timu da poboljša članke.",
       "naoAjudou": "Žao nam je. PetJourney podrška može da pomogne u tvom slučaju."
+    },
+    "tour": {
+      "passo": "Korak {atual} od {total}",
+      "pular": "Preskoči",
+      "proximo": "Dalje",
+      "concluir": "Završi",
+      "perguntaTitulo": "Još jedan obilazak za vas",
+      "pergunta": "Želite li sada da pogledate \"{titulo}\"? Kratak je i pokazuje šta se menja za vašu ulogu.",
+      "ver": "Pogledaj obilazak",
+      "rever": "Ponovi obilazak",
+      "resumo": "{estado} · koraka: {total}",
+      "estado": {
+        "NOVO": "Još nije pogledan",
+        "CONCLUIDO": "Završen",
+        "PULADO": "Preskočen",
+        "VISTO": "Delimično pogledan"
+      }
     }
   },
   "suporteDoPortal": {

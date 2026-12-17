@@ -194,6 +194,7 @@ function quando(iso: string) {
       <div v-if="lido || filtrando" class="cds__filtros">
         <SelectButton
           v-if="podeVerClinica"
+          data-tour="chamados-da-clinica"
           :model-value="escopo"
           :options="opcoesDeEscopo"
           option-label="rotulo"

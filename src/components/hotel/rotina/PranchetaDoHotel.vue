@@ -581,7 +581,7 @@ function metaDoHospede(hospede: HospedeDaPrancheta) {
           :rotulo="t('rotinaDoHotel.prancheta.atualizando')"
           class="pr__coluna"
         >
-          <div class="pr__principal">
+          <div class="pr__principal" data-tour="hotel-rotina">
             <section class="ui-folha ui-cartao" aria-labelledby="pr-agora">
               <header class="ui-cartao__cabeca">
                 <span class="ui-ladrilho" aria-hidden="true"><i class="ph ph-clock" /></span>

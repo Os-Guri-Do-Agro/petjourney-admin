@@ -402,7 +402,12 @@ const temInternado = computed(() => (confirmando.value?.efeito?.internacoesAbert
 </script>
 
 <template>
-  <section v-if="linhas.length" class="modulos" :aria-label="t('inicio.modulos.rotulo')">
+  <section
+    v-if="linhas.length"
+    class="modulos"
+    data-tour="menu-modulos"
+    :aria-label="t('inicio.modulos.rotulo')"
+  >
     <ul class="ui-lista ui-folha">
       <li v-for="linha in linhas" :key="linha.modulo" class="ui-linha modulo">
         <span class="ui-ladrilho ui-ladrilho--lugar" aria-hidden="true">

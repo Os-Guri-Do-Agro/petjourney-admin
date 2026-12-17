@@ -23323,6 +23323,23 @@
       "nao": "Não",
       "obrigado": "Obrigado! O seu voto ajuda a equipe a melhorar os artigos.",
       "naoAjudou": "Que pena. O suporte da PetJourney pode ajudar com o seu caso."
+    },
+    "tour": {
+      "passo": "Passo {atual} de {total}",
+      "pular": "Pular",
+      "proximo": "Próximo",
+      "concluir": "Concluir",
+      "perguntaTitulo": "Mais um tour para você",
+      "pergunta": "Quer ver \"{titulo}\" agora? É curto e mostra o que muda para o seu papel.",
+      "ver": "Ver o tour",
+      "rever": "Rever o tour",
+      "resumo": "{estado} · {total} passos",
+      "estado": {
+        "NOVO": "Ainda não visto",
+        "CONCLUIDO": "Concluído",
+        "PULADO": "Pulado",
+        "VISTO": "Visto em parte"
+      }
     }
   },
   "suporteDoPortal": {

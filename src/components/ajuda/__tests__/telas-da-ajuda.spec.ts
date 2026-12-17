@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest'
 
-import { chaveDaTela } from '../telas-da-ajuda'
+import { caminhoDaTela, chaveDaTela } from '../telas-da-ajuda'
 
 describe('chaveDaTela', () => {
   it.each([
@@ -53,5 +53,39 @@ describe('chaveDaTela', () => {
     expect(chaveDaTela('/clinica/orcamentos')).toBeNull()
     expect(chaveDaTela('/clinica/kits')).toBeNull()
     expect(chaveDaTela('/lgpd/consentimentos')).toBeNull()
+  })
+})
+
+describe('caminhoDaTela (o tour vai até a tela do passo)', () => {
+  it.each([
+    'inicio',
+    'clinica.hoje',
+    'clinica.agenda',
+    'clinica.pedidos',
+    'clinica.pacientes',
+    'clinica.internacao',
+    'clinica.vacinas',
+    'hotel.painel',
+    'hotel.rotina',
+    'ong.animais',
+    'ong.entregas',
+    'portal.equipe',
+    'portal.estabelecimento',
+    'portal.auditoria',
+    'portal.indicados',
+    'suporte.chamados',
+    'ajuda',
+  ])('%s: o caminho volta para a mesma chave', (chave) => {
+    const caminho = caminhoDaTela(chave)!
+    const [rota, query = ''] = caminho.split('?')
+
+    expect(chaveDaTela(rota!, Object.fromEntries(new URLSearchParams(query)))).toBe(chave)
+  })
+
+  it('os módulos moram no Início; tela com id e chave desconhecida ficam sem caminho', () => {
+    expect(caminhoDaTela('portal.modulos')).toBe('/inicio')
+    expect(caminhoDaTela('clinica.atendimento')).toBeNull()
+    expect(caminhoDaTela('hotel.reserva')).toBeNull()
+    expect(caminhoDaTela('nao-existe')).toBeNull()
   })
 })

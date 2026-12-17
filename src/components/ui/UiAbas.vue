@@ -12,6 +12,7 @@ import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 
+import { ancoraDoCaminho } from '@/components/ajuda/ancoras-do-tour'
 import type { Aba } from '@/navegacao/espacos'
 
 const props = withDefaults(
@@ -92,6 +93,7 @@ watch(
       class="abas__aba"
       :class="{ 'abas__aba--atual': aba.to === atual }"
       :to="aba.to"
+      :data-tour="ancoraDoCaminho(aba.to)"
       active-class=""
       exact-active-class=""
       :aria-current="aba.to === atual ? 'page' : undefined"

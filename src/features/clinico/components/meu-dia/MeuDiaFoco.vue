@@ -741,7 +741,7 @@ const opcoesDeEscopo = computed(() => [
     <div class="corpo-largura">
       <div class="corpo" :class="{ 'corpo--com-gaveta': gavetaDaTriagem || gavetaDaEmergencia }">
         <!-- A fila: recepção e depois horários, de ponta a ponta, sem caixa. -->
-        <section class="secao" aria-labelledby="foco-fila">
+        <section class="secao" data-tour="meu-dia-lista" aria-labelledby="foco-fila">
           <header class="secao__cabeca">
             <h2 id="foco-fila">{{ t('clinico.meuDia.fila') }}</h2>
             <span v-if="fila.length" class="contagem">{{ fila.length }}</span>

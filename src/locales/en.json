@@ -23323,6 +23323,23 @@
       "nao": "No",
       "obrigado": "Thank you! Your vote helps the team improve the articles.",
       "naoAjudou": "Sorry about that. PetJourney support can help with your case."
+    },
+    "tour": {
+      "passo": "Step {atual} of {total}",
+      "pular": "Skip",
+      "proximo": "Next",
+      "concluir": "Done",
+      "perguntaTitulo": "One more tour for you",
+      "pergunta": "Would you like to see \"{titulo}\" now? It is short and shows what changes for your role.",
+      "ver": "See the tour",
+      "rever": "Replay a tour",
+      "resumo": "{estado} · {total} steps",
+      "estado": {
+        "NOVO": "Not seen yet",
+        "CONCLUIDO": "Completed",
+        "PULADO": "Skipped",
+        "VISTO": "Partly seen"
+      }
     }
   },
   "suporteDoPortal": {

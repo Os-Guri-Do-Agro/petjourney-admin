@@ -10,6 +10,9 @@
  * O artigo abre dentro do painel (PJ-4QWZV3), com "Voltar" para a lista; o link de um artigo para
  * outro abre o outro ali mesmo, e o link para uma tela do portal navega com o painel aberto, para
  * a pessoa seguir o passo a passo. Digitar na busca troca o artigo pelos resultados.
+ *
+ * "Rever o tour" (PJ-1R0O6T) lista os tours da pessoa nesta clínica, com o estado de cada um, e roda
+ * qualquer um, mesmo os já vistos.
  */
 import Button from 'primevue/button'
 import Drawer from 'primevue/drawer'
@@ -24,12 +27,17 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useSidePanelOffset } from '@/composables/useSidePanelOffset'
 import { useTelaLarga } from '@/composables/useTelaLarga'
 import { ApiError } from '@/service/api'
-import { listarArtigosDaAjuda, type ResumoDoArtigo } from '@/service/parceiro/ajuda-service'
+import {
+  listarArtigosDaAjuda,
+  type ResumoDoArtigo,
+  type TourDoPortal,
+} from '@/service/parceiro/ajuda-service'
 import { useParceiroStore } from '@/stores/parceiro'
 
 import { usePainelDaAjuda } from './painel-da-ajuda'
 import { chaveDaTela } from './telas-da-ajuda'
 import ArtigoDaAjuda from './ArtigoDaAjuda.vue'
+import { rodar, useTourDoPortal } from './tour-do-portal'
 import { useBuscaDaAjuda } from './useBuscaDaAjuda'
 
 const LARGURA = '26.5rem'
@@ -124,6 +132,19 @@ function escolher(evento: MouseEvent, slug: string) {
   if (evento.ctrlKey || evento.metaKey || evento.shiftKey) return
   evento.preventDefault()
   abrirArtigo(slug)
+}
+
+const { tours } = useTourDoPortal()
+
+/** O estado do tour, em palavras: o que a pessoa já fez com ele. */
+function estadoDoTour(tour: TourDoPortal) {
+  return t(`ajudaDoPortal.tour.estado.${tour.estado ?? 'NOVO'}`)
+}
+
+/** O painel sai da frente e o tour roda do começo. */
+function reverTour(tour: TourDoPortal) {
+  fechar()
+  rodar(tour, 'rever')
 }
 
 /* Buscar de novo com um artigo aberto: os resultados tomam o lugar dele. */
@@ -268,6 +289,26 @@ watch(buscaAtiva, (agora) => {
         <i class="ph ph-books" aria-hidden="true" />
         <span>{{ t('ajudaDoPortal.painel.central') }}</span>
       </RouterLink>
+
+      <section v-if="!buscaAtiva && !artigoAberto && tours?.length" class="ajuda__secao">
+        <h3 class="ajuda__secao-titulo">{{ t('ajudaDoPortal.tour.rever') }}</h3>
+        <ul class="ajuda__lista">
+          <li v-for="tour in tours" :key="tour.chave">
+            <Button unstyled type="button" class="ajuda-artigo ajuda-tour" @click="reverTour(tour)">
+              <span class="ajuda-artigo__texto">
+                <strong dir="auto">{{ tour.titulo }}</strong>
+                <small>{{
+                  t('ajudaDoPortal.tour.resumo', {
+                    estado: estadoDoTour(tour),
+                    total: tour.passos.length,
+                  })
+                }}</small>
+              </span>
+              <i class="ph ph-play ajuda-artigo__seta" aria-hidden="true" />
+            </Button>
+          </li>
+        </ul>
+      </section>
     </div>
 
     <template #footer>
@@ -364,6 +405,16 @@ watch(buscaAtiva, (agora) => {
   color: var(--tinta);
   text-decoration: none;
   transition: background-color 150ms ease-out;
+}
+
+/* "Rever o tour": a mesma linha do artigo, num botão. */
+.ajuda-tour {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  text-align: start;
 }
 
 .ajuda-artigo:hover {

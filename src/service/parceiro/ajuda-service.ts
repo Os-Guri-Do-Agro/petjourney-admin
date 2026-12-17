@@ -14,6 +14,7 @@ import type {
   BlocoDaAjudaDto,
   DestinoDoLinkDto,
   EstadoDoTour,
+  EstadoDoTourGravadoDto,
   ListaDaAjudaDto,
   ResumoDoArtigoAjudaDto,
   TourDoPortalDto,
@@ -104,17 +105,25 @@ export function listarToursDoPortal(params?: ParceiroQuery) {
   )
 }
 
-/** Grava o fim do tour: CONCLUIDO (último passo), PULADO ("Pular") ou VISTO (saiu no meio). */
+/**
+ * Grava o fim do tour: CONCLUIDO (último passo), PULADO ("Pular") ou VISTO (saiu no meio).
+ * `keepalive`: o VISTO de quem fecha a aba sai mesmo com a página indo embora.
+ */
 export function gravarTourDoPortal(
   chave: string,
   estado: EstadoDoTourDoPortal,
   versao: number,
   params?: ParceiroQuery,
+  opcoes: { keepalive?: boolean } = {},
 ) {
   return dados(
-    apiFetch<ApiEnvelope<unknown>>(
+    apiFetch<ApiEnvelope<EstadoDoTourGravadoDto>>(
       comQuery(`${AJUDA}/tours/${encodeURIComponent(chave)}`, { parceiroId: params?.parceiroId }),
-      { method: 'PUT', body: JSON.stringify({ estado, versao }) },
+      {
+        method: 'PUT',
+        body: JSON.stringify({ estado, versao }),
+        ...(opcoes.keepalive ? { keepalive: true } : {}),
+      },
     ),
   )
 }

@@ -407,7 +407,7 @@ watch(
 
     <section class="cl ui-folha" :aria-label="t('cadastro.lista.titulo')">
       <div class="cl__procura" role="search">
-        <IconField class="cl__busca">
+        <IconField class="cl__busca" data-tour="pacientes-busca">
           <InputIcon class="ph ph-magnifying-glass" />
           <InputText
             v-model="termo"

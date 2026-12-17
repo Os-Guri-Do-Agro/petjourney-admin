@@ -131,6 +131,7 @@ function abasDe(destino: Destino) {
       <button
         type="button"
         class="topo-app__marca"
+        data-tour="seletor-de-clinica"
         aria-haspopup="menu"
         :aria-expanded="empresasAbertas"
         :aria-label="`${parceiroStore.parceiroNome}: ${t('shell.user.trocarEmpresa')}`"
@@ -157,7 +158,7 @@ function abasDe(destino: Destino) {
       <ShellEmpresa ref="empresas" @aberto="empresasAbertas = $event" />
     </div>
 
-    <nav class="topo-app__nav" :aria-label="t('shell.barra.navegacao')">
+    <nav class="topo-app__nav" data-tour="menu-principal" :aria-label="t('shell.barra.navegacao')">
       <RouterLink
         class="topo-app__item"
         :class="{ 'topo-app__item--ativo': noInicio }"

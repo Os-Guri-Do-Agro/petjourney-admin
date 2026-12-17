@@ -420,6 +420,7 @@ function nomeDoItem(receita: Receita) {
           type="button"
           size="small"
           icon="ph ph-plus"
+          data-tour="botao-receita"
           :label="t('atendimento.receita.prescrever.titulo')"
           @click="prescrever()"
         />
