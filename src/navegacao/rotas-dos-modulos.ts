@@ -171,6 +171,13 @@ export const ROTAS_DOS_MODULOS: readonly RotaDeModulo[] = [
    * os seus para o veterinário que escreve prontuário. A recepção não abre nenhum dos dois.
    */
   { prefixo: '/clinica/kits', modulo: 'CLINICA', permissao: 'catalogo.gerir', integrada: true },
+  /* Os modelos de prontuário da clínica (PJ-3W5DE8): quem gere o catálogo (o dono e o gestor). */
+  {
+    prefixo: '/clinica/modelos-de-prontuario',
+    modulo: 'CLINICA',
+    permissao: 'catalogo.gerir',
+    integrada: true,
+  },
   {
     prefixo: '/clinica/meus-kits',
     modulo: 'CLINICA',

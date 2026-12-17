@@ -64,6 +64,7 @@ export const TITULOS_DAS_TELAS: Readonly<Record<string, string>> = {
   '/clinica/bulario': 'Bulário',
   '/clinica/kits': 'Kits de prescrição · Da clínica',
   '/clinica/meus-kits': 'Kits de prescrição · Meus kits',
+  '/clinica/modelos-de-prontuario': 'Modelos de prontuário · Da clínica',
   '/clinica/historico-liberado': 'Histórico liberado',
   '/clinica/copias-do-prontuario': 'Cópias do prontuário',
   '/clinica/documentos': 'Documentos da clínica',

@@ -23400,5 +23400,165 @@
       "respostaVazia": "Write the reply before sending.",
       "responder": "Reply"
     }
+  },
+  "modelosProntuario": {
+    "menu": {
+      "daClinica": "Clinic templates"
+    },
+    "titulo": {
+      "CLINICA": "Clinic templates",
+      "PESSOAL": "My templates"
+    },
+    "resumo": {
+      "CLINICA": "Ready-made text and questions for the history, the physical exam and the progress note. The whole team uses them in the visit.",
+      "PESSOAL": "Your history, physical exam and progress note templates: only you see and apply them in the visit."
+    },
+    "secao": {
+      "ANAMNESE": "History",
+      "EXAME_FISICO": "Physical exam",
+      "EVOLUCAO": "Progress note"
+    },
+    "tipo": {
+      "TEXTO_CURTO": "Short text",
+      "TEXTO_LONGO": "Long text",
+      "NUMERO": "Number",
+      "SIM_NAO": "Yes or no",
+      "ESCOLHA_UNICA": "Single choice",
+      "ESCOLHA_MULTIPLA": "Multiple choice",
+      "DATA": "Date"
+    },
+    "vazio": {
+      "CLINICA": "No clinic templates in {parte} yet",
+      "PESSOAL": "You have no templates in {parte} yet"
+    },
+    "vazioTexto": "A template shortens the visit: the ready-made text goes after what is already written, and the questions show up as a block.",
+    "guia": {
+      "titulo": "How it works",
+      "monte": {
+        "titulo": "Build the template",
+        "texto": "Pick the part of the visit, write the ready-made text and the questions: number with unit and range, yes or no, choice, date."
+      },
+      "aplique": {
+        "titulo": "Apply it in the visit",
+        "texto": "The vet picks a template for the patient’s species. Editing or archiving it later does not change past visits."
+      },
+      "obrigatorio": {
+        "titulo": "Required only at the end",
+        "texto": "A required question does not get in the way of the draft: it only blocks finishing while it is empty."
+      }
+    },
+    "lista": {
+      "emUso": "In use",
+      "arquivados": "Archived",
+      "filtro": "Show templates",
+      "parte": "Part of the visit",
+      "erro": "Could not load the templates.",
+      "novo": "New template",
+      "noLimite": "Templates in use reached the limit: archive one to create another.",
+      "limite": "In use: {ativos} of {maximo}",
+      "comTexto": "With text",
+      "campos": "{n} question | {n} questions",
+      "obrigatorios": "{n} required | {n} required",
+      "inicial": "Starter",
+      "criado": "Template created: {nome}.",
+      "salvo": "Template saved: {nome}.",
+      "duplicado": "Copy created: {nome}.",
+      "copiadoPara": {
+        "CLINICA": "Copied to the clinic templates: {nome}.",
+        "PESSOAL": "Copied to your templates: {nome}."
+      },
+      "arquivado": "Template archived: {nome}.",
+      "desarquivado": "Template back, at the end of the part: {nome}.",
+      "ordemSalva": "{nome} moved to position {posicao}.",
+      "duplicar": "Duplicate",
+      "copiarPara": {
+        "CLINICA": "Copy to the clinic",
+        "PESSOAL": "Copy to mine"
+      },
+      "arquivar": "Archive",
+      "desarquivar": "Unarchive",
+      "semArquivados": "No archived templates in {parte}.",
+      "verEmUso": "See the ones in use",
+      "dicaDaOrdem": "Drag the row to change the order: it is the order of the picker in the visit.",
+      "subir": "Move {nome} up",
+      "descer": "Move {nome} down",
+      "editar": "Edit",
+      "editarDe": "Edit {nome}",
+      "maisAcoes": "More actions for {nome}"
+    },
+    "gaveta": {
+      "novo": "New template",
+      "editar": "Edit template",
+      "criar": "Create template",
+      "erroAoLer": "Could not open the template.",
+      "relido": "The panel now shows the current version: check it and save again.",
+      "oModelo": "The template",
+      "parte": "Part of the visit",
+      "parteDica": "It does not change later: for another part, duplicate and create it again.",
+      "nome": "Name",
+      "nomeExemplo": "E.g. Skin consultation",
+      "nomeObrigatorio": "Give it a name of up to {max} characters.",
+      "inicialDica": "Starter template: it came with the clinic, and you can edit, archive and reorder it like the others.",
+      "especies": "Species",
+      "especiesDica": "Empty means all. In the visit, the picker only shows the ones for the patient’s species.",
+      "texto": "Ready-made text",
+      "textoExemplo": {
+        "ANAMNESE": "E.g. Itching for ... days. Paw licking: ...",
+        "EXAME_FISICO": "E.g. Alert animal, pink mucous membranes, ...",
+        "EVOLUCAO": "E.g. S: ... O: ... A: ... P: ..."
+      },
+      "textoDica": {
+        "ANAMNESE": "Goes into the history, after what is already written.",
+        "EXAME_FISICO": "Goes into the exam notes, after what is already written.",
+        "EVOLUCAO": "Goes into the progress note, after what is already written."
+      },
+      "perguntas": "Questions",
+      "contagem": "{n} of {max}",
+      "copiaAnamnese": "In the copy of the record the owner requests, only history answers of the number, yes/no, choice and date types appear. Texts, physical exam, progress note and the template name stay in the clinic.",
+      "copiaOutras": "The answers in this part do not go into the owner’s copy.",
+      "semPerguntas": "No questions: the template carries only the ready-made text.",
+      "adicionarPergunta": "Add question",
+      "perguntasNoMaximo": "The template reached {max} questions."
+    },
+    "campo": {
+      "subir": "Move question {numero} up",
+      "descer": "Move question {numero} down",
+      "tirar": "Remove question {numero}",
+      "rotulo": "Question",
+      "rotuloExemplo": "E.g. Temperature",
+      "tipo": "Answer type",
+      "unidade": "Unit",
+      "unidadeExemplo": "E.g. °F",
+      "casas": "Decimal places",
+      "casasValor": "No decimals | {n} place | {n} places",
+      "limites": "Accepted values",
+      "minimo": "Minimum",
+      "maximo": "Maximum",
+      "a": "to",
+      "limitesDica": "A value outside this is refused.",
+      "referencia": "Reference range",
+      "referenciaMinima": "Start of the reference range",
+      "referenciaMaxima": "End of the reference range",
+      "de": "From",
+      "ate": "To",
+      "referenciaDica": "It only marks below, within or above.",
+      "opcoes": "Options",
+      "opcaoN": "Option {n}",
+      "tirarOpcao": "Remove option {n}",
+      "adicionarOpcao": "Add option",
+      "ajuda": "Hint under the question",
+      "ajudaExemplo": "E.g. Rectal reading",
+      "obrigatorio": "Required",
+      "obrigatorioDica": "It does not block the draft; it only blocks finishing while empty.",
+      "falta": {
+        "rotulo": "Write the question.",
+        "limitesInvertidos": "The minimum is above the maximum.",
+        "referenciaInvertida": "The start of the reference range is above the end.",
+        "referenciaFora": "The reference range must fit within the accepted values.",
+        "opcaoVazia": "Fill in every option or remove the empty one.",
+        "opcoes": "A choice needs at least {min} options.",
+        "opcaoRepetida": "There are repeated options."
+      }
+    }
   }
 }

@@ -23400,5 +23400,165 @@
       "respostaVazia": "Escreva a resposta antes de enviar.",
       "responder": "Responder"
     }
+  },
+  "modelosProntuario": {
+    "menu": {
+      "daClinica": "Modelos da clínica"
+    },
+    "titulo": {
+      "CLINICA": "Modelos da clínica",
+      "PESSOAL": "Meus modelos"
+    },
+    "resumo": {
+      "CLINICA": "Textos prontos e perguntas para a anamnese, o exame físico e a evolução. A equipe toda usa no atendimento.",
+      "PESSOAL": "Os seus modelos de anamnese, exame físico e evolução: só você vê e aplica no atendimento."
+    },
+    "secao": {
+      "ANAMNESE": "Anamnese",
+      "EXAME_FISICO": "Exame físico",
+      "EVOLUCAO": "Evolução"
+    },
+    "tipo": {
+      "TEXTO_CURTO": "Texto curto",
+      "TEXTO_LONGO": "Texto longo",
+      "NUMERO": "Número",
+      "SIM_NAO": "Sim ou não",
+      "ESCOLHA_UNICA": "Escolha única",
+      "ESCOLHA_MULTIPLA": "Escolha múltipla",
+      "DATA": "Data"
+    },
+    "vazio": {
+      "CLINICA": "Ainda não há modelos da clínica em {parte}",
+      "PESSOAL": "Você ainda não tem modelos em {parte}"
+    },
+    "vazioTexto": "Um modelo encurta o atendimento: o texto pronto entra depois do que já foi escrito, e as perguntas aparecem como um bloco.",
+    "guia": {
+      "titulo": "Como funciona",
+      "monte": {
+        "titulo": "Monte o modelo",
+        "texto": "Escolha a parte do atendimento, escreva o texto pronto e as perguntas: número com unidade e faixa, sim ou não, escolha, data."
+      },
+      "aplique": {
+        "titulo": "Aplique no atendimento",
+        "texto": "O veterinário escolhe o modelo da espécie do paciente. Editar ou arquivar depois não muda o atendimento antigo."
+      },
+      "obrigatorio": {
+        "titulo": "Obrigatório só no fim",
+        "texto": "A pergunta obrigatória não atrapalha o rascunho: ela só impede finalizar enquanto estiver vazia."
+      }
+    },
+    "lista": {
+      "emUso": "Em uso",
+      "arquivados": "Arquivados",
+      "filtro": "Mostrar os modelos",
+      "parte": "Parte do atendimento",
+      "erro": "Não foi possível carregar os modelos.",
+      "novo": "Novo modelo",
+      "noLimite": "Os modelos em uso chegaram ao limite: arquive um para criar outro.",
+      "limite": "Em uso: {ativos} de {maximo}",
+      "comTexto": "Com texto",
+      "campos": "{n} pergunta | {n} perguntas",
+      "obrigatorios": "{n} obrigatória | {n} obrigatórias",
+      "inicial": "Inicial",
+      "criado": "Modelo criado: {nome}.",
+      "salvo": "Modelo salvo: {nome}.",
+      "duplicado": "Cópia criada: {nome}.",
+      "copiadoPara": {
+        "CLINICA": "Copiado para os modelos da clínica: {nome}.",
+        "PESSOAL": "Copiado para os seus modelos: {nome}."
+      },
+      "arquivado": "Modelo arquivado: {nome}.",
+      "desarquivado": "Modelo de volta, no fim da parte: {nome}.",
+      "ordemSalva": "{nome} foi para a posição {posicao}.",
+      "duplicar": "Duplicar",
+      "copiarPara": {
+        "CLINICA": "Copiar para a clínica",
+        "PESSOAL": "Copiar para os meus"
+      },
+      "arquivar": "Arquivar",
+      "desarquivar": "Desarquivar",
+      "semArquivados": "Nenhum modelo arquivado em {parte}.",
+      "verEmUso": "Ver os em uso",
+      "dicaDaOrdem": "Arraste a linha para mudar a ordem: é a ordem do seletor no atendimento.",
+      "subir": "Subir {nome}",
+      "descer": "Descer {nome}",
+      "editar": "Editar",
+      "editarDe": "Editar {nome}",
+      "maisAcoes": "Mais ações de {nome}"
+    },
+    "gaveta": {
+      "novo": "Novo modelo",
+      "editar": "Editar modelo",
+      "criar": "Criar modelo",
+      "erroAoLer": "Não foi possível abrir o modelo.",
+      "relido": "A gaveta já mostra a versão atual: confira e salve de novo.",
+      "oModelo": "O modelo",
+      "parte": "Parte do atendimento",
+      "parteDica": "Não muda depois: para outra parte, duplique e crie de novo.",
+      "nome": "Nome",
+      "nomeExemplo": "Ex.: Consulta dermatológica",
+      "nomeObrigatorio": "Dê um nome de até {max} letras.",
+      "inicialDica": "Modelo inicial: veio pronto com a clínica, e dá para editar, arquivar e reordenar como os outros.",
+      "especies": "Espécies",
+      "especiesDica": "Vazio vale para todas. No atendimento, o seletor mostra só os da espécie do paciente.",
+      "texto": "Texto pronto",
+      "textoExemplo": {
+        "ANAMNESE": "Ex.: Prurido há ... dias. Lambedura de patas: ...",
+        "EXAME_FISICO": "Ex.: Animal alerta, mucosas normocoradas, ...",
+        "EVOLUCAO": "Ex.: S: ... O: ... A: ... P: ..."
+      },
+      "textoDica": {
+        "ANAMNESE": "Entra na história, depois do que já foi escrito.",
+        "EXAME_FISICO": "Entra na observação do exame, depois do que já foi escrito.",
+        "EVOLUCAO": "Entra na nota de evolução, depois do que já foi escrito."
+      },
+      "perguntas": "Perguntas",
+      "contagem": "{n} de {max}",
+      "copiaAnamnese": "Na cópia do prontuário que o responsável pede, aparecem só as respostas de anamnese do tipo número, sim/não, escolha e data. Textos, exame físico, evolução e o nome do modelo ficam só na clínica.",
+      "copiaOutras": "As respostas desta parte não vão para a cópia do responsável.",
+      "semPerguntas": "Sem perguntas: o modelo leva só o texto pronto.",
+      "adicionarPergunta": "Adicionar pergunta",
+      "perguntasNoMaximo": "O modelo chegou a {max} perguntas."
+    },
+    "campo": {
+      "subir": "Subir a pergunta {numero}",
+      "descer": "Descer a pergunta {numero}",
+      "tirar": "Tirar a pergunta {numero}",
+      "rotulo": "Pergunta",
+      "rotuloExemplo": "Ex.: Temperatura",
+      "tipo": "Tipo de resposta",
+      "unidade": "Unidade",
+      "unidadeExemplo": "Ex.: °C",
+      "casas": "Casas decimais",
+      "casasValor": "Sem casas | {n} casa | {n} casas",
+      "limites": "Valores aceitos",
+      "minimo": "Mínimo",
+      "maximo": "Máximo",
+      "a": "a",
+      "limitesDica": "O valor fora disso é recusado.",
+      "referencia": "Faixa de referência",
+      "referenciaMinima": "Início da faixa de referência",
+      "referenciaMaxima": "Fim da faixa de referência",
+      "de": "De",
+      "ate": "Até",
+      "referenciaDica": "Só marca abaixo, dentro ou acima.",
+      "opcoes": "Opções",
+      "opcaoN": "Opção {n}",
+      "tirarOpcao": "Tirar a opção {n}",
+      "adicionarOpcao": "Adicionar opção",
+      "ajuda": "Dica sob a pergunta",
+      "ajudaExemplo": "Ex.: Medida retal",
+      "obrigatorio": "Obrigatória",
+      "obrigatorioDica": "Não atrapalha o rascunho; só impede finalizar enquanto estiver vazia.",
+      "falta": {
+        "rotulo": "Escreva a pergunta.",
+        "limitesInvertidos": "O mínimo passa do máximo.",
+        "referenciaInvertida": "O início da faixa de referência passa do fim.",
+        "referenciaFora": "A faixa de referência tem de caber nos valores aceitos.",
+        "opcaoVazia": "Preencha todas as opções ou tire a vazia.",
+        "opcoes": "A escolha precisa de pelo menos {min} opções.",
+        "opcaoRepetida": "Há opções repetidas."
+      }
+    }
   }
 }

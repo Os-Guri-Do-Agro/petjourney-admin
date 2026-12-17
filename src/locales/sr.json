@@ -23400,5 +23400,165 @@
       "respostaVazia": "Napišite odgovor pre slanja.",
       "responder": "Odgovori"
     }
+  },
+  "modelosProntuario": {
+    "menu": {
+      "daClinica": "Šabloni klinike"
+    },
+    "titulo": {
+      "CLINICA": "Šabloni klinike",
+      "PESSOAL": "Moji šabloni"
+    },
+    "resumo": {
+      "CLINICA": "Gotovi tekstovi i pitanja za anamnezu, fizički pregled i tok bolesti. Ceo tim ih koristi na pregledu.",
+      "PESSOAL": "Vaši šabloni anamneze, fizičkog pregleda i toka bolesti: samo ih vi vidite i primenjujete na pregledu."
+    },
+    "secao": {
+      "ANAMNESE": "Anamneza",
+      "EXAME_FISICO": "Fizički pregled",
+      "EVOLUCAO": "Tok bolesti"
+    },
+    "tipo": {
+      "TEXTO_CURTO": "Kratak tekst",
+      "TEXTO_LONGO": "Dug tekst",
+      "NUMERO": "Broj",
+      "SIM_NAO": "Da ili ne",
+      "ESCOLHA_UNICA": "Jedan izbor",
+      "ESCOLHA_MULTIPLA": "Više izbora",
+      "DATA": "Datum"
+    },
+    "vazio": {
+      "CLINICA": "Još nema šablona klinike u delu {parte}",
+      "PESSOAL": "Još nemate šablone u delu {parte}"
+    },
+    "vazioTexto": "Šablon skraćuje pregled: gotov tekst ide posle već napisanog, a pitanja se pojavljuju kao jedan blok.",
+    "guia": {
+      "titulo": "Kako funkcioniše",
+      "monte": {
+        "titulo": "Napravite šablon",
+        "texto": "Izaberite deo pregleda, napišite gotov tekst i pitanja: broj sa jedinicom i opsegom, da ili ne, izbor, datum."
+      },
+      "aplique": {
+        "titulo": "Primenite ga na pregledu",
+        "texto": "Veterinar bira šablon za vrstu pacijenta. Kasnija izmena ili arhiviranje ne menja raniji pregled."
+      },
+      "obrigatorio": {
+        "titulo": "Obavezno tek na kraju",
+        "texto": "Obavezno pitanje ne smeta nacrtu: samo sprečava završavanje dok je prazno."
+      }
+    },
+    "lista": {
+      "emUso": "U upotrebi",
+      "arquivados": "Arhivirani",
+      "filtro": "Prikaži šablone",
+      "parte": "Deo pregleda",
+      "erro": "Nije moguće učitati šablone.",
+      "novo": "Novi šablon",
+      "noLimite": "Šabloni u upotrebi su dostigli ograničenje: arhivirajte jedan da biste napravili drugi.",
+      "limite": "U upotrebi: {ativos} od {maximo}",
+      "comTexto": "Sa tekstom",
+      "campos": "{n} pitanje | {n} pitanja | {n} pitanja",
+      "obrigatorios": "{n} obavezno | {n} obavezna | {n} obaveznih",
+      "inicial": "Početni",
+      "criado": "Šablon napravljen: {nome}.",
+      "salvo": "Šablon sačuvan: {nome}.",
+      "duplicado": "Kopija napravljena: {nome}.",
+      "copiadoPara": {
+        "CLINICA": "Kopirano u šablone klinike: {nome}.",
+        "PESSOAL": "Kopirano u vaše šablone: {nome}."
+      },
+      "arquivado": "Šablon arhiviran: {nome}.",
+      "desarquivado": "Šablon je vraćen, na kraj dela: {nome}.",
+      "ordemSalva": "{nome} je premešten na poziciju {posicao}.",
+      "duplicar": "Dupliraj",
+      "copiarPara": {
+        "CLINICA": "Kopiraj u kliniku",
+        "PESSOAL": "Kopiraj u moje"
+      },
+      "arquivar": "Arhiviraj",
+      "desarquivar": "Vrati iz arhive",
+      "semArquivados": "Nema arhiviranih šablona u delu {parte}.",
+      "verEmUso": "Prikaži one u upotrebi",
+      "dicaDaOrdem": "Prevucite red da promenite redosled: to je redosled izbora na pregledu.",
+      "subir": "Pomeri {nome} gore",
+      "descer": "Pomeri {nome} dole",
+      "editar": "Izmeni",
+      "editarDe": "Izmeni {nome}",
+      "maisAcoes": "Još radnji za {nome}"
+    },
+    "gaveta": {
+      "novo": "Novi šablon",
+      "editar": "Izmeni šablon",
+      "criar": "Napravi šablon",
+      "erroAoLer": "Nije moguće otvoriti šablon.",
+      "relido": "Panel sada prikazuje trenutnu verziju: proverite i sačuvajte ponovo.",
+      "oModelo": "Šablon",
+      "parte": "Deo pregleda",
+      "parteDica": "Ne menja se kasnije: za drugi deo, duplirajte i napravite ponovo.",
+      "nome": "Naziv",
+      "nomeExemplo": "Npr. Dermatološki pregled",
+      "nomeObrigatorio": "Unesite naziv do {max} znakova.",
+      "inicialDica": "Početni šablon: došao je spreman sa klinikom i može se menjati, arhivirati i preuređivati kao ostali.",
+      "especies": "Vrste",
+      "especiesDica": "Prazno važi za sve. Na pregledu se prikazuju samo šabloni za vrstu pacijenta.",
+      "texto": "Gotov tekst",
+      "textoExemplo": {
+        "ANAMNESE": "Npr. Svrab ... dana. Lizanje šapa: ...",
+        "EXAME_FISICO": "Npr. Životinja budna, sluzokože ružičaste, ...",
+        "EVOLUCAO": "Npr. S: ... O: ... A: ... P: ..."
+      },
+      "textoDica": {
+        "ANAMNESE": "Ide u istoriju bolesti, posle već napisanog.",
+        "EXAME_FISICO": "Ide u napomenu pregleda, posle već napisanog.",
+        "EVOLUCAO": "Ide u belešku o toku bolesti, posle već napisanog."
+      },
+      "perguntas": "Pitanja",
+      "contagem": "{n} od {max}",
+      "copiaAnamnese": "U kopiji kartona koju vlasnik traži pojavljuju se samo odgovori anamneze tipa broj, da/ne, izbor i datum. Tekstovi, fizički pregled, tok bolesti i naziv šablona ostaju samo u klinici.",
+      "copiaOutras": "Odgovori iz ovog dela ne idu u kopiju vlasnika.",
+      "semPerguntas": "Bez pitanja: šablon nosi samo gotov tekst.",
+      "adicionarPergunta": "Dodaj pitanje",
+      "perguntasNoMaximo": "Šablon je dostigao {max} pitanja."
+    },
+    "campo": {
+      "subir": "Pomeri pitanje {numero} gore",
+      "descer": "Pomeri pitanje {numero} dole",
+      "tirar": "Ukloni pitanje {numero}",
+      "rotulo": "Pitanje",
+      "rotuloExemplo": "Npr. Temperatura",
+      "tipo": "Vrsta odgovora",
+      "unidade": "Jedinica",
+      "unidadeExemplo": "Npr. °C",
+      "casas": "Decimale",
+      "casasValor": "Bez decimala | {n} decimala | {n} decimale | {n} decimala",
+      "limites": "Prihvaćene vrednosti",
+      "minimo": "Minimum",
+      "maximo": "Maksimum",
+      "a": "do",
+      "limitesDica": "Vrednost izvan ovoga se odbija.",
+      "referencia": "Referentni opseg",
+      "referenciaMinima": "Početak referentnog opsega",
+      "referenciaMaxima": "Kraj referentnog opsega",
+      "de": "Od",
+      "ate": "Do",
+      "referenciaDica": "Samo označava ispod, unutar ili iznad.",
+      "opcoes": "Opcije",
+      "opcaoN": "Opcija {n}",
+      "tirarOpcao": "Ukloni opciju {n}",
+      "adicionarOpcao": "Dodaj opciju",
+      "ajuda": "Savet ispod pitanja",
+      "ajudaExemplo": "Npr. Rektalno merenje",
+      "obrigatorio": "Obavezno",
+      "obrigatorioDica": "Ne smeta nacrtu; samo sprečava završavanje dok je prazno.",
+      "falta": {
+        "rotulo": "Napišite pitanje.",
+        "limitesInvertidos": "Minimum je veći od maksimuma.",
+        "referenciaInvertida": "Početak referentnog opsega je veći od kraja.",
+        "referenciaFora": "Referentni opseg mora biti unutar prihvaćenih vrednosti.",
+        "opcaoVazia": "Popunite sve opcije ili uklonite praznu.",
+        "opcoes": "Izbor mora imati najmanje {min} opcije.",
+        "opcaoRepetida": "Postoje ponovljene opcije."
+      }
+    }
   }
 }

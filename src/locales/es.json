@@ -23400,5 +23400,165 @@
       "respostaVazia": "Escribe la respuesta antes de enviar.",
       "responder": "Responder"
     }
+  },
+  "modelosProntuario": {
+    "menu": {
+      "daClinica": "Plantillas de la clínica"
+    },
+    "titulo": {
+      "CLINICA": "Plantillas de la clínica",
+      "PESSOAL": "Mis plantillas"
+    },
+    "resumo": {
+      "CLINICA": "Textos listos y preguntas para la anamnesis, el examen físico y la evolución. Todo el equipo los usa en la consulta.",
+      "PESSOAL": "Sus plantillas de anamnesis, examen físico y evolución: solo usted las ve y las aplica en la consulta."
+    },
+    "secao": {
+      "ANAMNESE": "Anamnesis",
+      "EXAME_FISICO": "Examen físico",
+      "EVOLUCAO": "Evolución"
+    },
+    "tipo": {
+      "TEXTO_CURTO": "Texto corto",
+      "TEXTO_LONGO": "Texto largo",
+      "NUMERO": "Número",
+      "SIM_NAO": "Sí o no",
+      "ESCOLHA_UNICA": "Opción única",
+      "ESCOLHA_MULTIPLA": "Opción múltiple",
+      "DATA": "Fecha"
+    },
+    "vazio": {
+      "CLINICA": "Todavía no hay plantillas de la clínica en {parte}",
+      "PESSOAL": "Todavía no tiene plantillas en {parte}"
+    },
+    "vazioTexto": "Una plantilla acorta la consulta: el texto listo entra después de lo ya escrito y las preguntas aparecen como un bloque.",
+    "guia": {
+      "titulo": "Cómo funciona",
+      "monte": {
+        "titulo": "Arme la plantilla",
+        "texto": "Elija la parte de la consulta, escriba el texto listo y las preguntas: número con unidad y rango, sí o no, opción, fecha."
+      },
+      "aplique": {
+        "titulo": "Aplíquela en la consulta",
+        "texto": "El veterinario elige la plantilla de la especie del paciente. Editarla o archivarla después no cambia la consulta anterior."
+      },
+      "obrigatorio": {
+        "titulo": "Obligatorio solo al final",
+        "texto": "La pregunta obligatoria no estorba el borrador: solo impide finalizar mientras esté vacía."
+      }
+    },
+    "lista": {
+      "emUso": "En uso",
+      "arquivados": "Archivadas",
+      "filtro": "Mostrar las plantillas",
+      "parte": "Parte de la consulta",
+      "erro": "No fue posible cargar las plantillas.",
+      "novo": "Nueva plantilla",
+      "noLimite": "Las plantillas en uso llegaron al límite: archive una para crear otra.",
+      "limite": "En uso: {ativos} de {maximo}",
+      "comTexto": "Con texto",
+      "campos": "{n} pregunta | {n} preguntas",
+      "obrigatorios": "{n} obligatoria | {n} obligatorias",
+      "inicial": "Inicial",
+      "criado": "Plantilla creada: {nome}.",
+      "salvo": "Plantilla guardada: {nome}.",
+      "duplicado": "Copia creada: {nome}.",
+      "copiadoPara": {
+        "CLINICA": "Copiada a las plantillas de la clínica: {nome}.",
+        "PESSOAL": "Copiada a sus plantillas: {nome}."
+      },
+      "arquivado": "Plantilla archivada: {nome}.",
+      "desarquivado": "Plantilla de vuelta, al final de la parte: {nome}.",
+      "ordemSalva": "{nome} pasó a la posición {posicao}.",
+      "duplicar": "Duplicar",
+      "copiarPara": {
+        "CLINICA": "Copiar a la clínica",
+        "PESSOAL": "Copiar a las mías"
+      },
+      "arquivar": "Archivar",
+      "desarquivar": "Desarchivar",
+      "semArquivados": "Ninguna plantilla archivada en {parte}.",
+      "verEmUso": "Ver las en uso",
+      "dicaDaOrdem": "Arrastre la fila para cambiar el orden: es el orden del selector en la consulta.",
+      "subir": "Subir {nome}",
+      "descer": "Bajar {nome}",
+      "editar": "Editar",
+      "editarDe": "Editar {nome}",
+      "maisAcoes": "Más acciones de {nome}"
+    },
+    "gaveta": {
+      "novo": "Nueva plantilla",
+      "editar": "Editar plantilla",
+      "criar": "Crear plantilla",
+      "erroAoLer": "No fue posible abrir la plantilla.",
+      "relido": "El panel ya muestra la versión actual: revise y guarde de nuevo.",
+      "oModelo": "La plantilla",
+      "parte": "Parte de la consulta",
+      "parteDica": "No cambia después: para otra parte, duplique y cree de nuevo.",
+      "nome": "Nombre",
+      "nomeExemplo": "Ej.: Consulta dermatológica",
+      "nomeObrigatorio": "Póngale un nombre de hasta {max} caracteres.",
+      "inicialDica": "Plantilla inicial: vino lista con la clínica y se puede editar, archivar y reordenar como las demás.",
+      "especies": "Especies",
+      "especiesDica": "Vacío vale para todas. En la consulta, el selector muestra solo las de la especie del paciente.",
+      "texto": "Texto listo",
+      "textoExemplo": {
+        "ANAMNESE": "Ej.: Prurito hace ... días. Lamido de patas: ...",
+        "EXAME_FISICO": "Ej.: Animal alerta, mucosas normocoloreadas, ...",
+        "EVOLUCAO": "Ej.: S: ... O: ... A: ... P: ..."
+      },
+      "textoDica": {
+        "ANAMNESE": "Entra en la historia, después de lo ya escrito.",
+        "EXAME_FISICO": "Entra en la observación del examen, después de lo ya escrito.",
+        "EVOLUCAO": "Entra en la nota de evolución, después de lo ya escrito."
+      },
+      "perguntas": "Preguntas",
+      "contagem": "{n} de {max}",
+      "copiaAnamnese": "En la copia del expediente que pide el responsable aparecen solo las respuestas de anamnesis de tipo número, sí/no, opción y fecha. Los textos, el examen físico, la evolución y el nombre de la plantilla quedan solo en la clínica.",
+      "copiaOutras": "Las respuestas de esta parte no van a la copia del responsable.",
+      "semPerguntas": "Sin preguntas: la plantilla lleva solo el texto listo.",
+      "adicionarPergunta": "Agregar pregunta",
+      "perguntasNoMaximo": "La plantilla llegó a {max} preguntas."
+    },
+    "campo": {
+      "subir": "Subir la pregunta {numero}",
+      "descer": "Bajar la pregunta {numero}",
+      "tirar": "Quitar la pregunta {numero}",
+      "rotulo": "Pregunta",
+      "rotuloExemplo": "Ej.: Temperatura",
+      "tipo": "Tipo de respuesta",
+      "unidade": "Unidad",
+      "unidadeExemplo": "Ej.: °C",
+      "casas": "Decimales",
+      "casasValor": "Sin decimales | {n} decimal | {n} decimales",
+      "limites": "Valores aceptados",
+      "minimo": "Mínimo",
+      "maximo": "Máximo",
+      "a": "a",
+      "limitesDica": "El valor fuera de esto se rechaza.",
+      "referencia": "Rango de referencia",
+      "referenciaMinima": "Inicio del rango de referencia",
+      "referenciaMaxima": "Fin del rango de referencia",
+      "de": "Desde",
+      "ate": "Hasta",
+      "referenciaDica": "Solo marca debajo, dentro o encima.",
+      "opcoes": "Opciones",
+      "opcaoN": "Opción {n}",
+      "tirarOpcao": "Quitar la opción {n}",
+      "adicionarOpcao": "Agregar opción",
+      "ajuda": "Ayuda bajo la pregunta",
+      "ajudaExemplo": "Ej.: Medida rectal",
+      "obrigatorio": "Obligatoria",
+      "obrigatorioDica": "No estorba el borrador; solo impide finalizar mientras esté vacía.",
+      "falta": {
+        "rotulo": "Escriba la pregunta.",
+        "limitesInvertidos": "El mínimo supera el máximo.",
+        "referenciaInvertida": "El inicio del rango de referencia supera el fin.",
+        "referenciaFora": "El rango de referencia debe caber en los valores aceptados.",
+        "opcaoVazia": "Complete todas las opciones o quite la vacía.",
+        "opcoes": "La opción necesita al menos {min} opciones.",
+        "opcaoRepetida": "Hay opciones repetidas."
+      }
+    }
   }
 }
