@@ -306,3 +306,15 @@ export const SECAO_DA_FALTA_DA_CIRURGIA: Readonly<Record<string, Secao>> = {
 /** O endereço da ficha cirúrgica do atendimento, já na seção. */
 export const rotaDaFicha = (atendimentoId: string, secao?: Secao) =>
   `/clinica/atendimento/${atendimentoId}/cirurgia${secao ? `?secao=${secao}` : ''}`
+
+/**
+ * Os dias do atendimento até o retorno sugerido na alta (as duas datas civis, `AAAA-MM-DD`), para a
+ * conduta oferecer "Usar esta data". Fora de 1 a `max` (o campo do retorno não aceita), `null`.
+ */
+export function diasAteORetorno(dataDoAtendimento: string, retornoSugeridoEm: string, max: number) {
+  const dias = Math.round(
+    (Date.parse(`${retornoSugeridoEm}T00:00:00Z`) - Date.parse(`${dataDoAtendimento}T00:00:00Z`)) /
+      86_400_000,
+  )
+  return Number.isFinite(dias) && dias >= 1 && dias <= max ? dias : null
+}

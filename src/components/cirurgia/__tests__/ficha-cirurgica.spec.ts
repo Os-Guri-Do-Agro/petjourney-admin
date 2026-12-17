@@ -13,6 +13,7 @@ import {
   CONFIRMACAO_DO_TEXTO,
   comOffset,
   confirmacoesMarcadas,
+  diasAteORetorno,
   ehSecao,
   etapaLiberavel,
   fichaAberta,
@@ -338,5 +339,19 @@ describe('o finalizar do atendimento com a ficha', () => {
     expect(SECAO_DA_FALTA_DA_CIRURGIA.CIRURGIA_GRAVE_SEM_CONTATO).toBe('INTERCORRENCIAS')
     expect(SECAO_DA_FALTA_DA_CIRURGIA.QUEIXA).toBeUndefined()
     expect(rotaDaFicha('at-1')).toBe('/clinica/atendimento/at-1/cirurgia')
+  })
+})
+
+describe('o retorno sugerido na alta', () => {
+  it('conta os dias do atendimento até a data sugerida, no calendário', () => {
+    expect(diasAteORetorno('2026-12-17', '2026-12-27', 365)).toBe(10)
+    expect(diasAteORetorno('2026-12-28', '2027-01-07', 365)).toBe(10)
+  })
+
+  it('fora do que o campo aceita, não sugere', () => {
+    expect(diasAteORetorno('2026-12-17', '2026-12-17', 365)).toBeNull()
+    expect(diasAteORetorno('2026-12-17', '2026-12-10', 365)).toBeNull()
+    expect(diasAteORetorno('2026-12-17', '2027-03-01', 60)).toBeNull()
+    expect(diasAteORetorno('2026-12-17', 'data-ruim', 365)).toBeNull()
   })
 })

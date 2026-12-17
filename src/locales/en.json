@@ -13039,7 +13039,9 @@
       "soNaClinica": "Team note",
       "soNaClinicaDica": "A note for your colleagues at the clinic about this visit. The owner never sees it.",
       "observacaoInterna": "Team note",
-      "anotacaoExemplo": "E.g.: gets restless when restrained; check the blood count at the follow-up."
+      "anotacaoExemplo": "E.g.: gets restless when restrained; check the blood count at the follow-up.",
+      "retornoDaAlta": "The surgery discharge suggests a follow-up on {dia}.",
+      "usarRetornoDaAlta": "Use this date"
     },
     "atos": {
       "titulo": "Procedures in this consultation",
@@ -22374,6 +22376,14 @@
       "quando": "Release \"in recovery\" from recovery on, and the discharge after discharge.",
       "tudoLiberado": "Everything released: the owner already sees the discharge.",
       "erro": "Could not release right now."
+    },
+    "historico": {
+      "titulo": "Surgeries",
+      "descricao": "The patient's surgeries at this clinic, most recent first. Click to open the surgery record.",
+      "grave": "Severe complication",
+      "anulado": "Visit voided",
+      "verMais": "Show more",
+      "erro": "Could not load the surgeries. Try again."
     }
   },
   "planoCronico": {

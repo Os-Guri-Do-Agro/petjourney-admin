@@ -806,6 +806,8 @@ const aguardaSelo = computed(
           :pode-registrar-ato="atendimento.status === 'RASCUNHO' && edicao.editando.value"
           :pode-anular-ato="podeAnularAto"
           :falta-conduta="faltaNa('CONDUTA')"
+          :atendimento-id="id"
+          :tem-ficha-cirurgica="temFichaCirurgica"
           @registrar-ato="atoAberto = true"
           @anular-ato="anularUmAto"
           @marcar-retorno="marcar"

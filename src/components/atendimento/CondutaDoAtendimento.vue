@@ -6,19 +6,25 @@
  * O retorno é decisão do veterinário (D5): os dias e, se quiser, o tipo. A recepção só marca o
  * horário (Retornos pendentes); daqui, quem tem `agenda.escrever` marca com um toque, no primeiro
  * horário livre de quem atendeu a partir do vencimento.
+ *
+ * Com a alta da cirurgia dada (PJ-8CW620), a data do retorno sugerido na alta aparece embaixo do
+ * retorno, com "Usar esta data": a API não cria retorno, o veterinário decide se leva.
  */
 import Button from 'primevue/button'
 import InputNumber from 'primevue/inputnumber'
 import Select from 'primevue/select'
 import Textarea from 'primevue/textarea'
-import { computed, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 
 import { useRotulosDoCadastro } from '@/components/cadastro/useRotulosDoCadastro'
+import { diasAteORetorno } from '@/components/cirurgia/ficha-cirurgica'
+import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import { INTL_LOCALE, type Locale } from '@/i18n/locales'
 import type { TipoDeAtendimento } from '@/service/parceiro/agenda-config-service'
 import { RETORNO_DIAS_MAX, type Atendimento } from '@/service/parceiro/atendimentos-service'
+import { lerCirurgia } from '@/service/parceiro/cirurgia-service'
 
 import './secao.css'
 import type { CondutaNaTela } from './rascunho-do-atendimento'
@@ -38,6 +44,9 @@ const props = defineProps<{
   podeRegistrarAto: boolean
   podeAnularAto: boolean
   faltaConduta?: boolean
+  /** O atendimento com ficha cirúrgica: o retorno sugerido na alta vira sugestão aqui. */
+  atendimentoId?: string
+  temFichaCirurgica?: boolean
 }>()
 const model = defineModel<CondutaNaTela>({ required: true })
 const emit = defineEmits<{ registrarAto: []; anularAto: [ato: AtoNaLista]; marcarRetorno: [] }>()
@@ -70,6 +79,38 @@ const venceEm = computed(() => {
   const data = new Date(Date.UTC(a!, (m ?? 1) - 1, (d ?? 1) + dias))
   return data.toISOString().slice(0, 10)
 })
+
+/* --------------------------------------------------- o retorno sugerido na alta da cirurgia */
+
+const { parceiroQuery } = useParceiroPortal()
+const retornoSugeridoEm = ref<string | null>(null)
+
+watch(
+  () => [props.temFichaCirurgica, props.atendimentoId, props.somenteLeitura] as const,
+  async ([comFicha, id, leitura]) => {
+    if (!comFicha || !id || leitura) return
+    try {
+      const ficha = await lerCirurgia(id, parceiroQuery())
+      retornoSugeridoEm.value = ficha?.alta?.retornoSugeridoEm ?? null
+    } catch {
+      /* Sem a ficha (ainda não aberta, ou a leitura falhou), não há sugestão. */
+      retornoSugeridoEm.value = null
+    }
+  },
+  { immediate: true },
+)
+
+/** Os dias do atendimento até o retorno sugerido, se cabem no campo e ainda não são os dele. */
+const retornoDaAlta = computed(() => {
+  if (!retornoSugeridoEm.value || props.somenteLeitura) return null
+  const dias = diasAteORetorno(props.dataDoAtendimento, retornoSugeridoEm.value, RETORNO_DIAS_MAX)
+  if (dias === null || model.value.retornoEmDias === dias) return null
+  return { dias, data: retornoSugeridoEm.value }
+})
+
+function usarRetornoDaAlta() {
+  if (retornoDaAlta.value) model.value.retornoEmDias = retornoDaAlta.value.dias
+}
 
 function rotuloDoAto(ato: AtoNaLista) {
   return [
@@ -177,6 +218,21 @@ function rotuloDoAto(ato: AtoNaLista) {
               />
             </div>
           </div>
+
+          <p v-if="retornoDaAlta" class="sa__sugestao" data-retorno-da-alta>
+            <i class="ph ph-house-line" aria-hidden="true" />
+            <span>{{
+              t('atendimento.conduta.retornoDaAlta', { dia: rotulos.dia(retornoDaAlta.data) })
+            }}</span>
+            <Button
+              type="button"
+              size="small"
+              severity="secondary"
+              outlined
+              :label="t('atendimento.conduta.usarRetornoDaAlta')"
+              @click="usarRetornoDaAlta"
+            />
+          </p>
 
           <p v-if="retornoAgendamentoId" class="sa__sugestao">
             <i class="ph ph-calendar-check" aria-hidden="true" />

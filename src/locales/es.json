@@ -13039,7 +13039,9 @@
       "soNaClinica": "Nota del equipo",
       "soNaClinicaDica": "Un recado para los colegas de la clínica sobre esta consulta. El responsable no lo ve.",
       "observacaoInterna": "Nota del equipo",
-      "anotacaoExemplo": "Ej.: se pone inquieto al sujetarlo; revisar el hemograma en el control."
+      "anotacaoExemplo": "Ej.: se pone inquieto al sujetarlo; revisar el hemograma en el control.",
+      "retornoDaAlta": "El alta de la cirugía sugiere el control el {dia}.",
+      "usarRetornoDaAlta": "Usar esta fecha"
     },
     "atos": {
       "titulo": "Actos de la consulta",
@@ -22374,6 +22376,14 @@
       "quando": "Libera \"en recuperación\" desde la recuperación, y el alta después del alta.",
       "tudoLiberado": "Todo liberado: el responsable ya ve el alta.",
       "erro": "No se pudo liberar ahora."
+    },
+    "historico": {
+      "titulo": "Cirugías",
+      "descricao": "Las cirugías del paciente en esta clínica, de la más reciente. El clic abre la ficha quirúrgica.",
+      "grave": "Complicación grave",
+      "anulado": "Atención anulada",
+      "verMais": "Ver más",
+      "erro": "No se pudieron cargar las cirugías. Inténtelo de nuevo."
     }
   },
   "planoCronico": {

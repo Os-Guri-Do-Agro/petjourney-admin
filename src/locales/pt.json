@@ -13039,7 +13039,9 @@
       "soNaClinica": "Anotação da equipe",
       "soNaClinicaDica": "Um recado para os colegas da clínica sobre este atendimento. O responsável não vê.",
       "observacaoInterna": "Anotação da equipe",
-      "anotacaoExemplo": "Ex.: fica agitado na contenção; conferir o hemograma no retorno."
+      "anotacaoExemplo": "Ex.: fica agitado na contenção; conferir o hemograma no retorno.",
+      "retornoDaAlta": "A alta da cirurgia sugere o retorno em {dia}.",
+      "usarRetornoDaAlta": "Usar esta data"
     },
     "atos": {
       "titulo": "Atos da consulta",
@@ -22374,6 +22376,14 @@
       "quando": "Libera \"em recuperação\" a partir da recuperação, e a alta depois da alta.",
       "tudoLiberado": "Tudo liberado: o responsável já vê a alta.",
       "erro": "Não deu para liberar agora."
+    },
+    "historico": {
+      "titulo": "Cirurgias",
+      "descricao": "As cirurgias do paciente nesta clínica, da mais recente. O clique abre a ficha cirúrgica.",
+      "grave": "Intercorrência grave",
+      "anulado": "Atendimento anulado",
+      "verMais": "Ver mais",
+      "erro": "Não foi possível carregar as cirurgias. Tente de novo."
     }
   },
   "planoCronico": {

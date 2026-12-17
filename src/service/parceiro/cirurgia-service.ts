@@ -308,10 +308,14 @@ type ParceiroQuery = { parceiroId?: string | null }
 
 const ATENDIMENTOS = '/parceiro/portal/clinica/atendimentos'
 
-function comQuery(caminho: string, params?: ParceiroQuery & { cursor?: string | null }) {
+function comQuery(
+  caminho: string,
+  params?: ParceiroQuery & { cursor?: string | null; limit?: number },
+) {
   const busca = new URLSearchParams()
   if (params?.parceiroId) busca.set('parceiroId', params.parceiroId)
   if (params?.cursor) busca.set('cursor', params.cursor)
+  if (params?.limit) busca.set('limit', String(params.limit))
   const texto = busca.toString()
   return texto ? `${caminho}?${texto}` : caminho
 }
@@ -350,14 +354,15 @@ export async function lerCirurgia(
 /** O histórico do paciente nesta clínica, da mais nova, até 20 por página. */
 export function historicoDeCirurgias(
   pacienteId: string,
-  cursor?: string | null,
+  pagina: { cursor?: string | null; limit?: number } = {},
   params?: ParceiroQuery,
 ) {
   return dados(
     apiFetch<ApiEnvelope<HistoricoDeCirurgias>>(
       comQuery(`/parceiro/portal/pacientes/${encodeURIComponent(pacienteId)}/cirurgias`, {
         ...params,
-        cursor,
+        cursor: pagina.cursor,
+        limit: pagina.limit,
       }),
     ),
   )

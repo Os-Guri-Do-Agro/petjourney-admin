@@ -500,6 +500,14 @@ function registrarAtendimentos() {
         : null,
     })
   })
+
+  /* PJ-8CW620: a demonstração não tem ficha cirúrgica, então o histórico vem vazio e a caixa das
+     cirurgias não aparece na ficha do paciente. */
+  rota('GET', '/parceiro/portal/pacientes/:id/cirurgias', ({ params }) =>
+    paciente(params.id ?? '')
+      ? ok({ itens: [], proximoCursor: null })
+      : erro(404, 'PACIENTE_NAO_ENCONTRADO', 'Paciente não encontrado.'),
+  )
 }
 
 /* ------------------------------------------------------------------ prescrição e receita */

@@ -51,6 +51,7 @@ import LinhaDoTempoDaFicha from '@/components/atendimento/LinhaDoTempoDaFicha.vu
 import TratamentosDaFicha from '@/components/tratamentos/TratamentosDaFicha.vue'
 import DocumentosDoPaciente from '@/components/documentos/DocumentosDoPaciente.vue'
 import ExamesDoPaciente from '@/components/exames/ExamesDoPaciente.vue'
+import CirurgiasDoPaciente from '@/components/cirurgia/CirurgiasDoPaciente.vue'
 import VacinasDaFicha from '@/components/vacinas/VacinasDaFicha.vue'
 import VinculoCartao from '@/components/cadastro/VinculoCartao.vue'
 import PedidoDoTitularNaFicha from '@/components/lgpd/PedidoDoTitularNaFicha.vue'
@@ -963,6 +964,9 @@ watch(excluindo, (aberta) => {
 
           <!-- Os exames com resultado (PJ-SIA2RA): o histórico e a curva de cada parâmetro. -->
           <ExamesDoPaciente v-if="leOApp" :paciente-id="paciente.id" />
+
+          <!-- As cirurgias do paciente (PJ-8CW620): só aparece quando há alguma. -->
+          <CirurgiasDoPaciente v-if="leOApp" :paciente-id="paciente.id" />
 
           <!-- Os tratamentos em casa pela API (E4-05b): a faixa de doses, o alerta e o contato. -->
           <TratamentosDaFicha

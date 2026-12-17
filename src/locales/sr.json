@@ -13039,7 +13039,9 @@
       "soNaClinica": "Napomena za tim",
       "soNaClinicaDica": "Poruka kolegama u klinici o ovom pregledu. Vlasnik je ne vidi.",
       "observacaoInterna": "Napomena za tim",
-      "anotacaoExemplo": "Npr.: uznemiri se pri fiksiranju; proveriti krvnu sliku na kontroli."
+      "anotacaoExemplo": "Npr.: uznemiri se pri fiksiranju; proveriti krvnu sliku na kontroli.",
+      "retornoDaAlta": "Otpust posle operacije predlaže kontrolu {dia}.",
+      "usarRetornoDaAlta": "Koristi ovaj datum"
     },
     "atos": {
       "titulo": "Intervencije na pregledu",
@@ -22374,6 +22376,14 @@
       "quando": "Objavite „u oporavku\" od oporavka, a otpust posle otpusta.",
       "tudoLiberado": "Sve je objavljeno: vlasnik već vidi otpust.",
       "erro": "Trenutno nije moguće objaviti."
+    },
+    "historico": {
+      "titulo": "Operacije",
+      "descricao": "Operacije pacijenta u ovoj klinici, od najnovije. Klik otvara hirurški karton.",
+      "grave": "Teška komplikacija",
+      "anulado": "Pregled poništen",
+      "verMais": "Prikaži još",
+      "erro": "Operacije nije moguće učitati. Pokušajte ponovo."
     }
   },
   "planoCronico": {
