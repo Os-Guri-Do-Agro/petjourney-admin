@@ -22192,7 +22192,22 @@
           "INICIO_DO_PLANO": "at the start",
           "PASSO_ANTERIOR": "right after the previous one"
         }
-      }
+      },
+      "semData": "Waits for the previous step",
+      "dataEPrazo": "{data} · due by {prazo}",
+      "horario": "Booked for {data}",
+      "feitoEm": "Done on {data}",
+      "dispensadoEm": "Waived on {data}",
+      "peso": "Weight: {peso} kg",
+      "decisao": "Decision: {decisao}",
+      "concluir": "Complete",
+      "dispensar": "Waive step",
+      "reabrir": "Reopen",
+      "reabrirAte": "Can be reopened until {data}",
+      "reaberto": "Step reopened.",
+      "concluido": "Step completed.",
+      "dispensado": "Step waived.",
+      "maisAcoes": "More actions for step {numero}"
     },
     "modelos": {
       "resumo": {
@@ -22308,6 +22323,190 @@
         "exames": "Pick {min} to {max} tests."
       },
       "passosDica": "Days are counted from the start of the plan or from when the previous step is done. The tolerance is how many days after the date the step is still on time."
+    },
+    "status": {
+      "RASCUNHO": "Draft",
+      "ATIVO": "Active",
+      "PAUSADO": "Paused",
+      "CONCLUIDO": "Completed",
+      "CANCELADO": "Canceled"
+    },
+    "situacao": {
+      "PROXIMO": "Upcoming",
+      "NO_PRAZO": "Due",
+      "ATRASADO": "Overdue",
+      "AGENDADO": "Scheduled",
+      "FEITO": "Done",
+      "DISPENSADO": "Waived"
+    },
+    "decisao": {
+      "CONTINUAR": "Continue",
+      "AJUSTAR": "Adjust",
+      "ENCERRAR": "Stop"
+    },
+    "motivo": {
+      "CONCLUIDO": "Completed",
+      "OBITO": "Death",
+      "EXCLUSAO_DO_TITULAR": "Deleted at the owner’s request",
+      "MESCLADO": "Record merged",
+      "TRANSFERIDO": "Transferred",
+      "DECISAO_CLINICA": "Clinical decision",
+      "OUTRO": "Other"
+    },
+    "evento": {
+      "CRIOU": "Plan created",
+      "ATIVOU": "Plan activated",
+      "MUDOU_ROTULO": "Name in the app changed",
+      "MUDOU_INICIO": "Start date changed",
+      "ADICIONOU_PASSO": "Step added",
+      "MUDOU_DATA": "Date changed",
+      "AGENDOU": "Appointment booked",
+      "VINCULOU": "Appointment linked",
+      "DESVINCULOU": "Appointment unlinked",
+      "PEDIU_EXAME": "Test ordered",
+      "CONCLUIU": "Step completed",
+      "DISPENSOU": "Step waived",
+      "REABRIU": "Step reopened",
+      "PAUSOU": "Plan paused",
+      "RETOMOU": "Plan resumed",
+      "CANCELOU": "Plan canceled",
+      "CONCLUIU_PLANO": "Plan completed",
+      "LIBEROU": "Shared with the owner",
+      "RETIROU": "Removed from the app",
+      "MESCLADO": "Record merged",
+      "LIMPOU_TEXTOS": "Texts cleared",
+      "LIGOU_PEDIDO": "Test order linked",
+      "NAO_REABRIU_MODELO": "The plan was not reopened because another plan from this template is in progress",
+      "NAO_REABRIU_TETO": "The plan was not reopened because the patient already has 5 plans in progress",
+      "NAO_REABRIU_PACIENTE": "The plan was not reopened because the patient is not active",
+      "outro": "Plan change"
+    },
+    "doPaciente": {
+      "titulo": "Care plans",
+      "descricao": "Dated follow-up visits, tests, weigh-ins and reviews for patients who need ongoing care.",
+      "novo": "New plan",
+      "vazio": "Create one from a template to give each follow-up visit, test and weigh-in a date.",
+      "erro": "The plans could not be loaded.",
+      "abrir": "Open the plan {nome}",
+      "proximo": "Next: {passo}, {data}",
+      "proximoSemData": "Next: {passo}, after the previous step",
+      "abertos": "{abertos} of {total} steps open",
+      "mais": "Show more plans",
+      "vazioTitulo": "No care plans"
+    },
+    "plano": {
+      "titulo": "Care plan",
+      "erro": "The plan could not be opened.",
+      "voltar": "Back to the record",
+      "voltarPara": "Back to {nome}’s record",
+      "resumo": {
+        "RASCUNHO": "Draft: the steps count once it is activated",
+        "ATIVO": "Active since {data}",
+        "PAUSADO": "Paused: no reminders to the owner",
+        "CONCLUIDO": "Completed on {data}",
+        "CANCELADO": "Canceled on {data}"
+      },
+      "ativar": "Activate plan",
+      "ativado": "Plan activated.",
+      "pausar": "Pause",
+      "pausado": "Plan paused.",
+      "retomar": "Resume",
+      "retomado": "Plan resumed.",
+      "cancelar": "Cancel plan",
+      "cancelado": "Plan canceled.",
+      "maisAcoes": "More plan actions",
+      "concluidoSozinho": "All steps are closed: the plan is complete.",
+      "reativado": "Plan reactivated.",
+      "abrirOutro": "Open the plan in progress",
+      "reativar": {
+        "titulo": "A step is open again",
+        "texto": "This plan was completed, but the {tipo} step is open again because the visit that completed it was voided.",
+        "botao": "Reactivate plan"
+      },
+      "ajuste": {
+        "titulo": "Open a visit for the new prescription",
+        "texto": "The review called for an adjustment and the plan does not prescribe: record the new prescription in a visit.",
+        "fechar": "Close the notice"
+      },
+      "osPassos": "Steps",
+      "rascunho": "Draft: the steps start to count once the plan is activated.",
+      "pausadoAviso": "Paused: reminders to the owner stop until the plan is resumed.",
+      "abertos": "{abertos} of {total} steps open",
+      "sobre": "About the plan",
+      "diagnostico": "Diagnosis",
+      "semDiagnostico": "No diagnosis",
+      "soEquipe": "Only the team sees this; it never goes to the app.",
+      "inicio": "Start",
+      "veterinario": "Responsible veterinarian",
+      "origem": "Origin",
+      "verAtendimento": "View the visit",
+      "origemAnulada": "The originating visit was voided; the plan continues.",
+      "fim": "Closure"
+    },
+    "novo": {
+      "titulo": "New care plan",
+      "modelo": "Template",
+      "modelosErro": "The templates could not be loaded.",
+      "semModelos": "No template fits this patient’s species.",
+      "criarModelo": "Create a template",
+      "sugerido": "Suggested by the diagnosis",
+      "seu": "Yours",
+      "escolhaUmModelo": "Choose a template.",
+      "oPlano": "The plan",
+      "rotulo": "Name the owner sees in the app",
+      "rotuloExemplo": "E.g. Kidney follow-up",
+      "rotuloDica": "Without a name, the app shows \"{padrao}\". The template name and the diagnosis never go to the app.",
+      "inicio": "Plan start",
+      "inicioDica": "Step dates count from this day.",
+      "diagnostico": "Diagnosis",
+      "diagnosticoDica": "Kept in the plan for the team only; it never goes to the app.",
+      "semDiagnostico": "No diagnosis",
+      "criar": "Create plan",
+      "criado": "Plan created as a draft. Activate it so the steps count."
+    },
+    "concluir": {
+      "titulo": "Complete: {tipo}",
+      "tituloDispensar": "Waive: {tipo}",
+      "peso": "Measured weight",
+      "pesoInvalido": "Enter a weight between {min} and {max} kg.",
+      "pesoVaiAoApp": "The weight goes to the owner’s app as measured by the clinic.",
+      "confirmarPeso": "Confirm {peso} kg",
+      "decisao": "Medication decision",
+      "decisaoObrigatoria": "Choose a decision.",
+      "ajustarDica": "With an adjustment, open a visit for the new prescription.",
+      "nota": "Note",
+      "motivo": "Why the step is no longer needed",
+      "motivoObrigatorio": "Write the reason (up to {max} characters).",
+      "concluir": "Complete step",
+      "dispensar": "Waive step"
+    },
+    "retomar": {
+      "titulo": "Resume the plan",
+      "texto": "Confirm the date of each open step, including the ones that stay the same.",
+      "semDatas": "No open step has a date: the plan resumes as it is.",
+      "confirmar": "Resume plan"
+    },
+    "cancelar": {
+      "titulo": "Cancel the plan",
+      "texto": "A canceled plan leaves the reminders and can no longer change.",
+      "motivo": "Reason",
+      "motivoObrigatorio": "Choose the reason.",
+      "nota": "Note",
+      "notaInvalida": "Write {min} to {max} characters.",
+      "voltar": "Back",
+      "confirmar": "Cancel plan"
+    },
+    "historico": {
+      "titulo": "History",
+      "ver": "Show",
+      "esconder": "Hide",
+      "erro": "The history could not be loaded.",
+      "vazio": "Nothing recorded yet.",
+      "peloSistema": "by the system",
+      "por": "by {nome}",
+      "datas": "from {antes} to {depois}",
+      "semData": "no date",
+      "mais": "Show more"
     }
   }
 }

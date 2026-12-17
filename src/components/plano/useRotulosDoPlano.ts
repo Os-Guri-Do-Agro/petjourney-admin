@@ -11,7 +11,11 @@ import type {
   KindDoPasso,
   ModeloDePlano,
   PassoDefinicao,
+  SituacaoDoPasso,
+  StatusDoPlano,
 } from '@/service/parceiro/planos-service'
+import { useFusoDaClinica } from '@/composables/useFusoDaClinica'
+import { formatarNaParede, intlDe } from '@/utils/format/parede'
 
 /** O ícone de cada tipo de passo (Phosphor, peso regular). */
 export const ICONE_DO_KIND: Record<KindDoPasso, string> = {
@@ -21,13 +25,35 @@ export const ICONE_DO_KIND: Record<KindDoPasso, string> = {
   REAVALIACAO_DE_MEDICACAO: 'ph ph-pill',
 }
 
+/** O selo do status do plano: ativo em verde, pausado em atenção, o resto sem cor. */
+export const TOM_DO_STATUS: Record<StatusDoPlano, string> = {
+  RASCUNHO: 'ui-selo--contorno',
+  ATIVO: 'ui-selo--ok',
+  PAUSADO: 'ui-selo--atencao',
+  CONCLUIDO: '',
+  CANCELADO: 'ui-selo--contorno',
+}
+
+/** O selo da situação do passo: o atraso em risco, o prazo correndo em atenção. */
+export const TOM_DA_SITUACAO: Record<SituacaoDoPasso, string> = {
+  PROXIMO: '',
+  NO_PRAZO: 'ui-selo--atencao',
+  ATRASADO: 'ui-selo--risco',
+  AGENDADO: 'ui-selo--lugar',
+  FEITO: 'ui-selo--ok',
+  DISPENSADO: 'ui-selo--contorno',
+}
+
 type PassoNaFrase = Pick<
   PassoDefinicao,
   'kind' | 'ancora' | 'diasApos' | 'repeteACadaDias' | 'repeticoes'
 >
 
+const COM_OFFSET = /[+-]\d{2}:\d{2}$/
+
 export function useRotulosDoPlano() {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
+  const fuso = useFusoDaClinica()
 
   function kind(valor: KindDoPasso) {
     return t(`planoCronico.kind.${valor}`)
@@ -93,8 +119,58 @@ export function useRotulosDoPlano() {
     return modelo.passos.map(passoCurto).join(' · ')
   }
 
+  function status(valor: StatusDoPlano) {
+    return t(`planoCronico.status.${valor}`)
+  }
+
+  function situacao(valor: SituacaoDoPasso) {
+    return t(`planoCronico.situacao.${valor}`)
+  }
+
+  /** A data civil da clínica (`2027-01-15`): "15 de jan.", com o ano quando não é o de `hoje`. */
+  function dia(data: string, hoje?: string) {
+    const comAno = !hoje || hoje.slice(0, 4) !== data.slice(0, 4)
+    return new Intl.DateTimeFormat(intlDe(locale.value), {
+      day: 'numeric',
+      month: 'short',
+      ...(comAno ? { year: 'numeric' } : {}),
+      timeZone: 'UTC',
+    }).format(new Date(`${data.slice(0, 10)}T12:00:00Z`))
+  }
+
+  /**
+   * O instante na parede da clínica. Com offset no texto, os números já são os dela; em UTC (`Z`,
+   * como os `concluidoEm` e `reabrirAte` do plano chegam), pelo fuso da clínica.
+   */
+  function naClinica(iso: string, opcoes: Intl.DateTimeFormatOptions, intl = intlDe(locale.value)) {
+    if (COM_OFFSET.test(iso)) return formatarNaParede(iso, intl, opcoes)
+    return new Intl.DateTimeFormat(intl, { ...opcoes, timeZone: fuso.value }).format(new Date(iso))
+  }
+
+  /** "15 de jan. de 2027, 10:40". */
+  function instante(iso: string) {
+    return naClinica(iso, {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    })
+  }
+
+  /** O dia de um instante na clínica ("15 de jan."): o `concluidoEm` das 22h não vira o dia seguinte. */
+  function diaDoInstante(iso: string, hoje?: string) {
+    const civil = naClinica(iso, { year: 'numeric', month: '2-digit', day: '2-digit' }, 'en-CA')
+    return dia(civil, hoje)
+  }
+
   return {
     kind,
+    status,
+    situacao,
+    dia,
+    diaDoInstante,
+    instante,
     especie,
     especies,
     quando,

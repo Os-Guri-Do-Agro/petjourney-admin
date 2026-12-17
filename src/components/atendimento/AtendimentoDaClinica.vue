@@ -59,6 +59,7 @@ import DocumentosDoPaciente from '@/components/documentos/DocumentosDoPaciente.v
 import ExamesDoAtendimento from '@/components/exames/ExamesDoAtendimento.vue'
 import ContaDaOrigemGaveta from '@/components/financeiro/ContaDaOrigemGaveta.vue'
 import LaudosDoAtendimento from '@/components/documentos/LaudosDoAtendimento.vue'
+import PlanosDoPaciente from '@/components/plano/PlanosDoPaciente.vue'
 import { ABAS, type AbaDoAtendimento } from './rascunho-do-atendimento'
 import { useEdicaoDoAtendimento } from './useEdicaoDoAtendimento'
 import { TIPOS_COM_CIRURGIA } from '@/service/parceiro/cirurgia-service'
@@ -789,26 +790,41 @@ const aguardaSelo = computed(
           :anulado="atendimento.status === 'ANULADO'"
         />
       </template>
-      <CondutaDoAtendimento
-        v-else
-        v-model="rascunho.conduta"
-        :somente-leitura="somenteLeitura"
-        :tipos="tipos"
-        :atos="atendimento.atos"
-        :data-do-atendimento="atendimento.dataDoAtendimento"
-        :retorno-agendamento-id="atendimento.conduta.retornoAgendamentoId"
-        :retorno-gravado="
-          atendimento.conduta.retornoTipoId ? atendimento.conduta.retornoEmDias : null
-        "
-        :pode-marcar-retorno="podeMarcarRetorno && atendimento.status !== 'ANULADO'"
-        :marcando-retorno="marcando"
-        :pode-registrar-ato="atendimento.status === 'RASCUNHO' && edicao.editando.value"
-        :pode-anular-ato="podeAnularAto"
-        :falta-conduta="faltaNa('CONDUTA')"
-        @registrar-ato="atoAberto = true"
-        @anular-ato="anularUmAto"
-        @marcar-retorno="marcar"
-      />
+      <template v-else>
+        <CondutaDoAtendimento
+          v-model="rascunho.conduta"
+          :somente-leitura="somenteLeitura"
+          :tipos="tipos"
+          :atos="atendimento.atos"
+          :data-do-atendimento="atendimento.dataDoAtendimento"
+          :retorno-agendamento-id="atendimento.conduta.retornoAgendamentoId"
+          :retorno-gravado="
+            atendimento.conduta.retornoTipoId ? atendimento.conduta.retornoEmDias : null
+          "
+          :pode-marcar-retorno="podeMarcarRetorno && atendimento.status !== 'ANULADO'"
+          :marcando-retorno="marcando"
+          :pode-registrar-ato="atendimento.status === 'RASCUNHO' && edicao.editando.value"
+          :pode-anular-ato="podeAnularAto"
+          :falta-conduta="faltaNa('CONDUTA')"
+          @registrar-ato="atoAberto = true"
+          @anular-ato="anularUmAto"
+          @marcar-retorno="marcar"
+        />
+        <!--
+          O plano de acompanhamento crônico (PJ-7I6JYD): nasce do atendimento, com um diagnóstico
+          dele; o sugerido pelo diagnóstico vem só em destaque.
+        -->
+        <PlanosDoPaciente
+          :paciente-id="atendimento.paciente.id"
+          :ativo="
+            atendimento.paciente.ativo &&
+            !atendimento.paciente.obitoEm &&
+            atendimento.status !== 'ANULADO'
+          "
+          :atendimento-id="atendimento.id"
+          :diagnosticos="atendimento.diagnostico.itens"
+        />
+      </template>
 
       <!-- O registro fechado: quem assinou e os adendos. -->
       <section

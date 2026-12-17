@@ -136,7 +136,8 @@ const PACIENTES: Omit<ReceitaDeDestino, 'secao'> = {
     { rota: '/clinica/correcoes', chave: 'espacos.abas.correcoes' },
     { rota: '/clinica/historico-liberado', chave: 'espacos.abas.historicoLiberado' },
   ],
-  prefixos: ['/clinica/paciente/', '/clinica/ficha/'],
+  /* O plano de acompanhamento (PJ-7I6JYD) é do paciente: abre da ficha e volta para ela. */
+  prefixos: ['/clinica/paciente/', '/clinica/ficha/', '/clinica/planos/'],
 }
 
 /*

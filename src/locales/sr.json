@@ -22192,7 +22192,22 @@
           "INICIO_DO_PLANO": "na početku",
           "PASSO_ANTERIOR": "odmah posle prethodnog"
         }
-      }
+      },
+      "semData": "Čeka prethodni korak",
+      "dataEPrazo": "{data} · rok do {prazo}",
+      "horario": "Zakazano za {data}",
+      "feitoEm": "Urađeno {data}",
+      "dispensadoEm": "Otpušteno {data}",
+      "peso": "Težina: {peso} kg",
+      "decisao": "Odluka: {decisao}",
+      "concluir": "Završi",
+      "dispensar": "Otpusti korak",
+      "reabrir": "Ponovo otvori",
+      "reabrirAte": "Može se ponovo otvoriti do {data}",
+      "reaberto": "Korak je ponovo otvoren.",
+      "concluido": "Korak je završen.",
+      "dispensado": "Korak je otpušten.",
+      "maisAcoes": "Još radnji za korak {numero}"
     },
     "modelos": {
       "resumo": {
@@ -22308,6 +22323,190 @@
         "exames": "Izaberite od {min} do {max} analiza."
       },
       "passosDica": "Dani se računaju od početka plana ili od trenutka kada se prethodni korak obavi. Tolerancija je koliko dana posle datuma je korak još u roku."
+    },
+    "status": {
+      "RASCUNHO": "Nacrt",
+      "ATIVO": "Aktivan",
+      "PAUSADO": "Pauziran",
+      "CONCLUIDO": "Završen",
+      "CANCELADO": "Otkazan"
+    },
+    "situacao": {
+      "PROXIMO": "Predstoji",
+      "NO_PRAZO": "U roku",
+      "ATRASADO": "Kasni",
+      "AGENDADO": "Zakazan",
+      "FEITO": "Urađen",
+      "DISPENSADO": "Otpušten"
+    },
+    "decisao": {
+      "CONTINUAR": "Nastaviti",
+      "AJUSTAR": "Prilagoditi",
+      "ENCERRAR": "Prekinuti"
+    },
+    "motivo": {
+      "CONCLUIDO": "Završen",
+      "OBITO": "Uginuće",
+      "EXCLUSAO_DO_TITULAR": "Brisanje na zahtev vlasnika",
+      "MESCLADO": "Spojen karton",
+      "TRANSFERIDO": "Premešten",
+      "DECISAO_CLINICA": "Klinička odluka",
+      "OUTRO": "Drugo"
+    },
+    "evento": {
+      "CRIOU": "Plan napravljen",
+      "ATIVOU": "Plan aktiviran",
+      "MUDOU_ROTULO": "Promenjen naziv u aplikaciji",
+      "MUDOU_INICIO": "Promenjen početak",
+      "ADICIONOU_PASSO": "Dodat korak",
+      "MUDOU_DATA": "Promenjen datum",
+      "AGENDOU": "Zakazan termin",
+      "VINCULOU": "Povezan termin",
+      "DESVINCULOU": "Termin odvezan",
+      "PEDIU_EXAME": "Analiza naručena",
+      "CONCLUIU": "Korak završen",
+      "DISPENSOU": "Korak otpušten",
+      "REABRIU": "Korak ponovo otvoren",
+      "PAUSOU": "Plan pauziran",
+      "RETOMOU": "Plan nastavljen",
+      "CANCELOU": "Plan otkazan",
+      "CONCLUIU_PLANO": "Plan završen",
+      "LIBEROU": "Podeljen sa vlasnikom",
+      "RETIROU": "Uklonjen iz aplikacije",
+      "MESCLADO": "Karton spojen",
+      "LIMPOU_TEXTOS": "Tekstovi obrisani",
+      "LIGOU_PEDIDO": "Povezan nalog za analizu",
+      "NAO_REABRIU_MODELO": "Plan nije ponovo otvoren jer je drugi plan iz ovog šablona u toku",
+      "NAO_REABRIU_TETO": "Plan nije ponovo otvoren jer pacijent već ima 5 planova u toku",
+      "NAO_REABRIU_PACIENTE": "Plan nije ponovo otvoren jer pacijent nije aktivan",
+      "outro": "Izmena plana"
+    },
+    "doPaciente": {
+      "titulo": "Planovi praćenja",
+      "descricao": "Kontrole, analize, merenja i provere sa datumima, za pacijente kojima je potrebno stalno praćenje.",
+      "novo": "Novi plan",
+      "vazio": "Napravite plan iz šablona da svaka kontrola, analiza i merenje dobije datum.",
+      "erro": "Planove nije bilo moguće učitati.",
+      "abrir": "Otvori plan {nome}",
+      "proximo": "Sledeće: {passo}, {data}",
+      "proximoSemData": "Sledeće: {passo}, posle prethodnog koraka",
+      "abertos": "{abertos} od {total} koraka otvoreno",
+      "mais": "Prikaži još planova",
+      "vazioTitulo": "Nema planova praćenja"
+    },
+    "plano": {
+      "titulo": "Plan praćenja",
+      "erro": "Plan nije bilo moguće otvoriti.",
+      "voltar": "Nazad na karton",
+      "voltarPara": "Nazad na karton: {nome}",
+      "resumo": {
+        "RASCUNHO": "Nacrt: koraci važe kada se plan aktivira",
+        "ATIVO": "Aktivan od {data}",
+        "PAUSADO": "Pauziran: bez podsetnika vlasniku",
+        "CONCLUIDO": "Završen {data}",
+        "CANCELADO": "Otkazan {data}"
+      },
+      "ativar": "Aktiviraj plan",
+      "ativado": "Plan je aktiviran.",
+      "pausar": "Pauziraj",
+      "pausado": "Plan je pauziran.",
+      "retomar": "Nastavi",
+      "retomado": "Plan je nastavljen.",
+      "cancelar": "Otkaži plan",
+      "cancelado": "Plan je otkazan.",
+      "maisAcoes": "Još radnji za plan",
+      "concluidoSozinho": "Svi koraci su zatvoreni: plan je završen.",
+      "reativado": "Plan je ponovo aktiviran.",
+      "abrirOutro": "Otvori plan u toku",
+      "reativar": {
+        "titulo": "Jedan korak je ponovo otvoren",
+        "texto": "Ovaj plan je završen, ali je korak {tipo} ponovo otvoren jer je poseta koja ga je završila poništena.",
+        "botao": "Ponovo aktiviraj plan"
+      },
+      "ajuste": {
+        "titulo": "Otvorite posetu za novi recept",
+        "texto": "Provera je tražila prilagođavanje, a plan ne propisuje lekove: upišite novi recept u posetu.",
+        "fechar": "Zatvori obaveštenje"
+      },
+      "osPassos": "Koraci",
+      "rascunho": "Nacrt: koraci počinju da važe kada se plan aktivira.",
+      "pausadoAviso": "Pauziran: podsetnici vlasniku staju dok se plan ne nastavi.",
+      "abertos": "{abertos} od {total} koraka otvoreno",
+      "sobre": "O planu",
+      "diagnostico": "Dijagnoza",
+      "semDiagnostico": "Bez dijagnoze",
+      "soEquipe": "Vidi samo tim; nikad ne ide u aplikaciju.",
+      "inicio": "Početak",
+      "veterinario": "Odgovorni veterinar",
+      "origem": "Poreklo",
+      "verAtendimento": "Pogledaj posetu",
+      "origemAnulada": "Poseta iz koje je plan nastao je poništena; plan se nastavlja.",
+      "fim": "Zatvaranje"
+    },
+    "novo": {
+      "titulo": "Novi plan praćenja",
+      "modelo": "Šablon",
+      "modelosErro": "Šablone nije bilo moguće učitati.",
+      "semModelos": "Nijedan šablon ne odgovara vrsti ovog pacijenta.",
+      "criarModelo": "Napravi šablon",
+      "sugerido": "Predložen prema dijagnozi",
+      "seu": "Vaš",
+      "escolhaUmModelo": "Izaberite šablon.",
+      "oPlano": "Plan",
+      "rotulo": "Naziv koji vlasnik vidi u aplikaciji",
+      "rotuloExemplo": "Npr. Praćenje bubrega",
+      "rotuloDica": "Bez naziva, aplikacija prikazuje \"{padrao}\". Naziv šablona i dijagnoza nikad ne idu u aplikaciju.",
+      "inicio": "Početak plana",
+      "inicioDica": "Datumi koraka računaju se od ovog dana.",
+      "diagnostico": "Dijagnoza",
+      "diagnosticoDica": "Ostaje u planu samo za tim; nikad ne ide u aplikaciju.",
+      "semDiagnostico": "Bez dijagnoze",
+      "criar": "Napravi plan",
+      "criado": "Plan je napravljen kao nacrt. Aktivirajte ga da koraci važe."
+    },
+    "concluir": {
+      "titulo": "Završi: {tipo}",
+      "tituloDispensar": "Otpusti: {tipo}",
+      "peso": "Izmerena težina",
+      "pesoInvalido": "Unesite težinu između {min} i {max} kg.",
+      "pesoVaiAoApp": "Težina ide u aplikaciju vlasnika kao izmerena u klinici.",
+      "confirmarPeso": "Potvrdi {peso} kg",
+      "decisao": "Odluka o terapiji",
+      "decisaoObrigatoria": "Izaberite odluku.",
+      "ajustarDica": "Uz prilagođavanje, otvorite posetu za novi recept.",
+      "nota": "Beleška",
+      "motivo": "Zašto korak više nije potreban",
+      "motivoObrigatorio": "Napišite razlog (do {max} znakova).",
+      "concluir": "Završi korak",
+      "dispensar": "Otpusti korak"
+    },
+    "retomar": {
+      "titulo": "Nastavak plana",
+      "texto": "Potvrdite datum svakog otvorenog koraka, i onih koji se ne menjaju.",
+      "semDatas": "Nijedan otvoren korak nema datum: plan se nastavlja kakav jeste.",
+      "confirmar": "Nastavi plan"
+    },
+    "cancelar": {
+      "titulo": "Otkazivanje plana",
+      "texto": "Otkazan plan izlazi iz podsetnika i više se ne menja.",
+      "motivo": "Razlog",
+      "motivoObrigatorio": "Izaberite razlog.",
+      "nota": "Beleška",
+      "notaInvalida": "Napišite od {min} do {max} znakova.",
+      "voltar": "Nazad",
+      "confirmar": "Otkaži plan"
+    },
+    "historico": {
+      "titulo": "Istorija",
+      "ver": "Prikaži",
+      "esconder": "Sakrij",
+      "erro": "Istoriju nije bilo moguće učitati.",
+      "vazio": "Još ništa nije zabeleženo.",
+      "peloSistema": "sistem",
+      "por": "{nome}",
+      "datas": "sa {antes} na {depois}",
+      "semData": "bez datuma",
+      "mais": "Prikaži još"
     }
   }
 }

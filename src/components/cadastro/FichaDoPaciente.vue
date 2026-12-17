@@ -53,6 +53,7 @@ import DocumentosDoPaciente from '@/components/documentos/DocumentosDoPaciente.v
 import VacinasDaFicha from '@/components/vacinas/VacinasDaFicha.vue'
 import VinculoCartao from '@/components/cadastro/VinculoCartao.vue'
 import PedidoDoTitularNaFicha from '@/components/lgpd/PedidoDoTitularNaFicha.vue'
+import PlanosDoPaciente from '@/components/plano/PlanosDoPaciente.vue'
 import UiPagina from '@/components/ui/UiPagina.vue'
 import UiVazioIlustrado from '@/components/ui/UiVazioIlustrado.vue'
 import { useFusoDaClinica } from '@/composables/useFusoDaClinica'
@@ -964,6 +965,13 @@ watch(excluindo, (aberta) => {
             v-if="leOApp && !naoVeio('tratamentos')"
             :paciente-id="paciente.id"
             :parte="partes?.tratamentos"
+          />
+
+          <!-- Os planos de acompanhamento crônico (PJ-7I6JYD): só para quem lê o prontuário. -->
+          <PlanosDoPaciente
+            v-if="leOApp"
+            :paciente-id="paciente.id"
+            :ativo="paciente.ativo && !paciente.obitoEm"
           />
 
           <!-- Os documentos clínicos pela API (E4-06): emitir, aceite no balcão, PDF e anular. -->

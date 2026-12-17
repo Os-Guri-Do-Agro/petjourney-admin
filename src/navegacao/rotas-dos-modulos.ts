@@ -95,6 +95,16 @@ export const ROTAS_DOS_MODULOS: readonly RotaDeModulo[] = [
     permissao: 'prontuario.escrever',
     integrada: true,
   },
+  /*
+   * O plano de acompanhamento de um paciente (PJ-7I6JYD), `/clinica/planos/:id`: ler o plano (com o
+   * diagnóstico) é `prontuario.ler`; mexer pede `prontuario.escrever`, e a tela esconde os botões.
+   */
+  {
+    prefixo: '/clinica/planos',
+    modulo: 'CLINICA',
+    permissao: 'prontuario.ler',
+    integrada: true,
+  },
   /* A fila de pedidos de exame (PJ-P5V8I0): o selo dos coletados sem resultado leva para cá. */
   {
     prefixo: '/clinica/exames',

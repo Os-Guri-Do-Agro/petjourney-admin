@@ -16,11 +16,25 @@ import { apiFetch } from '../api'
 import type { ApiEnvelope } from '../api-envelope'
 import type {
   AtualizarModeloDePlanoDto,
+  AtualizarPlanoDto,
+  CancelarPlanoDto,
+  ConcluirPassoDto,
   CriarModeloDePlanoDto,
+  CriarPlanoDoAtendimentoDto,
+  CriarPlanoDoPacienteDto,
+  EventoDoPlanoDto,
   ListaDeModelosDePlanoDto,
   ModeloDePlanoDto,
+  ModeloDePlanoUsavelDto,
+  ModelosDePlanoUsaveisDto,
+  PaginaDeEventosDto,
+  PaginaDePlanosDto,
   PassoDefinicaoDto,
   PassoDoModeloDto,
+  PassoDoPlanoDto,
+  PlanoDeAcompanhamentoDto,
+  PlanoResumoDto,
+  ResultadoDoPassoDto,
 } from '../contrato/openapi'
 import { comIdempotencia } from '../idempotencia'
 
@@ -216,6 +230,234 @@ export function ordenarModelosDePlano(
     apiFetch<ApiEnvelope<ListaDeModelosDePlano>>(
       comQuery(`${baseDosModelos(escopo)}/ordem`, { parceiroId: params?.parceiroId }),
       { method: 'PUT', body: JSON.stringify({ ids }) },
+    ),
+  )
+}
+
+/* -------------------------------------------------------------------------------- o plano */
+
+/**
+ * **Plano** (PJ-7I6JYD): nasce em rascunho do atendimento (`atendimentos/:id/plano`) ou do paciente
+ * (`pacientes/:id/planos`), a partir de um modelo; o veterinário ativa, pausa, retoma confirmando
+ * todas as datas e cancela com motivo. Toda ação manda a `versao` (409 `PLANO_ALTERADO`). Os passos
+ * se concluem (a pesagem com o peso, a reavaliação com a decisão), se dispensam com nota e se
+ * reabrem até `reabrirAte`.
+ */
+export type PlanoDeAcompanhamento = PlanoDeAcompanhamentoDto
+export type PassoDoPlano = PassoDoPlanoDto
+export type PlanoResumo = PlanoResumoDto
+export type PaginaDePlanos = PaginaDePlanosDto
+export type EventoDoPlano = EventoDoPlanoDto
+export type PaginaDeEventos = PaginaDeEventosDto
+export type ModeloDePlanoUsavel = ModeloDePlanoUsavelDto
+export type NovoPlanoDoAtendimento = CriarPlanoDoAtendimentoDto
+export type NovoPlanoDoPaciente = CriarPlanoDoPacienteDto
+export type EdicaoDoPlano = AtualizarPlanoDto
+export type ConclusaoDoPasso = ConcluirPassoDto
+export type ResultadoDoPasso = ResultadoDoPassoDto
+export type CancelamentoDoPlano = CancelarPlanoDto
+export type StatusDoPlano = PlanoDeAcompanhamentoDto['status']
+export type SituacaoDoPasso = PassoDoPlanoDto['situacao']
+export type DecisaoDaReavaliacao = NonNullable<ConcluirPassoDto['decisao']>
+export type MotivoDoCancelamento = CancelarPlanoDto['motivo']
+
+export const DECISOES_DA_REAVALIACAO: readonly DecisaoDaReavaliacao[] = [
+  'CONTINUAR',
+  'AJUSTAR',
+  'ENCERRAR',
+]
+
+export const MOTIVOS_DO_CANCELAMENTO: readonly MotivoDoCancelamento[] = [
+  'DECISAO_CLINICA',
+  'TRANSFERIDO',
+  'OUTRO',
+]
+
+/** O plano ainda muda (editar, pausar, retomar, cancelar, liberar). */
+export function planoVivo(status: StatusDoPlano) {
+  return status === 'RASCUNHO' || status === 'ATIVO' || status === 'PAUSADO'
+}
+
+/** O passo ainda espera alguma coisa (concluir, dispensar). */
+export function passoAberto(passo: Pick<PassoDoPlano, 'status'>) {
+  return passo.status === 'PENDENTE' || passo.status === 'AGENDADO'
+}
+
+/** Ainda dá para reabrir o passo fechado: até `reabrirAte` (7 dias de quando o plano o fechou). */
+export function podeReabrir(
+  passo: Pick<PassoDoPlano, 'status' | 'reabrirAte'>,
+  agora = Date.now(),
+) {
+  if (passoAberto(passo) || !passo.reabrirAte) return false
+  return new Date(passo.reabrirAte).getTime() > agora
+}
+
+function doPlano(id: string, acao = '') {
+  return `${CLINICA}/planos/${encodeURIComponent(id)}${acao ? `/${acao}` : ''}`
+}
+
+function doPasso(id: string, acao: string) {
+  return `${CLINICA}/planos/passos/${encodeURIComponent(id)}/${acao}`
+}
+
+/** Os modelos que dá para usar no paciente (espécie); com o atendimento, o `sugerido` pelo diagnóstico. */
+export function modelosUsaveisDoPaciente(
+  pacienteId: string,
+  filtro: { atendimentoId?: string | null } = {},
+  params?: ParceiroQuery,
+) {
+  return dados(
+    apiFetch<ApiEnvelope<ModelosDePlanoUsaveisDto>>(
+      comQuery(`${CLINICA}/pacientes/${encodeURIComponent(pacienteId)}/planos-modelo`, {
+        parceiroId: params?.parceiroId,
+        atendimentoId: filtro.atendimentoId,
+      }),
+    ),
+  )
+}
+
+/** Cria em rascunho a partir do atendimento (o diagnóstico deste atendimento vai junto). */
+export function criarPlanoDoAtendimento(
+  atendimentoId: string,
+  corpo: NovoPlanoDoAtendimento,
+  chave: string,
+  params?: ParceiroQuery,
+) {
+  return dados(
+    apiFetch<ApiEnvelope<PlanoDeAcompanhamento>>(
+      comQuery(`${CLINICA}/atendimentos/${encodeURIComponent(atendimentoId)}/plano`, {
+        parceiroId: params?.parceiroId,
+      }),
+      comIdempotencia(chave, post(corpo)),
+    ),
+  )
+}
+
+/** Cria em rascunho sem atendimento (o crônico que veio de outro sistema). */
+export function criarPlanoDoPaciente(
+  pacienteId: string,
+  corpo: NovoPlanoDoPaciente,
+  chave: string,
+  params?: ParceiroQuery,
+) {
+  return dados(
+    apiFetch<ApiEnvelope<PlanoDeAcompanhamento>>(
+      comQuery(`${CLINICA}/pacientes/${encodeURIComponent(pacienteId)}/planos`, {
+        parceiroId: params?.parceiroId,
+      }),
+      comIdempotencia(chave, post(corpo)),
+    ),
+  )
+}
+
+/** Os planos do paciente em resumo: os vivos primeiro, do mais novo. */
+export function listarPlanosDoPaciente(
+  pacienteId: string,
+  cursor?: string | null,
+  params?: ParceiroQuery,
+) {
+  return dados(
+    apiFetch<ApiEnvelope<PaginaDePlanos>>(
+      comQuery(`${CLINICA}/pacientes/${encodeURIComponent(pacienteId)}/planos`, {
+        parceiroId: params?.parceiroId,
+        cursor,
+      }),
+    ),
+  )
+}
+
+export function obterPlano(id: string, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<PlanoDeAcompanhamento>>(
+      comQuery(doPlano(id), { parceiroId: params?.parceiroId }),
+    ),
+  )
+}
+
+/** O histórico: quem, quando, a data antes e depois; `peloSistema` quando foi a agenda ou o atendimento. */
+export function listarEventosDoPlano(id: string, cursor?: string | null, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<PaginaDeEventos>>(
+      comQuery(doPlano(id, 'eventos'), { parceiroId: params?.parceiroId, cursor }),
+    ),
+  )
+}
+
+/** Edita o rótulo, o início, as datas, ou dispensa e acrescenta passos. `rotulo: null` volta ao padrão. */
+export function editarPlano(id: string, corpo: EdicaoDoPlano, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<PlanoDeAcompanhamento>>(
+      comQuery(doPlano(id), { parceiroId: params?.parceiroId }),
+      { method: 'PATCH', body: JSON.stringify(corpo) },
+    ),
+  )
+}
+
+function acaoDoPlano(id: string, acao: string, corpo: object, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<PlanoDeAcompanhamento>>(
+      comQuery(doPlano(id, acao), { parceiroId: params?.parceiroId }),
+      post(corpo),
+    ),
+  )
+}
+
+export function ativarPlano(id: string, versao: number, params?: ParceiroQuery) {
+  return acaoDoPlano(id, 'ativar', { versao }, params)
+}
+
+export function pausarPlano(id: string, versao: number, params?: ParceiroQuery) {
+  return acaoDoPlano(id, 'pausar', { versao }, params)
+}
+
+/** Todas as datas dos passos abertos com data, mesmo as que não mudam. */
+export function retomarPlano(
+  id: string,
+  corpo: { versao: number; datas: { passoId: string; dataAlvo: string }[] },
+  params?: ParceiroQuery,
+) {
+  return acaoDoPlano(id, 'retomar', corpo, params)
+}
+
+export function cancelarPlano(id: string, corpo: CancelamentoDoPlano, params?: ParceiroQuery) {
+  return acaoDoPlano(id, 'cancelar', corpo, params)
+}
+
+/** A pesagem com o peso (o implausível pede `confirmarPesoImplausivel`), a reavaliação com a decisão. */
+export function concluirPasso(
+  passoId: string,
+  corpo: ConclusaoDoPasso,
+  chave: string,
+  params?: ParceiroQuery,
+) {
+  return dados(
+    apiFetch<ApiEnvelope<ResultadoDoPasso>>(
+      comQuery(doPasso(passoId, 'concluir'), { parceiroId: params?.parceiroId }),
+      comIdempotencia(chave, post(corpo)),
+    ),
+  )
+}
+
+export function dispensarPasso(
+  passoId: string,
+  nota: string,
+  chave: string,
+  params?: ParceiroQuery,
+) {
+  return dados(
+    apiFetch<ApiEnvelope<PlanoDeAcompanhamento>>(
+      comQuery(doPasso(passoId, 'dispensar'), { parceiroId: params?.parceiroId }),
+      comIdempotencia(chave, post({ nota })),
+    ),
+  )
+}
+
+/** Reabre o passo fechado; no passo aberto de um plano concluído é o "Reativar plano". */
+export function reabrirPasso(passoId: string, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<PlanoDeAcompanhamento>>(
+      comQuery(doPasso(passoId, 'reabrir'), { parceiroId: params?.parceiroId }),
+      post(),
     ),
   )
 }

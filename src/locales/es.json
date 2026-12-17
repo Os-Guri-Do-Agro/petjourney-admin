@@ -22192,7 +22192,22 @@
           "INICIO_DO_PLANO": "al inicio",
           "PASSO_ANTERIOR": "justo después del anterior"
         }
-      }
+      },
+      "semData": "Espera el paso anterior",
+      "dataEPrazo": "{data} · plazo hasta {prazo}",
+      "horario": "Reservado para {data}",
+      "feitoEm": "Hecho el {data}",
+      "dispensadoEm": "Descartado el {data}",
+      "peso": "Peso: {peso} kg",
+      "decisao": "Decisión: {decisao}",
+      "concluir": "Concluir",
+      "dispensar": "Descartar paso",
+      "reabrir": "Reabrir",
+      "reabrirAte": "Se puede reabrir hasta {data}",
+      "reaberto": "Paso reabierto.",
+      "concluido": "Paso concluido.",
+      "dispensado": "Paso descartado.",
+      "maisAcoes": "Más acciones del paso {numero}"
     },
     "modelos": {
       "resumo": {
@@ -22308,6 +22323,190 @@
         "exames": "Elige de {min} a {max} exámenes."
       },
       "passosDica": "Los días cuentan desde el inicio del plan o desde que se haga el paso anterior. La tolerancia es cuántos días después de la fecha el paso sigue en plazo."
+    },
+    "status": {
+      "RASCUNHO": "Borrador",
+      "ATIVO": "Activo",
+      "PAUSADO": "En pausa",
+      "CONCLUIDO": "Concluido",
+      "CANCELADO": "Cancelado"
+    },
+    "situacao": {
+      "PROXIMO": "Próximo",
+      "NO_PRAZO": "En plazo",
+      "ATRASADO": "Atrasado",
+      "AGENDADO": "Agendado",
+      "FEITO": "Hecho",
+      "DISPENSADO": "Descartado"
+    },
+    "decisao": {
+      "CONTINUAR": "Continuar",
+      "AJUSTAR": "Ajustar",
+      "ENCERRAR": "Suspender"
+    },
+    "motivo": {
+      "CONCLUIDO": "Concluido",
+      "OBITO": "Fallecimiento",
+      "EXCLUSAO_DO_TITULAR": "Eliminación a pedido del responsable",
+      "MESCLADO": "Registro fusionado",
+      "TRANSFERIDO": "Transferido",
+      "DECISAO_CLINICA": "Decisión clínica",
+      "OUTRO": "Otro"
+    },
+    "evento": {
+      "CRIOU": "Plan creado",
+      "ATIVOU": "Plan activado",
+      "MUDOU_ROTULO": "Nombre en la app cambiado",
+      "MUDOU_INICIO": "Inicio cambiado",
+      "ADICIONOU_PASSO": "Paso añadido",
+      "MUDOU_DATA": "Fecha cambiada",
+      "AGENDOU": "Turno reservado",
+      "VINCULOU": "Turno vinculado",
+      "DESVINCULOU": "Turno desvinculado",
+      "PEDIU_EXAME": "Examen solicitado",
+      "CONCLUIU": "Paso concluido",
+      "DISPENSOU": "Paso descartado",
+      "REABRIU": "Paso reabierto",
+      "PAUSOU": "Plan en pausa",
+      "RETOMOU": "Plan reanudado",
+      "CANCELOU": "Plan cancelado",
+      "CONCLUIU_PLANO": "Plan concluido",
+      "LIBEROU": "Liberado al responsable",
+      "RETIROU": "Retirado de la app",
+      "MESCLADO": "Registro fusionado",
+      "LIMPOU_TEXTOS": "Textos borrados",
+      "LIGOU_PEDIDO": "Pedido de examen vinculado",
+      "NAO_REABRIU_MODELO": "El plan no se reabrió porque ya hay otro de esta plantilla en curso",
+      "NAO_REABRIU_TETO": "El plan no se reabrió porque el paciente ya tiene 5 planes en curso",
+      "NAO_REABRIU_PACIENTE": "El plan no se reabrió porque el paciente no está activo",
+      "outro": "Cambio en el plan"
+    },
+    "doPaciente": {
+      "titulo": "Planes de seguimiento",
+      "descricao": "Controles, exámenes, pesajes y revisiones con fecha, para quien necesita seguimiento continuo.",
+      "novo": "Nuevo plan",
+      "vazio": "Cree uno a partir de una plantilla para dar fecha a cada control, examen y pesaje.",
+      "erro": "No se pudieron cargar los planes.",
+      "abrir": "Abrir el plan {nome}",
+      "proximo": "Próximo: {passo}, {data}",
+      "proximoSemData": "Próximo: {passo}, después del anterior",
+      "abertos": "{abertos} de {total} pasos abiertos",
+      "mais": "Ver más planes",
+      "vazioTitulo": "Ningún plan de seguimiento"
+    },
+    "plano": {
+      "titulo": "Plan de seguimiento",
+      "erro": "No se pudo abrir el plan.",
+      "voltar": "Volver a la ficha",
+      "voltarPara": "Volver a la ficha de {nome}",
+      "resumo": {
+        "RASCUNHO": "Borrador: los pasos valen después de activarlo",
+        "ATIVO": "Activo desde {data}",
+        "PAUSADO": "En pausa: sin recordatorios al responsable",
+        "CONCLUIDO": "Concluido el {data}",
+        "CANCELADO": "Cancelado el {data}"
+      },
+      "ativar": "Activar plan",
+      "ativado": "Plan activado.",
+      "pausar": "Pausar",
+      "pausado": "Plan en pausa.",
+      "retomar": "Reanudar",
+      "retomado": "Plan reanudado.",
+      "cancelar": "Cancelar plan",
+      "cancelado": "Plan cancelado.",
+      "maisAcoes": "Más acciones del plan",
+      "concluidoSozinho": "Todos los pasos se cerraron: el plan se concluyó.",
+      "reativado": "Plan reactivado.",
+      "abrirOutro": "Abrir el plan en curso",
+      "reativar": {
+        "titulo": "Un paso volvió a quedar abierto",
+        "texto": "Este plan se concluyó, pero el paso {tipo} volvió a quedar abierto porque se anuló la consulta que lo concluyó.",
+        "botao": "Reactivar plan"
+      },
+      "ajuste": {
+        "titulo": "Abra una consulta para la nueva receta",
+        "texto": "La revisión pidió un ajuste y el plan no receta: registre la nueva receta en una consulta.",
+        "fechar": "Cerrar el aviso"
+      },
+      "osPassos": "Los pasos",
+      "rascunho": "Borrador: los pasos empiezan a valer cuando se active el plan.",
+      "pausadoAviso": "En pausa: los recordatorios al responsable se detienen hasta reanudar el plan.",
+      "abertos": "{abertos} de {total} pasos abiertos",
+      "sobre": "El plan",
+      "diagnostico": "Diagnóstico",
+      "semDiagnostico": "Sin diagnóstico",
+      "soEquipe": "Solo lo ve el equipo; nunca va a la app.",
+      "inicio": "Inicio",
+      "veterinario": "Veterinario responsable",
+      "origem": "Origen",
+      "verAtendimento": "Ver la consulta",
+      "origemAnulada": "La consulta de origen se anuló; el plan sigue.",
+      "fim": "Cierre"
+    },
+    "novo": {
+      "titulo": "Nuevo plan de seguimiento",
+      "modelo": "Plantilla",
+      "modelosErro": "No se pudieron cargar las plantillas.",
+      "semModelos": "Ninguna plantilla sirve para la especie de este paciente.",
+      "criarModelo": "Crear una plantilla",
+      "sugerido": "Sugerida por el diagnóstico",
+      "seu": "Suya",
+      "escolhaUmModelo": "Elija una plantilla.",
+      "oPlano": "El plan",
+      "rotulo": "Nombre que el responsable lee en la app",
+      "rotuloExemplo": "Ej.: Seguimiento renal",
+      "rotuloDica": "Sin nombre, la app muestra \"{padrao}\". El nombre de la plantilla y el diagnóstico nunca van a la app.",
+      "inicio": "Inicio del plan",
+      "inicioDica": "Las fechas de los pasos cuentan desde aquí.",
+      "diagnostico": "Diagnóstico",
+      "diagnosticoDica": "Queda en el plan solo para el equipo; nunca va a la app.",
+      "semDiagnostico": "Sin diagnóstico",
+      "criar": "Crear plan",
+      "criado": "Plan creado como borrador. Actívelo para que los pasos valgan."
+    },
+    "concluir": {
+      "titulo": "Concluir: {tipo}",
+      "tituloDispensar": "Descartar: {tipo}",
+      "peso": "Peso medido",
+      "pesoInvalido": "Indique el peso entre {min} y {max} kg.",
+      "pesoVaiAoApp": "El peso va a la app del responsable como medido por la clínica.",
+      "confirmarPeso": "Confirmar {peso} kg",
+      "decisao": "Decisión sobre la medicación",
+      "decisaoObrigatoria": "Elija la decisión.",
+      "ajustarDica": "Con ajuste, abra una consulta para la nueva receta.",
+      "nota": "Nota",
+      "motivo": "Por qué el paso ya no hace falta",
+      "motivoObrigatorio": "Escriba el motivo (hasta {max} caracteres).",
+      "concluir": "Concluir paso",
+      "dispensar": "Descartar paso"
+    },
+    "retomar": {
+      "titulo": "Reanudar el plan",
+      "texto": "Confirme la fecha de cada paso abierto, incluso las que no cambian.",
+      "semDatas": "Ningún paso abierto tiene fecha: el plan vuelve a valer como está.",
+      "confirmar": "Reanudar plan"
+    },
+    "cancelar": {
+      "titulo": "Cancelar el plan",
+      "texto": "El plan cancelado sale de los recordatorios y ya no cambia.",
+      "motivo": "Motivo",
+      "motivoObrigatorio": "Elija el motivo.",
+      "nota": "Nota",
+      "notaInvalida": "Escriba de {min} a {max} caracteres.",
+      "voltar": "Volver",
+      "confirmar": "Cancelar plan"
+    },
+    "historico": {
+      "titulo": "Historial",
+      "ver": "Ver",
+      "esconder": "Ocultar",
+      "erro": "No se pudo cargar el historial.",
+      "vazio": "Nada registrado todavía.",
+      "peloSistema": "por el sistema",
+      "por": "por {nome}",
+      "datas": "de {antes} a {depois}",
+      "semData": "sin fecha",
+      "mais": "Ver más"
     }
   }
 }

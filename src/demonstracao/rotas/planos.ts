@@ -3,20 +3,41 @@
  * (PJ-VQD00P), com as regras e os erros da API.
  *
  * A clínica de exemplo já vem com dois modelos (doença renal crônica e diabetes); os pessoais
- * começam vazios, para a tela mostrar o guia do vazio.
+ * começam vazios, para a tela mostrar o guia do vazio. Os planos dos pacientes (PJ-7I6JYD) também
+ * começam vazios: nascem do modelo, no atendimento ou na ficha.
  */
 import type {
   AtualizarModeloDePlanoDto,
+  CancelarPlanoDto,
+  ConcluirPassoDto,
   CriarModeloDePlanoDto,
+  CriarPlanoDoAtendimentoDto,
+  CriarPlanoDoPacienteDto,
+  DispensarPassoDto,
+  EventoDoPlanoDto,
   ModeloDePlanoDto,
+  ModeloDePlanoUsavelDto,
   PassoDefinicaoDto,
   PassoDoModeloDto,
+  PassoDoPlanoDto,
+  PlanoDeAcompanhamentoDto,
+  PlanoResumoDto,
+  ResultadoDoPassoDto,
+  RetomarPlanoDto,
+  VersaoDoPlanoDto,
 } from '@/service/contrato/openapi'
-import { LIMITES_DO_PLANO, passosNoPlano } from '@/service/parceiro/planos-service'
+import {
+  LIMITES_DO_PLANO,
+  passoAberto,
+  passosNoPlano,
+  planoVivo,
+} from '@/service/parceiro/planos-service'
 
+import { paciente } from '../base/cadastro'
+import { registroDoAtendimento } from '../dados/prontuario'
 import { exame } from '../dados/prontuario-catalogos'
-import { agoraIso } from '../relogio'
-import { corpoDe, erro, normalizar, ok, rota, type Pedido } from '../roteador'
+import { agoraIso, hoje, isoDe, somarDias } from '../relogio'
+import { corpoDe, erro, normalizar, ok, paginar, rota, type Pedido } from '../roteador'
 
 const CLINICA = '/parceiro/portal/clinica'
 
@@ -354,7 +375,522 @@ function registrarDoEscopo(escopo: Escopo, base: string) {
   })
 }
 
+/* ---------------------------------------------------------------------- o plano do paciente */
+
+/*
+ * O plano (PJ-7I6JYD): nasce em rascunho de um modelo, do atendimento ou do paciente, e o
+ * veterinário ativa, pausa, retoma, cancela e fecha os passos. A situação do passo sai da data,
+ * como a API faz: antes do dia é `PROXIMO`, do dia ao fim da tolerância `NO_PRAZO`, depois
+ * `ATRASADO`. O passo ancorado no anterior nasce sem data e ganha a data quando o anterior fecha.
+ */
+
+const RESPONSAVEL = { id: 'demo-prof-marina', nome: 'Dra. Marina Albuquerque' }
+
+const MENSAGEM_DO_PLANO = {
+  PLANO_ALTERADO: 'Este plano foi alterado por outra pessoa. Abra de novo para ver a versão atual.',
+  PLANO_JA_VIVO_DO_MODELO:
+    'Este paciente já tem um plano deste modelo em andamento. Abra o plano que já existe.',
+  PLANOS_DEMAIS_DO_PACIENTE:
+    'Este paciente já tem 5 planos em andamento. Conclua ou cancele um antes de criar outro.',
+  PLANO_ENCERRADO: 'Este plano já foi concluído ou cancelado e não pode mais ser alterado.',
+  PLANO_EM_RASCUNHO:
+    'Este plano ainda é um rascunho. Ative o plano antes de agendar, concluir ou liberar passos.',
+  PLANO_PASSO_JA_CONCLUIDO:
+    'Este passo já foi concluído ou dispensado. Atualize o plano para ver como está.',
+  PLANO_PESO_IMPLAUSIVEL:
+    'O peso está acima do esperado para a espécie. Confira o número e confirme se estiver certo.',
+  PLANO_REABERTURA_VENCIDA:
+    'Este passo foi concluído há mais de 7 dias e não pode mais ser reaberto. Acrescente um passo novo.',
+} as const
+
+/** O peso acima do qual a API pergunta "confirma?" (a demonstração usa só estes). */
+const PESO_PLAUSIVEL: Partial<Record<string, number>> = {
+  GATO: 15,
+  CACHORRO: 100,
+  COELHO: 10,
+  ROEDOR: 3,
+  AVE: 5,
+}
+
+const REABRIR_EM_DIAS = 7
+
+type Plano = PlanoDeAcompanhamentoDto
+type Passo = PassoDoPlanoDto
+
+const PLANOS: Plano[] = []
+const EVENTOS = new Map<string, EventoDoPlanoDto[]>()
+let sequenciaDoPlano = 0
+
+function situacaoDe(passo: Passo, dia: string): Passo['situacao'] {
+  if (passo.status === 'CONCLUIDO') return 'FEITO'
+  if (passo.status === 'DISPENSADO') return 'DISPENSADO'
+  if (passo.status === 'AGENDADO') return 'AGENDADO'
+  if (!passo.dataAlvo || dia < passo.dataAlvo) return 'PROXIMO'
+  return passo.fimDoPrazo && dia > passo.fimDoPrazo ? 'ATRASADO' : 'NO_PRAZO'
+}
+
+/** O plano como a API devolve: a situação de cada passo calculada com o dia de hoje. */
+function vista(plano: Plano): Plano {
+  const dia = hoje()
+  return {
+    ...plano,
+    hoje: dia,
+    passos: plano.passos.map((p) => ({ ...p, situacao: situacaoDe(p, dia) })),
+  }
+}
+
+function comData(passo: Passo, dataAlvo: string | null) {
+  passo.dataAlvo = dataAlvo
+  passo.fimDoPrazo = dataAlvo ? somarDias(dataAlvo, passo.toleranciaDias) : null
+}
+
+/** Os passos do modelo viram os do plano: a repetição vira um passo por vez. */
+function passosDoModelo(modelo: ModeloDePlanoDto, inicio: string, planoId: string): Passo[] {
+  const passos: Passo[] = []
+  for (const definicao of modelo.passos) {
+    const vezes = definicao.repeticoes ?? 1
+    const base = definicao.ancora === 'PASSO_ANTERIOR' ? null : inicio
+    for (let vez = 0; vez < vezes; vez++) {
+      const passo: Passo = {
+        id: `${planoId}-passo-${passos.length + 1}`,
+        ordem: passos.length + 1,
+        kind: definicao.kind,
+        ancora: definicao.ancora,
+        diasApos: definicao.diasApos + vez * (definicao.repeteACadaDias ?? 0),
+        dataAlvo: null,
+        toleranciaDias: definicao.toleranciaDias,
+        fimDoPrazo: null,
+        exameIds: [...definicao.exameIds],
+        instrucao: definicao.instrucao,
+        status: 'PENDENTE',
+        situacao: 'PROXIMO',
+        agendamento: null,
+        pedidoDeExameId: null,
+        concluidoEm: null,
+        concluidoPorAtendimentoId: null,
+        reabrirAte: null,
+        pesoKg: null,
+        decisao: null,
+        nota: null,
+        lembreteEnviadoEm: null,
+        atrasoAvisadoEm: null,
+      }
+      comData(passo, base ? somarDias(base, passo.diasApos) : null)
+      passos.push(passo)
+    }
+  }
+  return passos
+}
+
+/** O passo ancorado no anterior ganha a data quando o anterior fecha (e perde quando reabre). */
+function datarOSeguinte(plano: Plano, passo: Passo) {
+  const seguinte = plano.passos.find((p) => p.ordem === passo.ordem + 1)
+  if (!seguinte || seguinte.ancora !== 'PASSO_ANTERIOR' || seguinte.status !== 'PENDENTE') return
+  const fechado = passo.status === 'CONCLUIDO' || passo.status === 'DISPENSADO'
+  comData(seguinte, fechado ? somarDias(hoje(), seguinte.diasApos) : null)
+}
+
+function registrar(plano: Plano, tipo: string, extra: Partial<EventoDoPlanoDto> = {}): void {
+  const lista = EVENTOS.get(plano.id) ?? []
+  lista.unshift({
+    id: `${plano.id}-evento-${lista.length + 1}`,
+    passoId: null,
+    tipo,
+    statusAntes: null,
+    statusDepois: null,
+    dataAlvoAntes: null,
+    dataAlvoDepois: null,
+    porNome: RESPONSAVEL.nome,
+    peloSistema: false,
+    em: agoraIso(),
+    ...extra,
+  })
+  EVENTOS.set(plano.id, lista)
+}
+
+function mudou(plano: Plano) {
+  plano.versao += 1
+}
+
+function vivosDoPaciente(pacienteId: string) {
+  return PLANOS.filter((p) => p.pacienteId === pacienteId && planoVivo(p.status))
+}
+
+function resumoDe(plano: Plano): PlanoResumoDto {
+  const v = vista(plano)
+  const abertos = v.passos.filter(passoAberto)
+  const proximo = abertos[0] ?? null
+  return {
+    id: v.id,
+    rotulo: v.rotulo,
+    rotuloNoApp: v.rotuloNoApp,
+    status: v.status,
+    iniciadoEm: v.iniciadoEm,
+    passosAbertos: abertos.length,
+    passosTotal: v.passos.length,
+    proximoPasso: proximo
+      ? { kind: proximo.kind, dataAlvo: proximo.dataAlvo, situacao: proximo.situacao }
+      : null,
+    liberado: Boolean(v.liberado),
+    semCanalNoApp: v.semCanalNoApp,
+    versao: v.versao,
+    criadoEm: v.criadoEm,
+  }
+}
+
+function usaveis(pacienteId: string, atendimentoId: string | null) {
+  semear()
+  const especie = paciente(pacienteId)?.especie
+  const codigos = new Set(
+    (atendimentoId ? registroDoAtendimento(atendimentoId)?.diagnostico.itens : [])
+      ?.filter((d) => d.kind !== 'DIFERENCIAL')
+      .map((d) => d.codigo),
+  )
+  const itens: ModeloDePlanoUsavelDto[] = [...ativos('CLINICA'), ...ativos('PESSOAL')]
+    .filter((m) => !m.especies.length || (especie && m.especies.includes(especie)))
+    .map((m) => ({ ...m, sugerido: !!m.diagnosticoCodigo && codigos.has(m.diagnosticoCodigo) }))
+  return { itens }
+}
+
+type NovoPlano = {
+  modeloId?: string
+  versaoDoModelo?: number
+  rotulo?: string
+  iniciadoEm?: string
+  diagnosticoTexto?: string | null
+  diagnosticoCodigo?: string | null
+}
+
+function criarPlano(pacienteId: string, corpo: NovoPlano, atendimentoId: string | null) {
+  semear()
+  const modelo = MODELOS.find((m) => m.id === corpo.modeloId)
+  if (!modelo || modelo.arquivadoEm || corpo.versaoDoModelo !== modelo.versao) {
+    return erro(409, 'PLANO_MODELO_ALTERADO', MENSAGEM.PLANO_MODELO_ALTERADO, {
+      versaoAtual: modelo?.versao ?? null,
+    })
+  }
+  const vivos = vivosDoPaciente(pacienteId)
+  const doModelo = vivos.find((p) => p.modeloId === modelo.id)
+  if (doModelo) {
+    return erro(409, 'PLANO_JA_VIVO_DO_MODELO', MENSAGEM_DO_PLANO.PLANO_JA_VIVO_DO_MODELO, {
+      planoId: doModelo.id,
+    })
+  }
+  if (vivos.length >= 5) {
+    return erro(409, 'PLANOS_DEMAIS_DO_PACIENTE', MENSAGEM_DO_PLANO.PLANOS_DEMAIS_DO_PACIENTE, {
+      limite: 5,
+    })
+  }
+  sequenciaDoPlano += 1
+  const id = `demo-plano-${sequenciaDoPlano}`
+  const inicio = corpo.iniciadoEm ?? hoje()
+  const rotulo = corpo.rotulo?.trim() || null
+  const plano: Plano = {
+    id,
+    pacienteId,
+    atendimentoOrigemId: atendimentoId,
+    origemAnulada: false,
+    modeloId: modelo.id,
+    versaoDoModelo: modelo.versao,
+    rotulo,
+    rotuloNoApp: rotulo ?? 'Plano de acompanhamento',
+    diagnosticoTexto: corpo.diagnosticoTexto ?? null,
+    diagnosticoCodigo: corpo.diagnosticoCodigo ?? null,
+    status: 'RASCUNHO',
+    iniciadoEm: inicio,
+    ativadoEm: null,
+    encerradoEm: null,
+    motivoDoFim: null,
+    notaDoFim: null,
+    reativarPeloPassoId: null,
+    responsavelProfissionalId: RESPONSAVEL.id,
+    responsavelProfissionalNome: RESPONSAVEL.nome,
+    liberado: null,
+    semCanalNoApp: true,
+    versao: 1,
+    hoje: hoje(),
+    passos: passosDoModelo(modelo, inicio, id),
+    criadoEm: agoraIso(),
+  }
+  PLANOS.push(plano)
+  registrar(plano, 'CRIOU', { statusDepois: 'RASCUNHO' })
+  return ok(vista(plano), 201)
+}
+
+function acharPlano(id: string | undefined) {
+  return PLANOS.find((p) => p.id === id) ?? null
+}
+
+function acharPasso(id: string | undefined) {
+  for (const plano of PLANOS) {
+    const passo = plano.passos.find((p) => p.id === id)
+    if (passo) return { plano, passo }
+  }
+  return null
+}
+
+function semAcesso() {
+  return erro(403, 'OWNERSHIP_FORBIDDEN', 'Você não tem acesso a este plano.')
+}
+
+/** A versão e o estado que toda ação do plano confere antes de mudar. */
+function conferir(plano: Plano, versao: unknown) {
+  if (!planoVivo(plano.status)) {
+    return erro(409, 'PLANO_ENCERRADO', MENSAGEM_DO_PLANO.PLANO_ENCERRADO, {
+      status: plano.status,
+    })
+  }
+  if (versao !== plano.versao) {
+    return erro(409, 'PLANO_ALTERADO', MENSAGEM_DO_PLANO.PLANO_ALTERADO, {
+      versaoAtual: plano.versao,
+    })
+  }
+  return null
+}
+
+/** O plano conclui quando nenhum passo fica aberto. */
+function talvezConcluir(plano: Plano) {
+  if (plano.status !== 'ATIVO' || plano.passos.some(passoAberto)) return
+  plano.status = 'CONCLUIDO'
+  plano.encerradoEm = agoraIso()
+  plano.motivoDoFim = 'CONCLUIDO'
+  registrar(plano, 'CONCLUIU_PLANO', {
+    statusAntes: 'ATIVO',
+    statusDepois: 'CONCLUIDO',
+    porNome: null,
+    peloSistema: true,
+  })
+}
+
+function fecharPasso(plano: Plano, passo: Passo, status: 'CONCLUIDO' | 'DISPENSADO') {
+  const antes = passo.status
+  passo.status = status
+  passo.concluidoEm = agoraIso()
+  passo.reabrirAte = isoDe(new Date(Date.now() + REABRIR_EM_DIAS * 24 * 60 * 60 * 1000))
+  datarOSeguinte(plano, passo)
+  registrar(plano, status === 'CONCLUIDO' ? 'CONCLUIU' : 'DISPENSOU', {
+    passoId: passo.id,
+    statusAntes: antes,
+    statusDepois: status,
+  })
+  mudou(plano)
+  talvezConcluir(plano)
+}
+
+function registrarPlanosDoPaciente() {
+  rota('GET', `${CLINICA}/pacientes/:id/planos-modelo`, ({ params, query }) =>
+    ok(usaveis(params.id ?? '', query.get('atendimentoId'))),
+  )
+
+  rota('POST', `${CLINICA}/atendimentos/:id/plano`, (pedido) => {
+    const registro = registroDoAtendimento(pedido.params.id ?? '')
+    if (!registro) return semAcesso()
+    const corpo = corpoDe<CriarPlanoDoAtendimentoDto>(pedido)
+    const diagnostico = registro.diagnostico.itens.find((d) => d.id === corpo.diagnosticoId)
+    return criarPlano(
+      registro.pacienteId,
+      {
+        ...corpo,
+        diagnosticoTexto: diagnostico?.descricao ?? null,
+        diagnosticoCodigo: diagnostico?.codigo ?? null,
+      },
+      registro.id,
+    )
+  })
+
+  rota('POST', `${CLINICA}/pacientes/:id/planos`, (pedido) =>
+    criarPlano(pedido.params.id ?? '', corpoDe<CriarPlanoDoPacienteDto>(pedido), null),
+  )
+
+  rota('GET', `${CLINICA}/pacientes/:id/planos`, ({ params, query }) => {
+    const ordem = (p: Plano) => (planoVivo(p.status) ? 0 : 1)
+    const lista = PLANOS.filter((p) => p.pacienteId === params.id)
+      .sort((a, b) => ordem(a) - ordem(b) || b.criadoEm.localeCompare(a.criadoEm))
+      .map(resumoDe)
+    return ok(paginar(lista, query))
+  })
+
+  rota('GET', `${CLINICA}/planos/:id`, ({ params }) => {
+    const plano = acharPlano(params.id)
+    return plano ? ok(vista(plano)) : semAcesso()
+  })
+
+  rota('GET', `${CLINICA}/planos/:id/eventos`, ({ params, query }) => {
+    const plano = acharPlano(params.id)
+    return plano ? ok(paginar(EVENTOS.get(plano.id) ?? [], query)) : semAcesso()
+  })
+
+  rota('POST', `${CLINICA}/planos/:id/ativar`, (pedido) => {
+    const plano = acharPlano(pedido.params.id)
+    if (!plano) return semAcesso()
+    const problema = conferir(plano, corpoDe<VersaoDoPlanoDto>(pedido).versao)
+    if (problema) return problema
+    if (plano.status === 'RASCUNHO') {
+      plano.status = 'ATIVO'
+      plano.ativadoEm = agoraIso()
+      registrar(plano, 'ATIVOU', { statusAntes: 'RASCUNHO', statusDepois: 'ATIVO' })
+      mudou(plano)
+    }
+    return ok(vista(plano))
+  })
+
+  rota('POST', `${CLINICA}/planos/:id/pausar`, (pedido) => {
+    const plano = acharPlano(pedido.params.id)
+    if (!plano) return semAcesso()
+    const problema = conferir(plano, corpoDe<VersaoDoPlanoDto>(pedido).versao)
+    if (problema) return problema
+    if (plano.status === 'ATIVO') {
+      plano.status = 'PAUSADO'
+      registrar(plano, 'PAUSOU', { statusAntes: 'ATIVO', statusDepois: 'PAUSADO' })
+      mudou(plano)
+    }
+    return ok(vista(plano))
+  })
+
+  rota('POST', `${CLINICA}/planos/:id/retomar`, (pedido) => {
+    const plano = acharPlano(pedido.params.id)
+    if (!plano) return semAcesso()
+    const corpo = corpoDe<RetomarPlanoDto>(pedido)
+    const problema = conferir(plano, corpo.versao)
+    if (problema) return problema
+    if (plano.status === 'PAUSADO') {
+      for (const { passoId, dataAlvo } of corpo.datas ?? []) {
+        const passo = plano.passos.find((p) => p.id === passoId)
+        if (!passo || !passoAberto(passo) || passo.dataAlvo === dataAlvo) continue
+        registrar(plano, 'MUDOU_DATA', {
+          passoId,
+          dataAlvoAntes: passo.dataAlvo,
+          dataAlvoDepois: dataAlvo,
+        })
+        comData(passo, dataAlvo)
+      }
+      plano.status = 'ATIVO'
+      registrar(plano, 'RETOMOU', { statusAntes: 'PAUSADO', statusDepois: 'ATIVO' })
+      mudou(plano)
+    }
+    return ok(vista(plano))
+  })
+
+  rota('POST', `${CLINICA}/planos/:id/cancelar`, (pedido) => {
+    const plano = acharPlano(pedido.params.id)
+    if (!plano) return semAcesso()
+    const corpo = corpoDe<CancelarPlanoDto>(pedido)
+    const problema = conferir(plano, corpo.versao)
+    if (problema) return problema
+    const antes = plano.status
+    plano.status = 'CANCELADO'
+    plano.encerradoEm = agoraIso()
+    plano.motivoDoFim = corpo.motivo ?? 'OUTRO'
+    plano.notaDoFim = corpo.nota?.trim() || null
+    registrar(plano, 'CANCELOU', { statusAntes: antes, statusDepois: 'CANCELADO' })
+    mudou(plano)
+    return ok(vista(plano))
+  })
+
+  /** Antes das ações do passo: o plano em rascunho ou encerrado não mexe em passo. */
+  function doPassoAberto(id: string | undefined) {
+    const achado = acharPasso(id)
+    if (!achado) return { falha: semAcesso() }
+    const { plano, passo } = achado
+    if (plano.status === 'RASCUNHO') {
+      return { falha: erro(409, 'PLANO_EM_RASCUNHO', MENSAGEM_DO_PLANO.PLANO_EM_RASCUNHO) }
+    }
+    if (!planoVivo(plano.status)) {
+      return {
+        falha: erro(409, 'PLANO_ENCERRADO', MENSAGEM_DO_PLANO.PLANO_ENCERRADO, {
+          status: plano.status,
+        }),
+      }
+    }
+    if (!passoAberto(passo)) {
+      return {
+        falha: erro(409, 'PLANO_PASSO_JA_CONCLUIDO', MENSAGEM_DO_PLANO.PLANO_PASSO_JA_CONCLUIDO),
+      }
+    }
+    return { plano, passo }
+  }
+
+  rota('POST', `${CLINICA}/planos/passos/:id/concluir`, (pedido) => {
+    const achado = doPassoAberto(pedido.params.id)
+    if (!achado.plano) return achado.falha
+    const { plano, passo } = achado
+    const corpo = corpoDe<ConcluirPassoDto>(pedido)
+    if (passo.kind === 'PESAGEM') {
+      const pesoKg = Number(corpo.pesoKg)
+      if (!(pesoKg >= 0.1 && pesoKg <= LIMITES_DO_PLANO.pesoMaxKg)) {
+        return erro(400, 'PLANO_PASSO_INVALIDO', MENSAGEM.PLANO_PASSO_INVALIDO, {
+          reason: 'PESO_OBRIGATORIO',
+          indice: null,
+        })
+      }
+      const limiteKg = PESO_PLAUSIVEL[paciente(plano.pacienteId)?.especie ?? '']
+      if (limiteKg && pesoKg > limiteKg && corpo.confirmarPesoImplausivel !== true) {
+        return erro(422, 'PLANO_PESO_IMPLAUSIVEL', MENSAGEM_DO_PLANO.PLANO_PESO_IMPLAUSIVEL, {
+          pesoKg,
+          limiteKg,
+        })
+      }
+      passo.pesoKg = pesoKg
+    }
+    if (passo.kind === 'REAVALIACAO_DE_MEDICACAO') {
+      if (!corpo.decisao) {
+        return erro(400, 'PLANO_PASSO_INVALIDO', MENSAGEM.PLANO_PASSO_INVALIDO, {
+          reason: 'DECISAO_OBRIGATORIA',
+          indice: null,
+        })
+      }
+      passo.decisao = corpo.decisao
+    }
+    passo.nota = corpo.nota?.trim() || null
+    fecharPasso(plano, passo, 'CONCLUIDO')
+    const aviso: ResultadoDoPassoDto['aviso'] =
+      passo.decisao === 'AJUSTAR' ? 'ABRIR_ATENDIMENTO' : null
+    return ok({ ...vista(plano), aviso })
+  })
+
+  rota('POST', `${CLINICA}/planos/passos/:id/dispensar`, (pedido) => {
+    const achado = doPassoAberto(pedido.params.id)
+    if (!achado.plano) return achado.falha
+    achado.passo.nota = corpoDe<DispensarPassoDto>(pedido).nota?.trim() || null
+    fecharPasso(achado.plano, achado.passo, 'DISPENSADO')
+    return ok(vista(achado.plano))
+  })
+
+  rota('POST', `${CLINICA}/planos/passos/:id/reabrir`, ({ params }) => {
+    const achado = acharPasso(params.id)
+    if (!achado) return semAcesso()
+    const { plano, passo } = achado
+    if (passoAberto(passo)) return ok(vista(plano))
+    if (!planoVivo(plano.status)) {
+      return erro(409, 'PLANO_ENCERRADO', MENSAGEM_DO_PLANO.PLANO_ENCERRADO, {
+        status: plano.status,
+      })
+    }
+    if (!passo.reabrirAte || Date.parse(passo.reabrirAte) <= Date.now()) {
+      return erro(409, 'PLANO_REABERTURA_VENCIDA', MENSAGEM_DO_PLANO.PLANO_REABERTURA_VENCIDA, {
+        reabrirAte: passo.reabrirAte,
+      })
+    }
+    const antes = passo.status
+    passo.status = passo.agendamento ? 'AGENDADO' : 'PENDENTE'
+    passo.concluidoEm = null
+    passo.reabrirAte = null
+    passo.pesoKg = null
+    passo.decisao = null
+    passo.nota = null
+    datarOSeguinte(plano, passo)
+    registrar(plano, 'REABRIU', {
+      passoId: passo.id,
+      statusAntes: antes,
+      statusDepois: passo.status,
+    })
+    mudou(plano)
+    return ok(vista(plano))
+  })
+}
+
 export function registrarPlanos() {
   registrarDoEscopo('CLINICA', `${CLINICA}/planos-modelo`)
   registrarDoEscopo('PESSOAL', `${CLINICA}/meus-planos-modelo`)
+  registrarPlanosDoPaciente()
 }
