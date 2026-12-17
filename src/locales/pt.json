@@ -95,7 +95,7 @@
       "stepsAria": "Etapas do cadastro",
       "step1": {
         "title": "Identidade",
-        "description": "Informe nome e e-mail para criar sua conta de parceiro."
+        "description": "Informe nome e e-mail para criar sua conta profissional."
       },
       "step3": {
         "title": "Segurança da conta",
@@ -314,7 +314,7 @@
       "rotulo": "Você está em"
     },
     "brand": {
-      "badge": "Painel parceiro"
+      "badge": "Painel profissional"
     },
     "drawer": {
       "close": "Fechar menu",
@@ -338,7 +338,7 @@
     },
     "user": {
       "fallbackName": "Veterinário",
-      "role": "Conta parceiro",
+      "role": "Conta profissional",
       "perfil": "Perfil",
       "settings": "Configurações",
       "trocarEmpresa": "Trocar de empresa",
@@ -353,13 +353,13 @@
     },
     "cupom": {
       "cta": "Validar cupom",
-      "disabledTitle": "Disponível apenas para parceiros com operação liberada",
-      "disabledAria": "Validar cupom indisponível: conta sem acesso de parceiro",
+      "disabledTitle": "Disponível apenas para empresas com operação liberada",
+      "disabledAria": "Validar cupom indisponível: conta sem acesso profissional",
       "close": "Fechar",
       "eyebrow": "Balcão · resgate rápido",
       "title": "Validar cupom",
       "lede": "Digite o código que o responsável mostra no app e confirme o desconto na hora.",
-      "blockedBanner": "Este parceiro ainda não pode operar. A validação fica disponível após a aprovação.",
+      "blockedBanner": "Esta empresa ainda não pode operar. A validação fica disponível após a aprovação.",
       "codeLabel": "Código de resgate",
       "codePlaceholder": "ABCDEF2345",
       "hint": "Válido por cerca de 5 minutos · uso único · espaços e minúsculas são ajustados automaticamente",
@@ -383,7 +383,7 @@
       "errorEyebrow": "Não validado",
       "errors": {
         "noOp": {
-          "title": "Parceiro sem operação",
+          "title": "Empresa sem operação",
           "message": "Aguarde a aprovação do credenciamento para validar cupons."
         },
         "generic": {
@@ -404,11 +404,11 @@
         },
         "forbidden": {
           "title": "Sem acesso",
-          "message": "Sem acesso a este cupom. Verifique o cadastro e a aprovação do parceiro."
+          "message": "Sem acesso a este cupom. Verifique o cadastro e a aprovação da empresa."
         },
         "noBusiness": {
           "title": "Negócio não selecionado",
-          "message": "Selecione a empresa parceira e tente validar de novo."
+          "message": "Selecione a empresa e tente validar de novo."
         }
       }
     },
@@ -500,8 +500,8 @@
       "aria": "Abas: {labels}"
     },
     "noAccess": {
-      "title": "Portal do parceiro ainda não liberado",
-      "body": "Sua conta ainda não está vinculada a uma empresa parceira. Cadastre sua empresa em Configurações, na aba Empresa: o cadastro nasce em análise e a equipe PetJourney aprova.",
+      "title": "Portal profissional ainda não liberado",
+      "body": "Sua conta ainda não está vinculada a uma empresa. Cadastre sua empresa em Configurações, na aba Empresa: o cadastro nasce em análise e a equipe PetJourney aprova.",
       "hint": "Se você já enviou o cadastro, aguarde a análise ou verifique novamente em instantes. Também é possível aceitar um convite de equipe.",
       "ctaPrograms": "Cadastrar minha empresa",
       "retry": "Verificar novamente",
@@ -510,7 +510,7 @@
     },
     "accessRevoked": {
       "title": "Seu acesso ao portal foi encerrado",
-      "body": "Este cadastro de parceiro não está mais ativo, então as áreas do portal ficaram indisponíveis para esta conta.",
+      "body": "Este cadastro profissional não está mais ativo, então as áreas do portal ficaram indisponíveis para esta conta.",
       "hint": "Se você acha que houve um engano, fale com a gente. Também é possível cadastrar uma nova empresa em Configurações, na aba Empresa.",
       "ctaSupport": "Falar com o suporte",
       "ctaNewCompany": "Cadastrar nova empresa"
@@ -535,7 +535,7 @@
     },
     "suspended": {
       "title": "Cadastro suspenso",
-      "body": "O acesso ao portal do parceiro está bloqueado. Somente o suporte PetJourney pode reativar a operação.",
+      "body": "O acesso ao portal profissional está bloqueado. Somente o suporte PetJourney pode reativar a operação.",
       "channelsLede": "Fale com a gente por um destes canais:",
       "channels": {
         "whatsapp": "WhatsApp",
@@ -958,7 +958,7 @@
         "MODULO_PRAZO_VENCIDO_PARA_RELIGAR": "O prazo deste módulo terminou enquanto ele estava desligado. Para religá-lo, fale com a equipe PetJourney.",
         "MODULO_FORA_DA_CATEGORIA": "Este módulo não faz parte das categorias do seu cadastro. Peça ao suporte e a equipe PetJourney analisa.",
         "MODULO_GERENCIAR_APENAS_DONO": "Só o dono pode ligar ou desligar um módulo.",
-        "PARCEIRO_NAO_OPERACIONAL": "Seu cadastro de parceiro ainda não está aprovado para operar."
+        "PARCEIRO_NAO_OPERACIONAL": "Seu cadastro profissional ainda não está aprovado para operar."
       }
     },
     "agenda": {
@@ -1072,7 +1072,7 @@
   "programas": {
     "subtitle": "Portal",
     "title": "Programas de participação",
-    "ledeNoAccess": "Cadastre sua empresa parceira para entrar na rede PetJourney. Use o botão Credenciamento acima para abrir o cadastro.",
+    "ledeNoAccess": "Cadastre sua empresa para entrar na rede PetJourney. Use o botão Credenciamento acima para abrir o cadastro.",
     "lede": "Escolha os programas da rede PetJourney. Cada um é independente e passa por análise do time.",
     "available": {
       "title": "Programas disponíveis",
@@ -1212,7 +1212,7 @@
       "crmvDica": "O registro do veterinário autônomo. A equipe PetJourney confere na aprovação."
     },
     "wizard": {
-      "title": "Cadastre sua empresa parceira",
+      "title": "Cadastre sua empresa",
       "lede": "O cadastro nasce em análise e a equipe PetJourney avalia. Você recebe o resultado por e-mail.",
       "step1Title": "Cadastrar",
       "step1Desc": "Envie os dados básicos da empresa.",
@@ -1261,7 +1261,7 @@
     },
     "errors": {
       "generic": "Não foi possível enviar o cadastro.",
-      "jaExiste": "Sua conta já tem um cadastro de parceiro em análise ou aprovado.",
+      "jaExiste": "Sua conta já tem um cadastro profissional em análise ou aprovado.",
       "suspenso": "O cadastro está suspenso. Fale com o suporte para reativar.",
       "nomeEmUso": "Este nome já está registrado por outra empresa.",
       "cnpjEmUso": "Este CNPJ já está registrado por outra empresa."
@@ -1402,7 +1402,7 @@
       "bloqueado": "Disponível após a aprovação do cadastro.",
       "title": "Novo acesso temporário",
       "lede": "Digite o código de 6 dígitos que o responsável gerou no app. O acesso passa a aparecer na sua lista.",
-      "eyebrow": "Portal do parceiro",
+      "eyebrow": "Portal profissional",
       "codigoLabel": "Código de acesso",
       "digitoAria": "Dígito {n} de 6",
       "hint": "O código é gerado pelo responsável no app PetJourney.",
@@ -1411,7 +1411,7 @@
       "codigoInvalidoFormato": "O código tem 6 dígitos numéricos.",
       "naoEncontrado": "Código inválido ou expirado. Confira com o responsável.",
       "outraEmpresa": "Este acesso já está vinculado a outra empresa.",
-      "naoOperacional": "Seu cadastro de parceiro ainda não está aprovado para operar.",
+      "naoOperacional": "Seu cadastro profissional ainda não está aprovado para operar.",
       "throttle": "Muitas tentativas. Aguarde um minuto e tente de novo.",
       "erroGenerico": "Não foi possível vincular o código.",
       "ledeEmAnalise": "Digite o código de 6 dígitos que o responsável gerou no app. Como o seu cadastro está em análise, o código fica guardado e o acesso aparece na sua lista quando o cadastro for aprovado.",
@@ -2408,22 +2408,22 @@
   },
   "parceiro": {
     "store": {
-      "errorNeedsSelection": "Selecione qual empresa parceira você deseja operar. Informe o identificador do parceiro.",
-      "errorNoAccess": "Sua conta não possui acesso ao portal do parceiro.",
-      "errorAccessRevoked": "Seu acesso ao portal do parceiro foi encerrado.",
-      "errorGeneric": "Não foi possível carregar o contexto do parceiro."
+      "errorNeedsSelection": "Selecione qual empresa você deseja operar. Informe o identificador da empresa.",
+      "errorNoAccess": "Sua conta não possui acesso ao portal profissional.",
+      "errorAccessRevoked": "Seu acesso ao portal profissional foi encerrado.",
+      "errorGeneric": "Não foi possível carregar os dados da empresa."
     },
     "selecionar": {
       "subtitle": "Multi-empresa",
-      "title": "Selecionar parceiro",
-      "body": "Sua conta participa de mais de uma empresa parceira. Escolha qual você quer operar agora.",
+      "title": "Escolher a empresa",
+      "body": "Sua conta participa de mais de uma empresa. Escolha qual você quer operar agora.",
       "bodyUma": "Esta é a empresa que a sua conta opera. Se você entrar na equipe de outra, ela aparece aqui para escolher.",
       "roleDono": "Seu negócio",
       "roleOperador": "Equipe",
       "current": "Em uso",
       "errorLoad": "Não foi possível carregar suas empresas.",
       "emptyTitle": "Nenhuma empresa vinculada",
-      "emptyBody": "Sua conta ainda não participa de nenhuma empresa parceira.",
+      "emptyBody": "Sua conta ainda não participa de nenhuma empresa.",
       "newTitle": "Cadastrar outra empresa",
       "newBody": "Você pode cadastrar seu negócio e acompanhar a análise por aqui.",
       "newCta": "Cadastrar empresa",
@@ -2437,12 +2437,12 @@
     "convite": {
       "title": "Convite para a equipe",
       "link": {
-        "corpo": "Você recebeu um convite para a equipe de uma empresa parceira do PetJourney. Aceitando, você passa a usar o portal dela.",
+        "corpo": "Você recebeu um convite para a equipe de uma empresa na PetJourney. Aceitando, você passa a usar o portal profissional dela.",
         "aceitar": "Aceitar convite",
         "recusar": "Recusar",
         "semSessao": "Entre na sua conta para aceitar. Se ainda não tem conta, crie uma: o convite continua esperando por você.",
         "semPrevia": "Não deu para ver agora de que empresa é o convite. Você ainda pode aceitar ou recusar.",
-        "empresaSemNome": "Empresa parceira do PetJourney",
+        "empresaSemNome": "Empresa na PetJourney",
         "semSessaoCadastro": "Crie a sua conta para aceitar o convite. Assim que terminar, você volta para ele."
       },
       "recusado": {
@@ -2506,7 +2506,7 @@
     },
     "equipe": {
       "titulo": "Equipe",
-      "resumo": "Quem opera a parceria com você e o que cada pessoa pode fazer.",
+      "resumo": "Quem trabalha com você na empresa e o que cada pessoa pode fazer.",
       "convidar": "Convidar pessoa",
       "pessoas": "Pessoas",
       "voce": "Você",
@@ -2518,7 +2518,7 @@
       },
       "papelDica": {
         "DONO": "Faz tudo: convida e remove pessoas, cuida da carteira, da chave PIX e dos saques.",
-        "OPERADOR": "Acompanha a parceria e opera o dia a dia. Não mexe na equipe nem na carteira."
+        "OPERADOR": "Opera o dia a dia da empresa. Não mexe na equipe nem na carteira."
       },
       "maisAcoes": "Ações para {nome}",
       "tornarDono": "Tornar dono",
@@ -2554,7 +2554,7 @@
         },
         "operador": {
           "titulo": "Tornar {nome} operador?",
-          "mensagem": "{nome} continua acompanhando a parceria, mas deixa de mexer na equipe e na carteira.",
+          "mensagem": "{nome} continua no dia a dia da empresa, mas deixa de mexer na equipe e na carteira.",
           "botao": "Tornar operador"
         },
         "cancelarConvite": {
@@ -2786,11 +2786,11 @@
       },
       "apenasDono": {
         "titulo": "Só quem é dono da conta vê esta lista",
-        "corpo": "A lista mostra o nome de clientes, por isso só quem é dono da conta do parceiro pode ver."
+        "corpo": "A lista mostra o nome de clientes, por isso só quem é dono da empresa pode ver."
       },
       "naoOperacional": {
         "titulo": "Lista indisponível no momento",
-        "corpo": "Seu cadastro de parceiro não está ativo agora. Assim que ele voltar a ficar ativo, a lista aparece aqui."
+        "corpo": "Seu cadastro profissional não está ativo agora. Assim que ele voltar a ficar ativo, a lista aparece aqui."
       },
       "indisponivel": {
         "titulo": "Lista ainda não disponível",
@@ -3317,7 +3317,7 @@
       },
       "empresa": {
         "label": "Empresa",
-        "description": "Credenciamento e dados da empresa parceira."
+        "description": "Credenciamento e dados da empresa."
       },
       "seguranca": {
         "label": "Segurança",

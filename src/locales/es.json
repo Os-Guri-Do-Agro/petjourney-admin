@@ -95,7 +95,7 @@
       "stepsAria": "Pasos del registro",
       "step1": {
         "title": "Identidad",
-        "description": "Indique su nombre y correo para crear su cuenta de socio."
+        "description": "Indique su nombre y correo para crear su cuenta profesional."
       },
       "step3": {
         "title": "Seguridad de la cuenta",
@@ -314,7 +314,7 @@
       "rotulo": "Usted está en"
     },
     "brand": {
-      "badge": "Portal de socios"
+      "badge": "Portal profesional"
     },
     "drawer": {
       "close": "Cerrar menú",
@@ -338,7 +338,7 @@
     },
     "user": {
       "fallbackName": "Veterinario",
-      "role": "Cuenta de socio",
+      "role": "Cuenta profesional",
       "perfil": "Perfil",
       "settings": "Configuración",
       "trocarEmpresa": "Cambiar de empresa",
@@ -353,13 +353,13 @@
     },
     "cupom": {
       "cta": "Validar cupón",
-      "disabledTitle": "Disponible solo para socios con operación liberada",
-      "disabledAria": "Validar cupón no disponible: la cuenta no tiene acceso de socio",
+      "disabledTitle": "Disponible solo para empresas con operación liberada",
+      "disabledAria": "Validar cupón no disponible: la cuenta no tiene acceso profesional",
       "close": "Cerrar",
       "eyebrow": "Mostrador · rescate rápido",
       "title": "Validar cupón",
       "lede": "Ingrese el código de la app del tutor y confirme el descuento al instante.",
-      "blockedBanner": "Este socio aún no puede operar. La validación estará disponible después de la aprobación.",
+      "blockedBanner": "Esta empresa aún no puede operar. La validación estará disponible después de la aprobación.",
       "codeLabel": "Código de rescate",
       "codePlaceholder": "ABCDEF2345",
       "hint": "Válido por unos 5 minutos · uso único · los espacios y minúsculas se ajustan automáticamente",
@@ -383,7 +383,7 @@
       "errorEyebrow": "No validado",
       "errors": {
         "noOp": {
-          "title": "Socio sin operación",
+          "title": "Empresa sin operación",
           "message": "Espere la aprobación del acreditamiento para validar cupones."
         },
         "generic": {
@@ -404,11 +404,11 @@
         },
         "forbidden": {
           "title": "Sin acceso",
-          "message": "Sin acceso a este cupón. Verifique el registro y la aprobación del socio."
+          "message": "Sin acceso a este cupón. Verifique el registro y la aprobación de la empresa."
         },
         "noBusiness": {
           "title": "Negocio no seleccionado",
-          "message": "Seleccione la empresa socia e intente validar de nuevo."
+          "message": "Seleccione la empresa e intente validar de nuevo."
         }
       }
     },
@@ -500,8 +500,8 @@
       "aria": "Pestañas: {labels}"
     },
     "noAccess": {
-      "title": "Portal del socio aún no liberado",
-      "body": "Su cuenta aún no está vinculada a una empresa socia. Registre su empresa en Configuración, en la pestaña Empresa: el registro nace en análisis y el equipo PetJourney lo aprueba.",
+      "title": "Portal profesional aún no liberado",
+      "body": "Su cuenta aún no está vinculada a una empresa. Registre su empresa en Configuración, en la pestaña Empresa: el registro nace en análisis y el equipo PetJourney lo aprueba.",
       "hint": "Si ya envió el registro, espere el análisis o verifique de nuevo en unos instantes. También puede aceptar una invitación de equipo.",
       "ctaPrograms": "Registrar mi empresa",
       "retry": "Verificar de nuevo",
@@ -510,7 +510,7 @@
     },
     "accessRevoked": {
       "title": "Su acceso al portal ha finalizado",
-      "body": "Este registro de socio ya no está activo, por lo que las áreas del portal quedaron no disponibles para esta cuenta.",
+      "body": "Este registro profesional ya no está activo, por lo que las áreas del portal quedaron no disponibles para esta cuenta.",
       "hint": "Si cree que hubo un error, hable con nosotros. También puede registrar una nueva empresa en Configuración, en la pestaña Empresa.",
       "ctaSupport": "Hablar con soporte",
       "ctaNewCompany": "Registrar nueva empresa"
@@ -535,7 +535,7 @@
     },
     "suspended": {
       "title": "Registro suspendido",
-      "body": "El acceso al portal del socio está bloqueado. Solo el soporte PetJourney puede reactivar la operación.",
+      "body": "El acceso al portal profesional está bloqueado. Solo el soporte PetJourney puede reactivar la operación.",
       "channelsLede": "Contáctenos por uno de estos canales:",
       "channels": {
         "whatsapp": "WhatsApp",
@@ -958,7 +958,7 @@
         "MODULO_PRAZO_VENCIDO_PARA_RELIGAR": "El plazo de este módulo terminó mientras estaba desactivado. Para reactivarlo, comuníquese con el equipo PetJourney.",
         "MODULO_FORA_DA_CATEGORIA": "Este módulo no forma parte de las categorías de su registro. Solicítelo al soporte y el equipo PetJourney lo analiza.",
         "MODULO_GERENCIAR_APENAS_DONO": "Solo el dueño puede activar o desactivar un módulo.",
-        "PARCEIRO_NAO_OPERACIONAL": "Su registro de socio aún no está aprobado para operar."
+        "PARCEIRO_NAO_OPERACIONAL": "Su registro profesional aún no está aprobado para operar."
       }
     },
     "agenda": {
@@ -1072,7 +1072,7 @@
   "programas": {
     "subtitle": "Portal",
     "title": "Programas de participación",
-    "ledeNoAccess": "Registre su empresa socia para entrar a la red PetJourney. Use el botón Acreditamiento de arriba para abrir el registro.",
+    "ledeNoAccess": "Registre su empresa para entrar a la red PetJourney. Use el botón Acreditamiento de arriba para abrir el registro.",
     "lede": "Elija los programas de la red PetJourney. Cada uno es independiente y pasa por análisis del equipo.",
     "available": {
       "title": "Programas disponibles",
@@ -1212,7 +1212,7 @@
       "crmvDica": "El registro del veterinario independiente. El equipo de PetJourney lo revisa en la aprobación."
     },
     "wizard": {
-      "title": "Registre su empresa socia",
+      "title": "Registre su empresa",
       "lede": "El registro nace en análisis y el equipo PetJourney lo evalúa. Usted recibe el resultado por correo.",
       "step1Title": "Registrar",
       "step1Desc": "Envíe los datos básicos de la empresa.",
@@ -1261,7 +1261,7 @@
     },
     "errors": {
       "generic": "No fue posible enviar el registro.",
-      "jaExiste": "Su cuenta ya tiene un registro de socio en análisis o aprobado.",
+      "jaExiste": "Su cuenta ya tiene un registro profesional en análisis o aprobado.",
       "suspenso": "El registro está suspendido. Hable con soporte para reactivarlo.",
       "nomeEmUso": "Este nombre ya está registrado por otra empresa.",
       "cnpjEmUso": "Este CNPJ ya está registrado por otra empresa."
@@ -1402,7 +1402,7 @@
       "bloqueado": "Disponible después de la aprobación del registro.",
       "title": "Nuevo acceso temporal",
       "lede": "Ingrese el código de 6 dígitos que el tutor generó en la app. El acceso pasa a aparecer en su lista.",
-      "eyebrow": "Portal del socio",
+      "eyebrow": "Portal profesional",
       "codigoLabel": "Código de acceso",
       "digitoAria": "Dígito {n} de 6",
       "hint": "El código lo genera el tutor en la app PetJourney.",
@@ -1411,7 +1411,7 @@
       "codigoInvalidoFormato": "El código tiene 6 dígitos numéricos.",
       "naoEncontrado": "Código inválido o vencido. Verifique con el tutor.",
       "outraEmpresa": "Este acceso ya está vinculado a otra empresa.",
-      "naoOperacional": "Su registro de socio aún no está aprobado para operar.",
+      "naoOperacional": "Su registro profesional aún no está aprobado para operar.",
       "throttle": "Demasiados intentos. Espere un minuto e intente de nuevo.",
       "erroGenerico": "No fue posible vincular el código.",
       "ledeEmAnalise": "Ingrese el código de 6 dígitos que el tutor generó en la app. Como su registro está en análisis, el código queda guardado y el acceso aparece en su lista cuando se apruebe el registro.",
@@ -2408,22 +2408,22 @@
   },
   "parceiro": {
     "store": {
-      "errorNeedsSelection": "Seleccione qué empresa socia desea operar. Indique el identificador del socio.",
-      "errorNoAccess": "Su cuenta no tiene acceso al portal del socio.",
-      "errorAccessRevoked": "Su acceso al portal del socio ha finalizado.",
-      "errorGeneric": "No fue posible cargar el contexto del socio."
+      "errorNeedsSelection": "Seleccione qué empresa desea operar. Indique el identificador de la empresa.",
+      "errorNoAccess": "Su cuenta no tiene acceso al portal profesional.",
+      "errorAccessRevoked": "Su acceso al portal profesional ha finalizado.",
+      "errorGeneric": "No fue posible cargar los datos de la empresa."
     },
     "selecionar": {
       "subtitle": "Multiempresa",
-      "title": "Seleccionar socio",
-      "body": "Su cuenta participa en más de una empresa socia. Elija cuál desea operar ahora.",
+      "title": "Elegir la empresa",
+      "body": "Su cuenta participa en más de una empresa. Elija cuál desea operar ahora.",
       "bodyUma": "Esta es la empresa que opera su cuenta. Si entra en el equipo de otra, aparece aquí para elegir.",
       "roleDono": "Su negocio",
       "roleOperador": "Equipo",
       "current": "En uso",
       "errorLoad": "No fue posible cargar sus empresas.",
       "emptyTitle": "Ninguna empresa vinculada",
-      "emptyBody": "Su cuenta todavía no participa en ninguna empresa socia.",
+      "emptyBody": "Su cuenta todavía no participa en ninguna empresa.",
       "newTitle": "Registrar otra empresa",
       "newBody": "Puede registrar su negocio y seguir el análisis por aquí.",
       "newCta": "Registrar empresa",
@@ -2437,12 +2437,12 @@
     "convite": {
       "title": "Invitación al equipo",
       "link": {
-        "corpo": "Usted recibió una invitación al equipo de una empresa socia de PetJourney. Al aceptar, podrá usar su portal.",
+        "corpo": "Usted recibió una invitación al equipo de una empresa en PetJourney. Al aceptar, podrá usar su portal profesional.",
         "aceitar": "Aceptar invitación",
         "recusar": "Rechazar",
         "semSessao": "Inicie sesión para aceptar. Si aún no tiene cuenta, cree una: la invitación lo seguirá esperando.",
         "semPrevia": "No pudimos ver ahora de qué empresa es la invitación. Aún puede aceptarla o rechazarla.",
-        "empresaSemNome": "Empresa socia de PetJourney",
+        "empresaSemNome": "Empresa en PetJourney",
         "semSessaoCadastro": "Cree su cuenta para aceptar la invitación. Al terminar, vuelve directo a ella."
       },
       "recusado": {
@@ -2506,7 +2506,7 @@
     },
     "equipe": {
       "titulo": "Equipo",
-      "resumo": "Quién opera la alianza con usted y qué puede hacer cada persona.",
+      "resumo": "Quién trabaja con usted en la empresa y qué puede hacer cada persona.",
       "convidar": "Invitar a alguien",
       "pessoas": "Personas",
       "voce": "Usted",
@@ -2518,7 +2518,7 @@
       },
       "papelDica": {
         "DONO": "Hace todo: invita y quita personas, administra la billetera, la clave PIX y los retiros.",
-        "OPERADOR": "Acompaña la alianza y opera el día a día. No cambia el equipo ni la billetera."
+        "OPERADOR": "Opera el día a día de la empresa. No cambia el equipo ni la billetera."
       },
       "maisAcoes": "Acciones para {nome}",
       "tornarDono": "Hacer dueño",
@@ -2554,7 +2554,7 @@
         },
         "operador": {
           "titulo": "¿Hacer operador a {nome}?",
-          "mensagem": "{nome} sigue acompañando la alianza, pero deja de cambiar el equipo y la billetera.",
+          "mensagem": "{nome} sigue en el día a día de la empresa, pero deja de cambiar el equipo y la billetera.",
           "botao": "Hacer operador"
         },
         "cancelarConvite": {
@@ -2786,11 +2786,11 @@
       },
       "apenasDono": {
         "titulo": "Solo el dueño de la cuenta ve esta lista",
-        "corpo": "La lista muestra nombres de clientes, por eso solo el dueño de la cuenta del socio puede verla."
+        "corpo": "La lista muestra nombres de clientes, por eso solo el dueño de la empresa puede verla."
       },
       "naoOperacional": {
         "titulo": "Lista no disponible por ahora",
-        "corpo": "Su registro de socio no está activo en este momento. Cuando vuelva a estar activo, la lista aparecerá aquí."
+        "corpo": "Su registro profesional no está activo en este momento. Cuando vuelva a estar activo, la lista aparecerá aquí."
       },
       "indisponivel": {
         "titulo": "Lista aún no disponible",
@@ -3313,7 +3313,7 @@
     "tabs": {
       "empresa": {
         "label": "Empresa",
-        "description": "Acreditación y datos de la empresa socia."
+        "description": "Acreditación y datos de la empresa."
       },
       "perfil": {
         "label": "Perfil",

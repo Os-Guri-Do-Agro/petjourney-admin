@@ -95,7 +95,7 @@
       "stepsAria": "Koraci registracije",
       "step1": {
         "title": "Identitet",
-        "description": "Unesite ime i imejl da biste napravili partnerski nalog."
+        "description": "Unesite ime i imejl da biste napravili profesionalni nalog."
       },
       "step3": {
         "title": "Bezbednost naloga",
@@ -314,7 +314,7 @@
       "rotulo": "Nalazite se ovde"
     },
     "brand": {
-      "badge": "Partnerski portal"
+      "badge": "Profesionalni portal"
     },
     "drawer": {
       "close": "Zatvorite navigaciju",
@@ -338,7 +338,7 @@
     },
     "user": {
       "fallbackName": "Veterinar",
-      "role": "Partnerski nalog",
+      "role": "Profesionalni nalog",
       "perfil": "Profil",
       "settings": "Podešavanja",
       "trocarEmpresa": "Promenite firmu",
@@ -353,13 +353,13 @@
     },
     "cupom": {
       "cta": "Potvrdite kupon",
-      "disabledTitle": "Dostupno samo partnerima kojima je rad omogućen",
-      "disabledAria": "Potvrda kupona nije dostupna: nalog nema partnerski pristup",
+      "disabledTitle": "Dostupno samo firmama kojima je rad omogućen",
+      "disabledAria": "Potvrda kupona nije dostupna: nalog nema profesionalni pristup",
       "close": "Zatvorite",
       "eyebrow": "Pult · brzo iskorišćenje",
       "title": "Potvrda kupona",
       "lede": "Unesite kod iz aplikacije staratelja i odmah potvrdite popust.",
-      "blockedBanner": "Ovaj partner još nije odobren za rad. Potvrda kupona postaje dostupna posle odobrenja.",
+      "blockedBanner": "Ova firma još nije odobrena za rad. Potvrda kupona postaje dostupna posle odobrenja.",
       "codeLabel": "Kod kupona",
       "codePlaceholder": "ABCDEF2345",
       "hint": "Važi oko 5 minuta · jednokratna upotreba · razmaci i mala slova se automatski ispravljaju",
@@ -383,7 +383,7 @@
       "errorEyebrow": "Nije potvrđeno",
       "errors": {
         "noOp": {
-          "title": "Partner nije odobren za rad",
+          "title": "Firma nije odobrena za rad",
           "message": "Sačekajte odobrenje akreditacije da biste potvrđivali kupone."
         },
         "generic": {
@@ -404,11 +404,11 @@
         },
         "forbidden": {
           "title": "Nema pristupa",
-          "message": "Nema pristupa ovom kuponu. Proverite registraciju i odobrenje partnera."
+          "message": "Nema pristupa ovom kuponu. Proverite registraciju i odobrenje firme."
         },
         "noBusiness": {
           "title": "Firma nije izabrana",
-          "message": "Izaberite partnersku firmu i ponovo pokušajte da potvrdite kod."
+          "message": "Izaberite firmu i ponovo pokušajte da potvrdite kod."
         }
       }
     },
@@ -500,8 +500,8 @@
       "aria": "Kartice: {labels}"
     },
     "noAccess": {
-      "title": "Partnerski portal još nije omogućen",
-      "body": "Vaš nalog još nije povezan sa partnerskom firmom. Registrujte firmu na kartici „Firma“ u odeljku „Podešavanja“: registracija prvo ide na proveru, a zatim je tim PetJourney odobrava.",
+      "title": "Profesionalni portal još nije omogućen",
+      "body": "Vaš nalog još nije povezan ni sa jednom firmom. Registrujte firmu na kartici „Firma“ u odeljku „Podešavanja“: registracija prvo ide na proveru, a zatim je tim PetJourney odobrava.",
       "hint": "Ako ste već poslali registraciju, sačekajte proveru ili proverite ponovo za nekoliko trenutaka. Možete i da prihvatite poziv u tim.",
       "ctaPrograms": "Registrujte firmu",
       "retry": "Proverite ponovo",
@@ -510,7 +510,7 @@
     },
     "accessRevoked": {
       "title": "Vaš pristup portalu je okončan",
-      "body": "Ova partnerska registracija više nije aktivna, pa delovi portala nisu dostupni za ovaj nalog.",
+      "body": "Ova profesionalna registracija više nije aktivna, pa delovi portala nisu dostupni za ovaj nalog.",
       "hint": "Ako mislite da je došlo do greške, obratite nam se. Možete i da registrujete novu firmu na kartici „Firma“ u odeljku „Podešavanja“.",
       "ctaSupport": "Obratite se podršci",
       "ctaNewCompany": "Registrujte novu firmu"
@@ -535,7 +535,7 @@
     },
     "suspended": {
       "title": "Registracija je suspendovana",
-      "body": "Pristup partnerskom portalu je blokiran. Samo podrška PetJourney može ponovo da omogući rad.",
+      "body": "Pristup profesionalnom portalu je blokiran. Samo podrška PetJourney može ponovo da omogući rad.",
       "channelsLede": "Obratite nam se preko jednog od ovih kanala:",
       "channels": {
         "whatsapp": "WhatsApp",
@@ -958,7 +958,7 @@
         "MODULO_PRAZO_VENCIDO_PARA_RELIGAR": "Rok ovog modula je istekao dok je bio isključen. Da biste ga ponovo uključili, obratite se timu PetJourney.",
         "MODULO_FORA_DA_CATEGORIA": "Ovaj modul nije deo kategorija vaše registracije. Zatražite ga od podrške i tim PetJourney će ga razmotriti.",
         "MODULO_GERENCIAR_APENAS_DONO": "Samo vlasnik može da uključi ili isključi modul.",
-        "PARCEIRO_NAO_OPERACIONAL": "Vaša partnerska prijava još nije odobrena za rad."
+        "PARCEIRO_NAO_OPERACIONAL": "Vaša profesionalna prijava još nije odobrena za rad."
       }
     },
     "agenda": {
@@ -1072,7 +1072,7 @@
   "programas": {
     "subtitle": "Portal",
     "title": "Programi učešća",
-    "ledeNoAccess": "Registrujte svoju partnersku firmu da biste se pridružili mreži PetJourney. Registraciju otvarate dugmetom „Akreditacija“ iznad.",
+    "ledeNoAccess": "Registrujte svoju firmu da biste se pridružili mreži PetJourney. Registraciju otvarate dugmetom „Akreditacija“ iznad.",
     "lede": "Izaberite programe mreže PetJourney. Svaki program je nezavisan i prolazi proveru tima.",
     "available": {
       "title": "Dostupni programi",
@@ -1212,7 +1212,7 @@
       "crmvDica": "Registracija samostalnog veterinara. Tim PetJourney je proverava pri odobravanju."
     },
     "wizard": {
-      "title": "Registrujte svoju partnersku firmu",
+      "title": "Registrujte svoju firmu",
       "lede": "Registracija najpre ide na proveru, a zatim je procenjuje tim PetJourney. Rezultat ćete dobiti imejlom.",
       "step1Title": "Registracija",
       "step1Desc": "Pošaljite osnovne podatke o firmi.",
@@ -1261,7 +1261,7 @@
     },
     "errors": {
       "generic": "Slanje registracije nije uspelo.",
-      "jaExiste": "Vaš nalog već ima partnersku registraciju koja je na proveri ili odobrena.",
+      "jaExiste": "Vaš nalog već ima profesionalnu registraciju koja je na proveri ili odobrena.",
       "suspenso": "Registracija je suspendovana. Kontaktirajte podršku da biste je ponovo aktivirali.",
       "nomeEmUso": "Ovaj naziv je već registrovala druga firma.",
       "cnpjEmUso": "Ovaj CNPJ je već registrovala druga firma."
@@ -1402,7 +1402,7 @@
       "bloqueado": "Dostupno nakon odobrenja registracije.",
       "title": "Novi privremeni pristup",
       "lede": "Unesite šestocifreni kod koji je staratelj generisao u aplikaciji. Pristup će se pojaviti na Vašoj listi.",
-      "eyebrow": "Partnerski portal",
+      "eyebrow": "Profesionalni portal",
       "codigoLabel": "Pristupni kod",
       "digitoAria": "Cifra {n} od 6",
       "hint": "Kod generiše staratelj u aplikaciji PetJourney.",
@@ -1411,7 +1411,7 @@
       "codigoInvalidoFormato": "Kod se sastoji od 6 cifara.",
       "naoEncontrado": "Kod je neispravan ili je istekao. Proverite ga sa starateljem.",
       "outraEmpresa": "Ovaj pristup je već povezan sa drugom firmom.",
-      "naoOperacional": "Vaša partnerska registracija još nije odobrena za rad.",
+      "naoOperacional": "Vaša profesionalna registracija još nije odobrena za rad.",
       "throttle": "Previše pokušaja. Sačekajte minut i pokušajte ponovo.",
       "erroGenerico": "Povezivanje koda nije uspelo.",
       "ledeEmAnalise": "Unesite šestocifreni kod koji je staratelj generisao u aplikaciji. Vaša registracija je još na proveri, pa se kod čuva, a pristup će se pojaviti na Vašoj listi kada registracija bude odobrena.",
@@ -2408,22 +2408,22 @@
   },
   "parceiro": {
     "store": {
-      "errorNeedsSelection": "Izaberite partnersku firmu kojom želite da upravljate. Unesite identifikator partnera.",
-      "errorNoAccess": "Vaš nalog nema pristup partnerskom portalu.",
-      "errorAccessRevoked": "Vaš pristup partnerskom portalu je ukinut.",
-      "errorGeneric": "Učitavanje podataka o partneru nije uspelo."
+      "errorNeedsSelection": "Izaberite firmu kojom želite da upravljate. Unesite identifikator firme.",
+      "errorNoAccess": "Vaš nalog nema pristup profesionalnom portalu.",
+      "errorAccessRevoked": "Vaš pristup profesionalnom portalu je ukinut.",
+      "errorGeneric": "Učitavanje podataka o firmi nije uspelo."
     },
     "selecionar": {
       "subtitle": "Više firmi",
-      "title": "Izaberite partnera",
-      "body": "Vaš nalog pripada većem broju partnerskih firmi. Izaberite kojom sada želite da upravljate.",
+      "title": "Izaberite firmu",
+      "body": "Vaš nalog pripada većem broju firmi. Izaberite kojom sada želite da upravljate.",
       "bodyUma": "Ovo je firma kojom vaš nalog upravlja. Ako se pridružite timu druge firme, ona se pojavljuje ovde za izbor.",
       "roleDono": "Vaša firma",
       "roleOperador": "Tim",
       "current": "U upotrebi",
       "errorLoad": "Učitavanje Vaših firmi nije uspelo.",
       "emptyTitle": "Nema povezanih firmi",
-      "emptyBody": "Vaš nalog još ne pripada nijednoj partnerskoj firmi.",
+      "emptyBody": "Vaš nalog još ne pripada nijednoj firmi.",
       "newTitle": "Registrujte drugu firmu",
       "newBody": "Možete da registrujete svoju firmu i ovde pratite proveru.",
       "newCta": "Registrujte firmu",
@@ -2437,12 +2437,12 @@
     "convite": {
       "title": "Poziv u tim",
       "link": {
-        "corpo": "Dobili ste poziv u tim partnerske firme PetJourney. Kada prihvatite, možete da koristite njen portal.",
+        "corpo": "Dobili ste poziv u tim firme na platformi PetJourney. Kada prihvatite, možete da koristite njen profesionalni portal.",
         "aceitar": "Prihvatite poziv",
         "recusar": "Odbijte",
         "semSessao": "Prijavite se da biste prihvatili. Ako još nemate nalog, napravite ga: poziv vas čeka.",
         "semPrevia": "Trenutno ne možemo da prikažemo od koje firme je poziv. I dalje možete da ga prihvatite ili odbijete.",
-        "empresaSemNome": "Partnerska firma PetJourney-ja",
+        "empresaSemNome": "Firma na platformi PetJourney",
         "semSessaoCadastro": "Napravite nalog da biste prihvatili poziv. Kada završite, vraćate se na njega."
       },
       "recusado": {
@@ -2506,7 +2506,7 @@
     },
     "equipe": {
       "titulo": "Tim",
-      "resumo": "Ko sa vama vodi partnerstvo i šta svaka osoba može da radi.",
+      "resumo": "Ko radi sa vama u firmi i šta svaka osoba može da radi.",
       "convidar": "Pozovite osobu",
       "pessoas": "Osobe",
       "voce": "Vi",
@@ -2518,7 +2518,7 @@
       },
       "papelDica": {
         "DONO": "Radi sve: poziva i uklanja osobe, upravlja novčanikom, PIX ključem i isplatama.",
-        "OPERADOR": "Prati partnerstvo i obavlja svakodnevni rad. Ne menja tim ni novčanik."
+        "OPERADOR": "Obavlja svakodnevni rad firme. Ne menja tim ni novčanik."
       },
       "maisAcoes": "Radnje za: {nome}",
       "tornarDono": "Postavite za vlasnika",
@@ -2554,7 +2554,7 @@
         },
         "operador": {
           "titulo": "Postaviti osobu {nome} za operatera?",
-          "mensagem": "Osoba {nome} i dalje prati partnerstvo, ali više ne menja tim ni novčanik.",
+          "mensagem": "Osoba {nome} i dalje obavlja svakodnevni rad firme, ali više ne menja tim ni novčanik.",
           "botao": "Postavite za operatera"
         },
         "cancelarConvite": {
@@ -2786,11 +2786,11 @@
       },
       "apenasDono": {
         "titulo": "Samo vlasnik naloga vidi ovu listu",
-        "corpo": "Lista prikazuje imena klijenata, zato je može videti samo vlasnik partnerskog naloga."
+        "corpo": "Lista prikazuje imena klijenata, zato je može videti samo vlasnik firme."
       },
       "naoOperacional": {
         "titulo": "Lista trenutno nije dostupna",
-        "corpo": "Vaša partnerska registracija trenutno nije aktivna. Kada ponovo postane aktivna, lista će se pojaviti ovde."
+        "corpo": "Vaša profesionalna registracija trenutno nije aktivna. Kada ponovo postane aktivna, lista će se pojaviti ovde."
       },
       "indisponivel": {
         "titulo": "Lista još nije dostupna",
@@ -3317,7 +3317,7 @@
       },
       "empresa": {
         "label": "Firma",
-        "description": "Akreditacija i podaci partnerske firme."
+        "description": "Akreditacija i podaci firme."
       },
       "seguranca": {
         "label": "Bezbednost",

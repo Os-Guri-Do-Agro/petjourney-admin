@@ -392,7 +392,7 @@ describe('linha de cada módulo', () => {
     ])
 
     expect(linha(wrapper, 'Hotel').text()).toContain(
-      'Seu cadastro de parceiro ainda não está aprovado para operar.',
+      'Seu cadastro profissional ainda não está aprovado para operar.',
     )
   })
 

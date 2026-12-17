@@ -95,7 +95,7 @@
       "stepsAria": "Registration steps",
       "step1": {
         "title": "Identity",
-        "description": "Enter your name and email to create your partner account."
+        "description": "Enter your name and email to create your professional account."
       },
       "step3": {
         "title": "Account security",
@@ -314,7 +314,7 @@
       "rotulo": "You are here"
     },
     "brand": {
-      "badge": "Partner portal"
+      "badge": "Professional portal"
     },
     "drawer": {
       "close": "Close menu",
@@ -338,7 +338,7 @@
     },
     "user": {
       "fallbackName": "Veterinarian",
-      "role": "Partner account",
+      "role": "Professional account",
       "perfil": "Profile",
       "settings": "Settings",
       "trocarEmpresa": "Switch company",
@@ -353,13 +353,13 @@
     },
     "cupom": {
       "cta": "Validate coupon",
-      "disabledTitle": "Available only for partners with operations enabled",
-      "disabledAria": "Validate coupon unavailable: account has no partner access",
+      "disabledTitle": "Available only for companies with operations enabled",
+      "disabledAria": "Validate coupon unavailable: account has no professional access",
       "close": "Close",
       "eyebrow": "Counter · quick redemption",
       "title": "Validate coupon",
       "lede": "Enter the code from the pet parent app and confirm the discount right away.",
-      "blockedBanner": "This partner cannot operate yet. Validation becomes available after approval.",
+      "blockedBanner": "This company cannot operate yet. Validation becomes available after approval.",
       "codeLabel": "Redemption code",
       "codePlaceholder": "ABCDEF2345",
       "hint": "Valid for about 5 minutes · single use · spaces and lowercase are adjusted automatically",
@@ -383,7 +383,7 @@
       "errorEyebrow": "Not validated",
       "errors": {
         "noOp": {
-          "title": "Partner not operable",
+          "title": "Company not operable",
           "message": "Wait for credentialing approval before validating coupons."
         },
         "generic": {
@@ -404,11 +404,11 @@
         },
         "forbidden": {
           "title": "No access",
-          "message": "No access to this coupon. Check registration and partner approval."
+          "message": "No access to this coupon. Check the company's registration and approval."
         },
         "noBusiness": {
           "title": "Business not selected",
-          "message": "Select the partner company and try validating again."
+          "message": "Select the company and try validating again."
         }
       }
     },
@@ -500,8 +500,8 @@
       "aria": "Tabs: {labels}"
     },
     "noAccess": {
-      "title": "Partner portal not enabled yet",
-      "body": "Your account is not yet linked to a partner company. Register your company in Settings, under the Company tab: the registration starts under review and the PetJourney team approves it.",
+      "title": "Professional portal not enabled yet",
+      "body": "Your account is not yet linked to a company. Register your company in Settings, under the Company tab: the registration starts under review and the PetJourney team approves it.",
       "hint": "If you already submitted the registration, wait for review or check again shortly. You can also accept a team invite.",
       "ctaPrograms": "Register my company",
       "retry": "Check again",
@@ -510,7 +510,7 @@
     },
     "accessRevoked": {
       "title": "Your portal access has ended",
-      "body": "This partner registration is no longer active, so the portal areas are unavailable for this account.",
+      "body": "This professional registration is no longer active, so the portal areas are unavailable for this account.",
       "hint": "If you think this is a mistake, talk to us. You can also register a new company in Settings, under the Company tab.",
       "ctaSupport": "Talk to support",
       "ctaNewCompany": "Register a new company"
@@ -535,7 +535,7 @@
     },
     "suspended": {
       "title": "Registration suspended",
-      "body": "Access to the partner portal is blocked. Only PetJourney support can reactivate operations.",
+      "body": "Access to the professional portal is blocked. Only PetJourney support can reactivate operations.",
       "channelsLede": "Reach us through one of these channels:",
       "channels": {
         "whatsapp": "WhatsApp",
@@ -958,7 +958,7 @@
         "MODULO_PRAZO_VENCIDO_PARA_RELIGAR": "This module's period ended while it was turned off. To turn it back on, contact the PetJourney team.",
         "MODULO_FORA_DA_CATEGORIA": "This module is not part of your business categories. Ask support and the PetJourney team will review it.",
         "MODULO_GERENCIAR_APENAS_DONO": "Only an owner can turn a module on or off.",
-        "PARCEIRO_NAO_OPERACIONAL": "Your partner registration is not yet approved to operate."
+        "PARCEIRO_NAO_OPERACIONAL": "Your professional registration is not yet approved to operate."
       }
     },
     "agenda": {
@@ -1072,7 +1072,7 @@
   "programas": {
     "subtitle": "Portal",
     "title": "Participation programs",
-    "ledeNoAccess": "Register your partner company to join the PetJourney network. Use the Credentialing button above to open the registration.",
+    "ledeNoAccess": "Register your company to join the PetJourney network. Use the Credentialing button above to open the registration.",
     "lede": "Choose programs from the PetJourney network. Each one is independent and goes through team review.",
     "available": {
       "title": "Available programs",
@@ -1212,7 +1212,7 @@
       "crmvDica": "The independent veterinarian's registration. The PetJourney team checks it on approval."
     },
     "wizard": {
-      "title": "Register your partner company",
+      "title": "Register your company",
       "lede": "The registration starts under review and the PetJourney team evaluates it. You get the result by email.",
       "step1Title": "Register",
       "step1Desc": "Send the company's basic details.",
@@ -1261,7 +1261,7 @@
     },
     "errors": {
       "generic": "Could not submit the registration.",
-      "jaExiste": "Your account already has a partner registration under review or approved.",
+      "jaExiste": "Your account already has a professional registration under review or approved.",
       "suspenso": "The registration is suspended. Contact support to reactivate it.",
       "nomeEmUso": "This name is already registered by another company.",
       "cnpjEmUso": "This CNPJ is already registered by another company."
@@ -1402,7 +1402,7 @@
       "bloqueado": "Available after registration approval.",
       "title": "New temporary access",
       "lede": "Enter the 6-digit code the pet parent generated in the app. The access will show up in your list.",
-      "eyebrow": "Partner portal",
+      "eyebrow": "Professional portal",
       "codigoLabel": "Access code",
       "digitoAria": "Digit {n} of 6",
       "hint": "The code is generated by the pet parent in the PetJourney app.",
@@ -1411,7 +1411,7 @@
       "codigoInvalidoFormato": "The code has 6 numeric digits.",
       "naoEncontrado": "Invalid or expired code. Check with the pet parent.",
       "outraEmpresa": "This access is already linked to another company.",
-      "naoOperacional": "Your partner registration is not yet approved to operate.",
+      "naoOperacional": "Your professional registration is not yet approved to operate.",
       "throttle": "Too many attempts. Wait a minute and try again.",
       "erroGenerico": "Could not link the code.",
       "ledeEmAnalise": "Enter the 6-digit code the pet parent generated in the app. Your registration is still under review, so the code is saved and the access shows up in your list once the registration is approved.",
@@ -2408,22 +2408,22 @@
   },
   "parceiro": {
     "store": {
-      "errorNeedsSelection": "Select which partner company you want to operate. Enter the partner identifier.",
-      "errorNoAccess": "Your account does not have access to the partner portal.",
-      "errorAccessRevoked": "Your access to the partner portal has ended.",
-      "errorGeneric": "Could not load partner context."
+      "errorNeedsSelection": "Select which company you want to operate. Enter the company identifier.",
+      "errorNoAccess": "Your account does not have access to the professional portal.",
+      "errorAccessRevoked": "Your access to the professional portal has ended.",
+      "errorGeneric": "Could not load the company details."
     },
     "selecionar": {
       "subtitle": "Multi-company",
-      "title": "Select partner",
-      "body": "Your account belongs to more than one partner company. Choose which one you want to operate now.",
+      "title": "Choose the company",
+      "body": "Your account belongs to more than one company. Choose which one you want to operate now.",
       "bodyUma": "This is the company your account operates. If you join another company’s team, it shows up here to choose.",
       "roleDono": "Your business",
       "roleOperador": "Team",
       "current": "In use",
       "errorLoad": "We could not load your companies.",
       "emptyTitle": "No linked company",
-      "emptyBody": "Your account is not part of any partner company yet.",
+      "emptyBody": "Your account is not part of any company yet.",
       "newTitle": "Register another company",
       "newBody": "You can register your business and follow the review here.",
       "newCta": "Register company",
@@ -2437,12 +2437,12 @@
     "convite": {
       "title": "Team invite",
       "link": {
-        "corpo": "You have been invited to the team of a PetJourney partner company. Once you accept, you can use its portal.",
+        "corpo": "You have been invited to the team of a company on PetJourney. Once you accept, you can use its professional portal.",
         "aceitar": "Accept invite",
         "recusar": "Decline",
         "semSessao": "Sign in to accept. If you do not have an account yet, create one: the invite will wait for you.",
         "semPrevia": "We couldn't load which company sent this invite right now. You can still accept or decline it.",
-        "empresaSemNome": "PetJourney partner company",
+        "empresaSemNome": "Company on PetJourney",
         "semSessaoCadastro": "Create your account to accept the invite. When you finish, you go straight back to it."
       },
       "recusado": {
@@ -2506,7 +2506,7 @@
     },
     "equipe": {
       "titulo": "Team",
-      "resumo": "Who runs the partnership with you and what each person can do.",
+      "resumo": "Who works with you at the company and what each person can do.",
       "convidar": "Invite someone",
       "pessoas": "People",
       "voce": "You",
@@ -2518,7 +2518,7 @@
       },
       "papelDica": {
         "DONO": "Does everything: invites and removes people, manages the wallet, the PIX key and withdrawals.",
-        "OPERADOR": "Follows the partnership and handles day-to-day work. Does not change the team or the wallet."
+        "OPERADOR": "Handles the company's day-to-day work. Does not change the team or the wallet."
       },
       "maisAcoes": "Actions for {nome}",
       "tornarDono": "Make owner",
@@ -2554,7 +2554,7 @@
         },
         "operador": {
           "titulo": "Make {nome} an operator?",
-          "mensagem": "{nome} keeps following the partnership, but can no longer change the team or the wallet.",
+          "mensagem": "{nome} keeps handling the company's day-to-day work, but can no longer change the team or the wallet.",
           "botao": "Make operator"
         },
         "cancelarConvite": {
@@ -2786,11 +2786,11 @@
       },
       "apenasDono": {
         "titulo": "Only the account owner can see this list",
-        "corpo": "This list shows client names, so only the owner of the partner account can see it."
+        "corpo": "This list shows client names, so only the company owner can see it."
       },
       "naoOperacional": {
         "titulo": "List unavailable right now",
-        "corpo": "Your partner registration is not active at the moment. Once it is active again, the list shows up here."
+        "corpo": "Your professional registration is not active at the moment. Once it is active again, the list shows up here."
       },
       "indisponivel": {
         "titulo": "List not available yet",
@@ -3313,7 +3313,7 @@
     "tabs": {
       "empresa": {
         "label": "Company",
-        "description": "Accreditation and partner company details."
+        "description": "Accreditation and company details."
       },
       "perfil": {
         "label": "Profile",
