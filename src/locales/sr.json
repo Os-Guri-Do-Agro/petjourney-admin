@@ -10693,7 +10693,8 @@
       "telefoneIncompleto": "Nepotpun broj telefona: unesite pozivni broj i broj.",
       "esperando": "Spajanje upisa. Traje nekoliko sekundi.",
       "taxa": "Spojili ste mnogo upisa za kratko vreme. Pokušajte ponovo za {tempo}.",
-      "demorou": "Spajanje je trajalo predugo i ništa se nije promenilo. Pokušajte ponovo za {tempo}."
+      "demorou": "Spajanje je trajalo predugo i ništa se nije promenilo. Pokušajte ponovo za {tempo}.",
+      "lendoOutro": "Učitavanje upisa drugog vlasnika…"
     },
     "exclusao": {
       "titulo": "Brisanje na zahtev nosioca podataka",

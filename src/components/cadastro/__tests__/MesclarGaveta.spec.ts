@@ -275,4 +275,28 @@ describe('juntar responsável já escolhido (a emergência, PJ-0S45CJ)', () => {
     expect(wrapper.find('.ms__comparacao').text()).toContain('12345678909')
     expect(servico.listarClientes).not.toHaveBeenCalled()
   })
+
+  it('enquanto o cadastro do outro chega, diz que está lendo em vez da prévia sem o nome', async () => {
+    let entregar: (valor: never) => void = () => {}
+    servico.obterCliente.mockReturnValue(new Promise((fim) => (entregar = fim)))
+    const wrapper = mount(MesclarGaveta, {
+      props: { tipo: 'cliente', paciente: PACIENTE, visible: false, outroClienteId: 'cli7' },
+      global: {
+        plugins: [i18n, PrimeVue],
+        stubs: { CadastroGaveta: { template: '<div><slot /><slot name="pe" /></div>' } },
+      },
+    })
+    montados.push(wrapper)
+    await wrapper.setProps({ visible: true })
+    await flushPromises()
+
+    expect(wrapper.find('.ms__previa').exists()).toBe(false)
+    expect(wrapper.text()).toContain('Lendo o cadastro do outro responsável')
+
+    entregar(cliente('cli7', 'Rita Souza') as never)
+    await flushPromises()
+
+    expect(wrapper.find('.ms__previa').text()).toContain('Rita Souza')
+    expect(wrapper.text()).not.toContain('Lendo o cadastro do outro responsável')
+  })
 })

@@ -10693,7 +10693,8 @@
       "telefoneIncompleto": "Incomplete phone number: enter the area code and the number.",
       "esperando": "Merging the records. This takes a few seconds.",
       "taxa": "You merged many records in a short time. Try again in {tempo}.",
-      "demorou": "Merging took too long and nothing changed. Try again in {tempo}."
+      "demorou": "Merging took too long and nothing changed. Try again in {tempo}.",
+      "lendoOutro": "Loading the other guardian's record…"
     },
     "exclusao": {
       "titulo": "Delete at the data subject's request",

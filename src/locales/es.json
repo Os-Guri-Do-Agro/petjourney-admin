@@ -10693,7 +10693,8 @@
       "telefoneIncompleto": "Teléfono incompleto: escribe el código de área y el número.",
       "esperando": "Uniendo los registros. Tarda unos segundos.",
       "taxa": "Uniste muchos registros en poco tiempo. Intenta de nuevo en {tempo}.",
-      "demorou": "La unión tardó demasiado y nada cambió. Intenta de nuevo en {tempo}."
+      "demorou": "La unión tardó demasiado y nada cambió. Intenta de nuevo en {tempo}.",
+      "lendoOutro": "Cargando el registro del otro responsable…"
     },
     "exclusao": {
       "titulo": "Eliminar a pedido del titular",

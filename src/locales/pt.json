@@ -10693,7 +10693,8 @@
       "telefoneIncompleto": "Telefone incompleto: digite o DDD e o número.",
       "esperando": "Juntando os cadastros. Leva alguns segundos.",
       "taxa": "Você juntou muitos cadastros em pouco tempo. Tente de novo em {tempo}.",
-      "demorou": "Juntar demorou demais e nada mudou. Tente de novo em {tempo}."
+      "demorou": "Juntar demorou demais e nada mudou. Tente de novo em {tempo}.",
+      "lendoOutro": "Lendo o cadastro do outro responsável…"
     },
     "exclusao": {
       "titulo": "Excluir a pedido do titular",

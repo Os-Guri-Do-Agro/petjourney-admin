@@ -453,7 +453,19 @@ async function mesclar() {
       {{ t('cadastro.mesclar.nenhum') }}
     </p>
 
-    <template v-if="escolhido">
+    <!-- O responsável que veio escolhido (a emergência) chega sem o nome: até o cadastro dele
+         chegar, a prévia diria "de  vão para" com o nome em branco. -->
+    <p
+      v-if="escolhido && !escolhido.nome"
+      class="eg__dica ms__esperando"
+      role="status"
+      aria-live="polite"
+    >
+      <i class="ph ph-spinner-gap ms__girando" aria-hidden="true" />
+      <span>{{ t('cadastro.mesclar.lendoOutro') }}</span>
+    </p>
+
+    <template v-else-if="escolhido">
       <div class="ms__previa" role="status">
         <i class="ph ph-arrow-right" aria-hidden="true" />
         <span>
