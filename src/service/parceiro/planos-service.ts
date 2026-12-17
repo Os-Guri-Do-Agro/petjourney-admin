@@ -423,6 +423,28 @@ export function cancelarPlano(id: string, corpo: CancelamentoDoPlano, params?: P
   return acaoDoPlano(id, 'cancelar', corpo, params)
 }
 
+/**
+ * Libera ao responsável (PJ-BHCK89; `resumo.liberar`, com o selo): só com o plano ativo ou pausado
+ * e o responsável ligado à clínica pelo app agora (409 `PLANO_SEM_VINCULO`). O app lê o
+ * `rotuloNoApp`, os próximos passos e os três últimos feitos; nunca o diagnóstico nem o modelo.
+ */
+export function liberarPlano(id: string, versao: number, params?: ParceiroQuery) {
+  return acaoDoPlano(id, 'liberar', { versao }, params)
+}
+
+/** Tira do app, em qualquer estado (409 `PLANO_NAO_LIBERADO` se não estava). */
+export function retirarPlano(id: string, versao: number, params?: ParceiroQuery) {
+  return acaoDoPlano(id, 'retirar', { versao }, params)
+}
+
+/**
+ * A liberação que o app vê: feita para o vínculo de agora. Depois de o pet mudar de dono ou de o
+ * paciente ser mesclado, a antiga não vale (`valeParaOVinculoAtual: false`): libere de novo.
+ */
+export function liberadoAgora(plano: Pick<PlanoDeAcompanhamento, 'liberado'>) {
+  return Boolean(plano.liberado?.valeParaOVinculoAtual)
+}
+
 /** A pesagem com o peso (o implausível pede `confirmarPesoImplausivel`), a reavaliação com a decisão. */
 export function concluirPasso(
   passoId: string,

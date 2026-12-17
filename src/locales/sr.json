@@ -5718,7 +5718,8 @@
           "liberarResumo": "Pošalji rezime",
           "ligarAoApp": "Poveži sa aplikacijom",
           "verAtendimento": "Pogledaj pregled",
-          "aplicarVacina": "Daj vakcinu"
+          "aplicarVacina": "Daj vakcinu",
+          "abrirPlano": "Otvori plan"
         },
         "motivo": {
           "REMOVIDO_PELO_RESPONSAVEL": "Odgovorna osoba je uklonila iz aplikacije",
@@ -5761,6 +5762,11 @@
             "titulo": "Sažeci koji nisu stigli u aplikaciju",
             "porque": "Pregledi završeni u poslednjih 30 dana čiji sažetak odgovorna osoba nije dobila.",
             "resumo": "{total} sažetak nije stigao u aplikaciju | {total} sažetka nisu stigla u aplikaciju | {total} sažetaka nije stiglo u aplikaciju"
+          },
+          "passosDePlano": {
+            "titulo": "Zakasneli koraci plana",
+            "porque": "Korak plana praćenja je prošao rok bez izvršenja.",
+            "resumo": "{total} zakasneli korak plana | {total} zakasnela koraka plana | {total} zakasnelih koraka plana"
           }
         },
         "haDias": "Pre {total} dan | Pre {total} dana | Pre {total} dana",
@@ -10431,7 +10437,8 @@
       "esperaAcimaDoAlvo": "{total} pacijent čeka duže od cilja | {total} pacijenta čekaju duže od cilja | {total} pacijenata čeka duže od cilja",
       "cadastrosDeEmergenciaParaCompletar": "{total} upis hitnog slučaja za dopunu | {total} upisa hitnih slučajeva za dopunu | {total} upisa hitnih slučajeva za dopunu",
       "examesAguardandoResultado": "{total} zahtev za analizu uzorkovan pre više od 7 dana bez rezultata | {total} zahteva za analizu uzorkovana pre više od 7 dana bez rezultata | {total} zahteva za analizu uzorkovano pre više od 7 dana bez rezultata",
-      "resultadosCriticosSemContato": "{total} kritičan rezultat bez kontakta sa vlasnikom | {total} kritična rezultata bez kontakta sa vlasnikom | {total} kritičnih rezultata bez kontakta sa vlasnikom"
+      "resultadosCriticosSemContato": "{total} kritičan rezultat bez kontakta sa vlasnikom | {total} kritična rezultata bez kontakta sa vlasnikom | {total} kritičnih rezultata bez kontakta sa vlasnikom",
+      "passosDePlanoVencidos": "{total} zakasneli korak plana | {total} zakasnela koraka plana | {total} zakasnelih koraka plana"
     }
   },
   "cadastro": {
@@ -22582,6 +22589,30 @@
       "datas": "sa {antes} na {depois}",
       "semData": "bez datuma",
       "mais": "Prikaži još"
+    },
+    "liberacao": {
+      "titulo": "U aplikaciji vlasnika",
+      "liberadoPor": "Podeljeno {data}, {nome}.",
+      "liberadoEm": "Podeljeno {data}.",
+      "le": "Vlasnik vidi:",
+      "retirar": "Ukloni iz aplikacije",
+      "deOutro": "Plan je bio podeljen prethodnom vlasniku: ljubimac je promenio vlasnika ili je karton spojen. Aplikacija sadašnjeg vlasnika ne vidi plan; razgovarajte sa vlasnikom i podelite ga ponovo.",
+      "liberarDeNovo": "Podeli ponovo",
+      "liberar": "Podeli sa vlasnikom",
+      "naoLiberado": "Vlasnik još ne vidi ovaj plan u aplikaciji.",
+      "rascunho": "Vlasnik vidi plan kada se aktivira i podeli.",
+      "encerradoSem": "Ovaj plan nije podeljen sa vlasnikom.",
+      "liberado": "Plan je podeljen sa vlasnikom.",
+      "retirado": "Plan je uklonjen iz aplikacije."
+    },
+    "liberar": {
+      "titulo": "Podeli sa vlasnikom",
+      "texto": "Vlasnik će videti ovaj plan u aplikaciji: naziv ispod, sledeće korake i poslednja tri urađena. Dijagnoza i naziv šablona nikad ne idu u aplikaciju.",
+      "vaiLer": "Vlasnik će pročitati:",
+      "editarNome": "Izmeni naziv",
+      "ligarAoApp": "Poveži sa aplikacijom u kartonu",
+      "voltar": "Otkaži",
+      "confirmar": "Podeli sa vlasnikom"
     }
   }
 }

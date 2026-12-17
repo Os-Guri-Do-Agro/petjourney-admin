@@ -136,11 +136,30 @@ describe('o plano do paciente pela API', () => {
     await cancelarPlano('pl1', {
       versao: 4,
       motivo: 'DECISAO_CLINICA',
-      nota: 'Tutor mudou de cidade.',
+      nota: 'O responsável mudou de cidade.',
     })
     expect(ultima(fetchMock)).toMatchObject({
       caminho: `${C}/planos/pl1/cancelar`,
-      corpo: { versao: 4, motivo: 'DECISAO_CLINICA', nota: 'Tutor mudou de cidade.' },
+      corpo: { versao: 4, motivo: 'DECISAO_CLINICA', nota: 'O responsável mudou de cidade.' },
+    })
+  })
+
+  it('libera ao responsável e retira do app com a versão (PJ-BHCK89)', async () => {
+    const { liberarPlano, retirarPlano } = await loadService()
+    const fetchMock = responder({ id: 'pl1' })
+
+    await liberarPlano('pl1', 5)
+    expect(ultima(fetchMock)).toMatchObject({
+      metodo: 'POST',
+      caminho: `${C}/planos/pl1/liberar`,
+      corpo: { versao: 5 },
+    })
+
+    await retirarPlano('pl1', 6)
+    expect(ultima(fetchMock)).toMatchObject({
+      metodo: 'POST',
+      caminho: `${C}/planos/pl1/retirar`,
+      corpo: { versao: 6 },
     })
   })
 
@@ -199,5 +218,14 @@ describe('as regras da tela do plano', () => {
     expect(podeReabrir({ status: 'PENDENTE', reabrirAte: '2026-12-24T05:50:10Z' }, agora)).toBe(
       false,
     )
+  })
+
+  it('o app vê a liberação feita para o vínculo de agora (PJ-BHCK89)', async () => {
+    const { liberadoAgora } = await loadService()
+    const liberado = { em: '2026-12-17T06:00:00Z', porProfissionalNome: 'Dra. Ana' }
+
+    expect(liberadoAgora({ liberado: null })).toBe(false)
+    expect(liberadoAgora({ liberado: { ...liberado, valeParaOVinculoAtual: true } })).toBe(true)
+    expect(liberadoAgora({ liberado: { ...liberado, valeParaOVinculoAtual: false } })).toBe(false)
   })
 })

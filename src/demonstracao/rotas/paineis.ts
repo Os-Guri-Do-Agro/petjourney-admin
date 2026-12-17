@@ -42,6 +42,7 @@ import { registrarFonteDaLinhaDoTempo } from '../dados/prontuario'
 import { ordemDaSala, triagemDoItemDaSala } from '../dados/triagem'
 import { aplicacoesDoPaciente } from '../dados/vacinas'
 import { acompanhamentosComPioraSemContato } from './acompanhamento'
+import { passosDePlanoVencidos } from './planos'
 import { fontes } from './fontes'
 
 /* ---------------------------------------------------------------------------------- blocos */
@@ -165,6 +166,7 @@ function atividades(): AtividadesDaClinica {
       retornosVencidos: pilha(fontes.retornosPendentes().filter((r) => (r.diasDeAtraso ?? 0) > 0)),
       pedidosAtrasados: pilha(fontes.pedidosAtrasados()),
       vacinasAtrasadas: pilha(fontes.vacinasAtrasadas()),
+      passosDePlano: pilha(passosDePlanoVencidos()),
       rascunhosSemFecho: pilha(rascunhos.filter((r) => !r.nuncaAberto)),
       iniciadosNuncaAbertos: pilha(rascunhos.filter((r) => r.nuncaAberto)),
       resumosNaoPublicados: pilha(fontes.resumosNaoPublicados()),
@@ -478,6 +480,15 @@ function pendencias(query: URLSearchParams): Pendencia[] {
       valor: fontes.vacinasAtrasadas().length,
       tom: 'ATENCAO',
       rota: '/clinica/vacinas',
+      destinosDoMenu: [],
+    },
+    {
+      /* Os passos de plano vencidos (PJ-BHCK89), com a rota da API (a lista dos planos, D47). */
+      chave: 'passosDePlanoVencidos',
+      modulo: 'CLINICA',
+      valor: passosDePlanoVencidos().length,
+      tom: 'ATENCAO',
+      rota: '/clinica/planos?situacao=ATRASADO',
       destinosDoMenu: [],
     },
     {

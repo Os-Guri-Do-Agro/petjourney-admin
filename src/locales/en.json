@@ -5718,7 +5718,8 @@
           "liberarResumo": "Release the summary",
           "ligarAoApp": "Link to the app",
           "verAtendimento": "See the visit",
-          "aplicarVacina": "Give vaccine"
+          "aplicarVacina": "Give vaccine",
+          "abrirPlano": "Open the plan"
         },
         "motivo": {
           "REMOVIDO_PELO_RESPONSAVEL": "The owner removed it from the app",
@@ -5761,6 +5762,11 @@
             "titulo": "Summaries that did not reach the app",
             "porque": "Visits finished in the last 30 days whose summary the owner did not get.",
             "resumo": "{total} summary that did not reach the app | {total} summaries that did not reach the app"
+          },
+          "passosDePlano": {
+            "titulo": "Overdue plan steps",
+            "porque": "A follow-up plan step went past its tolerance without being done.",
+            "resumo": "{total} overdue plan step | {total} overdue plan steps"
           }
         },
         "haDias": "{total} day ago | {total} days ago",
@@ -10431,7 +10437,8 @@
       "esperaAcimaDoAlvo": "{total} patient waiting beyond the target | {total} patients waiting beyond the target",
       "cadastrosDeEmergenciaParaCompletar": "{total} emergency record to complete | {total} emergency records to complete",
       "examesAguardandoResultado": "{total} test order collected more than 7 days ago without a result | {total} test orders collected more than 7 days ago without a result",
-      "resultadosCriticosSemContato": "{total} critical result without contact with the owner | {total} critical results without contact with the owner"
+      "resultadosCriticosSemContato": "{total} critical result without contact with the owner | {total} critical results without contact with the owner",
+      "passosDePlanoVencidos": "{total} overdue plan step | {total} overdue plan steps"
     }
   },
   "cadastro": {
@@ -22582,6 +22589,30 @@
       "datas": "from {antes} to {depois}",
       "semData": "no date",
       "mais": "Show more"
+    },
+    "liberacao": {
+      "titulo": "In the owner’s app",
+      "liberadoPor": "Shared on {data} by {nome}.",
+      "liberadoEm": "Shared on {data}.",
+      "le": "The owner sees:",
+      "retirar": "Remove from the app",
+      "deOutro": "It was shared with the previous owner: the pet changed owners or the record was merged. The current owner’s app doesn’t show the plan; talk to the owner and share it again.",
+      "liberarDeNovo": "Share again",
+      "liberar": "Share with the owner",
+      "naoLiberado": "The owner can’t see this plan in the app yet.",
+      "rascunho": "The owner sees the plan once it’s activated and shared.",
+      "encerradoSem": "This plan wasn’t shared with the owner.",
+      "liberado": "Plan shared with the owner.",
+      "retirado": "Plan removed from the app."
+    },
+    "liberar": {
+      "titulo": "Share with the owner",
+      "texto": "The owner will see this plan in the app: the name below, the next steps and the last three done. The diagnosis and the template name never go to the app.",
+      "vaiLer": "The owner will read:",
+      "editarNome": "Edit the name",
+      "ligarAoApp": "Link to the app in the record",
+      "voltar": "Cancel",
+      "confirmar": "Share with the owner"
     }
   }
 }

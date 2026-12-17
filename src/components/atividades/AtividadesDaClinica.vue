@@ -40,6 +40,7 @@ const ORDEM = [
   'faltasSemJustificativa',
   'retornosVencidos',
   'vacinasAtrasadas',
+  'passosDePlano',
   'iniciadosNuncaAbertos',
   'rascunhosSemFecho',
   'resumosNaoPublicados',
@@ -52,6 +53,7 @@ const ICONE: Record<ChaveDaPilha, string> = {
   faltasSemJustificativa: 'ph ph-phone-x',
   retornosVencidos: 'ph ph-clock-counter-clockwise',
   vacinasAtrasadas: 'ph ph-syringe',
+  passosDePlano: 'ph ph-path',
   iniciadosNuncaAbertos: 'ph ph-door-open',
   rascunhosSemFecho: 'ph ph-note-pencil',
   resumosNaoPublicados: 'ph ph-paper-plane-tilt',
@@ -265,6 +267,20 @@ function linhaDe(chave: ChaveDaPilha, item: ItemDoPainel): Linha {
         pesa: (item.diasDeAtraso ?? 0) >= 30,
         acao: item.pacienteId ? t('clinico.atividades.api.acao.aplicarVacina') : verPaciente,
         icone: 'ph ph-syringe',
+      }
+    case 'passosDePlano':
+      /* O passo de plano que passou da tolerância (PJ-BHCK89): abre o plano, onde ele se fecha. */
+      return {
+        ...base,
+        to: item.planoId ? `/clinica/planos/${item.planoId}` : ficha(item),
+        meta: juntar([
+          item.kindDoPasso ? t(`planoCronico.kind.${item.kindDoPasso}`) : '',
+          profissionalDe(item),
+          t('clinico.atividades.api.venceu', { dia: dia(item.data) }),
+        ]),
+        quando: atraso(item.diasDeAtraso),
+        pesa: (item.diasDeAtraso ?? 0) >= 7,
+        acao: t('clinico.atividades.api.acao.abrirPlano'),
       }
     case 'iniciadosNuncaAbertos':
       return {

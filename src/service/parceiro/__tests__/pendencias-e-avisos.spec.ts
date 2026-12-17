@@ -87,6 +87,16 @@ describe('pendencias-service', () => {
     expect(rotaDoPortal('/hotel/boletins-velhos')).toBe('/hotel/boletins-velhos')
   })
 
+  it('os passos de plano vencidos levam às Atividades, sem lista de planos na API (D47)', async () => {
+    const { rotaDoPortal } = await loadServices()
+
+    expect(rotaDoPortal('/clinica/planos?situacao=ATRASADO')).toBe('/clinica/atividades')
+    expect(rotaDoPortal('/clinica/planos')).toBe('/clinica/atividades')
+    expect(rotaDoPortal('/clinica/planos/pl1')).toBe('/clinica/planos/pl1')
+    expect(rotaDoPortal('/clinica/planos-a-agendar')).toBe('/clinica/planos-a-agendar')
+    expect(rotaDoPortal('/clinica/planos-modelo')).toBe('/clinica/planos-modelo')
+  })
+
   it('a tela do contador é a rota sem a busca', async () => {
     const { telaDaRota } = await loadServices()
 

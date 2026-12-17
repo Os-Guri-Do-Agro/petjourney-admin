@@ -23,11 +23,19 @@ export type TomDaPendencia = PendenciaDto['tom']
 export function rotaDoPortal(rota: string) {
   return rota
     .replace(/^\/veterinario(?=[/?#]|$)/, '/clinica')
+    .replace(/^\/clinica\/planos(?:[?#].*)?$/, ROTA_DOS_PASSOS_VENCIDOS)
     .replace(
       /^\/hotel\/(prancheta|passagem|boletins)(?=[?#]|$)/,
       (_, tela: keyof typeof TELA_DO_HOTEL) => TELA_DO_HOTEL[tela],
     )
 }
+
+/**
+ * Os passos de plano vencidos (`passosDePlanoVencidos`, PJ-BHCK89) apontam para a lista dos planos da
+ * clínica (`/clinica/planos?situacao=ATRASADO`), que a API ainda não tem (lacuna D47). No portal, o
+ * número leva às Atividades, onde a pilha `passosDePlano` mostra cada passo vencido e abre o plano.
+ */
+const ROTA_DOS_PASSOS_VENCIDOS = '/clinica/atividades'
 
 /**
  * Os contadores da rotina do hotel (E7-05, guia e7 42 a 44) apontam para telas com nome da API. No

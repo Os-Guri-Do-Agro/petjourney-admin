@@ -45,6 +45,7 @@ import {
 import CancelarPlanoGaveta from './CancelarPlanoGaveta.vue'
 import ConcluirPassoGaveta from './ConcluirPassoGaveta.vue'
 import HistoricoDoPlano from './HistoricoDoPlano.vue'
+import LiberacaoDoPlano from './LiberacaoDoPlano.vue'
 import RetomarPlanoGaveta from './RetomarPlanoGaveta.vue'
 import { ICONE_DO_KIND, TOM_DA_SITUACAO, useRotulosDoPlano } from './useRotulosDoPlano'
 
@@ -61,6 +62,11 @@ const podeEscrever = computed(
     Boolean(store.modulo('CLINICA')?.podeEscrever) &&
     store.temPermissao('prontuario.escrever') &&
     !store.aguardaCrmv('prontuario.escrever'),
+)
+
+/** Liberar e retirar do app (PJ-BHCK89): `resumo.liberar`, o mesmo do resumo do atendimento. */
+const podeLiberar = computed(
+  () => Boolean(store.modulo('CLINICA')?.podeEscrever) && store.temPermissao('resumo.liberar'),
 )
 
 /* ------------------------------------------------------------------------------- a leitura */
@@ -608,6 +614,16 @@ function abrirOutroPlano() {
               </div>
             </dl>
           </section>
+
+          <!-- O que o responsável vê no app (PJ-BHCK89): liberar, retirar, liberar de novo. -->
+          <LiberacaoDoPlano
+            :plano="plano"
+            :pode-liberar="podeLiberar"
+            @feito="aplicar"
+            @atualizado="(novo) => (plano = novo)"
+            @conflito="aoConflito"
+            @erro="(mensagem) => toast.add({ severity: 'error', summary: mensagem, life: 7000 })"
+          />
 
           <HistoricoDoPlano :plano="plano" />
         </div>

@@ -5718,7 +5718,8 @@
           "liberarResumo": "Liberar el resumen",
           "ligarAoApp": "Vincular a la app",
           "verAtendimento": "Ver la atención",
-          "aplicarVacina": "Aplicar vacuna"
+          "aplicarVacina": "Aplicar vacuna",
+          "abrirPlano": "Abrir el plan"
         },
         "motivo": {
           "REMOVIDO_PELO_RESPONSAVEL": "El responsable lo quitó de la app",
@@ -5761,6 +5762,11 @@
             "titulo": "Resúmenes que no llegaron a la app",
             "porque": "Atenciones finalizadas en los últimos 30 días cuyo resumen el responsable no recibió.",
             "resumo": "{total} resumen que no llegó a la app | {total} resúmenes que no llegaron a la app"
+          },
+          "passosDePlano": {
+            "titulo": "Pasos de plan vencidos",
+            "porque": "Un paso del plan de seguimiento pasó la tolerancia sin hacerse.",
+            "resumo": "{total} paso de plan vencido | {total} pasos de plan vencidos"
           }
         },
         "haDias": "Hace {total} día | Hace {total} días",
@@ -10431,7 +10437,8 @@
       "esperaAcimaDoAlvo": "{total} paciente esperando más allá de la meta | {total} pacientes esperando más allá de la meta",
       "cadastrosDeEmergenciaParaCompletar": "{total} registro de emergencia para completar | {total} registros de emergencia para completar",
       "examesAguardandoResultado": "{total} solicitud de examen recolectada hace más de 7 días sin resultado | {total} solicitudes de examen recolectadas hace más de 7 días sin resultado",
-      "resultadosCriticosSemContato": "{total} resultado crítico sin contacto con el responsable | {total} resultados críticos sin contacto con el responsable"
+      "resultadosCriticosSemContato": "{total} resultado crítico sin contacto con el responsable | {total} resultados críticos sin contacto con el responsable",
+      "passosDePlanoVencidos": "{total} paso de plan vencido | {total} pasos de plan vencidos"
     }
   },
   "cadastro": {
@@ -22582,6 +22589,30 @@
       "datas": "de {antes} a {depois}",
       "semData": "sin fecha",
       "mais": "Ver más"
+    },
+    "liberacao": {
+      "titulo": "En la app del responsable",
+      "liberadoPor": "Liberado el {data} por {nome}.",
+      "liberadoEm": "Liberado el {data}.",
+      "le": "El responsable lee:",
+      "retirar": "Retirar de la app",
+      "deOutro": "La liberación era para el responsable anterior: la mascota cambió de dueño o el registro se fusionó. La app de ahora no ve el plan; habla con el responsable y libéralo de nuevo.",
+      "liberarDeNovo": "Liberar de nuevo",
+      "liberar": "Liberar al responsable",
+      "naoLiberado": "El responsable todavía no ve este plan en la app.",
+      "rascunho": "El responsable ve el plan después de activarlo y liberarlo.",
+      "encerradoSem": "Este plan no se liberó al responsable.",
+      "liberado": "Plan liberado al responsable.",
+      "retirado": "Plan retirado de la app."
+    },
+    "liberar": {
+      "titulo": "Liberar al responsable",
+      "texto": "El responsable pasa a ver este plan en la app: el nombre de abajo, los próximos pasos y los tres últimos hechos. El diagnóstico y el nombre de la plantilla nunca van a la app.",
+      "vaiLer": "El responsable va a leer:",
+      "editarNome": "Editar el nombre",
+      "ligarAoApp": "Vincular a la app en la ficha",
+      "voltar": "Cancelar",
+      "confirmar": "Liberar al responsable"
     }
   }
 }

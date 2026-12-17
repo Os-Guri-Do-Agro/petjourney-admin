@@ -8,6 +8,7 @@
  */
 import type {
   AtualizarModeloDePlanoDto,
+  AtualizarPlanoDto,
   CancelarPlanoDto,
   ConcluirPassoDto,
   CriarModeloDePlanoDto,
@@ -34,9 +35,10 @@ import {
 } from '@/service/parceiro/planos-service'
 
 import { paciente } from '../base/cadastro'
+import { vinculoDe } from '../dados/cadastro'
 import { registroDoAtendimento } from '../dados/prontuario'
 import { exame } from '../dados/prontuario-catalogos'
-import { agoraIso, hoje, isoDe, somarDias } from '../relogio'
+import { agoraIso, diasEntre, hoje, isoDe, somarDias } from '../relogio'
 import { corpoDe, erro, normalizar, ok, paginar, rota, type Pedido } from '../roteador'
 
 const CLINICA = '/parceiro/portal/clinica'
@@ -401,6 +403,9 @@ const MENSAGEM_DO_PLANO = {
     'O peso está acima do esperado para a espécie. Confira o número e confirme se estiver certo.',
   PLANO_REABERTURA_VENCIDA:
     'Este passo foi concluído há mais de 7 dias e não pode mais ser reaberto. Acrescente um passo novo.',
+  PLANO_SEM_VINCULO:
+    'O responsável por este paciente ainda não está ligado à clínica pelo app. Convide o responsável e libere o plano depois.',
+  PLANO_NAO_LIBERADO: 'Este plano não está liberado para o responsável.',
 } as const
 
 /** O peso acima do qual a API pergunta "confirma?" (a demonstração usa só estes). */
@@ -429,14 +434,41 @@ function situacaoDe(passo: Passo, dia: string): Passo['situacao'] {
   return passo.fimDoPrazo && dia > passo.fimDoPrazo ? 'ATRASADO' : 'NO_PRAZO'
 }
 
-/** O plano como a API devolve: a situação de cada passo calculada com o dia de hoje. */
+/**
+ * O plano como a API devolve: a situação de cada passo calculada com o dia de hoje. A liberação
+ * (PJ-BHCK89) vale enquanto o responsável que a recebeu continua ligado pelo app; sem ela, ou sem o
+ * app, o responsável não recebe lembrete (`semCanalNoApp`).
+ */
 function vista(plano: Plano): Plano {
   const dia = hoje()
+  const comApp = Boolean(vinculoDe(plano.pacienteId))
+  const liberado = plano.liberado ? { ...plano.liberado, valeParaOVinculoAtual: comApp } : null
   return {
     ...plano,
     hoje: dia,
+    liberado,
+    semCanalNoApp: !liberado?.valeParaOVinculoAtual,
     passos: plano.passos.map((p) => ({ ...p, situacao: situacaoDe(p, dia) })),
   }
+}
+
+/** Os passos vencidos dos planos ativos, para a pilha das Atividades e o contador do painel. */
+export function passosDePlanoVencidos() {
+  const dia = hoje()
+  return PLANOS.filter((p) => p.status === 'ATIVO').flatMap((plano) =>
+    plano.passos
+      .filter((passo) => situacaoDe(passo, dia) === 'ATRASADO')
+      .map((passo) => ({
+        id: passo.id,
+        planoId: plano.id,
+        pacienteId: plano.pacienteId,
+        pacienteNome: paciente(plano.pacienteId)?.nome,
+        kindDoPasso: passo.kind,
+        data: passo.dataAlvo ?? undefined,
+        diasDeAtraso: passo.fimDoPrazo ? diasEntre(passo.fimDoPrazo, dia) : 0,
+        profissionalNome: plano.responsavelProfissionalNome ?? undefined,
+      })),
+  )
 }
 
 function comData(passo: Passo, dataAlvo: string | null) {
@@ -768,6 +800,63 @@ function registrarPlanosDoPaciente() {
       registrar(plano, 'RETOMOU', { statusAntes: 'PAUSADO', statusDepois: 'ATIVO' })
       mudou(plano)
     }
+    return ok(vista(plano))
+  })
+
+  rota('PATCH', `${CLINICA}/planos/:id`, (pedido) => {
+    const plano = acharPlano(pedido.params.id)
+    if (!plano) return semAcesso()
+    const corpo = corpoDe<AtualizarPlanoDto>(pedido)
+    const problema = conferir(plano, corpo.versao)
+    if (problema) return problema
+    if (corpo.rotulo !== undefined) {
+      const rotulo = corpo.rotulo?.trim() || null
+      plano.rotulo = rotulo
+      plano.rotuloNoApp = rotulo ?? 'Plano de acompanhamento'
+      registrar(plano, 'MUDOU_ROTULO')
+      mudou(plano)
+    }
+    return ok(vista(plano))
+  })
+
+  /* Liberar ao responsável e retirar do app (PJ-BHCK89). */
+  rota('POST', `${CLINICA}/planos/:id/liberar`, (pedido) => {
+    const plano = acharPlano(pedido.params.id)
+    if (!plano) return semAcesso()
+    if (plano.status === 'RASCUNHO') {
+      return erro(409, 'PLANO_EM_RASCUNHO', MENSAGEM_DO_PLANO.PLANO_EM_RASCUNHO)
+    }
+    const problema = conferir(plano, corpoDe<VersaoDoPlanoDto>(pedido).versao)
+    if (problema) return problema
+    if (!vinculoDe(plano.pacienteId)) {
+      return erro(409, 'PLANO_SEM_VINCULO', MENSAGEM_DO_PLANO.PLANO_SEM_VINCULO)
+    }
+    if (!plano.liberado) {
+      plano.liberado = {
+        em: agoraIso(),
+        porProfissionalNome: RESPONSAVEL.nome,
+        valeParaOVinculoAtual: true,
+      }
+      registrar(plano, 'LIBEROU')
+      mudou(plano)
+    }
+    return ok(vista(plano))
+  })
+
+  rota('POST', `${CLINICA}/planos/:id/retirar`, (pedido) => {
+    const plano = acharPlano(pedido.params.id)
+    if (!plano) return semAcesso()
+    if (corpoDe<VersaoDoPlanoDto>(pedido).versao !== plano.versao) {
+      return erro(409, 'PLANO_ALTERADO', MENSAGEM_DO_PLANO.PLANO_ALTERADO, {
+        versaoAtual: plano.versao,
+      })
+    }
+    if (!plano.liberado) {
+      return erro(409, 'PLANO_NAO_LIBERADO', MENSAGEM_DO_PLANO.PLANO_NAO_LIBERADO)
+    }
+    plano.liberado = null
+    registrar(plano, 'RETIROU')
+    mudou(plano)
     return ok(vista(plano))
   })
 
