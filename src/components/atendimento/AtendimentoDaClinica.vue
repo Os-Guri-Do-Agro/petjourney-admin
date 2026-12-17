@@ -133,7 +133,11 @@ const opcoesDeSecao = computed(() =>
       (valor === 'ANAMNESE' && faltaNa('QUEIXA')) ||
       (valor === 'DIAGNOSTICO' && faltaNa('DIAGNOSTICO')) ||
       (valor === 'CONDUTA' && faltaNa('CONDUTA')) ||
-      (valor === 'RECEITA' && (faltaNa('PRESCRICAO_SEM_RECEITA') || faltaNa('RECEITA_EM_RASCUNHO')))
+      (valor === 'RECEITA' &&
+        (faltaNa('PRESCRICAO_SEM_RECEITA') || faltaNa('RECEITA_EM_RASCUNHO'))) ||
+      /* Pergunta obrigatória de modelo vazia (PJ-22G29Q): a parte que tem o bloco. */
+      (faltaNa('MODELO_CAMPO_OBRIGATORIO') &&
+        modelos.faltamParaFinalizar.value.some((falta) => falta.secao === valor))
     return { valor, rotulo: t(`atendimento.secao.${valor}`), falta }
   }),
 )
@@ -352,6 +356,8 @@ const adendoDepoisDeFechar = ref(false)
 function finalizado(novo: Atendimento) {
   edicao.substituir(novo)
   faltam.value = []
+  /* Os blocos ficam só de leitura, com as respostas como o registro fechou. */
+  void modelos.carregar()
   invalidarPendenciasDoPortal()
   avisoDoConcluido.value = ''
   concluidoAberto.value = true
@@ -377,6 +383,8 @@ function anulado(novo: Atendimento) {
 
 function mostrarFaltas(lista: string[]) {
   faltam.value = lista
+  /* Os obrigatórios dos modelos: a leitura do servidor confirma quais faltam. */
+  if (lista.includes('MODELO_CAMPO_OBRIGATORIO')) void modelos.carregar()
 }
 
 /* -------------------------------------------------------------------- resumo e adendo */
@@ -842,7 +850,12 @@ const aguardaSelo = computed(
             :aplicacoes="modelos.porSecao.value.ANAMNESE"
             :somente-leitura="somenteLeitura"
             :removendo="modelos.removendo.value"
+            :valor-de="modelos.valorDe"
+            :recusas="modelos.recusas"
+            :faltando="modelos.faltando.value"
+            :destacar-faltas="faltaNa('MODELO_CAMPO_OBRIGATORIO')"
             @remover="removerModelo"
+            @responder="modelos.responder"
           />
         </AnamneseDoAtendimento>
       </template>
@@ -871,7 +884,12 @@ const aguardaSelo = computed(
           :aplicacoes="modelos.porSecao.value.EXAME_FISICO"
           :somente-leitura="somenteLeitura"
           :removendo="modelos.removendo.value"
+          :valor-de="modelos.valorDe"
+          :recusas="modelos.recusas"
+          :faltando="modelos.faltando.value"
+          :destacar-faltas="faltaNa('MODELO_CAMPO_OBRIGATORIO')"
           @remover="removerModelo"
+          @responder="modelos.responder"
         />
       </ExameDoAtendimento>
       <DiagnosticoDoAtendimento
@@ -1025,6 +1043,7 @@ const aguardaSelo = computed(
           :versao="edicao.versao.value"
           :dispositivo-id="edicao.dispositivoId"
           :esperar-gravar="edicao.esperarGravar"
+          :faltas-dos-modelos="modelos.faltamParaFinalizar.value"
           @finalizado="finalizado"
           @faltam="mostrarFaltas"
           @ir-para="irPara"

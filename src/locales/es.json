@@ -23627,7 +23627,32 @@
       "soTexto": "Esta plantilla no tiene preguntas: solo entró el texto.",
       "removido": "Bloque quitado: {nome}.",
       "textoFicou": "El texto que puso la plantilla sigue en el campo.",
-      "erroAoRemover": "No se pudo quitar el bloque."
+      "erroAoRemover": "No se pudo quitar el bloque.",
+      "faltam": "{n} pregunta obligatoria sin respuesta | {n} preguntas obligatorias sin respuesta"
+    },
+    "resposta": {
+      "sim": "Sí",
+      "nao": "No",
+      "semResposta": "Sin respuesta",
+      "escolha": "Elija",
+      "escolhaVarias": "Elija una o más",
+      "falta": "Responda para finalizar.",
+      "referencia": {
+        "ACIMA": "Por encima de la referencia",
+        "ABAIXO": "Por debajo de la referencia"
+      },
+      "naoSalva": "{motivo} La respuesta no se guardó.",
+      "recusa": {
+        "FORA_DOS_LIMITES": "Valor fuera de lo permitido: {faixa}.",
+        "CASAS_DEMAIS": "Use un número entero. | Use como máximo {n} decimal. | Use como máximo {n} decimales.",
+        "TEXTO_LONGO_DEMAIS": "Texto demasiado largo para esta pregunta.",
+        "DATA_INVALIDA": "Fecha fuera de lo que acepta la historia clínica (1900 a 2100).",
+        "OPCAO_INEXISTENTE": "Esta opción no existe en esta plantilla."
+      }
+    },
+    "falta": {
+      "geral": "Las preguntas obligatorias de las plantillas aplicadas.",
+      "quais": "La pregunta obligatoria de la plantilla: {perguntas}. | Las preguntas obligatorias de las plantillas: {perguntas}."
     }
   },
   "importacaoHistorico": {

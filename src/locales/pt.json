@@ -23627,7 +23627,32 @@
       "soTexto": "Este modelo não tem perguntas: só o texto entrou.",
       "removido": "Bloco removido: {nome}.",
       "textoFicou": "O texto que o modelo pôs continua no campo.",
-      "erroAoRemover": "Não foi possível remover o bloco."
+      "erroAoRemover": "Não foi possível remover o bloco.",
+      "faltam": "{n} pergunta obrigatória sem resposta | {n} perguntas obrigatórias sem resposta"
+    },
+    "resposta": {
+      "sim": "Sim",
+      "nao": "Não",
+      "semResposta": "Sem resposta",
+      "escolha": "Escolha",
+      "escolhaVarias": "Escolha uma ou mais",
+      "falta": "Responda para finalizar.",
+      "referencia": {
+        "ACIMA": "Acima da referência",
+        "ABAIXO": "Abaixo da referência"
+      },
+      "naoSalva": "{motivo} A resposta não foi salva.",
+      "recusa": {
+        "FORA_DOS_LIMITES": "Valor fora do permitido: {faixa}.",
+        "CASAS_DEMAIS": "Use número inteiro. | Use no máximo {n} casa decimal. | Use no máximo {n} casas decimais.",
+        "TEXTO_LONGO_DEMAIS": "Texto longo demais para esta pergunta.",
+        "DATA_INVALIDA": "Data fora do que o prontuário aceita (1900 a 2100).",
+        "OPCAO_INEXISTENTE": "Essa opção não existe neste modelo."
+      }
+    },
+    "falta": {
+      "geral": "As perguntas obrigatórias dos modelos aplicados.",
+      "quais": "A pergunta obrigatória do modelo: {perguntas}. | As perguntas obrigatórias dos modelos: {perguntas}."
     }
   },
   "importacaoHistorico": {

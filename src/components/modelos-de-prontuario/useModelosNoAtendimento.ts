@@ -1,6 +1,7 @@
 /**
- * Os modelos de prontuário dentro do atendimento (PJ-IK2J56; guia `modelos-de-prontuario.md`, 3.5):
- * os blocos aplicados em cada parte, aplicar e remover.
+ * Os modelos de prontuário dentro do atendimento (PJ-IK2J56 e PJ-22G29Q; guia
+ * `modelos-de-prontuario.md`, 3.5 e 3.6): os blocos aplicados em cada parte, aplicar, remover e
+ * responder.
  *
  * Aplicar e remover andam na mesma fila do autosave (`useEdicaoDoAtendimento`): antes, grava o que
  * está pendente (o texto do modelo entra depois do que já foi escrito, então o que foi escrito
@@ -8,17 +9,25 @@
  * `ATENDIMENTO_ALTERADO` (um ato em outra aba subiu a versão) tenta de novo uma vez com a versão
  * atual. O texto anexado volta para o rascunho da tela (`adotar`), para o autosave seguinte não
  * gravar o texto antigo por cima.
+ *
+ * As respostas vão no autosave de sempre, como complemento da seção (`dados.modelos.respostas`),
+ * só as que mudaram. A tela mostra o valor digitado na hora: o que o servidor recusa (fora dos
+ * limites, casas demais) fica no campo com o motivo e não volta a ir até mudar; o resto da seção
+ * grava. A faixa de referência e os obrigatórios vazios se calculam na tela, pela mesma regra do
+ * servidor, sem esperar a leitura.
  */
-import { computed, ref, type Ref } from 'vue'
+import { computed, getCurrentScope, onScopeDispose, reactive, ref, type Ref } from 'vue'
 
 import type { useEdicaoDoAtendimento } from '@/components/atendimento/useEdicaoDoAtendimento'
 import { ApiError } from '@/service/api'
 import type { ModeloDeProntuario } from '@/service/parceiro/modelos-de-prontuario-service'
+import type { SecaoDoAtendimento } from '@/service/parceiro/atendimentos-service'
 import {
   aplicarModelo,
   lerModelosDoAtendimento,
   removerModelo,
   type Aplicacao,
+  type CampoAplicado,
   type ModeloAplicado,
   type ModelosDoAtendimento,
   type SecaoComModelo,
@@ -46,9 +55,55 @@ export function respondido(valor: ValorDoCampo) {
 }
 
 /** O bloco tem alguma resposta: remover pede confirmação. */
-export function temResposta(aplicacao: ModeloAplicado) {
-  return aplicacao.campos.some((campo) => respondido(campo.valor))
+export function temResposta(
+  aplicacao: ModeloAplicado,
+  valorDe?: (campo: CampoAplicado) => ValorDoCampo,
+) {
+  return aplicacao.campos.some((campo) => respondido(valorDe ? valorDe(campo) : campo.valor))
 }
+
+/** O valor como o servidor guarda: texto vazio e lista vazia são "sem resposta". */
+export function normalizar(valor: ValorDoCampo | undefined): ValorDoCampo {
+  if (valor === undefined || valor === null) return null
+  if (typeof valor === 'string') return valor === '' ? null : valor
+  if (Array.isArray(valor)) return valor.length ? [...valor] : null
+  return valor
+}
+
+const assinar = (valor: ValorDoCampo | undefined) => JSON.stringify(normalizar(valor))
+
+export type Referencia = NonNullable<CampoAplicado['referencia']>
+
+/** O número em relação à faixa de referência, pela regra do servidor (só marca; os limites recusam). */
+export function referenciaDe(
+  campo: Pick<CampoAplicado, 'tipo' | 'referenciaMinima' | 'referenciaMaxima'>,
+  valor: ValorDoCampo,
+): Referencia | null {
+  if (campo.tipo !== 'NUMERO' || typeof valor !== 'number') return null
+  if (campo.referenciaMinima === null && campo.referenciaMaxima === null) return null
+  if (campo.referenciaMinima !== null && valor < campo.referenciaMinima) return 'ABAIXO'
+  if (campo.referenciaMaxima !== null && valor > campo.referenciaMaxima) return 'ACIMA'
+  return 'DENTRO'
+}
+
+/** A resposta que o servidor recusou (400 `ATENDIMENTO_INVALIDO`): o valor, o motivo e a frase. */
+export type Recusa = { valor: string; motivo: string; mensagem: string }
+
+/** As seções que gravam pelo autosave da edição; a evolução tem o dela. */
+const SECAO_DA_EDICAO: Partial<Record<SecaoComModelo, SecaoDoAtendimento>> = {
+  ANAMNESE: 'ANAMNESE',
+  EXAME_FISICO: 'EXAME_FISICO',
+}
+
+type RespostaMandada = { campoId: string; valor: ValorDoCampo }
+
+function respostasDe(mandado: Record<string, unknown>): RespostaMandada[] {
+  const modelos = mandado.modelos as { respostas?: RespostaMandada[] } | undefined
+  return Array.isArray(modelos?.respostas) ? modelos.respostas : []
+}
+
+/** Quantas respostas cabem num PATCH (o servidor aceita de 1 a 150). */
+const RESPOSTAS_POR_GRAVACAO = 150
 
 /** Os erros que dizem que esta aba não edita mais: a tela relê o atendimento. */
 const PERDEU_A_EDICAO = new Set([
@@ -83,6 +138,12 @@ export function useModelosNoAtendimento(
     try {
       const resposta = await lerModelosDoAtendimento(id.value, opcoes.parceiroQuery())
       if (meu !== pedido) return
+      /* Leitura de antes da última resposta aceita: os valores dela estão velhos. */
+      if (resposta.versao < versaoAceita) {
+        agendarLeitura()
+        return
+      }
+      sincronizar(resposta)
       lido.value = resposta
       erroDaLeitura.value = null
     } catch (err) {
@@ -142,6 +203,159 @@ export function useModelosNoAtendimento(
       void edicao.carregar()
     }
     return err
+  }
+
+  /* ------------------------------------------------------------------ as respostas */
+
+  /** O valor de cada campo na tela (o digitado, antes de o servidor aceitar). */
+  const respostas = reactive<Record<string, ValorDoCampo>>({})
+  /** O que o servidor tem de cada campo (a última leitura ou a última gravação aceita). */
+  const enviadas: Record<string, string> = {}
+  const secaoDoCampo: Record<string, SecaoComModelo> = {}
+  /** As respostas recusadas: ficam na tela com o motivo e não vão de novo até mudar. */
+  const recusas = reactive<Record<string, Recusa>>({})
+  /** A versão da última gravação de respostas aceita: leitura mais velha não vale. */
+  let versaoAceita = 0
+
+  /**
+   * A leitura nova entra na tela sem apagar o que ainda não foi gravado: o campo em dia fica com o
+   * valor do servidor; o que a pessoa mudou e não gravou fica como está.
+   */
+  function sincronizar(novo: ModelosDoAtendimento) {
+    const vistos = new Set<string>()
+    for (const aplicacao of novo.aplicacoes) {
+      for (const campo of aplicacao.campos) {
+        vistos.add(campo.id)
+        secaoDoCampo[campo.id] = aplicacao.secao
+        const emDia =
+          !(campo.id in respostas) || assinar(respostas[campo.id]) === enviadas[campo.id]
+        enviadas[campo.id] = assinar(campo.valor)
+        if (emDia) respostas[campo.id] = normalizar(campo.valor)
+      }
+    }
+    for (const campoId of Object.keys(respostas)) {
+      if (vistos.has(campoId)) continue
+      delete respostas[campoId]
+      delete enviadas[campoId]
+      delete secaoDoCampo[campoId]
+      delete recusas[campoId]
+    }
+  }
+
+  /** O valor do campo na tela (o da leitura, se a tela ainda não tem). */
+  function valorDe(campo: CampoAplicado): ValorDoCampo {
+    return campo.id in respostas ? (respostas[campo.id] ?? null) : normalizar(campo.valor)
+  }
+
+  function responder(campoId: string, valor: ValorDoCampo) {
+    const secao = secaoDoCampo[campoId]
+    if (!secao) return
+    respostas[campoId] = normalizar(valor)
+    const recusa = recusas[campoId]
+    if (recusa && recusa.valor !== assinar(valor)) delete recusas[campoId]
+    const daEdicao = SECAO_DA_EDICAO[secao]
+    if (daEdicao) edicao.pedirGravacao(daEdicao)
+  }
+
+  /** O que a seção tem por gravar: os campos mudados, menos os recusados que não mudaram. */
+  function pendentes(secao: SecaoComModelo | SecaoDoAtendimento): RespostaMandada[] {
+    return Object.keys(respostas)
+      .filter((campoId) => secaoDoCampo[campoId] === secao)
+      .filter((campoId) => {
+        const agora = assinar(respostas[campoId])
+        return agora !== enviadas[campoId] && recusas[campoId]?.valor !== agora
+      })
+      .map((campoId) => ({ campoId, valor: normalizar(respostas[campoId]) }))
+      .slice(0, RESPOSTAS_POR_GRAVACAO)
+  }
+
+  /** Os obrigatórios ainda vazios na tela, pela regra do servidor (texto só de espaços não conta). */
+  const faltando = computed(() => {
+    const vazios = new Set<string>()
+    for (const aplicacao of lido.value?.aplicacoes ?? []) {
+      for (const campo of aplicacao.campos) {
+        if (campo.obrigatorio && !respondido(valorDe(campo))) vazios.add(campo.id)
+      }
+    }
+    return vazios
+  })
+
+  /** Os obrigatórios vazios com a parte e o bloco, para a gaveta de finalizar apontar. */
+  const faltamParaFinalizar = computed(() =>
+    (lido.value?.aplicacoes ?? []).flatMap((aplicacao) =>
+      aplicacao.campos
+        .filter((campo) => faltando.value.has(campo.id))
+        .map((campo) => ({
+          campoId: campo.id,
+          rotulo: campo.rotulo,
+          secao: aplicacao.secao,
+          modeloNome: aplicacao.modeloNome,
+        })),
+    ),
+  )
+
+  let leitura: ReturnType<typeof setTimeout> | null = null
+
+  /** Relê os blocos um pouco depois de gravar (a referência e os obrigatórios do servidor). */
+  function agendarLeitura() {
+    if (leitura) clearTimeout(leitura)
+    leitura = setTimeout(() => {
+      leitura = null
+      void carregar()
+    }, 1200)
+  }
+
+  const tirarComplemento = edicao.complementar({
+    pendente(secao) {
+      const lista = pendentes(secao)
+      return lista.length ? { modelos: { respostas: lista } } : null
+    },
+    aceito(_secao, mandado, versao) {
+      const lista = respostasDe(mandado)
+      if (!lista.length) return
+      for (const resposta of lista) enviadas[resposta.campoId] = assinar(resposta.valor)
+      versaoAceita = Math.max(versaoAceita, versao)
+      agendarLeitura()
+    },
+    async recusado(_secao, erro, mandado) {
+      const lista = respostasDe(mandado)
+      if (!lista.length) return false
+      if (erro.codigo === 'ATENDIMENTO_INVALIDO') {
+        const indice = /^modelos\.respostas\.(\d+)\./.exec(String(erro.detalhes.campo ?? ''))
+        const recusada = indice ? lista[Number(indice[1])] : undefined
+        if (!recusada) return false
+        recusas[recusada.campoId] = {
+          valor: assinar(recusada.valor),
+          motivo: erro.reason ?? String(erro.detalhes.reason ?? ''),
+          mensagem: erro.message,
+        }
+        return true
+      }
+      /* Campo de bloco que saiu em outra aba: relê, e as respostas dele saem da fila. */
+      if (erro.codigo === 'OWNERSHIP_FORBIDDEN') {
+        await carregar()
+        return true
+      }
+      return false
+    },
+    alterado(secao, atual) {
+      /* O 409 traz só os ids dos blocos: outro conjunto, relê para remontar. */
+      const ids = (atual.modelos as { aplicacoes?: { id: string }[] } | undefined)?.aplicacoes
+      if (!Array.isArray(ids)) return
+      if (secao !== 'ANAMNESE' && secao !== 'EXAME_FISICO') return
+      const daTela = daSecao(secao).map((aplicacao) => aplicacao.id)
+      const doServidor = ids.map((item) => item.id)
+      if (daTela.length !== doServidor.length || doServidor.some((x) => !daTela.includes(x))) {
+        void carregar()
+      }
+    },
+  })
+
+  if (getCurrentScope()) {
+    onScopeDispose(() => {
+      tirarComplemento()
+      if (leitura) clearTimeout(leitura)
+    })
   }
 
   /* ---------------------------------------------------------------------- aplicar */
@@ -209,6 +423,7 @@ export function useModelosNoAtendimento(
             resposta.aplicacao,
           ],
         }
+        sincronizar(lido.value)
       }
       if (resposta.textoAnexadoEm && resposta.aplicacao.textoAnexado) {
         await adotarTexto(modelo.secao, antes, resposta.aplicacao.textoAnexado)
@@ -257,6 +472,7 @@ export function useModelosNoAtendimento(
             (falta) => falta.aplicacaoId !== aplicacao.id,
           ),
         }
+        sincronizar(lido.value)
       }
       void carregar()
       return resposta
@@ -276,6 +492,12 @@ export function useModelosNoAtendimento(
     daSecao,
     aplicar,
     remover,
+    respostas,
+    recusas,
+    faltando,
+    faltamParaFinalizar,
+    valorDe,
+    responder,
   }
 }
 

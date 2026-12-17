@@ -11,6 +11,8 @@
  * - O selo do CRMV (E1-08): sem ele, 403 `CRMV_NAO_CONFERIDO`; o aviso fica no botão, nunca o
  *   esconde.
  * - 422 `ATENDIMENTO_INCOMPLETO`: o que falta, com o atalho para a seção.
+ * - Pergunta obrigatória de modelo vazia (PJ-22G29Q, `MODELO_CAMPO_OBRIGATORIO`): a frase diz
+ *   quais perguntas e de que modelo, e o atalho leva à parte da primeira.
  * - **Com ficha cirúrgica** (PJ-8CW620): a gaveta lê a ficha, mostra o resumo e manda a `versao` e
  *   a `versaoDoRegistro` que mostrou. Se alguém mexeu nela depois (409 `CIRURGIA_ALTERADA`), relê,
  *   avisa e pede a confirmação de novo. O que a ficha cobra (sem alta, grave sem contato...) leva à
@@ -62,6 +64,8 @@ const props = defineProps<{
   dispositivoId: string
   /** Grava o que está pendente antes de finalizar; `false` quando não deu. */
   esperarGravar: () => Promise<boolean>
+  /** As perguntas obrigatórias dos modelos ainda vazias, com a parte e o modelo. */
+  faltasDosModelos?: { rotulo: string; secao: AbaDoAtendimento | 'EVOLUCAO'; modeloNome: string }[]
 }>()
 const aberta = defineModel<boolean>('visible', { default: false })
 const emit = defineEmits<{
@@ -163,6 +167,11 @@ async function conferirFaltas() {
   } catch {
     lidas = daTela
   }
+  /* O `GET` do atendimento não conta as perguntas obrigatórias dos modelos (só o finalizar e a
+     leitura dos modelos): a gaveta soma pelo que a tela tem. */
+  if (props.faltasDosModelos?.length && !lidas.includes('MODELO_CAMPO_OBRIGATORIO')) {
+    lidas = [...lidas, 'MODELO_CAMPO_OBRIGATORIO']
+  }
   if (aberta.value && props.atendimento.id === id && !recusa.value && !salvando.value) {
     faltam.value = [...lidas]
   }
@@ -192,7 +201,22 @@ const soNaClinica = computed(() => {
   return { diferenciais, interna: Boolean((r.conduta.observacaoInterna ?? '').trim()) }
 })
 
+/** "Temperatura (Exame QA)" e as outras, numa frase; sem a lista, a frase geral dos modelos. */
+const fraseDosModelos = computed(() => {
+  const lista = props.faltasDosModelos ?? []
+  if (!lista.length) return t('modelosNoAtendimento.falta.geral')
+  const perguntas = lista.map((falta) => `${falta.rotulo} (${falta.modeloNome})`).join('; ')
+  return t('modelosNoAtendimento.falta.quais', { perguntas }, lista.length)
+})
+
+/** A parte da primeira pergunta que falta (a evolução ainda não é aba: fica sem atalho). */
+const secaoDosModelos = computed(() => {
+  const secao = props.faltasDosModelos?.[0]?.secao
+  return secao && secao !== 'EVOLUCAO' ? secao : null
+})
+
 function fraseDaFalta(codigo: string) {
+  if (codigo === 'MODELO_CAMPO_OBRIGATORIO') return fraseDosModelos.value
   if (SECAO_DA_FALTA_DA_CIRURGIA[codigo]) return t(`atendimento.finalizar.cirurgia.falta.${codigo}`)
   return (FALTAS_CONHECIDAS as readonly string[]).includes(codigo) &&
     te(`atendimento.finalizar.falta.${codigo}`)
@@ -201,9 +225,12 @@ function fraseDaFalta(codigo: string) {
 }
 
 function irPara(codigo: string) {
-  const secao = SECAO_DA_FALTA[codigo]
+  const secao =
+    codigo === 'MODELO_CAMPO_OBRIGATORIO' ? secaoDosModelos.value : SECAO_DA_FALTA[codigo]
   if (!secao) return
   aberta.value = false
+  /* As perguntas que faltam ficam marcadas na parte, como depois da recusa. */
+  if (codigo === 'MODELO_CAMPO_OBRIGATORIO') emit('faltam', faltam.value)
   emit('irPara', secao)
 }
 
@@ -317,7 +344,9 @@ const aguardaSelo = computed(() => selo.permissaoAguarda('prontuario.finalizar')
               :label="t('atendimento.finalizar.cirurgia.abrir')"
             />
             <Button
-              v-else-if="SECAO_DA_FALTA[codigo]"
+              v-else-if="
+                codigo === 'MODELO_CAMPO_OBRIGATORIO' ? secaoDosModelos : SECAO_DA_FALTA[codigo]
+              "
               type="button"
               size="small"
               severity="secondary"

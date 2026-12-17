@@ -10,6 +10,9 @@
  *   grava de novo o que esta aba tem (o lock é dela).
  * - **409 `EDICAO_EM_OUTRO_DISPOSITIVO` / `EDICAO_ASSUMIDA`**: guarda o rascunho desta aba na sessão
  *   e entra em leitura; "Assumir edição" volta com ele.
+ * - **Complementos** (PJ-22G29Q): outro módulo soma chaves ao `dados` da seção (as respostas dos
+ *   modelos aplicados, `dados.modelos`). Com o núcleo da seção em dia, o PATCH leva só o
+ *   complemento (campo ausente fica no servidor).
  */
 import { computed, onBeforeUnmount, reactive, ref, watch, type Ref } from 'vue'
 
@@ -44,6 +47,28 @@ export type SituacaoDaGravacao = 'salvo' | 'pendente' | 'salvando' | 'falhou'
 
 /** Por que a aba perdeu a edição no meio: o rascunho dela ficou guardado na sessão. */
 export type PerdaDaEdicao = 'OUTRO_DISPOSITIVO' | 'ASSUMIDA' | null
+
+/**
+ * O que outro módulo soma ao PATCH de uma seção (as respostas dos modelos aplicados): chaves de
+ * `dados` além do núcleo, gravadas na mesma fila, com a mesma versão e o mesmo lock.
+ */
+export interface ComplementoDaGravacao {
+  /** As chaves de `dados` que a seção ainda tem por gravar, ou `null`. */
+  pendente(secao: SecaoDoAtendimento): Record<string, unknown> | null
+  /** O servidor aceitou o que foi mandado; `versao` é a da resposta. */
+  aceito(secao: SecaoDoAtendimento, mandado: Record<string, unknown>, versao: number): void
+  /**
+   * O servidor recusou o PATCH que levava o complemento. `true`: o complemento resolveu (tirou o
+   * que foi recusado) e a seção tenta de novo; `false`: o erro segue como sempre.
+   */
+  recusado?(
+    secao: SecaoDoAtendimento,
+    erro: ApiError,
+    mandado: Record<string, unknown>,
+  ): Promise<boolean> | boolean
+  /** O 409 `ATENDIMENTO_ALTERADO` trouxe o estado atual da seção. */
+  alterado?(secao: SecaoDoAtendimento, atual: Record<string, unknown>): void
+}
 
 const CHAVE_DO_GUARDADO = (id: string) => `pj.prontuario.guardado.${id}`
 
@@ -281,6 +306,20 @@ export function useEdicaoDoAtendimento(
 
   /* ------------------------------------------------------------------------- autosave */
 
+  const complementos = new Set<ComplementoDaGravacao>()
+
+  /** Soma um complemento ao PATCH das seções; devolve como tirar. */
+  function complementar(complemento: ComplementoDaGravacao) {
+    complementos.add(complemento)
+    return () => complementos.delete(complemento)
+  }
+
+  /** O que os complementos têm por gravar na seção, juntos. */
+  function pendenteDosComplementos(secao: SecaoDoAtendimento): Record<string, unknown> | null {
+    const partes = [...complementos].flatMap((c) => c.pendente(secao) ?? [])
+    return partes.length ? Object.assign({}, ...partes) : null
+  }
+
   const sujas = new Set<SecaoDoAtendimento>()
   let espera: ReturnType<typeof setTimeout> | null = null
   let emVoo: Promise<void> | null = null
@@ -293,7 +332,13 @@ export function useEdicaoDoAtendimento(
 
   function agendar(secao: SecaoDoAtendimento, forcar = false) {
     if (!editando.value || !rascunho.value) return
-    if (!forcar && assinaturaDaSecao(rascunho.value, secao) === enviado[secao]) return
+    if (
+      !forcar &&
+      assinaturaDaSecao(rascunho.value, secao) === enviado[secao] &&
+      !pendenteDosComplementos(secao)
+    ) {
+      return
+    }
     sujas.add(secao)
     gravacao.situacao = 'pendente'
     if (espera) clearTimeout(espera)
@@ -322,13 +367,19 @@ export function useEdicaoDoAtendimento(
   async function enviarFila() {
     gravacao.situacao = 'salvando'
     let alteradoSeguido = 0
+    /* Cada recusa tira a resposta recusada; mais de 3 seguidas é erro de verdade. */
+    let recusadoSeguido = 0
 
     while (sujas.size && rascunho.value && editando.value) {
       const secao = sujas.values().next().value as SecaoDoAtendimento
       sujas.delete(secao)
-      const dados = dadosDaSecao(rascunho.value, secao)
-      const assinatura = JSON.stringify(dados)
-      if (assinatura === enviado[secao]) continue
+      const nucleo = dadosDaSecao(rascunho.value, secao)
+      const assinatura = JSON.stringify(nucleo)
+      const extra = pendenteDosComplementos(secao)
+      const nucleoEmDia = assinatura === enviado[secao]
+      if (nucleoEmDia && !extra) continue
+      /* Com o núcleo em dia, só o complemento: o campo ausente fica como está no servidor. */
+      const dados = nucleoEmDia ? { ...extra } : { ...nucleo, ...extra }
 
       try {
         const resposta = await gravarSecao(
@@ -339,6 +390,7 @@ export function useEdicaoDoAtendimento(
         versao.value = resposta.versao
         edicao.lock = resposta.lock
         enviado[secao] = assinatura
+        if (extra) for (const c of complementos) c.aceito(secao, extra, resposta.versao)
         alteradoSeguido = 0
         if (gravacao.secaoComErro === secao) {
           gravacao.erro = null
@@ -353,7 +405,13 @@ export function useEdicaoDoAtendimento(
         const detalhes = err instanceof ApiError ? (err.detalhes ?? {}) : {}
 
         if (codigo === 'ATENDIMENTO_ALTERADO' && alteradoSeguido < 3) {
-          const atual = detalhes.atual as { versao?: number } | undefined
+          const atual = detalhes.atual as
+            | { versao?: number; secao?: string; dados?: Record<string, unknown> }
+            | undefined
+          /* O estado da seção que veio no 409 (o dos modelos traz só os ids dos blocos). */
+          if (atual?.secao === secao && atual.dados && typeof atual.dados === 'object') {
+            for (const c of complementos) c.alterado?.(secao, atual.dados)
+          }
           versao.value = typeof atual?.versao === 'number' ? atual.versao : versao.value + 1
           alteradoSeguido += 1
           sujas.add(secao)
@@ -371,6 +429,19 @@ export function useEdicaoDoAtendimento(
           limparFila()
           await carregar()
           return
+        }
+        /* A resposta de um modelo recusada (fora dos limites, bloco removido em outra aba): o
+           complemento tira o que foi recusado e o resto da seção grava. */
+        if (extra && err instanceof ApiError && recusadoSeguido < 3) {
+          let resolvido = false
+          for (const c of complementos) {
+            if (c.recusado && (await c.recusado(secao, err, extra))) resolvido = true
+          }
+          if (resolvido) {
+            recusadoSeguido += 1
+            sujas.add(secao)
+            continue
+          }
         }
 
         sujas.add(secao)
@@ -506,6 +577,8 @@ export function useEdicaoDoAtendimento(
     tentarDeNovo,
     versaoDoAto,
     adotar,
+    complementar,
+    pedirGravacao: (secao: SecaoDoAtendimento) => agendar(secao),
     temGuardado: () => Boolean(lerGuardado(id.value)),
     descartarGuardado: () => esquecerGuardado(id.value),
   }

@@ -23627,7 +23627,32 @@
       "soTexto": "This template has no questions: only the text went in.",
       "removido": "Block removed: {nome}.",
       "textoFicou": "The text the template added stays in the field.",
-      "erroAoRemover": "Could not remove the block."
+      "erroAoRemover": "Could not remove the block.",
+      "faltam": "{n} required question unanswered | {n} required questions unanswered"
+    },
+    "resposta": {
+      "sim": "Yes",
+      "nao": "No",
+      "semResposta": "No answer",
+      "escolha": "Choose",
+      "escolhaVarias": "Choose one or more",
+      "falta": "Answer it to finish.",
+      "referencia": {
+        "ACIMA": "Above reference",
+        "ABAIXO": "Below reference"
+      },
+      "naoSalva": "{motivo} The answer was not saved.",
+      "recusa": {
+        "FORA_DOS_LIMITES": "Value out of range: {faixa}.",
+        "CASAS_DEMAIS": "Use a whole number. | Use at most {n} decimal place. | Use at most {n} decimal places.",
+        "TEXTO_LONGO_DEMAIS": "Text too long for this question.",
+        "DATA_INVALIDA": "Date outside what the record accepts (1900 to 2100).",
+        "OPCAO_INEXISTENTE": "This option does not exist in this template."
+      }
+    },
+    "falta": {
+      "geral": "The required questions of the applied templates.",
+      "quais": "The required template question: {perguntas}. | The required template questions: {perguntas}."
     }
   },
   "importacaoHistorico": {

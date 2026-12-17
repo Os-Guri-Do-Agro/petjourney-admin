@@ -23627,7 +23627,32 @@
       "soTexto": "Ovaj šablon nema pitanja: dodat je samo tekst.",
       "removido": "Blok uklonjen: {nome}.",
       "textoFicou": "Tekst koji je šablon dodao ostaje u polju.",
-      "erroAoRemover": "Blok nije mogao da se ukloni."
+      "erroAoRemover": "Blok nije mogao da se ukloni.",
+      "faltam": "{n} obavezno pitanje bez odgovora | {n} obavezna pitanja bez odgovora | {n} obaveznih pitanja bez odgovora"
+    },
+    "resposta": {
+      "sim": "Da",
+      "nao": "Ne",
+      "semResposta": "Bez odgovora",
+      "escolha": "Izaberite",
+      "escolhaVarias": "Izaberite jednu ili više",
+      "falta": "Odgovorite da biste završili.",
+      "referencia": {
+        "ACIMA": "Iznad reference",
+        "ABAIXO": "Ispod reference"
+      },
+      "naoSalva": "{motivo} Odgovor nije sačuvan.",
+      "recusa": {
+        "FORA_DOS_LIMITES": "Vrednost van dozvoljenog: {faixa}.",
+        "CASAS_DEMAIS": "Koristite ceo broj. | Koristite najviše {n} decimalu. | Koristite najviše {n} decimale. | Koristite najviše {n} decimala.",
+        "TEXTO_LONGO_DEMAIS": "Tekst je predugačak za ovo pitanje.",
+        "DATA_INVALIDA": "Datum van onoga što karton prihvata (1900 do 2100).",
+        "OPCAO_INEXISTENTE": "Ova opcija ne postoji u ovom šablonu."
+      }
+    },
+    "falta": {
+      "geral": "Obavezna pitanja primenjenih šablona.",
+      "quais": "Obavezno pitanje šablona: {perguntas}. | Obavezna pitanja šablona: {perguntas}. | Obavezna pitanja šablona: {perguntas}."
     }
   },
   "importacaoHistorico": {

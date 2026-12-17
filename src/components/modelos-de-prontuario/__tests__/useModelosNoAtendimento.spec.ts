@@ -16,9 +16,12 @@ vi.mock('@/service/parceiro/modelos-no-atendimento-service', async (original) =>
   ...servico,
 }))
 
+import type { ComplementoDaGravacao } from '@/components/atendimento/useEdicaoDoAtendimento'
+
 import {
   juntarTexto,
   PendenteSemGravar,
+  referenciaDe,
   temResposta,
   useModelosNoAtendimento,
 } from '../useModelosNoAtendimento'
@@ -35,7 +38,14 @@ function edicaoFalsa() {
     exameFisico: { observacao: null },
   })
   type Rascunho = typeof rascunho.value
+  const complementos: ComplementoDaGravacao[] = []
   return {
+    complementos,
+    complementar: vi.fn<(c: ComplementoDaGravacao) => () => void>((c) => {
+      complementos.push(c)
+      return () => undefined
+    }),
+    pedirGravacao: vi.fn<(secao: string) => void>(),
     dispositivoId: 'aba-1',
     dispositivoRotulo: 'Chrome · Windows',
     versao,
@@ -257,5 +267,167 @@ describe('juntarTexto e temResposta', () => {
     ).toBe(false)
     expect(temResposta(aplicacao('a', [{ valor: false }]) as never)).toBe(true)
     expect(temResposta(aplicacao('a', [{ valor: 0 }]) as never)).toBe(true)
+  })
+})
+
+/* ------------------------------------------------------------------------- as respostas */
+
+const TEMPERATURA = {
+  id: 'c-temp',
+  ordem: 0,
+  rotulo: 'Temperatura',
+  tipo: 'NUMERO',
+  obrigatorio: true,
+  ajuda: null,
+  unidade: '°C',
+  minimo: 30,
+  maximo: 45,
+  referenciaMinima: 37.5,
+  referenciaMaxima: 39.2,
+  casasDecimais: 1,
+  opcoes: [],
+  valor: null as unknown,
+  referencia: null,
+}
+const MUCOSAS = {
+  ...TEMPERATURA,
+  id: 'c-muc',
+  rotulo: 'Mucosas coradas',
+  tipo: 'SIM_NAO',
+  obrigatorio: false,
+}
+
+function exame(versao: number, valores: { temp?: unknown; muc?: unknown } = {}) {
+  return {
+    atendimentoId: 'at-1',
+    status: 'RASCUNHO',
+    versao,
+    evolucao: { texto: null },
+    aplicacoes: [
+      {
+        ...aplicacao('ap-ex'),
+        secao: 'EXAME_FISICO',
+        campos: [
+          { ...TEMPERATURA, valor: valores.temp ?? null },
+          { ...MUCOSAS, valor: valores.muc ?? null },
+        ],
+      },
+    ],
+    faltamParaFinalizar: [],
+  } as never
+}
+
+describe('useModelosNoAtendimento: responder', () => {
+  /* A releitura depois de gravar espera 1,2 s: o relógio falso não deixa ela cair no teste seguinte. */
+  beforeEach(() => {
+    vi.useFakeTimers()
+    servico.lerModelosDoAtendimento.mockResolvedValue(exame(5))
+  })
+  afterEach(() => {
+    vi.clearAllMocks()
+    vi.useRealTimers()
+  })
+
+  it('a resposta vai no autosave da parte, só os campos que mudaram', async () => {
+    const { modelos, edicao } = montar()
+    await modelos.carregar()
+    const [complemento] = edicao.complementos
+
+    expect(complemento!.pendente('EXAME_FISICO')).toBeNull()
+    modelos.responder('c-temp', 40.5)
+
+    expect(edicao.pedirGravacao).toHaveBeenCalledWith('EXAME_FISICO')
+    expect(complemento!.pendente('EXAME_FISICO')).toEqual({
+      modelos: { respostas: [{ campoId: 'c-temp', valor: 40.5 }] },
+    })
+    expect(complemento!.pendente('ANAMNESE')).toBeNull()
+
+    complemento!.aceito('EXAME_FISICO', complemento!.pendente('EXAME_FISICO')!, 6)
+    expect(complemento!.pendente('EXAME_FISICO')).toBeNull()
+  })
+
+  it('a resposta recusada fica na tela com o motivo e não vai de novo até mudar', async () => {
+    const { modelos, edicao } = montar()
+    await modelos.carregar()
+    const [complemento] = edicao.complementos
+    modelos.responder('c-muc', true)
+    modelos.responder('c-temp', 50)
+    const mandado = complemento!.pendente('EXAME_FISICO')!
+
+    const resolvido = await complemento!.recusado!(
+      'EXAME_FISICO',
+      new ApiError('Fora dos limites', 400, undefined, 'FORA_DOS_LIMITES', {
+        codigo: 'ATENDIMENTO_INVALIDO',
+        detalhes: { campo: 'modelos.respostas.0.valor' },
+      }),
+      mandado,
+    )
+
+    expect(resolvido).toBe(true)
+    expect(modelos.recusas['c-temp']?.motivo).toBe('FORA_DOS_LIMITES')
+    expect(complemento!.pendente('EXAME_FISICO')).toEqual({
+      modelos: { respostas: [{ campoId: 'c-muc', valor: true }] },
+    })
+
+    modelos.responder('c-temp', 40)
+    expect(modelos.recusas['c-temp']).toBeUndefined()
+    expect(complemento!.pendente('EXAME_FISICO')).toEqual({
+      modelos: {
+        respostas: [
+          { campoId: 'c-temp', valor: 40 },
+          { campoId: 'c-muc', valor: true },
+        ],
+      },
+    })
+  })
+
+  it('a leitura nova não apaga o que ainda não foi gravado; a leitura velha não vale', async () => {
+    const { modelos, edicao } = montar()
+    await modelos.carregar()
+    const [complemento] = edicao.complementos
+
+    modelos.responder('c-temp', 39)
+    complemento!.aceito('EXAME_FISICO', complemento!.pendente('EXAME_FISICO')!, 6)
+    modelos.responder('c-muc', false)
+
+    /* Leitura de antes da gravação aceita (versão 5): fica o que a tela tem. */
+    servico.lerModelosDoAtendimento.mockResolvedValueOnce(exame(5))
+    await modelos.carregar()
+    expect(modelos.respostas['c-temp']).toBe(39)
+
+    /* Leitura nova: a temperatura vem do servidor; as mucosas, sem gravar, ficam. */
+    servico.lerModelosDoAtendimento.mockResolvedValueOnce(exame(6, { temp: 39 }))
+    await modelos.carregar()
+    expect(modelos.respostas['c-temp']).toBe(39)
+    expect(modelos.respostas['c-muc']).toBe(false)
+    expect(complemento!.pendente('EXAME_FISICO')).toEqual({
+      modelos: { respostas: [{ campoId: 'c-muc', valor: false }] },
+    })
+  })
+
+  it('a obrigatória vazia falta para finalizar; respondida, não', async () => {
+    const { modelos } = montar()
+    await modelos.carregar()
+
+    expect(modelos.faltamParaFinalizar.value).toEqual([
+      {
+        campoId: 'c-temp',
+        rotulo: 'Temperatura',
+        secao: 'EXAME_FISICO',
+        modeloNome: 'Anamnese QA',
+      },
+    ])
+    modelos.responder('c-temp', 38)
+    expect(modelos.faltamParaFinalizar.value).toEqual([])
+  })
+
+  it('o número fora da faixa de referência fica acima ou abaixo; sem faixa, nada', () => {
+    expect(referenciaDe(TEMPERATURA as never, 40.5)).toBe('ACIMA')
+    expect(referenciaDe(TEMPERATURA as never, 36)).toBe('ABAIXO')
+    expect(referenciaDe(TEMPERATURA as never, 38)).toBe('DENTRO')
+    expect(referenciaDe(TEMPERATURA as never, null)).toBeNull()
+    expect(
+      referenciaDe({ ...TEMPERATURA, referenciaMinima: null, referenciaMaxima: null } as never, 50),
+    ).toBeNull()
   })
 })
