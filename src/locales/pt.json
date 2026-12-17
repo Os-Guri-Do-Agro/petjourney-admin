@@ -23238,5 +23238,30 @@
         }
       }
     }
+  },
+  "ajudaDoPortal": {
+    "botao": "Ajuda",
+    "carregando": "Carregando os artigos",
+    "tentarDeNovo": "Tentar de novo",
+    "painel": {
+      "titulo": "Ajuda",
+      "subtitulo": "Os artigos desta tela, a busca e o suporte da PetJourney",
+      "nestaTela": "Nesta tela",
+      "semArtigo": "Esta tela ainda não tem artigo de ajuda. Busque acima ou fale com o suporte.",
+      "central": "Abrir a central de ajuda",
+      "suporteTexto": "Não achou o que precisava? O suporte da PetJourney responde por aqui.",
+      "falarComOSuporte": "Falar com o suporte"
+    },
+    "busca": {
+      "placeholder": "Buscar na ajuda",
+      "titulo": "Resultados da busca",
+      "nada": "Nenhum artigo encontrado para \"{termo}\"."
+    },
+    "central": {
+      "titulo": "Central de ajuda",
+      "resumo": "Os artigos do portal, na ordem da equipe PetJourney. Busque pelo assunto ou abra um artigo.",
+      "vazioTitulo": "A central ainda não tem artigos",
+      "vazioTexto": "Os artigos aparecem aqui assim que a equipe PetJourney publicar. Enquanto isso, fale com o suporte."
+    }
   }
 }

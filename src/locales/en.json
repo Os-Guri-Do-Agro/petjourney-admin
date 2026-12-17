@@ -23238,5 +23238,30 @@
         }
       }
     }
+  },
+  "ajudaDoPortal": {
+    "botao": "Help",
+    "carregando": "Loading the articles",
+    "tentarDeNovo": "Try again",
+    "painel": {
+      "titulo": "Help",
+      "subtitulo": "Articles for this screen, search and PetJourney support",
+      "nestaTela": "On this screen",
+      "semArtigo": "This screen has no help article yet. Search above or talk to support.",
+      "central": "Open the help center",
+      "suporteTexto": "Didn't find what you needed? PetJourney support answers here.",
+      "falarComOSuporte": "Talk to support"
+    },
+    "busca": {
+      "placeholder": "Search help",
+      "titulo": "Search results",
+      "nada": "No articles found for \"{termo}\"."
+    },
+    "central": {
+      "titulo": "Help center",
+      "resumo": "The portal articles, in the order set by the PetJourney team. Search by topic or open an article.",
+      "vazioTitulo": "The help center has no articles yet",
+      "vazioTexto": "Articles show up here as soon as the PetJourney team publishes them. Meanwhile, talk to support."
+    }
   }
 }

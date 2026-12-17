@@ -16,6 +16,7 @@ import { computed, ref, watch, type ComponentPublicInstance } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute } from 'vue-router'
 
+import ShellAjuda from '@/components/layout/ShellAjuda.vue'
 import ShellAvisos from '@/components/layout/ShellAvisos.vue'
 import ShellConta from '@/components/layout/ShellConta.vue'
 import ShellEmpresa from '@/components/layout/ShellEmpresa.vue'
@@ -363,6 +364,7 @@ function abasDe(destino: Destino) {
     <div class="topo-app__ferramentas">
       <ShellPendencia recolhida />
       <ShellAvisos recolhida />
+      <ShellAjuda recolhida />
       <ShellConta recolhida />
     </div>
   </header>

@@ -18,9 +18,11 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 
+import AjudaGaveta from '@/components/ajuda/AjudaGaveta.vue'
 import ComingSoonFeatureDialog from '@/components/common/ComingSoonFeatureDialog.vue'
 import MenuPersonalizarGaveta from '@/components/layout/MenuPersonalizarGaveta.vue'
 import { molduraPedida } from '@/components/layout/moldura'
+import ShellAjuda from '@/components/layout/ShellAjuda.vue'
 import ShellAvisos from '@/components/layout/ShellAvisos.vue'
 import ShellConta from '@/components/layout/ShellConta.vue'
 import ShellEmpresa from '@/components/layout/ShellEmpresa.vue'
@@ -419,6 +421,8 @@ onUnmounted(() => {
         <div class="barra__pe">
           <ShellPendencia :recolhida="barraRecolhida" @navegou="fecharGaveta" />
           <ShellAvisos v-model:aberta="avisosAbertos" :recolhida="barraRecolhida" />
+          <!-- A ajuda (PJ-QZF82Y): os artigos da tela, a busca e o suporte, numa gaveta à direita. -->
+          <ShellAjuda :recolhida="barraRecolhida" />
           <!-- "Validar cupom" sai do menu enquanto a funcionalidade de cupom estiver desligada
                (04/11/2026): o "Em breve" ocupava o pé com uma promessa. Volta com a flag. -->
           <button
@@ -485,6 +489,9 @@ onUnmounted(() => {
 
     <!-- "Personalizar menu" (PJ-1DOHZZ): abre sobre qualquer tela, pelo menu da conta ou pela Aparência. -->
     <MenuPersonalizarGaveta :espacos="espacos" />
+
+    <!-- O painel de ajuda é um só: o botão do pé da barra e o do menu no alto abrem o mesmo. -->
+    <AjudaGaveta />
   </div>
 </template>
 
