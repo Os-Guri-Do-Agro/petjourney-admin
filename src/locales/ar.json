@@ -23324,5 +23324,56 @@
       "obrigado": "شكرًا! تصويتك يساعد الفريق على تحسين المقالات.",
       "naoAjudou": "نأسف لذلك. يمكن لدعم PetJourney مساعدتك في حالتك."
     }
+  },
+  "suporteDoPortal": {
+    "categoria": {
+      "DUVIDA": "سؤال",
+      "PROBLEMA": "مشكلة",
+      "SUGESTAO": "اقتراح",
+      "FINANCEIRO": "الشؤون المالية",
+      "ACESSO_E_EQUIPE": "الوصول والفريق",
+      "DADOS_E_PRIVACIDADE": "البيانات والخصوصية",
+      "OUTRO": "موضوع آخر"
+    },
+    "status": {
+      "ABERTO": "تم الاستلام، بانتظار الدعم",
+      "EM_ATENDIMENTO": "قيد المعالجة",
+      "AGUARDANDO_CLINICA": "الدعم بانتظار ردك",
+      "RESOLVIDO": "تم الحل",
+      "FECHADO": "مغلق"
+    },
+    "lista": {
+      "titulo": "طلبات الدعم",
+      "resumo": "تواصل مع دعم PetJourney وتابع الردود.",
+      "novo": "طلب جديد",
+      "vazioTitulo": "لا توجد طلبات بعد",
+      "vazioTexto": "عندما تحتاج إلى دعم PetJourney، افتح طلبًا. يصل الرد هنا وفي الجرس."
+    },
+    "novo": {
+      "titulo": "طلب جديد",
+      "dica": "اشرح ما حدث. يرد دعم PetJourney هنا وينبهك في الجرس.",
+      "jaAberto": "تم فتح الطلب برقم {protocolo}. أعد إرسال المرفقات التي لم تُرسل أو أنهِ بدونها.",
+      "categoria": "الفئة",
+      "categoriaEscolha": "اختر الفئة",
+      "categoriaObrigatoria": "اختر فئة الطلب.",
+      "assunto": "الموضوع",
+      "assuntoDica": "من {min} إلى {max} حرفًا.",
+      "descricao": "الوصف",
+      "descricaoDica": "ماذا حدث، وفي أي شاشة، وماذا كنت تتوقع. من {min} إلى {max} حرفًا.",
+      "anexos": "المرفقات",
+      "opcional": "اختياري",
+      "tirar": "إزالة {nome}",
+      "escolher": "اختر ملفًا",
+      "anexoDemais": "لا يتسع هذا الطلب لأي ملف. | يتسع هذا الطلب لملف واحد فقط. | يتسع هذا الطلب لملفين فقط. | يتسع هذا الطلب لـ {n} ملفات فقط. | يتسع هذا الطلب لـ {n} ملفًا فقط. | يتسع هذا الطلب لـ {n} ملف فقط.",
+      "anexoTipo": "{nome}: يجب أن يكون المرفق صورة (JPEG أو PNG أو WebP) أو ملف PDF.",
+      "anexoGrande": "{nome} أكبر من {n} ميغابايت.",
+      "anexosDica": "بلا ملفات. | ملف واحد: صورة (JPEG أو PNG أو WebP) أو PDF، حتى 10 ميغابايت. | حتى ملفين: صورة (JPEG أو PNG أو WebP) أو PDF، حتى 10 ميغابايت لكل ملف. | حتى {n} ملفات: صورة (JPEG أو PNG أو WebP) أو PDF، حتى 10 ميغابايت لكل ملف. | حتى {n} ملفًا: صورة (JPEG أو PNG أو WebP) أو PDF، حتى 10 ميغابايت لكل ملف. | حتى {n} ملف: صورة (JPEG أو PNG أو WebP) أو PDF، حتى 10 ميغابايت لكل ملف.",
+      "concluirSemAnexo": "إنهاء بدون المرفقات",
+      "cancelar": "إلغاء",
+      "enviarAnexos": "إرسال المرفقات",
+      "enviar": "فتح الطلب",
+      "abertoTitulo": "تم فتح الطلب",
+      "abertoTexto": "الرقم {protocolo}. سننبهك عندما يرد الدعم."
+    }
   }
 }

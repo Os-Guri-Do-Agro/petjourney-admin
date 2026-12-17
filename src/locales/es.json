@@ -23324,5 +23324,56 @@
       "obrigado": "¡Gracias! Tu voto ayuda al equipo a mejorar los artículos.",
       "naoAjudou": "Lo sentimos. El soporte de PetJourney puede ayudarte con tu caso."
     }
+  },
+  "suporteDoPortal": {
+    "categoria": {
+      "DUVIDA": "Duda",
+      "PROBLEMA": "Problema",
+      "SUGESTAO": "Sugerencia",
+      "FINANCEIRO": "Finanzas",
+      "ACESSO_E_EQUIPE": "Acceso y equipo",
+      "DADOS_E_PRIVACIDADE": "Datos y privacidad",
+      "OUTRO": "Otro asunto"
+    },
+    "status": {
+      "ABERTO": "Recibido, esperando al soporte",
+      "EM_ATENDIMENTO": "En atención",
+      "AGUARDANDO_CLINICA": "El soporte espera tu respuesta",
+      "RESOLVIDO": "Resuelto",
+      "FECHADO": "Cerrado"
+    },
+    "lista": {
+      "titulo": "Solicitudes de soporte",
+      "resumo": "Habla con el soporte de PetJourney y sigue las respuestas.",
+      "novo": "Nueva solicitud",
+      "vazioTitulo": "Ninguna solicitud todavía",
+      "vazioTexto": "Cuando necesites el soporte de PetJourney, abre una solicitud. La respuesta llega aquí y en la campana."
+    },
+    "novo": {
+      "titulo": "Nueva solicitud",
+      "dica": "Cuenta lo que pasó. El soporte de PetJourney responde aquí y avisa en la campana.",
+      "jaAberto": "Solicitud abierta con el protocolo {protocolo}. Envía de nuevo los adjuntos que quedaron fuera o termina sin ellos.",
+      "categoria": "Categoría",
+      "categoriaEscolha": "Elige la categoría",
+      "categoriaObrigatoria": "Elige la categoría de la solicitud.",
+      "assunto": "Asunto",
+      "assuntoDica": "De {min} a {max} caracteres.",
+      "descricao": "Descripción",
+      "descricaoDica": "Qué pasó, en qué pantalla y qué esperabas. De {min} a {max} caracteres.",
+      "anexos": "Adjuntos",
+      "opcional": "opcional",
+      "tirar": "Quitar {nome}",
+      "escolher": "Elegir archivo",
+      "anexoDemais": "Solo cabe {n} archivo en esta solicitud. | Solo caben {n} archivos en esta solicitud.",
+      "anexoTipo": "{nome}: el adjunto debe ser una imagen (JPEG, PNG o WebP) o un PDF.",
+      "anexoGrande": "{nome} supera los {n} MB.",
+      "anexosDica": "{n} archivo: imagen (JPEG, PNG o WebP) o PDF, hasta 10 MB. | Hasta {n} archivos: imagen (JPEG, PNG o WebP) o PDF, hasta 10 MB cada uno.",
+      "concluirSemAnexo": "Terminar sin los adjuntos",
+      "cancelar": "Cancelar",
+      "enviarAnexos": "Enviar los adjuntos",
+      "enviar": "Abrir solicitud",
+      "abertoTitulo": "Solicitud abierta",
+      "abertoTexto": "Protocolo {protocolo}. Te avisamos cuando el soporte responda."
+    }
   }
 }

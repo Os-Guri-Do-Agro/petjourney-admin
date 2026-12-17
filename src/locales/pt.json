@@ -23324,5 +23324,56 @@
       "obrigado": "Obrigado! O seu voto ajuda a equipe a melhorar os artigos.",
       "naoAjudou": "Que pena. O suporte da PetJourney pode ajudar com o seu caso."
     }
+  },
+  "suporteDoPortal": {
+    "categoria": {
+      "DUVIDA": "Dúvida",
+      "PROBLEMA": "Problema",
+      "SUGESTAO": "Sugestão",
+      "FINANCEIRO": "Financeiro",
+      "ACESSO_E_EQUIPE": "Acesso e equipe",
+      "DADOS_E_PRIVACIDADE": "Dados e privacidade",
+      "OUTRO": "Outro assunto"
+    },
+    "status": {
+      "ABERTO": "Recebido, aguardando o suporte",
+      "EM_ATENDIMENTO": "Em atendimento",
+      "AGUARDANDO_CLINICA": "O suporte espera a sua resposta",
+      "RESOLVIDO": "Resolvido",
+      "FECHADO": "Fechado"
+    },
+    "lista": {
+      "titulo": "Chamados de suporte",
+      "resumo": "Fale com o suporte da PetJourney e acompanhe as respostas.",
+      "novo": "Novo chamado",
+      "vazioTitulo": "Nenhum chamado ainda",
+      "vazioTexto": "Quando precisar do suporte da PetJourney, abra um chamado. A resposta chega aqui e no sino."
+    },
+    "novo": {
+      "titulo": "Novo chamado",
+      "dica": "Conte o que aconteceu. O suporte da PetJourney responde por aqui e avisa no sino.",
+      "jaAberto": "Chamado aberto com o protocolo {protocolo}. Envie de novo os anexos que ficaram de fora ou conclua sem eles.",
+      "categoria": "Categoria",
+      "categoriaEscolha": "Escolha a categoria",
+      "categoriaObrigatoria": "Escolha a categoria do chamado.",
+      "assunto": "Assunto",
+      "assuntoDica": "De {min} a {max} caracteres.",
+      "descricao": "Descrição",
+      "descricaoDica": "O que aconteceu, em que tela e o que você esperava. De {min} a {max} caracteres.",
+      "anexos": "Anexos",
+      "opcional": "opcional",
+      "tirar": "Tirar {nome}",
+      "escolher": "Escolher arquivo",
+      "anexoDemais": "Só cabe {n} arquivo neste chamado. | Só cabem {n} arquivos neste chamado.",
+      "anexoTipo": "{nome}: o anexo precisa ser imagem (JPEG, PNG ou WebP) ou PDF.",
+      "anexoGrande": "{nome} passa de {n} MB.",
+      "anexosDica": "{n} arquivo: imagem (JPEG, PNG ou WebP) ou PDF, até 10 MB. | Até {n} arquivos: imagem (JPEG, PNG ou WebP) ou PDF, até 10 MB cada.",
+      "concluirSemAnexo": "Concluir sem os anexos",
+      "cancelar": "Cancelar",
+      "enviarAnexos": "Enviar os anexos",
+      "enviar": "Abrir chamado",
+      "abertoTitulo": "Chamado aberto",
+      "abertoTexto": "Protocolo {protocolo}. Avisamos quando o suporte responder."
+    }
   }
 }

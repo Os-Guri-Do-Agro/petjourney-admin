@@ -23324,5 +23324,56 @@
       "obrigado": "Thank you! Your vote helps the team improve the articles.",
       "naoAjudou": "Sorry about that. PetJourney support can help with your case."
     }
+  },
+  "suporteDoPortal": {
+    "categoria": {
+      "DUVIDA": "Question",
+      "PROBLEMA": "Problem",
+      "SUGESTAO": "Suggestion",
+      "FINANCEIRO": "Billing",
+      "ACESSO_E_EQUIPE": "Access and team",
+      "DADOS_E_PRIVACIDADE": "Data and privacy",
+      "OUTRO": "Something else"
+    },
+    "status": {
+      "ABERTO": "Received, waiting for support",
+      "EM_ATENDIMENTO": "In progress",
+      "AGUARDANDO_CLINICA": "Support is waiting for your reply",
+      "RESOLVIDO": "Resolved",
+      "FECHADO": "Closed"
+    },
+    "lista": {
+      "titulo": "Support requests",
+      "resumo": "Talk to PetJourney support and follow the replies.",
+      "novo": "New request",
+      "vazioTitulo": "No requests yet",
+      "vazioTexto": "When you need PetJourney support, open a request. The reply arrives here and in the bell."
+    },
+    "novo": {
+      "titulo": "New request",
+      "dica": "Tell us what happened. PetJourney support replies here and lets you know in the bell.",
+      "jaAberto": "Request opened with reference {protocolo}. Send the attachments that were left out again or finish without them.",
+      "categoria": "Category",
+      "categoriaEscolha": "Choose the category",
+      "categoriaObrigatoria": "Choose the category of the request.",
+      "assunto": "Subject",
+      "assuntoDica": "From {min} to {max} characters.",
+      "descricao": "Description",
+      "descricaoDica": "What happened, on which screen and what you expected. From {min} to {max} characters.",
+      "anexos": "Attachments",
+      "opcional": "optional",
+      "tirar": "Remove {nome}",
+      "escolher": "Choose file",
+      "anexoDemais": "Only {n} file fits in this request. | Only {n} files fit in this request.",
+      "anexoTipo": "{nome}: the attachment must be an image (JPEG, PNG or WebP) or a PDF.",
+      "anexoGrande": "{nome} is larger than {n} MB.",
+      "anexosDica": "{n} file: image (JPEG, PNG or WebP) or PDF, up to 10 MB. | Up to {n} files: image (JPEG, PNG or WebP) or PDF, up to 10 MB each.",
+      "concluirSemAnexo": "Finish without the attachments",
+      "cancelar": "Cancel",
+      "enviarAnexos": "Send the attachments",
+      "enviar": "Open request",
+      "abertoTitulo": "Request opened",
+      "abertoTexto": "Reference {protocolo}. We will let you know when support replies."
+    }
   }
 }
