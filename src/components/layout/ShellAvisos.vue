@@ -21,6 +21,10 @@ import {
 } from '@/components/acompanhamento/avisos-do-acompanhamento'
 import { ICONE_DOS_AVISOS_DA_LGPD, rotaDoAvisoDaLgpd } from '@/components/lgpd/avisos-da-lgpd'
 import { ICONE_DOS_AVISOS_DA_ONG, rotaDoAvisoDaOng } from '@/components/ong/regras-da-ong'
+import {
+  ICONE_DOS_AVISOS_DO_ORCAMENTO,
+  rotaDoAvisoDoOrcamento,
+} from '@/components/orcamento/avisos-do-orcamento'
 import { ICONE_DOS_AVISOS_DO_PLANO, rotaDoAvisoDoPlano } from '@/components/plano/avisos-do-plano'
 import {
   ICONE_DOS_AVISOS_DA_TRIAGEM,
@@ -87,10 +91,12 @@ function rotaDoAviso(aviso: Aviso): string | null {
    * O acompanhamento (PJ-WRVOH6): a piora abre a lista com o filtro de piora sem contato.
    * A triagem (PJ-0S45CJ): o chamado da sala de espera abre o Meu dia com o horário em foco.
    * O plano de acompanhamento (PJ-BHCK89): o passo vencido abre o plano.
+   * O orçamento (PJ-6S5B1U): a resposta do responsável abre o orçamento.
    */
   const rota =
     rotaDoAvisoDaTriagem(aviso) ??
     rotaDoAvisoDoPlano(aviso) ??
+    rotaDoAvisoDoOrcamento(aviso) ??
     rotaDoAvisoDaLgpd(aviso) ??
     rotaDoAvisoDoAcompanhamento(aviso) ??
     rotaDoAvisoDaOng(aviso) ??
@@ -115,6 +121,7 @@ const ICONE_DO_AVISO: Record<string, string> = {
   ...ICONE_DOS_AVISOS_DO_ACOMPANHAMENTO,
   ...ICONE_DOS_AVISOS_DA_TRIAGEM,
   ...ICONE_DOS_AVISOS_DO_PLANO,
+  ...ICONE_DOS_AVISOS_DO_ORCAMENTO,
 }
 
 const { t, locale } = useI18n()

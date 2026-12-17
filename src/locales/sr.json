@@ -20150,7 +20150,7 @@
         "semCobrar": "Nenaplaćeno"
       },
       "resumoDoAtraso": "Koliko kasni? Otvorena potraživanja i dugovanja, po danima posle dospeća.",
-      "resumoDoSemCobrar": "Šta je ostalo nenaplaćeno? Pregledi i rezervacije bez zatvorenog računa, stavke skinute sa računa i greške integracije."
+      "resumoDoSemCobrar": "Šta je ostalo nenaplaćeno? Pregledi i rezervacije bez zatvorenog računa, stavke skinute sa računa, dvostruka naplata i greške integracije."
     },
     "dre": {
       "comoLer": "Kako čitati",
@@ -20481,7 +20481,8 @@
         "atendimentos": "Pregledi",
         "reservas": "Rezervacije",
         "itensTirados": "Skinute stavke",
-        "falhas": "Greške"
+        "falhas": "Greške",
+        "duplicidades": "Dvostruka naplata"
       },
       "periodo": "Period",
       "erro": "Izveštaj nije mogao da se učita.",
@@ -20561,7 +20562,18 @@
         "periodo": {
           "titulo": "Period",
           "texto": "Počinje od poslednjih 30 dana do danas i ide do {max} dana. Pregledi se računaju po danu završetka, rezervacije po danu odjave, a stavke po danu kada su skinute sa računa. Greške ne zavise od perioda."
-        }
+        },
+        "duplicidades": "Račun predračuna odobrenog u aplikaciji i drugi aktivan račun istog pacijenta sa istom stavkom iz cenovnika (na primer, današnji pregled i pregled iz predračuna), po danu kada je ponovljena stavka ušla na drugi račun. Ništa se ne naplaćuje niti skida samo: skinite stavku sa jednog računa, ili ostavite oba ako je usluga urađena dva puta."
+      },
+      "duplicidades": {
+        "titulo": "Moguća dvostruka naplata",
+        "descricao": "Od {de} do {ate}: račun odobrenog predračuna i drugi račun istog pacijenta sa istom stavkom iz cenovnika. Ništa se ne skida samo: proverite i skinite ponovljenu stavku sa jednog od njih.",
+        "vazio": "Kada se stavka odobrenog predračuna pojavi i na drugom računu pacijenta (današnji pregled i pregled iz predračuna), oba računa se pojavljuju ovde.",
+        "dia": "Ponovljena stavka je ušla na drugi račun {dia}",
+        "contaDoOrcamento": "Račun predračuna br. {numero}: {total}, primljeno {recebido}",
+        "outraConta": "Drugi račun br. {numero} ({origem}): {total}, primljeno {recebido}",
+        "verOrcamento": "Pogledaj predračun",
+        "verConta": "Račun br. {numero}"
       }
     }
   },
@@ -23171,7 +23183,8 @@
         "VENCIDO": "Istekao bez odgovora. Da biste ga ponovo poslali, revidirajte ga.",
         "RECUSADO": "Odgovorna osoba je odbila. Da biste poslali drugi predlog, revidirajte ga.",
         "CANCELADO": "Klinika je otkazala.",
-        "APROVADO": "Odgovorna osoba je odgovorila u aplikaciji."
+        "APROVADO": "Odgovorna osoba je odobrila u aplikaciji {data}.",
+        "APROVADO_PARCIAL": "Odgovorna osoba je delimično odobrila u aplikaciji {data}: na račun idu samo odobrene stavke."
       },
       "semApp": {
         "titulo": "Odgovorna osoba ne koristi aplikaciju",
@@ -23194,7 +23207,14 @@
       "observacao": "Uputstvo za odgovornu osobu",
       "canceladoEm": "Otkazano",
       "criadoEm": "Napravljeno",
-      "comoAprova": "Odgovorna osoba odobrava sve, deo ili odbija u aplikaciji PetJourney, lozinkom naloga."
+      "comoAprova": "Odgovorna osoba odobrava sve, deo ili odbija u aplikaciji PetJourney, lozinkom naloga.",
+      "decisao": {
+        "APROVADO": "Odobreno",
+        "RECUSADO": "Odbijeno"
+      },
+      "totalAprovado": "Odobrila odgovorna osoba",
+      "respostas": "Odgovori odgovorne osobe",
+      "respondidaEm": "{data}, u aplikaciji"
     },
     "doPaciente": {
       "titulo": "Predračuni",
@@ -23237,6 +23257,31 @@
           "texto": "Cena se zaključava pri slanju, a odgovorna osoba odobrava u aplikaciji."
         }
       }
+    },
+    "conta": {
+      "titulo": "Račun na kasi",
+      "descricao": "Recepcija naplaćuje odobreno kao svaki drugi račun.",
+      "numero": "Račun",
+      "situacao": "Status",
+      "total": "Ukupno",
+      "recebido": "Primljeno",
+      "ver": "Pogledaj račun",
+      "abertaSemValores": "Račun je otvoren na kasi. Iznose vidi ko radi na kasi.",
+      "semFinanceiro": "Klinika još ne koristi finansije: odobreno je zabeleženo, bez računa.",
+      "abrir": "Otvori račun",
+      "aberta": "Račun je otvoren na kasi.",
+      "erroAoAbrir": "Račun nije mogao da se otvori.",
+      "emInstantes": "Račun se otvara na kasi za nekoliko sekundi.",
+      "atualizar": "Osveži",
+      "fechada": "Račun je zatvoren na kasi.",
+      "cancelada": "Račun je otkazan: stavke predračuna su skinute sa njega."
+    },
+    "duplicidade": {
+      "titulo": "Moguća dvostruka naplata",
+      "textoUma": "Stavka sa ovog računa možda je i na računu br. {numero}. Proverite pre naplate: skinite ponovljenu stavku sa jednog računa, ili ostavite oba ako je usluga urađena dva puta.",
+      "texto": "Stavka sa ovog računa možda je i na drugom računu ovog pacijenta. Proverite pre naplate: skinite ponovljenu stavku sa jednog računa, ili ostavite oba ako je usluga urađena dva puta.",
+      "conta": "Račun br. {numero}",
+      "outraConta": "Drugi račun pacijenta"
     }
   },
   "ajudaDoPortal": {

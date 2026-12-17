@@ -113,6 +113,40 @@ export function acertarContaDaReserva(
   )
 }
 
+/**
+ * `GET /integracoes/orcamentos/:id/conta` (caixa.operar): a conta do orçamento aprovado no app (guia
+ * `orcamento-aprovado.md`, "A conta do aprovado"), **só lê**, como a do atendimento. A pendência
+ * `POSSIVEL_DUPLICIDADE` traz o id da outra conta do paciente com o mesmo item da tabela.
+ */
+export function obterContaDoOrcamento(orcamentoId: string, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<ContaDaOrigem>>(
+      doParceiro(`${INTEGRACOES}/orcamentos/${encodeURIComponent(orcamentoId)}/conta`, params),
+    ),
+  )
+}
+
+/**
+ * `POST /integracoes/orcamentos/:id/conta` (caixa.operar): acerta a conta do aprovado na hora. Na
+ * clínica que ainda não usa o financeiro (`usaFinanceiro: false` no orçamento), o "Abrir conta"
+ * vai com `refazer`. Um por clique, nunca em laço.
+ */
+export function acertarContaDoOrcamento(
+  orcamentoId: string,
+  opcoes: { refazer?: boolean } = {},
+  params?: ParceiroQuery,
+) {
+  return dados(
+    apiFetch<ApiEnvelope<ContaDaOrigem>>(
+      comQuery(`${INTEGRACOES}/orcamentos/${encodeURIComponent(orcamentoId)}/conta`, {
+        parceiroId: params?.parceiroId,
+        refazer: opcoes.refazer ? true : undefined,
+      }),
+      { method: 'POST' },
+    ),
+  )
+}
+
 /* ------------------------------------------------------------------- a conta de uma lista */
 
 export type ContasEmLote = ContasEmLoteDto
@@ -147,19 +181,17 @@ export function listarContasEmLote(
 
 export type PendenciaDoRelatorio = PendenciaDoRelatorioDto
 export type PaginaDePendencias = PaginaDePendenciasDto
-/**
- * As abas que o portal mostra. `DUPLICIDADES` (a cobrança em dobro do orçamento, contrato de 15/12)
- * entra com o card do orçamento.
- */
-export type TipoDePendencia = Exclude<PendenciaDoRelatorioDto['tipo'], 'DUPLICIDADES'>
+/** As abas que o portal mostra; `DUPLICIDADES` é a cobrança em dobro do orçamento (PJ-6S5B1U). */
+export type TipoDePendencia = PendenciaDoRelatorioDto['tipo']
 export type SituacaoDaPendencia = NonNullable<PendenciaDoRelatorioDto['situacao']>
 export type FonteDaPendencia = NonNullable<PendenciaDoRelatorioDto['fonte']>
 
-/** As quatro abas do relatório, na ordem da tela. */
+/** As cinco abas do relatório, na ordem da tela. */
 export const TIPOS_DE_PENDENCIA: readonly TipoDePendencia[] = [
   'ATENDIMENTOS',
   'RESERVAS',
   'ITENS_TIRADOS',
+  'DUPLICIDADES',
   'FALHAS',
 ]
 
@@ -174,7 +206,9 @@ export const PENDENCIAS_POR_PAGINA = 50
  * `GET /integracoes/pendencias` (financeiro.ler): o que a clínica esqueceu de cobrar. `ATENDIMENTOS`
  * (finalizados no período sem conta fechada), `RESERVAS` (encerradas no período sem conta
  * fechada), `ITENS_TIRADOS` (o item que entrou sozinho e alguém tirou da conta: o que, quando e
- * quem) e `FALHAS` (o que a fila não conseguiu acertar depois de 3 tentativas; sem período).
+ * quem), `DUPLICIDADES` (a conta do orçamento aprovado e outra conta viva do paciente com o mesmo
+ * item da tabela, pelo dia em que o item entrou na outra) e `FALHAS` (o que a fila não conseguiu
+ * acertar depois de 3 tentativas; sem período).
  * Recusas: 400 `FINANCEIRO_PERIODO_INVALIDO` (`INVERTIDO`, `LONGO_DEMAIS` com `maxDias`) e
  * `CURSOR_INVALIDO` (recomece da primeira página).
  */

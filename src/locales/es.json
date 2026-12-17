@@ -20150,7 +20150,7 @@
         "semCobrar": "Sin cobrar"
       },
       "resumoDoAtraso": "¿Cuánto está atrasado? Lo por cobrar y lo por pagar pendiente, por los días después del vencimiento.",
-      "resumoDoSemCobrar": "¿Qué quedó sin cobrar? Atenciones y reservas sin cuenta cerrada, ítems quitados de la cuenta y fallas de la integración."
+      "resumoDoSemCobrar": "¿Qué quedó sin cobrar? Atenciones y reservas sin cuenta cerrada, ítems quitados de la cuenta, cobros dobles y fallas de la integración."
     },
     "dre": {
       "comoLer": "Cómo leer",
@@ -20481,7 +20481,8 @@
         "atendimentos": "Atenciones",
         "reservas": "Reservas",
         "itensTirados": "Ítems quitados",
-        "falhas": "Fallas"
+        "falhas": "Fallas",
+        "duplicidades": "Cobro doble"
       },
       "periodo": "Período",
       "erro": "No se pudo leer el informe.",
@@ -20561,7 +20562,18 @@
         "periodo": {
           "titulo": "El período",
           "texto": "Empieza con los últimos 30 días hasta hoy y llega hasta {max} días. Las atenciones cuentan por el día en que se finalizaron, las reservas por el día de salida y los ítems por el día en que salieron de la cuenta. Las fallas no dependen del período."
-        }
+        },
+        "duplicidades": "La cuenta de un presupuesto aprobado en la app y otra cuenta viva del mismo paciente con el mismo ítem de la tabla (por ejemplo, la consulta del día y la del presupuesto), por el día en que el ítem repetido entró en la otra cuenta. Nada se cobra ni se quita solo: quite el ítem de una de las cuentas, o deje las dos si el servicio se hizo dos veces."
+      },
+      "duplicidades": {
+        "titulo": "Posible cobro doble",
+        "descricao": "Del {de} al {ate}: la cuenta de un presupuesto aprobado y otra cuenta del mismo paciente con el mismo ítem de la tabla. Nada sale solo: revise y quite el ítem repetido de una de ellas.",
+        "vazio": "Cuando el ítem de un presupuesto aprobado aparece también en otra cuenta del paciente (la consulta del día y la del presupuesto), las dos cuentas aparecen aquí.",
+        "dia": "El ítem repetido entró en la otra cuenta el {dia}",
+        "contaDoOrcamento": "Cuenta del presupuesto n.º {numero}: {total}, recibido {recebido}",
+        "outraConta": "Otra cuenta n.º {numero} ({origem}): {total}, recibido {recebido}",
+        "verOrcamento": "Ver el presupuesto",
+        "verConta": "Cuenta n.º {numero}"
       }
     }
   },
@@ -23171,7 +23183,8 @@
         "VENCIDO": "Venció sin respuesta. Para enviarlo de nuevo, revíselo.",
         "RECUSADO": "El responsable lo rechazó. Para enviar otra propuesta, revíselo.",
         "CANCELADO": "Cancelado por la clínica.",
-        "APROVADO": "El responsable respondió en la app."
+        "APROVADO": "Aprobado por el responsable en la app el {data}.",
+        "APROVADO_PARCIAL": "Aprobado en parte por el responsable en la app el {data}: solo los ítems aprobados van a la cuenta."
       },
       "semApp": {
         "titulo": "El responsable no usa la app",
@@ -23194,7 +23207,14 @@
       "observacao": "Orientación al responsable",
       "canceladoEm": "Cancelado el",
       "criadoEm": "Creado el",
-      "comoAprova": "El responsable aprueba todo, una parte o rechaza en la app PetJourney, con la contraseña de la cuenta."
+      "comoAprova": "El responsable aprueba todo, una parte o rechaza en la app PetJourney, con la contraseña de la cuenta.",
+      "decisao": {
+        "APROVADO": "Aprobado",
+        "RECUSADO": "Rechazado"
+      },
+      "totalAprovado": "Aprobado por el responsable",
+      "respostas": "Respuestas del responsable",
+      "respondidaEm": "{data}, en la app"
     },
     "doPaciente": {
       "titulo": "Presupuestos",
@@ -23237,6 +23257,31 @@
           "texto": "El precio se congela en el envío y el responsable lo aprueba en la app."
         }
       }
+    },
+    "conta": {
+      "titulo": "Cuenta en caja",
+      "descricao": "La recepción cobra lo aprobado como cualquier cuenta.",
+      "numero": "Cuenta",
+      "situacao": "Situación",
+      "total": "Total",
+      "recebido": "Recibido",
+      "ver": "Ver la cuenta",
+      "abertaSemValores": "Cuenta abierta en caja. Los valores quedan con quien opera la caja.",
+      "semFinanceiro": "La clínica todavía no usa el financiero: lo aprobado quedó registrado, sin cuenta.",
+      "abrir": "Abrir cuenta",
+      "aberta": "Cuenta abierta en caja.",
+      "erroAoAbrir": "No fue posible abrir la cuenta.",
+      "emInstantes": "La cuenta se abre en caja en unos segundos.",
+      "atualizar": "Actualizar",
+      "fechada": "La cuenta se cerró en caja.",
+      "cancelada": "La cuenta se canceló: los ítems del presupuesto salieron de ella."
+    },
+    "duplicidade": {
+      "titulo": "Posible cobro doble",
+      "textoUma": "Un ítem de esta cuenta puede estar también en la cuenta N.º {numero}. Revise antes de cobrar: quite el ítem repetido de una de las cuentas, o deje las dos si el servicio se hizo dos veces.",
+      "texto": "Un ítem de esta cuenta puede estar también en otra cuenta de este paciente. Revise antes de cobrar: quite el ítem repetido de una de las cuentas, o deje las dos si el servicio se hizo dos veces.",
+      "conta": "Cuenta N.º {numero}",
+      "outraConta": "Otra cuenta del paciente"
     }
   },
   "ajudaDoPortal": {

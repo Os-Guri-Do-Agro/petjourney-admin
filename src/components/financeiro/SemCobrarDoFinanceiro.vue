@@ -4,9 +4,11 @@
  * vacina e ao hotel", seção "O que ficou sem cobrar"), na aba Financeiro › Relatórios
  * (`?ver=sem-cobrar`). Responde "que dinheiro a clínica esqueceu de cobrar?".
  *
- * Quatro abas, escolhidas no alto: os atendimentos finalizados sem conta fechada, as reservas
+ * Cinco abas, escolhidas no alto: os atendimentos finalizados sem conta fechada, as reservas
  * encerradas sem conta fechada (só com o hotel ligado), os itens que entraram sozinhos e alguém
- * tirou da conta (quem e quando) e as falhas da integração (a fila desistiu depois de 3 tentativas).
+ * tirou da conta (quem e quando), a possível cobrança em dobro (a conta de um orçamento aprovado e
+ * outra conta do paciente com o mesmo item, PJ-6S5B1U) e as falhas da integração (a fila desistiu
+ * depois de 3 tentativas).
  * Período padrão de 30 dias até hoje, no máximo 92 (as falhas não têm período). A lista vem de 50
  * em 50, com "Carregar mais" até o `proximoCursor` vir `null`. Cada linha leva à conta: "Ver a
  * conta" no caixa, ou "Abrir conta" na gaveta da conta do atendimento (que abre, refaz ou tenta de
@@ -61,6 +63,8 @@ const hoje = diaDaApi(new Date())
 const comHotel = computed(() => Boolean(store.modulo('HOTEL')?.podeLer))
 /** Os botões da conta levam ao caixa: pedem `caixa.operar`. */
 const operaCaixa = computed(() => store.temPermissao('caixa.operar'))
+/** O orçamento da cobrança em dobro abre para quem emite (`orcamento.emitir`). */
+const emiteOrcamento = computed(() => store.temPermissao('orcamento.emitir'))
 
 const tipo = ref<TipoDePendencia>('ATENDIMENTOS')
 const periodo = ref<Date[] | null>(periodoPadrao(hoje))
@@ -69,12 +73,14 @@ const CHAVE: Record<TipoDePendencia, string> = {
   ATENDIMENTOS: 'atendimentos',
   RESERVAS: 'reservas',
   ITENS_TIRADOS: 'itensTirados',
+  DUPLICIDADES: 'duplicidades',
   FALHAS: 'falhas',
 }
 const ICONE: Record<TipoDePendencia, string> = {
   ATENDIMENTOS: 'ph ph-stethoscope',
   RESERVAS: 'ph ph-bed',
   ITENS_TIRADOS: 'ph ph-minus-circle',
+  DUPLICIDADES: 'ph ph-copy',
   FALHAS: 'ph ph-warning-octagon',
 }
 
@@ -272,11 +278,42 @@ function tentativas(item: PendenciaDoRelatorio) {
   })
 }
 
+/** A cobrança em dobro: as duas contas, cada uma com o total e o recebido. */
+function contaDoOrcamento(item: PendenciaDoRelatorio) {
+  if (!item.conta) return ''
+  return t('financeiro.semCobrar.duplicidades.contaDoOrcamento', {
+    numero: item.conta.numero,
+    total: reais(item.conta.totalCentavos),
+    recebido: reais(item.conta.recebidoCentavos),
+  })
+}
+
+function outraConta(item: PendenciaDoRelatorio) {
+  if (!item.outraConta) return ''
+  return t('financeiro.semCobrar.duplicidades.outraConta', {
+    numero: item.outraConta.numero,
+    origem: t(`financeiro.contasDoCliente.origem.${item.outraConta.origem}`),
+    total: reais(item.outraConta.totalCentavos),
+    recebido: reais(item.outraConta.recebidoCentavos),
+  })
+}
+
+function verOrcamento(item: PendenciaDoRelatorio) {
+  void router.push(`/clinica/orcamentos/${encodeURIComponent(item.origemId)}`)
+}
+
 /* ------------------------------------------------------------------------------- as ações */
 
 /** A conta que dá para ver no caixa (a aberta ou a fechada; a cancelada não). */
 function contaParaVer(item: PendenciaDoRelatorio) {
   return item.conta && item.conta.status !== 'CANCELADA' ? item.conta : null
+}
+
+/** Na cobrança em dobro, as duas contas vivas vão ao caixa. */
+function contasDaDuplicidade(item: PendenciaDoRelatorio) {
+  return [item.conta, item.outraConta].filter(
+    (conta): conta is ContaResumo => Boolean(conta) && conta!.status !== 'CANCELADA',
+  )
 }
 
 /** Sem conta (ou com ela cancelada) e de um atendimento: a gaveta da conta do atendimento abre. */
@@ -446,6 +483,25 @@ defineExpose({ abrirAjuda: () => (ajudaAberta.value = true) })
               </span>
             </template>
 
+            <!-- Cobrança em dobro: o paciente, o dia e as duas contas, com total e recebido. -->
+            <template v-else-if="item.tipo === 'DUPLICIDADES'">
+              <span class="ui-ladrilho ui-ladrilho--p ui-ladrilho--atencao" aria-hidden="true">
+                <i class="ph ph-copy" />
+              </span>
+              <span class="ui-linha__texto">
+                <strong class="ui-linha__titulo">{{
+                  item.pacienteNome || t('financeiro.semCobrar.semNome')
+                }}</strong>
+                <span class="ui-linha__meta">{{
+                  t('financeiro.semCobrar.duplicidades.dia', { dia: rotulos.dia(item.dia) })
+                }}</span>
+                <small class="scf__conta" data-conta-do-orcamento>{{
+                  contaDoOrcamento(item)
+                }}</small>
+                <small class="scf__conta" data-outra-conta>{{ outraConta(item) }}</small>
+              </span>
+            </template>
+
             <!-- Falhas: de onde veio, o porquê e o código. -->
             <template v-else>
               <span class="ui-ladrilho ui-ladrilho--p ui-ladrilho--risco" aria-hidden="true">
@@ -461,7 +517,40 @@ defineExpose({ abrirAjuda: () => (ajudaAberta.value = true) })
               </span>
             </template>
 
-            <span v-if="operaCaixa" class="scf__acao">
+            <!-- Cobrança em dobro: o orçamento (quem emite) e as duas contas (quem opera o caixa). -->
+            <span
+              v-if="item.tipo === 'DUPLICIDADES' && (operaCaixa || emiteOrcamento)"
+              class="scf__acao scf__acao--varias"
+            >
+              <Button
+                v-if="emiteOrcamento"
+                type="button"
+                severity="secondary"
+                text
+                size="small"
+                icon="ph ph-receipt"
+                :label="t('financeiro.semCobrar.duplicidades.verOrcamento')"
+                data-ver-orcamento
+                @click="verOrcamento(item)"
+              />
+              <template v-if="operaCaixa">
+                <Button
+                  v-for="conta in contasDaDuplicidade(item)"
+                  :key="conta.id"
+                  type="button"
+                  severity="secondary"
+                  outlined
+                  size="small"
+                  icon="ph ph-arrow-right"
+                  icon-pos="right"
+                  :label="t('financeiro.semCobrar.duplicidades.verConta', { numero: conta.numero })"
+                  data-ver-conta
+                  @click="verConta(conta)"
+                />
+              </template>
+            </span>
+
+            <span v-else-if="operaCaixa && item.tipo !== 'DUPLICIDADES'" class="scf__acao">
               <Button
                 v-if="contaParaVer(item)"
                 type="button"
@@ -550,6 +639,7 @@ defineExpose({ abrirAjuda: () => (ajudaAberta.value = true) })
 .scf {
   display: grid;
   gap: 1rem;
+  container-type: inline-size;
 }
 
 .scf__filtros {
@@ -557,6 +647,17 @@ defineExpose({ abrirAjuda: () => (ajudaAberta.value = true) })
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem 1rem;
+}
+
+/* Cinco abas: o rótulo nunca quebra; no estreito (tablet em pé), as abas ficam sem o ícone. */
+.scf__filtros :deep(.p-togglebutton-content) {
+  white-space: nowrap;
+}
+
+@container (max-width: 760px) {
+  .scf__filtros :deep(.p-togglebutton-content > i) {
+    display: none;
+  }
 }
 
 .scf__periodo {
@@ -600,6 +701,28 @@ defineExpose({ abrirAjuda: () => (ajudaAberta.value = true) })
 .scf__acao {
   display: flex;
   flex-shrink: 0;
+}
+
+/* A cobrança em dobro tem três saídas: o orçamento e as duas contas. */
+.scf__acao--varias {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  max-inline-size: 22rem;
+}
+
+/* No estreito, as três saídas em coluna: o texto das duas contas fica com a largura. */
+@container (max-width: 760px) {
+  .scf__acao--varias {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-end;
+  }
+}
+
+.scf__conta {
+  color: var(--tinta-2);
+  font-size: 0.8125rem;
 }
 
 .scf__mais {

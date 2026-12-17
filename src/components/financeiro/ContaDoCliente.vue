@@ -46,6 +46,7 @@ import {
   valoresEstimados,
 } from '@/components/financeiro/useQuantidadesDaConta'
 import { useRotulosDoFinanceiro } from '@/components/financeiro/useRotulosDoFinanceiro'
+import AvisoDeCobrancaEmDobro from '@/components/orcamento/AvisoDeCobrancaEmDobro.vue'
 import UiPagina from '@/components/ui/UiPagina.vue'
 import UiVazioIlustrado from '@/components/ui/UiVazioIlustrado.vue'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
@@ -516,6 +517,17 @@ function aoMudar(novo: ResumoDaConta) {
     </template>
 
     <div v-if="conta" class="ct">
+      <!--
+        A possível cobrança em dobro (PJ-6S5B1U): esta conta e a de um orçamento aprovado com o mesmo
+        item. Some na leitura seguinte a quem tirar o item repetido.
+      -->
+      <AvisoDeCobrancaEmDobro
+        class="ct__aviso"
+        :origem="conta.origem"
+        :origem-id="conta.origemId"
+        :releitura="`${conta.itens.length}:${conta.totalCentavos}`"
+      />
+
       <!-- O que está na conta -->
       <section class="ui-folha ui-cartao ct__itens" aria-labelledby="ct-itens">
         <header class="ui-cartao__cabeca">
@@ -1013,6 +1025,10 @@ function aoMudar(novo: ResumoDaConta) {
   flex-wrap: wrap;
   align-items: flex-start;
   gap: 1.25rem;
+}
+
+.ct__aviso {
+  flex: 1 1 100%;
 }
 
 .ct__itens {

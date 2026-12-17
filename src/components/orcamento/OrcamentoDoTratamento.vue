@@ -13,6 +13,12 @@
  * `ORCAMENTO_TEXTO_NAO_IMPRIMIVEL`) abre a edição com o campo marcado. Item sem preço bloqueia o
  * envio na tela. Outra pessoa mexeu antes (situação ou resposta): a frase da API e a tela relê.
  *
+ * Depois da resposta do responsável (PJ-6S5B1U): a decisão de cada item, as respostas por versão e
+ * a conta do aprovado no caixa. Com `caixa.operar` ou `financeiro.ler`, a conta vem com número,
+ * total e recebido; sem elas, só "Conta aberta no caixa". A clínica que ainda não usa o financeiro
+ * ganha "Abrir conta" (`caixa.operar`, POST da integração com `refazer`). A conta que pode cobrar
+ * o mesmo item de outra conta do paciente mostra o aviso de cobrança em dobro.
+ *
  * Tudo pede `orcamento.emitir` (o veterinário, o gestor e o dono).
  */
 import Button from 'primevue/button'
@@ -20,12 +26,13 @@ import Menu from 'primevue/menu'
 import type { MenuItem } from 'primevue/menuitem'
 import Select from 'primevue/select'
 import { useToast } from 'primevue/usetoast'
-import { computed, ref, watch } from 'vue'
+import { computed, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 
 import UiPagina from '@/components/ui/UiPagina.vue'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
+import { acertarContaDoOrcamento } from '@/service/parceiro/financeiro-integracoes-service'
 import {
   acoesDoOrcamento,
   enviarOrcamento,
@@ -35,10 +42,12 @@ import {
   obterOrcamento,
   pdfDoOrcamento,
   revisarOrcamento,
+  type DecisaoDoOrcamento,
   type ItemDoOrcamento,
   type OrcamentoDetalhe,
 } from '@/service/parceiro/orcamentos-service'
 
+import AvisoDeCobrancaEmDobro from './AvisoDeCobrancaEmDobro.vue'
 import CancelarOrcamentoGaveta from './CancelarOrcamentoGaveta.vue'
 import OrcamentoGaveta, { type CampoRecusado } from './OrcamentoGaveta.vue'
 import { ICONE_DO_KIND, TOM_DO_STATUS, useRotulosDoOrcamento } from './useRotulosDoOrcamento'
@@ -71,6 +80,9 @@ const linhaComErro = ref<{ ordem: number; mensagem: string } | null>(null)
 /** O envio saiu, mas o responsável não usa o app: o PDF vai por outro canal. */
 const semApp = ref(false)
 let pedido = 0
+/* A conta do aprovado a caminho: a tela relê sozinha algumas vezes (mais embaixo). */
+let releituras = 0
+let espera: ReturnType<typeof setTimeout> | undefined
 
 function limparMarcas() {
   indisponiveis.value = []
@@ -100,6 +112,7 @@ watch(
     orcamento.value = null
     limparMarcas()
     semApp.value = false
+    releituras = 0
     void carregar()
   },
   { immediate: true },
@@ -329,6 +342,99 @@ const itensDoMenu = computed<MenuItem[]>(() => [
   },
 ])
 
+/* ------------------------------------------------- a resposta e a conta do aprovado (PJ-6S5B1U) */
+
+const respondido = computed(
+  () => orcamento.value?.status === 'APROVADO' || orcamento.value?.status === 'APROVADO_PARCIAL',
+)
+const operaCaixa = computed(() => store.temPermissao('caixa.operar'))
+
+/** "Aprovado" e "Recusado" no item da versão respondida. */
+const TOM_DA_DECISAO: Record<NonNullable<ItemDoOrcamento['decisao']>, string> = {
+  APROVADO: 'ui-selo--ok',
+  RECUSADO: 'ui-selo--risco',
+}
+
+/** "Versão 2 · Aprovado em parte · R$ 510,00": o recusado não tem valor aprovado. */
+function textoDaResposta(decisao: DecisaoDoOrcamento) {
+  return [
+    t('orcamento.versao', { versao: decisao.versao }),
+    rotulos.status(decisao.decisao),
+    decisao.decisao === 'RECUSADO' ? '' : rotulos.reais(decisao.totalAprovadoCentavos),
+  ]
+    .filter(Boolean)
+    .join(' · ')
+}
+
+/**
+ * A conta do aprovado: com os valores (quem lê o caixa), aberta sem valores (o veterinário), sem o
+ * financeiro (a clínica ainda não usa: "Abrir conta") ou a caminho (a conta abre segundos depois
+ * da aprovação; a tela relê sozinha algumas vezes).
+ */
+type EstadoDaConta = 'valores' | 'semValores' | 'semFinanceiro' | 'emInstantes'
+const estadoDaConta = computed<EstadoDaConta | null>(() => {
+  const atual = orcamento.value
+  if (!atual || !naVersaoAtual.value) return null
+  if (atual.conta) return 'valores'
+  if (!respondido.value) return null
+  if (atual.contaAberta) return 'semValores'
+  return atual.usaFinanceiro ? 'emInstantes' : 'semFinanceiro'
+})
+
+const DESCRICAO_DA_CONTA: Record<EstadoDaConta, string> = {
+  valores: 'orcamento.conta.descricao',
+  semValores: 'orcamento.conta.abertaSemValores',
+  semFinanceiro: 'orcamento.conta.semFinanceiro',
+  emInstantes: 'orcamento.conta.emInstantes',
+}
+
+/** A conta que já fechou ou foi cancelada (o cancelamento do orçamento tira os itens) diz isso. */
+const descricaoDaConta = computed(() => {
+  const estado = estadoDaConta.value
+  if (!estado) return ''
+  const status = orcamento.value?.conta?.status
+  if (status === 'FECHADA') return t('orcamento.conta.fechada')
+  if (status === 'CANCELADA') return t('orcamento.conta.cancelada')
+  return t(DESCRICAO_DA_CONTA[estado])
+})
+
+const TOM_DA_CONTA: Record<NonNullable<OrcamentoDetalhe['conta']>['status'], string> = {
+  ABERTA: 'ui-selo--lugar',
+  FECHADA: 'ui-selo--ok',
+  CANCELADA: 'ui-selo--contorno',
+}
+
+const RELEITURA_DA_CONTA_MS = 5000
+const RELEITURAS_DA_CONTA = 3
+
+/* Pelo orçamento lido também: a cada leitura que ainda não trouxe a conta, a próxima espera. */
+watch([estadoDaConta, orcamento], ([estado]) => {
+  clearTimeout(espera)
+  if (estado !== 'emInstantes' || releituras >= RELEITURAS_DA_CONTA) return
+  espera = setTimeout(() => {
+    releituras += 1
+    void carregar()
+  }, RELEITURA_DA_CONTA_MS)
+})
+onUnmounted(() => clearTimeout(espera))
+
+/** Sem o financeiro, a recepção abre a conta do aprovado (o POST com `refazer`). */
+async function abrirConta() {
+  const atual = orcamento.value
+  if (!atual) return
+  agindo.value = 'conta'
+  try {
+    await acertarContaDoOrcamento(atual.id, { refazer: true }, parceiroQuery())
+    toast.add({ severity: 'success', summary: t('orcamento.conta.aberta'), life: 4000 })
+    await carregar()
+  } catch (err) {
+    const lido = lerErroDoOrcamento(err, t('orcamento.conta.erroAoAbrir'))
+    toast.add({ severity: 'error', summary: lido.mensagem, life: 7000 })
+  } finally {
+    agindo.value = null
+  }
+}
+
 /* ------------------------------------------------------------------------------- o lado */
 
 const situacaoEmFrase = computed(() => {
@@ -348,7 +454,9 @@ const situacaoEmFrase = computed(() => {
     case 'CANCELADO':
       return t('orcamento.detalhe.frase.CANCELADO')
     default:
-      return t('orcamento.detalhe.frase.APROVADO')
+      return t(`orcamento.detalhe.frase.${atual.status}`, {
+        data: atual.decididoEm ? rotulos.instante(atual.decididoEm) : '',
+      })
   }
 })
 </script>
@@ -534,7 +642,19 @@ const situacaoEmFrase = computed(() => {
                   </span>
                 </span>
                 <span class="ui-linha__fim">
-                  <strong class="ui-num od__valor">{{ rotulos.reais(item.totalCentavos) }}</strong>
+                  <span
+                    v-if="item.decisao"
+                    class="ui-selo"
+                    :class="TOM_DA_DECISAO[item.decisao]"
+                    data-decisao
+                  >
+                    {{ t(`orcamento.detalhe.decisao.${item.decisao}`) }}
+                  </span>
+                  <strong
+                    class="ui-num od__valor"
+                    :class="{ 'od__valor--recusado': item.decisao === 'RECUSADO' }"
+                    >{{ rotulos.reais(item.totalCentavos) }}</strong
+                  >
                 </span>
               </li>
             </ol>
@@ -543,6 +663,12 @@ const situacaoEmFrase = computed(() => {
           <footer class="ui-cartao__pe od__pe">
             <span>{{ t('orcamento.total') }}</span>
             <strong class="ui-cartao__total">{{ rotulos.reais(totalDaVersao) }}</strong>
+            <template v-if="naVersaoAtual && orcamento.totalAprovadoCentavos !== null">
+              <span>{{ t('orcamento.detalhe.totalAprovado') }}</span>
+              <strong class="ui-num od__aprovado" data-total-aprovado>{{
+                rotulos.reais(orcamento.totalAprovadoCentavos)
+              }}</strong>
+            </template>
           </footer>
         </section>
 
@@ -589,6 +715,21 @@ const situacaoEmFrase = computed(() => {
                 <dt>{{ t('orcamento.detalhe.enviadoEm') }}</dt>
                 <dd>{{ rotulos.instante(orcamento.enviadoEm) }}</dd>
               </div>
+              <div v-if="orcamento.decisoes.length">
+                <dt>{{ t('orcamento.detalhe.respostas') }}</dt>
+                <dd>
+                  <ul class="od__respostas">
+                    <li v-for="decisao in orcamento.decisoes" :key="decisao.hash">
+                      <span>{{ textoDaResposta(decisao) }}</span>
+                      <small>{{
+                        t('orcamento.detalhe.respondidaEm', {
+                          data: rotulos.instante(decisao.decididoEm),
+                        })
+                      }}</small>
+                    </li>
+                  </ul>
+                </dd>
+              </div>
               <div v-if="orcamento.observacao">
                 <dt>{{ t('orcamento.detalhe.observacao') }}</dt>
                 <dd class="od__texto">{{ orcamento.observacao }}</dd>
@@ -615,6 +756,93 @@ const situacaoEmFrase = computed(() => {
               <i class="ph ph-device-mobile" aria-hidden="true" />
               {{ t('orcamento.detalhe.comoAprova') }}
             </p>
+          </section>
+
+          <!-- A conta do aprovado no caixa: a recepção cobra como qualquer conta. -->
+          <section
+            v-if="estadoDaConta"
+            class="ui-folha ui-cartao"
+            aria-labelledby="od-conta"
+            data-conta-do-orcamento
+          >
+            <header class="ui-cartao__cabeca">
+              <span class="ui-ladrilho" aria-hidden="true"><i class="ph ph-cash-register" /></span>
+              <span class="ui-cartao__titulos">
+                <h2 id="od-conta" class="ui-cartao__titulo">{{ t('orcamento.conta.titulo') }}</h2>
+                <p class="ui-cartao__descricao">{{ descricaoDaConta }}</p>
+              </span>
+              <span v-if="orcamento.conta" class="ui-cartao__acoes">
+                <span class="ui-selo" :class="TOM_DA_CONTA[orcamento.conta.status]">
+                  {{ t(`financeiro.contasDoCliente.status.${orcamento.conta.status}`) }}
+                </span>
+              </span>
+            </header>
+            <dl v-if="orcamento.conta" class="ui-cartao__corpo od__dados od__conta">
+              <div>
+                <dt>{{ t('orcamento.conta.numero') }}</dt>
+                <dd>{{ t('orcamento.numero', { numero: orcamento.conta.numero }) }}</dd>
+              </div>
+              <div>
+                <dt>{{ t('orcamento.conta.total') }}</dt>
+                <dd class="ui-num">{{ rotulos.reais(orcamento.conta.totalCentavos) }}</dd>
+              </div>
+              <div>
+                <dt>{{ t('orcamento.conta.recebido') }}</dt>
+                <dd class="ui-num">{{ rotulos.reais(orcamento.conta.recebidoCentavos) }}</dd>
+              </div>
+            </dl>
+            <!-- A conta do aprovado pode cobrar o mesmo item de outra conta do paciente. -->
+            <div v-if="orcamento.conta" class="od__dobro">
+              <AvisoDeCobrancaEmDobro
+                compacto
+                origem="ORCAMENTO"
+                :origem-id="orcamento.id"
+                :releitura="orcamento.conta.totalCentavos"
+              />
+            </div>
+            <footer
+              v-if="
+                (orcamento.conta && operaCaixa) ||
+                (estadoDaConta === 'semFinanceiro' && operaCaixa) ||
+                estadoDaConta === 'emInstantes'
+              "
+              class="ui-cartao__pe od__pe-da-conta"
+            >
+              <Button
+                v-if="orcamento.conta && operaCaixa"
+                :as="RouterLink"
+                :to="`/clinica/caixa/conta/${encodeURIComponent(orcamento.conta.comandaId)}`"
+                severity="secondary"
+                outlined
+                size="small"
+                icon="ph ph-arrow-right"
+                icon-pos="right"
+                :label="t('orcamento.conta.ver')"
+                data-ver-conta
+              />
+              <Button
+                v-else-if="estadoDaConta === 'semFinanceiro'"
+                type="button"
+                size="small"
+                icon="ph ph-plus"
+                :label="t('orcamento.conta.abrir')"
+                :loading="agindo === 'conta'"
+                :disabled="agindo !== null"
+                data-abrir-conta
+                @click="abrirConta"
+              />
+              <Button
+                v-else
+                type="button"
+                severity="secondary"
+                outlined
+                size="small"
+                icon="ph ph-arrow-clockwise"
+                :label="t('orcamento.conta.atualizar')"
+                :loading="carregando"
+                @click="carregar()"
+              />
+            </footer>
           </section>
         </div>
       </div>
@@ -731,8 +959,61 @@ const situacaoEmFrase = computed(() => {
   font-size: 14.5px;
 }
 
+/* O item recusado fica na lista, sem peso: não vai para a conta. */
+.od__valor--recusado {
+  color: var(--tinta-3);
+  font-weight: 500;
+  text-decoration: line-through;
+}
+
+.od__respostas {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.od__respostas li {
+  display: grid;
+}
+
+.od__respostas small {
+  color: var(--tinta-2);
+  font-size: 12.5px;
+}
+
+.od__aprovado {
+  color: var(--tinta);
+  font-size: 15px;
+}
+
+.od__conta {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* O aviso chega depois da leitura da conta; vazio, não ocupa lugar. */
+.od__dobro {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.od__dobro:empty {
+  display: none;
+}
+
+.od__pe-da-conta {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Total e aprovado em duas linhas, rótulo à esquerda e valor à direita. */
 .od__pe {
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  row-gap: 6px;
 }
 
 .od__dados {

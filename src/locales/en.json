@@ -20150,7 +20150,7 @@
         "semCobrar": "Not charged"
       },
       "resumoDoAtraso": "How much is overdue? Open receivables and payables, by days past the due date.",
-      "resumoDoSemCobrar": "What was left uncharged? Visits and bookings without a closed bill, items removed from the bill and integration failures."
+      "resumoDoSemCobrar": "What was left uncharged? Visits and bookings without a closed bill, items removed from the bill, double charges and integration failures."
     },
     "dre": {
       "comoLer": "How to read",
@@ -20481,7 +20481,8 @@
         "atendimentos": "Visits",
         "reservas": "Bookings",
         "itensTirados": "Removed items",
-        "falhas": "Failures"
+        "falhas": "Failures",
+        "duplicidades": "Double charge"
       },
       "periodo": "Period",
       "erro": "Could not load the report.",
@@ -20561,7 +20562,18 @@
         "periodo": {
           "titulo": "The period",
           "texto": "It starts with the last 30 days up to today and goes up to {max} days. Visits count by the day they were finished, bookings by check-out day and items by the day they left the bill. Failures do not depend on the period."
-        }
+        },
+        "duplicidades": "The bill of an estimate approved in the app and another live bill for the same patient with the same price list item (for example, the visit of the day and the visit in the estimate), by the day the repeated item went on the other bill. Nothing is charged or removed on its own: remove the item from one of the bills, or keep both if the service was done twice."
+      },
+      "duplicidades": {
+        "titulo": "Possible double charge",
+        "descricao": "From {de} to {ate}: the bill of an approved estimate and another bill for the same patient with the same price list item. Nothing is removed on its own: check and remove the repeated item from one of them.",
+        "vazio": "When an item of an approved estimate also shows up on another bill for the patient (the visit of the day and the one in the estimate), both bills show up here.",
+        "dia": "The repeated item went on the other bill on {dia}",
+        "contaDoOrcamento": "Estimate bill no. {numero}: {total}, received {recebido}",
+        "outraConta": "Other bill no. {numero} ({origem}): {total}, received {recebido}",
+        "verOrcamento": "See the estimate",
+        "verConta": "Bill no. {numero}"
       }
     }
   },
@@ -23171,7 +23183,8 @@
         "VENCIDO": "Expired with no answer. To send it again, revise it.",
         "RECUSADO": "The owner declined. To send another proposal, revise it.",
         "CANCELADO": "Canceled by the clinic.",
-        "APROVADO": "The owner answered in the app."
+        "APROVADO": "Approved by the owner in the app on {data}.",
+        "APROVADO_PARCIAL": "Partly approved by the owner in the app on {data}: only the approved items go to the bill."
       },
       "semApp": {
         "titulo": "The owner does not use the app",
@@ -23194,7 +23207,14 @@
       "observacao": "Instructions for the owner",
       "canceladoEm": "Canceled on",
       "criadoEm": "Created on",
-      "comoAprova": "The owner approves all, part or declines in the PetJourney app, with the account password."
+      "comoAprova": "The owner approves all, part or declines in the PetJourney app, with the account password.",
+      "decisao": {
+        "APROVADO": "Approved",
+        "RECUSADO": "Declined"
+      },
+      "totalAprovado": "Approved by the owner",
+      "respostas": "Owner's answers",
+      "respondidaEm": "{data}, in the app"
     },
     "doPaciente": {
       "titulo": "Estimates",
@@ -23237,6 +23257,31 @@
           "texto": "The price is locked when sent and the owner approves it in the app."
         }
       }
+    },
+    "conta": {
+      "titulo": "Bill at the till",
+      "descricao": "The front desk charges what was approved like any other bill.",
+      "numero": "Bill",
+      "situacao": "Status",
+      "total": "Total",
+      "recebido": "Received",
+      "ver": "See the bill",
+      "abertaSemValores": "Bill open at the till. The amounts are for whoever runs the till.",
+      "semFinanceiro": "The clinic does not use the finance module yet: the approval was recorded, with no bill.",
+      "abrir": "Open bill",
+      "aberta": "Bill open at the till.",
+      "erroAoAbrir": "The bill could not be opened.",
+      "emInstantes": "The bill opens at the till in a few seconds.",
+      "atualizar": "Refresh",
+      "fechada": "The bill was closed at the till.",
+      "cancelada": "The bill was cancelled: the estimate items came off it."
+    },
+    "duplicidade": {
+      "titulo": "Possible double charge",
+      "textoUma": "An item on this bill may also be on bill No. {numero}. Check before charging: remove the repeated item from one of the bills, or keep both if the service was done twice.",
+      "texto": "An item on this bill may also be on another bill for this patient. Check before charging: remove the repeated item from one of the bills, or keep both if the service was done twice.",
+      "conta": "Bill No. {numero}",
+      "outraConta": "Another bill for the patient"
     }
   },
   "ajudaDoPortal": {

@@ -25,6 +25,7 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
 import CadastroGaveta from '@/components/cadastro/CadastroGaveta.vue'
+import AvisoDeCobrancaEmDobro from '@/components/orcamento/AvisoDeCobrancaEmDobro.vue'
 import ReceberGaveta from '@/components/financeiro/ReceberGaveta.vue'
 import { lerErroDoFinanceiro, useDinheiro } from '@/components/financeiro/regras-do-financeiro'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
@@ -269,18 +270,30 @@ function acaoDaPendencia(pendencia: PendenciaDaCobranca): AcaoDaPendencia | null
   return null
 }
 
+/*
+ * A possível cobrança em dobro com a conta de um orçamento aprovado (PJ-6S5B1U) tem o aviso dela,
+ * com o número e o link da outra conta; as outras pendências seguem aqui.
+ */
+const outrasContas = computed(() =>
+  (situacao.value?.pendencias ?? [])
+    .filter((pendencia) => pendencia.codigo === 'POSSIVEL_DUPLICIDADE' && pendencia.comandaId)
+    .map((pendencia) => pendencia.comandaId!),
+)
+
 const pendencias = computed(() =>
-  (situacao.value?.pendencias ?? []).map((pendencia, indice) => ({
-    chave: `${pendencia.codigo}-${indice}`,
-    texto: textoDaPendencia(pendencia),
-    acao: acaoDaPendencia(pendencia),
-    /* O sinal se decide aqui mesmo quando é da conta que a gaveta mostra. */
-    sinal:
-      pendencia.codigo === 'SINAL_A_DECIDIR' &&
-      Boolean(pendencia.comandaId) &&
-      pendencia.comandaId === detalhe.value?.id,
-    original: pendencia,
-  })),
+  (situacao.value?.pendencias ?? [])
+    .filter((pendencia) => pendencia.codigo !== 'POSSIVEL_DUPLICIDADE')
+    .map((pendencia, indice) => ({
+      chave: `${pendencia.codigo}-${indice}`,
+      texto: textoDaPendencia(pendencia),
+      acao: acaoDaPendencia(pendencia),
+      /* O sinal se decide aqui mesmo quando é da conta que a gaveta mostra. */
+      sinal:
+        pendencia.codigo === 'SINAL_A_DECIDIR' &&
+        Boolean(pendencia.comandaId) &&
+        pendencia.comandaId === detalhe.value?.id,
+      original: pendencia,
+    })),
 )
 
 /* --------------------------------------------- o sinal da reserva cancelada (SINAL_A_DECIDIR) */
@@ -613,6 +626,9 @@ onUnmounted(pararDeReler)
             @click="acertar('tentar')"
           />
         </section>
+
+        <!-- A possível cobrança em dobro com a conta de um orçamento (PJ-6S5B1U). -->
+        <AvisoDeCobrancaEmDobro v-if="outrasContas.length" :outras="outrasContas" compacto />
 
         <!-- As pendências do último acerto, cada uma com a sua ação. -->
         <section
