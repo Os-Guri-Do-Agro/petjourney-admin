@@ -21727,7 +21727,8 @@
     },
     "recusa": {
       "mudou": "Nešto se promenilo posle označavanja. Ponovo proverite označene stavke.",
-      "pesoDivergente": "Težina u anesteziološkom kartonu: {ficha}; provereno na kontrolnoj listi: {conferido}."
+      "pesoDivergente": "Težina u anesteziološkom kartonu: {ficha}; provereno na kontrolnoj listi: {conferido}.",
+      "abrirAnestesia": "Otvori anestezijski karton"
     },
     "fechado": {
       "FINALIZADO": "Pregled završen",
@@ -21902,6 +21903,262 @@
       "erro": "Stavku nije moguće označiti.",
       "verItens": "Prikaži stavke",
       "esconderItens": "Sakrij stavke"
+    },
+    "secao": {
+      "CHECKLIST": "Kontrolna lista i tim",
+      "ANESTESIA": "Anestezija",
+      "MONITORACAO": "Praćenje",
+      "INTERCORRENCIAS": "Komplikacije",
+      "graveSelo": "Teška komplikacija bez zabeleženog kontakta"
+    },
+    "quando": {
+      "agora": "Sada",
+      "maisCedo": "Ranije",
+      "aindaNao": "Još ne",
+      "hora": "Vreme za {rotulo}",
+      "noFuturo": "To vreme je u budućnosti. Izaberite vreme do sada.",
+      "semHora": "Izaberite vreme."
+    },
+    "anular": {
+      "aviso": "{registro} ostaje u kartonu, precrtano, sa razlogom. Ništa se ne briše.",
+      "motivo": "Razlog",
+      "dica": "Od {min} do {max} znakova ({n} sada).",
+      "confirmar": "Poništi",
+      "erro": "Poništavanje sada nije uspelo. Pokušajte ponovo."
+    },
+    "confirme": "Proverite i označite da biste sačuvali",
+    "aviso": {
+      "pesoDivergente": "{conferido} provereno na listi i {informado} u računu: razlika veća od 10%.",
+      "pesoNaoConferidoDaFicha": "Težina iz kartona ({informado}) još nije proverena na listi.",
+      "pesoNaoConferido": "Težina još nije proverena na listi; uneto {informado}.",
+      "alergiaNoTexto": "Tekst pominje {farmacos}, a pacijent ima zabeleženu alergiju.",
+      "especieNoTexto": "Tekst pominje {farmacos}, kontraindikovano za vrstu pacijenta."
+    },
+    "grave": {
+      "titulo": "Pozovite vlasnika",
+      "texto": "Teška komplikacija u {hora} ({tipo}). Otpust i objava u aplikaciji ostaju zaključani dok se kontakt ne zabeleži.",
+      "textoSemDetalhe": "Postoji teška komplikacija. Otpust i objava u aplikaciji ostaju zaključani dok se kontakt ne zabeleži.",
+      "acao": "Zabeležio sam kontakt"
+    },
+    "anestesia": {
+      "titulo": "Anestezijski karton",
+      "descricao": "Anesteziolog, tehnika i težina koja ulazi u račun lekova.",
+      "vazia": "Još nije popunjen. Lekovi se beleže tek posle njega, sa težinom koju čuva.",
+      "preencher": "Popuni",
+      "editar": "Izmeni",
+      "aindaNao": "Još ne",
+      "pesoValor": "{peso}, {origem}",
+      "pesoConfirmado": "Van provere, potvrđeno u {hora}",
+      "campo": {
+        "anestesista": "Anesteziolog",
+        "tecnica": "Tehnika",
+        "viaAerea": "Disajni put",
+        "asa": "ASA klasa",
+        "peso": "Težina za račun",
+        "inicio": "Početak anestezije",
+        "fim": "Kraj anestezije",
+        "observacao": "Napomena"
+      },
+      "tecnica": {
+        "GERAL_INALATORIA": "Opšta inhalaciona",
+        "GERAL_INJETAVEL": "Opšta injekciona",
+        "SEDACAO": "Sedacija",
+        "LOCORREGIONAL": "Lokoregionalna",
+        "EPIDURAL": "Epiduralna"
+      },
+      "viaAerea": {
+        "INTUBADO": "Intubiran",
+        "MASCARA": "Maska",
+        "NENHUMA": "Nijedan"
+      },
+      "pesoOrigem": {
+        "INFORMADO": "izmereno za karton",
+        "EXAME": "iz pregleda u poseti",
+        "CADASTRO": "iz profila pacijenta"
+      },
+      "gaveta": {
+        "titulo": "Anestezijski karton",
+        "semAnestesista": "Tim još nema anesteziologa. Dodajte ga u hirurški tim pre popunjavanja kartona.",
+        "escolher": "Izaberite",
+        "faltaTecnica": "Izaberite tehniku.",
+        "asaFechada": "ASA se menja samo pre i tokom operacije.",
+        "pesoAtual": "Račun koristi {peso}, {origem}.",
+        "semPeso": "Nema težine u sistemu: izmerite životinju i unesite ispod.",
+        "pesei": "Sada sam izmerio životinju",
+        "pesoNovo": "Trenutna težina",
+        "peseiDica": "Samo težina izmerena sada. Čuva se kao težina za račun.",
+        "faltaPeso": "Unesite težinu.",
+        "gravado": "{hora}, sačuvano (ne menja se)",
+        "fimSemInicio": "Kraj tek posle početka anestezije.",
+        "observacaoDica": "Lek pomenut ovde prolazi proveru alergije i vrste; kontrolisani mora biti zabeležen kao lek. {n} od {max}.",
+        "salvar": "Sačuvaj karton",
+        "erro": "Anestezijski karton sada nije sačuvan."
+      }
+    },
+    "farmaco": {
+      "titulo": "Lekovi",
+      "descricao": "Račun je isti kao za recept: doza se računa za težinu iz kartona.",
+      "semFicha": "Prvo popunite anestezijski karton: račun koristi njegovu težinu.",
+      "vazio": "Nema zabeleženih lekova.",
+      "contagem": "{n} zabeležen | {n} zabeležena | {n} zabeleženih",
+      "registrar": "Zabeleži lek",
+      "recebe": "Životinja prima {mg} mg",
+      "controlado": "Kontrolisan: evidencija se vodi van sistema.",
+      "anulado": "Poništeno: {motivo}",
+      "anular": "Poništi",
+      "anularTitulo": "Poništi lek",
+      "acoes": "Radnje za {nome}",
+      "momento": {
+        "PRE_ANESTESICO": "Premedikacija",
+        "INDUCAO": "Indukcija",
+        "MANUTENCAO": "Održavanje",
+        "ANALGESIA": "Analgezija",
+        "RESGATE": "Spasavanje",
+        "REVERSAO": "Reverzija"
+      },
+      "gaveta": {
+        "titulo": "Zabeleži lek",
+        "momento": "Faza",
+        "medicamento": "Lek iz kataloga",
+        "buscar": "Upišite naziv ili aktivnu supstancu",
+        "soCatalogo": "Samo lekovi iz kataloga klinike.",
+        "via": "Put primene",
+        "dose": "Doza",
+        "porPeso": "Po težini (mg/kg)",
+        "porQuantidade": "Po količini",
+        "mgPorKg": "Doza u mg/kg",
+        "quantidade": "Količina",
+        "pesoDaFicha": "Račun koristi težinu iz kartona: {peso}, {origem}.",
+        "peseiDica": "Uneta težina važi samo za ovaj lek.",
+        "conta": "Račun",
+        "calculando": "Računam…",
+        "resultado": "{dose} · životinja prima {mg} mg",
+        "pesoDaConta": "Težina za račun: {peso}, {origem}",
+        "vaiPedir": "Pri beleženju sistem traži da potvrdite {n} upozorenje. | Pri beleženju sistem traži da potvrdite {n} upozorenja. | Pri beleženju sistem traži da potvrdite {n} upozorenja.",
+        "quando": "Dato",
+        "registrar": "Zabeleži",
+        "erro": "Lek sada nije zabeležen.",
+        "erroDaConta": "Račun sada nije uspeo."
+      }
+    },
+    "monitoracao": {
+      "titulo": "Praćenje",
+      "descricao": "Jedna tačka po merenju, unosi je i sestra. Enter čuva i otvara sledeću sa trenutnim vremenom.",
+      "foraDaFase": "Praćenje se otvara kad operacija počne i zatvara se pri otpustu.",
+      "vazio": "Nema unetih tačaka.",
+      "contagem": "{n} tačka | {n} tačke | {n} tačaka",
+      "novo": "Nova tačka praćenja",
+      "hora": "Vreme",
+      "nota": "Beleška",
+      "registro": "Uneo",
+      "gravar": "Sačuvaj tačku",
+      "gravado": "Tačka u {hora} sačuvana.",
+      "semMedida": "Unesite bar jedno merenje.",
+      "foraDoLimite": "{medida}: od {min} do {max}.",
+      "foraDaFaixa": "Van opsega iz kataloga",
+      "foraDeOrdem": "Zabeleženo pre početka anestezije",
+      "anulado": "Poništeno: {motivo}",
+      "anular": "Poništi",
+      "anularTitulo": "Poništi tačku",
+      "descricaoDoPonto": "Tačka u {hora}",
+      "acoes": "Radnje za tačku u {hora}",
+      "erro": "Tačka sada nije sačuvana.",
+      "sigla": {
+        "frequenciaCardiaca": "SF",
+        "frequenciaRespiratoria": "FD",
+        "spo2": "SpO₂",
+        "temperaturaC": "Temp.",
+        "pressaoSistolica": "SAP",
+        "pressaoDiastolica": "DAP",
+        "pressaoMedia": "MAP",
+        "etco2": "EtCO₂"
+      },
+      "nome": {
+        "frequenciaCardiaca": "Srčana frekvencija",
+        "frequenciaRespiratoria": "Frekvencija disanja",
+        "spo2": "Zasićenost kiseonikom",
+        "temperaturaC": "Temperatura",
+        "pressaoSistolica": "Sistolni pritisak",
+        "pressaoDiastolica": "Dijastolni pritisak",
+        "pressaoMedia": "Srednji pritisak",
+        "etco2": "CO₂ na kraju izdisaja"
+      },
+      "unidade": {
+        "frequenciaCardiaca": "otk/min",
+        "frequenciaRespiratoria": "udis/min",
+        "spo2": "%",
+        "temperaturaC": "°C",
+        "pressaoSistolica": "mmHg",
+        "pressaoDiastolica": "mmHg",
+        "pressaoMedia": "mmHg",
+        "etco2": "mmHg"
+      }
+    },
+    "intercorrencia": {
+      "titulo": "Komplikacije",
+      "descricao": "Ne menjaju se. Teška zaključava otpust i objavu u aplikaciji do kontakta sa vlasnikom.",
+      "vazio": "Nema komplikacija.",
+      "registrar": "Zabeleži komplikaciju",
+      "conduta": "Postupak",
+      "desfecho": "Ishod",
+      "tipo": {
+        "HIPOTENSAO": "Hipotenzija",
+        "BRADICARDIA": "Bradikardija",
+        "ARRITMIA": "Aritmija",
+        "HIPOXEMIA": "Hipoksemija",
+        "HEMORRAGIA": "Krvarenje",
+        "REACAO_ANAFILATICA": "Anafilaktička reakcija",
+        "PARADA_CARDIORRESPIRATORIA": "Kardiopulmonalni zastoj",
+        "DESPERTAR_DIFICIL": "Otežano buđenje",
+        "OUTRA": "Druga"
+      },
+      "gravidade": {
+        "LEVE": "Blaga",
+        "MODERADA": "Umerena",
+        "GRAVE": "Teška"
+      },
+      "gaveta": {
+        "titulo": "Zabeleži komplikaciju",
+        "quando": "Kada",
+        "tipo": "Vrsta",
+        "semTipo": "Izaberite vrstu.",
+        "gravidade": "Težina",
+        "semGravidade": "Izaberite težinu.",
+        "graveAviso": "Teška zaključava otpust i objavu u aplikaciji dok neko ne zabeleži da je razgovarao sa vlasnikom telefonom.",
+        "conduta": "Postupak",
+        "condutaDica": "Od {min} do {max} znakova ({n} sada). Ne menja se kasnije. Pomenuti kontrolisani lek mora biti zabeležen kao lek.",
+        "desfecho": "Ishod",
+        "registrar": "Zabeleži",
+        "erro": "Komplikacija sada nije zabeležena."
+      }
+    },
+    "contato": {
+      "titulo": "Kontakti sa vlasnikom",
+      "descricao": "Jedan red po razgovoru. Vreme je vreme beleženja.",
+      "vazio": "Nema zabeleženih kontakata.",
+      "registrar": "Zabeleži kontakt",
+      "feito": "Kontakt zabeležen",
+      "motivo": {
+        "INTERCORRENCIA_GRAVE": "Teška komplikacija",
+        "OBITO": "Smrt",
+        "OUTRO": "Druga tema"
+      },
+      "canal": {
+        "TELEFONE": "Telefon",
+        "PRESENCIAL": "Uživo",
+        "VIDEOCHAMADA": "Video poziv"
+      },
+      "gaveta": {
+        "titulo": "Kontakt sa vlasnikom",
+        "motivo": "Tema",
+        "outroNaoDestrava": "Kontakt o drugoj temi ne otključava otpust.",
+        "canal": "Kako",
+        "nota": "Interna beleška",
+        "notaDica": "Ostaje samo u klinici. {n} od {max}.",
+        "registrar": "Zabeleži kontakt",
+        "alterada": "Neko je sačuvao u kartonu posle vašeg otvaranja. Proverite šta se promenilo i zabeležite ponovo.",
+        "erro": "Kontakt sada nije zabeležen."
+      }
     }
   },
   "planoCronico": {

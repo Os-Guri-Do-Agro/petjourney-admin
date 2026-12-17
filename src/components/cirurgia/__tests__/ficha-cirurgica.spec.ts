@@ -1,15 +1,30 @@
 /**
  * As regras da ficha cirúrgica que a tela usa antes de mostrar um botão (PJ-NHSIRS): em que fase
  * cada checklist se marca, quem pode o quê em cada item e o resumo do que mudou quando a ficha volta
- * relida depois de um 409 `CIRURGIA_ALTERADA`.
+ * relida depois de um 409 `CIRURGIA_ALTERADA`. Da anestesia em diante (PJ-T5R6YP): as seções, o
+ * "quando foi" dos registros, o ponto da monitoração, as confirmações e a GRAVE mais recente.
  */
 import { describe, expect, it } from 'vitest'
 
+import type { Cirurgia } from '@/service/parceiro/cirurgia-service'
+
 import {
+  CONFIRMACAO_DO_TEXTO,
+  comOffset,
+  confirmacoesMarcadas,
+  ehSecao,
   fichaAberta,
   fichaEditavel,
+  graveMaisRecente,
+  isoDoQuando,
+  medidasDoPonto,
   momentoAberto,
+  monitoracaoAberta,
   oQueMudou,
+  problemaDoPonto,
+  quandoInvalido,
+  registroAberto,
+  secaoPadrao,
   situacoesDoItem,
   tamanho,
 } from '../ficha-cirurgica'
@@ -132,5 +147,128 @@ describe('tamanho', () => {
     expect(tamanho('  sem jejum relatado  ')).toBe(18)
     expect(tamanho('ação')).toBe(4)
     expect(tamanho('🐕 cão')).toBe(5)
+  })
+})
+
+describe('as seções', () => {
+  it('no intraoperatório abre a monitoração; no resto, o checklist', () => {
+    expect(secaoPadrao(fichaDeExemplo({ fase: 'INTRAOPERATORIO' }))).toBe('MONITORACAO')
+    expect(secaoPadrao(fichaDeExemplo({ fase: 'RECUPERACAO' }))).toBe('CHECKLIST')
+    expect(secaoPadrao(null)).toBe('CHECKLIST')
+  })
+
+  it('só aceita as quatro seções do endereço', () => {
+    expect(ehSecao('ANESTESIA')).toBe(true)
+    expect(ehSecao('anestesia')).toBe(false)
+    expect(ehSecao(undefined)).toBe(false)
+  })
+
+  it('o registro grava até a recuperação; a monitoração, só no intra e na recuperação', () => {
+    const fases = ['PRE_OPERATORIO', 'INTRAOPERATORIO', 'RECUPERACAO', 'ALTA', 'CANCELADA'] as const
+    expect(fases.map((fase) => registroAberto({ fase }))).toEqual([true, true, true, false, false])
+    expect(fases.map((fase) => monitoracaoAberta({ fase }))).toEqual([
+      false,
+      true,
+      true,
+      false,
+      false,
+    ])
+  })
+})
+
+describe('quando foi', () => {
+  const agora = new Date(2026, 11, 17, 10, 0, 30)
+  const as = (h: number, m: number) => new Date(2000, 0, 1, h, m)
+
+  it('o ISO leva o offset do relógio e aponta o mesmo instante, sem os segundos', () => {
+    const iso = comOffset(agora)
+    expect(iso).toMatch(/^2026-12-17T10:00:00[+-]\d{2}:\d{2}$/)
+    expect(Date.parse(iso)).toBe(new Date(2026, 11, 17, 10, 0, 0).getTime())
+  })
+
+  it('"mais cedo" pede a hora e não aceita o futuro (mais de 1 minuto)', () => {
+    expect(quandoInvalido('MAIS_CEDO', null, agora)).toBe(true)
+    expect(quandoInvalido('MAIS_CEDO', as(10, 5), agora)).toBe(true)
+    expect(quandoInvalido('MAIS_CEDO', as(10, 1), agora)).toBe(false)
+    expect(quandoInvalido('MAIS_CEDO', as(9, 30), agora)).toBe(false)
+    expect(quandoInvalido('AGORA', null, agora)).toBe(false)
+  })
+
+  it('"ainda não" não manda nada; "mais cedo" é a hora escolhida, hoje', () => {
+    expect(isoDoQuando('AINDA_NAO', as(9, 30), agora)).toBeUndefined()
+    expect(isoDoQuando('AGORA', as(9, 30), agora)).toBe(comOffset(agora))
+    expect(isoDoQuando('MAIS_CEDO', as(9, 30), agora)).toBe(
+      comOffset(new Date(2026, 11, 17, 9, 30)),
+    )
+  })
+})
+
+describe('o ponto da monitoração', () => {
+  it('pede ao menos uma medida', () => {
+    expect(problemaDoPonto({})).toBe('VAZIO')
+    expect(problemaDoPonto({ frequenciaCardiaca: null, spo2: null })).toBe('VAZIO')
+  })
+
+  it('aponta a primeira medida fora do que a API aceita', () => {
+    expect(problemaDoPonto({ frequenciaCardiaca: 500 })).toBe('frequenciaCardiaca')
+    expect(problemaDoPonto({ spo2: 98, temperaturaC: 19.9 })).toBe('temperaturaC')
+    expect(problemaDoPonto({ frequenciaCardiaca: 0, temperaturaC: 45, etco2: 100 })).toBeNull()
+  })
+
+  it('manda só o que foi preenchido, com o zero', () => {
+    expect(medidasDoPonto({ frequenciaCardiaca: 0, spo2: null, temperaturaC: 38.5 })).toEqual({
+      frequenciaCardiaca: 0,
+      temperaturaC: 38.5,
+    })
+  })
+})
+
+describe('confirmacoesMarcadas', () => {
+  const campos = { ...CONFIRMACAO_DO_TEXTO, PESO_DIVERGENTE: 'pesoDivergenteConfirmado' } as const
+
+  it('só o que a API pediu neste salvamento e a pessoa marcou', () => {
+    expect(
+      confirmacoesMarcadas(
+        ['ALERGIA', 'PESO_DIVERGENTE'],
+        { ALERGIA: true, PESO_DIVERGENTE: false, ESPECIE_PROIBIDA: true },
+        campos,
+      ),
+    ).toEqual({ alergiaConfirmada: true })
+  })
+
+  it('aviso sem campo conhecido não vira confirmação', () => {
+    expect(confirmacoesMarcadas(['OUTRO'], { OUTRO: true }, campos)).toEqual({})
+  })
+})
+
+describe('graveMaisRecente', () => {
+  const intercorrencia = (
+    id: string,
+    gravidade: Cirurgia['intercorrencias'][number]['gravidade'],
+    registradaEm: string,
+  ): Cirurgia['intercorrencias'][number] => ({
+    id,
+    em: registradaEm,
+    fase: 'INTRAOPERATORIO',
+    tipo: 'HIPOTENSAO',
+    gravidade,
+    conduta: 'Reposição volêmica.',
+    desfecho: null,
+    confirmacoesDaConduta: [],
+    registradaEm,
+    registradaPorProfissionalId: 'vet-1',
+    registradaPorNome: 'Helena Prado',
+  })
+
+  it('a GRAVE registrada por último, ignorando as outras gravidades', () => {
+    const f = {
+      intercorrencias: [
+        intercorrencia('a', 'GRAVE', '2026-12-17T10:00:00-03:00'),
+        intercorrencia('b', 'LEVE', '2026-12-17T10:30:00-03:00'),
+        intercorrencia('c', 'GRAVE', '2026-12-17T10:20:00-03:00'),
+      ],
+    }
+    expect(graveMaisRecente(f)?.id).toBe('c')
+    expect(graveMaisRecente({ intercorrencias: [] })).toBeUndefined()
   })
 })

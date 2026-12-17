@@ -21727,7 +21727,8 @@
     },
     "recusa": {
       "mudou": "تغيّر شيء بعد التأشير. راجع البنود المشار إليها مرة أخرى.",
-      "pesoDivergente": "الوزن في سجل التخدير: {ficha}؛ الوزن المؤكد في قائمة التحقق: {conferido}."
+      "pesoDivergente": "الوزن في سجل التخدير: {ficha}؛ الوزن المؤكد في قائمة التحقق: {conferido}.",
+      "abrirAnestesia": "فتح سجل التخدير"
     },
     "fechado": {
       "FINALIZADO": "الزيارة مكتملة",
@@ -21902,6 +21903,262 @@
       "erro": "تعذّر تأشير البند.",
       "verItens": "عرض البنود",
       "esconderItens": "إخفاء البنود"
+    },
+    "secao": {
+      "CHECKLIST": "قائمة التحقق والفريق",
+      "ANESTESIA": "التخدير",
+      "MONITORACAO": "المراقبة",
+      "INTERCORRENCIAS": "المضاعفات",
+      "graveSelo": "مضاعفة خطيرة دون تسجيل تواصل"
+    },
+    "quando": {
+      "agora": "الآن",
+      "maisCedo": "في وقت سابق",
+      "aindaNao": "ليس بعد",
+      "hora": "وقت {rotulo}",
+      "noFuturo": "هذا الوقت في المستقبل. اختر وقتًا حتى الآن.",
+      "semHora": "اختر الوقت."
+    },
+    "anular": {
+      "aviso": "يبقى {registro} في السجل مشطوبًا مع السبب. لا يُحذف شيء.",
+      "motivo": "السبب",
+      "dica": "من {min} إلى {max} حرفًا ({n} حتى الآن).",
+      "confirmar": "إلغاء",
+      "erro": "تعذّر الإلغاء الآن. حاول مرة أخرى."
+    },
+    "confirme": "راجع وحدّد للحفظ",
+    "aviso": {
+      "pesoDivergente": "{conferido} مُتحقَّق منه في القائمة و{informado} في الحساب: فرق يزيد على 10%.",
+      "pesoNaoConferidoDaFicha": "لم يُتحقَّق بعد من وزن السجل ({informado}) في القائمة.",
+      "pesoNaoConferido": "لم يُتحقَّق من الوزن في القائمة بعد؛ أُدخل {informado}.",
+      "alergiaNoTexto": "يذكر النص {farmacos}، وللمريض حساسية مسجلة.",
+      "especieNoTexto": "يذكر النص {farmacos}، وهو ممنوع لنوع المريض."
+    },
+    "grave": {
+      "titulo": "اتصل بالمسؤول",
+      "texto": "مضاعفة خطيرة عند {hora} ({tipo}). يبقى الخروج والنشر في التطبيق مقفلين حتى يُسجَّل التواصل.",
+      "textoSemDetalhe": "توجد مضاعفة خطيرة. يبقى الخروج والنشر في التطبيق مقفلين حتى يُسجَّل التواصل.",
+      "acao": "سجّلت التواصل"
+    },
+    "anestesia": {
+      "titulo": "سجل التخدير",
+      "descricao": "طبيب التخدير والتقنية والوزن المستخدم في حساب الأدوية.",
+      "vazia": "لم يُملأ بعد. لا تُسجَّل الأدوية إلا بعده، بالوزن المحفوظ فيه.",
+      "preencher": "املأ",
+      "editar": "تعديل",
+      "aindaNao": "ليس بعد",
+      "pesoValor": "{peso}، {origem}",
+      "pesoConfirmado": "خارج التحقق، أُكِّد عند {hora}",
+      "campo": {
+        "anestesista": "طبيب التخدير",
+        "tecnica": "التقنية",
+        "viaAerea": "مجرى الهواء",
+        "asa": "تصنيف ASA",
+        "peso": "الوزن المستخدم في الحساب",
+        "inicio": "بداية التخدير",
+        "fim": "نهاية التخدير",
+        "observacao": "ملاحظة"
+      },
+      "tecnica": {
+        "GERAL_INALATORIA": "عام استنشاقي",
+        "GERAL_INJETAVEL": "عام بالحقن",
+        "SEDACAO": "تهدئة",
+        "LOCORREGIONAL": "موضعي ناحي",
+        "EPIDURAL": "فوق الجافية"
+      },
+      "viaAerea": {
+        "INTUBADO": "مُنبَّب",
+        "MASCARA": "قناع",
+        "NENHUMA": "لا شيء"
+      },
+      "pesoOrigem": {
+        "INFORMADO": "وُزن للسجل",
+        "EXAME": "من فحص الزيارة",
+        "CADASTRO": "من ملف المريض"
+      },
+      "gaveta": {
+        "titulo": "سجل التخدير",
+        "semAnestesista": "لا يوجد طبيب تخدير في الفريق بعد. أضف واحدًا إلى فريق الجراحة قبل ملء السجل.",
+        "escolher": "اختر",
+        "faltaTecnica": "اختر التقنية.",
+        "asaFechada": "لا يتغير تصنيف ASA إلا قبل الجراحة وأثناءها.",
+        "pesoAtual": "يستخدم الحساب {peso}، {origem}.",
+        "semPeso": "لا يوجد وزن في النظام: زن الحيوان وأدخله أدناه.",
+        "pesei": "وزنت الحيوان الآن",
+        "pesoNovo": "الوزن الآن",
+        "peseiDica": "الوزن المقاس الآن فقط. يُحفظ وزنًا للحساب.",
+        "faltaPeso": "أدخل الوزن.",
+        "gravado": "{hora}، محفوظ (لا يتغير)",
+        "fimSemInicio": "النهاية بعد بداية التخدير فقط.",
+        "observacaoDica": "يُفحص الدواء المذكور هنا للحساسية والنوع؛ ويجب تسجيل الدواء الخاضع للرقابة كدواء. {n} من {max}.",
+        "salvar": "حفظ السجل",
+        "erro": "تعذّر حفظ سجل التخدير الآن."
+      }
+    },
+    "farmaco": {
+      "titulo": "الأدوية",
+      "descricao": "الحساب نفسه في الوصفة: تُحسب الجرعة لوزن السجل.",
+      "semFicha": "املأ سجل التخدير أولًا: يستخدم الحساب وزنه.",
+      "vazio": "لا أدوية مسجلة.",
+      "contagem": "لا شيء مسجل | واحد مسجل | اثنان مسجلان | {n} مسجلة | {n} مسجلًا | {n} مسجل",
+      "registrar": "تسجيل دواء",
+      "recebe": "يتلقى الحيوان {mg} ملغ",
+      "controlado": "خاضع للرقابة: يُقيَّد خارج النظام.",
+      "anulado": "مُلغى: {motivo}",
+      "anular": "إلغاء",
+      "anularTitulo": "إلغاء الدواء",
+      "acoes": "إجراءات {nome}",
+      "momento": {
+        "PRE_ANESTESICO": "ما قبل التخدير",
+        "INDUCAO": "الإحداث",
+        "MANUTENCAO": "الصيانة",
+        "ANALGESIA": "تسكين الألم",
+        "RESGATE": "إنقاذ",
+        "REVERSAO": "العكس"
+      },
+      "gaveta": {
+        "titulo": "تسجيل دواء",
+        "momento": "المرحلة",
+        "medicamento": "دواء من الدليل",
+        "buscar": "اكتب الاسم أو المادة الفعالة",
+        "soCatalogo": "أدوية دليل العيادة فقط.",
+        "via": "طريق الإعطاء",
+        "dose": "الجرعة",
+        "porPeso": "حسب الوزن (ملغ/كغ)",
+        "porQuantidade": "حسب الكمية",
+        "mgPorKg": "الجرعة بالملغ/كغ",
+        "quantidade": "الكمية",
+        "pesoDaFicha": "يستخدم الحساب وزن السجل: {peso}، {origem}.",
+        "peseiDica": "الوزن المُدخل لهذا الدواء فقط.",
+        "conta": "الحساب",
+        "calculando": "جارٍ الحساب…",
+        "resultado": "{dose} · يتلقى الحيوان {mg} ملغ",
+        "pesoDaConta": "وزن الحساب: {peso}، {origem}",
+        "vaiPedir": "لا تنبيهات للتأكيد. | عند التسجيل يطلب النظام تأكيد تنبيه واحد. | عند التسجيل يطلب النظام تأكيد تنبيهين. | عند التسجيل يطلب النظام تأكيد {n} تنبيهات. | عند التسجيل يطلب النظام تأكيد {n} تنبيهًا. | عند التسجيل يطلب النظام تأكيد {n} تنبيه.",
+        "quando": "وقت الإعطاء",
+        "registrar": "تسجيل",
+        "erro": "تعذّر تسجيل الدواء الآن.",
+        "erroDaConta": "تعذّر إجراء الحساب الآن."
+      }
+    },
+    "monitoracao": {
+      "titulo": "المراقبة",
+      "descricao": "نقطة لكل قياس، ويمكن للتمريض إدخالها. يحفظ Enter ويفتح التالية بالوقت الحالي.",
+      "foraDaFase": "تُفتح المراقبة عند بدء الجراحة وتُغلق عند الخروج.",
+      "vazio": "لا نقاط مُدخلة.",
+      "contagem": "لا نقاط | نقطة واحدة | نقطتان | {n} نقاط | {n} نقطة | {n} نقطة",
+      "novo": "نقطة مراقبة جديدة",
+      "hora": "الوقت",
+      "nota": "ملاحظة",
+      "registro": "بواسطة",
+      "gravar": "حفظ النقطة",
+      "gravado": "حُفظت نقطة {hora}.",
+      "semMedida": "املأ قياسًا واحدًا على الأقل.",
+      "foraDoLimite": "{medida}: من {min} إلى {max}.",
+      "foraDaFaixa": "خارج نطاق الدليل",
+      "foraDeOrdem": "دُوِّن قبل بداية التخدير",
+      "anulado": "مُلغى: {motivo}",
+      "anular": "إلغاء",
+      "anularTitulo": "إلغاء النقطة",
+      "descricaoDoPonto": "نقطة {hora}",
+      "acoes": "إجراءات نقطة {hora}",
+      "erro": "تعذّر حفظ النقطة الآن.",
+      "sigla": {
+        "frequenciaCardiaca": "نبض",
+        "frequenciaRespiratoria": "تنفس",
+        "spo2": "SpO₂",
+        "temperaturaC": "الحرارة",
+        "pressaoSistolica": "انقباضي",
+        "pressaoDiastolica": "انبساطي",
+        "pressaoMedia": "متوسط",
+        "etco2": "EtCO₂"
+      },
+      "nome": {
+        "frequenciaCardiaca": "معدل ضربات القلب",
+        "frequenciaRespiratoria": "معدل التنفس",
+        "spo2": "تشبع الأكسجين",
+        "temperaturaC": "درجة الحرارة",
+        "pressaoSistolica": "الضغط الانقباضي",
+        "pressaoDiastolica": "الضغط الانبساطي",
+        "pressaoMedia": "متوسط الضغط",
+        "etco2": "ثاني أكسيد الكربون الزفيري"
+      },
+      "unidade": {
+        "frequenciaCardiaca": "ن/د",
+        "frequenciaRespiratoria": "ت/د",
+        "spo2": "%",
+        "temperaturaC": "°م",
+        "pressaoSistolica": "ملم زئبق",
+        "pressaoDiastolica": "ملم زئبق",
+        "pressaoMedia": "ملم زئبق",
+        "etco2": "ملم زئبق"
+      }
+    },
+    "intercorrencia": {
+      "titulo": "المضاعفات",
+      "descricao": "لا تُعدَّل. الخطيرة تقفل الخروج والنشر في التطبيق حتى التواصل مع المسؤول.",
+      "vazio": "لا مضاعفات.",
+      "registrar": "تسجيل مضاعفة",
+      "conduta": "الإجراء",
+      "desfecho": "النتيجة",
+      "tipo": {
+        "HIPOTENSAO": "هبوط الضغط",
+        "BRADICARDIA": "بطء القلب",
+        "ARRITMIA": "اضطراب النظم",
+        "HIPOXEMIA": "نقص الأكسجة",
+        "HEMORRAGIA": "نزيف",
+        "REACAO_ANAFILATICA": "تفاعل تأقي",
+        "PARADA_CARDIORRESPIRATORIA": "توقف قلبي تنفسي",
+        "DESPERTAR_DIFICIL": "إفاقة صعبة",
+        "OUTRA": "أخرى"
+      },
+      "gravidade": {
+        "LEVE": "خفيفة",
+        "MODERADA": "متوسطة",
+        "GRAVE": "خطيرة"
+      },
+      "gaveta": {
+        "titulo": "تسجيل مضاعفة",
+        "quando": "متى حدثت",
+        "tipo": "النوع",
+        "semTipo": "اختر النوع.",
+        "gravidade": "الخطورة",
+        "semGravidade": "اختر الخطورة.",
+        "graveAviso": "الخطيرة تقفل الخروج والنشر في التطبيق حتى يسجّل أحدهم أنه تحدث مع المسؤول هاتفيًا.",
+        "conduta": "الإجراء",
+        "condutaDica": "من {min} إلى {max} حرفًا ({n} حتى الآن). لا يُعدَّل لاحقًا. يجب تسجيل الدواء الخاضع للرقابة المذكور كدواء.",
+        "desfecho": "النتيجة",
+        "registrar": "تسجيل",
+        "erro": "تعذّر تسجيل المضاعفة الآن."
+      }
+    },
+    "contato": {
+      "titulo": "التواصل مع المسؤول",
+      "descricao": "سطر لكل محادثة. الوقت هو وقت التسجيل.",
+      "vazio": "لا تواصل مسجل.",
+      "registrar": "تسجيل تواصل",
+      "feito": "سُجّل التواصل",
+      "motivo": {
+        "INTERCORRENCIA_GRAVE": "مضاعفة خطيرة",
+        "OBITO": "وفاة",
+        "OUTRO": "موضوع آخر"
+      },
+      "canal": {
+        "TELEFONE": "هاتف",
+        "PRESENCIAL": "حضوريًا",
+        "VIDEOCHAMADA": "مكالمة فيديو"
+      },
+      "gaveta": {
+        "titulo": "التواصل مع المسؤول",
+        "motivo": "بخصوص",
+        "outroNaoDestrava": "التواصل في موضوع آخر لا يفتح الخروج.",
+        "canal": "كيف",
+        "nota": "ملاحظة داخلية",
+        "notaDica": "تبقى داخل العيادة فقط. {n} من {max}.",
+        "registrar": "تسجيل التواصل",
+        "alterada": "حفظ شخص ما في السجل بعد أن فتحته. راجع ما تغيّر وسجّل مرة أخرى.",
+        "erro": "تعذّر تسجيل التواصل الآن."
+      }
     }
   },
   "planoCronico": {

@@ -11,15 +11,20 @@
  *   aparelho volta relida, com o que mudou à vista, e a pessoa faz de novo.
  * - **Sem ficha** (404 `CIRURGIA_NAO_ABERTA`), a tela ensina e oferece abrir.
  *
- * Quem lê o prontuário vê; a enfermagem (`cirurgia.monitorar`) confere o checklist; o veterinário
- * com CRMV (`prontuario.escrever`) abre, muda, dispensa e passa de fase.
+ * Quem lê o prontuário vê; a enfermagem (`cirurgia.monitorar`) confere o checklist e lança a
+ * monitoração; o veterinário com CRMV (`prontuario.escrever`) abre, muda, dispensa e passa de fase.
+ *
+ * **Um assunto por vez** (`?secao=`, PJ-T5R6YP): o checklist e a equipe, a anestesia (a ficha
+ * anestésica e os fármacos), a monitoração e as intercorrências. No intraoperatório a ficha abre na
+ * monitoração. A intercorrência grave sem contato com o responsável vira um aviso fixo no alto, com o
+ * botão de registrar o contato, até a API dizer que destravou (`graveSemContato`).
  */
 import Button from 'primevue/button'
 import Menu from 'primevue/menu'
 import { useToast } from 'primevue/usetoast'
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RouterLink, useRoute } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import { lerErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
 import { useRotulosDoCadastro } from '@/components/cadastro/useRotulosDoCadastro'
@@ -28,6 +33,7 @@ import UiPagina from '@/components/ui/UiPagina.vue'
 import type { PassoDoGuia } from '@/components/ui/UiPassos.vue'
 import UiVazioIlustrado from '@/components/ui/UiVazioIlustrado.vue'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
+import type { Aba } from '@/navegacao/espacos'
 import { ApiError } from '@/service/api'
 import {
   FASES,
@@ -35,17 +41,33 @@ import {
   TIPOS_COM_CIRURGIA,
   type Cirurgia,
   type ItemDoChecklist,
+  type MotivoDoContato,
 } from '@/service/parceiro/cirurgia-service'
 import { criarChaveadorDeIdempotencia } from '@/service/idempotencia'
 
+import AnestesiaDaCirurgia from './AnestesiaDaCirurgia.vue'
 import CancelarCirurgiaGaveta from './CancelarCirurgiaGaveta.vue'
 import ChecklistDaCirurgia from './ChecklistDaCirurgia.vue'
 import CirurgiaGaveta from './CirurgiaGaveta.vue'
-import { fichaEditavel, indiceDaFase, type Mudanca } from './ficha-cirurgica'
+import ContatoGaveta from './ContatoGaveta.vue'
+import {
+  ehSecao,
+  fichaEditavel,
+  graveMaisRecente,
+  horaDoIso,
+  indiceDaFase,
+  secaoPadrao,
+  SECOES,
+  type Mudanca,
+  type Secao,
+} from './ficha-cirurgica'
+import IntercorrenciasDaCirurgia from './IntercorrenciasDaCirurgia.vue'
+import MonitoracaoDaCirurgia from './MonitoracaoDaCirurgia.vue'
 import { useFichaCirurgica } from './useFichaCirurgica'
 
 const { t } = useI18n()
 const route = useRoute()
+const router = useRouter()
 const toast = useToast()
 const rotulos = useRotulosDoCadastro()
 const { store, parceiroQuery } = useParceiroPortal()
@@ -152,7 +174,12 @@ const chaveador = criarChaveadorDeIdempotencia()
 const passando = ref(false)
 const confirmando = ref<'iniciar' | 'terminar' | null>(null)
 /** O que o "iniciar" recusou: a frase da API e o que a tela aponta. */
-const recusa = ref<{ mensagem: string; detalhe: string; equipe: boolean } | null>(null)
+const recusa = ref<{
+  mensagem: string
+  detalhe: string
+  equipe: boolean
+  anestesia: boolean
+} | null>(null)
 const faltamPre = ref<ItemDoChecklist[]>([])
 const mudouDesdeAMarcacao = ref(false)
 
@@ -207,6 +234,7 @@ async function passar(passo: 'iniciar' | 'terminar') {
     const reason = err instanceof ApiError ? err.reason : undefined
     let detalhe = ''
     let equipe = false
+    let anestesia = false
     switch (lido.codigo) {
       case 'CIRURGIA_CHECKLIST_INCOMPLETO':
         faltamPre.value = Array.isArray(detalhes.faltam)
@@ -233,13 +261,14 @@ async function passar(passo: 'iniciar' | 'terminar') {
           ficha: numero(detalhes.pesoDaFichaKg),
           conferido: numero(detalhes.conferidoKg),
         })
+        anestesia = podeEscrever.value
         break
       case 'CIRURGIA_EQUIPE_SEM_CRMV':
       case 'CIRURGIA_EQUIPE_INVALIDA':
         equipe = podeEscrever.value && fichaEditavel(f)
         break
     }
-    recusa.value = { mensagem: lido.mensagem, detalhe, equipe }
+    recusa.value = { mensagem: lido.mensagem, detalhe, equipe, anestesia }
     if (faltamPre.value.length) {
       await nextTick()
       document
@@ -371,6 +400,70 @@ const mostraPos = computed(() => {
   return Boolean(f && f.fase !== 'PRE_OPERATORIO' && f.fase !== 'CANCELADA')
 })
 
+/* --------------------------------------------------------------------------- as seções */
+
+const ICONE_DA_SECAO: Record<Secao, string> = {
+  CHECKLIST: 'ph ph-clipboard-text',
+  ANESTESIA: 'ph ph-syringe',
+  MONITORACAO: 'ph ph-heartbeat',
+  INTERCORRENCIAS: 'ph ph-warning-diamond',
+}
+
+/** A cancelada só tem o checklist e a equipe; sem ficha, nenhuma seção. */
+const comSecoes = computed(() => Boolean(ficha.value && ficha.value.fase !== 'CANCELADA'))
+
+const secao = computed<Secao>(() => {
+  const pedida = route.query.secao
+  if (!comSecoes.value) return 'CHECKLIST'
+  return ehSecao(pedida) ? pedida : secaoPadrao(ficha.value)
+})
+
+function destinoDaSecao(s: Secao) {
+  return router.resolve({ path: route.path, query: { ...route.query, secao: s } }).fullPath
+}
+
+const abas = computed<Aba[]>(() => {
+  const f = ficha.value
+  if (!f || !comSecoes.value) return []
+  return SECOES.map((s) => ({
+    rotulo: t(`cirurgia.secao.${s}`),
+    icone: ICONE_DA_SECAO[s],
+    to: destinoDaSecao(s),
+    ...(s === 'INTERCORRENCIAS' && f.graveSemContato
+      ? { selo: 1, tom: 'risco' as const, tituloDoSelo: t('cirurgia.secao.graveSelo') }
+      : {}),
+  }))
+})
+
+function irPara(s: Secao) {
+  void router.push(destinoDaSecao(s))
+}
+
+/* --------------------------------------------------- a grave e o contato com o responsável */
+
+const contatoAberto = ref(false)
+const motivoDoContato = ref<MotivoDoContato | null>(null)
+
+function abrirContato(motivo: MotivoDoContato | null) {
+  motivoDoContato.value = motivo
+  contatoAberto.value = true
+}
+
+const textoDaGrave = computed(() => {
+  const f = ficha.value
+  const grave = f ? graveMaisRecente(f) : undefined
+  if (!grave) return t('cirurgia.grave.textoSemDetalhe')
+  return t('cirurgia.grave.texto', {
+    hora: horaDoIso(grave.em),
+    tipo: t(`cirurgia.intercorrencia.tipo.${grave.tipo}`),
+  })
+})
+
+function contatou(nova: Cirurgia) {
+  fc.substituir(nova)
+  toast.add({ severity: 'success', summary: t('cirurgia.contato.feito'), life: 3000 })
+}
+
 onMounted(() => {
   void fc.carregar()
 })
@@ -383,6 +476,8 @@ onMounted(() => {
     icone="ph ph-first-aid-kit"
     :carregando="fc.carregando.value && !atendimento"
     :erro="atendimento ? '' : erroDaLeitura"
+    :abas-da-tela="abas"
+    :aba-atual="comSecoes ? destinoDaSecao(secao) : null"
     bloquear-se-suspenso
     @tentar-de-novo="fc.carregar"
   >
@@ -525,6 +620,16 @@ onMounted(() => {
             :label="t('cirurgia.equipe.editarEquipe')"
             @click="gavetaAberta = true"
           />
+          <Button
+            v-if="recusa.anestesia"
+            type="button"
+            size="small"
+            severity="secondary"
+            outlined
+            icon="ph ph-syringe"
+            :label="t('cirurgia.recusa.abrirAnestesia')"
+            @click="irPara('ANESTESIA')"
+          />
         </section>
 
         <section v-if="somenteLeitura" class="ui-folha fc__faixa" role="status">
@@ -535,7 +640,58 @@ onMounted(() => {
           </span>
         </section>
 
-        <div class="fc__colunas">
+        <!-- A grave sem contato: ligar para o responsável e registrar a conversa. -->
+        <section
+          v-if="ficha.graveSemContato"
+          class="ui-folha fc__faixa fc__faixa--risco"
+          role="alert"
+          data-aviso="grave"
+        >
+          <i class="ph ph-phone fc__faixa-icone" aria-hidden="true" />
+          <span class="fc__faixa-texto">
+            <strong>{{ t('cirurgia.grave.titulo') }}</strong>
+            <span>{{ textoDaGrave }}</span>
+          </span>
+          <Button
+            v-if="podeEscrever && !somenteLeitura"
+            type="button"
+            size="small"
+            icon="ph ph-check"
+            :label="t('cirurgia.grave.acao')"
+            @click="abrirContato('INTERCORRENCIA_GRAVE')"
+          />
+        </section>
+
+        <AnestesiaDaCirurgia
+          v-if="secao === 'ANESTESIA'"
+          :atendimento-id="id"
+          :ficha="ficha"
+          :especie="atendimento.paciente.especie"
+          :pode-escrever="podeEscrever"
+          :somente-leitura="somenteLeitura"
+          :tratar-alterada="fc.tratarAlterada"
+          @gravou="gravou"
+          @farmaco="fc.aplicarFarmaco"
+        />
+        <MonitoracaoDaCirurgia
+          v-else-if="secao === 'MONITORACAO'"
+          :atendimento-id="id"
+          :ficha="ficha"
+          :pode-monitorar="podeMonitorar"
+          :somente-leitura="somenteLeitura"
+          @ponto="fc.aplicarPonto"
+        />
+        <IntercorrenciasDaCirurgia
+          v-else-if="secao === 'INTERCORRENCIAS'"
+          :atendimento-id="id"
+          :ficha="ficha"
+          :pode-escrever="podeEscrever"
+          :somente-leitura="somenteLeitura"
+          @gravou="gravou"
+          @registrar-contato="abrirContato(null)"
+        />
+
+        <div v-else class="fc__colunas">
           <!-- O checklist da fase vem primeiro; o de antes, depois de começar, vira resumo. -->
           <div class="fc__principal">
             <ChecklistDaCirurgia
@@ -629,6 +785,15 @@ onMounted(() => {
           :ficha="ficha"
           :tratar-alterada="fc.tratarAlterada"
           @gravou="cancelada"
+        />
+        <ContatoGaveta
+          v-if="ficha"
+          v-model:visible="contatoAberto"
+          :atendimento-id="id"
+          :ficha="ficha"
+          :motivo-inicial="motivoDoContato"
+          :tratar-alterada="fc.tratarAlterada"
+          @gravou="contatou"
         />
         <ConfirmActionDialog
           :visible="confirmando !== null"

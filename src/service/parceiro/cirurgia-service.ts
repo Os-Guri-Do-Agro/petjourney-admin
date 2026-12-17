@@ -153,14 +153,122 @@ export const MOTIVO_DO_CANCELAMENTO_MIN = 10
 export const MOTIVO_DO_CANCELAMENTO_MAX = 300
 
 /**
- * O procedimento: de 3 a 120 caracteres depois de aparar (os `TEXTOS` de `regras/limites.ts` da
- * API, os mesmos dos CHECKs do banco; o exemplo do contrato é "Ovariohisterectomia").
+ * Os tamanhos dos textos, em caracteres depois de aparar (os `TEXTOS` de `regras/limites.ts` da
+ * API, os mesmos dos CHECKs do banco).
  */
 export const PROCEDIMENTO_MIN = 3
 export const PROCEDIMENTO_MAX = 120
+export const OBSERVACAO_DA_ANESTESIA_MAX = 500
+export const NOTA_DO_PONTO_MAX = 120
+export const CONDUTA_MIN = 5
+export const CONDUTA_MAX = 500
+export const DESFECHO_MAX = 300
+export const NOTA_DO_CONTATO_MAX = 300
+export const MOTIVO_DA_ANULACAO_MIN = 10
+export const MOTIVO_DA_ANULACAO_MAX = 300
+
+/** Os tetos da ficha (a API recusa o seguinte com 409). */
+export const FARMACOS_MAX = 40
+export const PONTOS_MAX = 288
+export const INTERCORRENCIAS_MAX = 30
 
 /** As fases em que a ficha (procedimento, sala, ASA, equipe) ainda muda. */
 export const FASES_DA_FICHA: readonly FaseDaFicha[] = ['PRE_OPERATORIO', 'INTRAOPERATORIO']
+/** Anestesia, fármaco e intercorrência: até a recuperação (depois da alta, nada mais se grava). */
+export const FASES_ABERTAS: readonly FaseDaFicha[] = [
+  'PRE_OPERATORIO',
+  'INTRAOPERATORIO',
+  'RECUPERACAO',
+]
+/** A monitoração (registrar e anular ponto): só no intra e na recuperação. */
+export const FASES_DA_MONITORACAO: readonly FaseDaFicha[] = ['INTRAOPERATORIO', 'RECUPERACAO']
+
+/* -------------------------------------------------------------------- anestesia e fármacos */
+
+export const TECNICAS: readonly Tecnica[] = [
+  'GERAL_INALATORIA',
+  'GERAL_INJETAVEL',
+  'SEDACAO',
+  'LOCORREGIONAL',
+  'EPIDURAL',
+]
+export const VIAS_AEREAS: readonly ViaAerea[] = ['INTUBADO', 'MASCARA', 'NENHUMA']
+export const MOMENTOS_DO_FARMACO: readonly MomentoDoFarmacoNaFicha[] = [
+  'PRE_ANESTESICO',
+  'INDUCAO',
+  'MANUTENCAO',
+  'ANALGESIA',
+  'RESGATE',
+  'REVERSAO',
+]
+
+/**
+ * Cada aviso que a API pede confirmado e o campo que o confirma (guia "Anestesia, fármacos e
+ * monitoração"): a confirmação de um não vale pelo outro.
+ */
+export const CONFIRMACAO_DO_AVISO = {
+  ALERGIA: 'alergiaConfirmada',
+  ESPECIE_PROIBIDA: 'proibidoConfirmado',
+  DOSE_ARREDONDADA: 'arredondamentoConfirmado',
+  FORA_DA_FAIXA: 'foraDaFaixaConfirmada',
+  PESO_IMPLAUSIVEL: 'pesoImplausivelConfirmado',
+  PESO_DIVERGENTE: 'pesoDivergenteConfirmado',
+  PESO_NAO_CONFERIDO: 'pesoNaoConferidoConfirmado',
+} as const satisfies Record<PreviaDoFarmaco['confirmacoesPendentes'][number], keyof NovoFarmaco>
+export type AvisoConfirmavel = keyof typeof CONFIRMACAO_DO_AVISO
+
+/* ------------------------------------------------------------------------------ monitoração */
+
+/** As medidas do ponto, na ordem da tabela, com a faixa que a API aceita (fora dela: 400). */
+export const MEDIDAS_DO_PONTO = [
+  { campo: 'frequenciaCardiaca', min: 0, max: 400, casas: 0 },
+  { campo: 'frequenciaRespiratoria', min: 0, max: 200, casas: 0 },
+  { campo: 'spo2', min: 0, max: 100, casas: 0 },
+  { campo: 'temperaturaC', min: 20, max: 45, casas: 1 },
+  { campo: 'pressaoSistolica', min: 0, max: 400, casas: 0 },
+  { campo: 'pressaoDiastolica', min: 0, max: 400, casas: 0 },
+  { campo: 'pressaoMedia', min: 0, max: 400, casas: 0 },
+  { campo: 'etco2', min: 0, max: 100, casas: 0 },
+] as const satisfies readonly {
+  campo: keyof NovoPonto & keyof Ponto
+  min: number
+  max: number
+  casas: number
+}[]
+export type MedidaDoPonto = (typeof MEDIDAS_DO_PONTO)[number]['campo']
+
+/** Os vitais que a API marca fora da faixa do catálogo (tom neutro: não é alarme). */
+export const FORA_DA_FAIXA_DO_CAMPO: Partial<Record<MedidaDoPonto, Ponto['foraDaFaixa'][number]>> =
+  {
+    frequenciaCardiaca: 'FREQUENCIA_CARDIACA',
+    frequenciaRespiratoria: 'FREQUENCIA_RESPIRATORIA',
+    temperaturaC: 'TEMPERATURA',
+  }
+
+/* -------------------------------------------------------------- intercorrências e contatos */
+
+export const TIPOS_DE_INTERCORRENCIA: readonly TipoDaIntercorrencia[] = [
+  'HIPOTENSAO',
+  'BRADICARDIA',
+  'ARRITMIA',
+  'HIPOXEMIA',
+  'HEMORRAGIA',
+  'REACAO_ANAFILATICA',
+  'PARADA_CARDIORRESPIRATORIA',
+  'DESPERTAR_DIFICIL',
+  'OUTRA',
+]
+export const GRAVIDADES: readonly Gravidade[] = ['LEVE', 'MODERADA', 'GRAVE']
+export const CANAIS_DO_CONTATO: readonly CanalDoContato[] = [
+  'TELEFONE',
+  'PRESENCIAL',
+  'VIDEOCHAMADA',
+]
+export const MOTIVOS_DO_CONTATO: readonly MotivoDoContato[] = [
+  'INTERCORRENCIA_GRAVE',
+  'OBITO',
+  'OUTRO',
+]
 
 /** Em que fase cada momento do checklist se marca. */
 export const FASES_DO_MOMENTO: Readonly<Record<Momento, readonly FaseDaFicha[]>> = {

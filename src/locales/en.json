@@ -21727,7 +21727,8 @@
     },
     "recusa": {
       "mudou": "Something changed after the item was marked. Check the flagged items again.",
-      "pesoDivergente": "Weight in the anesthesia record: {ficha}; checked in the checklist: {conferido}."
+      "pesoDivergente": "Weight in the anesthesia record: {ficha}; checked in the checklist: {conferido}.",
+      "abrirAnestesia": "Open the anesthesia record"
     },
     "fechado": {
       "FINALIZADO": "Visit finalized",
@@ -21902,6 +21903,262 @@
       "erro": "Could not mark the item.",
       "verItens": "Show the items",
       "esconderItens": "Hide the items"
+    },
+    "secao": {
+      "CHECKLIST": "Checklist and team",
+      "ANESTESIA": "Anesthesia",
+      "MONITORACAO": "Monitoring",
+      "INTERCORRENCIAS": "Complications",
+      "graveSelo": "Severe complication with no contact recorded"
+    },
+    "quando": {
+      "agora": "Now",
+      "maisCedo": "Earlier",
+      "aindaNao": "Not yet",
+      "hora": "Time of {rotulo}",
+      "noFuturo": "That time is in the future. Pick a time up to now.",
+      "semHora": "Pick the time."
+    },
+    "anular": {
+      "aviso": "{registro} stays on the record, struck through, with the reason. Nothing is deleted.",
+      "motivo": "Reason",
+      "dica": "{min} to {max} characters ({n} so far).",
+      "confirmar": "Void",
+      "erro": "Could not void it now. Try again."
+    },
+    "confirme": "Check and tick to save",
+    "aviso": {
+      "pesoDivergente": "{conferido} checked on the checklist and {informado} in the calculation: more than 10% apart.",
+      "pesoNaoConferidoDaFicha": "The record weight ({informado}) has not been checked on the checklist yet.",
+      "pesoNaoConferido": "The weight has not been checked on the checklist yet; {informado} entered.",
+      "alergiaNoTexto": "The text mentions {farmacos}, and the patient has a recorded allergy.",
+      "especieNoTexto": "The text mentions {farmacos}, contraindicated for the patient’s species."
+    },
+    "grave": {
+      "titulo": "Call the owner",
+      "texto": "Severe complication at {hora} ({tipo}). Discharge and the app update stay locked until the contact is recorded.",
+      "textoSemDetalhe": "There is a severe complication. Discharge and the app update stay locked until the contact is recorded.",
+      "acao": "I recorded the contact"
+    },
+    "anestesia": {
+      "titulo": "Anesthesia record",
+      "descricao": "The anesthetist, the technique and the weight used for drug doses.",
+      "vazia": "Not filled in yet. Drugs can only be recorded after it, using the weight it keeps.",
+      "preencher": "Fill in",
+      "editar": "Edit",
+      "aindaNao": "Not yet",
+      "pesoValor": "{peso}, {origem}",
+      "pesoConfirmado": "Outside the check, confirmed at {hora}",
+      "campo": {
+        "anestesista": "Anesthetist",
+        "tecnica": "Technique",
+        "viaAerea": "Airway",
+        "asa": "ASA class",
+        "peso": "Weight for the calculation",
+        "inicio": "Anesthesia start",
+        "fim": "Anesthesia end",
+        "observacao": "Notes"
+      },
+      "tecnica": {
+        "GERAL_INALATORIA": "General inhalational",
+        "GERAL_INJETAVEL": "General injectable",
+        "SEDACAO": "Sedation",
+        "LOCORREGIONAL": "Locoregional",
+        "EPIDURAL": "Epidural"
+      },
+      "viaAerea": {
+        "INTUBADO": "Intubated",
+        "MASCARA": "Mask",
+        "NENHUMA": "None"
+      },
+      "pesoOrigem": {
+        "INFORMADO": "weighed for the record",
+        "EXAME": "from the visit exam",
+        "CADASTRO": "from the patient profile"
+      },
+      "gaveta": {
+        "titulo": "Anesthesia record",
+        "semAnestesista": "The team has no anesthetist yet. Add one to the surgery team before filling in the record.",
+        "escolher": "Choose",
+        "faltaTecnica": "Choose the technique.",
+        "asaFechada": "ASA can only change pre-operatively and intra-operatively.",
+        "pesoAtual": "The calculation uses {peso}, {origem}.",
+        "semPeso": "No weight on file: weigh the animal and enter it below.",
+        "pesei": "I weighed the animal now",
+        "pesoNovo": "Weight now",
+        "peseiDica": "Only the weight measured now. It is saved as the calculation weight.",
+        "faltaPeso": "Enter the weight.",
+        "gravado": "{hora}, saved (cannot change)",
+        "fimSemInicio": "The end only after the anesthesia start.",
+        "observacaoDica": "A drug mentioned here is checked for allergy and species; a controlled one must be recorded as a drug. {n} of {max}.",
+        "salvar": "Save the record",
+        "erro": "Could not save the anesthesia record now."
+      }
+    },
+    "farmaco": {
+      "titulo": "Drugs",
+      "descricao": "Same calculation as prescriptions: the dose follows the record weight.",
+      "semFicha": "Fill in the anesthesia record first: the calculation uses its weight.",
+      "vazio": "No drugs recorded.",
+      "contagem": "{n} recorded | {n} recorded",
+      "registrar": "Record drug",
+      "recebe": "The animal receives {mg} mg",
+      "controlado": "Controlled: bookkeeping is kept outside the system.",
+      "anulado": "Voided: {motivo}",
+      "anular": "Void",
+      "anularTitulo": "Void the drug",
+      "acoes": "Actions for {nome}",
+      "momento": {
+        "PRE_ANESTESICO": "Premedication",
+        "INDUCAO": "Induction",
+        "MANUTENCAO": "Maintenance",
+        "ANALGESIA": "Analgesia",
+        "RESGATE": "Rescue",
+        "REVERSAO": "Reversal"
+      },
+      "gaveta": {
+        "titulo": "Record drug",
+        "momento": "Stage",
+        "medicamento": "Catalog drug",
+        "buscar": "Type the name or active ingredient",
+        "soCatalogo": "Only drugs from the clinic catalog.",
+        "via": "Route",
+        "dose": "Dose",
+        "porPeso": "By weight (mg/kg)",
+        "porQuantidade": "By amount",
+        "mgPorKg": "Dose in mg/kg",
+        "quantidade": "Amount",
+        "pesoDaFicha": "The calculation uses the record weight: {peso}, {origem}.",
+        "peseiDica": "The weight entered applies to this drug only.",
+        "conta": "The calculation",
+        "calculando": "Calculating…",
+        "resultado": "{dose} · the animal receives {mg} mg",
+        "pesoDaConta": "Calculation weight: {peso}, {origem}",
+        "vaiPedir": "When recording, the system asks you to confirm {n} warning. | When recording, the system asks you to confirm {n} warnings.",
+        "quando": "Given",
+        "registrar": "Record",
+        "erro": "Could not record the drug now.",
+        "erroDaConta": "Could not calculate now."
+      }
+    },
+    "monitoracao": {
+      "titulo": "Monitoring",
+      "descricao": "One point per reading, nurses can enter it too. Enter saves and opens the next one at the current time.",
+      "foraDaFase": "Monitoring opens when surgery starts and closes at discharge.",
+      "vazio": "No points entered.",
+      "contagem": "{n} point | {n} points",
+      "novo": "New monitoring point",
+      "hora": "Time",
+      "nota": "Note",
+      "registro": "By",
+      "gravar": "Save point",
+      "gravado": "Point at {hora} saved.",
+      "semMedida": "Fill in at least one reading.",
+      "foraDoLimite": "{medida}: {min} to {max}.",
+      "foraDaFaixa": "Outside the catalog range",
+      "foraDeOrdem": "Noted before the anesthesia start",
+      "anulado": "Voided: {motivo}",
+      "anular": "Void",
+      "anularTitulo": "Void the point",
+      "descricaoDoPonto": "The point at {hora}",
+      "acoes": "Actions for the point at {hora}",
+      "erro": "Could not save the point now.",
+      "sigla": {
+        "frequenciaCardiaca": "HR",
+        "frequenciaRespiratoria": "RR",
+        "spo2": "SpO₂",
+        "temperaturaC": "Temp.",
+        "pressaoSistolica": "SAP",
+        "pressaoDiastolica": "DAP",
+        "pressaoMedia": "MAP",
+        "etco2": "EtCO₂"
+      },
+      "nome": {
+        "frequenciaCardiaca": "Heart rate",
+        "frequenciaRespiratoria": "Respiratory rate",
+        "spo2": "Oxygen saturation",
+        "temperaturaC": "Temperature",
+        "pressaoSistolica": "Systolic pressure",
+        "pressaoDiastolica": "Diastolic pressure",
+        "pressaoMedia": "Mean pressure",
+        "etco2": "End-tidal CO₂"
+      },
+      "unidade": {
+        "frequenciaCardiaca": "bpm",
+        "frequenciaRespiratoria": "bpm",
+        "spo2": "%",
+        "temperaturaC": "°C",
+        "pressaoSistolica": "mmHg",
+        "pressaoDiastolica": "mmHg",
+        "pressaoMedia": "mmHg",
+        "etco2": "mmHg"
+      }
+    },
+    "intercorrencia": {
+      "titulo": "Complications",
+      "descricao": "They cannot be edited. A severe one locks discharge and the app update until the owner is contacted.",
+      "vazio": "No complications.",
+      "registrar": "Record complication",
+      "conduta": "Action taken",
+      "desfecho": "Outcome",
+      "tipo": {
+        "HIPOTENSAO": "Hypotension",
+        "BRADICARDIA": "Bradycardia",
+        "ARRITMIA": "Arrhythmia",
+        "HIPOXEMIA": "Hypoxemia",
+        "HEMORRAGIA": "Hemorrhage",
+        "REACAO_ANAFILATICA": "Anaphylactic reaction",
+        "PARADA_CARDIORRESPIRATORIA": "Cardiopulmonary arrest",
+        "DESPERTAR_DIFICIL": "Difficult recovery",
+        "OUTRA": "Other"
+      },
+      "gravidade": {
+        "LEVE": "Mild",
+        "MODERADA": "Moderate",
+        "GRAVE": "Severe"
+      },
+      "gaveta": {
+        "titulo": "Record complication",
+        "quando": "When",
+        "tipo": "Type",
+        "semTipo": "Choose the type.",
+        "gravidade": "Severity",
+        "semGravidade": "Choose the severity.",
+        "graveAviso": "A severe one locks discharge and the app update until someone records that they spoke to the owner by phone.",
+        "conduta": "Action taken",
+        "condutaDica": "{min} to {max} characters ({n} so far). Cannot be edited later. A controlled drug mentioned must be recorded as a drug.",
+        "desfecho": "Outcome",
+        "registrar": "Record",
+        "erro": "Could not record the complication now."
+      }
+    },
+    "contato": {
+      "titulo": "Contacts with the owner",
+      "descricao": "One line per conversation. The time is when it was recorded.",
+      "vazio": "No contacts recorded.",
+      "registrar": "Record contact",
+      "feito": "Contact recorded",
+      "motivo": {
+        "INTERCORRENCIA_GRAVE": "Severe complication",
+        "OBITO": "Death",
+        "OUTRO": "Something else"
+      },
+      "canal": {
+        "TELEFONE": "Phone",
+        "PRESENCIAL": "In person",
+        "VIDEOCHAMADA": "Video call"
+      },
+      "gaveta": {
+        "titulo": "Contact with the owner",
+        "motivo": "About",
+        "outroNaoDestrava": "A contact about something else does not unlock discharge.",
+        "canal": "How",
+        "nota": "Internal note",
+        "notaDica": "Stays within the clinic. {n} of {max}.",
+        "registrar": "Record contact",
+        "alterada": "Someone saved to the record after you opened it. Check what changed and record again.",
+        "erro": "Could not record the contact now."
+      }
     }
   },
   "planoCronico": {

@@ -6,13 +6,17 @@
  */
 import {
   FASES,
+  FASES_ABERTAS,
   FASES_DA_FICHA,
+  FASES_DA_MONITORACAO,
   FASES_DO_MOMENTO,
   ITENS_DE_JEJUM,
+  MEDIDAS_DO_PONTO,
   type Cirurgia,
   type FaseDaFicha,
   type ItemDoChecklist,
   type MarcacaoDoItem,
+  type MedidaDoPonto,
   type Momento,
   type Situacao,
 } from '@/service/parceiro/cirurgia-service'
@@ -134,3 +138,130 @@ export function situacoesDoItem(
 
 /** Conta só os caracteres que a pessoa vê (a API mede a justificativa depois de aparar). */
 export const tamanho = (texto: string) => [...texto.trim()].length
+
+/* ------------------------------------------------------------------------------ as seções */
+
+/** Os assuntos da ficha, um por vez na tela (`?secao=`). */
+export const SECOES = ['CHECKLIST', 'ANESTESIA', 'MONITORACAO', 'INTERCORRENCIAS'] as const
+export type Secao = (typeof SECOES)[number]
+
+/** A seção que abre sem `?secao=`: no intraoperatório, a monitoração; no resto, o checklist. */
+export const secaoPadrao = (f: Pick<Cirurgia, 'fase'> | null): Secao =>
+  f?.fase === 'INTRAOPERATORIO' ? 'MONITORACAO' : 'CHECKLIST'
+
+export const ehSecao = (valor: unknown): valor is Secao =>
+  typeof valor === 'string' && (SECOES as readonly string[]).includes(valor)
+
+/** Anestesia, fármaco e intercorrência gravam até a recuperação. */
+export const registroAberto = (f: Pick<Cirurgia, 'fase'>) => FASES_ABERTAS.includes(f.fase)
+
+/** A monitoração só grava (e anula) no intraoperatório e na recuperação. */
+export const monitoracaoAberta = (f: Pick<Cirurgia, 'fase'>) =>
+  FASES_DA_MONITORACAO.includes(f.fase)
+
+/* ------------------------------------------------------------------------------- os horários */
+
+const doisDigitos = (n: number) => String(Math.trunc(Math.abs(n))).padStart(2, '0')
+
+/** ISO com o offset do relógio de quem registra ("2026-12-10T10:07:00-03:00"). */
+export function comOffset(data: Date) {
+  const offset = -data.getTimezoneOffset()
+  const sinal = offset >= 0 ? '+' : '-'
+  return (
+    `${data.getFullYear()}-${doisDigitos(data.getMonth() + 1)}-${doisDigitos(data.getDate())}` +
+    `T${doisDigitos(data.getHours())}:${doisDigitos(data.getMinutes())}:00` +
+    `${sinal}${doisDigitos(offset / 60)}:${doisDigitos(offset % 60)}`
+  )
+}
+
+/** A hora escolhida ("mais cedo"), hoje; sem ela, agora. */
+export function instanteDaHora(hora: Date | null, agora = new Date()) {
+  if (!hora) return agora
+  const escolhida = new Date(agora)
+  escolhida.setHours(hora.getHours(), hora.getMinutes(), 0, 0)
+  return escolhida
+}
+
+/** A API recusa o horário mais de 1 minuto no futuro (`CIRURGIA_HORARIO_INVALIDO`). */
+export const noFuturo = (instante: Date, agora = new Date()) =>
+  instante.getTime() > agora.getTime() + 60_000
+
+/** A hora do ISO no fuso da clínica (a API já manda nele): "10:07". */
+export const horaDoIso = (iso: string | null | undefined) => (iso ? iso.slice(11, 16) : '')
+
+/** "Quando foi" na tela: agora, mais cedo (a hora, hoje) ou, no início e no fim, ainda não. */
+export type ModoDoQuando = 'AGORA' | 'MAIS_CEDO' | 'AINDA_NAO'
+
+/** O horário que não grava: mais cedo sem hora, ou no futuro. */
+export const quandoInvalido = (modo: ModoDoQuando, hora: Date | null, agora = new Date()) =>
+  modo === 'MAIS_CEDO' && (hora === null || noFuturo(instanteDaHora(hora, agora), agora))
+
+/** O ISO que vai à API; "ainda não" não manda nada. */
+export function isoDoQuando(modo: ModoDoQuando, hora: Date | null, agora = new Date()) {
+  if (modo === 'AINDA_NAO') return undefined
+  return comOffset(instanteDaHora(modo === 'MAIS_CEDO' ? hora : null, agora))
+}
+
+/* ---------------------------------------------------------------------------- a monitoração */
+
+export type ValoresDoPonto = Partial<Record<MedidaDoPonto, number | null>>
+
+/**
+ * O que falta para o ponto gravar, antes de ir à API (que confere de novo): ao menos uma medida, e
+ * cada uma dentro da faixa que a API aceita. Devolve o primeiro campo fora da faixa, ou `VAZIO`.
+ */
+export function problemaDoPonto(valores: ValoresDoPonto): MedidaDoPonto | 'VAZIO' | null {
+  let alguma = false
+  for (const { campo, min, max } of MEDIDAS_DO_PONTO) {
+    const v = valores[campo]
+    if (v == null) continue
+    alguma = true
+    if (v < min || v > max) return campo
+  }
+  return alguma ? null : 'VAZIO'
+}
+
+/** Só as medidas preenchidas (a API não aceita `null` no ponto). */
+export function medidasDoPonto(valores: ValoresDoPonto) {
+  const corpo: Partial<Record<MedidaDoPonto, number>> = {}
+  for (const { campo } of MEDIDAS_DO_PONTO) {
+    const v = valores[campo]
+    if (v != null) corpo[campo] = v
+  }
+  return corpo
+}
+
+/* --------------------------------------------------------------------------- as confirmações */
+
+/**
+ * As confirmações que vão no reenvio: só as que a API pediu neste salvamento e a pessoa marcou
+ * ("estou ciente"). Nunca guardadas nem mandadas por padrão (guia "Anestesia, fármacos e
+ * monitoração").
+ */
+export function confirmacoesMarcadas<C extends string>(
+  pedidas: readonly string[],
+  ciente: Readonly<Record<string, boolean>>,
+  campoDoAviso: Readonly<Record<string, C>>,
+): Partial<Record<C, true>> {
+  const corpo: Partial<Record<C, true>> = {}
+  for (const aviso of pedidas) {
+    const campo = campoDoAviso[aviso]
+    if (campo && ciente[aviso]) corpo[campo] = true
+  }
+  return corpo
+}
+
+/** Os avisos de texto livre (observação, conduta) e o campo que confirma cada um. */
+export const CONFIRMACAO_DO_TEXTO = {
+  ALERGIA: 'alergiaConfirmada',
+  ESPECIE_PROIBIDA: 'proibidoConfirmado',
+} as const
+
+/* ------------------------------------------------------------- a intercorrência grave */
+
+/** A GRAVE sem contato: a mais recente, para a tela dizer qual e quando. */
+export function graveMaisRecente(f: Pick<Cirurgia, 'intercorrencias'>) {
+  return [...f.intercorrencias]
+    .filter((i) => i.gravidade === 'GRAVE')
+    .sort((a, b) => Date.parse(b.registradaEm) - Date.parse(a.registradaEm))[0]
+}

@@ -21727,7 +21727,8 @@
     },
     "recusa": {
       "mudou": "Algo cambió después de la marcación. Revise de nuevo los ítems señalados.",
-      "pesoDivergente": "Peso de la ficha anestésica: {ficha}; verificado en el checklist: {conferido}."
+      "pesoDivergente": "Peso de la ficha anestésica: {ficha}; verificado en el checklist: {conferido}.",
+      "abrirAnestesia": "Abrir la ficha anestésica"
     },
     "fechado": {
       "FINALIZADO": "Atención finalizada",
@@ -21902,6 +21903,262 @@
       "erro": "No se pudo marcar el ítem.",
       "verItens": "Ver los ítems",
       "esconderItens": "Ocultar los ítems"
+    },
+    "secao": {
+      "CHECKLIST": "Lista de verificación y equipo",
+      "ANESTESIA": "Anestesia",
+      "MONITORACAO": "Monitorización",
+      "INTERCORRENCIAS": "Complicaciones",
+      "graveSelo": "Complicación grave sin contacto registrado"
+    },
+    "quando": {
+      "agora": "Ahora",
+      "maisCedo": "Más temprano",
+      "aindaNao": "Todavía no",
+      "hora": "Hora de {rotulo}",
+      "noFuturo": "La hora está en el futuro. Elija una hora hasta ahora.",
+      "semHora": "Elija la hora."
+    },
+    "anular": {
+      "aviso": "{registro} queda en la ficha, tachado, con el motivo. Nada se borra.",
+      "motivo": "Motivo",
+      "dica": "De {min} a {max} caracteres ({n} ahora).",
+      "confirmar": "Anular",
+      "erro": "No se pudo anular ahora. Intente de nuevo."
+    },
+    "confirme": "Revise y marque para guardar",
+    "aviso": {
+      "pesoDivergente": "{conferido} verificado en la lista y {informado} en el cálculo: más de 10% de diferencia.",
+      "pesoNaoConferidoDaFicha": "El peso de la ficha ({informado}) todavía no se verificó en la lista.",
+      "pesoNaoConferido": "El peso todavía no se verificó en la lista; {informado} ingresado.",
+      "alergiaNoTexto": "El texto menciona {farmacos}, y el paciente tiene alergia registrada.",
+      "especieNoTexto": "El texto menciona {farmacos}, contraindicado para la especie del paciente."
+    },
+    "grave": {
+      "titulo": "Llame al responsable",
+      "texto": "Complicación grave a las {hora} ({tipo}). El alta y la liberación a la app quedan bloqueadas hasta registrar el contacto.",
+      "textoSemDetalhe": "Hay una complicación grave. El alta y la liberación a la app quedan bloqueadas hasta registrar el contacto.",
+      "acao": "Registré el contacto"
+    },
+    "anestesia": {
+      "titulo": "Ficha anestésica",
+      "descricao": "El anestesista, la técnica y el peso que entra en el cálculo de los fármacos.",
+      "vazia": "Todavía sin completar. Los fármacos solo se registran después de ella, con el peso que guarda.",
+      "preencher": "Completar",
+      "editar": "Editar",
+      "aindaNao": "Todavía no",
+      "pesoValor": "{peso}, {origem}",
+      "pesoConfirmado": "Fuera de la verificación, confirmado a las {hora}",
+      "campo": {
+        "anestesista": "Anestesista",
+        "tecnica": "Técnica",
+        "viaAerea": "Vía aérea",
+        "asa": "Clasificación ASA",
+        "peso": "Peso del cálculo",
+        "inicio": "Inicio de la anestesia",
+        "fim": "Fin de la anestesia",
+        "observacao": "Observación"
+      },
+      "tecnica": {
+        "GERAL_INALATORIA": "General inhalatoria",
+        "GERAL_INJETAVEL": "General inyectable",
+        "SEDACAO": "Sedación",
+        "LOCORREGIONAL": "Locorregional",
+        "EPIDURAL": "Epidural"
+      },
+      "viaAerea": {
+        "INTUBADO": "Intubado",
+        "MASCARA": "Mascarilla",
+        "NENHUMA": "Ninguna"
+      },
+      "pesoOrigem": {
+        "INFORMADO": "pesado en la ficha",
+        "EXAME": "del examen de la atención",
+        "CADASTRO": "del registro"
+      },
+      "gaveta": {
+        "titulo": "Ficha anestésica",
+        "semAnestesista": "El equipo todavía no tiene anestesista. Agregue uno al equipo de la cirugía antes de completar la ficha.",
+        "escolher": "Elija",
+        "faltaTecnica": "Elija la técnica.",
+        "asaFechada": "La ASA solo cambia en el pre y en el intraoperatorio.",
+        "pesoAtual": "El cálculo usa {peso}, {origem}.",
+        "semPeso": "Sin peso en el sistema: pese al animal e infórmelo abajo.",
+        "pesei": "Pesé al animal ahora",
+        "pesoNovo": "Peso de ahora",
+        "peseiDica": "Solo el peso medido ahora. Queda guardado como el peso del cálculo.",
+        "faltaPeso": "Informe el peso.",
+        "gravado": "{hora}, guardado (no cambia)",
+        "fimSemInicio": "El fin solo después del inicio de la anestesia.",
+        "observacaoDica": "El fármaco citado aquí pasa por la alergia y la especie; el controlado debe estar registrado como fármaco. {n} de {max}.",
+        "salvar": "Guardar la ficha",
+        "erro": "No se pudo guardar la ficha anestésica ahora."
+      }
+    },
+    "farmaco": {
+      "titulo": "Fármacos",
+      "descricao": "El cálculo es el mismo de la receta: la dosis sale para el peso de la ficha.",
+      "semFicha": "Complete primero la ficha anestésica: el cálculo usa su peso.",
+      "vazio": "Ningún fármaco registrado.",
+      "contagem": "{n} registrado | {n} registrados",
+      "registrar": "Registrar fármaco",
+      "recebe": "El animal recibe {mg} mg",
+      "controlado": "Controlado: la escrituración es fuera del sistema.",
+      "anulado": "Anulado: {motivo}",
+      "anular": "Anular",
+      "anularTitulo": "Anular el fármaco",
+      "acoes": "Acciones de {nome}",
+      "momento": {
+        "PRE_ANESTESICO": "Preanestésico",
+        "INDUCAO": "Inducción",
+        "MANUTENCAO": "Mantenimiento",
+        "ANALGESIA": "Analgesia",
+        "RESGATE": "Rescate",
+        "REVERSAO": "Reversión"
+      },
+      "gaveta": {
+        "titulo": "Registrar fármaco",
+        "momento": "Momento",
+        "medicamento": "Medicamento del catálogo",
+        "buscar": "Escriba el nombre o el principio activo",
+        "soCatalogo": "Solo medicamento del catálogo de la clínica.",
+        "via": "Vía",
+        "dose": "Dosis",
+        "porPeso": "Por peso (mg/kg)",
+        "porQuantidade": "Por cantidad",
+        "mgPorKg": "Dosis en mg/kg",
+        "quantidade": "Cantidad",
+        "pesoDaFicha": "El cálculo usa el peso de la ficha: {peso}, {origem}.",
+        "peseiDica": "El peso ingresado vale solo para este fármaco.",
+        "conta": "El cálculo",
+        "calculando": "Calculando…",
+        "resultado": "{dose} · el animal recibe {mg} mg",
+        "pesoDaConta": "Peso del cálculo: {peso}, {origem}",
+        "vaiPedir": "Al registrar, el sistema le pide confirmar {n} aviso. | Al registrar, el sistema le pide confirmar {n} avisos.",
+        "quando": "Aplicado",
+        "registrar": "Registrar",
+        "erro": "No se pudo registrar el fármaco ahora.",
+        "erroDaConta": "No se pudo hacer el cálculo ahora."
+      }
+    },
+    "monitoracao": {
+      "titulo": "Monitorización",
+      "descricao": "Un punto por medición, que también registra la enfermería. Enter guarda y abre el siguiente con la hora actual.",
+      "foraDaFase": "La monitorización se abre cuando empieza la cirugía y se cierra en el alta.",
+      "vazio": "Ningún punto registrado.",
+      "contagem": "{n} punto | {n} puntos",
+      "novo": "Nuevo punto de monitorización",
+      "hora": "Hora",
+      "nota": "Nota",
+      "registro": "Por",
+      "gravar": "Guardar punto",
+      "gravado": "Punto de las {hora} guardado.",
+      "semMedida": "Complete al menos una medida.",
+      "foraDoLimite": "{medida}: de {min} a {max}.",
+      "foraDaFaixa": "Fuera del rango del catálogo",
+      "foraDeOrdem": "Anotado antes del inicio de la anestesia",
+      "anulado": "Anulado: {motivo}",
+      "anular": "Anular",
+      "anularTitulo": "Anular el punto",
+      "descricaoDoPonto": "El punto de las {hora}",
+      "acoes": "Acciones del punto de las {hora}",
+      "erro": "No se pudo guardar el punto ahora.",
+      "sigla": {
+        "frequenciaCardiaca": "FC",
+        "frequenciaRespiratoria": "FR",
+        "spo2": "SpO₂",
+        "temperaturaC": "Temp.",
+        "pressaoSistolica": "PAS",
+        "pressaoDiastolica": "PAD",
+        "pressaoMedia": "PAM",
+        "etco2": "EtCO₂"
+      },
+      "nome": {
+        "frequenciaCardiaca": "Frecuencia cardíaca",
+        "frequenciaRespiratoria": "Frecuencia respiratoria",
+        "spo2": "Saturación de oxígeno",
+        "temperaturaC": "Temperatura",
+        "pressaoSistolica": "Presión sistólica",
+        "pressaoDiastolica": "Presión diastólica",
+        "pressaoMedia": "Presión media",
+        "etco2": "CO₂ espirado"
+      },
+      "unidade": {
+        "frequenciaCardiaca": "lpm",
+        "frequenciaRespiratoria": "rpm",
+        "spo2": "%",
+        "temperaturaC": "°C",
+        "pressaoSistolica": "mmHg",
+        "pressaoDiastolica": "mmHg",
+        "pressaoMedia": "mmHg",
+        "etco2": "mmHg"
+      }
+    },
+    "intercorrencia": {
+      "titulo": "Complicaciones",
+      "descricao": "No se editan. La grave bloquea el alta y la liberación a la app hasta el contacto con el responsable.",
+      "vazio": "Ninguna complicación.",
+      "registrar": "Registrar complicación",
+      "conduta": "Conducta",
+      "desfecho": "Desenlace",
+      "tipo": {
+        "HIPOTENSAO": "Hipotensión",
+        "BRADICARDIA": "Bradicardia",
+        "ARRITMIA": "Arritmia",
+        "HIPOXEMIA": "Hipoxemia",
+        "HEMORRAGIA": "Hemorragia",
+        "REACAO_ANAFILATICA": "Reacción anafiláctica",
+        "PARADA_CARDIORRESPIRATORIA": "Paro cardiorrespiratorio",
+        "DESPERTAR_DIFICIL": "Despertar difícil",
+        "OUTRA": "Otra"
+      },
+      "gravidade": {
+        "LEVE": "Leve",
+        "MODERADA": "Moderada",
+        "GRAVE": "Grave"
+      },
+      "gaveta": {
+        "titulo": "Registrar complicación",
+        "quando": "Cuándo fue",
+        "tipo": "Tipo",
+        "semTipo": "Elija el tipo.",
+        "gravidade": "Gravedad",
+        "semGravidade": "Elija la gravedad.",
+        "graveAviso": "La grave bloquea el alta y la liberación a la app hasta que alguien registre que habló con el responsable por teléfono.",
+        "conduta": "Conducta",
+        "condutaDica": "De {min} a {max} caracteres ({n} ahora). No se edita después. El controlado citado debe estar registrado como fármaco.",
+        "desfecho": "Desenlace",
+        "registrar": "Registrar",
+        "erro": "No se pudo registrar la complicación ahora."
+      }
+    },
+    "contato": {
+      "titulo": "Contactos con el responsable",
+      "descricao": "Una línea por conversación. La hora es la del registro.",
+      "vazio": "Ningún contacto registrado.",
+      "registrar": "Registrar contacto",
+      "feito": "Contacto registrado",
+      "motivo": {
+        "INTERCORRENCIA_GRAVE": "Complicación grave",
+        "OBITO": "Fallecimiento",
+        "OUTRO": "Otro asunto"
+      },
+      "canal": {
+        "TELEFONE": "Teléfono",
+        "PRESENCIAL": "Presencial",
+        "VIDEOCHAMADA": "Videollamada"
+      },
+      "gaveta": {
+        "titulo": "Contacto con el responsable",
+        "motivo": "Sobre qué",
+        "outroNaoDestrava": "El contacto sobre otro asunto no desbloquea el alta.",
+        "canal": "Cómo fue",
+        "nota": "Nota interna",
+        "notaDica": "Queda solo en la clínica. {n} de {max}.",
+        "registrar": "Registrar contacto",
+        "alterada": "Alguien guardó en la ficha después de que usted la abrió. Revise qué cambió y registre de nuevo.",
+        "erro": "No se pudo registrar el contacto ahora."
+      }
     }
   },
   "planoCronico": {

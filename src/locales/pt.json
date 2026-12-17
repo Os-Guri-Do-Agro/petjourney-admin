@@ -21727,7 +21727,8 @@
     },
     "recusa": {
       "mudou": "Alguma coisa mudou depois da marcação. Confira de novo os itens apontados.",
-      "pesoDivergente": "Peso da ficha anestésica: {ficha}; conferido no checklist: {conferido}."
+      "pesoDivergente": "Peso da ficha anestésica: {ficha}; conferido no checklist: {conferido}.",
+      "abrirAnestesia": "Abrir a ficha anestésica"
     },
     "fechado": {
       "FINALIZADO": "Atendimento finalizado",
@@ -21902,6 +21903,262 @@
       "erro": "Não foi possível marcar o item.",
       "verItens": "Ver os itens",
       "esconderItens": "Esconder os itens"
+    },
+    "secao": {
+      "CHECKLIST": "Checklist e equipe",
+      "ANESTESIA": "Anestesia",
+      "MONITORACAO": "Monitoração",
+      "INTERCORRENCIAS": "Intercorrências",
+      "graveSelo": "Intercorrência grave sem contato registrado"
+    },
+    "quando": {
+      "agora": "Agora",
+      "maisCedo": "Mais cedo",
+      "aindaNao": "Ainda não",
+      "hora": "Hora de {rotulo}",
+      "noFuturo": "A hora está no futuro. Escolha uma hora até agora.",
+      "semHora": "Escolha a hora."
+    },
+    "anular": {
+      "aviso": "{registro} fica na ficha, riscado, com o motivo. Nada se apaga.",
+      "motivo": "Motivo",
+      "dica": "De {min} a {max} caracteres ({n} agora).",
+      "confirmar": "Anular",
+      "erro": "Não deu para anular agora. Tente de novo."
+    },
+    "confirme": "Confira e marque para salvar",
+    "aviso": {
+      "pesoDivergente": "{conferido} conferido no checklist e {informado} na conta: mais de 10% de diferença.",
+      "pesoNaoConferidoDaFicha": "O peso da ficha ({informado}) ainda não foi conferido no checklist.",
+      "pesoNaoConferido": "O peso ainda não foi conferido no checklist; {informado} digitado.",
+      "alergiaNoTexto": "O texto cita {farmacos}, e o paciente tem alergia registrada.",
+      "especieNoTexto": "O texto cita {farmacos}, contraindicado para a espécie do paciente."
+    },
+    "grave": {
+      "titulo": "Ligue para o responsável",
+      "texto": "Intercorrência grave às {hora} ({tipo}). A alta e a liberação ao app ficam travadas até o contato ser registrado.",
+      "textoSemDetalhe": "Há uma intercorrência grave. A alta e a liberação ao app ficam travadas até o contato ser registrado.",
+      "acao": "Registrei o contato"
+    },
+    "anestesia": {
+      "titulo": "Ficha anestésica",
+      "descricao": "O anestesista, a técnica e o peso que entra na conta dos fármacos.",
+      "vazia": "Ainda não preenchida. Os fármacos só se registram depois dela, com o peso que ela guarda.",
+      "preencher": "Preencher",
+      "editar": "Editar",
+      "aindaNao": "Ainda não",
+      "pesoValor": "{peso}, {origem}",
+      "pesoConfirmado": "Fora da conferência, confirmado às {hora}",
+      "campo": {
+        "anestesista": "Anestesista",
+        "tecnica": "Técnica",
+        "viaAerea": "Via aérea",
+        "asa": "Classificação ASA",
+        "peso": "Peso da conta",
+        "inicio": "Início da anestesia",
+        "fim": "Fim da anestesia",
+        "observacao": "Observação"
+      },
+      "tecnica": {
+        "GERAL_INALATORIA": "Geral inalatória",
+        "GERAL_INJETAVEL": "Geral injetável",
+        "SEDACAO": "Sedação",
+        "LOCORREGIONAL": "Locorregional",
+        "EPIDURAL": "Epidural"
+      },
+      "viaAerea": {
+        "INTUBADO": "Intubado",
+        "MASCARA": "Máscara",
+        "NENHUMA": "Nenhuma"
+      },
+      "pesoOrigem": {
+        "INFORMADO": "pesado na ficha",
+        "EXAME": "do exame do atendimento",
+        "CADASTRO": "do cadastro"
+      },
+      "gaveta": {
+        "titulo": "Ficha anestésica",
+        "semAnestesista": "A equipe ainda não tem anestesista. Inclua um na equipe da cirurgia antes de preencher a ficha.",
+        "escolher": "Escolha",
+        "faltaTecnica": "Escolha a técnica.",
+        "asaFechada": "A ASA só muda no pré e no intraoperatório.",
+        "pesoAtual": "A conta usa {peso}, {origem}.",
+        "semPeso": "Sem peso no sistema: pese o animal e informe abaixo.",
+        "pesei": "Pesei o animal agora",
+        "pesoNovo": "Peso de agora",
+        "peseiDica": "Só o peso medido agora. Fica gravado como o peso da conta.",
+        "faltaPeso": "Informe o peso.",
+        "gravado": "{hora}, gravado (não muda)",
+        "fimSemInicio": "O fim só depois do início da anestesia.",
+        "observacaoDica": "Fármaco citado aqui passa pela alergia e pela espécie; o controlado precisa estar registrado como fármaco. {n} de {max}.",
+        "salvar": "Salvar a ficha",
+        "erro": "Não deu para salvar a ficha anestésica agora."
+      }
+    },
+    "farmaco": {
+      "titulo": "Fármacos",
+      "descricao": "A conta é a mesma da receita: a dose sai para o peso da ficha.",
+      "semFicha": "Preencha a ficha anestésica primeiro: a conta usa o peso dela.",
+      "vazio": "Nenhum fármaco registrado.",
+      "contagem": "{n} registrado | {n} registrados",
+      "registrar": "Registrar fármaco",
+      "recebe": "O animal recebe {mg} mg",
+      "controlado": "Controlado: a escrituração é fora do sistema.",
+      "anulado": "Anulado: {motivo}",
+      "anular": "Anular",
+      "anularTitulo": "Anular o fármaco",
+      "acoes": "Ações de {nome}",
+      "momento": {
+        "PRE_ANESTESICO": "Pré-anestésico",
+        "INDUCAO": "Indução",
+        "MANUTENCAO": "Manutenção",
+        "ANALGESIA": "Analgesia",
+        "RESGATE": "Resgate",
+        "REVERSAO": "Reversão"
+      },
+      "gaveta": {
+        "titulo": "Registrar fármaco",
+        "momento": "Momento",
+        "medicamento": "Medicamento do catálogo",
+        "buscar": "Digite o nome ou o princípio ativo",
+        "soCatalogo": "Só medicamento do catálogo da clínica.",
+        "via": "Via",
+        "dose": "Dose",
+        "porPeso": "Por peso (mg/kg)",
+        "porQuantidade": "Por quantidade",
+        "mgPorKg": "Dose em mg/kg",
+        "quantidade": "Quantidade",
+        "pesoDaFicha": "A conta usa o peso da ficha: {peso}, {origem}.",
+        "peseiDica": "O peso digitado vale só para este fármaco.",
+        "conta": "A conta",
+        "calculando": "Fazendo a conta…",
+        "resultado": "{dose} · o animal recebe {mg} mg",
+        "pesoDaConta": "Peso da conta: {peso}, {origem}",
+        "vaiPedir": "Ao registrar, o sistema pede para você confirmar {n} aviso. | Ao registrar, o sistema pede para você confirmar {n} avisos.",
+        "quando": "Aplicado",
+        "registrar": "Registrar",
+        "erro": "Não deu para registrar o fármaco agora.",
+        "erroDaConta": "Não deu para fazer a conta agora."
+      }
+    },
+    "monitoracao": {
+      "titulo": "Monitoração",
+      "descricao": "Um ponto por medição, lançado também pela enfermagem. Enter grava e abre o próximo com a hora de agora.",
+      "foraDaFase": "A monitoração abre quando a cirurgia começa e fecha na alta.",
+      "vazio": "Nenhum ponto lançado.",
+      "contagem": "{n} ponto | {n} pontos",
+      "novo": "Novo ponto da monitoração",
+      "hora": "Hora",
+      "nota": "Nota",
+      "registro": "Por",
+      "gravar": "Gravar ponto",
+      "gravado": "Ponto das {hora} gravado.",
+      "semMedida": "Preencha ao menos uma medida.",
+      "foraDoLimite": "{medida}: de {min} a {max}.",
+      "foraDaFaixa": "Fora da faixa do catálogo",
+      "foraDeOrdem": "Anotado antes do início da anestesia",
+      "anulado": "Anulado: {motivo}",
+      "anular": "Anular",
+      "anularTitulo": "Anular o ponto",
+      "descricaoDoPonto": "O ponto das {hora}",
+      "acoes": "Ações do ponto das {hora}",
+      "erro": "Não deu para gravar o ponto agora.",
+      "sigla": {
+        "frequenciaCardiaca": "FC",
+        "frequenciaRespiratoria": "FR",
+        "spo2": "SpO₂",
+        "temperaturaC": "Temp.",
+        "pressaoSistolica": "PAS",
+        "pressaoDiastolica": "PAD",
+        "pressaoMedia": "PAM",
+        "etco2": "EtCO₂"
+      },
+      "nome": {
+        "frequenciaCardiaca": "Frequência cardíaca",
+        "frequenciaRespiratoria": "Frequência respiratória",
+        "spo2": "Saturação de oxigênio",
+        "temperaturaC": "Temperatura",
+        "pressaoSistolica": "Pressão sistólica",
+        "pressaoDiastolica": "Pressão diastólica",
+        "pressaoMedia": "Pressão média",
+        "etco2": "CO₂ expirado"
+      },
+      "unidade": {
+        "frequenciaCardiaca": "bpm",
+        "frequenciaRespiratoria": "mpm",
+        "spo2": "%",
+        "temperaturaC": "°C",
+        "pressaoSistolica": "mmHg",
+        "pressaoDiastolica": "mmHg",
+        "pressaoMedia": "mmHg",
+        "etco2": "mmHg"
+      }
+    },
+    "intercorrencia": {
+      "titulo": "Intercorrências",
+      "descricao": "Não se editam. A grave trava a alta e a liberação ao app até o contato com o responsável.",
+      "vazio": "Nenhuma intercorrência.",
+      "registrar": "Registrar intercorrência",
+      "conduta": "Conduta",
+      "desfecho": "Desfecho",
+      "tipo": {
+        "HIPOTENSAO": "Hipotensão",
+        "BRADICARDIA": "Bradicardia",
+        "ARRITMIA": "Arritmia",
+        "HIPOXEMIA": "Hipoxemia",
+        "HEMORRAGIA": "Hemorragia",
+        "REACAO_ANAFILATICA": "Reação anafilática",
+        "PARADA_CARDIORRESPIRATORIA": "Parada cardiorrespiratória",
+        "DESPERTAR_DIFICIL": "Despertar difícil",
+        "OUTRA": "Outra"
+      },
+      "gravidade": {
+        "LEVE": "Leve",
+        "MODERADA": "Moderada",
+        "GRAVE": "Grave"
+      },
+      "gaveta": {
+        "titulo": "Registrar intercorrência",
+        "quando": "Quando foi",
+        "tipo": "Tipo",
+        "semTipo": "Escolha o tipo.",
+        "gravidade": "Gravidade",
+        "semGravidade": "Escolha a gravidade.",
+        "graveAviso": "A grave trava a alta e a liberação ao app até alguém registrar que falou com o responsável por telefone.",
+        "conduta": "Conduta",
+        "condutaDica": "De {min} a {max} caracteres ({n} agora). Não se edita depois. O controlado citado precisa estar registrado como fármaco.",
+        "desfecho": "Desfecho",
+        "registrar": "Registrar",
+        "erro": "Não deu para registrar a intercorrência agora."
+      }
+    },
+    "contato": {
+      "titulo": "Contatos com o responsável",
+      "descricao": "Uma linha por conversa. A hora é a do registro.",
+      "vazio": "Nenhum contato registrado.",
+      "registrar": "Registrar contato",
+      "feito": "Contato registrado",
+      "motivo": {
+        "INTERCORRENCIA_GRAVE": "Intercorrência grave",
+        "OBITO": "Óbito",
+        "OUTRO": "Outro assunto"
+      },
+      "canal": {
+        "TELEFONE": "Telefone",
+        "PRESENCIAL": "Presencial",
+        "VIDEOCHAMADA": "Videochamada"
+      },
+      "gaveta": {
+        "titulo": "Contato com o responsável",
+        "motivo": "Sobre o quê",
+        "outroNaoDestrava": "Contato sobre outro assunto não destrava a alta.",
+        "canal": "Como foi",
+        "nota": "Nota interna",
+        "notaDica": "Fica só na clínica. {n} de {max}.",
+        "registrar": "Registrar contato",
+        "alterada": "Alguém gravou na ficha depois que você abriu. Confira o que mudou e registre de novo.",
+        "erro": "Não deu para registrar o contato agora."
+      }
     }
   },
   "planoCronico": {
