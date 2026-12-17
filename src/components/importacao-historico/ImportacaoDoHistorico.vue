@@ -7,6 +7,7 @@
  * (`stores/importacao-do-historico.ts`) e no servidor: ao abrir a tela, a importação aberta volta
  * pelo histórico.
  */
+import Button from 'primevue/button'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
@@ -15,6 +16,7 @@ import { lerErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
 import HistoricoArquivos from '@/components/importacao-historico/HistoricoArquivos.vue'
 import HistoricoColunas from '@/components/importacao-historico/HistoricoColunas.vue'
 import HistoricoPassos from '@/components/importacao-historico/HistoricoPassos.vue'
+import HistoricoPrevia from '@/components/importacao-historico/HistoricoPrevia.vue'
 import HistoricoResultado from '@/components/importacao-historico/HistoricoResultado.vue'
 import UiPagina from '@/components/ui/UiPagina.vue'
 import { useImportacaoDoHistoricoStore } from '@/stores/importacao-do-historico'
@@ -77,8 +79,19 @@ const vendoResultado = computed(
       </div>
 
       <HistoricoArquivos v-if="interrompido || store.etapa === 'arquivos'" />
-      <HistoricoResultado v-else-if="store.etapa === 'colunas' && vendoResultado" />
+      <HistoricoResultado v-else-if="store.etapa === 'colunas' && vendoResultado">
+        <template #continuar>
+          <Button
+            type="button"
+            icon="ph ph-arrow-right"
+            icon-pos="right"
+            :label="t('importacaoHistorico.resultado.continuar')"
+            @click="store.irPara('previa')"
+          />
+        </template>
+      </HistoricoResultado>
       <HistoricoColunas v-else-if="store.etapa === 'colunas'" />
+      <HistoricoPrevia v-else-if="store.etapa === 'previa'" />
       <section v-else class="ui-folha ui-cartao" aria-labelledby="ih-status">
         <header class="ui-cartao__cabeca">
           <span class="ui-ladrilho" aria-hidden="true"><i class="ph ph-hourglass-medium" /></span>

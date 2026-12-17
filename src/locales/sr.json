@@ -23740,7 +23740,8 @@
       "todas": "Sve",
       "filtro": "Prikaži redove",
       "mais": "Prikaži još {n}",
-      "semLinhas": "Redovi su već na serveru. Nastavite da vidite pregled onoga što ulazi."
+      "semLinhas": "Redovi su već na serveru. Nastavite da vidite pregled onoga što ulazi.",
+      "continuar": "Pogledaj pregled"
     },
     "destino": {
       "ENTRA": "Ulazi",
@@ -23796,6 +23797,43 @@
       "NOME_CORTADO": "Dugo ime, skraćeno.",
       "VACINA_RECONHECIDA": "Vakcina je prepoznata u katalogu.",
       "VACINA_SEM_CATALOGO": "Vakcina nije prepoznata: izaberite je u koraku vakcina."
+    },
+    "previa": {
+      "titulo": "Šta će ući",
+      "texto": "Server je proverio sve redove zajedno: ovo je plan. Još ništa nije sačuvano.",
+      "lendo": "Čita se pregled…",
+      "erro": "Pregled nije moguće pročitati.",
+      "linhas": "Redovi",
+      "emBranco": "{n} prazan red ostaje izvan. | {n} prazna reda ostaju izvan. | {n} praznih redova ostaje izvan.",
+      "anexos": "Prilozi: primljeno {recebidos} od {esperados}.",
+      "motivos": {
+        "titulo": "Razlozi",
+        "texto": "Zašto redovi ne ulaze, koji već postoje i šta ulazi uz ispravku.",
+        "fora": "Ne ulaze",
+        "foraDica": "Ostaju izvan; izveštaj uvoza čuva svaki red sa razlogom.",
+        "duplicados": "Već postoje",
+        "duplicadosDica": "Ne ulaze ponovo: ništa se ne prepisuje niti duplira.",
+        "ajustes": "Ulaze uz ispravku",
+        "ajustesDica": "Ulaze, sa čitanjem ispravljenim kako razlog kaže."
+      },
+      "confirmar": {
+        "titulo": "Potvrdite uvoz",
+        "texto": "Čuvanje radi u pozadini, u serijama. Može se pauzirati i, kasnije, poništiti.",
+        "resumo": "{registros} ulazi u istoriju za {pacientes}.",
+        "registros": "{n} zapis | {n} zapisa | {n} zapisa",
+        "pacientes": "{n} pacijenta | {n} pacijenta | {n} pacijenata",
+        "botao": "Potvrdi uvoz",
+        "pergunta": "Potvrditi uvoz?",
+        "perguntaTexto": "{registros} ulazi u istoriju za {pacientes}, označeno kao uvezeno i samo za čitanje. Čuvanje radi u pozadini; može se pauzirati i, kasnije, poništiti.",
+        "voltar": "Nazad",
+        "sim": "Potvrdi",
+        "feito": "Uvoz je potvrđen: čuvanje je počelo.",
+        "nada": "Nijedan red ne ulazi. Proverite razloge, odbacite i počnite ponovo.",
+        "duvidas": "{n} naziv vakcine čeka izbor: izaberite ga u koraku vakcina pre potvrde. | {n} naziva vakcina čekaju izbor: izaberite ih u koraku vakcina pre potvrde. | {n} naziva vakcina čeka izbor: izaberite ih u koraku vakcina pre potvrde.",
+        "semPermissao": "Ovaj uvoz donosi {tipos}. Zamolite nekoga ko ima pristup kartonu (vlasnika ili veterinara sa tom dozvolom) da potvrdi.",
+        "recusada": "Potvrda za {tipo} traži drugu dozvolu. Zamolite nekoga ko ima pristup kartonu (vlasnika ili veterinara sa tom dozvolom) da potvrdi."
+      },
+      "voltarAoResultado": "Kako je stigao svaki red"
     }
   }
 }

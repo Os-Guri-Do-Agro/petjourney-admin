@@ -23740,7 +23740,8 @@
       "todas": "All",
       "filtro": "Show the rows",
       "mais": "Show {n} more",
-      "semLinhas": "The rows are already on the server. Continue to see the preview of what goes in."
+      "semLinhas": "The rows are already on the server. Continue to see the preview of what goes in.",
+      "continuar": "See the preview"
     },
     "destino": {
       "ENTRA": "Goes in",
@@ -23796,6 +23797,43 @@
       "NOME_CORTADO": "Long name, cut.",
       "VACINA_RECONHECIDA": "Vaccine recognized in the catalog.",
       "VACINA_SEM_CATALOGO": "The vaccine was not recognized: choose it in the vaccines step."
+    },
+    "previa": {
+      "titulo": "What will come in",
+      "texto": "The server checked all the rows together: this is the plan. Nothing has been saved yet.",
+      "lendo": "Reading the preview…",
+      "erro": "The preview could not be read.",
+      "linhas": "Rows",
+      "emBranco": "{n} blank row is left out. | {n} blank rows are left out.",
+      "anexos": "Attachments: {recebidos} of {esperados} received.",
+      "motivos": {
+        "titulo": "The reasons",
+        "texto": "Why rows do not come in, which already exist and what comes in with an adjustment.",
+        "fora": "Do not come in",
+        "foraDica": "They are left out; the import report keeps each row with its reason.",
+        "duplicados": "Already exist",
+        "duplicadosDica": "They do not come in again: nothing is overwritten or duplicated.",
+        "ajustes": "Come in with an adjustment",
+        "ajustesDica": "They come in, with the reading corrected as the reason says."
+      },
+      "confirmar": {
+        "titulo": "Confirm the import",
+        "texto": "Saving runs in the background, in batches. You can pause it and, later, undo it.",
+        "resumo": "{registros} come into the history of {pacientes}.",
+        "registros": "{n} record | {n} records",
+        "pacientes": "{n} patient | {n} patients",
+        "botao": "Confirm the import",
+        "pergunta": "Confirm the import?",
+        "perguntaTexto": "{registros} come into the history of {pacientes}, marked as imported and read-only. Saving runs in the background; you can pause it and, later, undo it.",
+        "voltar": "Back",
+        "sim": "Confirm",
+        "feito": "Import confirmed: saving has started.",
+        "nada": "No row comes in. Check the reasons, discard and start again.",
+        "duvidas": "{n} vaccine name is waiting for a choice: choose it in the vaccines step before confirming. | {n} vaccine names are waiting for a choice: choose them in the vaccines step before confirming.",
+        "semPermissao": "This import brings {tipos}. Ask someone with access to the medical record (the owner or a veterinarian with that permission) to confirm.",
+        "recusada": "Confirming {tipo} needs another permission. Ask someone with access to the medical record (the owner or a veterinarian with that permission) to confirm."
+      },
+      "voltarAoResultado": "How each row arrived"
     }
   }
 }

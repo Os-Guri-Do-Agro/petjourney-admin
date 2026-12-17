@@ -18,8 +18,10 @@ import type {
   LinhaDeHistoricoRecebidaDto,
   LinhasDeHistoricoRecebidasDto,
   PaginaImportacoesDeHistoricoDto,
+  ResumoDoHistoricoDto,
 } from '../contrato/openapi'
 import { comIdempotencia } from '../idempotencia'
+import type { Permissao } from './acesso-service'
 
 export type ImportacaoDeHistorico = ImportacaoDeHistoricoDto
 export type ImportacaoDeHistoricoCriada = ImportacaoDeHistoricoCriadaDto
@@ -36,6 +38,29 @@ export type LinhaDeHistoricoRecebida = LinhaDeHistoricoRecebidaDto
 export type LinhasDeHistoricoRecebidas = LinhasDeHistoricoRecebidasDto
 export type DestinoDoHistorico = LinhaDeHistoricoRecebidaDto['destino']
 export type MotivoDoHistorico = LinhaDeHistoricoRecebidaDto['motivos'][number]
+export type ResumoDoHistorico = ResumoDoHistoricoDto
+export type ResumoPorTipoDoHistorico = ResumoDoHistoricoDto['porTipo'][number]
+export type ContagemPorMotivoDoHistorico = ResumoDoHistoricoDto['foraPorMotivo'][number]
+
+/**
+ * Quem confirma (e quem desfaz) precisa da permissão clínica de cada tipo que entra, a mesma da tela
+ * manual: o GESTOR prepara tudo, mas vacina, consulta e anexo pedem o dono ou um veterinário.
+ */
+export const PERMISSAO_DO_TIPO = {
+  VACINA: 'vacina.aplicar',
+  CONSULTA: 'prontuario.escrever',
+  ANEXO: 'prontuario.escrever',
+  PESO: 'paciente.escrever',
+  ALERGIA: 'paciente.escrever',
+} as const satisfies Record<TipoDeHistorico, Permissao>
+
+/** Os tipos (dos que entram ou entraram) cuja permissão esta conta não tem: sem nenhum, confirma e desfaz. */
+export function tiposSemPermissao(
+  tipos: readonly TipoDeHistorico[],
+  temPermissao: (permissao: Permissao) => boolean,
+): TipoDeHistorico[] {
+  return [...new Set(tipos)].filter((tipo) => !temPermissao(PERMISSAO_DO_TIPO[tipo]))
+}
 
 /**
  * Os tetos do guia: 60.000 linhas por importação (todas as planilhas somadas, com as em branco) e,
@@ -157,6 +182,23 @@ export function enviarLinhasDoHistorico(
       comIdempotencia(chave, json('POST', { linhas })),
     ),
   )
+}
+
+/** A prévia: por tipo, quantos entram, já existem, não entram e ficaram em dúvida, e os motivos. */
+export function lerResumoDoHistorico(id: string, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<ResumoDoHistorico>>(
+      comQuery(daImportacao(id, '/resumo'), { parceiroId: params?.parceiroId }),
+    ),
+  )
+}
+
+/**
+ * Grava (PROCESSANDO): 403 `SEM_PERMISSAO` (`permissao`, `tipo`) sem a permissão clínica de um tipo
+ * que entra; 409 `HISTORICO_COM_DUVIDAS` (`duvidasAbertas`) com vacina ainda sem escolha.
+ */
+export function confirmarImportacaoDeHistorico(id: string, params?: ParceiroQuery) {
+  return acaoDaImportacao<ImportacaoDeHistorico>(id, 'confirmar', params)
 }
 
 /** Antes de confirmar: nada foi gravado; as linhas e os arquivos recebidos saem do servidor. */

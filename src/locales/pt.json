@@ -23740,7 +23740,8 @@
       "todas": "Todas",
       "filtro": "Mostrar as linhas",
       "mais": "Mostrar mais {n}",
-      "semLinhas": "As linhas já estão no servidor. Continue para ver a prévia do que entra."
+      "semLinhas": "As linhas já estão no servidor. Continue para ver a prévia do que entra.",
+      "continuar": "Ver a prévia"
     },
     "destino": {
       "ENTRA": "Entra",
@@ -23796,6 +23797,43 @@
       "NOME_CORTADO": "Nome longo, cortado.",
       "VACINA_RECONHECIDA": "Vacina reconhecida no catálogo.",
       "VACINA_SEM_CATALOGO": "A vacina não foi reconhecida: escolha no passo das vacinas."
+    },
+    "previa": {
+      "titulo": "O que vai entrar",
+      "texto": "O servidor conferiu todas as linhas juntas: este é o plano. Nada foi gravado ainda.",
+      "lendo": "Lendo a prévia…",
+      "erro": "Não foi possível ler a prévia.",
+      "linhas": "Linhas",
+      "emBranco": "{n} linha em branco fica de fora. | {n} linhas em branco ficam de fora.",
+      "anexos": "Anexos: {recebidos} de {esperados} recebidos.",
+      "motivos": {
+        "titulo": "Os motivos",
+        "texto": "Por que as linhas não entram, quais já existem e o que entra com ajuste.",
+        "fora": "Não entram",
+        "foraDica": "Ficam de fora; o relatório da importação guarda cada linha com o motivo.",
+        "duplicados": "Já existem",
+        "duplicadosDica": "Não entram de novo: nada é sobrescrito nem duplicado.",
+        "ajustes": "Entram com ajuste",
+        "ajustesDica": "Entram, com a leitura corrigida como o motivo diz."
+      },
+      "confirmar": {
+        "titulo": "Confirmar a importação",
+        "texto": "A gravação roda em segundo plano, em lotes. Dá para pausar e, depois, desfazer.",
+        "resumo": "{registros} entram no histórico de {pacientes}.",
+        "registros": "{n} registro | {n} registros",
+        "pacientes": "{n} paciente | {n} pacientes",
+        "botao": "Confirmar a importação",
+        "pergunta": "Confirmar a importação?",
+        "perguntaTexto": "{registros} entram no histórico de {pacientes}, marcados como importados e só para leitura. A gravação roda em segundo plano; dá para pausar e, depois, desfazer.",
+        "voltar": "Voltar",
+        "sim": "Confirmar",
+        "feito": "Importação confirmada: a gravação começou.",
+        "nada": "Nenhuma linha entra. Confira os motivos, descarte e comece de novo.",
+        "duvidas": "{n} nome de vacina espera a escolha: escolha no passo das vacinas antes de confirmar. | {n} nomes de vacina esperam a escolha: escolha no passo das vacinas antes de confirmar.",
+        "semPermissao": "Esta importação traz {tipos}. Peça a quem tem acesso ao prontuário (o dono ou um veterinário com essa permissão) para confirmar.",
+        "recusada": "Confirmar {tipo} pede outra permissão. Peça a quem tem acesso ao prontuário (o dono ou um veterinário com essa permissão) para confirmar."
+      },
+      "voltarAoResultado": "Como cada linha chegou"
     }
   }
 }
