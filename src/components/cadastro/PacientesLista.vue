@@ -19,6 +19,7 @@ import Button from 'primevue/button'
 import IconField from 'primevue/iconfield'
 import InputIcon from 'primevue/inputicon'
 import InputText from 'primevue/inputtext'
+import Menu from 'primevue/menu'
 import Select from 'primevue/select'
 import SelectButton from 'primevue/selectbutton'
 import Skeleton from 'primevue/skeleton'
@@ -220,6 +221,33 @@ const temPermissaoDeImportar = computed(() => store.temPermissao('importacao.exe
 const podeImportar = computed(() => temPermissaoDeImportar.value && moduloEscreve.value)
 
 /*
+ * O histórico clínico de outro sistema (vacinas, consultas, pesos, alergias e anexos) é da Clínica:
+ * com ela escrevendo, "Importar" abre o menu com as duas importações; sem ela, vai direto ao
+ * migrador do cadastro.
+ */
+const podeImportarHistorico = computed(
+  () => temPermissaoDeImportar.value && Boolean(store.modulo('CLINICA')?.podeEscrever),
+)
+const menuDeImportar = ref<InstanceType<typeof Menu> | null>(null)
+const itensDeImportar = computed(() => [
+  {
+    label: t('importacaoHistorico.entrada.cadastro'),
+    icon: 'ph ph-users-three',
+    command: () => void router.push('/clinica/paciente/importar'),
+  },
+  {
+    label: t('importacaoHistorico.entrada.historico'),
+    icon: 'ph ph-clock-counter-clockwise',
+    command: () => void router.push('/clinica/paciente/importar-historico'),
+  },
+])
+
+function importar(evento: Event) {
+  if (podeImportarHistorico.value) menuDeImportar.value?.toggle(evento)
+  else void router.push('/clinica/paciente/importar')
+}
+
+/*
  * A importação pausada ou parada (o contador `importacoesPausadas` da E1-06, tom de atenção, só
  * para quem importa): a lista avisa, para ela não ficar esquecida no meio.
  */
@@ -349,8 +377,10 @@ watch(
         outlined
         icon="ph ph-file-arrow-up"
         :label="t('cadastro.lista.importar')"
-        @click="router.push('/clinica/paciente/importar')"
+        :aria-haspopup="podeImportarHistorico ? 'menu' : undefined"
+        @click="importar"
       />
+      <Menu v-if="podeImportarHistorico" ref="menuDeImportar" :model="itensDeImportar" popup />
       <Button
         v-if="podeCadastrar"
         type="button"

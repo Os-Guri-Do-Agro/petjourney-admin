@@ -23629,5 +23629,173 @@
       "textoFicou": "Tekst koji je šablon dodao ostaje u polju.",
       "erroAoRemover": "Blok nije mogao da se ukloni."
     }
+  },
+  "importacaoHistorico": {
+    "titulo": "Uvoz kliničke istorije",
+    "resumo": "Vakcine, pregledi, težine, alergije i prilozi iz prethodnog sistema, za životinje koje su već registrovane ovde.",
+    "voltar": "Pacijenti",
+    "garantia": "Ništa se ne čuva dok ne potvrdite, u pregledu.",
+    "erroAoCarregar": "Uvozi istorije nisu mogli da se otvore.",
+    "entrada": {
+      "cadastro": "Pacijenti i vlasnici",
+      "historico": "Klinička istorija"
+    },
+    "passos": {
+      "aria": "Koraci uvoza istorije",
+      "arquivos": "Tabele",
+      "colunas": "Kolone",
+      "vacinas": "Vakcine",
+      "previa": "Pregled",
+      "importar": "Uvoz"
+    },
+    "tipo": {
+      "VACINA": "Vakcine",
+      "CONSULTA": "Pregledi",
+      "PESO": "Težine",
+      "ALERGIA": "Alergije",
+      "ANEXO": "Prilozi (manifest zip-a)"
+    },
+    "arquivos": {
+      "titulo": "Tabele iz prethodnog sistema",
+      "texto": "Jedna tabela po temi, samo one koje klinika ima. Istorija se povezuje sa životinjama koje su već registrovane ovde po šifri iz prethodnog sistema, po mikročipu ili po imenu životinje sa imenom vlasnika.",
+      "escolher": "Izaberite tabelu",
+      "trocar": "Zameni",
+      "tirar": "Ukloni tabelu: {tipo}",
+      "soltar": "Datoteku možete i prevući na red.",
+      "nenhuma": "Izaberite bar jednu tabelu.",
+      "dica": {
+        "VACINA": "Životinja, datum i naziv vakcine; serija i napomena, ako postoje.",
+        "CONSULTA": "Životinja, datum i beleška; vrsta pregleda, ako postoji.",
+        "PESO": "Životinja, datum i težina.",
+        "ALERGIA": "Životinja i šta izaziva alergiju; jačina, ako postoji.",
+        "ANEXO": "Kojoj životinji pripada svaka datoteka iz zip-a: životinja, datum i putanja datoteke. Zip ide kasnije, u pregledu."
+      }
+    },
+    "leitura": {
+      "titulo": "Ko odgovara i kako čitati",
+      "texto": "Važi za sve tabele u ovom uvozu.",
+      "profissional": "Ko odgovara za prepis",
+      "profissionalDica": "Veterinar klinike. Njegovo ime ide uz svaku uvezenu vakcinu, kao kod doze date na drugom mestu.",
+      "veterinario": "Veterinar",
+      "escolher": "Izaberite veterinara",
+      "procurar": "Pretraga",
+      "semVeterinarios": "Nema aktivnog stručnjaka. Dodajte ga u Stručnjaci.",
+      "erroProfissionais": "Stručnjaci klinike nisu mogli da se učitaju.",
+      "semProfissional": "Izaberite ko odgovara za prepis.",
+      "datas": "Redosled datuma",
+      "datasDica": "Pročitano iz kolona datuma. Promenite ako nije tačno: 04/03 je 4. mart ili 3. april.",
+      "dmy": "Dan/mesec/godina",
+      "mdy": "Mesec/dan/godina",
+      "peso": "Težina bez jedinice",
+      "pesoDica": "Važi samo za ćeliju bez kg ili g, kao \"4500\".",
+      "kg": "Kilogrami (kg)",
+      "g": "Grami (g)",
+      "continuar": "Poveži kolone"
+    },
+    "colunas": {
+      "grupoAnimal": "Za pronalaženje životinje",
+      "grupoRegistro": "Zapis",
+      "grupoNenhum": "Ništa",
+      "naoUsar": "Ne koristi",
+      "vaiPara": "Gde ide kolona {coluna} iz: {planilha}",
+      "naoVem": "{n} popunjena ćelija neće biti poslata | {n} popunjene ćelije neće biti poslate | {n} popunjenih ćelija neće biti poslato",
+      "faltaAnimal": "šifra životinje, mikročip ili ime životinje sa imenom vlasnika",
+      "falta": "Treba povezati: {campos}.",
+      "voltar": "Nazad na tabele"
+    },
+    "campo": {
+      "codigoAnimal": "Šifra životinje u prethodnom sistemu",
+      "microchip": "Mikročip",
+      "animal": "Ime životinje",
+      "responsavel": "Ime vlasnika",
+      "data": "Datum",
+      "hora": "Vreme",
+      "profissional": "Stručnjak",
+      "vacina": "Vakcina",
+      "lote": "Serija",
+      "observacao": "Napomena",
+      "titulo": "Vrsta pregleda",
+      "texto": "Beleška",
+      "peso": "Težina",
+      "alergia": "Alergija",
+      "gravidade": "Jačina",
+      "arquivo": "Datoteka u zip-u",
+      "tipoDoAnexo": "Vrsta priloga",
+      "descricao": "Opis"
+    },
+    "envio": {
+      "titulo": "Pošalji redove",
+      "texto": "Redovi idu na server u delovima, koji pronalazi svaku životinju i ono što već postoji. Još se ništa ne čuva.",
+      "resumo": "{linhas} u: {planilhas}",
+      "planilhas": "{n} tabela | {n} tabele | {n} tabela",
+      "enviar": "Pošalji redove",
+      "grandeDemais": "Tabele imaju ukupno {n} redova, a svaki uvoz prima do {max}. Podelite ih i uvozite deo po deo.",
+      "vacinasDemais": "Kolona povezana kao vakcina ima više od {limite} različitih naziva: izgleda kao druga kolona, npr. serija ili napomena. Proverite kolone, odbacite ovaj uvoz i počnite ponovo.",
+      "parou": "Stalo na {feitas} od {total} redova."
+    },
+    "resultado": {
+      "titulo": "Kako je stigao svaki red",
+      "texto": "Server je pročitao svaki red i potražio životinju. Ono što ne ulazi ostaje van sa razlogom; ništa nije sačuvano.",
+      "planilha": "Tabela",
+      "todas": "Sve",
+      "filtro": "Prikaži redove",
+      "mais": "Prikaži još {n}",
+      "semLinhas": "Redovi su već na serveru. Nastavite da vidite pregled onoga što ulazi."
+    },
+    "destino": {
+      "ENTRA": "Ulazi",
+      "DUPLICADO": "Već postoji",
+      "FORA": "Ne ulazi",
+      "DUVIDA": "Nejasno"
+    },
+    "interrompido": {
+      "titulo": "Slanje je stalo na pola",
+      "texto": "Stranica je ponovo učitana tokom slanja, a tabele se ovde ne čuvaju. Odbacite ovaj uvoz i ponovo izaberite tabele."
+    },
+    "jaImportado": {
+      "titulo": "Ove tabele su već uvezene",
+      "texto": "Ove tabele su već uvezene {data}. Ponovni uvoz ništa ne duplira: ono što je već ušlo vraća se kao \"već postoji\"."
+    },
+    "motivo": {
+      "PACIENTE_NAO_IDENTIFICADO": "Nema šifre, mikročipa ni imena životinje sa imenom vlasnika.",
+      "PACIENTE_NAO_ENCONTRADO": "Nijedna životinja registrovana ovde ne odgovara redu.",
+      "PACIENTE_AMBIGUO": "Više životinja odgovara redu.",
+      "PACIENTE_NAO_CONFERE": "Šifra pronalazi životinju, ali se ime životinje ili vlasnika ne poklapa.",
+      "CODIGO_DE_OUTRA_ORIGEM": "Šifra je iz drugog sistema. Dodajte mikročip ili ime životinje i vlasnika.",
+      "PACIENTE_ANONIMIZADO": "Vlasnik je zatražio brisanje podataka: životinja ne dobija ništa.",
+      "DEPOIS_DO_OBITO": "Datum je posle uginuća životinje.",
+      "DATA_AUSENTE": "Nema datuma.",
+      "DATA_INVALIDA": "Datum nije moguće pročitati.",
+      "DATA_FUTURA": "Datum je u budućnosti.",
+      "DATA_ANTES_DO_NASCIMENTO": "Datum je pre rođenja životinje.",
+      "VACINA_SEM_NOME": "Nema naziva vakcine.",
+      "VACINA_DEIXADA_DE_FORA": "Vakcina je izostavljena.",
+      "VACINA_FORA_DA_ESPECIE": "Vakcina nije za vrstu ove životinje.",
+      "DEPOIS_DA_DOSE_DA_CLINICA": "Posle poslednje doze zabeležene u klinici. Proverite datum.",
+      "CONSULTA_SEM_TEXTO": "Pregled nema belešku.",
+      "PESO_INVALIDO": "Težinu nije moguće pročitati.",
+      "SEM_ALERGIA": "Ćelija kaže da nema alergije.",
+      "ALERTAS_NO_LIMITE": "Životinja već ima najviše upozorenja.",
+      "ANEXO_SEM_ARQUIVO": "Red ne navodi koju datoteku.",
+      "ANEXO_NAO_RECEBIDO": "Datoteka nije stigla u zip-u.",
+      "ANEXO_TIPO_PROIBIDO": "Tip datoteke nije prihvaćen.",
+      "ANEXO_GRANDE_DEMAIS": "Datoteka je prevelika.",
+      "ANEXO_ZIP_SUSPEITO": "Datoteka je odbijena iz bezbednosnih razloga.",
+      "ANEXO_CORROMPIDO": "Datoteka je oštećena.",
+      "LINHA_EM_BRANCO": "Prazan red.",
+      "JA_IMPORTADA": "Već je stiglo u ranijem uvozu.",
+      "REPETIDA_NO_ARQUIVO": "Ponovljeno u tabeli.",
+      "JA_EXISTE_NA_CLINICA": "Već je zabeleženo u klinici.",
+      "DATA_AMERICANA": "Datum je pročitan kao mesec/dan/godina.",
+      "DATA_ANO_CURTO": "Godina sa dve cifre, dopunjena.",
+      "DATA_DA_PLANILHA": "Datum u Excel formatu, pretvoren.",
+      "DATA_SEM_DIA": "Datum bez dana: upisan prvi dan.",
+      "HORA_IGNORADA": "Vreme nije moguće pročitati i izostavljeno je.",
+      "PESO_EM_GRAMAS": "Težina u gramima, pretvorena u kg.",
+      "TEXTO_CORTADO": "Duga beleška, skraćena na 8.000 znakova.",
+      "NOME_CORTADO": "Dugo ime, skraćeno.",
+      "VACINA_RECONHECIDA": "Vakcina je prepoznata u katalogu.",
+      "VACINA_SEM_CATALOGO": "Vakcina nije prepoznata: izaberite je u koraku vakcina."
+    }
   }
 }

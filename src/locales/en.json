@@ -23629,5 +23629,173 @@
       "textoFicou": "The text the template added stays in the field.",
       "erroAoRemover": "Could not remove the block."
     }
+  },
+  "importacaoHistorico": {
+    "titulo": "Bring in the clinical history",
+    "resumo": "Vaccines, visits, weights, allergies and attachments from the previous system, for the pets already registered here.",
+    "voltar": "Patients",
+    "garantia": "Nothing is saved until you confirm, in the preview.",
+    "erroAoCarregar": "The history imports could not be opened.",
+    "entrada": {
+      "cadastro": "Patients and owners",
+      "historico": "Clinical history"
+    },
+    "passos": {
+      "aria": "History import steps",
+      "arquivos": "Spreadsheets",
+      "colunas": "Columns",
+      "vacinas": "Vaccines",
+      "previa": "Preview",
+      "importar": "Import"
+    },
+    "tipo": {
+      "VACINA": "Vaccines",
+      "CONSULTA": "Visits",
+      "PESO": "Weights",
+      "ALERGIA": "Allergies",
+      "ANEXO": "Attachments (zip manifest)"
+    },
+    "arquivos": {
+      "titulo": "The spreadsheets from the previous system",
+      "texto": "One spreadsheet per subject, only the ones the clinic has. The history is matched to the pets already registered here by the previous system code, the microchip or the pet name with the owner name.",
+      "escolher": "Choose spreadsheet",
+      "trocar": "Replace",
+      "tirar": "Remove the {tipo} spreadsheet",
+      "soltar": "You can also drop the file onto the row.",
+      "nenhuma": "Choose at least one spreadsheet.",
+      "dica": {
+        "VACINA": "The pet, the date and the vaccine name; the batch and a note, if any.",
+        "CONSULTA": "The pet, the date and the note; the visit type, if any.",
+        "PESO": "The pet, the date and the weight.",
+        "ALERGIA": "The pet and what causes the allergy; the severity, if any.",
+        "ANEXO": "Which pet each file in the zip belongs to: the pet, the date and the file path. The zip goes later, in the preview."
+      }
+    },
+    "leitura": {
+      "titulo": "Who is responsible and how to read",
+      "texto": "Applies to every spreadsheet in this import.",
+      "profissional": "Who is responsible for the transcription",
+      "profissionalDica": "A clinic veterinarian. Their name goes on every imported vaccine, as on a dose given elsewhere.",
+      "veterinario": "Veterinarian",
+      "escolher": "Choose the veterinarian",
+      "procurar": "Search",
+      "semVeterinarios": "No active professional. Add one in Professionals.",
+      "erroProfissionais": "The clinic professionals could not be loaded.",
+      "semProfissional": "Choose who is responsible for the transcription.",
+      "datas": "Date order",
+      "datasDica": "Read from the date columns. Change it if it is wrong: 04/03 is 4 March or 3 April.",
+      "dmy": "Day/month/year",
+      "mdy": "Month/day/year",
+      "peso": "Weight without a unit",
+      "pesoDica": "Applies only to cells without kg or g, such as \"4500\".",
+      "kg": "Kilograms (kg)",
+      "g": "Grams (g)",
+      "continuar": "Match the columns"
+    },
+    "colunas": {
+      "grupoAnimal": "To find the pet",
+      "grupoRegistro": "The record",
+      "grupoNenhum": "None",
+      "naoUsar": "Do not use",
+      "vaiPara": "Where column {coluna} of {planilha} goes",
+      "naoVem": "{n} filled cell that will not be sent | {n} filled cells that will not be sent",
+      "faltaAnimal": "the pet code, the microchip, or the pet name with the owner name",
+      "falta": "Still to match: {campos}.",
+      "voltar": "Back to the spreadsheets"
+    },
+    "campo": {
+      "codigoAnimal": "Pet code in the previous system",
+      "microchip": "Microchip",
+      "animal": "Pet name",
+      "responsavel": "Owner name",
+      "data": "Date",
+      "hora": "Time",
+      "profissional": "Professional",
+      "vacina": "Vaccine",
+      "lote": "Batch",
+      "observacao": "Note",
+      "titulo": "Visit type",
+      "texto": "Note",
+      "peso": "Weight",
+      "alergia": "Allergy",
+      "gravidade": "Severity",
+      "arquivo": "File in the zip",
+      "tipoDoAnexo": "Attachment type",
+      "descricao": "Description"
+    },
+    "envio": {
+      "titulo": "Send the rows",
+      "texto": "The rows go to the server in parts, which finds each pet and what already exists. Nothing is saved yet.",
+      "resumo": "{linhas} in {planilhas}",
+      "planilhas": "{n} spreadsheet | {n} spreadsheets",
+      "enviar": "Send the rows",
+      "grandeDemais": "The spreadsheets add up to {n} rows, and each import accepts up to {max}. Split them and import one part at a time.",
+      "vacinasDemais": "The column matched as vaccine has more than {limite} different names: it looks like another column, such as the batch or the note. Check the columns, discard this import and start again.",
+      "parou": "Stopped at {feitas} of {total} rows."
+    },
+    "resultado": {
+      "titulo": "How each row arrived",
+      "texto": "The server read each row and looked for the pet. What does not go in is left out with the reason; nothing was saved.",
+      "planilha": "Spreadsheet",
+      "todas": "All",
+      "filtro": "Show the rows",
+      "mais": "Show {n} more",
+      "semLinhas": "The rows are already on the server. Continue to see the preview of what goes in."
+    },
+    "destino": {
+      "ENTRA": "Goes in",
+      "DUPLICADO": "Already exists",
+      "FORA": "Left out",
+      "DUVIDA": "Pending"
+    },
+    "interrompido": {
+      "titulo": "The upload stopped halfway",
+      "texto": "The page was reloaded during the upload, and the spreadsheets are not kept here. Discard this import and choose the spreadsheets again."
+    },
+    "jaImportado": {
+      "titulo": "These spreadsheets were already imported",
+      "texto": "These spreadsheets were already imported on {data}. Importing again duplicates nothing: what already went in comes back as \"already exists\"."
+    },
+    "motivo": {
+      "PACIENTE_NAO_IDENTIFICADO": "No code, microchip, or pet name with the owner name.",
+      "PACIENTE_NAO_ENCONTRADO": "No pet registered here matches the row.",
+      "PACIENTE_AMBIGUO": "More than one pet matches the row.",
+      "PACIENTE_NAO_CONFERE": "The code finds a pet, but the pet or owner name does not match.",
+      "CODIGO_DE_OUTRA_ORIGEM": "The code is from another system. Include the microchip or the pet and owner names.",
+      "PACIENTE_ANONIMIZADO": "The owner asked for their data to be deleted: the pet receives nothing.",
+      "DEPOIS_DO_OBITO": "The date is after the pet died.",
+      "DATA_AUSENTE": "No date.",
+      "DATA_INVALIDA": "The date could not be read.",
+      "DATA_FUTURA": "The date is in the future.",
+      "DATA_ANTES_DO_NASCIMENTO": "The date is before the pet was born.",
+      "VACINA_SEM_NOME": "No vaccine name.",
+      "VACINA_DEIXADA_DE_FORA": "The vaccine was left out.",
+      "VACINA_FORA_DA_ESPECIE": "The vaccine is not for the pet species.",
+      "DEPOIS_DA_DOSE_DA_CLINICA": "After the last dose recorded at the clinic. Check the date.",
+      "CONSULTA_SEM_TEXTO": "The visit has no note.",
+      "PESO_INVALIDO": "The weight could not be read.",
+      "SEM_ALERGIA": "The cell says there is no allergy.",
+      "ALERTAS_NO_LIMITE": "The pet already has the maximum number of alerts.",
+      "ANEXO_SEM_ARQUIVO": "The row does not say which file.",
+      "ANEXO_NAO_RECEBIDO": "The file did not arrive in the zip.",
+      "ANEXO_TIPO_PROIBIDO": "File type not accepted.",
+      "ANEXO_GRANDE_DEMAIS": "The file is too large.",
+      "ANEXO_ZIP_SUSPEITO": "The file was refused for security.",
+      "ANEXO_CORROMPIDO": "The file is corrupted.",
+      "LINHA_EM_BRANCO": "Blank row.",
+      "JA_IMPORTADA": "Already came in an earlier import.",
+      "REPETIDA_NO_ARQUIVO": "Repeated in the spreadsheet.",
+      "JA_EXISTE_NA_CLINICA": "Already recorded at the clinic.",
+      "DATA_AMERICANA": "Date read as month/day/year.",
+      "DATA_ANO_CURTO": "Two-digit year, completed.",
+      "DATA_DA_PLANILHA": "Excel date format, converted.",
+      "DATA_SEM_DIA": "Date without the day: recorded on the 1st.",
+      "HORA_IGNORADA": "The time could not be read and was left out.",
+      "PESO_EM_GRAMAS": "Weight in grams, converted to kg.",
+      "TEXTO_CORTADO": "Long note, cut at 8,000 characters.",
+      "NOME_CORTADO": "Long name, cut.",
+      "VACINA_RECONHECIDA": "Vaccine recognized in the catalog.",
+      "VACINA_SEM_CATALOGO": "The vaccine was not recognized: choose it in the vaccines step."
+    }
   }
 }

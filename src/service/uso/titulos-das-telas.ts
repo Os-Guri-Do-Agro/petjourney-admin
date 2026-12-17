@@ -55,6 +55,7 @@ export const TITULOS_DAS_TELAS: Readonly<Record<string, string>> = {
   '/clinica/pacientes': 'Pacientes',
   '/clinica/paciente/novo': 'Novo paciente',
   '/clinica/paciente/importar': 'Importar pacientes',
+  '/clinica/paciente/importar-historico': 'Importar histórico clínico',
   '/clinica/ficha/:petId': 'Ficha do paciente',
   '/clinica/paciente/:petId/resumo': 'Paciente · Resumo',
   '/clinica/paciente/:petId/historico': 'Paciente · Histórico',

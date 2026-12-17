@@ -23629,5 +23629,173 @@
       "textoFicou": "El texto que puso la plantilla sigue en el campo.",
       "erroAoRemover": "No se pudo quitar el bloque."
     }
+  },
+  "importacaoHistorico": {
+    "titulo": "Traer el historial clínico",
+    "resumo": "Vacunas, consultas, pesos, alergias y adjuntos del sistema anterior, para los animales ya registrados aquí.",
+    "voltar": "Pacientes",
+    "garantia": "No se guarda nada hasta que confirme, en la vista previa.",
+    "erroAoCarregar": "No se pudieron abrir las importaciones del historial.",
+    "entrada": {
+      "cadastro": "Pacientes y responsables",
+      "historico": "Historial clínico"
+    },
+    "passos": {
+      "aria": "Pasos de la importación del historial",
+      "arquivos": "Planillas",
+      "colunas": "Columnas",
+      "vacinas": "Vacunas",
+      "previa": "Vista previa",
+      "importar": "Importar"
+    },
+    "tipo": {
+      "VACINA": "Vacunas",
+      "CONSULTA": "Consultas",
+      "PESO": "Pesos",
+      "ALERGIA": "Alergias",
+      "ANEXO": "Adjuntos (manifiesto del zip)"
+    },
+    "arquivos": {
+      "titulo": "Las planillas del sistema anterior",
+      "texto": "Una planilla por tema, solo las que tenga la clínica. El historial se une a los animales ya registrados aquí por el código del sistema anterior, el microchip o el nombre del animal con el del responsable.",
+      "escolher": "Elegir planilla",
+      "trocar": "Cambiar",
+      "tirar": "Quitar la planilla de {tipo}",
+      "soltar": "También puede soltar el archivo sobre la fila.",
+      "nenhuma": "Elija al menos una planilla.",
+      "dica": {
+        "VACINA": "El animal, la fecha y el nombre de la vacuna; el lote y la observación, si hay.",
+        "CONSULTA": "El animal, la fecha y la anotación; el tipo de consulta, si hay.",
+        "PESO": "El animal, la fecha y el peso.",
+        "ALERGIA": "El animal y lo que causa la alergia; la gravedad, si hay.",
+        "ANEXO": "De qué animal es cada archivo del zip: el animal, la fecha y la ruta del archivo. El zip va después, en la vista previa."
+      }
+    },
+    "leitura": {
+      "titulo": "Quién responde y cómo leer",
+      "texto": "Vale para todas las planillas de esta importación.",
+      "profissional": "Quién responde por la transcripción",
+      "profissionalDica": "Un veterinario de la clínica. Su nombre va en cada vacuna importada, como en la dosis aplicada en otro lugar.",
+      "veterinario": "Veterinario",
+      "escolher": "Elija el veterinario",
+      "procurar": "Buscar",
+      "semVeterinarios": "Ningún profesional activo. Regístrelo en Profesionales.",
+      "erroProfissionais": "No se pudieron leer los profesionales de la clínica.",
+      "semProfissional": "Elija quién responde por la transcripción.",
+      "datas": "Orden de las fechas",
+      "datasDica": "Leída de las columnas de fecha. Cámbiela si está mal: 04/03 es 4 de marzo o 3 de abril.",
+      "dmy": "Día/mes/año",
+      "mdy": "Mes/día/año",
+      "peso": "Peso sin unidad",
+      "pesoDica": "Vale solo para la celda sin kg ni g, como \"4500\".",
+      "kg": "Kilos (kg)",
+      "g": "Gramos (g)",
+      "continuar": "Vincular las columnas"
+    },
+    "colunas": {
+      "grupoAnimal": "Para encontrar el animal",
+      "grupoRegistro": "El registro",
+      "grupoNenhum": "Ninguno",
+      "naoUsar": "No usar",
+      "vaiPara": "A dónde va la columna {coluna} de {planilha}",
+      "naoVem": "{n} celda llena que no va | {n} celdas llenas que no van",
+      "faltaAnimal": "el código del animal, el microchip o el nombre del animal con el del responsable",
+      "falta": "Falta vincular {campos}.",
+      "voltar": "Volver a las planillas"
+    },
+    "campo": {
+      "codigoAnimal": "Código del animal en el sistema anterior",
+      "microchip": "Microchip",
+      "animal": "Nombre del animal",
+      "responsavel": "Nombre del responsable",
+      "data": "Fecha",
+      "hora": "Hora",
+      "profissional": "Profesional",
+      "vacina": "Vacuna",
+      "lote": "Lote",
+      "observacao": "Observación",
+      "titulo": "Tipo de consulta",
+      "texto": "Anotación",
+      "peso": "Peso",
+      "alergia": "Alergia",
+      "gravidade": "Gravedad",
+      "arquivo": "Archivo en el zip",
+      "tipoDoAnexo": "Tipo de adjunto",
+      "descricao": "Descripción"
+    },
+    "envio": {
+      "titulo": "Enviar las filas",
+      "texto": "Las filas van al servidor por partes, que encuentra cada animal y lo que ya existe. Todavía no se guarda nada.",
+      "resumo": "{linhas} en {planilhas}",
+      "planilhas": "{n} planilla | {n} planillas",
+      "enviar": "Enviar las filas",
+      "grandeDemais": "Las planillas suman {n} filas, y cada importación acepta hasta {max}. Divídalas e importe una parte por vez.",
+      "vacinasDemais": "La columna vinculada como vacuna tiene más de {limite} nombres distintos: parece otra columna, como el lote o la observación. Revise las columnas, descarte esta importación y empiece de nuevo.",
+      "parou": "Se detuvo en {feitas} de {total} filas."
+    },
+    "resultado": {
+      "titulo": "Cómo llegó cada fila",
+      "texto": "El servidor leyó cada fila y buscó el animal. Lo que no entra queda fuera con el motivo; no se guardó nada.",
+      "planilha": "Planilla",
+      "todas": "Todas",
+      "filtro": "Mostrar las filas",
+      "mais": "Mostrar {n} más",
+      "semLinhas": "Las filas ya están en el servidor. Continúe para ver la vista previa de lo que entra."
+    },
+    "destino": {
+      "ENTRA": "Entra",
+      "DUPLICADO": "Ya existe",
+      "FORA": "No entra",
+      "DUVIDA": "En duda"
+    },
+    "interrompido": {
+      "titulo": "El envío quedó a medias",
+      "texto": "La página se recargó en medio del envío, y las planillas no se guardan aquí. Descarte esta importación y elija las planillas de nuevo."
+    },
+    "jaImportado": {
+      "titulo": "Estas planillas ya se importaron",
+      "texto": "Estas planillas ya se importaron el {data}. Importar de nuevo no duplica nada: lo que ya entró vuelve como \"ya existe\"."
+    },
+    "motivo": {
+      "PACIENTE_NAO_IDENTIFICADO": "Sin código, microchip ni nombre del animal con el del responsable.",
+      "PACIENTE_NAO_ENCONTRADO": "Ningún animal registrado aquí coincide con la fila.",
+      "PACIENTE_AMBIGUO": "Más de un animal coincide con la fila.",
+      "PACIENTE_NAO_CONFERE": "El código encuentra un animal, pero el nombre del animal o del responsable no coincide.",
+      "CODIGO_DE_OUTRA_ORIGEM": "El código es de otro sistema. Incluya el microchip o el nombre del animal y del responsable.",
+      "PACIENTE_ANONIMIZADO": "El responsable pidió eliminar los datos: el animal no recibe nada.",
+      "DEPOIS_DO_OBITO": "La fecha es posterior al fallecimiento del animal.",
+      "DATA_AUSENTE": "Sin fecha.",
+      "DATA_INVALIDA": "No se pudo leer la fecha.",
+      "DATA_FUTURA": "La fecha es futura.",
+      "DATA_ANTES_DO_NASCIMENTO": "La fecha es anterior al nacimiento del animal.",
+      "VACINA_SEM_NOME": "Sin el nombre de la vacuna.",
+      "VACINA_DEIXADA_DE_FORA": "La vacuna se dejó fuera.",
+      "VACINA_FORA_DA_ESPECIE": "La vacuna no es de la especie del animal.",
+      "DEPOIS_DA_DOSE_DA_CLINICA": "Posterior a la última dosis registrada en la clínica. Revise la fecha.",
+      "CONSULTA_SEM_TEXTO": "La consulta no tiene anotación.",
+      "PESO_INVALIDO": "No se pudo leer el peso.",
+      "SEM_ALERGIA": "La celda dice que no hay alergia.",
+      "ALERTAS_NO_LIMITE": "El animal ya tiene el máximo de alertas.",
+      "ANEXO_SEM_ARQUIVO": "La fila no dice qué archivo.",
+      "ANEXO_NAO_RECEBIDO": "El archivo no llegó en el zip.",
+      "ANEXO_TIPO_PROIBIDO": "Tipo de archivo no aceptado.",
+      "ANEXO_GRANDE_DEMAIS": "El archivo es demasiado grande.",
+      "ANEXO_ZIP_SUSPEITO": "El archivo fue rechazado por seguridad.",
+      "ANEXO_CORROMPIDO": "El archivo está dañado.",
+      "LINHA_EM_BRANCO": "Fila en blanco.",
+      "JA_IMPORTADA": "Ya vino en una importación anterior.",
+      "REPETIDA_NO_ARQUIVO": "Repetida en la planilla.",
+      "JA_EXISTE_NA_CLINICA": "Ya está registrado en la clínica.",
+      "DATA_AMERICANA": "Fecha leída como mes/día/año.",
+      "DATA_ANO_CURTO": "Año con dos dígitos, completado.",
+      "DATA_DA_PLANILHA": "Fecha en formato de Excel, convertida.",
+      "DATA_SEM_DIA": "Fecha sin el día: entró el día 1.",
+      "HORA_IGNORADA": "No se pudo leer la hora y quedó fuera.",
+      "PESO_EM_GRAMAS": "Peso en gramos, convertido a kg.",
+      "TEXTO_CORTADO": "Anotación larga, cortada en 8.000 caracteres.",
+      "NOME_CORTADO": "Nombre largo, cortado.",
+      "VACINA_RECONHECIDA": "Vacuna reconocida en el catálogo.",
+      "VACINA_SEM_CATALOGO": "La vacuna no fue reconocida: elíjala en el paso de vacunas."
+    }
   }
 }

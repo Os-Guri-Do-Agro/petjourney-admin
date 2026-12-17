@@ -278,6 +278,16 @@ export const ROTAS_DOS_MODULOS: readonly RotaDeModulo[] = [
     permissao: 'importacao.executar',
     integrada: true,
   },
+  /*
+   * O histórico clínico de outro sistema (guia "importação do histórico clínico"): vacinas,
+   * consultas, pesos, alergias e anexos são da Clínica; importa o DONO e o GESTOR.
+   */
+  {
+    prefixo: '/clinica/paciente/importar-historico',
+    modulo: 'CLINICA',
+    permissao: 'importacao.executar',
+    integrada: true,
+  },
 
   /*
    * O histórico que viaja com o pet (PJ-QDDJOQ, doc 19): protótipo sobre os dados locais, só na

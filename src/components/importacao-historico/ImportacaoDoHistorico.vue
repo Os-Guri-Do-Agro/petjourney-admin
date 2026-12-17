@@ -1,0 +1,137 @@
+<script setup lang="ts">
+/**
+ * Trazer o histórico clínico de outro sistema (guia `importacao-historico-clinico.md`).
+ *
+ * Os cinco passos do guia, um assunto por vez: as planilhas, as colunas, as vacinas sem
+ * correspondência, a prévia e a importação. O estado mora no store
+ * (`stores/importacao-do-historico.ts`) e no servidor: ao abrir a tela, a importação aberta volta
+ * pelo histórico.
+ */
+import { computed, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { RouterLink } from 'vue-router'
+
+import { lerErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
+import HistoricoArquivos from '@/components/importacao-historico/HistoricoArquivos.vue'
+import HistoricoColunas from '@/components/importacao-historico/HistoricoColunas.vue'
+import HistoricoPassos from '@/components/importacao-historico/HistoricoPassos.vue'
+import HistoricoResultado from '@/components/importacao-historico/HistoricoResultado.vue'
+import UiPagina from '@/components/ui/UiPagina.vue'
+import { useImportacaoDoHistoricoStore } from '@/stores/importacao-do-historico'
+
+const { t } = useI18n()
+const store = useImportacaoDoHistoricoStore()
+
+const erro = ref('')
+
+async function retomar() {
+  erro.value = ''
+  try {
+    await store.retomar()
+  } catch (err) {
+    erro.value = lerErroDoCadastro(err, t('importacaoHistorico.erroAoCarregar')).mensagem
+  }
+}
+
+onMounted(() => void retomar())
+
+const status = computed(() => store.importacao?.status ?? null)
+
+/** "Nada é gravado até você confirmar": vale até o botão de importar. */
+const antesDeConfirmar = computed(() => store.etapa !== 'importar')
+
+/** Recarregou no meio do envio, sem as planilhas: o passo 1 mostra o que fazer. */
+const interrompido = computed(
+  () => status.value === 'RECEBENDO_LINHAS' && !store.tiposEscolhidos.length,
+)
+
+const vendoResultado = computed(
+  () => (status.value === 'COM_DUVIDAS' || status.value === 'PRONTA') && !store.envio,
+)
+</script>
+
+<template>
+  <UiPagina
+    class="tela-historico"
+    :titulo="t('importacaoHistorico.titulo')"
+    :resumo="t('importacaoHistorico.resumo')"
+    :carregando="store.retomando && !store.importacao && !store.tiposEscolhidos.length && !erro"
+    :erro="erro && !store.importacao && !store.tiposEscolhidos.length ? erro : ''"
+    bloquear-se-suspenso
+    @tentar-de-novo="retomar"
+  >
+    <template #voltar>
+      <RouterLink to="/clinica/pacientes">
+        <i class="ph ph-arrow-left" aria-hidden="true" />
+        {{ t('importacaoHistorico.voltar') }}
+      </RouterLink>
+    </template>
+
+    <div class="ih">
+      <div class="ui-folha ih__topo">
+        <HistoricoPassos class="ih__passos" :etapa="store.etapa" />
+        <p v-if="antesDeConfirmar" class="ih__garantia">
+          <i class="ph ph-lock-simple" aria-hidden="true" />
+          {{ t('importacaoHistorico.garantia') }}
+        </p>
+      </div>
+
+      <HistoricoArquivos v-if="interrompido || store.etapa === 'arquivos'" />
+      <HistoricoResultado v-else-if="store.etapa === 'colunas' && vendoResultado" />
+      <HistoricoColunas v-else-if="store.etapa === 'colunas'" />
+      <section v-else class="ui-folha ui-cartao" aria-labelledby="ih-status">
+        <header class="ui-cartao__cabeca">
+          <span class="ui-ladrilho" aria-hidden="true"><i class="ph ph-hourglass-medium" /></span>
+          <span class="ui-cartao__titulos">
+            <h2 id="ih-status" class="ui-cartao__titulo">
+              {{ status ? t(`importacao.status.${status}`) : '' }}
+            </h2>
+            <p class="ui-cartao__descricao">
+              <bdi>{{ store.importacao?.arquivoNome }}</bdi>
+            </p>
+          </span>
+        </header>
+      </section>
+    </div>
+  </UiPagina>
+</template>
+
+<style scoped>
+.ih {
+  display: grid;
+  min-width: 0;
+  gap: 20px;
+}
+
+/* Os passos à esquerda, a garantia à direita; no estreito, um embaixo do outro. */
+.ih__topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 32px;
+  padding: 14px 16px 14px 22px;
+}
+
+.ih__passos {
+  flex: 1 1 34rem;
+  max-width: 52rem;
+}
+
+.ih__garantia {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: var(--raio-controle);
+  background: var(--ok-fundo);
+  color: var(--ok-tinta);
+  font-size: 13.5px;
+  font-weight: 550;
+}
+
+.ih__garantia i {
+  font-size: 17px;
+}
+</style>
