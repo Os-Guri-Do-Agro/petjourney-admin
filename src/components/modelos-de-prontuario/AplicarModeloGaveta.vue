@@ -16,6 +16,7 @@ import Button from 'primevue/button'
 import Skeleton from 'primevue/skeleton'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { RouterLink } from 'vue-router'
 
 import CadastroGaveta from '@/components/cadastro/CadastroGaveta.vue'
 import { lerErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
@@ -62,6 +63,12 @@ const rotulos = useRotulosDoModelo()
 const lista = ref<ModelosDisponiveis | null>(null)
 const lendoLista = ref(false)
 const erroDaLista = ref('')
+
+/** "Meus modelos" já na parte em que faltou modelo. */
+const paraOsMeus = computed(() => ({
+  path: '/clinica/meus-modelos-de-prontuario',
+  query: props.secao === 'ANAMNESE' ? {} : { parte: props.secao },
+}))
 
 async function lerLista() {
   lendoLista.value = true
@@ -243,6 +250,17 @@ const titulo = computed(() =>
       <div v-else-if="lista && !grupos.length" class="am__vazio" data-sem-modelos>
         <i :class="ICONE_DA_SECAO[secao]" aria-hidden="true" />
         <p>{{ t('modelosNoAtendimento.gaveta.vazio') }}</p>
+        <!-- Os seus modelos (PJ-R83N8I): quem aplica escreve prontuário com CRMV, e cria os dele. -->
+        <Button
+          :as="RouterLink"
+          :to="paraOsMeus"
+          size="small"
+          severity="secondary"
+          outlined
+          icon="ph ph-plus"
+          :label="t('modelosNoAtendimento.gaveta.criarMeus')"
+          data-criar-meus-modelos
+        />
       </div>
       <template v-else>
         <section v-for="grupo in grupos" :key="grupo.chave" class="am__grupo">

@@ -23433,7 +23433,8 @@
   },
   "modelosProntuario": {
     "menu": {
-      "daClinica": "Šabloni klinike"
+      "daClinica": "Šabloni klinike",
+      "meus": "Moji šabloni kartona"
     },
     "titulo": {
       "CLINICA": "Šabloni klinike",
@@ -23633,7 +23634,8 @@
         "ANAMNESE": "Skratite istoriju bolesti i primenite ponovo.",
         "EXAME_FISICO": "Skratite napomenu pregleda i primenite ponovo.",
         "EVOLUCAO": "Skratite belešku o toku bolesti i primenite ponovo."
-      }
+      },
+      "criarMeus": "Napravi svoje šablone"
     },
     "bloco": {
       "escopo": {

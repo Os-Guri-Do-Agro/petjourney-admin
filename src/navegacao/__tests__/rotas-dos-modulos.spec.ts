@@ -81,6 +81,16 @@ describe('podeAbrirRotaDeModulo', () => {
     expect(podeAbrirRotaDeModulo(agenda, acesso(['CLINICA'], []))).toBe(false)
   })
 
+  it('os modelos de prontuário: os da clínica para quem gere o catálogo, os seus para quem escreve', () => {
+    const daClinica = rotaDoModulo('/clinica/modelos-de-prontuario')!
+    const meus = rotaDoModulo('/clinica/meus-modelos-de-prontuario')!
+    const veterinario = acesso(['CLINICA'], ['prontuario.ler', 'prontuario.escrever'])
+
+    expect(podeAbrirRotaDeModulo(meus, veterinario)).toBe(true)
+    expect(podeAbrirRotaDeModulo(daClinica, veterinario)).toBe(false)
+    expect(podeAbrirRotaDeModulo(meus, acesso(['CLINICA'], ['prontuario.ler']))).toBe(false)
+  })
+
   it('o cadastro de pacientes abre com qualquer um dos dois módulos', () => {
     const pacientes = integrada('/clinica/pacientes')
 

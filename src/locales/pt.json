@@ -23433,7 +23433,8 @@
   },
   "modelosProntuario": {
     "menu": {
-      "daClinica": "Modelos da clínica"
+      "daClinica": "Modelos da clínica",
+      "meus": "Meus modelos de prontuário"
     },
     "titulo": {
       "CLINICA": "Modelos da clínica",
@@ -23633,7 +23634,8 @@
         "ANAMNESE": "Encurte a história e aplique de novo.",
         "EXAME_FISICO": "Encurte a observação do exame e aplique de novo.",
         "EVOLUCAO": "Encurte a nota de evolução e aplique de novo."
-      }
+      },
+      "criarMeus": "Criar os meus modelos"
     },
     "bloco": {
       "escopo": {

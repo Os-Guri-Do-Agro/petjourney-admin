@@ -23433,7 +23433,8 @@
   },
   "modelosProntuario": {
     "menu": {
-      "daClinica": "Clinic templates"
+      "daClinica": "Clinic templates",
+      "meus": "My medical record templates"
     },
     "titulo": {
       "CLINICA": "Clinic templates",
@@ -23633,7 +23634,8 @@
         "ANAMNESE": "Shorten the history and apply again.",
         "EXAME_FISICO": "Shorten the exam notes and apply again.",
         "EVOLUCAO": "Shorten the progress note and apply again."
-      }
+      },
+      "criarMeus": "Create my templates"
     },
     "bloco": {
       "escopo": {

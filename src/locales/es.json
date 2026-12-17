@@ -23433,7 +23433,8 @@
   },
   "modelosProntuario": {
     "menu": {
-      "daClinica": "Plantillas de la clínica"
+      "daClinica": "Plantillas de la clínica",
+      "meus": "Mis plantillas de historia clínica"
     },
     "titulo": {
       "CLINICA": "Plantillas de la clínica",
@@ -23633,7 +23634,8 @@
         "ANAMNESE": "Acorte la historia y aplique de nuevo.",
         "EXAME_FISICO": "Acorte la observación del examen y aplique de nuevo.",
         "EVOLUCAO": "Acorte la nota de evolución y aplique de nuevo."
-      }
+      },
+      "criarMeus": "Crear mis plantillas"
     },
     "bloco": {
       "escopo": {

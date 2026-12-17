@@ -273,10 +273,15 @@ const CLINICAL_BLOCKS: readonly BlocoDeModulo[] = [
       /* Os kits de prescrição (PJ-4F5HPF): os da clínica e os seus. */
       { key: 'kits.menu.daClinica', to: '/clinica/kits', icon: 'ph ph-first-aid-kit' },
       { key: 'kits.menu.meus', to: '/clinica/meus-kits', icon: 'ph ph-first-aid-kit' },
-      /* Os modelos de prontuário da clínica (PJ-3W5DE8). */
+      /* Os modelos de prontuário: os da clínica (PJ-3W5DE8) e os seus (PJ-R83N8I). */
       {
         key: 'modelosProntuario.menu.daClinica',
         to: '/clinica/modelos-de-prontuario',
+        icon: 'ph ph-note-pencil',
+      },
+      {
+        key: 'modelosProntuario.menu.meus',
+        to: '/clinica/meus-modelos-de-prontuario',
         icon: 'ph ph-note-pencil',
       },
     ],
