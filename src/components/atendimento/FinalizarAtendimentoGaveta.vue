@@ -29,7 +29,11 @@ import {
 } from '@/composables/useSeloDeAssinatura'
 import { ApiError } from '@/service/api'
 import { criarChaveadorDeIdempotencia } from '@/service/idempotencia'
-import { finalizarAtendimento, type Atendimento } from '@/service/parceiro/atendimentos-service'
+import {
+  finalizarAtendimento,
+  obterAtendimento,
+  type Atendimento,
+} from '@/service/parceiro/atendimentos-service'
 
 import {
   FALTAS_CONHECIDAS,
@@ -80,13 +84,36 @@ watch(aberta, (agora) => {
   if (agora) {
     confirmarOutro.value = false
     pedirConfirmacao.value = deOutro.value
-    faltam.value = [...props.atendimento.faltamParaFinalizar]
+    faltam.value = []
     recusa.value = null
     erro.value = ''
+    void conferirFaltas()
   } else {
     senha.limpar()
   }
 })
+
+/**
+ * As faltas da última leitura do atendimento ficam velhas depois de um salvamento automático (a
+ * resposta da gravação só traz a versão): aberta logo depois de salvar, a gaveta listava como
+ * pendente a seção que acabou de ser salva (teste de 16/12/2026). Grava o pendente e relê; se a
+ * leitura falhar, ficam as da tela, e o 422 do finalizar corrige.
+ */
+async function conferirFaltas() {
+  const id = props.atendimento.id
+  const daTela = [...props.atendimento.faltamParaFinalizar]
+  let lidas = daTela
+  try {
+    if (await props.esperarGravar()) {
+      lidas = (await obterAtendimento(id, props.dispositivoId, parceiroQuery())).faltamParaFinalizar
+    }
+  } catch {
+    lidas = daTela
+  }
+  if (aberta.value && props.atendimento.id === id && !recusa.value && !salvando.value) {
+    faltam.value = [...lidas]
+  }
+}
 
 /* ----------------------------------------------------------------- o que vai ao app */
 
