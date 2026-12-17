@@ -1,7 +1,7 @@
 {
   "id": "",
   "card": "PJ-HV6LIA",
-  "onde": "portal-dev (0.17.0)",
+  "onde": "portal-dev (0.17.1)",
   "titulo": "Prévia e confirmação da importação do histórico",
   "sub": "Depois de enviar as linhas, \"Ver a prévia\" mostra por planilha quantas linhas entram, já existem, não entram e ficaram em dúvida, com os motivos; \"Confirmar a importação\" grava em segundo plano.",
   "contas": "portal-demo@petjourney.test",

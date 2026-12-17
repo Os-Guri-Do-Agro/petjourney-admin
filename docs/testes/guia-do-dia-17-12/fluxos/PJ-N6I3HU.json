@@ -1,7 +1,7 @@
 {
   "id": "",
   "card": "PJ-N6I3HU",
-  "onde": "portal-dev (0.17.0), no modo demonstração",
+  "onde": "portal-dev (0.17.1), no modo demonstração",
   "titulo": "Avisos do suporte no sino",
   "sub": "No sino, \"O suporte respondeu\" e \"Chamado resolvido\" abrem a conversa do chamado. O resolvido mostra até quando a resposta reabre o chamado.",
   "contas": "portal-demo@petjourney.test",

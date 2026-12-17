@@ -1,7 +1,7 @@
 {
   "id": "",
   "card": "PJ-856FB6",
-  "onde": "portal-dev (0.17.0)",
+  "onde": "portal-dev (0.17.1)",
   "titulo": "Acompanhar, pausar e desfazer a importação do histórico",
   "sub": "O passo 5 da importação: a barra da gravação com pausar e continuar, o relatório linha por linha com filtros e o desfazer, que mostra o que saiu e o que ficou.",
   "contas": "portal-demo@petjourney.test",

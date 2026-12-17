@@ -1,7 +1,7 @@
 {
   "id": "",
   "card": "PJ-IK2J56",
-  "onde": "portal-dev (0.17.0)",
+  "onde": "portal-dev (0.17.1)",
   "titulo": "Aplicar um modelo no atendimento",
   "sub": "Anamnese e Exame físico ganham \"Aplicar modelo\": o texto do modelo entra depois do que já está escrito e as perguntas aparecem num bloco no fim da parte, que pode ser removido.",
   "contas": "portal-demo@petjourney.test",

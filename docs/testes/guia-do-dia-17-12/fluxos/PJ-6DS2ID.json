@@ -1,0 +1,32 @@
+{
+  "id": "",
+  "card": "PJ-6DS2ID",
+  "onde": "portal-dev (0.18.0) e app do develop de 17/12 (a05d8dd7), na API de dev",
+  "titulo": "Área profissional no lugar de \"parceiro\"",
+  "sub": "No portal e no app, o que fala da empresa e da área de trabalho agora diz \"profissional\" ou \"empresa\" (Portal profissional, Painel profissional, Conta profissional), e \"Modos parceiro\" virou \"Parcerias\". \"Parceiro\" fica só na parceria de verdade: indicação, cupons, conteúdo, selo e os Termos do parceiro.",
+  "contas": "portal-demo@petjourney.test e qa-bruna@petjourney.test",
+  "antes": "",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Entre e olhe o pé da barra lateral, embaixo do seu nome",
+      "ve": "\"Conta profissional\" (antes era \"Conta parceiro\")."
+    },
+    {
+      "lado": "A",
+      "faz": "Entre com a portal-demo no perfil Profissional e abra o Menu",
+      "ve": "Na home, o título \"Painel profissional\" e o botão \"Conhecer as parcerias\"; no Menu, a linha \"Parcerias\" no lugar de \"Modos parceiro\"."
+    },
+    {
+      "lado": "A",
+      "faz": "Com a qa-bruna, abra Perfil › \"Meu QR\"; depois, Trocar de conta › \"Cadastrar minha empresa\" e toque em \"Continuar\" uma vez (sem enviar nada)",
+      "ve": "O QR diz \"para o profissional ver todos os seus pets\"; o cadastro começa em \"Área profissional\" e o passo 2 é \"O que é a área profissional\". O \"Código do parceiro\" da indicação, no Perfil, continua igual."
+    }
+  ],
+  "preparo": "Passou no portal local e no app no navegador, nos 6 idiomas, só lendo; a lista de cada frase está em dezembro/parceiro-para-profissional-portal.md e -app.md.",
+  "eBug": [],
+  "naoEBug": [],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

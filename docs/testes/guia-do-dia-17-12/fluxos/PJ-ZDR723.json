@@ -1,7 +1,7 @@
 {
   "id": "",
   "card": "PJ-ZDR723",
-  "onde": "portal-dev (0.17.0)",
+  "onde": "portal-dev (0.17.1)",
   "titulo": "Importar o histórico clínico: planilhas e colunas",
   "sub": "\"Importar planilha\" em Pacientes abre um menu com \"Histórico clínico\": uma planilha por assunto (vacinas, consultas, pesos, alergias, anexos), as colunas ligadas pelo título, e cada linha volta dizendo se entra, se já existe, se não entra (com o motivo) ou se ficou em dúvida.",
   "contas": "portal-demo@petjourney.test",

@@ -1,7 +1,7 @@
 {
   "id": "",
   "card": "PJ-M33OWJ",
-  "onde": "portal-dev (0.17.0)",
+  "onde": "portal-dev (0.17.1)",
   "titulo": "Escolher a vacina certa na importação do histórico",
   "sub": "Depois de enviar uma planilha de vacinas, o passo Vacinas lista os nomes que o catálogo não reconheceu, com sugestões: para cada um, a vacina do catálogo ou \"Deixar de fora\".",
   "contas": "portal-demo@petjourney.test",

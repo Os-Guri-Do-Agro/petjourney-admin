@@ -1,7 +1,7 @@
 {
   "id": "",
   "card": "PJ-O5ZOSN",
-  "onde": "app do develop de 17/12 (23379d05), na API de dev, e portal-dev (0.17.0)",
+  "onde": "app do develop de 17/12 (23379d05), na API de dev, e portal-dev (0.17.1)",
   "titulo": "Portal no computador e app no celular",
   "sub": "No app, a home do parceiro avisa que existe o portal no computador, com o endereço e os botões para abrir e enviar o link; dispensado, ele fica no Menu. No portal, o menu da conta mostra o app no celular, com as lojas.",
   "contas": "portal-demo@petjourney.test",

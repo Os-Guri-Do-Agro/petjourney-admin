@@ -16,11 +16,12 @@ const ETAPAS = [
   ['Modelos no atendimento', ['PJ-IK2J56', 'PJ-22G29Q', 'PJ-XE1763', 'PJ-R83N8I']],
   ['Importação do histórico', ['PJ-ZDR723', 'PJ-HV6LIA', 'PJ-M33OWJ', 'PJ-XJJ4D4', 'PJ-6O2UMB', 'PJ-856FB6']],
   ['Avisos, tour e o app', ['PJ-N6I3HU', 'PJ-1R0O6T', 'PJ-M02HYG', 'PJ-O5ZOSN']],
+  ['Área profissional', ['PJ-6DS2ID']],
 ]
 
 /** Preenchidos na subida: a versão do portal no portal-dev e o commit do develop do app. */
-const VERSAO = process.env.VERSAO_DO_PORTAL ?? '0.17.0'
-const COMMIT_DO_APP = process.env.COMMIT_DO_APP ?? '23379d05'
+const VERSAO = process.env.VERSAO_DO_PORTAL ?? '0.18.0'
+const COMMIT_DO_APP = process.env.COMMIT_DO_APP ?? 'a05d8dd7'
 
 /** Texto do JSON: o que vem entre aspas é o texto da tela, em azul. */
 const tela = (t = '') =>
@@ -157,7 +158,7 @@ const tabelaDosFechados = fechados.length
 
 const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Guia de testes do dia 17/12</title><style>${css}</style></head><body>
 <h1>Guia de testes do dia 17/12</h1>
-<div class="sub1">Os ${ordem.length} cards feitos e testados na manhã de 17/12 (o resto da onda 4 do portal e um card do app)${fechados.length ? ` · ${fechados.length} fechados sem o seu teste, listados no fim` : ""} · ${DIA}</div>
+<div class="sub1">Os ${ordem.length} cards feitos e testados na manhã de 17/12 (o resto da onda 4 do portal, os cards do app e a área profissional)${fechados.length ? ` · ${fechados.length} fechados sem o seu teste, listados no fim` : ""} · ${DIA}</div>
 
 <div class="caixa"><h3>Como usar</h3><ul>
 <li><b>O que é:</b> um teste rápido de cada card: ver que funciona e como a tela ficou. Eu já testei antes; a faixa verde diz o que vi.</li>

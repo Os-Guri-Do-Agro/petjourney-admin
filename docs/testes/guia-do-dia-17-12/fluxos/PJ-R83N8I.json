@@ -1,7 +1,7 @@
 {
   "id": "",
   "card": "PJ-R83N8I",
-  "onde": "portal-dev (0.17.0)",
+  "onde": "portal-dev (0.17.1)",
   "titulo": "Modelos pessoais do veterinário",
   "sub": "A aba \"Meus modelos\" em Prontuários: o veterinário com CRMV cria os próprios modelos, que só ele vê e aplica, e copia para os dele um modelo da clínica.",
   "contas": "portal-demo@petjourney.test",

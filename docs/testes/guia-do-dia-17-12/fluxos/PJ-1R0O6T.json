@@ -1,7 +1,7 @@
 {
   "id": "",
   "card": "PJ-1R0O6T",
-  "onde": "portal-dev (0.17.0)",
+  "onde": "portal-dev (0.17.1)",
   "titulo": "Tour do primeiro acesso",
   "sub": "No primeiro acesso, um balão passa pelas partes do portal que o papel da pessoa usa. No fim, ele pergunta antes de começar o próximo tour. O painel de ajuda tem \"Rever o tour\".",
   "contas": "portal-demo@petjourney.test; para o começo sozinho, uma pessoa que nunca entrou no portal",

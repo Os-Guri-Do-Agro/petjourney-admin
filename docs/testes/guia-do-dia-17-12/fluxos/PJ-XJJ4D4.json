@@ -1,7 +1,7 @@
 {
   "id": "",
   "card": "PJ-XJJ4D4",
-  "onde": "portal-dev (0.17.0)",
+  "onde": "portal-dev (0.17.1)",
   "titulo": "Enviar o zip dos anexos na importação do histórico",
   "sub": "Com a planilha-manifesto, a prévia ganha a caixa \"Os anexos\": o zip vai em pacotes de até 50 MB (o maior é dividido no navegador), um por vez, e cada arquivo volta com a situação.",
   "contas": "portal-demo@petjourney.test",

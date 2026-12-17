@@ -1,7 +1,7 @@
 {
   "id": "",
   "card": "PJ-6O2UMB",
-  "onde": "portal-dev (0.17.0)",
+  "onde": "portal-dev (0.17.1)",
   "titulo": "Ver o histórico importado na ficha do paciente",
   "sub": "As consultas, os pesos e os anexos trazidos de outro sistema aparecem na ficha, só para leitura, com o selo da origem; a linha do tempo leva até cada um.",
   "contas": "portal-demo@petjourney.test",
