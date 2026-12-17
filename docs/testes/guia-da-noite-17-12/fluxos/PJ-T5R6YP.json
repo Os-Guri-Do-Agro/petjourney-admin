@@ -1,0 +1,32 @@
+{
+  "id": "",
+  "card": "PJ-T5R6YP",
+  "onde": "portal-dev (0.16.0)",
+  "titulo": "Ficha anestésica, fármacos, monitoração e intercorrências",
+  "sub": "A ficha cirúrgica ganhou quatro abas: checklist e equipe, anestesia (ficha e fármacos com a conta da dose), monitoração (um ponto por medição) e intercorrências (a grave pede o contato com o responsável).",
+  "contas": "portal-demo@petjourney.test",
+  "antes": "A cirurgia da \"QA 17/12 Pipoca\" já está no intraoperatório, com a ficha anestésica preenchida.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Clínica › \"Prontuários\" › o atendimento de \"QA 17/12 Pipoca\" › \"Ficha cirúrgica\" › aba \"Anestesia\" › \"Registrar fármaco\" › Tramadol, Intravenosa, 2 mg/kg › \"Registrar\"",
+      "ve": "Antes de registrar, a conta \"0,32 mL · o animal recebe 16 mg\"; depois, o fármaco na lista."
+    },
+    {
+      "lado": "P",
+      "faz": "Aba \"Monitoração\" › FC 110 e SpO₂ 98 › Enter",
+      "ve": "O ponto aparece no topo da tabela e o cursor volta para a FC."
+    },
+    {
+      "lado": "P",
+      "faz": "Aba \"Intercorrências\" › \"Registrar intercorrência\" › Hipotensão, Grave, uma conduta › \"Registrar\" › no aviso, \"Registrei o contato\" › \"Registrar contato\"",
+      "ve": "Depois da grave, o aviso \"Ligue para o responsável\" e o selo 1 na aba; depois do contato, os dois somem."
+    }
+  ],
+  "preparo": "Passou na API de dev.",
+  "eBug": [],
+  "naoEBug": [],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

@@ -1,0 +1,32 @@
+{
+  "id": "",
+  "card": "PJ-BHCK89",
+  "onde": "portal-dev (0.16.0)",
+  "titulo": "Liberar o plano ao responsável",
+  "sub": "Na tela do plano, a caixa \"No app do responsável\" libera o plano mostrando o nome que vai ao app, e retira. Os passos vencidos aparecem nas Pendências e o aviso do sino abre o plano.",
+  "contas": "portal-demo@petjourney.test · app: qa-bruna@petjourney.test (Fubá)",
+  "antes": "Pronto na Fubá o plano \"QA 17/12 Acompanhamento renal\", ativo e ainda não liberado.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Clínica › \"Pacientes\" › \"Fubá\" › em \"Planos de acompanhamento\", \"QA 17/12 Acompanhamento renal\" › \"Liberar ao responsável\" › na gaveta, \"Liberar ao responsável\"",
+      "ve": "A gaveta mostra \"O responsável vai ler: QA 17/12 Acompanhamento renal\"; depois, a caixa diz \"Liberado em ... por Portal Demo\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Na mesma caixa, \"Retirar do app\"",
+      "ve": "Volta \"O responsável ainda não vê este plano no app\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Clínica › \"Pacientes\" › \"QA 17/12 Mingau\" › o plano \"Acompanhamento renal\" › \"Liberar ao responsável\" › \"Liberar ao responsável\"",
+      "ve": "A frase \"O responsável por este paciente ainda não está ligado à clínica pelo app...\" e o botão \"Ligar ao app na ficha\"."
+    }
+  ],
+  "preparo": "Passou.",
+  "eBug": [],
+  "naoEBug": [],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

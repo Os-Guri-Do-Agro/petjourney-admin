@@ -1,0 +1,35 @@
+{
+  "id": "",
+  "card": "PJ-6Z2SJQ",
+  "onde": "app do develop de 17/12 (24427b94), na API de dev",
+  "titulo": "Exames do pet no app, com setas, gráfico e laudo",
+  "sub": "Os resultados de exame que a clínica libera aparecem no app do responsável em Serviços pet › Saúde › Exames: cada valor com a faixa e a seta, a evolução em gráfico e o laudo em PDF.",
+  "contas": "qa-bruna@petjourney.test",
+  "antes": "A Fubá já tem três resultados do perfil bioquímico liberados (19/11, 03/12 e 16/12, o de 16/12 com laudo) e o aviso \"Resultado disponível de Fubá\" no sino.",
+  "passos": [
+    {
+      "lado": "A",
+      "faz": "Sino › toque em \"Resultado disponível de Fubá\"",
+      "ve": "Abre \"Resultado de 16 de dezembro\" com o que a clínica disse e cada valor com a seta: \"Dentro da faixa\", \"Abaixo da faixa\" (ALT) ou \"Sem faixa de referência\" (Glicose)."
+    },
+    {
+      "lado": "A",
+      "faz": "Toque em \"Creatinina\"",
+      "ve": "O gráfico com os 3 pontos (1,20, 1,70 e 1,40) sobre a faixa de 0,50 a 1,50; embaixo, os três resultados, o de 3 de dezembro \"Acima da faixa\"."
+    },
+    {
+      "lado": "A",
+      "faz": "Volte e toque em \"Ver o laudo\"",
+      "ve": "O PDF do laudo abre."
+    }
+  ],
+  "preparo": "Passou no app-web contra a API de dev.",
+  "eBug": [
+    "O toque no aviso cai em Unmatched Route.",
+    "Aparece a palavra \"crítico\"."
+  ],
+  "naoEBug": [],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

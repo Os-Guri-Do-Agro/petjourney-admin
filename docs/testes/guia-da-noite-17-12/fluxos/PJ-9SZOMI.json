@@ -1,0 +1,37 @@
+{
+  "id": "",
+  "card": "PJ-9SZOMI",
+  "onde": "portal-dev (0.16.0)",
+  "titulo": "Finalizar, retificar e liberar o resultado de exame",
+  "sub": "O resultado finalizado fica com a marca de cada valor; o crítico só vai ao app depois do contato com o responsável, e a retificação não tira a marca.",
+  "contas": "portal-demo@petjourney.test",
+  "antes": "Um pedido de exame coletado com o resultado em rascunho (o card anterior). O da Paçoca QA 17/12 já foi até o fim: use outro.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "No atendimento › \"Exames\" › \"Continuar\" no resultado › ligue \"Marcar como crítico\" › \"Finalizar\" › \"Finalizar resultado\" (digite a senha se ela for pedida)",
+      "ve": "Os valores ficam com a seta; no pedido aparece \"Crítico sem contato\" e a aba \"Exames\" ganha o número."
+    },
+    {
+      "lado": "P",
+      "faz": "Abra o resultado › \"Liberar ao app\" › escolha \"Telefone\" › \"Registrar contato\" › \"Liberar ao app\"",
+      "ve": "O primeiro \"Liberar\" é recusado e pede o contato; depois do contato, libera e o número da aba \"Exames\" cai."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Retificar\" › escreva o motivo › mude um valor › \"Retificar resultado\"",
+      "ve": "A versão nova continua \"Resultado crítico\", pede o contato e diz \"A versão retificada não herda a liberação: libere de novo.\""
+    }
+  ],
+  "preparo": "Passou na API de dev; a recepção só foi simulada no navegador.",
+  "eBug": [
+    "Libera ao app um resultado crítico sem o contato registrado.",
+    "A retificação tira a marca de crítico."
+  ],
+  "naoEBug": [
+    "A fila de exames não filtra só os críticos sem contato: a API ainda não tem esse filtro (lacuna D44); o selo aparece em cada pedido."
+  ],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

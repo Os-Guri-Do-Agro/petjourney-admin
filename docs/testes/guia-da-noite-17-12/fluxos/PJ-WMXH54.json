@@ -1,0 +1,30 @@
+{
+  "id": "",
+  "card": "PJ-WMXH54",
+  "onde": "app do develop de 17/12 (24427b94), na API de dev",
+  "titulo": "Próximos passos do acompanhamento no app",
+  "sub": "Quando a clínica libera um plano de acompanhamento, o responsável vê em Serviços pet › Saúde › Próximos passos o que vem pela frente (retorno, exame, pesagem, reavaliação da medicação) e os últimos feitos.",
+  "contas": "qa-bruna@petjourney.test",
+  "antes": "A Fubá já tem o plano \"QA 17/12 App Acompanhamento renal\" liberado pela Clínica e Hotel Demo, com uma pesagem atrasada, um retorno no prazo e a reavaliação da medicação feita.",
+  "passos": [
+    {
+      "lado": "A",
+      "faz": "Serviços pet › Saúde › Próximos passos",
+      "ve": "O plano \"QA 17/12 App Acompanhamento renal\" da Clínica e Hotel Demo: \"Pesagem, Atrasado: era para 25 de novembro\" com a instrução da clínica, os outros passos com a data e uma \"Pesagem, Depois do passo anterior\"; em \"Últimos feitos\", \"Reavaliação da medicação\"."
+    },
+    {
+      "lado": "A",
+      "faz": "Confira se aparece algum diagnóstico ou nome de modelo",
+      "ve": "Não aparece: só o rótulo, os passos e a instrução."
+    }
+  ],
+  "preparo": "Passou no app-web contra a API de dev; o toque no lembrete foi simulado (o real só sai às 10h).",
+  "eBug": [
+    "Aparece diagnóstico ou nome do modelo.",
+    "Sem plano liberado, a tela mostra erro em vez de \"Nenhum acompanhamento\"."
+  ],
+  "naoEBug": [],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

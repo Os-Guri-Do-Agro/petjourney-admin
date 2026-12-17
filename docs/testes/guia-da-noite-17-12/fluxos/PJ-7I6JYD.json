@@ -1,0 +1,32 @@
+{
+  "id": "",
+  "card": "PJ-7I6JYD",
+  "onde": "portal-dev (0.16.0)",
+  "titulo": "Plano de acompanhamento do paciente",
+  "sub": "No atendimento e na ficha do paciente, a seção \"Planos de acompanhamento\" cria o plano a partir de um modelo; a tela do plano ativa, pausa e fecha os passos.",
+  "contas": "portal-demo@petjourney.test",
+  "antes": "Pronta a gata \"QA 17/12 Nina\" com uma consulta em rascunho e o diagnóstico UR-03, o do modelo \"QA 17/12 Doença renal\".",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Clínica › \"Pacientes\" › \"QA 17/12 Nina\" › a consulta em rascunho › aba \"Conduta\" › \"Novo plano\" › escolha \"QA 17/12 Doença renal\" › \"Criar plano\"",
+      "ve": "O modelo vem com \"Sugerido pelo diagnóstico\"; o plano aparece na seção como \"Rascunho\", com \"Ativar plano\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Ativar plano\" › clique no plano",
+      "ve": "A tela do plano, com os 9 passos e as datas de cada um."
+    },
+    {
+      "lado": "P",
+      "faz": "Na primeira \"Pesagem\", \"Concluir\" › peso 4 › \"Concluir passo\"",
+      "ve": "O passo fica \"Feito\" e o histórico, em \"Ver\", mostra quem concluiu."
+    }
+  ],
+  "preparo": "Passou.",
+  "eBug": [],
+  "naoEBug": [],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

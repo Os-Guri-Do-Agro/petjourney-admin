@@ -1,0 +1,32 @@
+{
+  "id": "",
+  "card": "PJ-3W5DE8",
+  "onde": "portal-dev (0.16.0)",
+  "titulo": "Modelos de prontuário da clínica",
+  "sub": "Prontuários ganha a aba \"Modelos da clínica\": modelos de anamnese, exame físico e evolução com texto pronto e perguntas, para aplicar no atendimento. A clínica começa com 6 modelos iniciais.",
+  "contas": "portal-demo@petjourney.test",
+  "antes": "O modelo \"Exame QA 17/12\" (exame físico, com a pergunta Temperatura) já existe.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Clínica › \"Prontuários\" › aba \"Modelos da clínica\"",
+      "ve": "Em Anamnese, \"Anamnese geral\" e \"Consulta de vacinação\", marcados \"Inicial\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Exame físico\" › \"Novo modelo\" › nome \"Teste QA\" › \"Adicionar pergunta\" › \"Peso\", tipo \"Número\", unidade kg › \"Criar modelo\"",
+      "ve": "\"Modelo criado\" e o modelo no fim da lista do Exame físico, com \"1 pergunta\"."
+    },
+    {
+      "lado": "P",
+      "faz": "No \"Teste QA\", o menu ⋯ › \"Arquivar\" › \"Arquivados\"",
+      "ve": "O modelo sai de Em uso e aparece em Arquivados."
+    }
+  ],
+  "preparo": "Passou.",
+  "eBug": [],
+  "naoEBug": [],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

@@ -1,0 +1,34 @@
+{
+  "id": "",
+  "card": "PJ-8ZNMEC",
+  "onde": "portal-dev (0.16.0)",
+  "titulo": "Conversa do chamado de suporte",
+  "sub": "Ao abrir um chamado da lista, a conversa: mensagens como texto, anexos, responder, \"Meu problema foi resolvido\" e o prazo para reabrir. O fechado não tem caixa de resposta.",
+  "contas": "portal-demo@petjourney.test",
+  "antes": "Um chamado aberto da clínica demo (o SUP-2026-000174, \"QA 17/12 chamado de teste com anexo\", serve).",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Suporte › Chamados de suporte › abra o chamado e responda <b>oi</b>",
+      "ve": "A mensagem aparece com as tags visíveis, como texto, sem negrito."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Meu problema foi resolvido\" e depois responda de novo",
+      "ve": "Fica \"Resolvido\" com \"responda até <data> e o chamado volta a ficar aberto\"; a resposta reabre o chamado."
+    },
+    {
+      "lado": "P",
+      "faz": "Volte à lista e escolha \"Toda a clínica\"",
+      "ve": "Aparecem os chamados de toda a equipe. Com uma conta da recepção, esse filtro não aparece."
+    }
+  ],
+  "preparo": "Passou na API de dev no chamado SUP-2026-000174; a resposta do suporte foi simulada (a fila do CMS ainda não existe).",
+  "eBug": [
+    "O texto da mensagem aparece formatado como HTML."
+  ],
+  "naoEBug": [],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

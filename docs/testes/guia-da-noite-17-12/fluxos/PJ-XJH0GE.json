@@ -1,0 +1,37 @@
+{
+  "id": "",
+  "card": "PJ-XJH0GE",
+  "onde": "app do develop de 17/12 (24427b94), na API de dev",
+  "titulo": "Aprovar parte do orçamento no app, com a senha",
+  "sub": "O responsável abre o orçamento que a clínica mandou, desmarca o que não quer fazer agora e aprova o resto com a senha da conta; a clínica recebe a conta só com os itens aprovados.",
+  "contas": "qa-bruna@petjourney.test",
+  "antes": "A Fubá já tem o orçamento nº 7 \"QA 17/12 App Tratamento dentário\" enviado pela Clínica e Hotel Demo (R$ 1.018,00), com o aviso \"Orçamento do tratamento de Fubá\" no sino.",
+  "passos": [
+    {
+      "lado": "A",
+      "faz": "Serviços pet › Saúde › Orçamentos › \"QA 17/12 App Tratamento dentário\"",
+      "ve": "Os itens por fase com o valor, \"Para aprovar até 1 de janeiro de 2027\" e o total de R$ 1.018,00. A Avaliação e a Limpeza de tártaro dizem \"Necessário para o tratamento\" e não desmarcam."
+    },
+    {
+      "lado": "A",
+      "faz": "Desmarque o Antibiótico e toque em \"Aprovar 3 itens\"",
+      "ve": "O total aprovado vai para R$ 950,00. A folha mostra o texto do aceite antes do campo da senha."
+    },
+    {
+      "lado": "A",
+      "faz": "Digite Teste@123 e toque em Aprovar",
+      "ve": "\"Aprovado em parte em 17 de dezembro\", o Antibiótico como \"Não aprovado\" e \"Ver conta\", que abre a conta com os 3 itens."
+    }
+  ],
+  "preparo": "Passou no app-web contra a API de dev, com outro orçamento da Fubá.",
+  "eBug": [
+    "Dá para desmarcar um item necessário.",
+    "O toque no aviso cai em Unmatched Route."
+  ],
+  "naoEBug": [
+    "Logo depois de aprovar pode aparecer \"A conta aparece em instantes\" por alguns segundos, antes do \"Ver conta\"."
+  ],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

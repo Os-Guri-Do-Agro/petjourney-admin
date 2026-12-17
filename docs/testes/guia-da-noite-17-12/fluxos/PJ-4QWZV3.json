@@ -1,0 +1,32 @@
+{
+  "id": "",
+  "card": "PJ-4QWZV3",
+  "onde": "portal-dev (0.16.0)",
+  "titulo": "Ler o artigo de ajuda e votar",
+  "sub": "O artigo abre dentro da ajuda, com títulos, listas, dica em destaque, imagem com zoom e links. No fim, \"Isso ajudou?\" com Sim e Não.",
+  "contas": "portal-demo@petjourney.test",
+  "antes": "Na API de dev ainda não há artigo publicado: publique um no CMS ligado à tela clinica.agenda.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Clínica › \"Agenda\" › \"Ajuda\" › clique no artigo",
+      "ve": "O artigo abre na própria ajuda, com \"Artigos desta tela\" para voltar."
+    },
+    {
+      "lado": "P",
+      "faz": "No fim do artigo, \"Não\"",
+      "ve": "O \"Não\" fica marcado e aparece \"Falar com o suporte\". Ao reabrir o artigo, o voto continua marcado."
+    },
+    {
+      "lado": "P",
+      "faz": "Abra o endereço /ajuda/um-artigo-que-nao-existe",
+      "ve": "\"Este artigo não está mais disponível\" e a busca."
+    }
+  ],
+  "preparo": "Passou com os artigos simulados no navegador (a API de dev não tem artigo).",
+  "eBug": [],
+  "naoEBug": [],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

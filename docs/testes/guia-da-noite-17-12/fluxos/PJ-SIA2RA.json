@@ -1,0 +1,37 @@
+{
+  "id": "",
+  "card": "PJ-SIA2RA",
+  "onde": "portal-dev (0.16.0)",
+  "titulo": "Histórico de exames e evolução na ficha do paciente",
+  "sub": "A ficha ganha a caixa Exames: os resultados finalizados, do mais recente, e a curva de cada parâmetro com a faixa de referência. Na linha do tempo, o exame abre o resultado.",
+  "contas": "portal-demo@petjourney.test",
+  "antes": "Um paciente com dois resultados de bioquímica finalizados (a Paçoca QA 17/12 já tem: creatinina 2,2 e 1,6, ureia 75 e 58).",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Abra a ficha do paciente e desça até a caixa \"Exames\"",
+      "ve": "Os dois resultados, o mais recente primeiro, com o número de valores, quantos ficaram fora da faixa e se já foi ao app."
+    },
+    {
+      "lado": "P",
+      "faz": "Em \"Evolução\", escolha \"Creatinina\" e toque num ponto do gráfico",
+      "ve": "Dois pontos ligados por uma linha, a faixa sombreada (0,8 a 1,8) e, embaixo, a data, o valor, a marca (\"Acima\") e \"Abrir o resultado\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Escolha também \"Ureia\"; depois, no \"Histórico clínico\", toque em \"Exames\" e num item",
+      "ve": "Cada parâmetro no seu próprio gráfico; o item da linha do tempo abre a tela do resultado."
+    }
+  ],
+  "preparo": "Passou na API de dev; os dois resultados da Paçoca são do mesmo dia (a API recusa coleta antes do pedido).",
+  "eBug": [
+    "O gráfico mistura parâmetros (creatinina e ureia na mesma linha).",
+    "O histórico não vem do mais recente para o mais antigo."
+  ],
+  "naoEBug": [
+    "Um parâmetro sem faixa de referência (a ureia sem a faixa do laboratório) aparece sem a área sombreada e com \"Sem referência\"."
+  ],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

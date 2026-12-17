@@ -1,0 +1,37 @@
+{
+  "id": "",
+  "card": "PJ-D1OEH6",
+  "onde": "app do develop de 17/12 (24427b94), na API de dev",
+  "titulo": "Cirurgia do pet no app, da recuperação à alta",
+  "sub": "Quando a clínica libera a cirurgia, o responsável recebe \"Há uma atualização sobre Fubá\" e vê em Serviços pet › Saúde › Cirurgias só o que foi liberado: em recuperação e, na alta, as instruções, os cuidados, o retorno e o contato da clínica.",
+  "contas": "qa-bruna@petjourney.test",
+  "antes": "A Fubá já tem a cirurgia \"QA 17/12 App\" com a alta liberada pela Clínica e Hotel Demo, e os dois avisos \"Há uma atualização sobre Fubá\" no sino.",
+  "passos": [
+    {
+      "lado": "A",
+      "faz": "Sino › toque em \"Há uma atualização sobre Fubá\"",
+      "ve": "Abre a Cirurgia: \"Teve alta\", as instruções da clínica, os cuidados em casa (colar elizabetano, repouso, curativo, sem banho, remédios conforme a receita, retirada dos pontos em 10 dias), o retorno sugerido para 27 de dezembro e Ligar e WhatsApp."
+    },
+    {
+      "lado": "A",
+      "faz": "Confira se aparece anestesia, remédio, sinal vital, intercorrência, equipe ou o nome do procedimento",
+      "ve": "Não aparece nada disso."
+    },
+    {
+      "lado": "A",
+      "faz": "Toque em WhatsApp",
+      "ve": "Abre a conversa com a clínica."
+    }
+  ],
+  "preparo": "Passou no app-web contra a API de dev.",
+  "eBug": [
+    "Aparece o nome do procedimento, um fármaco ou uma intercorrência.",
+    "O toque no aviso cai em Unmatched Route."
+  ],
+  "naoEBug": [],
+  "conhecido": [],
+  "soNoCelular": [
+    "O discador e o WhatsApp abrindo pelos botões."
+  ],
+  "obs": ""
+}

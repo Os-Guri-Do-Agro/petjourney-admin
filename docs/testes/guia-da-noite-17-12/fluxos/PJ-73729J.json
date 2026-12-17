@@ -1,0 +1,39 @@
+{
+  "id": "",
+  "card": "PJ-73729J",
+  "onde": "portal-dev (0.16.0)",
+  "titulo": "Aplicar kit no atendimento",
+  "sub": "Na aba Receita do atendimento em rascunho, \"Aplicar kit\" mostra a prévia com a dose do peso do paciente e o mg real que ele recebe; aplicado, o kit vira prescrições, um pedido de exame e as orientações da conduta.",
+  "contas": "portal-demo@petjourney.test",
+  "antes": "Use os atendimentos em rascunho de \"Nina QA 17/12\" (gato, 3,2 kg), \"Bento QA 17/12\" (cão, 38 kg) e \"Fred QA 17/12\" (cão, 12 kg), todos do responsável \"Responsável QA 17/12 Kits\", e o kit da clínica \"Gastroenterite QA 17/12 (gato e cão)\".",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "No atendimento da Nina, aba \"Receita e documentos\" › \"Aplicar kit\" › \"Gastroenterite QA 17/12 (gato e cão)\"; depois faça o mesmo no do Bento e feche sem aplicar",
+      "ve": "No gato, \"¼ comprimido · o animal recebe 62,5 mg\" e a conta de 32 mg; no cão, \"1 ½ comprimidos · o animal recebe 375 mg\" e a conta de 380 mg. A orientação aparece como o responsável lê, e o hemograma diz \"resultado estruturado\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Na Nina, toque em \"Aplicar kit\" sem marcar o \"Estou ciente\"; depois marque, preencha a suspeita clínica e aplique de novo",
+      "ve": "Primeiro, a mensagem de que alguns itens precisam da sua confirmação e nada entra no atendimento. Depois, a gaveta fecha: a prescrição aparece na receita, o pedido de exame com a suspeita na aba Exames e a orientação na Conduta. Abrir \"Aplicar kit\" de novo mostra o kit com o selo \"Aplicado\"."
+    },
+    {
+      "lado": "P",
+      "faz": "No Fred, abra a prévia do mesmo kit; noutra aba, troque o peso dele no cadastro para 14 kg; volte, marque o \"Estou ciente\" e aplique",
+      "ve": "A mensagem de que o peso, os alertas ou a dose mudaram depois da prévia, a prévia nova com 14 kg e o \"Estou ciente\" desmarcado, pedindo a confirmação de novo."
+    }
+  ],
+  "preparo": "Passou na API de dev, com outros pacientes QA 17/12 (as doses bateram com o caso do guia).",
+  "eBug": [
+    "Existe um \"confirmar tudo\", ou marcar um \"Estou ciente\" confirma outro item.",
+    "Depois de uma mensagem de erro, parte do kit aparece no atendimento.",
+    "O remédio aparece só com a quantidade, sem o mg que o animal recebe."
+  ],
+  "naoEBug": [
+    "O kit já aplicado continua escolhível: aplicar de novo mostra a mensagem de que ele já está no atendimento.",
+    "O \"Arredondado\" aparece quando o comprimido não fecha a conta: é o aviso da dose arredondada, não um erro."
+  ],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": "O ajuste da dose no ato (opcional no guia) não está na tela: o veterinário deixa o item de fora e prescreve à mão."
+}

@@ -1,0 +1,32 @@
+{
+  "id": "",
+  "card": "PJ-6S5B1U",
+  "onde": "portal-dev (0.16.0)",
+  "titulo": "Resposta do orçamento, conta aberta e cobrança em dobro",
+  "sub": "Depois que o responsável responde no app, a tela do orçamento mostra o que foi aprovado e a conta aberta no caixa. Quando um item do aprovado também está em outra conta do paciente, as duas contas avisam e o relatório \"Sem cobrar\" ganha a aba \"Cobrança em dobro\".",
+  "contas": "portal-demo@petjourney.test",
+  "antes": "O orçamento nº 1 \"QA 17/12 Cirurgia do Fubá\" já está aprovado em parte pelo responsável (qa-bruna), com a conta nº 235 aberta no caixa.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "\"Avisos\" › \"Orçamento 1 aprovado em parte pelo responsável\"",
+      "ve": "Abre o orçamento: \"Aprovado\" e \"Recusado\" em cada item, o \"Aprovado pelo responsável\" de R$ 510,00 e a caixa \"Conta no caixa\" com a conta nº 235 e o aviso \"Possível cobrança em dobro\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Na caixa \"Conta no caixa\", \"Ver a conta\"",
+      "ve": "A conta nº 235 no caixa, com a caixa \"Possível cobrança em dobro\" no alto e o link de cada outra conta do Fubá."
+    },
+    {
+      "lado": "P",
+      "faz": "Financeiro › \"Relatórios\" › \"Sem cobrar\" › \"Cobrança em dobro\"",
+      "ve": "Cada par de contas do Fubá, com \"Ver o orçamento\" e o botão de cada conta."
+    }
+  ],
+  "preparo": "Passou.",
+  "eBug": [],
+  "naoEBug": [],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}
