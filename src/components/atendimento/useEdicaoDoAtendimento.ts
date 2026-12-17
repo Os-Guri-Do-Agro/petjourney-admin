@@ -189,6 +189,8 @@ export function useEdicaoDoAtendimento(
 
   let renovacao: ReturnType<typeof setInterval> | null = null
   let temLock = false
+  /** O atendimento do lock: ao sair da tela, o id da rota já mudou quando o lock é solto. */
+  let idDoLock = ''
 
   function pararRenovacao() {
     if (renovacao) clearInterval(renovacao)
@@ -196,14 +198,16 @@ export function useEdicaoDoAtendimento(
   }
 
   async function tomarEdicao() {
+    const alvo = id.value
     try {
       const estado = await abrirEdicao(
-        id.value,
+        alvo,
         { dispositivoId, dispositivoRotulo },
         opcoes.parceiroQuery(),
       )
       aplicarEdicao(estado)
       temLock = !estado.somenteLeitura
+      if (temLock) idDoLock = alvo
       if (temLock && !renovacao) {
         renovacao = setInterval(() => void renovar(), RENOVAR_EDICAO_MS)
       }
@@ -223,14 +227,16 @@ export function useEdicaoDoAtendimento(
   async function assumir() {
     assumindo.value = true
     try {
-      const guardado = lerGuardado(id.value)
+      const alvo = id.value
+      const guardado = lerGuardado(alvo)
       const estado = await assumirEdicao(
-        id.value,
+        alvo,
         { dispositivoId, dispositivoRotulo },
         opcoes.parceiroQuery(),
       )
       aplicarEdicao(estado)
       temLock = !estado.somenteLeitura
+      if (temLock) idDoLock = alvo
       if (temLock && !renovacao) {
         renovacao = setInterval(() => void renovar(), RENOVAR_EDICAO_MS)
       }
@@ -258,7 +264,10 @@ export function useEdicaoDoAtendimento(
   function soltar() {
     if (!temLock) return
     temLock = false
-    void liberarEdicao(id.value, dispositivoId, opcoes.parceiroQuery()).catch(() => undefined)
+    const alvo = idDoLock
+    idDoLock = ''
+    if (!alvo) return
+    void liberarEdicao(alvo, dispositivoId, opcoes.parceiroQuery()).catch(() => undefined)
   }
 
   function aoMudarVisibilidade() {
@@ -440,10 +449,11 @@ export function useEdicaoDoAtendimento(
     { deep: true },
   )
 
-  watch(id, () => {
+  watch(id, (novo) => {
     soltar()
     limparFila()
-    void carregar()
+    /* Saindo da tela, a rota nova não tem atendimento: nada a ler. */
+    if (novo) void carregar()
   })
 
   onBeforeUnmount(() => {
