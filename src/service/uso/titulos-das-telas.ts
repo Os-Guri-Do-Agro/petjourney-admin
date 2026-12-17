@@ -13,6 +13,7 @@ export const TITULOS_DAS_TELAS: Readonly<Record<string, string>> = {
   '/settings': 'Configurações',
   '/onboarding': 'Configuração inicial',
   '/ajuda': 'Central de ajuda',
+  '/ajuda/:slug': 'Central de ajuda · Artigo',
 
   '/parceiro/selecionar': 'Escolher empresa',
   '/parceiro/convite': 'Convite para a equipe',

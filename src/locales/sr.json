@@ -23262,6 +23262,22 @@
       "resumo": "Članci portala, redosledom koji je odredio PetJourney tim. Pretraži po temi ili otvori članak.",
       "vazioTitulo": "Centar za pomoć još nema članke",
       "vazioTexto": "Članci se pojavljuju ovde čim ih PetJourney tim objavi. U međuvremenu, obrati se podršci."
+    },
+    "artigo": {
+      "carregando": "Učitavanje članka",
+      "indisponivel": "Ovaj članak više nije dostupan.",
+      "indisponivelDica": "Potraži temu u pretrazi pomoći.",
+      "atualizado": "Ažurirano {data}",
+      "ampliar": "Uvećaj sliku",
+      "voltar": "Članci ovog ekrana",
+      "voltarACentral": "Svi članci"
+    },
+    "voto": {
+      "pergunta": "Da li je ovo pomoglo?",
+      "sim": "Da",
+      "nao": "Ne",
+      "obrigado": "Hvala! Tvoj glas pomaže timu da poboljša članke.",
+      "naoAjudou": "Žao nam je. PetJourney podrška može da pomogne u tvom slučaju."
     }
   }
 }

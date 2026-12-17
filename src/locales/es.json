@@ -23262,6 +23262,22 @@
       "resumo": "Los artículos del portal, en el orden del equipo PetJourney. Busca por tema o abre un artículo.",
       "vazioTitulo": "El centro de ayuda aún no tiene artículos",
       "vazioTexto": "Los artículos aparecen aquí en cuanto el equipo PetJourney los publique. Mientras tanto, habla con soporte."
+    },
+    "artigo": {
+      "carregando": "Cargando el artículo",
+      "indisponivel": "Este artículo ya no está disponible.",
+      "indisponivelDica": "Busca el tema en la búsqueda de la ayuda.",
+      "atualizado": "Actualizado el {data}",
+      "ampliar": "Ampliar la imagen",
+      "voltar": "Artículos de esta pantalla",
+      "voltarACentral": "Todos los artículos"
+    },
+    "voto": {
+      "pergunta": "¿Te ayudó?",
+      "sim": "Sí",
+      "nao": "No",
+      "obrigado": "¡Gracias! Tu voto ayuda al equipo a mejorar los artículos.",
+      "naoAjudou": "Lo sentimos. El soporte de PetJourney puede ayudarte con tu caso."
     }
   }
 }

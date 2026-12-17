@@ -12,7 +12,7 @@ import InputIcon from 'primevue/inputicon'
 import InputText from 'primevue/inputtext'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RouterLink, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import UiLinhasCarregando from '@/components/ui/UiLinhasCarregando.vue'
 import UiPagina from '@/components/ui/UiPagina.vue'
@@ -24,6 +24,7 @@ import { useParceiroStore } from '@/stores/parceiro'
 import { useBuscaDaAjuda } from './useBuscaDaAjuda'
 
 const { t } = useI18n()
+const route = useRoute()
 const router = useRouter()
 const store = useParceiroStore()
 const {
@@ -35,6 +36,9 @@ const {
   erro: erroDaBusca,
   respondido,
 } = useBuscaDaAjuda()
+
+/* A busca que veio do artigo indisponível (`/ajuda?busca=`) já abre buscando. */
+if (typeof route.query.busca === 'string') textoDaBusca.value = route.query.busca
 
 const artigos = ref<ResumoDoArtigo[]>([])
 const carregando = ref(true)

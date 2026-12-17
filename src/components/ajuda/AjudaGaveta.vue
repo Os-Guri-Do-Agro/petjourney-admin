@@ -6,6 +6,10 @@
  * suporte, sem erro.
  *
  * Os artigos da tela são pedidos a cada abertura e a cada troca de tela com o painel aberto.
+ *
+ * O artigo abre dentro do painel (PJ-4QWZV3), com "Voltar" para a lista; o link de um artigo para
+ * outro abre o outro ali mesmo, e o link para uma tela do portal navega com o painel aberto, para
+ * a pessoa seguir o passo a passo. Digitar na busca troca o artigo pelos resultados.
  */
 import Button from 'primevue/button'
 import Drawer from 'primevue/drawer'
@@ -25,6 +29,7 @@ import { useParceiroStore } from '@/stores/parceiro'
 
 import { usePainelDaAjuda } from './painel-da-ajuda'
 import { chaveDaTela } from './telas-da-ajuda'
+import ArtigoDaAjuda from './ArtigoDaAjuda.vue'
 import { useBuscaDaAjuda } from './useBuscaDaAjuda'
 
 const LARGURA = '26.5rem'
@@ -34,7 +39,7 @@ const route = useRoute()
 const router = useRouter()
 const store = useParceiroStore()
 const telaLarga = useTelaLarga()
-const { aberta, fechar } = usePainelDaAjuda()
+const { aberta, artigo: artigoAberto, fechar, abrirArtigo, voltarAosArtigos } = usePainelDaAjuda()
 const {
   texto: textoDaBusca,
   termo,
@@ -113,6 +118,18 @@ function falarComOSuporte() {
 function aoEscolher() {
   fechar()
 }
+
+/** Clique comum abre no painel; com Ctrl, Shift ou o botão do meio, o link abre a página. */
+function escolher(evento: MouseEvent, slug: string) {
+  if (evento.ctrlKey || evento.metaKey || evento.shiftKey) return
+  evento.preventDefault()
+  abrirArtigo(slug)
+}
+
+/* Buscar de novo com um artigo aberto: os resultados tomam o lugar dele. */
+watch(buscaAtiva, (agora) => {
+  if (agora) voltarAosArtigos()
+})
 </script>
 
 <template>
@@ -170,15 +187,38 @@ function aoEscolher() {
         </p>
         <ul v-else class="ajuda__lista" :aria-busy="buscando">
           <li v-for="artigo in resultados" :key="artigo.id">
-            <RouterLink class="ajuda-artigo" :to="`/ajuda/${artigo.slug}`" @click="aoEscolher">
+            <a
+              class="ajuda-artigo"
+              :href="`/ajuda/${artigo.slug}`"
+              @click="escolher($event, artigo.slug)"
+            >
               <span class="ajuda-artigo__texto">
                 <strong dir="auto">{{ artigo.titulo }}</strong>
                 <small v-if="artigo.resumo" dir="auto">{{ artigo.resumo }}</small>
               </span>
               <i class="ph ph-caret-right ajuda-artigo__seta" aria-hidden="true" />
-            </RouterLink>
+            </a>
           </li>
         </ul>
+      </section>
+
+      <section v-else-if="artigoAberto" class="ajuda__secao ajuda__secao--artigo">
+        <Button
+          type="button"
+          size="small"
+          severity="secondary"
+          text
+          class="ajuda__voltar"
+          icon="ph ph-arrow-left"
+          :label="t('ajudaDoPortal.artigo.voltar')"
+          @click="voltarAosArtigos"
+        />
+        <ArtigoDaAjuda
+          :slug="artigoAberto"
+          :tela-de-origem="tela"
+          @abrir-artigo="abrirArtigo"
+          @suporte="fechar"
+        />
       </section>
 
       <section v-else class="ajuda__secao">
@@ -209,13 +249,17 @@ function aoEscolher() {
         </p>
         <ul v-else class="ajuda__lista">
           <li v-for="artigo in daTela" :key="artigo.id">
-            <RouterLink class="ajuda-artigo" :to="`/ajuda/${artigo.slug}`" @click="aoEscolher">
+            <a
+              class="ajuda-artigo"
+              :href="`/ajuda/${artigo.slug}`"
+              @click="escolher($event, artigo.slug)"
+            >
               <span class="ajuda-artigo__texto">
                 <strong dir="auto">{{ artigo.titulo }}</strong>
                 <small v-if="artigo.resumo" dir="auto">{{ artigo.resumo }}</small>
               </span>
               <i class="ph ph-caret-right ajuda-artigo__seta" aria-hidden="true" />
-            </RouterLink>
+            </a>
           </li>
         </ul>
       </section>
@@ -279,6 +323,14 @@ function aoEscolher() {
 .ajuda__secao {
   display: grid;
   gap: 8px;
+}
+
+.ajuda__secao--artigo {
+  gap: 12px;
+}
+
+.ajuda__voltar {
+  justify-self: start;
 }
 
 .ajuda__secao-titulo {

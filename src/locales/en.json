@@ -23262,6 +23262,22 @@
       "resumo": "The portal articles, in the order set by the PetJourney team. Search by topic or open an article.",
       "vazioTitulo": "The help center has no articles yet",
       "vazioTexto": "Articles show up here as soon as the PetJourney team publishes them. Meanwhile, talk to support."
+    },
+    "artigo": {
+      "carregando": "Loading the article",
+      "indisponivel": "This article is no longer available.",
+      "indisponivelDica": "Look for the topic in the help search.",
+      "atualizado": "Updated on {data}",
+      "ampliar": "Enlarge the image",
+      "voltar": "Articles for this screen",
+      "voltarACentral": "All articles"
+    },
+    "voto": {
+      "pergunta": "Was this helpful?",
+      "sim": "Yes",
+      "nao": "No",
+      "obrigado": "Thank you! Your vote helps the team improve the articles.",
+      "naoAjudou": "Sorry about that. PetJourney support can help with your case."
     }
   }
 }
