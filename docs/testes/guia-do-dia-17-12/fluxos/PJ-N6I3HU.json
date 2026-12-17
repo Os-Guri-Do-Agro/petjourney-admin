@@ -1,0 +1,34 @@
+{
+  "id": "",
+  "card": "PJ-N6I3HU",
+  "onde": "portal-dev (0.17.0), no modo demonstração",
+  "titulo": "Avisos do suporte no sino",
+  "sub": "No sino, \"O suporte respondeu\" e \"Chamado resolvido\" abrem a conversa do chamado. O resolvido mostra até quando a resposta reabre o chamado.",
+  "contas": "portal-demo@petjourney.test",
+  "antes": "",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Menu da conta › \"Demonstração (clínica de exemplo)\" › \"Avisos\", no pé da barra",
+      "ve": "\"O suporte respondeu\" (SUP-2026-000418) e \"Chamado resolvido\" (SUP-2026-000377), este com \"Para reabrir, responda até <data>\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Toque em \"O suporte respondeu\"",
+      "ve": "Abre a conversa do SUP-2026-000418, não a lista de chamados."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Avisos\" › \"Chamado resolvido\"",
+      "ve": "Abre a conversa do SUP-2026-000377, com o prazo para reabrir."
+    }
+  ],
+  "preparo": "Passou no modo demonstração; a resposta de verdade do suporte espera a fila do CMS (PJ-QQDSL7).",
+  "eBug": [
+    "O toque abre a lista de chamados em vez do chamado."
+  ],
+  "naoEBug": [],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

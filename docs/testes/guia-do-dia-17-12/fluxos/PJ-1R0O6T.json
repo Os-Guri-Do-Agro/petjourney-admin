@@ -1,0 +1,37 @@
+{
+  "id": "",
+  "card": "PJ-1R0O6T",
+  "onde": "portal-dev (0.17.0)",
+  "titulo": "Tour do primeiro acesso",
+  "sub": "No primeiro acesso, um balão passa pelas partes do portal que o papel da pessoa usa. No fim, ele pergunta antes de começar o próximo tour. O painel de ajuda tem \"Rever o tour\".",
+  "contas": "portal-demo@petjourney.test; para o começo sozinho, uma pessoa que nunca entrou no portal",
+  "antes": "Na portal-demo, os dois tours dela (\"Conheça o portal\" e \"Primeiros passos da clínica\") já estão como vistos desde os testes de 17/12. Por isso, nela o tour não começa sozinho. Para ver o começo sozinho, entre com uma pessoa que nunca entrou no portal (um convite novo na Equipe).",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Pé da barra › \"Ajuda\" › \"Rever o tour\" › \"Conheça o portal\"",
+      "ve": "O painel fecha e um balão aparece ao lado do menu, com um anel em volta dele e \"Passo 1 de 4\". \"Próximo\" passa pela troca de clínica, pelos Avisos e pela Ajuda; o último botão é \"Concluir\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Ajuda\" › \"Rever o tour\" › \"Primeiros passos da clínica\" › \"Próximo\" até o fim",
+      "ve": "O balão leva a Equipe, depois Estabelecimento, depois os módulos no Início. Na lista do \"Rever o tour\" o estado passa a \"Concluído\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Com uma pessoa que nunca entrou: entre no portal e vá até o fim do primeiro tour",
+      "ve": "O tour começa sozinho. No fim, \"Mais um tour para você\" pergunta antes do próximo; \"Pular\" não abre mais nenhum."
+    }
+  ],
+  "preparo": "Passou no navegador com os tours simulados, em 1440, 1024, 768 e em árabe.",
+  "eBug": [
+    "O tour começa sozinho de novo depois de concluído ou pulado.",
+    "Depois de um tour, o próximo começa sem perguntar."
+  ],
+  "naoEBug": [
+    "Na tela de um atendimento fechado ou sem atendimento aberto, os passos do prontuário e da receita são pulados: o tour não abre um atendimento sozinho."
+  ],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

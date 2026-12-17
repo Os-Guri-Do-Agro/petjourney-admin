@@ -1,0 +1,38 @@
+{
+  "id": "",
+  "card": "PJ-XJJ4D4",
+  "onde": "portal-dev (0.17.0)",
+  "titulo": "Enviar o zip dos anexos na importação do histórico",
+  "sub": "Com a planilha-manifesto, a prévia ganha a caixa \"Os anexos\": o zip vai em pacotes de até 50 MB (o maior é dividido no navegador), um por vez, e cada arquivo volta com a situação.",
+  "contas": "portal-demo@petjourney.test",
+  "antes": "Os arquivos \"anexos QA 1712 guia.csv\", \"anexos QA 1712 guia - 3 PDFs.zip\" e \"anexos QA 1712 guia - com exe.zip\" estão em D:\\PROJETOS\\arquivos-de-teste-dezembro\\historico-QA-17-12-dia. Os pacientes \"Pingo QA 17/12 dia\" e \"Mimi QA 17/12 dia\" já existem. Ao terminar, toque em \"Descartar\": a clínica aceita só duas importações abertas.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Pacientes › \"Importar planilha\" › \"Histórico clínico\" › na linha Anexos, \"anexos QA 1712 guia.csv\" › \"Ligar as colunas\" › \"Enviar as linhas\" › \"Ver a prévia\" › em \"Os anexos\", \"Escolher o zip\" › \"anexos QA 1712 guia - 3 PDFs.zip\"",
+      "ve": "\"Anexos recebidos: 3 de 4\" e os três PDFs com \"Recebido\"; na tabela, Anexos com 3 em Entra."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Mandar outro zip\" › o mesmo \"anexos QA 1712 guia - 3 PDFs.zip\"",
+      "ve": "\"Neste envio: 3 já tinham chegado\"; continua 3 de 4."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Mandar outro zip\" › \"anexos QA 1712 guia - com exe.zip\"",
+      "ve": "\"programa QA guia.exe\" com \"Tipo não aceito\" e \"leia-me QA guia.txt\" com \"Fora do manifesto\"; em Os motivos, \"Tipo de arquivo não aceito\"."
+    }
+  ],
+  "preparo": "Passou no portal local com a API de dev, com estes mesmos arquivos.",
+  "eBug": [
+    "A tela manda dois pacotes ao mesmo tempo (na aba Rede, dois POST .../pacotes abertos juntos).",
+    "Depois de \"O servidor está abrindo outros pacotes agora\", o pacote não sai de novo sozinho.",
+    "O .exe aparece como recebido."
+  ],
+  "naoEBug": [
+    "Enquanto um zip sai, \"Confirmar a importação\" e \"Descartar\" ficam desligados."
+  ],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

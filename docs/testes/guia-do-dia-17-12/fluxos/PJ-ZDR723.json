@@ -1,0 +1,38 @@
+{
+  "id": "",
+  "card": "PJ-ZDR723",
+  "onde": "portal-dev (0.17.0)",
+  "titulo": "Importar o histórico clínico: planilhas e colunas",
+  "sub": "\"Importar planilha\" em Pacientes abre um menu com \"Histórico clínico\": uma planilha por assunto (vacinas, consultas, pesos, alergias, anexos), as colunas ligadas pelo título, e cada linha volta dizendo se entra, se já existe, se não entra (com o motivo) ou se ficou em dúvida.",
+  "contas": "portal-demo@petjourney.test",
+  "antes": "Os pacientes \"Pingo QA 17/12 dia\" e \"Mimi QA 17/12 dia\" (da \"Tutora QA 17/12 dia importação\") já existem, com o código e o microchip das planilhas. As planilhas estão em D:\\PROJETOS\\arquivos-de-teste-dezembro\\historico-QA-17-12-dia. Ao terminar, toque em \"Descartar\": a clínica aceita só duas importações abertas.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Clínica › \"Pacientes\" › \"Importar planilha\" › \"Histórico clínico\" › na linha Vacinas, \"Escolher planilha\" › \"vacinas QA 1712 dia.csv\"; na linha Pesos, \"pesos QA 1712 dia.csv\"",
+      "ve": "As duas linhas com o nome do arquivo e o número de linhas; o veterinário já escolhido e a unidade do peso (kg) aparece."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Ligar as colunas\"",
+      "ve": "Cada coluna já ligada ao campo certo (Código do animal, Animal, Responsável, Data, Vacina, Lote, Observação; Microchip, Data, Peso), sem aviso de campo faltando."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Enviar as linhas\"",
+      "ve": "\"Como cada linha chegou\": Vacinas com 1 entra, 2 não entram e 3 em dúvida; Pesos com 1 entra e 1 não entra. Cada linha diz o animal, o motivo (\"A data é no futuro\", \"Nenhum animal cadastrado aqui confere com a linha\") e nada foi gravado."
+    }
+  ],
+  "preparo": "Passou no portal local com a API de dev, com os pacientes QA 17/12 dia.",
+  "eBug": [
+    "Alguma coisa aparece gravada no prontuário do Pingo ou da Mimi depois de enviar as linhas.",
+    "A coluna \"Data de nascimento\", numa planilha que a tenha, é ligada como a data do registro."
+  ],
+  "naoEBug": [
+    "A Raiva e a \"V10 importada\" ficam em dúvida: o catálogo não reconheceu o nome, e a escolha é no passo das vacinas.",
+    "O peso \"4200\" não entra: com a unidade em kg, ele é lido como 4.200 kg."
+  ],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

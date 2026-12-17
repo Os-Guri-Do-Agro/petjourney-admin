@@ -1,0 +1,32 @@
+{
+  "id": "",
+  "card": "PJ-O5ZOSN",
+  "onde": "app do develop de 17/12 (23379d05), na API de dev, e portal-dev (0.17.0)",
+  "titulo": "Portal no computador e app no celular",
+  "sub": "No app, a home do parceiro avisa que existe o portal no computador, com o endereço e os botões para abrir e enviar o link; dispensado, ele fica no Menu. No portal, o menu da conta mostra o app no celular, com as lojas.",
+  "contas": "portal-demo@petjourney.test",
+  "antes": "",
+  "passos": [
+    {
+      "lado": "A",
+      "faz": "Entre com a portal-demo e veja a home do parceiro",
+      "ve": "Antes dos atalhos, o aviso \"Portal no computador\", com portal-dev.petjourney.health, as linhas da agenda e prontuário, das reservas e do caixa, e os botões \"Abrir o portal\" e \"Enviar o link\"."
+    },
+    {
+      "lado": "A",
+      "faz": "Toque no \"x\" do aviso; depois, Menu › \"Portal no computador\"",
+      "ve": "O aviso sai com \"O portal continua no Menu\" e não volta; a linha do Menu abre o portal-dev no navegador."
+    },
+    {
+      "lado": "P",
+      "faz": "No portal, clique no seu nome no pé da barra",
+      "ve": "Antes de \"Sair da conta\", \"App no celular\" (\"PetJourney, com a mesma conta\") e os links App Store e Google Play, que abrem a loja em outra aba."
+    }
+  ],
+  "preparo": "Passou no app no navegador e no portal local, claro e escuro; no aparelho não foi conferido.",
+  "eBug": [],
+  "naoEBug": [],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

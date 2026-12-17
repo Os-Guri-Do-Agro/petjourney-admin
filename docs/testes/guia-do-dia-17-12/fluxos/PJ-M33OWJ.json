@@ -1,0 +1,37 @@
+{
+  "id": "",
+  "card": "PJ-M33OWJ",
+  "onde": "portal-dev (0.17.0)",
+  "titulo": "Escolher a vacina certa na importação do histórico",
+  "sub": "Depois de enviar uma planilha de vacinas, o passo Vacinas lista os nomes que o catálogo não reconheceu, com sugestões: para cada um, a vacina do catálogo ou \"Deixar de fora\".",
+  "contas": "portal-demo@petjourney.test",
+  "antes": "A planilha \"vacinas QA 1712 guia.csv\" está em D:\\PROJETOS\\arquivos-de-teste-dezembro\\historico-QA-17-12-dia. Os pacientes \"Pingo QA 17/12 dia\" e \"Mimi QA 17/12 dia\" já existem. Ao terminar, toque em \"Descartar\": a clínica aceita só duas importações abertas.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Pacientes › \"Importar planilha\" › \"Histórico clínico\" › na linha Vacinas, \"vacinas QA 1712 guia.csv\" › \"Ligar as colunas\" › \"Enviar as linhas\" › \"Ver a prévia\"",
+      "ve": "O passo 3, \"Os nomes de vacina da planilha\": \"2 de 3 esperando a escolha\"; \"V10\" aparece Reconhecida."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Ver a prévia\" › \"Confirmar a importação\" › \"Confirmar\"",
+      "ve": "A recusa \"Há vacinas da planilha sem correspondência no catálogo...\" e o aviso \"2 nomes de vacina esperam a escolha\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Escolher as vacinas\" › em \"Raiva guia\", escolha \"Antirrábica\"; em \"Gripe QA guia\", \"Deixar de fora\" › \"Salvar 2 escolhas\" › \"Ver a prévia\"",
+      "ve": "\"Todos os nomes têm vacina ou ficaram de fora\"; na prévia, sem aviso de dúvida, e em Os motivos \"A vacina foi deixada de fora\"."
+    }
+  ],
+  "preparo": "Passou no portal local com a API de dev, com a planilha QA de vacinas.",
+  "eBug": [
+    "O nome deixado de fora aparece na carteira de vacinas do paciente depois de confirmar.",
+    "A lista mostra os nomes já escolhidos antes dos que esperam a escolha."
+  ],
+  "naoEBug": [
+    "Uma vacina de cachorro escolhida para o nome de uma linha de gato não entra: a prévia diz \"A vacina não é da espécie do animal\"."
+  ],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

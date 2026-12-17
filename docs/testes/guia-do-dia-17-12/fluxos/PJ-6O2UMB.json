@@ -1,0 +1,37 @@
+{
+  "id": "",
+  "card": "PJ-6O2UMB",
+  "onde": "portal-dev (0.17.0)",
+  "titulo": "Ver o histórico importado na ficha do paciente",
+  "sub": "As consultas, os pesos e os anexos trazidos de outro sistema aparecem na ficha, só para leitura, com o selo da origem; a linha do tempo leva até cada um.",
+  "contas": "portal-demo@petjourney.test",
+  "antes": "O paciente \"Pingo QA 17/12 dia\" já tem histórico importado: uma consulta com HTML no texto antigo, um peso de 12,5 kg, dois anexos (hemograma e raio-x) e duas vacinas.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Pacientes › \"Pingo QA 17/12 dia\" › caixa \"Histórico importado\"",
+      "ve": "Quatro registros do mais recente, cada um com o selo \"Importado de planilha\", e nenhum botão de editar."
+    },
+    {
+      "lado": "P",
+      "faz": "Toque em \"Retorno\"",
+      "ve": "A gaveta com \"Só para leitura\" e a anotação como veio: \"<b>Retorno</b><br>Animal bem&nbsp;disposto.\" com as tags à vista e a quebra de linha antes de \"Apetite normal\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Feche › toque em \"Raio-x QA 17/12 dia\" › \"Baixar o arquivo\"",
+      "ve": "Abre o PDF \"Raio-x QA 17/12 dia\" numa aba nova."
+    }
+  ],
+  "preparo": "Passou no portal local com a API de dev, com estes mesmos pacientes.",
+  "eBug": [
+    "A anotação aparece em negrito ou com a quebra do <br> aplicada (o texto foi interpretado como HTML).",
+    "A gaveta do registro importado tem algum botão de editar ou anular."
+  ],
+  "naoEBug": [
+    "Paciente sem nada importado não tem a caixa \"Histórico importado\"."
+  ],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

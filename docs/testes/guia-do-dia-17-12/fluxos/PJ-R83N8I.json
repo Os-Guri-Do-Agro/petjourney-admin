@@ -1,0 +1,30 @@
+{
+  "id": "",
+  "card": "PJ-R83N8I",
+  "onde": "portal-dev (0.17.0)",
+  "titulo": "Modelos pessoais do veterinário",
+  "sub": "A aba \"Meus modelos\" em Prontuários: o veterinário com CRMV cria os próprios modelos, que só ele vê e aplica, e copia para os dele um modelo da clínica.",
+  "contas": "portal-demo@petjourney.test",
+  "antes": "A clínica da conta demo tem o modelo da clínica \"Exame QA 17/12 dia\" (Prontuários › Modelos da clínica › Exame físico), e a conta já tem 2 modelos pessoais.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Clínica › \"Prontuários\" › aba \"Meus modelos\" › \"Evolução\" › \"Novo modelo\" › nome \"Retorno rápido QA\", texto \"Apetite:\" › \"Criar modelo\"",
+      "ve": "\"Modelo criado: Retorno rápido QA.\", o modelo na lista da Evolução e \"Em uso: 3 de 50\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Aba \"Modelos da clínica\" › \"Exame físico\" › o botão \"...\" de \"Exame QA 17/12 dia\" › \"Copiar para os meus\" › aba \"Meus modelos\" › \"Exame físico\"",
+      "ve": "\"Copiado para os seus modelos: ...\"; em Meus modelos, a cópia com \"(cópia)\" no nome, porque um \"Exame QA 17/12 dia\" pessoal já existe."
+    }
+  ],
+  "preparo": "Passou no portal local com a API de dev, com a conta demo.",
+  "eBug": [
+    "Um veterinário vê o modelo pessoal de outro.",
+    "O modelo pessoal criado aparece em \"Modelos da clínica\"."
+  ],
+  "naoEBug": [],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

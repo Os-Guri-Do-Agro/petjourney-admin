@@ -1,0 +1,35 @@
+{
+  "id": "",
+  "card": "PJ-22G29Q",
+  "onde": "portal-dev (0.17.0)",
+  "titulo": "Responder as perguntas do modelo",
+  "sub": "O bloco do modelo aplicado ganha os campos de resposta, que salvam sozinhos. Número fora da referência ganha selo; pergunta obrigatória vazia não trava o rascunho, mas impede finalizar.",
+  "contas": "portal-demo@petjourney.test",
+  "antes": "A consulta em rascunho de \"Bidu QA 17/12 dia\" já tem queixa, \"sem diagnóstico\" e orientação, e o modelo \"Exame QA 17/12 dia\" aplicado com a Temperatura (obrigatória, aceita de 30 a 45, referência de 37,5 a 39,2) vazia.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Clínica › \"Prontuários\" › o atendimento de \"Bidu QA 17/12 dia\" › aba \"Exame físico\" › no bloco \"Exame QA 17/12 dia\", Temperatura 50; depois, 40,5",
+      "ve": "Com 50, \"Valor fora do permitido: aceita de 30,0 a 45,0. A resposta não foi salva.\"; com 40,5, o selo \"Acima da referência\" e \"Salvo\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Apague a Temperatura › \"Revisar e finalizar\" › \"Finalizar\" (se pedir a senha, Teste@123) › \"Ir para\"",
+      "ve": "\"A pergunta obrigatória do modelo: Temperatura (Exame QA 17/12 dia).\" e o atendimento não finaliza; no exame, o campo marcado com \"Responda para finalizar.\""
+    },
+    {
+      "lado": "P",
+      "faz": "Temperatura 38,5 › \"Revisar e finalizar\" › \"Finalizar\"",
+      "ve": "Finaliza; no Exame físico, o bloco mostra \"Temperatura 38,5 °C\" sem campo e sem \"Remover\"."
+    }
+  ],
+  "preparo": "Passou no portal local com a API de dev, em atendimentos próprios.",
+  "eBug": [
+    "A pergunta obrigatória vazia impede salvar o resto do atendimento.",
+    "A resposta some depois de recarregar."
+  ],
+  "naoEBug": [],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

@@ -1,0 +1,38 @@
+{
+  "id": "",
+  "card": "PJ-HV6LIA",
+  "onde": "portal-dev (0.17.0)",
+  "titulo": "Prévia e confirmação da importação do histórico",
+  "sub": "Depois de enviar as linhas, \"Ver a prévia\" mostra por planilha quantas linhas entram, já existem, não entram e ficaram em dúvida, com os motivos; \"Confirmar a importação\" grava em segundo plano.",
+  "contas": "portal-demo@petjourney.test",
+  "antes": "As planilhas estão em D:\\PROJETOS\\arquivos-de-teste-dezembro\\historico-QA-17-12-dia. Os pacientes \"Pingo QA 17/12 dia\" e \"Mimi QA 17/12 dia\" já existem.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Pacientes › \"Importar planilha\" › \"Histórico clínico\" › escolha \"consultas QA 1712 guia.csv\" e \"alergias QA 1712 guia.csv\" › \"Ligar as colunas\" › \"Enviar as linhas\" › \"Ver a prévia\"",
+      "ve": "\"O que vai entrar\": Consultas 2 entram; Alergias 1 entra e 1 não entra. Em \"Os motivos\", \"A célula diz que não há alergia\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Recarregue a página (F5)",
+      "ve": "A tela volta direto na prévia, com os mesmos números."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Confirmar a importação\" › \"Confirmar\"",
+      "ve": "\"Importação confirmada: a gravação começou.\" e o passo 5, Importar."
+    }
+  ],
+  "preparo": "Passou no portal local com a API de dev: a importação QA foi confirmada e concluiu; o GESTOR sem permissão foi simulado.",
+  "eBug": [
+    "Algum registro aparece no prontuário antes de \"Confirmar\".",
+    "Uma conta sem a permissão de vacina vê o botão \"Confirmar a importação\" numa importação com vacinas."
+  ],
+  "naoEBug": [
+    "Com vacina ainda sem escolha, o confirmar volta \"Há vacinas da planilha sem correspondência no catálogo...\": a escolha vem no passo das vacinas.",
+    "Confirmar a mesma planilha outra vez mostra \"Já existe\" nas linhas: reimportar não duplica."
+  ],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": "O GESTOR de verdade (convite pela Equipe, como no card) não foi usado: o teste não muda papel nem equipe da casa."
+}

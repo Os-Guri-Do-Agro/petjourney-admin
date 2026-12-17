@@ -1,0 +1,33 @@
+{
+  "id": "",
+  "card": "PJ-M02HYG",
+  "onde": "app do develop de 17/12 (23379d05), na API de dev",
+  "titulo": "Avisos da equipe abrem a central no app",
+  "sub": "Os avisos do suporte (respondido e resolvido), das contas a pagar vencendo, da chave Pix alterada e do prazo da exportação de dados abrem a central de avisos do app.",
+  "contas": "portal-demo@petjourney.test",
+  "antes": "",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "No portal, troque a chave Pix padrão da clínica; no celular, toque no aviso que chega",
+      "ve": "O app abre a central de avisos, com \"Chave Pix alterada\" no topo."
+    },
+    {
+      "lado": "A",
+      "faz": "Na central, toque em \"Chave Pix alterada\"",
+      "ve": "Continua na central: nenhuma tela em branco nem \"Unmatched Route\"."
+    }
+  ],
+  "preparo": "Passou no app no navegador com os cinco avisos simulados; o push no celular não foi conferido.",
+  "eBug": [
+    "O toque no aviso abre uma tela em branco ou \"Unmatched Route\"."
+  ],
+  "naoEBug": [
+    "O toque não abre o chamado, a conta ou a chave: o app ainda não tem essas telas, e a central é o destino combinado."
+  ],
+  "conhecido": [],
+  "soNoCelular": [
+    "O toque no push com o app fechado."
+  ],
+  "obs": ""
+}
