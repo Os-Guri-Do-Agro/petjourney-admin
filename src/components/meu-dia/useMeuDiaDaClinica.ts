@@ -14,6 +14,10 @@
  * aba. É a sala de espera da triagem (PJ-3KJADS): a guia pede a fila relida a cada 15 s, e não menos
  * (o teto do Meu dia é de 600 leituras por hora; 15 s dão 240). A ordem da sala é a do servidor (a
  * cor, depois o sinal sem cor, depois a chegada): a tela não reordena.
+ *
+ * As cirurgias do dia e as que ainda cobram algo de outro dia (`cirurgiasDeHoje`, PJ-8CW620) entram
+ * na pauta, uma linha por cirurgia, com a ficha cirúrgica no clique; a que cobra (grave sem contato,
+ * recuperação sem alta) pinta a linha. Sem detalhe clínico: o paciente, a fase e a hora.
  */
 import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -53,6 +57,7 @@ const BLOCOS = [
   'preConsultasNovas',
   'rascunhos',
   'internados',
+  'cirurgiasDeHoje',
 ] as const
 
 export function iniciaisDe(nome: string) {
@@ -87,6 +92,50 @@ export function triagemDoItem(item: ItemDoPainel): TriagemDoDia {
     acimaDoAlvo: Boolean(item.acimaDoAlvo),
     alvoMinutos: item.alvoMinutos ?? null,
     cadastroRapido: Boolean(item.cadastroRapido),
+  }
+}
+
+/**
+ * A cirurgia do bloco `cirurgiasDeHoje` (PJ-8CW620) como linha da pauta: o paciente, a fase e a hora
+ * (a de outro dia, com o dia), sem detalhe clínico; a pendência pinta a linha. O `id` do item é o do
+ * atendimento: o clique abre a ficha cirúrgica.
+ */
+export function linhaDaCirurgia(
+  item: ItemDoPainel,
+  t: (chave: string, valores?: Record<string, unknown>) => string,
+  hoje: string | undefined,
+  intl: string,
+): LinhaDaTabela {
+  const pet = item.pacienteNome ?? ''
+  let quando = ''
+  if (item.quando) {
+    const dia = item.quando.slice(0, 10)
+    const [a, m, d] = dia.split('-').map(Number)
+    quando =
+      dia === hoje
+        ? item.quando.slice(11, 16)
+        : new Date(a!, m! - 1, d!, 12).toLocaleDateString(intl, { day: 'numeric', month: 'short' })
+  }
+  return {
+    id: `cirurgia-${item.id}`,
+    to: `/clinica/atendimento/${item.id}/cirurgia`,
+    frase: item.pendencia
+      ? t(`clinico.meuDia.pautaApi.cirurgia.${item.pendencia}`, { pet })
+      : t('clinico.meuDia.pautaApi.cirurgia.doDia', { pet }),
+    detalhe: [
+      item.fase ? t(`cirurgia.fase.${item.fase}`) : '',
+      item.emergencia ? t('cirurgia.emergencia') : '',
+      quando,
+    ]
+      .filter(Boolean)
+      .join(' · '),
+    tom:
+      item.pendencia === 'GRAVE_SEM_CONTATO'
+        ? 'risco'
+        : item.pendencia === 'SEM_FECHO'
+          ? 'atencao'
+          : 'neutro',
+    onde: t('clinico.meuDia.onde.cirurgia'),
   }
 }
 
@@ -216,6 +265,13 @@ export function useMeuDiaDaClinica() {
         tom: urgencia === 'URGENTE' ? 'risco' : urgencia === 'ATENCAO' ? 'atencao' : 'neutro',
         onde: t('inicio.pauta.onde.internacao'),
       })
+    }
+
+    /* As cirurgias: a que cobra primeiro (a API já manda nessa ordem), pintada pela pendência. */
+    for (const item of itensDe('cirurgiasDeHoje')) {
+      linhas.push(
+        linhaDaCirurgia(item, t, resposta.value?.data, INTL_LOCALE[locale.value as Locale]),
+      )
     }
 
     const faltas = quantos('faltasSemJustificativa')

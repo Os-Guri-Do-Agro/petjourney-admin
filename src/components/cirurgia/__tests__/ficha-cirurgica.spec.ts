@@ -2,7 +2,8 @@
  * As regras da ficha cirúrgica que a tela usa antes de mostrar um botão (PJ-NHSIRS): em que fase
  * cada checklist se marca, quem pode o quê em cada item e o resumo do que mudou quando a ficha volta
  * relida depois de um 409 `CIRURGIA_ALTERADA`. Da anestesia em diante (PJ-T5R6YP): as seções, o
- * "quando foi" dos registros, o ponto da monitoração, as confirmações e a GRAVE mais recente.
+ * "quando foi" dos registros, o ponto da monitoração, as confirmações e a GRAVE mais recente. Da
+ * alta em diante (PJ-8CW620): o que ainda se libera ao responsável e o que o finalizar cobra.
  */
 import { describe, expect, it } from 'vitest'
 
@@ -13,6 +14,7 @@ import {
   comOffset,
   confirmacoesMarcadas,
   ehSecao,
+  etapaLiberavel,
   fichaAberta,
   fichaEditavel,
   graveMaisRecente,
@@ -24,9 +26,12 @@ import {
   problemaDoPonto,
   quandoInvalido,
   registroAberto,
+  rotaDaFicha,
+  SECAO_DA_FALTA_DA_CIRURGIA,
   secaoPadrao,
   situacoesDoItem,
   tamanho,
+  teveGrave,
 } from '../ficha-cirurgica'
 import { fichaDeExemplo, marcacao } from './ficha-de-exemplo'
 
@@ -151,14 +156,16 @@ describe('tamanho', () => {
 })
 
 describe('as seções', () => {
-  it('no intraoperatório abre a monitoração; no resto, o checklist', () => {
+  it('no intraoperatório abre a monitoração; depois da alta, a alta; no resto, o checklist', () => {
     expect(secaoPadrao(fichaDeExemplo({ fase: 'INTRAOPERATORIO' }))).toBe('MONITORACAO')
     expect(secaoPadrao(fichaDeExemplo({ fase: 'RECUPERACAO' }))).toBe('CHECKLIST')
+    expect(secaoPadrao(fichaDeExemplo({ fase: 'ALTA' }))).toBe('ALTA')
     expect(secaoPadrao(null)).toBe('CHECKLIST')
   })
 
-  it('só aceita as quatro seções do endereço', () => {
+  it('só aceita as cinco seções do endereço', () => {
     expect(ehSecao('ANESTESIA')).toBe(true)
+    expect(ehSecao('ALTA')).toBe(true)
     expect(ehSecao('anestesia')).toBe(false)
     expect(ehSecao(undefined)).toBe(false)
   })
@@ -270,5 +277,66 @@ describe('graveMaisRecente', () => {
     }
     expect(graveMaisRecente(f)?.id).toBe('c')
     expect(graveMaisRecente({ intercorrencias: [] })).toBeUndefined()
+  })
+})
+
+describe('a liberação ao responsável', () => {
+  const liberada = (etapa: 'EM_RECUPERACAO' | 'ALTA') => ({
+    etapa,
+    liberadaEm: '2026-12-17T10:00:00-03:00',
+    porProfissionalId: 'vet-1',
+    porNome: 'Helena Prado',
+  })
+
+  it('"em recuperação" da recuperação em diante, enquanto nada foi liberado', () => {
+    expect(etapaLiberavel({ fase: 'INTRAOPERATORIO', liberacao: null }, 'EM_RECUPERACAO')).toBe(
+      false,
+    )
+    expect(etapaLiberavel({ fase: 'RECUPERACAO', liberacao: null }, 'EM_RECUPERACAO')).toBe(true)
+    expect(etapaLiberavel({ fase: 'ALTA', liberacao: null }, 'EM_RECUPERACAO')).toBe(true)
+    expect(
+      etapaLiberavel(
+        { fase: 'RECUPERACAO', liberacao: liberada('EM_RECUPERACAO') },
+        'EM_RECUPERACAO',
+      ),
+    ).toBe(false)
+  })
+
+  it('a alta só depois da alta, e uma vez (só avança)', () => {
+    expect(etapaLiberavel({ fase: 'RECUPERACAO', liberacao: null }, 'ALTA')).toBe(false)
+    expect(etapaLiberavel({ fase: 'ALTA', liberacao: liberada('EM_RECUPERACAO') }, 'ALTA')).toBe(
+      true,
+    )
+    expect(etapaLiberavel({ fase: 'ALTA', liberacao: liberada('ALTA') }, 'ALTA')).toBe(false)
+  })
+
+  it('a intercorrência grave explica a liberação sem aviso', () => {
+    expect(teveGrave(fichaDeExemplo())).toBe(false)
+    const grave = {
+      id: 'i-1',
+      em: '2026-12-17T10:00:00-03:00',
+      fase: 'INTRAOPERATORIO' as const,
+      tipo: 'HIPOTENSAO' as const,
+      gravidade: 'GRAVE' as const,
+      conduta: 'Reposição volêmica.',
+      desfecho: null,
+      confirmacoesDaConduta: [],
+      registradaEm: '2026-12-17T10:00:00-03:00',
+      registradaPorProfissionalId: 'vet-1',
+      registradaPorNome: null,
+    }
+    expect(teveGrave(fichaDeExemplo({ intercorrencias: [grave] }))).toBe(true)
+  })
+})
+
+describe('o finalizar do atendimento com a ficha', () => {
+  it('cada falta da cirurgia leva à seção da ficha que a resolve', () => {
+    expect(rotaDaFicha('at-1', SECAO_DA_FALTA_DA_CIRURGIA.CIRURGIA_SEM_ALTA)).toBe(
+      '/clinica/atendimento/at-1/cirurgia?secao=ALTA',
+    )
+    expect(SECAO_DA_FALTA_DA_CIRURGIA.ANESTESIA_SEM_FIM).toBe('ANESTESIA')
+    expect(SECAO_DA_FALTA_DA_CIRURGIA.CIRURGIA_GRAVE_SEM_CONTATO).toBe('INTERCORRENCIAS')
+    expect(SECAO_DA_FALTA_DA_CIRURGIA.QUEIXA).toBeUndefined()
+    expect(rotaDaFicha('at-1')).toBe('/clinica/atendimento/at-1/cirurgia')
   })
 })

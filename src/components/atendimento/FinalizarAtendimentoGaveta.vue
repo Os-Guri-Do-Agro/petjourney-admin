@@ -11,6 +11,10 @@
  * - O selo do CRMV (E1-08): sem ele, 403 `CRMV_NAO_CONFERIDO`; o aviso fica no botão, nunca o
  *   esconde.
  * - 422 `ATENDIMENTO_INCOMPLETO`: o que falta, com o atalho para a seção.
+ * - **Com ficha cirúrgica** (PJ-8CW620): a gaveta lê a ficha, mostra o resumo e manda a `versao` e
+ *   a `versaoDoRegistro` que mostrou. Se alguém mexeu nela depois (409 `CIRURGIA_ALTERADA`), relê,
+ *   avisa e pede a confirmação de novo. O que a ficha cobra (sem alta, grave sem contato...) leva à
+ *   seção da ficha.
  */
 import Button from 'primevue/button'
 import Checkbox from 'primevue/checkbox'
@@ -29,6 +33,13 @@ import {
 } from '@/composables/useSeloDeAssinatura'
 import { ApiError } from '@/service/api'
 import { criarChaveadorDeIdempotencia } from '@/service/idempotencia'
+import { lerCirurgia, TIPOS_COM_CIRURGIA, type Cirurgia } from '@/service/parceiro/cirurgia-service'
+import {
+  horaDoIso,
+  rotaDaFicha,
+  SECAO_DA_FALTA_DA_CIRURGIA,
+  type Secao,
+} from '@/components/cirurgia/ficha-cirurgica'
 import {
   finalizarAtendimento,
   obterAtendimento,
@@ -73,6 +84,45 @@ const recusa = ref<MotivoDaRecusa | null>(null)
 const erro = ref('')
 const salvando = ref(false)
 
+/* ----------------------------------------------------------------- a ficha cirúrgica */
+
+const comCirurgia = computed(() =>
+  (TIPOS_COM_CIRURGIA as readonly string[]).includes(props.atendimento.tipo),
+)
+/** A ficha que a gaveta mostra: as versões dela vão no finalizar. */
+const ficha = ref<Cirurgia | null>(null)
+const lendoFicha = ref(false)
+/** Alguém mexeu na ficha depois que a gaveta abriu (409 `CIRURGIA_ALTERADA`). */
+const fichaMudou = ref(false)
+/** A conduta ou a observação da ficha que o finalizar recusou: o atalho para a seção. */
+const secaoDoErro = ref<Secao | null>(null)
+
+async function lerFicha() {
+  if (!comCirurgia.value) {
+    ficha.value = null
+    return
+  }
+  lendoFicha.value = true
+  try {
+    ficha.value = await lerCirurgia(props.atendimento.id, parceiroQuery())
+  } catch {
+    /* Sem a ficha, o finalizar recusa com `CIRURGIA_ALTERADA` e a gaveta tenta de novo. */
+    ficha.value = null
+  } finally {
+    lendoFicha.value = false
+  }
+}
+
+const resumoDaFicha = computed(() => {
+  const f = ficha.value
+  if (!f) return ''
+  const fase =
+    f.fase === 'ALTA' && f.altaEm
+      ? t('atendimento.finalizar.cirurgia.altaAs', { hora: horaDoIso(f.altaEm) })
+      : t(`cirurgia.fase.${f.fase}`)
+  return [f.procedimento, fase].join(' · ')
+})
+
 /** O responsável é outro: a confirmação aparece de saída, sem esperar o 409. */
 const deOutro = computed(
   () =>
@@ -87,7 +137,10 @@ watch(aberta, (agora) => {
     faltam.value = []
     recusa.value = null
     erro.value = ''
+    fichaMudou.value = false
+    secaoDoErro.value = null
     void conferirFaltas()
+    void lerFicha()
   } else {
     senha.limpar()
   }
@@ -140,6 +193,7 @@ const soNaClinica = computed(() => {
 })
 
 function fraseDaFalta(codigo: string) {
+  if (SECAO_DA_FALTA_DA_CIRURGIA[codigo]) return t(`atendimento.finalizar.cirurgia.falta.${codigo}`)
   return (FALTAS_CONHECIDAS as readonly string[]).includes(codigo) &&
     te(`atendimento.finalizar.falta.${codigo}`)
     ? t(`atendimento.finalizar.falta.${codigo}`)
@@ -158,6 +212,8 @@ function irPara(codigo: string) {
 async function finalizar() {
   erro.value = ''
   recusa.value = null
+  secaoDoErro.value = null
+  fichaMudou.value = false
   if (pedirConfirmacao.value && !confirmarOutro.value) {
     erro.value = t('atendimento.finalizar.confirmeOutro')
     return
@@ -173,6 +229,12 @@ async function finalizar() {
       versao: props.versao,
       dispositivoId: props.dispositivoId,
       ...(confirmarOutro.value ? { confirmarOutroResponsavel: true } : {}),
+      ...(ficha.value
+        ? {
+            versaoDaCirurgia: ficha.value.versao,
+            versaoDoRegistroDaCirurgia: ficha.value.versaoDoRegistro,
+          }
+        : {}),
     }
     const novo = await finalizarAtendimento(
       props.atendimento.id,
@@ -202,6 +264,17 @@ async function finalizar() {
       pedirConfirmacao.value = true
       erro.value = t('atendimento.finalizar.confirmeOutro')
       return
+    }
+    if (lido.codigo === 'CIRURGIA_ALTERADA') {
+      await lerFicha()
+      fichaMudou.value = true
+      return
+    }
+    if (
+      lido.codigo === 'CIRURGIA_CONTROLADO_SEM_REGISTRO' ||
+      lido.codigo === 'CIRURGIA_TEXTO_LONGO_DEMAIS'
+    ) {
+      secaoDoErro.value = detalhes.origem === 'CONDUTA' ? 'INTERCORRENCIAS' : 'ANESTESIA'
     }
     if (lido.codigo === 'ATENDIMENTO_ALTERADO') {
       erro.value = t('atendimento.finalizar.alterado')
@@ -235,7 +308,16 @@ const aguardaSelo = computed(() => selo.permissaoAguarda('prontuario.finalizar')
             <i class="ph ph-warning-circle" aria-hidden="true" />
             <span>{{ fraseDaFalta(codigo) }}</span>
             <Button
-              v-if="SECAO_DA_FALTA[codigo]"
+              v-if="SECAO_DA_FALTA_DA_CIRURGIA[codigo]"
+              :as="RouterLink"
+              :to="rotaDaFicha(atendimento.id, SECAO_DA_FALTA_DA_CIRURGIA[codigo])"
+              size="small"
+              severity="secondary"
+              outlined
+              :label="t('atendimento.finalizar.cirurgia.abrir')"
+            />
+            <Button
+              v-else-if="SECAO_DA_FALTA[codigo]"
               type="button"
               size="small"
               severity="secondary"
@@ -245,6 +327,25 @@ const aguardaSelo = computed(() => selo.permissaoAguarda('prontuario.finalizar')
             />
           </li>
         </ul>
+      </section>
+
+      <!-- A ficha cirúrgica que a gaveta mostrou: as versões dela vão no finalizar. -->
+      <section v-if="comCirurgia && (ficha || lendoFicha)" class="eg__secao" data-ficha-cirurgica>
+        <span class="eg__rotulo">{{ t('atendimento.finalizar.cirurgia.titulo') }}</span>
+        <p v-if="lendoFicha && !ficha" class="eg__dica">
+          {{ t('atendimento.finalizar.cirurgia.lendo') }}
+        </p>
+        <p v-else class="fa__cirurgia">
+          <i class="ph ph-first-aid-kit" aria-hidden="true" />
+          <span>{{ resumoDaFicha }}</span>
+          <RouterLink :to="rotaDaFicha(atendimento.id)">{{
+            t('atendimento.finalizar.cirurgia.abrir')
+          }}</RouterLink>
+        </p>
+        <p v-if="fichaMudou" class="eg__aviso" role="alert">
+          <i class="ph ph-arrows-clockwise" aria-hidden="true" />
+          <span>{{ t('atendimento.finalizar.cirurgia.mudou') }}</span>
+        </p>
       </section>
 
       <!-- O que vai ao responsável quando o resumo for liberado. -->
@@ -316,6 +417,9 @@ const aguardaSelo = computed(() => selo.permissaoAguarda('prontuario.finalizar')
       <p v-if="erro" class="eg__erro" role="alert">
         <i class="ph ph-warning-circle" aria-hidden="true" />
         <span>{{ erro }}</span>
+        <RouterLink v-if="secaoDoErro" :to="rotaDaFicha(atendimento.id, secaoDoErro)">{{
+          t('atendimento.finalizar.cirurgia.abrir')
+        }}</RouterLink>
       </p>
     </form>
 
@@ -334,7 +438,9 @@ const aguardaSelo = computed(() => selo.permissaoAguarda('prontuario.finalizar')
         icon="ph ph-check-circle"
         :label="t('atendimento.finalizar.confirmar')"
         :loading="salvando"
-        :disabled="senha.semSenhaPropria.value || (senha.pedindo.value && !senha.senha.value)"
+        :disabled="
+          lendoFicha || senha.semSenhaPropria.value || (senha.pedindo.value && !senha.senha.value)
+        "
       />
     </template>
   </CadastroGaveta>
@@ -356,6 +462,20 @@ const aguardaSelo = computed(() => selo.permissaoAguarda('prontuario.finalizar')
   gap: 8px;
   color: var(--atencao-tinta);
   font-size: 14px;
+}
+
+.fa__cirurgia {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--tinta);
+  font-size: 14px;
+}
+
+.fa__cirurgia i {
+  color: var(--tinta-2);
 }
 
 .fa__revisao {

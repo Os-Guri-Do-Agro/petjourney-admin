@@ -18,6 +18,10 @@
  * anestésica e os fármacos), a monitoração e as intercorrências. No intraoperatório a ficha abre na
  * monitoração. A intercorrência grave sem contato com o responsável vira um aviso fixo no alto, com o
  * botão de registrar o contato, até a API dizer que destravou (`graveSemContato`).
+ *
+ * **A alta e a liberação** (PJ-8CW620): na recuperação, o botão do cabeçalho dá a alta; a seção
+ * "Alta e liberação" mostra o que foi para o responsável e libera "em recuperação" e a alta
+ * (`resumo.liberar`, também com o atendimento finalizado; nunca com o anulado).
  */
 import Button from 'primevue/button'
 import Menu from 'primevue/menu'
@@ -41,10 +45,13 @@ import {
   TIPOS_COM_CIRURGIA,
   type Cirurgia,
   type ItemDoChecklist,
+  type Liberacao,
   type MotivoDoContato,
 } from '@/service/parceiro/cirurgia-service'
 import { criarChaveadorDeIdempotencia } from '@/service/idempotencia'
 
+import AltaDaCirurgia from './AltaDaCirurgia.vue'
+import AltaGaveta from './AltaGaveta.vue'
 import AnestesiaDaCirurgia from './AnestesiaDaCirurgia.vue'
 import CancelarCirurgiaGaveta from './CancelarCirurgiaGaveta.vue'
 import ChecklistDaCirurgia from './ChecklistDaCirurgia.vue'
@@ -84,6 +91,13 @@ const podeEscrever = computed(
 )
 const podeMonitorar = computed(
   () => clinicaEscreve.value && store.temPermissao('cirurgia.monitorar'),
+)
+/** Liberar ao responsável vale com o atendimento finalizado; com o anulado, não. */
+const podeLiberar = computed(
+  () =>
+    clinicaEscreve.value &&
+    store.temPermissao('resumo.liberar') &&
+    atendimento.value?.status !== 'ANULADO',
 )
 /** Atendimento fechado (finalizado ou anulado): a ficha só se lê. */
 const somenteLeitura = computed(() => !fc.atendimentoAberto.value)
@@ -196,8 +210,25 @@ const acaoDaFase = computed(() => {
       icone: 'ph ph-flag-checkered',
     }
   }
+  if (f.fase === 'RECUPERACAO') {
+    return { passo: 'alta' as const, rotulo: t('cirurgia.alta.acao'), icone: 'ph ph-house-line' }
+  }
   return null
 })
+
+/** O diálogo fecha (e limpa `confirmando`) antes de confirmar: o passo sai da fase. */
+function confirmarPasso() {
+  const acao = acaoDaFase.value
+  if (acao && acao.passo !== 'alta') void passar(acao.passo)
+}
+
+/** A alta abre a gaveta dela; iniciar e terminar pedem a confirmação. */
+function acionar() {
+  const acao = acaoDaFase.value
+  if (!acao) return
+  if (acao.passo === 'alta') altaAberta.value = true
+  else confirmando.value = acao.passo
+}
 
 function numero(valor: unknown) {
   const n = Number(valor)
@@ -284,6 +315,7 @@ async function passar(passo: 'iniciar' | 'terminar') {
 
 const gavetaAberta = ref(false)
 const cancelarAberto = ref(false)
+const altaAberta = ref(false)
 const menu = ref<InstanceType<typeof Menu> | null>(null)
 
 const itensDoMenu = computed(() => {
@@ -319,6 +351,17 @@ function marcou(nova: Cirurgia) {
     mudouDesdeAMarcacao.value = false
     recusa.value = null
   }
+}
+
+function altaDada(nova: Cirurgia) {
+  fc.substituir(nova)
+  toast.add({ severity: 'success', summary: t('cirurgia.alta.feita'), life: 3000 })
+  irPara('ALTA')
+}
+
+/** A liberação devolve só o que fez: a ficha é relida para mostrar quem liberou e quando. */
+function liberou(r: Liberacao) {
+  if (r.publicado) void fc.atualizar()
 }
 
 function cancelada(nova: Cirurgia) {
@@ -407,6 +450,7 @@ const ICONE_DA_SECAO: Record<Secao, string> = {
   ANESTESIA: 'ph ph-syringe',
   MONITORACAO: 'ph ph-heartbeat',
   INTERCORRENCIAS: 'ph ph-warning-diamond',
+  ALTA: 'ph ph-house-line',
 }
 
 /** A cancelada só tem o checklist e a equipe; sem ficha, nenhuma seção. */
@@ -506,7 +550,7 @@ onMounted(() => {
         :icon="acaoDaFase.icone"
         :label="acaoDaFase.rotulo"
         :loading="passando"
-        @click="confirmando = acaoDaFase.passo"
+        @click="acionar"
       />
     </template>
 
@@ -690,6 +734,15 @@ onMounted(() => {
           @gravou="gravou"
           @registrar-contato="abrirContato(null)"
         />
+        <AltaDaCirurgia
+          v-else-if="secao === 'ALTA'"
+          :atendimento-id="id"
+          :ficha="ficha"
+          :pode-dar-alta="acaoDaFase?.passo === 'alta'"
+          :pode-liberar="podeLiberar"
+          @dar-alta="altaAberta = true"
+          @liberou="liberou"
+        />
 
         <div v-else class="fc__colunas">
           <!-- O checklist da fase vem primeiro; o de antes, depois de começar, vira resumo. -->
@@ -786,6 +839,16 @@ onMounted(() => {
           :tratar-alterada="fc.tratarAlterada"
           @gravou="cancelada"
         />
+        <AltaGaveta
+          v-if="ficha"
+          v-model:visible="altaAberta"
+          :atendimento-id="id"
+          :ficha="ficha"
+          :paciente-nome="paciente?.nome ?? ''"
+          :tratar-alterada="fc.tratarAlterada"
+          @gravou="altaDada"
+          @ir-para="irPara"
+        />
         <ContatoGaveta
           v-if="ficha"
           v-model:visible="contatoAberto"
@@ -811,7 +874,7 @@ onMounted(() => {
               if (!v) confirmando = null
             }
           "
-          @confirm="acaoDaFase && passar(acaoDaFase.passo)"
+          @confirm="confirmarPasso"
         />
       </template>
     </template>

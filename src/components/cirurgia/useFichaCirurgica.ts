@@ -78,6 +78,18 @@ export function useFichaCirurgica(atendimentoId: Ref<string>) {
   }
 
   /**
+   * Relê sem o aviso do que mudou: depois de uma escrita que não devolve a ficha (a liberação ao
+   * responsável), para a tela mostrar quem liberou e quando.
+   */
+  async function atualizar() {
+    try {
+      ficha.value = await lerCirurgia(atendimentoId.value, parceiroQuery())
+    } catch {
+      /* A ficha da tela fica; a próxima leitura corrige. */
+    }
+  }
+
+  /**
    * O erro de uma escrita: `CIRURGIA_ALTERADA` relê e devolve `true` (a tela já mostra o que
    * mudou e pede para fazer de novo); qualquer outro fica com quem chamou.
    */
@@ -100,6 +112,7 @@ export function useFichaCirurgica(atendimentoId: Ref<string>) {
     aplicarPonto,
     aplicarFarmaco,
     reler,
+    atualizar,
     tratarAlterada,
   }
 }

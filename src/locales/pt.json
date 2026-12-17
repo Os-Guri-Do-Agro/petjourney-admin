@@ -4329,18 +4329,25 @@
         "retornosPendentes": "retornos",
         "preConsultasNovas": "pré-consultas",
         "rascunhos": "rascunhos",
-        "internados": "internados"
+        "internados": "internados",
+        "cirurgiasDeHoje": "cirurgias"
       },
       "pautaApi": {
         "internado": "{pet} internado pede atenção",
         "faltas": "{total} falta sem justificativa | {total} faltas sem justificativa",
         "faltasMais": "Mais de {total} faltas sem justificativa",
         "preConsultas": "{total} pré-consulta respondida para hoje | {total} pré-consultas respondidas para hoje",
-        "rascunhos": "{total} prontuário em rascunho | {total} prontuários em rascunho"
+        "rascunhos": "{total} prontuário em rascunho | {total} prontuários em rascunho",
+        "cirurgia": {
+          "doDia": "Cirurgia de {pet}",
+          "GRAVE_SEM_CONTATO": "Cirurgia de {pet}: intercorrência grave sem contato com o responsável",
+          "SEM_FECHO": "Cirurgia de {pet}: na recuperação há mais de 12 h, sem alta"
+        }
       },
       "onde": {
         "faltas": "Faltas",
-        "agenda": "Agenda"
+        "agenda": "Agenda",
+        "cirurgia": "Ficha cirúrgica"
       },
       "vazio": {
         "heroTitulo": "Ninguém na clínica agora",
@@ -10438,7 +10445,9 @@
       "cadastrosDeEmergenciaParaCompletar": "{total} cadastro de emergência para completar | {total} cadastros de emergência para completar",
       "examesAguardandoResultado": "{total} pedido de exame coletado há mais de 7 dias sem resultado | {total} pedidos de exame coletados há mais de 7 dias sem resultado",
       "resultadosCriticosSemContato": "{total} resultado crítico sem contato com o responsável | {total} resultados críticos sem contato com o responsável",
-      "passosDePlanoVencidos": "{total} passo de plano vencido | {total} passos de plano vencidos"
+      "passosDePlanoVencidos": "{total} passo de plano vencido | {total} passos de plano vencidos",
+      "cirurgiasSemFecho": "{total} cirurgia na recuperação há mais de 12 h sem alta | {total} cirurgias na recuperação há mais de 12 h sem alta",
+      "cirurgiasComGraveSemContato": "{total} cirurgia com intercorrência grave sem contato com o responsável | {total} cirurgias com intercorrência grave sem contato com o responsável"
     }
   },
   "cadastro": {
@@ -13120,7 +13129,21 @@
       "erro": "Não deu para finalizar.",
       "confirmar": "Finalizar",
       "voltar": "Voltar",
-      "feito": "Atendimento finalizado."
+      "feito": "Atendimento finalizado.",
+      "cirurgia": {
+        "titulo": "Ficha cirúrgica",
+        "lendo": "Lendo a ficha cirúrgica…",
+        "altaAs": "Alta às {hora}",
+        "abrir": "Abrir a ficha cirúrgica",
+        "mudou": "A ficha cirúrgica mudou depois que você abriu esta revisão. Confira o resumo e finalize de novo.",
+        "falta": {
+          "CIRURGIA_SEM_ALTA": "A alta da cirurgia.",
+          "CIRURGIA_CHECKLIST_INCOMPLETO": "O checklist da cirurgia.",
+          "ANESTESIA_SEM_FIM": "O fim da anestesia.",
+          "CIRURGIA_GRAVE_SEM_CONTATO": "O contato com o responsável depois da intercorrência grave.",
+          "CIRURGIA_OBITO_SEM_CONTATO": "O contato com o responsável depois do óbito."
+        }
+      }
     },
     "anular": {
       "acao": "Anular",
@@ -22015,7 +22038,8 @@
       "ANESTESIA": "Anestesia",
       "MONITORACAO": "Monitoração",
       "INTERCORRENCIAS": "Intercorrências",
-      "graveSelo": "Intercorrência grave sem contato registrado"
+      "graveSelo": "Intercorrência grave sem contato registrado",
+      "ALTA": "Alta e liberação"
     },
     "quando": {
       "agora": "Agora",
@@ -22265,6 +22289,89 @@
         "alterada": "Alguém gravou na ficha depois que você abriu. Confira o que mudou e registre de novo.",
         "erro": "Não deu para registrar o contato agora."
       }
+    },
+    "alta": {
+      "acao": "Dar alta",
+      "feita": "Alta registrada",
+      "titulo": "Alta",
+      "descricao": "O que vai ao responsável quando a alta for liberada.",
+      "pede": "Para dar alta: o checklist de depois completo, o fim da anestesia registrado e, com intercorrência grave, o contato com o responsável.",
+      "depoisDaRecuperacao": "A alta vem depois da recuperação.",
+      "destino": {
+        "CASA": "Casa",
+        "INTERNACAO": "Internação"
+      },
+      "cuidado": {
+        "COLAR_ELIZABETANO": "Colar elizabetano",
+        "REPOUSO": "Repouso",
+        "RESTRICAO_DE_ATIVIDADE": "Restrição de atividade",
+        "CURATIVO": "Curativo",
+        "DIETA_ESPECIAL": "Dieta especial",
+        "SEM_BANHO": "Sem banho",
+        "MEDICACAO_CONFORME_RECEITA": "Medicação conforme a receita",
+        "RETIRADA_DE_PONTOS": "Retirada dos pontos"
+      },
+      "campo": {
+        "destino": "Destino",
+        "pontos": "Retirada dos pontos",
+        "retorno": "Retorno sugerido",
+        "quem": "Alta dada por",
+        "instrucoes": "Instruções",
+        "cuidados": "Cuidados"
+      },
+      "pontosEm": "Em {n} dia | Em {n} dias",
+      "semPontos": "Sem data marcada",
+      "semRetorno": "Sem retorno sugerido",
+      "semCuidados": "Nenhum cuidado marcado.",
+      "quem": "{nome}, às {hora}",
+      "gaveta": {
+        "titulo": "Alta de {pet}",
+        "dica": "Depois da alta, a ficha não volta. As instruções e os cuidados só vão ao responsável quando você liberar a alta.",
+        "destino": "Para onde vai",
+        "internacao": "Internação aberta",
+        "leito": "{leito}, desde {dia}",
+        "lendoInternacoes": "Procurando a internação aberta…",
+        "semInternacao": "{pet} não tem internação aberta. Interne pela Internação e volte para dar a alta.",
+        "abrirInternacao": "Abrir a Internação",
+        "erroInternacoes": "Não deu para ler as internações agora.",
+        "escolherInternacao": "Escolha a internação.",
+        "instrucoes": "Instruções de alta",
+        "instrucoesDica": "De {min} a {max} caracteres ({n} agora). Vão ao responsável quando a alta for liberada.",
+        "cuidados": "Cuidados em casa",
+        "pontos": "Dias até tirar os pontos",
+        "pontosDica": "De {min} a {max}. Vira o retorno sugerido, sem criar outro.",
+        "faltam": "Falta para a alta",
+        "anestesiaSemFim": "O fim da anestesia",
+        "abrirChecklist": "Abrir o checklist",
+        "abrirAnestesia": "Abrir a anestesia",
+        "confirmar": "Dar alta",
+        "erro": "Não deu para dar a alta agora.",
+        "alterada": "Alguém gravou na ficha depois que você abriu. Confira o que mudou e dê a alta de novo."
+      }
+    },
+    "liberacao": {
+      "titulo": "O que o responsável vê no app",
+      "descricao": "Só o que você libera: \"em recuperação\" com o horário e, na alta, as instruções e os cuidados. Nunca a ficha.",
+      "nada": "Nada liberado ainda.",
+      "liberada": "{etapa}, liberada às {hora} por {nome}.",
+      "etapa": {
+        "EM_RECUPERACAO": "Em recuperação",
+        "ALTA": "A alta"
+      },
+      "liberar": {
+        "EM_RECUPERACAO": "Liberar \"em recuperação\"",
+        "ALTA": "Liberar a alta"
+      },
+      "avisado": "Liberado. O responsável recebeu um aviso no app.",
+      "semAviso": "Liberado, sem aviso no app.",
+      "semAvisoGrave": "Liberado, sem aviso no app: com intercorrência grave, a notícia é pelo telefone.",
+      "naoPublicado": {
+        "SEM_VINCULO": "Não há para quem liberar: o paciente não está ligado a um pet no app.",
+        "OBITO": "Não há para quem liberar: o paciente tem óbito registrado. Fale com o responsável."
+      },
+      "quando": "Libera \"em recuperação\" a partir da recuperação, e a alta depois da alta.",
+      "tudoLiberado": "Tudo liberado: o responsável já vê a alta.",
+      "erro": "Não deu para liberar agora."
     }
   },
   "planoCronico": {

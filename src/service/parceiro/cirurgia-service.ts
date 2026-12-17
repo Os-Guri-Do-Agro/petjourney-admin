@@ -270,6 +270,29 @@ export const MOTIVOS_DO_CONTATO: readonly MotivoDoContato[] = [
   'OUTRO',
 ]
 
+/* ---------------------------------------------------------------------------- a alta */
+
+/** As instruções de alta (vão ao responsável na liberação da alta): de 10 a 2.000. */
+export const INSTRUCOES_DE_ALTA_MIN = 10
+export const INSTRUCOES_DE_ALTA_MAX = 2000
+/** Os dias até tirar os pontos viram o retorno sugerido: de 1 a 60. */
+export const RETIRADA_DE_PONTOS_MIN = 1
+export const RETIRADA_DE_PONTOS_MAX = 60
+export const DESTINOS_DA_ALTA: readonly Alta['destinoDaAlta'][] = ['CASA', 'INTERNACAO']
+/** Os cuidados do pós-operatório, na ordem da API (até 8: todos). */
+export const CUIDADOS: readonly Cuidado[] = [
+  'COLAR_ELIZABETANO',
+  'REPOUSO',
+  'RESTRICAO_DE_ATIVIDADE',
+  'CURATIVO',
+  'DIETA_ESPECIAL',
+  'SEM_BANHO',
+  'MEDICACAO_CONFORME_RECEITA',
+  'RETIRADA_DE_PONTOS',
+]
+/** O que o 409 `CIRURGIA_CHECKLIST_INCOMPLETO` da alta lista além dos itens do pós. */
+export const FALTA_DA_ANESTESIA = 'ANESTESIA_SEM_FIM'
+
 /** Em que fase cada momento do checklist se marca. */
 export const FASES_DO_MOMENTO: Readonly<Record<Momento, readonly FaseDaFicha[]>> = {
   PRE: ['PRE_OPERATORIO'],

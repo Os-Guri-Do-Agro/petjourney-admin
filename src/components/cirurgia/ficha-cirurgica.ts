@@ -141,13 +141,16 @@ export const tamanho = (texto: string) => [...texto.trim()].length
 
 /* ------------------------------------------------------------------------------ as seções */
 
-/** Os assuntos da ficha, um por vez na tela (`?secao=`). */
-export const SECOES = ['CHECKLIST', 'ANESTESIA', 'MONITORACAO', 'INTERCORRENCIAS'] as const
+/** Os assuntos da ficha, um por vez na tela (`?secao=`). A alta e a liberação: PJ-8CW620. */
+export const SECOES = ['CHECKLIST', 'ANESTESIA', 'MONITORACAO', 'INTERCORRENCIAS', 'ALTA'] as const
 export type Secao = (typeof SECOES)[number]
 
-/** A seção que abre sem `?secao=`: no intraoperatório, a monitoração; no resto, o checklist. */
+/**
+ * A seção que abre sem `?secao=`: no intraoperatório, a monitoração; depois da alta, a alta e a
+ * liberação; no resto, o checklist.
+ */
 export const secaoPadrao = (f: Pick<Cirurgia, 'fase'> | null): Secao =>
-  f?.fase === 'INTRAOPERATORIO' ? 'MONITORACAO' : 'CHECKLIST'
+  f?.fase === 'INTRAOPERATORIO' ? 'MONITORACAO' : f?.fase === 'ALTA' ? 'ALTA' : 'CHECKLIST'
 
 export const ehSecao = (valor: unknown): valor is Secao =>
   typeof valor === 'string' && (SECOES as readonly string[]).includes(valor)
@@ -265,3 +268,41 @@ export function graveMaisRecente(f: Pick<Cirurgia, 'intercorrencias'>) {
     .filter((i) => i.gravidade === 'GRAVE')
     .sort((a, b) => Date.parse(b.registradaEm) - Date.parse(a.registradaEm))[0]
 }
+
+/* ------------------------------------------------------------------ a liberação ao responsável */
+
+/**
+ * A etapa que a pessoa ainda pode liberar (a API só avança): "em recuperação" da recuperação em
+ * diante, enquanto nada foi liberado; a alta só depois da alta, enquanto ela não foi liberada.
+ */
+export function etapaLiberavel(
+  f: Pick<Cirurgia, 'fase' | 'liberacao'>,
+  etapa: 'EM_RECUPERACAO' | 'ALTA',
+) {
+  if (etapa === 'EM_RECUPERACAO') {
+    return (f.fase === 'RECUPERACAO' || f.fase === 'ALTA') && !f.liberacao
+  }
+  return f.fase === 'ALTA' && f.liberacao?.etapa !== 'ALTA'
+}
+
+/** Houve intercorrência grave: a liberação sai sem aviso no app (a notícia é pelo telefone). */
+export const teveGrave = (f: Pick<Cirurgia, 'intercorrencias'>) =>
+  f.intercorrencias.some((i) => i.gravidade === 'GRAVE')
+
+/* ------------------------------------------------- o finalizar do atendimento com a ficha */
+
+/**
+ * O que o 422 `ATENDIMENTO_INCOMPLETO` do finalizar pode cobrar da ficha cirúrgica e a seção da
+ * ficha que resolve cada um (guia "Finalizar o atendimento com a ficha").
+ */
+export const SECAO_DA_FALTA_DA_CIRURGIA: Readonly<Record<string, Secao>> = {
+  CIRURGIA_SEM_ALTA: 'ALTA',
+  CIRURGIA_CHECKLIST_INCOMPLETO: 'CHECKLIST',
+  ANESTESIA_SEM_FIM: 'ANESTESIA',
+  CIRURGIA_GRAVE_SEM_CONTATO: 'INTERCORRENCIAS',
+  CIRURGIA_OBITO_SEM_CONTATO: 'INTERCORRENCIAS',
+}
+
+/** O endereço da ficha cirúrgica do atendimento, já na seção. */
+export const rotaDaFicha = (atendimentoId: string, secao?: Secao) =>
+  `/clinica/atendimento/${atendimentoId}/cirurgia${secao ? `?secao=${secao}` : ''}`

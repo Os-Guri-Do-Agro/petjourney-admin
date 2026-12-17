@@ -4329,18 +4329,25 @@
         "retornosPendentes": "kontrole",
         "preConsultasNovas": "upitnici pre pregleda",
         "rascunhos": "nacrti",
-        "internados": "hospitalizovani"
+        "internados": "hospitalizovani",
+        "cirurgiasDeHoje": "operacije"
       },
       "pautaApi": {
         "internado": "{pet} je hospitalizovan i traži pažnju",
         "faltas": "{total} izostanak bez opravdanja | {total} izostanka bez opravdanja | {total} izostanaka bez opravdanja",
         "faltasMais": "Više od {total} izostanaka bez opravdanja",
         "preConsultas": "{total} popunjen upitnik za danas | {total} popunjena upitnika za danas | {total} popunjenih upitnika za danas",
-        "rascunhos": "{total} karton u nacrtu | {total} kartona u nacrtu | {total} kartona u nacrtu"
+        "rascunhos": "{total} karton u nacrtu | {total} kartona u nacrtu | {total} kartona u nacrtu",
+        "cirurgia": {
+          "doDia": "Operacija: {pet}",
+          "GRAVE_SEM_CONTATO": "Operacija {pet}: teška komplikacija bez kontakta sa vlasnikom",
+          "SEM_FECHO": "Operacija {pet}: u oporavku duže od 12 h, bez otpusta"
+        }
       },
       "onde": {
         "faltas": "Izostanci",
-        "agenda": "Raspored"
+        "agenda": "Raspored",
+        "cirurgia": "Hirurški karton"
       },
       "vazio": {
         "heroTitulo": "Trenutno nema nikoga u klinici",
@@ -10438,7 +10445,9 @@
       "cadastrosDeEmergenciaParaCompletar": "{total} upis hitnog slučaja za dopunu | {total} upisa hitnih slučajeva za dopunu | {total} upisa hitnih slučajeva za dopunu",
       "examesAguardandoResultado": "{total} zahtev za analizu uzorkovan pre više od 7 dana bez rezultata | {total} zahteva za analizu uzorkovana pre više od 7 dana bez rezultata | {total} zahteva za analizu uzorkovano pre više od 7 dana bez rezultata",
       "resultadosCriticosSemContato": "{total} kritičan rezultat bez kontakta sa vlasnikom | {total} kritična rezultata bez kontakta sa vlasnikom | {total} kritičnih rezultata bez kontakta sa vlasnikom",
-      "passosDePlanoVencidos": "{total} zakasneli korak plana | {total} zakasnela koraka plana | {total} zakasnelih koraka plana"
+      "passosDePlanoVencidos": "{total} zakasneli korak plana | {total} zakasnela koraka plana | {total} zakasnelih koraka plana",
+      "cirurgiasSemFecho": "{total} operacija u oporavku duže od 12 h bez otpusta | {total} operacije u oporavku duže od 12 h bez otpusta | {total} operacija u oporavku duže od 12 h bez otpusta",
+      "cirurgiasComGraveSemContato": "{total} operacija sa teškom komplikacijom bez kontakta sa vlasnikom | {total} operacije sa teškom komplikacijom bez kontakta sa vlasnikom | {total} operacija sa teškom komplikacijom bez kontakta sa vlasnikom"
     }
   },
   "cadastro": {
@@ -13120,7 +13129,21 @@
       "erro": "Završavanje nije uspelo.",
       "confirmar": "Završi",
       "voltar": "Nazad",
-      "feito": "Pregled završen."
+      "feito": "Pregled završen.",
+      "cirurgia": {
+        "titulo": "Hirurški karton",
+        "lendo": "Učitavamo hirurški karton…",
+        "altaAs": "Otpust u {hora}",
+        "abrir": "Otvori hirurški karton",
+        "mudou": "Hirurški karton se promenio posle otvaranja ovog pregleda. Proverite rezime i završite ponovo.",
+        "falta": {
+          "CIRURGIA_SEM_ALTA": "Otpust posle operacije.",
+          "CIRURGIA_CHECKLIST_INCOMPLETO": "Kontrolna lista operacije.",
+          "ANESTESIA_SEM_FIM": "Kraj anestezije.",
+          "CIRURGIA_GRAVE_SEM_CONTATO": "Kontakt sa vlasnikom posle teške komplikacije.",
+          "CIRURGIA_OBITO_SEM_CONTATO": "Kontakt sa vlasnikom posle smrti."
+        }
+      }
     },
     "anular": {
       "acao": "Poništi",
@@ -22015,7 +22038,8 @@
       "ANESTESIA": "Anestezija",
       "MONITORACAO": "Praćenje",
       "INTERCORRENCIAS": "Komplikacije",
-      "graveSelo": "Teška komplikacija bez zabeleženog kontakta"
+      "graveSelo": "Teška komplikacija bez zabeleženog kontakta",
+      "ALTA": "Otpust i objava"
     },
     "quando": {
       "agora": "Sada",
@@ -22265,6 +22289,89 @@
         "alterada": "Neko je sačuvao u kartonu posle vašeg otvaranja. Proverite šta se promenilo i zabeležite ponovo.",
         "erro": "Kontakt sada nije zabeležen."
       }
+    },
+    "alta": {
+      "acao": "Otpusti",
+      "feita": "Otpust je zabeležen",
+      "titulo": "Otpust",
+      "descricao": "Ono što ide vlasniku kada se otpust objavi.",
+      "pede": "Za otpust: kontrolna lista posle operacije popunjena, kraj anestezije zabeležen i, uz tešku komplikaciju, kontakt sa vlasnikom.",
+      "depoisDaRecuperacao": "Otpust dolazi posle oporavka.",
+      "destino": {
+        "CASA": "Kuća",
+        "INTERNACAO": "Hospitalizacija"
+      },
+      "cuidado": {
+        "COLAR_ELIZABETANO": "Elizabetanska kragna",
+        "REPOUSO": "Mirovanje",
+        "RESTRICAO_DE_ATIVIDADE": "Ograničenje aktivnosti",
+        "CURATIVO": "Previjanje",
+        "DIETA_ESPECIAL": "Posebna ishrana",
+        "SEM_BANHO": "Bez kupanja",
+        "MEDICACAO_CONFORME_RECEITA": "Lekovi prema receptu",
+        "RETIRADA_DE_PONTOS": "Skidanje šavova"
+      },
+      "campo": {
+        "destino": "Odredište",
+        "pontos": "Skidanje šavova",
+        "retorno": "Predložena kontrola",
+        "quem": "Otpustio/la",
+        "instrucoes": "Uputstva",
+        "cuidados": "Nega"
+      },
+      "pontosEm": "Za {n} dan | Za {n} dana | Za {n} dana",
+      "semPontos": "Bez datuma",
+      "semRetorno": "Bez predložene kontrole",
+      "semCuidados": "Nije označena nega.",
+      "quem": "{nome}, u {hora}",
+      "gaveta": {
+        "titulo": "Otpust: {pet}",
+        "dica": "Posle otpusta karton se ne vraća. Uputstva i nega idu vlasniku tek kada objavite otpust.",
+        "destino": "Kuda ide",
+        "internacao": "Otvorena hospitalizacija",
+        "leito": "{leito}, od {dia}",
+        "lendoInternacoes": "Tražimo otvorenu hospitalizaciju…",
+        "semInternacao": "{pet} nema otvorenu hospitalizaciju. Hospitalizujte ga u Hospitalizaciji i vratite se na otpust.",
+        "abrirInternacao": "Otvori Hospitalizaciju",
+        "erroInternacoes": "Trenutno nije moguće učitati hospitalizacije.",
+        "escolherInternacao": "Izaberite hospitalizaciju.",
+        "instrucoes": "Uputstva za otpust",
+        "instrucoesDica": "Od {min} do {max} znakova (sada {n}). Idu vlasniku kada se otpust objavi.",
+        "cuidados": "Nega kod kuće",
+        "pontos": "Dana do skidanja šavova",
+        "pontosDica": "Od {min} do {max}. Postaje predložena kontrola, bez nove.",
+        "faltam": "Nedostaje za otpust",
+        "anestesiaSemFim": "Kraj anestezije",
+        "abrirChecklist": "Otvori kontrolnu listu",
+        "abrirAnestesia": "Otvori anesteziju",
+        "confirmar": "Otpusti",
+        "erro": "Trenutno nije moguće otpustiti.",
+        "alterada": "Neko je sačuvao u kartonu posle vašeg otvaranja. Proverite šta se promenilo i otpustite ponovo."
+      }
+    },
+    "liberacao": {
+      "titulo": "Šta vlasnik vidi u aplikaciji",
+      "descricao": "Samo ono što objavite: „u oporavku\" sa vremenom i, pri otpustu, uputstva i negu. Nikada karton.",
+      "nada": "Još ništa nije objavljeno.",
+      "liberada": "{etapa}, objavljeno u {hora}, {nome}.",
+      "etapa": {
+        "EM_RECUPERACAO": "U oporavku",
+        "ALTA": "Otpust"
+      },
+      "liberar": {
+        "EM_RECUPERACAO": "Objavi „u oporavku\"",
+        "ALTA": "Objavi otpust"
+      },
+      "avisado": "Objavljeno. Vlasnik je dobio obaveštenje u aplikaciji.",
+      "semAviso": "Objavljeno, bez obaveštenja u aplikaciji.",
+      "semAvisoGrave": "Objavljeno, bez obaveštenja u aplikaciji: uz tešku komplikaciju vest ide telefonom.",
+      "naoPublicado": {
+        "SEM_VINCULO": "Nema kome da se objavi: pacijent nije povezan sa ljubimcem u aplikaciji.",
+        "OBITO": "Nema kome da se objavi: smrt pacijenta je zabeležena. Razgovarajte sa vlasnikom."
+      },
+      "quando": "Objavite „u oporavku\" od oporavka, a otpust posle otpusta.",
+      "tudoLiberado": "Sve je objavljeno: vlasnik već vidi otpust.",
+      "erro": "Trenutno nije moguće objaviti."
     }
   },
   "planoCronico": {

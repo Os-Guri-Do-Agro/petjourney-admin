@@ -4329,18 +4329,25 @@
         "retornosPendentes": "follow-ups",
         "preConsultasNovas": "pre-visit forms",
         "rascunhos": "drafts",
-        "internados": "inpatients"
+        "internados": "inpatients",
+        "cirurgiasDeHoje": "surgeries"
       },
       "pautaApi": {
         "internado": "{pet}, an inpatient, needs attention",
         "faltas": "{total} no-show without a reason | {total} no-shows without a reason",
         "faltasMais": "Over {total} no-shows without a reason",
         "preConsultas": "{total} pre-visit form answered for today | {total} pre-visit forms answered for today",
-        "rascunhos": "{total} medical record in draft | {total} medical records in draft"
+        "rascunhos": "{total} medical record in draft | {total} medical records in draft",
+        "cirurgia": {
+          "doDia": "Surgery for {pet}",
+          "GRAVE_SEM_CONTATO": "Surgery for {pet}: severe complication with no contact with the owner",
+          "SEM_FECHO": "Surgery for {pet}: in recovery for more than 12 h, not discharged"
+        }
       },
       "onde": {
         "faltas": "No-shows",
-        "agenda": "Schedule"
+        "agenda": "Schedule",
+        "cirurgia": "Surgical record"
       },
       "vazio": {
         "heroTitulo": "Nobody at the clinic right now",
@@ -10438,7 +10445,9 @@
       "cadastrosDeEmergenciaParaCompletar": "{total} emergency record to complete | {total} emergency records to complete",
       "examesAguardandoResultado": "{total} test order collected more than 7 days ago without a result | {total} test orders collected more than 7 days ago without a result",
       "resultadosCriticosSemContato": "{total} critical result without contact with the owner | {total} critical results without contact with the owner",
-      "passosDePlanoVencidos": "{total} overdue plan step | {total} overdue plan steps"
+      "passosDePlanoVencidos": "{total} overdue plan step | {total} overdue plan steps",
+      "cirurgiasSemFecho": "{total} surgery in recovery for more than 12 h without discharge | {total} surgeries in recovery for more than 12 h without discharge",
+      "cirurgiasComGraveSemContato": "{total} surgery with a severe complication and no contact with the owner | {total} surgeries with a severe complication and no contact with the owner"
     }
   },
   "cadastro": {
@@ -13120,7 +13129,21 @@
       "erro": "Could not finalise.",
       "confirmar": "Finalise",
       "voltar": "Back",
-      "feito": "Consultation finalised."
+      "feito": "Consultation finalised.",
+      "cirurgia": {
+        "titulo": "Surgical record",
+        "lendo": "Reading the surgical record…",
+        "altaAs": "Discharged at {hora}",
+        "abrir": "Open the surgical record",
+        "mudou": "The surgical record changed after you opened this review. Check the summary and finalise again.",
+        "falta": {
+          "CIRURGIA_SEM_ALTA": "The surgery discharge.",
+          "CIRURGIA_CHECKLIST_INCOMPLETO": "The surgery checklist.",
+          "ANESTESIA_SEM_FIM": "The end of anaesthesia.",
+          "CIRURGIA_GRAVE_SEM_CONTATO": "The contact with the owner after the severe complication.",
+          "CIRURGIA_OBITO_SEM_CONTATO": "The contact with the owner after the death."
+        }
+      }
     },
     "anular": {
       "acao": "Void",
@@ -22015,7 +22038,8 @@
       "ANESTESIA": "Anaesthesia",
       "MONITORACAO": "Monitoring",
       "INTERCORRENCIAS": "Complications",
-      "graveSelo": "Severe complication with no contact recorded"
+      "graveSelo": "Severe complication with no contact recorded",
+      "ALTA": "Discharge and release"
     },
     "quando": {
       "agora": "Now",
@@ -22265,6 +22289,89 @@
         "alterada": "Someone saved to the record after you opened it. Check what changed and record again.",
         "erro": "Could not record the contact now."
       }
+    },
+    "alta": {
+      "acao": "Discharge",
+      "feita": "Discharge recorded",
+      "titulo": "Discharge",
+      "descricao": "What goes to the owner when the discharge is released.",
+      "pede": "To discharge: the after-surgery checklist complete, the end of anaesthesia recorded and, with a severe complication, the contact with the owner.",
+      "depoisDaRecuperacao": "Discharge comes after recovery.",
+      "destino": {
+        "CASA": "Home",
+        "INTERNACAO": "Hospitalisation"
+      },
+      "cuidado": {
+        "COLAR_ELIZABETANO": "Elizabethan collar",
+        "REPOUSO": "Rest",
+        "RESTRICAO_DE_ATIVIDADE": "Activity restriction",
+        "CURATIVO": "Wound dressing",
+        "DIETA_ESPECIAL": "Special diet",
+        "SEM_BANHO": "No bathing",
+        "MEDICACAO_CONFORME_RECEITA": "Medication as prescribed",
+        "RETIRADA_DE_PONTOS": "Stitch removal"
+      },
+      "campo": {
+        "destino": "Destination",
+        "pontos": "Stitch removal",
+        "retorno": "Suggested follow-up",
+        "quem": "Discharged by",
+        "instrucoes": "Instructions",
+        "cuidados": "Care"
+      },
+      "pontosEm": "In {n} day | In {n} days",
+      "semPontos": "No date set",
+      "semRetorno": "No suggested follow-up",
+      "semCuidados": "No care marked.",
+      "quem": "{nome}, at {hora}",
+      "gaveta": {
+        "titulo": "Discharge {pet}",
+        "dica": "After discharge, the record does not go back. The instructions and care only go to the owner when you release the discharge.",
+        "destino": "Where the pet goes",
+        "internacao": "Open hospitalisation",
+        "leito": "{leito}, since {dia}",
+        "lendoInternacoes": "Looking for the open hospitalisation…",
+        "semInternacao": "{pet} has no open hospitalisation. Admit the pet in Hospitalisation and come back to discharge.",
+        "abrirInternacao": "Open Hospitalisation",
+        "erroInternacoes": "Could not read the hospitalisations right now.",
+        "escolherInternacao": "Choose the hospitalisation.",
+        "instrucoes": "Discharge instructions",
+        "instrucoesDica": "From {min} to {max} characters ({n} now). They go to the owner when the discharge is released.",
+        "cuidados": "Care at home",
+        "pontos": "Days until stitch removal",
+        "pontosDica": "From {min} to {max}. It becomes the suggested follow-up, without creating another.",
+        "faltam": "Missing for discharge",
+        "anestesiaSemFim": "The end of anaesthesia",
+        "abrirChecklist": "Open the checklist",
+        "abrirAnestesia": "Open anaesthesia",
+        "confirmar": "Discharge",
+        "erro": "Could not discharge right now.",
+        "alterada": "Someone saved to the record after you opened it. Check what changed and discharge again."
+      }
+    },
+    "liberacao": {
+      "titulo": "What the owner sees in the app",
+      "descricao": "Only what you release: \"in recovery\" with the time and, at discharge, the instructions and care. Never the record.",
+      "nada": "Nothing released yet.",
+      "liberada": "{etapa}, released at {hora} by {nome}.",
+      "etapa": {
+        "EM_RECUPERACAO": "In recovery",
+        "ALTA": "The discharge"
+      },
+      "liberar": {
+        "EM_RECUPERACAO": "Release \"in recovery\"",
+        "ALTA": "Release the discharge"
+      },
+      "avisado": "Released. The owner got a notice in the app.",
+      "semAviso": "Released, with no notice in the app.",
+      "semAvisoGrave": "Released, with no notice in the app: with a severe complication, the news goes by phone.",
+      "naoPublicado": {
+        "SEM_VINCULO": "There is no one to release to: the patient is not linked to a pet in the app.",
+        "OBITO": "There is no one to release to: the patient has a recorded death. Talk to the owner."
+      },
+      "quando": "Release \"in recovery\" from recovery on, and the discharge after discharge.",
+      "tudoLiberado": "Everything released: the owner already sees the discharge.",
+      "erro": "Could not release right now."
     }
   },
   "planoCronico": {
