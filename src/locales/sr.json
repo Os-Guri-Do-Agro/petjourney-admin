@@ -21826,12 +21826,12 @@
     "checklist": {
       "PRE": {
         "titulo": "Pre početka",
-        "descricao": "Sve označeno da bi operacija počela.",
+        "descricao": "Šta mora biti označeno da bi operacija počela.",
         "foraDaFase": "Zatvoreno: označava se samo u preoperativnoj fazi."
       },
       "POS": {
         "titulo": "Posle operacije",
-        "descricao": "Sve označeno za otpust.",
+        "descricao": "Šta mora biti označeno pre otpusta.",
         "foraDaFase": "Zatvoreno: označava se samo u intraoperativnoj fazi i oporavku."
       },
       "contagem": "{n} od {total}",

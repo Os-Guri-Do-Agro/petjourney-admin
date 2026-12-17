@@ -21826,12 +21826,12 @@
     "checklist": {
       "PRE": {
         "titulo": "Before starting",
-        "descricao": "Everything marked for the surgery to start.",
+        "descricao": "What must be checked before the surgery starts.",
         "foraDaFase": "Closed: marked only in pre-operative."
       },
       "POS": {
         "titulo": "After the surgery",
-        "descricao": "Everything marked for the discharge.",
+        "descricao": "What must be checked before the discharge.",
         "foraDaFase": "Closed: marked only in intra-operative and recovery."
       },
       "contagem": "{n} of {total}",

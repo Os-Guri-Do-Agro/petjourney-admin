@@ -25,6 +25,7 @@ import { useI18n } from 'vue-i18n'
 
 import CadastroGaveta from '@/components/cadastro/CadastroGaveta.vue'
 import { useRotulosDoCadastro } from '@/components/cadastro/useRotulosDoCadastro'
+import { horaNaClinica, useFusoDaClinica } from '@/composables/useFusoDaClinica'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import { listarLaudos, type Laudo } from '@/service/parceiro/documentos-service'
 import {
@@ -63,6 +64,8 @@ import {
   type Faixa,
   type LinhaDoValor,
 } from './rascunho-do-resultado'
+import { intlDe } from '@/utils/format/parede'
+
 import ValoresDoResultado from './ValoresDoResultado.vue'
 
 const props = defineProps<{
@@ -80,7 +83,8 @@ const emit = defineEmits<{
   recarregar: []
 }>()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
+const fusoDaClinica = useFusoDaClinica()
 const rotulos = useRotulosDoCadastro()
 const { parceiroQuery } = useParceiroPortal()
 
@@ -329,7 +333,7 @@ async function salvar() {
     resultado.value = gravado
     versao.value = gravado.versao
     tentou.value = false
-    salvoAs.value = new Date().toTimeString().slice(0, 5)
+    salvoAs.value = horaNaClinica(new Date(), fusoDaClinica.value, intlDe(locale.value))
     emit('salvo', gravado)
   } catch (err) {
     const lido = lerErroDoExame(err, t('exames.resultado.erroAoSalvar'))

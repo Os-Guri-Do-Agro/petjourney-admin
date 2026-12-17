@@ -28,6 +28,7 @@ import { lerErroDaAgenda } from '@/components/agendamentos/useFrasesDaAgenda'
 import { lerErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
 import { useRotulosDoCadastro } from '@/components/cadastro/useRotulosDoCadastro'
 import UiPagina from '@/components/ui/UiPagina.vue'
+import { horaNaClinica, useFusoDaClinica } from '@/composables/useFusoDaClinica'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import { invalidarPendenciasDoPortal } from '@/composables/usePendenciasDoPortal'
 import { motivoDaRecusa, useSeloDeAssinatura } from '@/composables/useSeloDeAssinatura'
@@ -61,8 +62,10 @@ import LaudosDoAtendimento from '@/components/documentos/LaudosDoAtendimento.vue
 import { ABAS, type AbaDoAtendimento } from './rascunho-do-atendimento'
 import { useEdicaoDoAtendimento } from './useEdicaoDoAtendimento'
 import { TIPOS_COM_CIRURGIA } from '@/service/parceiro/cirurgia-service'
+import { intlDe } from '@/utils/format/parede'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
+const fusoDaClinica = useFusoDaClinica()
 const route = useRoute()
 const router = useRouter()
 const toast = useToast()
@@ -170,7 +173,7 @@ const fraseDaGravacao = computed(() => {
     default:
       return gravacao.ultimaEm
         ? t('atendimento.gravacao.salvoAs', {
-            hora: gravacao.ultimaEm.toTimeString().slice(0, 5),
+            hora: horaNaClinica(gravacao.ultimaEm, fusoDaClinica.value, intlDe(locale.value)),
           })
         : t('atendimento.gravacao.salvo')
   }

@@ -21826,12 +21826,12 @@
     "checklist": {
       "PRE": {
         "titulo": "Antes de começar",
-        "descricao": "Tudo marcado para a cirurgia começar.",
+        "descricao": "O que precisa estar marcado para a cirurgia começar.",
         "foraDaFase": "Fechado: só se marca no pré-operatório."
       },
       "POS": {
         "titulo": "Depois da cirurgia",
-        "descricao": "Tudo marcado para a alta.",
+        "descricao": "O que precisa estar marcado para a alta.",
         "foraDaFase": "Fechado: só se marca no intraoperatório e na recuperação."
       },
       "contagem": "{n} de {total}",

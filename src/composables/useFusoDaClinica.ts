@@ -33,6 +33,19 @@ export function lerFusoDaClinica(parceiroId: string): Promise<string | undefined
   return lido
 }
 
+/**
+ * `HH:mm` de um instante no fuso da clínica; sem o fuso, no do computador. Para o "salvo às" dos
+ * rascunhos, que antes saía sempre no relógio do computador (teste de 16/12/2026).
+ */
+export function horaNaClinica(instante: Date, fuso: string | undefined, intl: string): string {
+  return new Intl.DateTimeFormat(intl, {
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+    timeZone: fuso,
+  }).format(instante)
+}
+
 /** Esquece os fusos lidos (testes). */
 export function esquecerFusosDasClinicas() {
   lidos.clear()
