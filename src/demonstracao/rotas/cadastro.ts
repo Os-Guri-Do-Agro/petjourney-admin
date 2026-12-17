@@ -130,6 +130,16 @@ import {
   type Resposta,
 } from '../roteador'
 
+/*
+ * `Intl.ListFormat` é ES2021: o tsconfig dos testes (`tsconfig.vitest.json`) fica no `lib` padrão,
+ * sem ele, e este arquivo entra lá pelos testes da demonstração. O tipo vem daqui; o navegador
+ * tem a classe (o mesmo jeito de `ConviteParaOApp.vue`).
+ */
+type ListaDoIntl = new (
+  idioma: string,
+  opcoes: { type: 'conjunction' },
+) => { format(itens: string[]): string }
+
 const PORTAL = '/parceiro/portal'
 
 /* --------------------------------------------------------------------------- validação */
@@ -845,7 +855,8 @@ function registrarVinculo() {
     }
     const codigo = codigoDeConvite(nova.id)
     const link = `https://petjourney.com.br/convite/${codigo}`
-    const nomes = new Intl.ListFormat('pt-BR', { type: 'conjunction' }).format(
+    const { ListFormat } = Intl as unknown as { ListFormat: ListaDoIntl }
+    const nomes = new ListFormat('pt-BR', { type: 'conjunction' }).format(
       pets.map((p) => p?.nome ?? ''),
     )
     const primeiro = c.nome.split(' ')[0]
