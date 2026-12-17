@@ -23867,7 +23867,6 @@
       "erro": "Não foi possível ler a prévia.",
       "linhas": "Linhas",
       "emBranco": "{n} linha em branco fica de fora. | {n} linhas em branco ficam de fora.",
-      "anexos": "Anexos: {recebidos} de {esperados} recebidos.",
       "motivos": {
         "titulo": "Os motivos",
         "texto": "Por que as linhas não entram, quais já existem e o que entra com ajuste.",
@@ -23927,6 +23926,46 @@
       "salvar": "Salvar {n} escolha | Salvar {n} escolhas",
       "salvas": "Escolhas salvas.",
       "invalida": "\"{nome}\": {motivo}"
+    },
+    "anexos": {
+      "titulo": "Os anexos",
+      "texto": "O manifesto diz de qual animal é cada arquivo. Mande o zip exportado: o portal divide o que passa de 50 MB, e o servidor só abre os arquivos que o manifesto cita.",
+      "chegaram": "Anexos recebidos: {recebidos} de {esperados}",
+      "todos": "Todos chegaram",
+      "enviando": "Enviando {arquivo}",
+      "enviandoParte": "Enviando a parte {parte} de {partes} ({arquivo})",
+      "esperando": "O servidor está abrindo outros pacotes agora. O mesmo pacote sai de novo em {s} s.",
+      "desteEnvio": "Neste envio: {contagem}.",
+      "contagem": {
+        "recebidos": "{n} recebido | {n} recebidos",
+        "jaRecebidos": "{n} já tinha chegado | {n} já tinham chegado",
+        "recusados": "{n} recusado | {n} recusados",
+        "semLinha": "{n} fora do manifesto | {n} fora do manifesto",
+        "restantes": "{n} não coube na importação | {n} não couberam na importação"
+      },
+      "situacao": {
+        "RECEBIDO": "Recebido",
+        "JA_RECEBIDO": "Já tinha chegado",
+        "SEM_LINHA": "Fora do manifesto",
+        "PACOTE_CHEIO": "Não coube",
+        "ANEXO_TIPO_PROIBIDO": "Tipo não aceito",
+        "ANEXO_GRANDE_DEMAIS": "Grande demais",
+        "ANEXO_ZIP_SUSPEITO": "Compactação suspeita",
+        "ANEXO_CORROMPIDO": "Corrompido",
+        "GRANDE_PARA_O_PACOTE": "Passa de 50 MB"
+      },
+      "todosOsArquivos": "Ver os {n} arquivos",
+      "menos": "Mostrar menos",
+      "escolher": "Escolher o zip",
+      "outroZip": "Mandar outro zip",
+      "dica": "Um ou mais arquivos .zip. O arquivo que já chegou não entra de novo.",
+      "erro": "Não foi possível enviar o zip. Tente de novo.",
+      "zip": {
+        "naoEZip": "“{arquivo}” não é um zip. Escolha o zip exportado pelo sistema anterior.",
+        "zip64": "“{arquivo}” passa de 4 GB ou de 65 mil arquivos e não dá para dividir aqui. Divida em zips menores no computador e mande cada um.",
+        "multidisco": "“{arquivo}” é parte de um zip dividido em vários arquivos. Junte as partes num zip só e mande de novo.",
+        "corrompido": "“{arquivo}” não abre: o zip parece corrompido. Exporte de novo e mande outra vez."
+      }
     }
   }
 }

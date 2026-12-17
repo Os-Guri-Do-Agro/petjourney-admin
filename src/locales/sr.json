@@ -23867,7 +23867,6 @@
       "erro": "Pregled nije moguće pročitati.",
       "linhas": "Redovi",
       "emBranco": "{n} prazan red ostaje izvan. | {n} prazna reda ostaju izvan. | {n} praznih redova ostaje izvan.",
-      "anexos": "Prilozi: primljeno {recebidos} od {esperados}.",
       "motivos": {
         "titulo": "Razlozi",
         "texto": "Zašto redovi ne ulaze, koji već postoje i šta ulazi uz ispravku.",
@@ -23927,6 +23926,46 @@
       "salvar": "Sačuvaj {n} izbor | Sačuvaj {n} izbora | Sačuvaj {n} izbora",
       "salvas": "Izbori su sačuvani.",
       "invalida": "\"{nome}\": {motivo}"
+    },
+    "anexos": {
+      "titulo": "Prilozi",
+      "texto": "Manifest kaže kojoj životinji pripada svaka datoteka. Pošaljite izvezeni zip: portal deli sve preko 50 MB, a server otvara samo datoteke koje manifest navodi.",
+      "chegaram": "Primljeni prilozi: {recebidos} od {esperados}",
+      "todos": "Svi su stigli",
+      "enviando": "Šalje se {arquivo}",
+      "enviandoParte": "Šalje se deo {parte} od {partes} ({arquivo})",
+      "esperando": "Server trenutno otvara druge pakete. Isti paket ide ponovo za {s} s.",
+      "desteEnvio": "U ovom slanju: {contagem}.",
+      "contagem": {
+        "recebidos": "primljeno: {n} | primljeno: {n} | primljeno: {n}",
+        "jaRecebidos": "već stiglo: {n} | već stiglo: {n} | već stiglo: {n}",
+        "recusados": "odbijeno: {n} | odbijeno: {n} | odbijeno: {n}",
+        "semLinha": "van manifesta: {n} | van manifesta: {n} | van manifesta: {n}",
+        "restantes": "nije stalo u uvoz: {n} | nije stalo u uvoz: {n} | nije stalo u uvoz: {n}"
+      },
+      "situacao": {
+        "RECEBIDO": "Primljeno",
+        "JA_RECEBIDO": "Već stiglo",
+        "SEM_LINHA": "Van manifesta",
+        "PACOTE_CHEIO": "Nije stalo",
+        "ANEXO_TIPO_PROIBIDO": "Tip nije prihvaćen",
+        "ANEXO_GRANDE_DEMAIS": "Prevelik",
+        "ANEXO_ZIP_SUSPEITO": "Sumnjiva kompresija",
+        "ANEXO_CORROMPIDO": "Oštećeno",
+        "GRANDE_PARA_O_PACOTE": "Preko 50 MB"
+      },
+      "todosOsArquivos": "Prikaži sve datoteke ({n})",
+      "menos": "Prikaži manje",
+      "escolher": "Izaberite zip",
+      "outroZip": "Pošaljite drugi zip",
+      "dica": "Jedna ili više .zip datoteka. Datoteka koja je već stigla ne ulazi ponovo.",
+      "erro": "Slanje zip datoteke nije uspelo. Pokušajte ponovo.",
+      "zip": {
+        "naoEZip": "„{arquivo}“ nije zip. Izaberite zip koji je izvezao prethodni sistem.",
+        "zip64": "„{arquivo}“ ima više od 4 GB ili 65 hiljada datoteka i ne može se podeliti ovde. Podelite ga na manje zip datoteke na računaru i pošaljite svaku.",
+        "multidisco": "„{arquivo}“ je deo zip datoteke podeljene na više delova. Spojite delove u jedan zip i pošaljite ponovo.",
+        "corrompido": "„{arquivo}“ se ne otvara: zip izgleda oštećeno. Izvezite ga ponovo i pošaljite još jednom."
+      }
     }
   }
 }

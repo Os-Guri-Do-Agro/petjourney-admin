@@ -18,6 +18,7 @@ import type {
   LinhaDeHistoricoRecebidaDto,
   LinhasDeHistoricoRecebidasDto,
   MapaRespondidoDto,
+  PacoteRecebidoDto,
   PaginaImportacoesDeHistoricoDto,
   PaginaVacinasDaPlanilhaDto,
   RespostaDoMapaDto,
@@ -49,6 +50,9 @@ export type VacinaDaPlanilha = PaginaVacinasDaPlanilhaDto['itens'][number]
 export type SituacaoDaVacinaDaPlanilha = VacinaDaPlanilha['situacao']
 export type RespostaDeVacina = RespostaDoMapaDto
 export type VacinasRespondidas = MapaRespondidoDto
+export type PacoteRecebido = PacoteRecebidoDto
+export type ArquivoDoPacote = PacoteRecebidoDto['arquivos'][number]
+export type SituacaoDoArquivo = ArquivoDoPacote['situacao']
 
 /** O de-para: até 50 nomes por página (as pendentes primeiro) e 200 respostas por chamada. */
 export const VACINAS_POR_PAGINA = 50
@@ -233,6 +237,30 @@ export function responderVacinasDoHistorico(
   params?: ParceiroQuery,
 ) {
   return acaoDaImportacao<VacinasRespondidas>(id, 'vacinas', params, { respostas })
+}
+
+/**
+ * Um pacote do zip dos anexos (até 50 MB, 1.000 arquivos), com a importação em COM_DUVIDAS ou PRONTA:
+ * o servidor abre só o que o manifesto cita e ainda não chegou. `restantes` acima de zero pede o
+ * mesmo pacote de novo; 503 `HISTORICO_PACOTES_OCUPADO` (`tenteDeNovoEmSegundos`) e
+ * `HISTORICO_ARMAZEM_INDISPONIVEL` também. 400 `HISTORICO_PACOTE_INVALIDO` (`motivo`), 409
+ * `HISTORICO_ANEXOS_NO_LIMITE` (`reason`, `limite`).
+ */
+export function enviarPacoteDoHistorico(
+  id: string,
+  pacote: Blob,
+  nome: string,
+  params?: ParceiroQuery,
+) {
+  const form = new FormData()
+  form.append('file', pacote, nome)
+
+  return dados(
+    apiFetch<ApiEnvelope<PacoteRecebido>>(
+      comQuery(daImportacao(id, '/pacotes'), { parceiroId: params?.parceiroId }),
+      { method: 'POST', body: form },
+    ),
+  )
 }
 
 /**

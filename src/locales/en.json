@@ -23867,7 +23867,6 @@
       "erro": "The preview could not be read.",
       "linhas": "Rows",
       "emBranco": "{n} blank row is left out. | {n} blank rows are left out.",
-      "anexos": "Attachments: {recebidos} of {esperados} received.",
       "motivos": {
         "titulo": "The reasons",
         "texto": "Why rows do not come in, which already exist and what comes in with an adjustment.",
@@ -23927,6 +23926,46 @@
       "salvar": "Save {n} choice | Save {n} choices",
       "salvas": "Choices saved.",
       "invalida": "\"{nome}\": {motivo}"
+    },
+    "anexos": {
+      "titulo": "Attachments",
+      "texto": "The manifest says which animal each file belongs to. Send the exported zip: the portal splits anything over 50 MB, and the server only opens the files the manifest lists.",
+      "chegaram": "Attachments received: {recebidos} of {esperados}",
+      "todos": "All received",
+      "enviando": "Sending {arquivo}",
+      "enviandoParte": "Sending part {parte} of {partes} ({arquivo})",
+      "esperando": "The server is opening other packages right now. The same package goes again in {s} s.",
+      "desteEnvio": "In this upload: {contagem}.",
+      "contagem": {
+        "recebidos": "{n} received | {n} received",
+        "jaRecebidos": "{n} already received | {n} already received",
+        "recusados": "{n} refused | {n} refused",
+        "semLinha": "{n} not in the manifest | {n} not in the manifest",
+        "restantes": "{n} did not fit in the import | {n} did not fit in the import"
+      },
+      "situacao": {
+        "RECEBIDO": "Received",
+        "JA_RECEBIDO": "Already received",
+        "SEM_LINHA": "Not in the manifest",
+        "PACOTE_CHEIO": "Did not fit",
+        "ANEXO_TIPO_PROIBIDO": "Type not accepted",
+        "ANEXO_GRANDE_DEMAIS": "Too large",
+        "ANEXO_ZIP_SUSPEITO": "Suspicious compression",
+        "ANEXO_CORROMPIDO": "Corrupted",
+        "GRANDE_PARA_O_PACOTE": "Over 50 MB"
+      },
+      "todosOsArquivos": "See all {n} files",
+      "menos": "Show less",
+      "escolher": "Choose the zip",
+      "outroZip": "Send another zip",
+      "dica": "One or more .zip files. A file that already arrived is not added again.",
+      "erro": "Could not send the zip. Try again.",
+      "zip": {
+        "naoEZip": "“{arquivo}” is not a zip. Choose the zip exported by the previous system.",
+        "zip64": "“{arquivo}” is over 4 GB or 65 thousand files and cannot be split here. Split it into smaller zips on your computer and send each one.",
+        "multidisco": "“{arquivo}” is part of a zip split into several files. Join the parts into a single zip and send it again.",
+        "corrompido": "“{arquivo}” does not open: the zip looks corrupted. Export it again and send it once more."
+      }
     }
   }
 }

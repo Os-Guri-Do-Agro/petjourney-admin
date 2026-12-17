@@ -3,7 +3,7 @@
  * Passo 4 da importação do histórico: a prévia do servidor e o confirmar (guia, "Prévia").
  *
  * Por tipo, quantas linhas entram, já existem, não entram e ficaram em dúvida; os motivos de cada
- * grupo; os anexos esperados e recebidos. O confirmar só aparece para quem tem a permissão clínica
+ * grupo; o zip dos anexos, quando há manifesto (`HistoricoAnexos`). O confirmar só aparece para quem tem a permissão clínica
  * de todos os tipos que entram (vacina: `vacina.aplicar`; consulta e anexo: `prontuario.escrever`;
  * peso e alergia: `paciente.escrever`): o GESTOR prepara, o dono ou o veterinário confirma.
  */
@@ -17,6 +17,7 @@ import { useI18n } from 'vue-i18n'
 import '@/components/parceiro/estabelecimento/gaveta.css'
 
 import { lerErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
+import HistoricoAnexos from '@/components/importacao-historico/HistoricoAnexos.vue'
 import { useRotulosDoCadastro } from '@/components/cadastro/useRotulosDoCadastro'
 import { TIPOS_DE_PLANILHA } from '@/components/importacao-historico/planilhas-do-historico'
 import {
@@ -152,11 +153,13 @@ const temVacinas = computed(() => porTipo.value.some((item) => item.tipo === 'VA
 /* ---------------------------------------------------------------------------- confirmar */
 
 const perguntando = ref(false)
-const ocupado = ref(false)
+const acao = ref(false)
+/* Com pacote saindo, nem confirmar nem descartar: o anexo ainda pode chegar. */
+const ocupado = computed(() => acao.value || Boolean(store.anexos && !store.anexos.parado))
 const erro = ref('')
 
 async function confirmar() {
-  ocupado.value = true
+  acao.value = true
   erro.value = ''
   try {
     await store.confirmar()
@@ -180,12 +183,12 @@ async function confirmar() {
       erro.value = lerErroDoCadastro(err, t('cadastro.erros.salvar')).mensagem
     }
   } finally {
-    ocupado.value = false
+    acao.value = false
   }
 }
 
 async function descartar() {
-  ocupado.value = true
+  acao.value = true
   erro.value = ''
   try {
     await store.descartar()
@@ -193,7 +196,7 @@ async function descartar() {
   } catch (err) {
     erro.value = lerErroDoCadastro(err, t('cadastro.erros.salvar')).mensagem
   } finally {
-    ocupado.value = false
+    acao.value = false
   }
 }
 </script>
@@ -276,17 +279,8 @@ async function descartar() {
           </tbody>
         </table>
 
-        <ul v-if="resumo.emBranco || resumo.anexosEsperados" class="hv__notas">
-          <li v-if="resumo.anexosEsperados">
-            <i class="ph ph-paperclip" aria-hidden="true" />
-            {{
-              t('importacaoHistorico.previa.anexos', {
-                recebidos: rotulos.numero(resumo.anexosRecebidos),
-                esperados: rotulos.numero(resumo.anexosEsperados),
-              })
-            }}
-          </li>
-          <li v-if="resumo.emBranco">
+        <ul v-if="resumo.emBranco" class="hv__notas">
+          <li>
             <i class="ph ph-minus-circle" aria-hidden="true" />
             {{
               t(
@@ -299,6 +293,9 @@ async function descartar() {
         </ul>
       </template>
     </section>
+
+    <!-- Os anexos -->
+    <HistoricoAnexos v-if="resumo?.anexosEsperados" />
 
     <!-- Os motivos -->
     <section v-if="grupos.length" class="ui-folha ui-cartao" aria-labelledby="hv-motivos">

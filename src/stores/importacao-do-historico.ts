@@ -8,8 +8,8 @@
  * 2. **Colunas.** Cada coluna ligada ao campo certo (o palpite vem pelo título); depois as linhas
  *    vão em lotes de até 500 linhas e 1 MB, e cada uma volta com o destino e os motivos.
  * 3. **Vacinas.** Os nomes que o catálogo não reconheceu: a vacina certa ou "deixar de fora".
- * 4. **Prévia.** O resumo do servidor (por tipo e por motivo) e o confirmar, que pede a permissão
- *    clínica de cada tipo que entra.
+ * 4. **Prévia.** O resumo do servidor (por tipo e por motivo), o zip dos anexos (em pacotes de até
+ *    50 MB, um por vez) e o confirmar, que pede a permissão clínica de cada tipo que entra.
  *
  * As planilhas ficam na memória enquanto se navega pelo portal. A importação mora no servidor: ao
  * abrir a tela, a aberta mais recente volta pelo histórico, de qualquer aparelho.
@@ -35,10 +35,15 @@ import {
   type PlanilhasDoHistorico,
 } from '@/components/importacao-historico/planilhas-do-historico'
 import {
+  pacotesDoZip,
+  type PacoteDoZip,
+} from '@/components/importacao-historico/pacotes-do-historico'
+import {
   FalhaNaLeitura,
   lerArquivo,
   type ErroDeLeitura,
 } from '@/features/clinico/data/leitura-de-planilha'
+import { ApiError } from '@/service/api'
 import { novaChaveDeIdempotencia } from '@/service/idempotencia'
 import {
   LINHAS_POR_IMPORTACAO,
@@ -48,14 +53,17 @@ import {
   confirmarImportacaoDeHistorico,
   descartarImportacaoDeHistorico,
   enviarLinhasDoHistorico,
+  enviarPacoteDoHistorico,
   lerResumoDoHistorico,
   listarImportacoesDeHistorico,
   responderVacinasDoHistorico,
   obterImportacaoDeHistorico,
+  type ArquivoDoPacote,
   type CampoDoHistorico,
   type ImportacaoDeHistorico,
   type LinhaDeHistoricoRecebida,
   type OrdemDasDatas,
+  type PacoteRecebido,
   type RespostaDeVacina,
   type ResumoDoHistorico,
   type StatusDoHistorico,
@@ -83,6 +91,64 @@ export type EnvioDoHistorico = {
   /** O próximo lote a sair: ao tentar de novo, segue dele, com a mesma chave. */
   lote: number
   parado: boolean
+}
+
+/** O envio do zip dos anexos, pacote a pacote: nunca dois ao mesmo tempo. */
+export type EnvioDosAnexos = {
+  /** O pacote que está saindo (de 1 a `partes`) e o nome dele. */
+  parte: number
+  partes: number
+  arquivo: string
+  /** O servidor está abrindo pacotes de outra pessoa: a tela espera até esta hora e manda de novo. */
+  esperandoAte: number | null
+  parado: boolean
+}
+
+/** O que voltou dos pacotes deste envio, somado; cada arquivo com a situação final. */
+export type AnexosEnviados = {
+  recebidos: number
+  jaRecebidos: number
+  semLinha: number
+  recusados: number
+  /** Ficaram de fora mesmo reenviando o pacote: a importação chegou ao limite dos anexos. */
+  restantes: number
+  arquivos: ArquivoDoPacote[]
+  /** Arquivos que sozinhos passam de um pacote: não saíram do navegador. */
+  grandesDemais: string[]
+  /** A contagem do servidor, da importação inteira. */
+  anexosRecebidos: number
+  anexosEsperados: number
+}
+
+/** O pacote que volta com `restantes` sai de novo enquanto algum arquivo chegar, até este teto. */
+const REENVIOS_DO_PACOTE = 20
+
+/** Sem `tenteDeNovoEmSegundos`, o tempo que o guia sugere para o servidor ocupado. */
+const ESPERA_DO_SERVIDOR_OCUPADO_S = 30
+
+/** O servidor está abrindo pacotes de outra pessoa: nada mudou, e o mesmo pacote sai depois da espera. */
+function esperaDoServidorOcupado(erro: unknown) {
+  if (!(erro instanceof ApiError) || erro.codigo !== 'HISTORICO_PACOTES_OCUPADO') return null
+  const segundos = Number(erro.detalhes.tenteDeNovoEmSegundos)
+  const valendo =
+    Number.isFinite(segundos) && segundos > 0 ? segundos : ESPERA_DO_SERVIDOR_OCUPADO_S
+  return Math.min(valendo, 120) * 1000
+}
+
+function esperar(ms: number) {
+  return new Promise<void>((pronto) => setTimeout(pronto, ms))
+}
+
+/** O que chegou numa tentativa volta "já recebido" na seguinte: para a tela, continua recebido. */
+function juntarArquivos(lista: readonly ArquivoDoPacote[], novos: readonly ArquivoDoPacote[]) {
+  const porNome = new Map(lista.map((item) => [item.arquivo, item]))
+  for (const novo of novos) {
+    if (porNome.get(novo.arquivo)?.situacao === 'RECEBIDO' && novo.situacao === 'JA_RECEBIDO') {
+      continue
+    }
+    porNome.set(novo.arquivo, novo)
+  }
+  return [...porNome.values()]
 }
 
 export const useImportacaoDoHistoricoStore = defineStore('importacao-do-historico', () => {
@@ -120,8 +186,15 @@ export const useImportacaoDoHistoricoStore = defineStore('importacao-do-historic
   /** A prévia do servidor, relida ao abrir o passo e depois de cada escolha de vacina. */
   const resumo = ref<ResumoDoHistorico | null>(null)
 
+  /** O zip dos anexos saindo, e o que voltou dele. */
+  const anexos = ref<EnvioDosAnexos | null>(null)
+  const anexosEnviados = ref<AnexosEnviados | null>(null)
+
   let chaveDaCriacao: string | null = null
   let chavesDosLotes = new Map<number, string>()
+  let filaDeAnexos: PacoteDoZip[] = []
+  /* Outra importação (ou descartar) no meio do envio: o laço antigo para no próximo passo. */
+  let vezDosAnexos = 0
   /* Uma leitura que volta depois de uma ação (descartar) não pode desfazer o que ela mostrou. */
   const leitura = criarUltimaLeitura()
 
@@ -180,6 +253,10 @@ export const useImportacaoDoHistoricoStore = defineStore('importacao-do-historic
     resumo.value = null
     chaveDaCriacao = null
     chavesDosLotes = new Map()
+    vezDosAnexos += 1
+    anexos.value = null
+    anexosEnviados.value = null
+    filaDeAnexos = []
   }
 
   function reverOrdemDasDatas() {
@@ -475,6 +552,147 @@ export const useImportacaoDoHistoricoStore = defineStore('importacao-do-historic
     vista.value = tiposEscolhidos.value.length ? 'colunas' : 'arquivos'
   }
 
+  /* ---------------------------------------------------------------------------- os anexos */
+
+  /** O zip pode sair: as linhas estão todas lá, nada foi gravado e nenhum outro envio está correndo. */
+  const podeMandarAnexos = computed(
+    () =>
+      Boolean(importacao.value && ANTES_DE_CONFIRMAR.includes(importacao.value.status)) &&
+      (!anexos.value || anexos.value.parado),
+  )
+
+  /**
+   * Os zips escolhidos, em pacotes que a API aceita (o maior que 50 MB é dividido no navegador).
+   * Arquivo que não abre como zip e passa do pacote volta `ZipQueNaoAbre` antes de sair qualquer coisa.
+   */
+  async function enviarAnexos(arquivos: readonly File[]) {
+    const atual = importacao.value
+    if (!atual || !podeMandarAnexos.value || !arquivos.length) return
+
+    const vez = ++vezDosAnexos
+    const pacotes: PacoteDoZip[] = []
+    const grandesDemais: string[] = []
+    for (const arquivo of arquivos) {
+      const divisao = await pacotesDoZip(arquivo)
+      pacotes.push(...divisao.pacotes)
+      grandesDemais.push(...divisao.grandesDemais)
+    }
+    if (vez !== vezDosAnexos || importacao.value?.id !== atual.id) return
+
+    filaDeAnexos = pacotes
+    anexosEnviados.value = {
+      recebidos: 0,
+      jaRecebidos: 0,
+      semLinha: 0,
+      recusados: 0,
+      restantes: 0,
+      arquivos: [],
+      grandesDemais,
+      anexosRecebidos: resumo.value?.anexosRecebidos ?? atual.anexosRecebidos,
+      anexosEsperados: resumo.value?.anexosEsperados ?? 0,
+    }
+    if (!pacotes.length) return
+
+    anexos.value = {
+      parte: 1,
+      partes: pacotes.length,
+      arquivo: pacotes[0]!.nome,
+      esperandoAte: null,
+      parado: false,
+    }
+    await mandarPacotes()
+  }
+
+  /** Soma o pacote que acabou (a última tentativa vê tudo; o que chegou antes volta "já recebido"). */
+  function somarPacote(resposta: PacoteRecebido, recebidosAntes: number) {
+    const somados = anexosEnviados.value
+    if (!somados) return
+    anexosEnviados.value = {
+      ...somados,
+      recebidos: somados.recebidos + recebidosAntes + resposta.recebidos,
+      jaRecebidos: somados.jaRecebidos + Math.max(0, resposta.jaRecebidos - recebidosAntes),
+      semLinha: somados.semLinha + resposta.semLinha,
+      recusados: somados.recusados + resposta.recusados,
+      restantes: somados.restantes + resposta.restantes,
+    }
+  }
+
+  /**
+   * Um pacote por vez. `restantes` acima de zero manda o mesmo pacote de novo (o que já chegou não
+   * abre outra vez) enquanto algum arquivo chegar; 503 `HISTORICO_PACOTES_OCUPADO` espera o tempo
+   * pedido e manda o mesmo. Outro erro para no pacote, que sai de novo no "Tentar de novo".
+   */
+  async function mandarPacotes() {
+    const atual = importacao.value
+    if (!atual || !anexos.value) return
+
+    const vez = vezDosAnexos
+    const valendo = () => vez === vezDosAnexos && importacao.value?.id === atual.id
+    let indice = anexos.value.parte - 1
+    let recebidosAntes = 0
+    let reenvios = 0
+
+    while (indice < filaDeAnexos.length) {
+      const pacote = filaDeAnexos[indice]!
+      anexos.value = {
+        ...anexos.value!,
+        parte: indice + 1,
+        arquivo: pacote.nome,
+        esperandoAte: null,
+        parado: false,
+      }
+
+      let resposta: PacoteRecebido
+      try {
+        resposta = await enviarPacoteDoHistorico(atual.id, pacote.arquivo, pacote.nome, query())
+      } catch (erro) {
+        if (!valendo()) return
+        const espera = esperaDoServidorOcupado(erro)
+        if (espera !== null) {
+          anexos.value = { ...anexos.value!, esperandoAte: Date.now() + espera }
+          await esperar(espera)
+          if (!valendo()) return
+          continue
+        }
+        anexos.value = { ...anexos.value!, esperandoAte: null, parado: true }
+        throw erro
+      }
+      if (!valendo()) return
+
+      const somados = anexosEnviados.value!
+      anexosEnviados.value = {
+        ...somados,
+        arquivos: juntarArquivos(somados.arquivos, resposta.arquivos),
+        anexosRecebidos: resposta.anexosRecebidos,
+        anexosEsperados: resposta.anexosEsperados,
+      }
+      if (resumo.value)
+        resumo.value = { ...resumo.value, anexosRecebidos: resposta.anexosRecebidos }
+
+      if (resposta.restantes > 0 && resposta.recebidos > 0 && reenvios < REENVIOS_DO_PACOTE) {
+        recebidosAntes += resposta.recebidos
+        reenvios += 1
+        continue
+      }
+
+      somarPacote(resposta, recebidosAntes)
+      recebidosAntes = 0
+      reenvios = 0
+      indice += 1
+    }
+
+    anexos.value = null
+    filaDeAnexos = []
+    /* As linhas do manifesto foram replanejadas: a prévia muda (anexo que chegou passa a entrar). */
+    await lerResumo()
+  }
+
+  /** O pacote que parou sai de novo, e a fila segue dele. */
+  async function tentarAnexosDeNovo() {
+    if (!anexos.value?.parado) return
+    await mandarPacotes()
+  }
+
   /* Outra empresa, outra clínica: nada desta segue. */
   watch(
     () => parceiro.parceiroId,
@@ -510,6 +728,9 @@ export const useImportacaoDoHistoricoStore = defineStore('importacao-do-historic
     recebidas,
     resumos,
     resumo,
+    anexos,
+    anexosEnviados,
+    podeMandarAnexos,
     jaImportadoEm,
     tiposEscolhidos,
     totalDeLinhas,
@@ -532,6 +753,8 @@ export const useImportacaoDoHistoricoStore = defineStore('importacao-do-historic
     lerResumo,
     continuarDoResultado,
     responderVacinas,
+    enviarAnexos,
+    tentarAnexosDeNovo,
     confirmar,
     retomar,
     descartar,
