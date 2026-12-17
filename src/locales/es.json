@@ -23966,6 +23966,44 @@
         "multidisco": "“{arquivo}” es parte de un zip dividido en varios archivos. Junte las partes en un solo zip y envíelo de nuevo.",
         "corrompido": "“{arquivo}” no abre: el zip parece dañado. Expórtelo de nuevo y envíelo otra vez."
       }
+    },
+    "registro": {
+      "titulo": "Historial importado",
+      "descricao": "Consultas, pesos y adjuntos traídos de otro sistema, solo para lectura.",
+      "tipo": {
+        "CONSULTA": "Consulta",
+        "PESO": "Peso",
+        "ANEXO": "Adjunto"
+      },
+      "categoria": {
+        "EXAME": "Examen",
+        "DOCUMENTO": "Documento",
+        "IMAGEM": "Imagen",
+        "OUTRO": "Otro"
+      },
+      "origem": {
+        "SIMPLESVET": "Importado de SimplesVet",
+        "VETUS": "Importado de Vetus",
+        "PLANILHA": "Importado de planilla"
+      },
+      "importado": "Importado",
+      "somenteLeitura": "Solo lectura",
+      "dataOriginal": "Fecha en el sistema anterior",
+      "categoriaRotulo": "Tipo de adjunto",
+      "profissional": "Profesional en el sistema anterior",
+      "importadoEm": "Importado el",
+      "pesoDica": "Peso antiguo: queda en el historial y no cambia el peso actual del animal.",
+      "anotacao": "Anotación, tal como llegó",
+      "semTexto": "Sin anotación.",
+      "arquivo": "Archivo",
+      "kb": "{n} KB",
+      "mb": "{n} MB",
+      "baixar": "Descargar el archivo",
+      "arquivoIndisponivel": "No pudimos abrir este archivo ahora. Inténtelo de nuevo en unos instantes.",
+      "erro": "No fue posible leer el historial importado.",
+      "erroDoRegistro": "No fue posible abrir este registro.",
+      "lendo": "Leyendo el registro",
+      "verMais": "Ver más"
     }
   }
 }

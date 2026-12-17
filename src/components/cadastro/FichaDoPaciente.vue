@@ -48,6 +48,7 @@ import {
 import ResumoDoApp from '@/components/cadastro/ResumoDoApp.vue'
 import ResumoDosDocumentos from '@/components/cadastro/ResumoDosDocumentos.vue'
 import LinhaDoTempoDaFicha from '@/components/atendimento/LinhaDoTempoDaFicha.vue'
+import HistoricoImportadoDaFicha from '@/components/importacao-historico/HistoricoImportadoDaFicha.vue'
 import TratamentosDaFicha from '@/components/tratamentos/TratamentosDaFicha.vue'
 import DocumentosDoPaciente from '@/components/documentos/DocumentosDoPaciente.vue'
 import ExamesDoPaciente from '@/components/exames/ExamesDoPaciente.vue'
@@ -962,6 +963,9 @@ watch(excluindo, (aberta) => {
             :obito="Boolean(paciente.obitoEm)"
             :parte="partes?.linhaDoTempo"
           />
+
+          <!-- O histórico trazido de outro sistema (PJ-6O2UMB): só aparece quando há algum. -->
+          <HistoricoImportadoDaFicha v-if="leOApp" :paciente-id="paciente.id" />
 
           <!-- Os exames com resultado (PJ-SIA2RA): o histórico e a curva de cada parâmetro. -->
           <ExamesDoPaciente v-if="leOApp" :paciente-id="paciente.id" />

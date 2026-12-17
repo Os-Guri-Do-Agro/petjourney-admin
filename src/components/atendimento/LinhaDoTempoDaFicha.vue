@@ -6,7 +6,8 @@
  *
  * Recolhida em dez linhas; o filtro é a contagem de cada tipo (com "1000+" acima do teto). O
  * atendimento abre o prontuário; a falta, o horário na agenda. O avulso (atendimento fora da
- * agenda) nasce aqui, no cabeçalho, para quem escreve no prontuário.
+ * agenda) nasce aqui, no cabeçalho, para quem escreve no prontuário. O registro importado de outro
+ * sistema (IMPORTADO) abre na gaveta do histórico importado, pelo endereço (`?importado=<id>`).
  *
  * Na ficha, a primeira página vem na tela numa resposta (`telas/ficha`, PJ-M22BEZ); as seguintes e
  * os filtros vêm da rota de sempre, com o `proximoCursor` que veio. Sem a parte, falhando ou
@@ -16,7 +17,7 @@ import Button from 'primevue/button'
 import SelectButton from 'primevue/selectbutton'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RouterLink, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import { TOM_DA_SITUACAO } from '@/components/acompanhamento/useRotulosDoAcompanhamento'
 import { lerErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
@@ -42,6 +43,7 @@ const props = defineProps<{
 }>()
 
 const { t, te } = useI18n()
+const route = useRoute()
 const router = useRouter()
 const rotulos = useRotulosDoCadastro()
 const { store, parceiroQuery } = useParceiroPortal()
@@ -143,6 +145,10 @@ function titulo(item: ItemDaLinhaDoTempo) {
   }
   /* O acompanhamento (PJ-WRVOH6) vem com `RELATO_DO_RESPONSAVEL`: nunca medição da clínica. */
   if (item.tipo === 'ACOMPANHAMENTO') return t('acompanhamento.relato.titulo')
+  /* O importado (PJ-6O2UMB) vem com CONSULTA, PESO ou ANEXO no título. */
+  if (item.tipo === 'IMPORTADO' && te(`importacaoHistorico.registro.tipo.${item.titulo}`)) {
+    return t(`importacaoHistorico.registro.tipo.${item.titulo}`)
+  }
   if (item.tipo === 'ATENDIMENTO' && te(`agenda.config.tipo.kind.${item.titulo}`)) {
     return t(`agenda.config.tipo.kind.${item.titulo}`)
   }
@@ -171,6 +177,8 @@ function destino(item: ItemDaLinhaDoTempo) {
   if (item.tipo === 'ACOMPANHAMENTO') {
     return { path: '/clinica/acompanhamentos', query: { pacienteId: props.pacienteId } }
   }
+  /* O registro importado abre na gaveta da ficha (`HistoricoImportadoDaFicha`). */
+  if (item.tipo === 'IMPORTADO') return { query: { ...route.query, importado: item.id } }
   return null
 }
 
@@ -266,6 +274,9 @@ async function abrir() {
               }}</span>
               <span v-else-if="anulado(item)" class="ui-selo">{{
                 t('atendimento.situacao.ANULADO')
+              }}</span>
+              <span v-else-if="item.tipo === 'IMPORTADO'" class="ui-selo">{{
+                t('importacaoHistorico.registro.importado')
               }}</span>
               <span
                 v-else-if="situacaoDoRelato(item)"

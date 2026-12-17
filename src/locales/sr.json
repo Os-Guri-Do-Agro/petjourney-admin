@@ -23966,6 +23966,44 @@
         "multidisco": "„{arquivo}“ je deo zip datoteke podeljene na više delova. Spojite delove u jedan zip i pošaljite ponovo.",
         "corrompido": "„{arquivo}“ se ne otvara: zip izgleda oštećeno. Izvezite ga ponovo i pošaljite još jednom."
       }
+    },
+    "registro": {
+      "titulo": "Uvezena istorija",
+      "descricao": "Pregledi, težine i prilozi preneti iz drugog sistema, samo za čitanje.",
+      "tipo": {
+        "CONSULTA": "Pregled",
+        "PESO": "Težina",
+        "ANEXO": "Prilog"
+      },
+      "categoria": {
+        "EXAME": "Analiza",
+        "DOCUMENTO": "Dokument",
+        "IMAGEM": "Slika",
+        "OUTRO": "Drugo"
+      },
+      "origem": {
+        "SIMPLESVET": "Uvezeno iz SimplesVet",
+        "VETUS": "Uvezeno iz Vetus",
+        "PLANILHA": "Uvezeno iz tabele"
+      },
+      "importado": "Uvezeno",
+      "somenteLeitura": "Samo za čitanje",
+      "dataOriginal": "Datum u prethodnom sistemu",
+      "categoriaRotulo": "Vrsta priloga",
+      "profissional": "Stručnjak u prethodnom sistemu",
+      "importadoEm": "Uvezeno",
+      "pesoDica": "Stara težina: ostaje u istoriji i ne menja trenutnu težinu životinje.",
+      "anotacao": "Beleška, kako je stigla",
+      "semTexto": "Nema beleške.",
+      "arquivo": "Datoteka",
+      "kb": "{n} KB",
+      "mb": "{n} MB",
+      "baixar": "Preuzmite datoteku",
+      "arquivoIndisponivel": "Trenutno ne možemo da otvorimo ovu datoteku. Pokušajte ponovo za nekoliko trenutaka.",
+      "erro": "Uvezenu istoriju nije moguće pročitati.",
+      "erroDoRegistro": "Ovaj zapis nije moguće otvoriti.",
+      "lendo": "Čita se zapis",
+      "verMais": "Prikaži još"
     }
   }
 }
