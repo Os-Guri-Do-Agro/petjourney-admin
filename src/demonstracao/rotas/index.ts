@@ -8,6 +8,7 @@ import { registrarCadastro } from './cadastro'
 import { registrarCirurgia } from './cirurgia'
 import { registrarInternacao } from './internacao'
 import { registrarLgpd } from './lgpd'
+import { registrarModelosDeProntuario } from './modelos-de-prontuario'
 import { registrarNucleo } from './nucleo'
 import { registrarOrcamentos } from './orcamentos'
 import { registrarPaineis } from './paineis'
@@ -34,6 +35,7 @@ export function registrarRotas() {
   registrarPlanos()
   registrarOrcamentos()
   registrarProtocolos()
+  registrarModelosDeProntuario()
   registrarTelas()
   registrarTriagemDaDemo()
   registrarAjuda()

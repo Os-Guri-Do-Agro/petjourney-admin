@@ -136,6 +136,7 @@ import {
 } from '../roteador'
 import { agoraIso, diaDaSemana, hoje, somarDias, somarMinutos } from '../relogio'
 import { registrarExames } from './exames'
+import { faltasDosModelos, gravarModelosNaGravacao } from './modelos-de-prontuario'
 
 const CLINICA = '/parceiro/portal/clinica'
 const ATENDIMENTO = `${CLINICA}/atendimentos/:id`
@@ -232,7 +233,17 @@ function registrarAtendimentos() {
       if (!corpo.secao || corpo.secao === 'PRESCRICAO') {
         return erro(400, 'SECAO_INVALIDA', 'Seção inválida.')
       }
-      const mudou = gravarSecao(r, corpo.secao, corpo.dados ?? {})
+      /* As respostas dos modelos e a evolução (PJ-22G29Q, PJ-XE1763): tudo ou nada, antes da parte. */
+      const dados = corpo.dados ?? {}
+      const dosModelos = gravarModelosNaGravacao(r, corpo.secao, dados)
+      if ('status' in dosModelos) return dosModelos
+      const { modelos: _modelos, ...nucleo } = dados
+      const mudouANucleo = corpo.secao === 'EVOLUCAO' ? false : gravarSecao(r, corpo.secao, nucleo)
+      if (dosModelos.mudou && !mudouANucleo) {
+        r.versao += 1
+        marcarEdicao(r, corpo.secao)
+      }
+      const mudou = mudouANucleo || dosModelos.mudou
       const lock = estadoDaEdicao(r, dispositivoId).lock
       return ok<Gravacao>({
         id: r.id,
@@ -287,7 +298,11 @@ function registrarAtendimentos() {
       /* A ficha cirúrgica (PJ-8CW620): as versões que a tela mostrou e o que ela ainda cobra. */
       const conflito = conflitoDoFinalizar(r.id, corpo)
       if (conflito) return erro(conflito.status, conflito.codigo, conflito.message, conflito.extra)
-      const faltam = [...faltamParaFinalizar(r), ...faltasDaCirurgia(r.id)]
+      const faltam = [
+        ...faltamParaFinalizar(r),
+        ...faltasDaCirurgia(r.id),
+        ...faltasDosModelos(r.id),
+      ]
       if (faltam.length) {
         return erro(422, 'ATENDIMENTO_INCOMPLETO', 'Falta preencher parte do atendimento.', {
           faltam,
