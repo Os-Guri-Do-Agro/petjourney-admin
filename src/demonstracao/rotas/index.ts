@@ -5,6 +5,7 @@ import { registrarAcompanhamento } from './acompanhamento'
 import { registrarAgenda } from './agenda'
 import { registrarAjuda } from './ajuda'
 import { registrarCadastro } from './cadastro'
+import { registrarCirurgia } from './cirurgia'
 import { registrarInternacao } from './internacao'
 import { registrarLgpd } from './lgpd'
 import { registrarNucleo } from './nucleo'
@@ -37,4 +38,5 @@ export function registrarRotas() {
   registrarTriagemDaDemo()
   registrarAjuda()
   registrarSuporte()
+  registrarCirurgia()
 }

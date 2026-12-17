@@ -69,10 +69,11 @@ const HOJE: Array<[string, string, string, string]> = [
   ['08:30', 'demo-prof-marina', 'demo-pac-025', 'demo-tipo-retorno'],
   ['08:30', 'demo-prof-camila', 'demo-pac-021', 'demo-tipo-consulta'],
   ['09:00', 'demo-prof-marina', 'demo-pac-016', 'demo-tipo-vacina'],
-  ['09:00', 'demo-prof-bruno', 'demo-pac-028', 'demo-tipo-consulta'],
+  /* A castração do Duque: às 10:40, em recuperação (ver EM_RECUPERACAO_HOJE). */
+  ['08:30', 'demo-prof-bruno', 'demo-pac-002-2', 'demo-tipo-cirurgia'],
   ['09:00', 'demo-prof-camila', 'demo-pac-029', 'demo-tipo-consulta'],
   ['09:30', 'demo-prof-marina', 'demo-pac-034', 'demo-tipo-consulta'],
-  ['09:30', 'demo-prof-bruno', 'demo-pac-013', 'demo-tipo-consulta'],
+  ['10:00', 'demo-prof-bruno', 'demo-pac-013', 'demo-tipo-consulta'],
   ['09:45', 'demo-prof-camila', 'demo-pac-033', 'demo-tipo-vacina'],
   ['10:00', 'demo-prof-rafael', 'demo-pac-032', 'demo-tipo-retorno'],
   ['10:00', 'demo-prof-camila', 'demo-pac-015', 'demo-tipo-consulta'],
@@ -120,7 +121,19 @@ const INTERNADOS_AGORA = new Set([
   'demo-pac-017',
 ])
 
-const PACIENTES_DE_HOJE = new Set(HOJE.map(([, , pacienteId]) => pacienteId))
+/**
+ * A cirurgia da manhã que acabou e segue aberta: o paciente está na recuperação até a alta (a ficha
+ * cirúrgica, `dados/cirurgia.ts`), então o atendimento fica em curso depois do fim do horário.
+ */
+const EM_RECUPERACAO_HOJE = new Set(['demo-pac-002-2'])
+
+/*
+ * O Duque entrou no dia de hoje depois (17/12) no lugar de uma consulta: fica fora das duas regras
+ * que olham os pets de hoje, para o passado e os próximos dias saírem iguais aos de antes.
+ */
+const PACIENTES_DE_HOJE = new Set(
+  HOJE.map(([, , pacienteId]) => pacienteId).filter((id) => !EM_RECUPERACAO_HOJE.has(id)),
+)
 
 /**
  * Dias mínimos entre duas visitas do mesmo pet, sorteados por pet (de 12 dias a 6 semanas);
@@ -257,6 +270,17 @@ function viverAte(a: AgendamentoDaDemo, sorte: ReturnType<typeof criarSorteio>, 
     confirmar()
     a.status = 'AGUARDANDO'
     a.chegadaEm = somarMinutos(a.inicio, -sorte.inteiro(5, 15))
+    return
+  }
+
+  if (deHoje && EM_RECUPERACAO_HOJE.has(a.pacienteId) && inicioMs <= agoraMs) {
+    confirmar()
+    a.status = 'EM_ATENDIMENTO'
+    a.chegadaEm = somarMinutos(a.inicio, -sorte.inteiro(2, 14))
+    a.iniciadoEm = somarMinutos(a.inicio, sorte.inteiro(0, 8))
+    /* O sorteio do fim, que a regra geral usaria: o resto do dia sai igual. */
+    if (fimMs <= agoraMs) sorte.inteiro(-3, 9)
+    a.atendimentoId = `demo-atd-${a.id}`
     return
   }
 
@@ -410,7 +434,7 @@ function gerarHoje(sorte: ReturnType<typeof criarSorteio>) {
     if (tipoDe(tipoId).kind === 'EMERGENCIA') a.encaixe = true
     viverAte(a, sorte, true)
     AGENDAMENTOS.push(a)
-    ULTIMA_VISITA.set(pacienteId, data)
+    if (!EM_RECUPERACAO_HOJE.has(pacienteId)) ULTIMA_VISITA.set(pacienteId, data)
   }
 }
 

@@ -63,6 +63,7 @@ import type {
 import { paciente } from '../base/cadastro'
 import { ErroDaDemo } from '../dados/agenda-grade'
 import { marcarRetorno } from '../dados/agenda-consulta'
+import { conflitoDoFinalizar, faltasDaCirurgia } from '../dados/cirurgia'
 import {
   acrescimos,
   buscarDiagnosticos,
@@ -278,8 +279,15 @@ function registrarAtendimentos() {
       if (r.status === 'FINALIZADO') return ok<Atendimento>(atendimentoDto(r, null))
       const bloqueio = soRascunho(r)
       if (bloqueio) return bloqueio
-      const corpo = corpoDe<{ confirmarOutroResponsavel: boolean }>(pedido)
-      const faltam = faltamParaFinalizar(r)
+      const corpo = corpoDe<{
+        confirmarOutroResponsavel: boolean
+        versaoDaCirurgia: number
+        versaoDoRegistroDaCirurgia: number
+      }>(pedido)
+      /* A ficha cirúrgica (PJ-8CW620): as versões que a tela mostrou e o que ela ainda cobra. */
+      const conflito = conflitoDoFinalizar(r.id, corpo)
+      if (conflito) return erro(conflito.status, conflito.codigo, conflito.message, conflito.extra)
+      const faltam = [...faltamParaFinalizar(r), ...faltasDaCirurgia(r.id)]
       if (faltam.length) {
         return erro(422, 'ATENDIMENTO_INCOMPLETO', 'Falta preencher parte do atendimento.', {
           faltam,
@@ -501,13 +509,7 @@ function registrarAtendimentos() {
     })
   })
 
-  /* PJ-8CW620: a demonstração não tem ficha cirúrgica, então o histórico vem vazio e a caixa das
-     cirurgias não aparece na ficha do paciente. */
-  rota('GET', '/parceiro/portal/pacientes/:id/cirurgias', ({ params }) =>
-    paciente(params.id ?? '')
-      ? ok({ itens: [], proximoCursor: null })
-      : erro(404, 'PACIENTE_NAO_ENCONTRADO', 'Paciente não encontrado.'),
-  )
+  /* O histórico de cirurgias do paciente mora em `rotas/cirurgia.ts`. */
 }
 
 /* ------------------------------------------------------------------ prescrição e receita */

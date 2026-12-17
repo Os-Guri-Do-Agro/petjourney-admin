@@ -399,6 +399,8 @@ export const PERMISSOES: Permissao[] = [
   'triagem.classificar',
   /* E monta o orçamento do tratamento (PJ-4DSDCA). */
   'orcamento.emitir',
+  /* E confere o checklist e lança a monitoração da cirurgia (PJ-NHSIRS). */
+  'cirurgia.monitorar',
 ]
 
 export function modulos(): ModuloDoPortal[] {

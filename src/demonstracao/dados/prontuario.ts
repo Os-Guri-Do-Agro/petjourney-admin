@@ -250,8 +250,8 @@ function especiaisDaBase(): Especiais {
     const deHoje = a.inicio.slice(0, 10) === dia
     if (
       deHoje &&
-      a.inicio.slice(11, 16) === '09:30' &&
-      (a.profissionalId === MARINA || a.profissionalId === 'demo-prof-bruno')
+      ((a.inicio.slice(11, 16) === '09:30' && a.profissionalId === MARINA) ||
+        (a.inicio.slice(11, 16) === '10:00' && a.profissionalId === 'demo-prof-bruno'))
     ) {
       esquecidos.add(a.id)
     }
@@ -396,6 +396,10 @@ export function casoDe(a: AgendamentoDaDemo): Caso {
         return CIRURGIA_DA_FRIDA
       }
       if (grupo !== 'CAO' && grupo !== 'GATO') return CIRURGIA_EXOTICO
+      /* O cão ou o gato inteiro e jovem vem castrar (o Duque, hoje às 08:30). */
+      if (!p.castrado && idade < 4) {
+        return p.sexo === 'FEMEA' ? CIRURGIA_CASTRACAO_FEMEA : CIRURGIA_CASTRACAO_MACHO
+      }
       if (p.castrado && idade < 4 && primeiraCirurgiaDo(p.id) === a.id) {
         return p.sexo === 'FEMEA' ? CIRURGIA_CASTRACAO_FEMEA : CIRURGIA_CASTRACAO_MACHO
       }
@@ -1648,7 +1652,11 @@ function construir(a: AgendamentoDaDemo, id: string): RegistroDoAtendimento {
       r.receitas = [receita]
     }
     documentosDoCaso(r, caso, s, false)
-  } else if (emCurso && caso.exames?.length && fazDiagnostico) {
+  } else if (
+    emCurso &&
+    ((caso.exames?.length && fazDiagnostico) || (kind === 'CIRURGIA' && caso.termo))
+  ) {
+    /* A cirurgia em curso já tem o termo aceito (o checklist da ficha cirúrgica confere). */
     documentosDoCaso(r, caso, s, false)
   }
 
