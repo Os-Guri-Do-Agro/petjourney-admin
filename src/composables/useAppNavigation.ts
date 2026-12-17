@@ -443,6 +443,8 @@ const PATIENT_ROUTES = [
   },
   /* A fila dos pedidos de exame (PJ-P5V8I0): o selo dos coletados sem resultado mora aqui. */
   { key: 'exames.titulo', to: '/clinica/exames', icon: 'ph ph-flask' },
+  /* Os orçamentos do tratamento (PJ-4DSDCA): nascem na ficha; aqui, os da clínica toda. */
+  { key: 'orcamento.menu', to: '/clinica/orcamentos', icon: 'ph ph-receipt' },
   /* Os documentos da clínica toda (N35): o selo dos termos esperando aceite mora aqui. */
   { key: 'documentos.titulo', to: '/clinica/documentos', icon: 'ph ph-files' },
   /* Os pedidos de cópia do prontuário (E4-06c): só existem pela API (`copia.gerir`). */

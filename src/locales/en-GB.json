@@ -22970,5 +22970,185 @@
         "orientacao": "Write the advice."
       }
     }
+  },
+  "orcamento": {
+    "menu": "Estimates",
+    "titulo": "Treatment estimate",
+    "total": "Total",
+    "numero": "No. {numero}",
+    "numeroEVersao": "No. {numero} · version {versao}",
+    "semTitulo": "Estimate No. {numero}",
+    "versao": "Version {versao}",
+    "versaoAtual": "Version {versao} (current)",
+    "erroAoCarregar": "Could not open the estimate.",
+    "status": {
+      "RASCUNHO": "Draft",
+      "ENVIADO": "Waiting for the owner",
+      "APROVADO": "Approved",
+      "APROVADO_PARCIAL": "Partly approved",
+      "RECUSADO": "Declined",
+      "VENCIDO": "Expired",
+      "CANCELADO": "Cancelled"
+    },
+    "fase": {
+      "CONSULTA": "Consultation",
+      "EXAMES": "Tests",
+      "CIRURGIA": "Surgery",
+      "INTERNACAO": "Hospitalisation",
+      "POS": "Aftercare",
+      "OUTRA": "Other"
+    },
+    "kind": {
+      "ATENDIMENTO": "Appointment",
+      "EXAME": "Test",
+      "PROCEDIMENTO": "Procedure",
+      "MEDICAMENTO": "Medication",
+      "DIARIA": "Daily rate",
+      "OUTRO": "Other"
+    },
+    "gaveta": {
+      "novo": "New estimate",
+      "editar": "Edit the estimate",
+      "para": "For {nome}",
+      "itens": "Items ({n})",
+      "buscar": "Search the price list",
+      "tabela": "Clinic price list",
+      "adicionar": "Add {item} to the estimate",
+      "nadaNaBusca": "No price list item with that name.",
+      "tabelaVazia": "The clinic price list is empty.",
+      "avulso": "Item outside the price list",
+      "escolha": "Pick the items from the price list above.",
+      "descricao": "Item description",
+      "descricaoDo": "Description of item {n}",
+      "remover": "Remove {item} from the estimate",
+      "fase": "Stage",
+      "tipo": "Type",
+      "quantidade": "Quantity",
+      "dataSugerida": "Suggested date",
+      "semData": "No date",
+      "preco": "Unit price",
+      "cada": "{valor} each",
+      "obrigatorio": "Required",
+      "limite": "The estimate has reached the limit of {n} items.",
+      "precoCongela": "The price follows the price list until sending and does not change afterwards. Required item: the owner approves it together or declines the whole estimate.",
+      "dados": "The estimate",
+      "titulo": "Title",
+      "opcional": "optional",
+      "tituloExemplo": "Neutering and pre-surgery tests",
+      "validade": "Valid for",
+      "dias": "days",
+      "validadeInvalida": "Validity goes from {min} to {max} days.",
+      "validadeDica": "Counts from sending and lasts until the end of the last day.",
+      "observacao": "Instructions for the owner",
+      "observacaoExemplo": "Fast for 8 hours before surgery.",
+      "observacaoDica": "Goes to the app and to the PDF.",
+      "salvar": "Save",
+      "criar": "Create estimate",
+      "erro": "Could not save the estimate.",
+      "indisponivel": "This item was deactivated in the price list. Replace or remove it."
+    },
+    "cancelar": {
+      "titulo": "Cancel estimate",
+      "texto": "A cancelled estimate cannot be reopened. The owner sees in the app that the clinic cancelled it.",
+      "textoAprovado": "The approved items leave the open bill at the front desk. The owner sees in the app that the clinic cancelled it.",
+      "motivo": "Reason",
+      "motivoInvalido": "Write the reason, from {min} to {max} characters.",
+      "voltar": "Back",
+      "confirmar": "Cancel estimate",
+      "erro": "Could not cancel the estimate."
+    },
+    "detalhe": {
+      "voltarPara": "{nome}'s record",
+      "editar": "Edit",
+      "enviar": "Send to the owner",
+      "revisar": "Revise",
+      "pdf": "Download PDF",
+      "maisAcoes": "More estimate actions",
+      "semItens": "The estimate has no items: edit it to add some before sending.",
+      "semPreco": "An item has no price: set the amount before sending.",
+      "quantidadeVezesPreco": "{quantidade} × {preco}",
+      "sugerido": "suggested for {data}",
+      "itemSemPreco": "No price: set the amount before sending.",
+      "salvo": "Estimate saved.",
+      "enviado": "Estimate sent to the owner.",
+      "enviadoSemApp": "Estimate sent. The owner does not use the app: send the PDF.",
+      "erroAoEnviar": "Could not send the estimate.",
+      "revisado": "Version {versao} in draft, with the items copied.",
+      "erroAoRevisar": "Could not revise the estimate.",
+      "erroNoPdf": "Could not download the PDF.",
+      "cancelado": "Estimate cancelled.",
+      "frase": {
+        "RASCUNHO": "Draft: the price follows the price list until sending.",
+        "ENVIADO": "Sent. The owner can approve it in the app until {data}.",
+        "VENCIDO": "Expired with no answer. To send it again, revise it.",
+        "RECUSADO": "The owner declined. To send another proposal, revise it.",
+        "CANCELADO": "Cancelled by the clinic.",
+        "APROVADO": "The owner answered in the app."
+      },
+      "semApp": {
+        "titulo": "The owner does not use the app",
+        "texto": "The estimate was sent, but nobody received the approval request. Download the PDF and send it another way."
+      },
+      "indisponivel": {
+        "titulo": "Item deactivated in the price list",
+        "texto": "The marked item left the price list before sending. Replace or remove it and send again."
+      },
+      "itens": "Items",
+      "versaoAntiga": "Version {versao}, read only.",
+      "escolherVersao": "Choose the estimate version",
+      "obrigatorio": "Required",
+      "sobre": "The estimate",
+      "paciente": "Patient",
+      "validade": "Validity",
+      "validoAte": "Valid until {data}",
+      "diasDepoisDoEnvio": "{n} day after sending | {n} days after sending",
+      "enviadoEm": "Sent on",
+      "observacao": "Instructions for the owner",
+      "canceladoEm": "Cancelled on",
+      "criadoEm": "Created on",
+      "comoAprova": "The owner approves all, part or declines in the PetJourney app, with the account password."
+    },
+    "doPaciente": {
+      "titulo": "Estimates",
+      "descricao": "The treatment with the price in writing, approved by the owner in the app.",
+      "novo": "New estimate",
+      "erro": "Could not load the estimates.",
+      "vazioTitulo": "No estimates",
+      "vazio": "Build the estimate with the price list items and send it to the owner.",
+      "aprovado": "approved {valor}",
+      "enviadoEm": "sent on {data}",
+      "criadoEm": "created on {data}",
+      "cortado": "These are the 100 most recent.",
+      "verTodos": "See all"
+    },
+    "lista": {
+      "todas": "All statuses",
+      "filtro": "Estimate status",
+      "soDoPaciente": "Only {nome}",
+      "tirarPaciente": "Show the estimates of all patients",
+      "erro": "Could not load the estimates.",
+      "atualizadoEm": "updated on {data}",
+      "vazio": "No estimates yet",
+      "vazioDoFiltro": "No estimates with this status.",
+      "verMais": "See more estimates",
+      "resumo": "What the clinic sent the owner to approve, from the most recent to the oldest.",
+      "guia": {
+        "titulo": "How it works",
+        "texto": "The estimate starts in the patient's record and the owner approves it in the app.",
+        "ficha": {
+          "titulo": "Open the patient's record",
+          "texto": "In the Estimates section, tap New estimate.",
+          "acao": "Go to patients"
+        },
+        "montar": {
+          "titulo": "Build it from the price list",
+          "texto": "Pick the items, the stage of each one and what is required."
+        },
+        "enviar": {
+          "titulo": "Send it to the owner",
+          "texto": "The price is locked when sent and the owner approves it in the app."
+        }
+      }
+    }
   }
 }

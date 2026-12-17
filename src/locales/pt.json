@@ -22970,5 +22970,185 @@
         "orientacao": "Escreva a orientação."
       }
     }
+  },
+  "orcamento": {
+    "menu": "Orçamentos",
+    "titulo": "Orçamento do tratamento",
+    "total": "Total",
+    "numero": "Nº {numero}",
+    "numeroEVersao": "Nº {numero} · versão {versao}",
+    "semTitulo": "Orçamento Nº {numero}",
+    "versao": "Versão {versao}",
+    "versaoAtual": "Versão {versao} (atual)",
+    "erroAoCarregar": "Não foi possível abrir o orçamento.",
+    "status": {
+      "RASCUNHO": "Rascunho",
+      "ENVIADO": "Aguardando o responsável",
+      "APROVADO": "Aprovado",
+      "APROVADO_PARCIAL": "Aprovado em parte",
+      "RECUSADO": "Recusado",
+      "VENCIDO": "Vencido",
+      "CANCELADO": "Cancelado"
+    },
+    "fase": {
+      "CONSULTA": "Consulta",
+      "EXAMES": "Exames",
+      "CIRURGIA": "Cirurgia",
+      "INTERNACAO": "Internação",
+      "POS": "Pós",
+      "OUTRA": "Outra"
+    },
+    "kind": {
+      "ATENDIMENTO": "Atendimento",
+      "EXAME": "Exame",
+      "PROCEDIMENTO": "Procedimento",
+      "MEDICAMENTO": "Medicamento",
+      "DIARIA": "Diária",
+      "OUTRO": "Outro"
+    },
+    "gaveta": {
+      "novo": "Novo orçamento",
+      "editar": "Editar o orçamento",
+      "para": "Para {nome}",
+      "itens": "Itens ({n})",
+      "buscar": "Buscar na tabela de preços",
+      "tabela": "Tabela de preços da clínica",
+      "adicionar": "Incluir {item} no orçamento",
+      "nadaNaBusca": "Nenhum item da tabela com esse nome.",
+      "tabelaVazia": "A tabela de preços da clínica está vazia.",
+      "avulso": "Item fora da tabela",
+      "escolha": "Escolha os itens na tabela de preços acima.",
+      "descricao": "Descrição do item",
+      "descricaoDo": "Descrição do item {n}",
+      "remover": "Tirar {item} do orçamento",
+      "fase": "Fase",
+      "tipo": "Tipo",
+      "quantidade": "Quantidade",
+      "dataSugerida": "Data sugerida",
+      "semData": "Sem data",
+      "preco": "Preço por unidade",
+      "cada": "{valor} cada",
+      "obrigatorio": "Necessário",
+      "limite": "O orçamento chegou ao limite de {n} itens.",
+      "precoCongela": "O preço segue a tabela até o envio e não muda depois. Item necessário: o responsável aprova junto ou recusa o orçamento inteiro.",
+      "dados": "O orçamento",
+      "titulo": "Título",
+      "opcional": "opcional",
+      "tituloExemplo": "Castração e exames pré-operatórios",
+      "validade": "Validade",
+      "dias": "dias",
+      "validadeInvalida": "A validade vai de {min} a {max} dias.",
+      "validadeDica": "Conta a partir do envio e vale até o fim do último dia.",
+      "observacao": "Orientação ao responsável",
+      "observacaoExemplo": "Jejum de 8 horas antes da cirurgia.",
+      "observacaoDica": "Vai para o app e para o PDF.",
+      "salvar": "Salvar",
+      "criar": "Criar orçamento",
+      "erro": "Não foi possível salvar o orçamento.",
+      "indisponivel": "Este item foi desativado na tabela de preços. Troque ou tire o item."
+    },
+    "cancelar": {
+      "titulo": "Cancelar orçamento",
+      "texto": "O orçamento cancelado não volta. O responsável vê no app que a clínica cancelou.",
+      "textoAprovado": "Os itens aprovados saem da conta aberta no caixa. O responsável vê no app que a clínica cancelou.",
+      "motivo": "Motivo",
+      "motivoInvalido": "Escreva o motivo, de {min} a {max} caracteres.",
+      "voltar": "Voltar",
+      "confirmar": "Cancelar orçamento",
+      "erro": "Não foi possível cancelar o orçamento."
+    },
+    "detalhe": {
+      "voltarPara": "Ficha de {nome}",
+      "editar": "Editar",
+      "enviar": "Enviar ao responsável",
+      "revisar": "Revisar",
+      "pdf": "Baixar PDF",
+      "maisAcoes": "Mais ações do orçamento",
+      "semItens": "O orçamento está sem itens: edite para incluir antes de enviar.",
+      "semPreco": "Há item sem preço: defina o valor antes de enviar.",
+      "quantidadeVezesPreco": "{quantidade} × {preco}",
+      "sugerido": "sugerido para {data}",
+      "itemSemPreco": "Sem preço: defina o valor antes de enviar.",
+      "salvo": "Orçamento salvo.",
+      "enviado": "Orçamento enviado ao responsável.",
+      "enviadoSemApp": "Orçamento enviado. O responsável não usa o app: mande o PDF.",
+      "erroAoEnviar": "Não foi possível enviar o orçamento.",
+      "revisado": "Versão {versao} em rascunho, com os itens copiados.",
+      "erroAoRevisar": "Não foi possível revisar o orçamento.",
+      "erroNoPdf": "Não foi possível baixar o PDF.",
+      "cancelado": "Orçamento cancelado.",
+      "frase": {
+        "RASCUNHO": "Rascunho: o preço segue a tabela até o envio.",
+        "ENVIADO": "Enviado. O responsável aprova pelo app até {data}.",
+        "VENCIDO": "Venceu sem resposta. Para mandar de novo, revise.",
+        "RECUSADO": "O responsável recusou. Para mandar outra proposta, revise.",
+        "CANCELADO": "Cancelado pela clínica.",
+        "APROVADO": "O responsável respondeu pelo app."
+      },
+      "semApp": {
+        "titulo": "O responsável não usa o app",
+        "texto": "O orçamento foi enviado, mas ninguém recebeu o pedido de aprovação. Baixe o PDF e mande por outro canal."
+      },
+      "indisponivel": {
+        "titulo": "Item desativado na tabela de preços",
+        "texto": "O item marcado saiu da tabela antes do envio. Troque ou tire o item e envie de novo."
+      },
+      "itens": "Itens",
+      "versaoAntiga": "Versão {versao}, só para leitura.",
+      "escolherVersao": "Escolher a versão do orçamento",
+      "obrigatorio": "Necessário",
+      "sobre": "O orçamento",
+      "paciente": "Paciente",
+      "validade": "Validade",
+      "validoAte": "Vale até {data}",
+      "diasDepoisDoEnvio": "{n} dia depois do envio | {n} dias depois do envio",
+      "enviadoEm": "Enviado em",
+      "observacao": "Orientação ao responsável",
+      "canceladoEm": "Cancelado em",
+      "criadoEm": "Criado em",
+      "comoAprova": "O responsável aprova tudo, parte ou recusa pelo aplicativo PetJourney, com a senha da conta."
+    },
+    "doPaciente": {
+      "titulo": "Orçamentos",
+      "descricao": "O tratamento com o valor por escrito, aprovado pelo responsável no app.",
+      "novo": "Novo orçamento",
+      "erro": "Não foi possível carregar os orçamentos.",
+      "vazioTitulo": "Nenhum orçamento",
+      "vazio": "Monte o orçamento com os itens da tabela de preços e envie ao responsável.",
+      "aprovado": "aprovado {valor}",
+      "enviadoEm": "enviado em {data}",
+      "criadoEm": "criado em {data}",
+      "cortado": "Aqui estão os 100 mais novos.",
+      "verTodos": "Ver todos"
+    },
+    "lista": {
+      "todas": "Todas as situações",
+      "filtro": "Situação do orçamento",
+      "soDoPaciente": "Só de {nome}",
+      "tirarPaciente": "Mostrar os orçamentos de todos os pacientes",
+      "erro": "Não foi possível carregar os orçamentos.",
+      "atualizadoEm": "atualizado em {data}",
+      "vazio": "Nenhum orçamento ainda",
+      "vazioDoFiltro": "Nenhum orçamento nesta situação.",
+      "verMais": "Ver mais orçamentos",
+      "resumo": "O que a clínica mandou ao responsável aprovar, do mais recente para o mais antigo.",
+      "guia": {
+        "titulo": "Como funciona",
+        "texto": "O orçamento nasce na ficha do paciente e o responsável aprova pelo app.",
+        "ficha": {
+          "titulo": "Abra a ficha do paciente",
+          "texto": "Na seção Orçamentos, toque em Novo orçamento.",
+          "acao": "Ir para os pacientes"
+        },
+        "montar": {
+          "titulo": "Monte com a tabela de preços",
+          "texto": "Escolha os itens, a fase de cada um e o que é necessário."
+        },
+        "enviar": {
+          "titulo": "Envie ao responsável",
+          "texto": "O preço congela no envio e o responsável aprova pelo app."
+        }
+      }
+    }
   }
 }

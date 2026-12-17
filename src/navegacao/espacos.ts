@@ -191,6 +191,11 @@ const RECEITA_DA_CLINICA: ReceitaDeDestino[] = [
       { rota: '/clinica/atendimentos', chave: 'espacos.abas.atendimentos' },
       /* A fila dos pedidos de exame (PJ-P5V8I0): o que espera coleta e resultado. */
       { rota: '/clinica/exames', chave: 'espacos.abas.exames' },
+      /*
+       * Os orçamentos do tratamento (PJ-4DSDCA): o que o veterinário mandou ao responsável. `exata`:
+       * `/clinica/orcamentos/<id>` é um orçamento, com o título dele, não a aba.
+       */
+      { rota: '/clinica/orcamentos', chave: 'orcamento.menu', exata: true },
       { rota: '/clinica/documentos', chave: 'espacos.abas.documentos' },
       { rota: '/clinica/copias-do-prontuario', chave: 'espacos.abas.copias' },
       { rota: '/clinica/bulario', chave: 'espacos.abas.bulario' },
@@ -198,8 +203,8 @@ const RECEITA_DA_CLINICA: ReceitaDeDestino[] = [
       { rota: '/clinica/kits', chave: 'kits.menu.daClinica' },
       { rota: '/clinica/meus-kits', chave: 'kits.menu.meus' },
     ],
-    /* O resultado de um exame (PJ-9SZOMI) é parte do prontuário. */
-    prefixos: ['/clinica/atendimento/', '/clinica/resultados/'],
+    /* O resultado de um exame (PJ-9SZOMI) é parte do prontuário; o orçamento (PJ-4DSDCA) também. */
+    prefixos: ['/clinica/atendimento/', '/clinica/resultados/', '/clinica/orcamentos/'],
   },
   {
     /*

@@ -56,6 +56,7 @@ import VacinasDaFicha from '@/components/vacinas/VacinasDaFicha.vue'
 import VinculoCartao from '@/components/cadastro/VinculoCartao.vue'
 import PedidoDoTitularNaFicha from '@/components/lgpd/PedidoDoTitularNaFicha.vue'
 import PlanosDoPaciente from '@/components/plano/PlanosDoPaciente.vue'
+import OrcamentosDoPaciente from '@/components/orcamento/OrcamentosDoPaciente.vue'
 import UiPagina from '@/components/ui/UiPagina.vue'
 import UiVazioIlustrado from '@/components/ui/UiVazioIlustrado.vue'
 import { useFusoDaClinica } from '@/composables/useFusoDaClinica'
@@ -979,6 +980,13 @@ watch(excluindo, (aberta) => {
           <PlanosDoPaciente
             v-if="leOApp"
             :paciente-id="paciente.id"
+            :ativo="paciente.ativo && !paciente.obitoEm"
+          />
+
+          <!-- Os orçamentos do tratamento (PJ-4DSDCA): quem emite e quem opera o caixa. -->
+          <OrcamentosDoPaciente
+            :paciente-id="paciente.id"
+            :paciente-nome="paciente.nome"
             :ativo="paciente.ativo && !paciente.obitoEm"
           />
 

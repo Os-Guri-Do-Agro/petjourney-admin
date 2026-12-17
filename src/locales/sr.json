@@ -22970,5 +22970,185 @@
         "orientacao": "Napišite uputstvo."
       }
     }
+  },
+  "orcamento": {
+    "menu": "Predračuni",
+    "titulo": "Predračun lečenja",
+    "total": "Ukupno",
+    "numero": "Br. {numero}",
+    "numeroEVersao": "Br. {numero} · verzija {versao}",
+    "semTitulo": "Predračun br. {numero}",
+    "versao": "Verzija {versao}",
+    "versaoAtual": "Verzija {versao} (trenutna)",
+    "erroAoCarregar": "Predračun nije moguće otvoriti.",
+    "status": {
+      "RASCUNHO": "Nacrt",
+      "ENVIADO": "Čeka odgovornu osobu",
+      "APROVADO": "Odobren",
+      "APROVADO_PARCIAL": "Delimično odobren",
+      "RECUSADO": "Odbijen",
+      "VENCIDO": "Istekao",
+      "CANCELADO": "Otkazan"
+    },
+    "fase": {
+      "CONSULTA": "Pregled",
+      "EXAMES": "Analize",
+      "CIRURGIA": "Operacija",
+      "INTERNACAO": "Hospitalizacija",
+      "POS": "Posle lečenja",
+      "OUTRA": "Drugo"
+    },
+    "kind": {
+      "ATENDIMENTO": "Pregled",
+      "EXAME": "Analiza",
+      "PROCEDIMENTO": "Procedura",
+      "MEDICAMENTO": "Lek",
+      "DIARIA": "Dnevnica",
+      "OUTRO": "Drugo"
+    },
+    "gaveta": {
+      "novo": "Novi predračun",
+      "editar": "Izmeni predračun",
+      "para": "Za {nome}",
+      "itens": "Stavke ({n})",
+      "buscar": "Pretraži cenovnik",
+      "tabela": "Cenovnik klinike",
+      "adicionar": "Dodaj {item} u predračun",
+      "nadaNaBusca": "Nema stavke iz cenovnika sa tim imenom.",
+      "tabelaVazia": "Cenovnik klinike je prazan.",
+      "avulso": "Stavka van cenovnika",
+      "escolha": "Izaberite stavke iz cenovnika iznad.",
+      "descricao": "Opis stavke",
+      "descricaoDo": "Opis stavke {n}",
+      "remover": "Ukloni {item} iz predračuna",
+      "fase": "Faza",
+      "tipo": "Vrsta",
+      "quantidade": "Količina",
+      "dataSugerida": "Predloženi datum",
+      "semData": "Bez datuma",
+      "preco": "Cena po jedinici",
+      "cada": "{valor} po komadu",
+      "obrigatorio": "Neophodno",
+      "limite": "Predračun je dostigao ograničenje od {n} stavki.",
+      "precoCongela": "Cena prati cenovnik do slanja i posle se ne menja. Neophodna stavka: odgovorna osoba je odobrava zajedno ili odbija ceo predračun.",
+      "dados": "Predračun",
+      "titulo": "Naslov",
+      "opcional": "opciono",
+      "tituloExemplo": "Kastracija i preoperativne analize",
+      "validade": "Važenje",
+      "dias": "dana",
+      "validadeInvalida": "Važenje je od {min} do {max} dana.",
+      "validadeDica": "Računa se od slanja i važi do kraja poslednjeg dana.",
+      "observacao": "Uputstvo za odgovornu osobu",
+      "observacaoExemplo": "Post od 8 sati pre operacije.",
+      "observacaoDica": "Ide u aplikaciju i u PDF.",
+      "salvar": "Sačuvaj",
+      "criar": "Napravi predračun",
+      "erro": "Predračun nije moguće sačuvati.",
+      "indisponivel": "Ova stavka je deaktivirana u cenovniku. Zamenite je ili uklonite."
+    },
+    "cancelar": {
+      "titulo": "Otkaži predračun",
+      "texto": "Otkazani predračun se ne vraća. Odgovorna osoba u aplikaciji vidi da ga je klinika otkazala.",
+      "textoAprovado": "Odobrene stavke izlaze sa otvorenog računa na kasi. Odgovorna osoba u aplikaciji vidi da ga je klinika otkazala.",
+      "motivo": "Razlog",
+      "motivoInvalido": "Napišite razlog, od {min} do {max} znakova.",
+      "voltar": "Nazad",
+      "confirmar": "Otkaži predračun",
+      "erro": "Predračun nije moguće otkazati."
+    },
+    "detalhe": {
+      "voltarPara": "Karton: {nome}",
+      "editar": "Izmeni",
+      "enviar": "Pošalji odgovornoj osobi",
+      "revisar": "Revidiraj",
+      "pdf": "Preuzmi PDF",
+      "maisAcoes": "Još radnji za predračun",
+      "semItens": "Predračun nema stavki: izmenite ga i dodajte ih pre slanja.",
+      "semPreco": "Postoji stavka bez cene: odredite iznos pre slanja.",
+      "quantidadeVezesPreco": "{quantidade} × {preco}",
+      "sugerido": "predloženo za {data}",
+      "itemSemPreco": "Bez cene: odredite iznos pre slanja.",
+      "salvo": "Predračun je sačuvan.",
+      "enviado": "Predračun je poslat odgovornoj osobi.",
+      "enviadoSemApp": "Predračun je poslat. Odgovorna osoba ne koristi aplikaciju: pošaljite PDF.",
+      "erroAoEnviar": "Predračun nije moguće poslati.",
+      "revisado": "Verzija {versao} u nacrtu, sa kopiranim stavkama.",
+      "erroAoRevisar": "Predračun nije moguće revidirati.",
+      "erroNoPdf": "PDF nije moguće preuzeti.",
+      "cancelado": "Predračun je otkazan.",
+      "frase": {
+        "RASCUNHO": "Nacrt: cena prati cenovnik do slanja.",
+        "ENVIADO": "Poslato. Odgovorna osoba odobrava u aplikaciji do {data}.",
+        "VENCIDO": "Istekao bez odgovora. Da biste ga ponovo poslali, revidirajte ga.",
+        "RECUSADO": "Odgovorna osoba je odbila. Da biste poslali drugi predlog, revidirajte ga.",
+        "CANCELADO": "Klinika je otkazala.",
+        "APROVADO": "Odgovorna osoba je odgovorila u aplikaciji."
+      },
+      "semApp": {
+        "titulo": "Odgovorna osoba ne koristi aplikaciju",
+        "texto": "Predračun je poslat, ali niko nije primio zahtev za odobrenje. Preuzmite PDF i pošaljite ga drugim putem."
+      },
+      "indisponivel": {
+        "titulo": "Stavka deaktivirana u cenovniku",
+        "texto": "Označena stavka je izašla iz cenovnika pre slanja. Zamenite je ili uklonite i pošaljite ponovo."
+      },
+      "itens": "Stavke",
+      "versaoAntiga": "Verzija {versao}, samo za čitanje.",
+      "escolherVersao": "Izaberite verziju predračuna",
+      "obrigatorio": "Neophodno",
+      "sobre": "Predračun",
+      "paciente": "Pacijent",
+      "validade": "Važenje",
+      "validoAte": "Važi do {data}",
+      "diasDepoisDoEnvio": "{n} dan posle slanja | {n} dana posle slanja | {n} dana posle slanja",
+      "enviadoEm": "Poslato",
+      "observacao": "Uputstvo za odgovornu osobu",
+      "canceladoEm": "Otkazano",
+      "criadoEm": "Napravljeno",
+      "comoAprova": "Odgovorna osoba odobrava sve, deo ili odbija u aplikaciji PetJourney, lozinkom naloga."
+    },
+    "doPaciente": {
+      "titulo": "Predračuni",
+      "descricao": "Lečenje sa pisanom cenom, koje odgovorna osoba odobrava u aplikaciji.",
+      "novo": "Novi predračun",
+      "erro": "Predračune nije moguće učitati.",
+      "vazioTitulo": "Nema predračuna",
+      "vazio": "Sastavite predračun od stavki iz cenovnika i pošaljite ga odgovornoj osobi.",
+      "aprovado": "odobreno {valor}",
+      "enviadoEm": "poslato {data}",
+      "criadoEm": "napravljeno {data}",
+      "cortado": "Ovde je 100 najnovijih.",
+      "verTodos": "Vidi sve"
+    },
+    "lista": {
+      "todas": "Sva stanja",
+      "filtro": "Stanje predračuna",
+      "soDoPaciente": "Samo {nome}",
+      "tirarPaciente": "Prikaži predračune svih pacijenata",
+      "erro": "Predračune nije moguće učitati.",
+      "atualizadoEm": "ažurirano {data}",
+      "vazio": "Još nema predračuna",
+      "vazioDoFiltro": "Nema predračuna u ovom stanju.",
+      "verMais": "Vidi još predračuna",
+      "resumo": "Ono što je klinika poslala odgovornom na odobrenje, od najnovijeg do najstarijeg.",
+      "guia": {
+        "titulo": "Kako funkcioniše",
+        "texto": "Predračun nastaje u kartonu pacijenta, a odgovorna osoba ga odobrava u aplikaciji.",
+        "ficha": {
+          "titulo": "Otvorite karton pacijenta",
+          "texto": "U odeljku Predračuni dodirnite Novi predračun.",
+          "acao": "Idi na pacijente"
+        },
+        "montar": {
+          "titulo": "Sastavite ga iz cenovnika",
+          "texto": "Izaberite stavke, fazu svake i šta je neophodno."
+        },
+        "enviar": {
+          "titulo": "Pošaljite odgovornoj osobi",
+          "texto": "Cena se zaključava pri slanju, a odgovorna osoba odobrava u aplikaciji."
+        }
+      }
+    }
   }
 }

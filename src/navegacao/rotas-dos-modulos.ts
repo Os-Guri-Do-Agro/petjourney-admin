@@ -120,6 +120,16 @@ export const ROTAS_DOS_MODULOS: readonly RotaDeModulo[] = [
     integrada: true,
   },
   /*
+   * Os orçamentos do tratamento (PJ-4DSDCA), a lista e `/clinica/orcamentos/:id`: de quem emite (o
+   * veterinário, o gestor e o dono). A recepção vê os do paciente na ficha, sem abrir estas telas.
+   */
+  {
+    prefixo: '/clinica/orcamentos',
+    modulo: 'CLINICA',
+    permissao: 'orcamento.emitir',
+    integrada: true,
+  },
+  /*
    * Um resultado de exame (PJ-9SZOMI), `/clinica/resultados/:id`: a cópia e a exportação que param
    * no crítico sem contato levam para cá. Contato e liberação pedem a permissão de cada um na tela.
    */

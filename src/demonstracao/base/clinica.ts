@@ -397,6 +397,8 @@ export const PERMISSOES: Permissao[] = [
   'financeiro.gerir',
   /* A Marina é veterinária com ficha: dá a cor da triagem (PJ-3KJADS). */
   'triagem.classificar',
+  /* E monta o orçamento do tratamento (PJ-4DSDCA). */
+  'orcamento.emitir',
 ]
 
 export function modulos(): ModuloDoPortal[] {

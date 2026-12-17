@@ -22970,5 +22970,185 @@
         "orientacao": "Escribe la indicación."
       }
     }
+  },
+  "orcamento": {
+    "menu": "Presupuestos",
+    "titulo": "Presupuesto del tratamiento",
+    "total": "Total",
+    "numero": "N.º {numero}",
+    "numeroEVersao": "N.º {numero} · versión {versao}",
+    "semTitulo": "Presupuesto N.º {numero}",
+    "versao": "Versión {versao}",
+    "versaoAtual": "Versión {versao} (actual)",
+    "erroAoCarregar": "No se pudo abrir el presupuesto.",
+    "status": {
+      "RASCUNHO": "Borrador",
+      "ENVIADO": "Esperando al responsable",
+      "APROVADO": "Aprobado",
+      "APROVADO_PARCIAL": "Aprobado en parte",
+      "RECUSADO": "Rechazado",
+      "VENCIDO": "Vencido",
+      "CANCELADO": "Cancelado"
+    },
+    "fase": {
+      "CONSULTA": "Consulta",
+      "EXAMES": "Exámenes",
+      "CIRURGIA": "Cirugía",
+      "INTERNACAO": "Internación",
+      "POS": "Post",
+      "OUTRA": "Otra"
+    },
+    "kind": {
+      "ATENDIMENTO": "Atención",
+      "EXAME": "Examen",
+      "PROCEDIMENTO": "Procedimiento",
+      "MEDICAMENTO": "Medicamento",
+      "DIARIA": "Diaria",
+      "OUTRO": "Otro"
+    },
+    "gaveta": {
+      "novo": "Nuevo presupuesto",
+      "editar": "Editar el presupuesto",
+      "para": "Para {nome}",
+      "itens": "Ítems ({n})",
+      "buscar": "Buscar en la tabla de precios",
+      "tabela": "Tabla de precios de la clínica",
+      "adicionar": "Incluir {item} en el presupuesto",
+      "nadaNaBusca": "Ningún ítem de la tabla con ese nombre.",
+      "tabelaVazia": "La tabla de precios de la clínica está vacía.",
+      "avulso": "Ítem fuera de la tabla",
+      "escolha": "Elija los ítems en la tabla de precios de arriba.",
+      "descricao": "Descripción del ítem",
+      "descricaoDo": "Descripción del ítem {n}",
+      "remover": "Quitar {item} del presupuesto",
+      "fase": "Fase",
+      "tipo": "Tipo",
+      "quantidade": "Cantidad",
+      "dataSugerida": "Fecha sugerida",
+      "semData": "Sin fecha",
+      "preco": "Precio por unidad",
+      "cada": "{valor} cada uno",
+      "obrigatorio": "Necesario",
+      "limite": "El presupuesto llegó al límite de {n} ítems.",
+      "precoCongela": "El precio sigue la tabla hasta el envío y no cambia después. Ítem necesario: el responsable lo aprueba junto o rechaza todo el presupuesto.",
+      "dados": "El presupuesto",
+      "titulo": "Título",
+      "opcional": "opcional",
+      "tituloExemplo": "Castración y exámenes prequirúrgicos",
+      "validade": "Validez",
+      "dias": "días",
+      "validadeInvalida": "La validez va de {min} a {max} días.",
+      "validadeDica": "Cuenta desde el envío y vale hasta el final del último día.",
+      "observacao": "Orientación al responsable",
+      "observacaoExemplo": "Ayuno de 8 horas antes de la cirugía.",
+      "observacaoDica": "Va a la app y al PDF.",
+      "salvar": "Guardar",
+      "criar": "Crear presupuesto",
+      "erro": "No se pudo guardar el presupuesto.",
+      "indisponivel": "Este ítem fue desactivado en la tabla de precios. Cámbielo o quítelo."
+    },
+    "cancelar": {
+      "titulo": "Cancelar presupuesto",
+      "texto": "El presupuesto cancelado no vuelve. El responsable ve en la app que la clínica lo canceló.",
+      "textoAprovado": "Los ítems aprobados salen de la cuenta abierta en la caja. El responsable ve en la app que la clínica lo canceló.",
+      "motivo": "Motivo",
+      "motivoInvalido": "Escriba el motivo, de {min} a {max} caracteres.",
+      "voltar": "Volver",
+      "confirmar": "Cancelar presupuesto",
+      "erro": "No se pudo cancelar el presupuesto."
+    },
+    "detalhe": {
+      "voltarPara": "Ficha de {nome}",
+      "editar": "Editar",
+      "enviar": "Enviar al responsable",
+      "revisar": "Revisar",
+      "pdf": "Descargar PDF",
+      "maisAcoes": "Más acciones del presupuesto",
+      "semItens": "El presupuesto no tiene ítems: edítelo para incluirlos antes de enviar.",
+      "semPreco": "Hay un ítem sin precio: defina el valor antes de enviar.",
+      "quantidadeVezesPreco": "{quantidade} × {preco}",
+      "sugerido": "sugerido para el {data}",
+      "itemSemPreco": "Sin precio: defina el valor antes de enviar.",
+      "salvo": "Presupuesto guardado.",
+      "enviado": "Presupuesto enviado al responsable.",
+      "enviadoSemApp": "Presupuesto enviado. El responsable no usa la app: mande el PDF.",
+      "erroAoEnviar": "No se pudo enviar el presupuesto.",
+      "revisado": "Versión {versao} en borrador, con los ítems copiados.",
+      "erroAoRevisar": "No se pudo revisar el presupuesto.",
+      "erroNoPdf": "No se pudo descargar el PDF.",
+      "cancelado": "Presupuesto cancelado.",
+      "frase": {
+        "RASCUNHO": "Borrador: el precio sigue la tabla hasta el envío.",
+        "ENVIADO": "Enviado. El responsable lo aprueba en la app hasta el {data}.",
+        "VENCIDO": "Venció sin respuesta. Para enviarlo de nuevo, revíselo.",
+        "RECUSADO": "El responsable lo rechazó. Para enviar otra propuesta, revíselo.",
+        "CANCELADO": "Cancelado por la clínica.",
+        "APROVADO": "El responsable respondió en la app."
+      },
+      "semApp": {
+        "titulo": "El responsable no usa la app",
+        "texto": "El presupuesto se envió, pero nadie recibió el pedido de aprobación. Descargue el PDF y mándelo por otro canal."
+      },
+      "indisponivel": {
+        "titulo": "Ítem desactivado en la tabla de precios",
+        "texto": "El ítem marcado salió de la tabla antes del envío. Cámbielo o quítelo y envíe de nuevo."
+      },
+      "itens": "Ítems",
+      "versaoAntiga": "Versión {versao}, solo lectura.",
+      "escolherVersao": "Elegir la versión del presupuesto",
+      "obrigatorio": "Necesario",
+      "sobre": "El presupuesto",
+      "paciente": "Paciente",
+      "validade": "Validez",
+      "validoAte": "Vale hasta el {data}",
+      "diasDepoisDoEnvio": "{n} día después del envío | {n} días después del envío",
+      "enviadoEm": "Enviado el",
+      "observacao": "Orientación al responsable",
+      "canceladoEm": "Cancelado el",
+      "criadoEm": "Creado el",
+      "comoAprova": "El responsable aprueba todo, una parte o rechaza en la app PetJourney, con la contraseña de la cuenta."
+    },
+    "doPaciente": {
+      "titulo": "Presupuestos",
+      "descricao": "El tratamiento con el valor por escrito, aprobado por el responsable en la app.",
+      "novo": "Nuevo presupuesto",
+      "erro": "No se pudieron cargar los presupuestos.",
+      "vazioTitulo": "Ningún presupuesto",
+      "vazio": "Arme el presupuesto con los ítems de la tabla de precios y envíelo al responsable.",
+      "aprovado": "aprobado {valor}",
+      "enviadoEm": "enviado el {data}",
+      "criadoEm": "creado el {data}",
+      "cortado": "Aquí están los 100 más recientes.",
+      "verTodos": "Ver todos"
+    },
+    "lista": {
+      "todas": "Todas las situaciones",
+      "filtro": "Situación del presupuesto",
+      "soDoPaciente": "Solo de {nome}",
+      "tirarPaciente": "Mostrar los presupuestos de todos los pacientes",
+      "erro": "No se pudieron cargar los presupuestos.",
+      "atualizadoEm": "actualizado el {data}",
+      "vazio": "Ningún presupuesto todavía",
+      "vazioDoFiltro": "Ningún presupuesto en esta situación.",
+      "verMais": "Ver más presupuestos",
+      "resumo": "Lo que la clínica envió al responsable para aprobar, del más reciente al más antiguo.",
+      "guia": {
+        "titulo": "Cómo funciona",
+        "texto": "El presupuesto nace en la ficha del paciente y el responsable lo aprueba en la app.",
+        "ficha": {
+          "titulo": "Abra la ficha del paciente",
+          "texto": "En la sección Presupuestos, toque en Nuevo presupuesto.",
+          "acao": "Ir a los pacientes"
+        },
+        "montar": {
+          "titulo": "Ármelo con la tabla de precios",
+          "texto": "Elija los ítems, la fase de cada uno y lo que es necesario."
+        },
+        "enviar": {
+          "titulo": "Envíelo al responsable",
+          "texto": "El precio se congela en el envío y el responsable lo aprueba en la app."
+        }
+      }
+    }
   }
 }
