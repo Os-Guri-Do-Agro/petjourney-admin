@@ -38,7 +38,7 @@ function mensagem(
     lado,
     texto,
     criadaEm,
-    autor: { nome, souEu: lado === 'CLINICA' },
+    autor: { nome, souEu: lado === 'CLINICA' && nome === 'Marina' },
     anexos: [],
     podeAnexar: false,
   }
@@ -48,6 +48,7 @@ function chamadosIniciais(): ChamadoDaDemo[] {
   const agora = agoraIso()
   const ontem = somarMinutos(agora, -26 * 60)
   const semana = somarMinutos(agora, -6 * 24 * 60)
+  const mes = somarMinutos(agora, -24 * 24 * 60)
 
   return [
     {
@@ -75,12 +76,22 @@ function chamadosIniciais(): ChamadoDaDemo[] {
           ontem,
           'Marina',
         ),
-        mensagem(
-          'SUPORTE',
-          'Oi, Marina! Na Agenda, abra "Bloqueios" e escolha o Dr. Paulo e o período. Os horários fixos continuam salvos e voltam no dia 21.\n\nDeu certo por aí?',
-          somarMinutos(ontem, 95),
-          'Carla',
-        ),
+        {
+          ...mensagem(
+            'SUPORTE',
+            'Oi, Marina! Na Agenda, abra "Bloqueios" e escolha o Dr. Paulo e o período. Os horários fixos continuam salvos e voltam no dia 21.\n\nDeu certo por aí?',
+            somarMinutos(ontem, 95),
+            'Carla',
+          ),
+          anexos: [
+            {
+              id: 'anexo-demo-bloqueios',
+              nome: 'bloqueios-na-agenda.png',
+              mimetype: 'image/png',
+              tamanho: 182_000,
+            },
+          ],
+        },
       ],
     },
     {
@@ -116,6 +127,34 @@ function chamadosIniciais(): ChamadoDaDemo[] {
         ),
       ],
     },
+    {
+      id: 'chamado-demo-nota',
+      protocolo: 'SUP-2026-000291',
+      categoria: 'FINANCEIRO',
+      assunto: 'Segunda via do boleto de novembro',
+      status: 'FECHADO',
+      tela: 'financeiro.receber',
+      criadoEm: mes,
+      ultimaMensagemEm: somarMinutos(mes, 180),
+      ultimaMensagemLado: 'SUPORTE',
+      autorNome: 'Paulo',
+      souAutor: false,
+      reabrirAte: null,
+      fechadoEm: somarMinutos(mes, 8 * 24 * 60),
+      fuso: 'America/Sao_Paulo',
+      atendenteNome: 'Carla',
+      podeResponder: false,
+      podeResolver: false,
+      mensagens: [
+        mensagem('CLINICA', 'Preciso da segunda via do boleto de novembro.', mes, 'Paulo'),
+        mensagem(
+          'SUPORTE',
+          'Enviamos a segunda via para o e-mail do financeiro da clínica.',
+          somarMinutos(mes, 180),
+          'Carla',
+        ),
+      ],
+    },
   ]
 }
 
@@ -143,8 +182,21 @@ function resumo(chamado: ChamadoDaDemo): ResumoDoChamadoDto {
   }
 }
 
+/** As `limite` mensagens antes de `fim` (exclusivo), e o cursor das que sobram. */
+function pagina(chamado: ChamadoDaDemo, fim: number, limite: number) {
+  const inicio = Math.max(0, fim - limite)
+  return {
+    mensagens: chamado.mensagens.slice(inicio, fim),
+    maisAntigas: inicio > 0 ? (chamado.mensagens[inicio]?.id ?? null) : null,
+  }
+}
+
 function detalheDoChamado(chamado: ChamadoDaDemo): ChamadoDoPortalDto {
-  return { ...chamado, mensagens: chamado.mensagens.slice(-50), maisAntigas: null }
+  return { ...chamado, ...pagina(chamado, chamado.mensagens.length, 50) }
+}
+
+function naoEncontrado() {
+  return erro(403, 'OWNERSHIP_FORBIDDEN', 'Este chamado não está disponível para você.')
 }
 
 function chamadoDaDemo(chamadoId: string) {
@@ -154,7 +206,9 @@ function chamadoDaDemo(chamadoId: string) {
 export function registrarSuporte() {
   rota('GET', BASE, ({ query }) => {
     const status = query.get('status')
+    const daClinica = query.get('escopo') === 'clinica'
     const lista = todos()
+      .filter((c) => daClinica || c.souAutor)
       .filter((c) =>
         !status
           ? true
@@ -244,4 +298,57 @@ export function registrarSuporte() {
 
     return ok(anexo, 201)
   })
+
+  rota('GET', `${BASE}/:id`, (pedido) => {
+    const chamado = chamadoDaDemo(pedido.params.id ?? '')
+    if (!chamado) return naoEncontrado()
+    return ok(detalheDoChamado(chamado))
+  })
+
+  rota('GET', `${BASE}/:id/mensagens`, (pedido) => {
+    const chamado = chamadoDaDemo(pedido.params.id ?? '')
+    if (!chamado) return naoEncontrado()
+    const antesDe = pedido.query.get('antesDe') ?? ''
+    const fim = chamado.mensagens.findIndex((m) => m.id === antesDe)
+    if (fim < 0) {
+      return erro(400, 'CURSOR_INVALIDO', 'Estas mensagens não são deste chamado.')
+    }
+    const limite = Math.min(Number(pedido.query.get('limit')) || 50, 100)
+    return ok(pagina(chamado, fim, limite))
+  })
+
+  rota('POST', `${BASE}/:id/mensagens`, (pedido) => {
+    const chamado = chamadoDaDemo(pedido.params.id ?? '')
+    if (!chamado) return naoEncontrado()
+    if (!chamado.podeResponder) {
+      return erro(409, 'SUPORTE_CHAMADO_FECHADO', 'Este chamado está fechado. Abra um novo.', {
+        reason: 'FECHADO',
+      })
+    }
+    const texto = String(corpoDe<{ texto: string }>(pedido).texto ?? '')
+    const agora = agoraIso()
+    chamado.mensagens.push(mensagem('CLINICA', texto, agora, 'Marina'))
+    chamado.ultimaMensagemEm = agora
+    chamado.ultimaMensagemLado = 'CLINICA'
+    chamado.status = 'ABERTO'
+    chamado.reabrirAte = null
+    chamado.podeResolver = true
+    return ok(detalheDoChamado(chamado))
+  })
+
+  rota('POST', `${BASE}/:id/resolver`, (pedido) => {
+    const chamado = chamadoDaDemo(pedido.params.id ?? '')
+    if (!chamado) return naoEncontrado()
+    if (!EM_ANDAMENTO.includes(chamado.status)) {
+      return erro(409, 'SUPORTE_TRANSICAO_INVALIDA', 'Este chamado não está em andamento.')
+    }
+    chamado.status = 'RESOLVIDO'
+    chamado.reabrirAte = somarMinutos(agoraIso(), 7 * 24 * 60)
+    chamado.podeResolver = false
+    return ok(detalheDoChamado(chamado))
+  })
+
+  rota('GET', `${BASE}/:id/anexos/:anexoId/url`, () =>
+    ok({ url: `${window.location.origin}/pata.png`, expiraEm: somarMinutos(agoraIso(), 15) }),
+  )
 }

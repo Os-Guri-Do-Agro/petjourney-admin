@@ -62,4 +62,40 @@ describe('chamados de suporte na demonstração', () => {
     expect(recusado.status).toBe(400)
     expect(recusado.codigo).toBe('UPLOAD_TIPO_NAO_PERMITIDO')
   })
+
+  it('a conversa: lê, resolve e, respondendo o resolvido, reabre; o fechado recusa', async () => {
+    const lido = await chamar('GET', `${BASE}/chamado-demo-agenda`)
+    expect(lido.status).toBe(200)
+    expect((lido.data.mensagens as unknown[]).length).toBe(2)
+    expect(lido.data.maisAntigas).toBeNull()
+
+    const resolvido = await chamar('POST', `${BASE}/chamado-demo-agenda/resolver`)
+    expect(resolvido.data.status).toBe('RESOLVIDO')
+    expect(resolvido.data.reabrirAte).toBeTruthy()
+
+    const reaberto = await chamar(
+      'POST',
+      `${BASE}/chamado-demo-agenda/mensagens`,
+      JSON.stringify({ texto: 'Voltou a falhar.' }),
+    )
+    expect(reaberto.data.status).toBe('ABERTO')
+    expect((reaberto.data.mensagens as unknown[]).length).toBe(3)
+
+    const fechado = await chamar(
+      'POST',
+      `${BASE}/chamado-demo-nota/mensagens`,
+      JSON.stringify({ texto: 'Oi?' }),
+    )
+    expect(fechado.status).toBe(409)
+    expect(fechado.codigo).toBe('SUPORTE_CHAMADO_FECHADO')
+
+    const cursor = await chamar('GET', `${BASE}/chamado-demo-agenda/mensagens?antesDe=outro`)
+    expect(cursor.codigo).toBe('CURSOR_INVALIDO')
+  })
+
+  it('"Toda a clínica" traz também o chamado de outro membro', async () => {
+    const meus = await chamar('GET', BASE)
+    const clinica = await chamar('GET', `${BASE}?escopo=clinica`)
+    expect((clinica.data.data as unknown[]).length).toBe((meus.data.data as unknown[]).length + 1)
+  })
 })

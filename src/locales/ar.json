@@ -23347,7 +23347,15 @@
       "resumo": "تواصل مع دعم PetJourney وتابع الردود.",
       "novo": "طلب جديد",
       "vazioTitulo": "لا توجد طلبات بعد",
-      "vazioTexto": "عندما تحتاج إلى دعم PetJourney، افتح طلبًا. يصل الرد هنا وفي الجرس."
+      "vazioTexto": "عندما تحتاج إلى دعم PetJourney، افتح طلبًا. يصل الرد هنا وفي الجرس.",
+      "meus": "طلباتي",
+      "clinica": "العيادة بأكملها",
+      "filtroDeQuem": "لمن الطلبات",
+      "filtroDeStatus": "حالة الطلب",
+      "todos": "كل الحالات",
+      "emAndamento": "قيد التنفيذ",
+      "vazioDoFiltro": "لا توجد طلبات في هذا الفلتر",
+      "vazioDoFiltroTexto": "غيّر الحالة أو اعرض كل الطلبات."
     },
     "novo": {
       "titulo": "طلب جديد",
@@ -23374,6 +23382,23 @@
       "enviar": "فتح الطلب",
       "abertoTitulo": "تم فتح الطلب",
       "abertoTexto": "الرقم {protocolo}. سننبهك عندما يرد الدعم."
+    },
+    "conversa": {
+      "voltar": "طلبات الدعم",
+      "resolver": "تم حل مشكلتي",
+      "resolvido": "تم وضع علامة على الطلب كمحلول.",
+      "atendente": "المسؤول: {nome}",
+      "anteriores": "عرض الرسائل السابقة",
+      "suporte": "دعم PetJourney",
+      "doSuporte": "{nome} · دعم PetJourney",
+      "voce": "أنت",
+      "daClinica": "فريق العيادة",
+      "abrirAnexo": "فتح {nome} ({tamanho})",
+      "fechado": "الطلب مغلق. افتح طلبًا جديدًا واذكر الرقم {protocolo}.",
+      "prazo": "إذا كان هناك شيء لا يزال غير صحيح، رد قبل {data} وسيُعاد فتح الطلب.",
+      "suaResposta": "ردك",
+      "respostaVazia": "اكتب الرد قبل الإرسال.",
+      "responder": "رد"
     }
   }
 }

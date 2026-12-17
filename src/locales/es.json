@@ -23347,7 +23347,15 @@
       "resumo": "Habla con el soporte de PetJourney y sigue las respuestas.",
       "novo": "Nueva solicitud",
       "vazioTitulo": "Ninguna solicitud todavía",
-      "vazioTexto": "Cuando necesites el soporte de PetJourney, abre una solicitud. La respuesta llega aquí y en la campana."
+      "vazioTexto": "Cuando necesites el soporte de PetJourney, abre una solicitud. La respuesta llega aquí y en la campana.",
+      "meus": "Mis solicitudes",
+      "clinica": "Toda la clínica",
+      "filtroDeQuem": "De quién son las solicitudes",
+      "filtroDeStatus": "Estado de la solicitud",
+      "todos": "Todos los estados",
+      "emAndamento": "En curso",
+      "vazioDoFiltro": "Ninguna solicitud en este filtro",
+      "vazioDoFiltroTexto": "Cambia el estado o mira todas las solicitudes."
     },
     "novo": {
       "titulo": "Nueva solicitud",
@@ -23374,6 +23382,23 @@
       "enviar": "Abrir solicitud",
       "abertoTitulo": "Solicitud abierta",
       "abertoTexto": "Protocolo {protocolo}. Te avisamos cuando el soporte responda."
+    },
+    "conversa": {
+      "voltar": "Solicitudes de soporte",
+      "resolver": "Mi problema está resuelto",
+      "resolvido": "Solicitud marcada como resuelta.",
+      "atendente": "Atención: {nome}",
+      "anteriores": "Ver mensajes anteriores",
+      "suporte": "Soporte PetJourney",
+      "doSuporte": "{nome} · Soporte PetJourney",
+      "voce": "Tú",
+      "daClinica": "Equipo de la clínica",
+      "abrirAnexo": "Abrir {nome} ({tamanho})",
+      "fechado": "Solicitud cerrada. Abre una nueva y menciona el protocolo {protocolo}.",
+      "prazo": "Si algo todavía no está bien, responde hasta el {data} y la solicitud vuelve a abrirse.",
+      "suaResposta": "Tu respuesta",
+      "respostaVazia": "Escribe la respuesta antes de enviar.",
+      "responder": "Responder"
     }
   }
 }

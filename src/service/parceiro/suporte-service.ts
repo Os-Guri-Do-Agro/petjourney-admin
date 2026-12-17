@@ -19,8 +19,10 @@ import type {
   ChamadoDoPortalDto,
   ListaDeChamadosDto,
   MensagemDoChamadoRespostaDto,
+  PaginaDeMensagensDto,
   ResumoDoChamadoDto,
   StatusChamado,
+  UrlDoAnexoDto,
 } from '../contrato/openapi'
 import { comIdempotencia } from '../idempotencia'
 import { MB, type TetosDoArquivo } from './upload-de-imagem'
@@ -37,6 +39,8 @@ export type MensagemDoChamado = MensagemDoChamadoRespostaDto
 export type AnexoDoChamado = AnexoDoChamadoDto
 export type NovoChamado = AbrirChamadoDto
 export type ListaDeChamados = ListaDeChamadosDto
+export type PaginaDeMensagens = PaginaDeMensagensDto
+export type UrlDoAnexo = UrlDoAnexoDto
 
 /** As categorias, na ordem do formulário (os rótulos moram no i18n). */
 export const CATEGORIAS_DO_CHAMADO: readonly Categoria[] = [
@@ -55,6 +59,8 @@ export const LIMITES_DO_CHAMADO = {
   assuntoMax: 120,
   descricaoMin: 10,
   descricaoMax: 5000,
+  /** A resposta na conversa (o mesmo teto da descrição). */
+  respostaMax: 5000,
   /** Anexos por chamado novo; a clínica ainda não aprovada, 1. */
   anexos: 3,
   anexosNaoAprovada: 1,
@@ -108,6 +114,72 @@ export function anexarNoChamado(
         parceiroId: params?.parceiroId,
       }),
       { method: 'POST', body: corpo },
+    ),
+  )
+}
+
+/** O chamado com as 50 mensagens mais novas; `maisAntigas` é o cursor das anteriores. */
+export function lerChamado(chamadoId: string, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<Chamado>>(
+      comQuery(doChamado(chamadoId), { parceiroId: params?.parceiroId }),
+    ),
+  )
+}
+
+/** As mensagens anteriores a `antesDe` (o `maisAntigas`), na ordem de leitura. */
+export function mensagensAnteriores(
+  chamadoId: string,
+  antesDe: string,
+  params?: ParceiroQuery,
+  limit = 50,
+) {
+  return dados(
+    apiFetch<ApiEnvelope<PaginaDeMensagens>>(
+      comQuery(doChamado(chamadoId, '/mensagens'), {
+        parceiroId: params?.parceiroId,
+        antesDe,
+        limit,
+      }),
+    ),
+  )
+}
+
+/**
+ * Responde (texto puro), com `Idempotency-Key`. Responder um resolvido reabre até `reabrirAte`;
+ * devolve o chamado de novo, já com as 50 mais novas.
+ */
+export function responderChamado(
+  chamadoId: string,
+  texto: string,
+  chave: string,
+  params?: ParceiroQuery,
+) {
+  return dados(
+    apiFetch<ApiEnvelope<Chamado>>(
+      comQuery(doChamado(chamadoId, '/mensagens'), { parceiroId: params?.parceiroId }),
+      comIdempotencia(chave, { method: 'POST', body: JSON.stringify({ texto }) }),
+    ),
+  )
+}
+
+/** "Meu problema foi resolvido" (só quando `podeResolver`). */
+export function resolverChamado(chamadoId: string, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<Chamado>>(
+      comQuery(doChamado(chamadoId, '/resolver'), { parceiroId: params?.parceiroId }),
+      { method: 'POST' },
+    ),
+  )
+}
+
+/** A URL assinada do anexo (15 minutos): abrir na hora, sem guardar. */
+export function urlDoAnexoDoChamado(chamadoId: string, anexoId: string, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<UrlDoAnexo>>(
+      comQuery(doChamado(chamadoId, `/anexos/${encodeURIComponent(anexoId)}/url`), {
+        parceiroId: params?.parceiroId,
+      }),
     ),
   )
 }

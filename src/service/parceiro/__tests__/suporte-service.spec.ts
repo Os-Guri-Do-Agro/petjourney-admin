@@ -102,4 +102,39 @@ describe('chamados de suporte pela API', () => {
       '/parceiro/portal/suporte/chamados?parceiroId=p1&escopo=clinica&status=EM_ANDAMENTO&page=2',
     )
   })
+
+  it('lê o chamado e as mensagens anteriores pelo cursor', async () => {
+    const { lerChamado, mensagensAnteriores } = await loadService()
+    const fetchMock = responder({ mensagens: [], maisAntigas: null })
+
+    await lerChamado('ch1', { parceiroId: 'p1' })
+    expect(ultima(fetchMock).caminho).toBe('/parceiro/portal/suporte/chamados/ch1?parceiroId=p1')
+
+    await mensagensAnteriores('ch1', 'm 9', { parceiroId: 'p1' })
+    expect(ultima(fetchMock).caminho).toBe(
+      '/parceiro/portal/suporte/chamados/ch1/mensagens?parceiroId=p1&antesDe=m+9&limit=50',
+    )
+  })
+
+  it('responde com a chave e o texto; resolve; pede a URL do anexo', async () => {
+    const { responderChamado, resolverChamado, urlDoAnexoDoChamado } = await loadService()
+    const fetchMock = responder({ id: 'ch1' })
+
+    await responderChamado('ch1', '<b>oi</b>', 'chave-2', { parceiroId: 'p1' })
+    let pedido = ultima(fetchMock)
+    expect(pedido.metodo).toBe('POST')
+    expect(pedido.caminho).toBe('/parceiro/portal/suporte/chamados/ch1/mensagens?parceiroId=p1')
+    expect(pedido.chave).toBe('chave-2')
+    expect(JSON.parse(String(pedido.corpo))).toEqual({ texto: '<b>oi</b>' })
+
+    await resolverChamado('ch1', { parceiroId: 'p1' })
+    pedido = ultima(fetchMock)
+    expect(pedido.metodo).toBe('POST')
+    expect(pedido.caminho).toBe('/parceiro/portal/suporte/chamados/ch1/resolver?parceiroId=p1')
+
+    await urlDoAnexoDoChamado('ch1', 'a1', { parceiroId: 'p1' })
+    pedido = ultima(fetchMock)
+    expect(pedido.metodo).toBe('GET')
+    expect(pedido.caminho).toBe('/parceiro/portal/suporte/chamados/ch1/anexos/a1/url?parceiroId=p1')
+  })
 })

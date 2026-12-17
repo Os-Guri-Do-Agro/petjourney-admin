@@ -23347,7 +23347,15 @@
       "resumo": "Talk to PetJourney support and follow the replies.",
       "novo": "New request",
       "vazioTitulo": "No requests yet",
-      "vazioTexto": "When you need PetJourney support, open a request. The reply arrives here and in the bell."
+      "vazioTexto": "When you need PetJourney support, open a request. The reply arrives here and in the bell.",
+      "meus": "My requests",
+      "clinica": "Whole clinic",
+      "filtroDeQuem": "Whose requests",
+      "filtroDeStatus": "Request status",
+      "todos": "All statuses",
+      "emAndamento": "In progress",
+      "vazioDoFiltro": "No requests in this filter",
+      "vazioDoFiltroTexto": "Change the status or see all requests."
     },
     "novo": {
       "titulo": "New request",
@@ -23374,6 +23382,23 @@
       "enviar": "Open request",
       "abertoTitulo": "Request opened",
       "abertoTexto": "Reference {protocolo}. We will let you know when support replies."
+    },
+    "conversa": {
+      "voltar": "Support requests",
+      "resolver": "My problem is solved",
+      "resolvido": "Request marked as resolved.",
+      "atendente": "Handled by: {nome}",
+      "anteriores": "See earlier messages",
+      "suporte": "PetJourney Support",
+      "doSuporte": "{nome} · PetJourney Support",
+      "voce": "You",
+      "daClinica": "Clinic team",
+      "abrirAnexo": "Open {nome} ({tamanho})",
+      "fechado": "Request closed. Open a new one and mention reference {protocolo}.",
+      "prazo": "If something is still not right, reply by {data} and the request opens again.",
+      "suaResposta": "Your reply",
+      "respostaVazia": "Write the reply before sending.",
+      "responder": "Reply"
     }
   }
 }

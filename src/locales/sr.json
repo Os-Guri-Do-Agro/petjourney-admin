@@ -23347,7 +23347,15 @@
       "resumo": "Razgovarajte sa podrškom PetJourney i pratite odgovore.",
       "novo": "Novi zahtev",
       "vazioTitulo": "Još nema zahteva",
-      "vazioTexto": "Kada vam zatreba podrška PetJourney, otvorite zahtev. Odgovor stiže ovde i na zvonce."
+      "vazioTexto": "Kada vam zatreba podrška PetJourney, otvorite zahtev. Odgovor stiže ovde i na zvonce.",
+      "meus": "Moji zahtevi",
+      "clinica": "Cela klinika",
+      "filtroDeQuem": "Čiji su zahtevi",
+      "filtroDeStatus": "Status zahteva",
+      "todos": "Svi statusi",
+      "emAndamento": "U toku",
+      "vazioDoFiltro": "Nema zahteva u ovom filteru",
+      "vazioDoFiltroTexto": "Promenite status ili pogledajte sve zahteve."
     },
     "novo": {
       "titulo": "Novi zahtev",
@@ -23374,6 +23382,23 @@
       "enviar": "Otvori zahtev",
       "abertoTitulo": "Zahtev je otvoren",
       "abertoTexto": "Broj {protocolo}. Javićemo vam kada podrška odgovori."
+    },
+    "conversa": {
+      "voltar": "Zahtevi za podršku",
+      "resolver": "Moj problem je rešen",
+      "resolvido": "Zahtev je označen kao rešen.",
+      "atendente": "Obrađuje: {nome}",
+      "anteriores": "Prikaži ranije poruke",
+      "suporte": "Podrška PetJourney",
+      "doSuporte": "{nome} · Podrška PetJourney",
+      "voce": "Vi",
+      "daClinica": "Tim klinike",
+      "abrirAnexo": "Otvori {nome} ({tamanho})",
+      "fechado": "Zahtev je zatvoren. Otvorite novi i navedite broj {protocolo}.",
+      "prazo": "Ako nešto još nije u redu, odgovorite do {data} i zahtev se ponovo otvara.",
+      "suaResposta": "Vaš odgovor",
+      "respostaVazia": "Napišite odgovor pre slanja.",
+      "responder": "Odgovori"
     }
   }
 }

@@ -15,6 +15,7 @@ export const TITULOS_DAS_TELAS: Readonly<Record<string, string>> = {
   '/ajuda': 'Central de ajuda',
   '/ajuda/:slug': 'Central de ajuda · Artigo',
   '/suporte/chamados': 'Chamados de suporte',
+  '/suporte/chamados/:id': 'Chamados de suporte · Conversa',
 
   '/parceiro/selecionar': 'Escolher empresa',
   '/parceiro/convite': 'Convite para a equipe',

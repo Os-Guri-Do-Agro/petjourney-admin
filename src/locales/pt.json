@@ -23347,7 +23347,15 @@
       "resumo": "Fale com o suporte da PetJourney e acompanhe as respostas.",
       "novo": "Novo chamado",
       "vazioTitulo": "Nenhum chamado ainda",
-      "vazioTexto": "Quando precisar do suporte da PetJourney, abra um chamado. A resposta chega aqui e no sino."
+      "vazioTexto": "Quando precisar do suporte da PetJourney, abra um chamado. A resposta chega aqui e no sino.",
+      "meus": "Meus chamados",
+      "clinica": "Toda a clínica",
+      "filtroDeQuem": "De quem são os chamados",
+      "filtroDeStatus": "Status do chamado",
+      "todos": "Todos os status",
+      "emAndamento": "Em andamento",
+      "vazioDoFiltro": "Nenhum chamado neste filtro",
+      "vazioDoFiltroTexto": "Troque o status ou veja todos os chamados."
     },
     "novo": {
       "titulo": "Novo chamado",
@@ -23374,6 +23382,23 @@
       "enviar": "Abrir chamado",
       "abertoTitulo": "Chamado aberto",
       "abertoTexto": "Protocolo {protocolo}. Avisamos quando o suporte responder."
+    },
+    "conversa": {
+      "voltar": "Chamados de suporte",
+      "resolver": "Meu problema foi resolvido",
+      "resolvido": "Chamado marcado como resolvido.",
+      "atendente": "Atendimento: {nome}",
+      "anteriores": "Ver mensagens anteriores",
+      "suporte": "Suporte PetJourney",
+      "doSuporte": "{nome} · Suporte PetJourney",
+      "voce": "Você",
+      "daClinica": "Equipe da clínica",
+      "abrirAnexo": "Abrir {nome} ({tamanho})",
+      "fechado": "Chamado fechado. Abra um novo e cite o protocolo {protocolo}.",
+      "prazo": "Se algo ainda não estiver certo, responda até {data} e o chamado volta a ficar aberto.",
+      "suaResposta": "Sua resposta",
+      "respostaVazia": "Escreva a resposta antes de enviar.",
+      "responder": "Responder"
     }
   }
 }

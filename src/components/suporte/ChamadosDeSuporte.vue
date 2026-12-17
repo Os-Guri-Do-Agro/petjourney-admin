@@ -6,12 +6,19 @@
  *
  * O "Falar com o suporte" da ajuda chega com `?novo=1&tela=<chave>`: o formulário abre sozinho, com a
  * tela de onde a pessoa veio no campo invisível. O pedido sai da URL (recarregar não reabre).
+ *
+ * Os filtros (PJ-8ZNMEC): "Toda a clínica" só para quem tem `suporte.gerir` (DONO e GESTOR); se a
+ * API recusar (403 `SEM_PERMISSAO`), o filtro some e a lista volta aos meus. O status filtra pelo
+ * que vale agora; "Em andamento" junta aberto, em atendimento e esperando a clínica. Cada linha abre
+ * a conversa.
  */
 import Button from 'primevue/button'
+import Select from 'primevue/select'
+import SelectButton from 'primevue/selectbutton'
 import { useToast } from 'primevue/usetoast'
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import UiLinhasCarregando from '@/components/ui/UiLinhasCarregando.vue'
 import UiPagina from '@/components/ui/UiPagina.vue'
@@ -22,6 +29,7 @@ import {
   listarChamados,
   type Chamado,
   type ResumoDoChamado,
+  type StatusDoChamado,
 } from '@/service/parceiro/suporte-service'
 import { useParceiroStore } from '@/stores/parceiro'
 
@@ -44,22 +52,80 @@ const novoAberto = ref(false)
 const telaDoNovo = ref<string | null>(null)
 const assuntoDoNovo = ref('')
 
+type Escopo = 'meus' | 'clinica'
+type FiltroDeStatus = StatusDoChamado | 'EM_ANDAMENTO' | null
+
+const escopo = ref<Escopo>('meus')
+const status = ref<FiltroDeStatus>(null)
+/** A API recusou "Toda a clínica" (403 `SEM_PERMISSAO`): o filtro some. */
+const escopoNegado = ref(false)
+let leitura = 0
+
+const podeVerClinica = computed(() => store.temPermissao('suporte.gerir') && !escopoNegado.value)
+
+const opcoesDeEscopo = computed(() => [
+  { valor: 'meus', rotulo: t('suporteDoPortal.lista.meus') },
+  { valor: 'clinica', rotulo: t('suporteDoPortal.lista.clinica') },
+])
+
+const STATUS_DO_FILTRO: StatusDoChamado[] = [
+  'ABERTO',
+  'EM_ATENDIMENTO',
+  'AGUARDANDO_CLINICA',
+  'RESOLVIDO',
+  'FECHADO',
+]
+
+const opcoesDeStatus = computed(() => [
+  { valor: null, rotulo: t('suporteDoPortal.lista.todos') },
+  { valor: 'EM_ANDAMENTO', rotulo: t('suporteDoPortal.lista.emAndamento') },
+  ...STATUS_DO_FILTRO.map((valor) => ({ valor, rotulo: rotulos.status(valor) })),
+])
+
+const filtrando = computed(() => status.value !== null)
+
 function params() {
   return store.parceiroId ? { parceiroId: store.parceiroId } : undefined
 }
 
 async function carregar() {
+  const minha = ++leitura
   carregando.value = true
   erro.value = ''
   try {
-    const lista = await listarChamados({ limit: 50 }, params())
+    const lista = await listarChamados(
+      {
+        escopo: escopo.value === 'clinica' ? 'clinica' : undefined,
+        status: status.value,
+        limit: 50,
+      },
+      params(),
+    )
+    if (minha !== leitura) return
     itens.value = lista?.data ?? []
     lido.value = true
   } catch (e) {
+    if (minha !== leitura) return
+    if (e instanceof ApiError && e.codigo === 'SEM_PERMISSAO' && escopo.value === 'clinica') {
+      escopoNegado.value = true
+      escopo.value = 'meus'
+      void carregar()
+      return
+    }
     erro.value = e instanceof ApiError ? e.message : String(e)
   } finally {
-    carregando.value = false
+    if (minha === leitura) carregando.value = false
   }
+}
+
+function trocarEscopo(valor: Escopo) {
+  escopo.value = valor
+  void carregar()
+}
+
+function trocarStatus(valor: FiltroDeStatus) {
+  status.value = valor
+  void carregar()
 }
 
 function abrirNovo(tela: string | null = 'suporte.chamados', assunto = '') {
@@ -125,6 +191,28 @@ function quando(iso: string) {
     </template>
 
     <div class="cds">
+      <div v-if="lido || filtrando" class="cds__filtros">
+        <SelectButton
+          v-if="podeVerClinica"
+          :model-value="escopo"
+          :options="opcoesDeEscopo"
+          option-label="rotulo"
+          option-value="valor"
+          :allow-empty="false"
+          :aria-label="t('suporteDoPortal.lista.filtroDeQuem')"
+          @update:model-value="trocarEscopo"
+        />
+        <Select
+          :model-value="status"
+          :options="opcoesDeStatus"
+          option-label="rotulo"
+          option-value="valor"
+          class="cds__status"
+          :aria-label="t('suporteDoPortal.lista.filtroDeStatus')"
+          @update:model-value="trocarStatus"
+        />
+      </div>
+
       <div v-if="erro" class="cds__aviso ui-folha" role="alert">
         <i class="ph ph-warning-circle" aria-hidden="true" />
         <span>{{ erro }}</span>
@@ -139,6 +227,13 @@ function quando(iso: string) {
       </div>
 
       <UiLinhasCarregando v-else-if="!lido" class="ui-folha" :linhas="4" />
+
+      <UiVazioIlustrado
+        v-else-if="!itens.length && (filtrando || escopo === 'clinica')"
+        icone="ph ph-funnel"
+        :titulo="t('suporteDoPortal.lista.vazioDoFiltro')"
+        :texto="t('suporteDoPortal.lista.vazioDoFiltroTexto')"
+      />
 
       <UiVazioIlustrado
         v-else-if="!itens.length"
@@ -158,7 +253,10 @@ function quando(iso: string) {
 
       <ul v-else class="ui-lista ui-folha cds__lista" :aria-busy="carregando">
         <li v-for="item in itens" :key="item.id">
-          <div class="ui-linha cds__linha">
+          <RouterLink
+            class="ui-linha ui-linha--clicavel cds__linha"
+            :to="`/suporte/chamados/${item.id}`"
+          >
             <span class="ui-linha__texto">
               <strong class="ui-linha__titulo cds__titulo">
                 <span dir="auto">{{ item.assunto }}</span>
@@ -170,10 +268,15 @@ function quando(iso: string) {
               </strong>
               <span class="ui-linha__meta">
                 <span class="ui-num">{{ item.protocolo }}</span>
-                · {{ rotulos.categoria(item.categoria) }} · {{ quando(item.ultimaMensagemEm) }}
+                · {{ rotulos.categoria(item.categoria) }}
+                <template v-if="escopo === 'clinica' && !item.souAutor && item.autorNome">
+                  · {{ item.autorNome }}</template
+                >
+                · {{ quando(item.ultimaMensagemEm) }}
               </span>
             </span>
-          </div>
+            <i class="ph ph-caret-right ui-linha__seta" aria-hidden="true" />
+          </RouterLink>
         </li>
       </ul>
     </div>
@@ -193,6 +296,17 @@ function quando(iso: string) {
 .cds {
   display: grid;
   gap: 16px;
+}
+
+.cds__filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
+
+.cds__status {
+  min-width: 15rem;
 }
 
 .cds__aviso {
