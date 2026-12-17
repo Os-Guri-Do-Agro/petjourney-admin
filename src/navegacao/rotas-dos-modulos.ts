@@ -46,6 +46,13 @@ export const ROTAS_DOS_MODULOS: readonly RotaDeModulo[] = [
   },
   /* A fila pela API (E3-04, PJ-07YV9I): ler é agenda.ler; gerir, fila.gerir (a tela esconde os botões). */
   { prefixo: '/clinica/fila', modulo: 'CLINICA', permissao: 'agenda.ler', integrada: true },
+  /* Os retornos dos planos sem horário (PJ-JX6DQV): a lista é da agenda, sem diagnóstico. */
+  {
+    prefixo: '/clinica/planos-a-agendar',
+    modulo: 'CLINICA',
+    permissao: 'agenda.ler',
+    integrada: true,
+  },
   /* As faltas pela API (E3-03, PJ-MVMNOZ); a demonstração segue com o painel de sempre. */
   { prefixo: '/clinica/faltas', modulo: 'CLINICA', permissao: 'agenda.ler', integrada: true },
   {

@@ -164,6 +164,7 @@ const RECEITA_DA_CLINICA: ReceitaDeDestino[] = [
       { rota: '/clinica/agenda', chave: 'espacos.abas.calendario' },
       { rota: '/clinica/pedidos', chave: 'espacos.abas.pedidos' },
       { rota: '/clinica/fila', chave: 'espacos.abas.fila' },
+      { rota: '/clinica/planos-a-agendar', chave: 'espacos.abas.aAgendar' },
     ],
   },
   {

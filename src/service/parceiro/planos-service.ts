@@ -15,6 +15,7 @@
 import { apiFetch } from '../api'
 import type { ApiEnvelope } from '../api-envelope'
 import type {
+  AgendarPassoDto,
   AtualizarModeloDePlanoDto,
   AtualizarPlanoDto,
   CancelarPlanoDto,
@@ -27,11 +28,15 @@ import type {
   ModeloDePlanoDto,
   ModeloDePlanoUsavelDto,
   ModelosDePlanoUsaveisDto,
+  MutacaoDaAgendaDto,
+  PaginaAAgendarDto,
   PaginaDeEventosDto,
   PaginaDePlanosDto,
+  PassoAAgendarDto,
   PassoDefinicaoDto,
   PassoDoModeloDto,
   PassoDoPlanoDto,
+  PassoNaAgendaDto,
   PlanoDeAcompanhamentoDto,
   PlanoResumoDto,
   ResultadoDoPassoDto,
@@ -482,4 +487,116 @@ export function reabrirPasso(passoId: string, params?: ParceiroQuery) {
       post(),
     ),
   )
+}
+
+/* ---------------------------------------------------- a agenda e o pedido de exame (PJ-JX6DQV) */
+
+export type PassoAAgendar = PassoAAgendarDto
+export type PaginaAAgendar = PaginaAAgendarDto
+export type PassoNaAgenda = PassoNaAgendaDto
+export type AgendamentoDoPasso = AgendarPassoDto
+
+/**
+ * A lista "a agendar" da recepção (`agenda.ler`): os retornos do plano sem horário, até 7 dias à
+ * frente ou já vencidos, do mais antigo. Sem diagnóstico: a recepção não lê o plano.
+ * `semCanalNoApp`: o responsável não recebe o lembrete no app, a recepção liga.
+ */
+export function listarPassosAAgendar(
+  filtro: { cursor?: string | null; limit?: number } = {},
+  params?: ParceiroQuery,
+) {
+  return dados(
+    apiFetch<ApiEnvelope<PaginaAAgendar>>(
+      comQuery(`${CLINICA}/planos-a-agendar`, {
+        parceiroId: params?.parceiroId,
+        cursor: filtro.cursor,
+        limit: String(filtro.limit ?? 50),
+      }),
+    ),
+  )
+}
+
+/**
+ * Marca o retorno do plano pela agenda (`agenda.escrever`): o horário nasce com `origem RETORNO` e a
+ * resposta é a da agenda (conflitos, avisos e o `desfazerToken`). Sem `inicio`, a API escolhe o
+ * primeiro horário livre a partir da data-alvo.
+ */
+export function agendarPasso(
+  passoId: string,
+  corpo: AgendamentoDoPasso,
+  chave: string,
+  params?: ParceiroQuery,
+) {
+  return dados(
+    apiFetch<ApiEnvelope<MutacaoDaAgendaDto>>(
+      comQuery(doPasso(passoId, 'agendar'), { parceiroId: params?.parceiroId }),
+      comIdempotencia(chave, post(corpo)),
+    ),
+  )
+}
+
+/**
+ * Liga ao passo um horário que já está na agenda (`agenda.escrever`). A resposta é só de agenda
+ * (`PassoNaAgendaDto`): quem não lê prontuário não recebe o plano. Fora do período do passo: 422
+ * `PLANO_AGENDAMENTO_INVALIDO` com `reason: FORA_DA_JANELA` e a `janela` (veja `janelaDoErro`).
+ */
+export function vincularAgendamento(
+  passoId: string,
+  agendamentoId: string,
+  chave: string,
+  params?: ParceiroQuery,
+) {
+  return dados(
+    apiFetch<ApiEnvelope<PassoNaAgenda>>(
+      comQuery(doPasso(passoId, 'vincular-agendamento'), { parceiroId: params?.parceiroId }),
+      comIdempotencia(chave, post({ agendamentoId })),
+    ),
+  )
+}
+
+/**
+ * Liga um pedido de exame ao passo de exame de controle (`prontuario.escrever`): do mesmo paciente,
+ * não cancelado, com todos os exames do passo, pedido a partir do início do plano. Se os exames já
+ * têm resultado final, o passo conclui na hora. A resposta é o plano.
+ */
+export function vincularPedido(
+  passoId: string,
+  pedidoId: string,
+  chave: string,
+  params?: ParceiroQuery,
+) {
+  return dados(
+    apiFetch<ApiEnvelope<PlanoDeAcompanhamento>>(
+      comQuery(doPasso(passoId, 'vincular-pedido'), { parceiroId: params?.parceiroId }),
+      comIdempotencia(chave, post({ pedidoId })),
+    ),
+  )
+}
+
+/** `AAAA-MM-DD` mais `n` dias, pelo calendário (sem fuso). */
+export function somarDiasAoDia(dia: string, n: number) {
+  const [ano, mes, data] = dia.split('-').map(Number)
+  return new Date(Date.UTC(ano!, mes! - 1, data! + n)).toISOString().slice(0, 10)
+}
+
+/**
+ * O período em que um horário vale para o passo, como a API confere: de 7 dias antes da data-alvo
+ * até o fim da tolerância. A tela marca os horários de dentro; a API é quem decide.
+ */
+export function janelaDoPasso(passo: { dataAlvo: string; toleranciaDias: number }) {
+  return {
+    de: somarDiasAoDia(passo.dataAlvo, -7),
+    ate: somarDiasAoDia(passo.dataAlvo, passo.toleranciaDias),
+  }
+}
+
+/** A `janela` do 422 `FORA_DA_JANELA` (`{ de, ate }`, dias da clínica), quando veio. */
+export function janelaDoErro(detalhes: Readonly<Record<string, unknown>> | undefined) {
+  const janela = detalhes?.janela
+  if (!janela || typeof janela !== 'object') return null
+  const { de, ate } = janela as Record<string, unknown>
+
+  return typeof de === 'string' && typeof ate === 'string'
+    ? { de: de.slice(0, 10), ate: ate.slice(0, 10) }
+    : null
 }

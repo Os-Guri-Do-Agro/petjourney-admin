@@ -10379,7 +10379,8 @@
       "conciliacao": "Conciliação",
       "recorrentes": "Recorrentes",
       "relatoriosDoFinanceiro": "Relatórios",
-      "exames": "Exames"
+      "exames": "Exames",
+      "aAgendar": "A agendar"
     },
     "abasAria": "Telas de {destino}",
     "secoes": {
@@ -10447,7 +10448,8 @@
       "resultadosCriticosSemContato": "{total} resultado crítico sem contato com o responsável | {total} resultados críticos sem contato com o responsável",
       "passosDePlanoVencidos": "{total} passo de plano vencido | {total} passos de plano vencidos",
       "cirurgiasSemFecho": "{total} cirurgia na recuperação há mais de 12 h sem alta | {total} cirurgias na recuperação há mais de 12 h sem alta",
-      "cirurgiasComGraveSemContato": "{total} cirurgia com intercorrência grave sem contato com o responsável | {total} cirurgias com intercorrência grave sem contato com o responsável"
+      "cirurgiasComGraveSemContato": "{total} cirurgia com intercorrência grave sem contato com o responsável | {total} cirurgias com intercorrência grave sem contato com o responsável",
+      "passosDePlanoAAgendar": "{total} retorno do plano a agendar | {total} retornos do plano a agendar"
     }
   },
   "cadastro": {
@@ -22744,6 +22746,70 @@
       "ligarAoApp": "Ligar ao app na ficha",
       "voltar": "Cancelar",
       "confirmar": "Liberar ao responsável"
+    },
+    "agenda": {
+      "agendar": "Agendar o retorno",
+      "agendarDica": "Retorno do plano de {pet} para {data}: escolha um dos horários livres.",
+      "tipo": "Tipo de atendimento",
+      "comQuem": "Com quem",
+      "horarios": "Horários livres",
+      "semSugestao": "Nenhum horário livre nas próximas semanas. Troque quem atende ou ligue um horário que já está na agenda.",
+      "semTipo": "Nenhum tipo de consulta ou retorno ativo. Cadastre um na configuração da agenda.",
+      "erroSugestoes": "Não foi possível buscar os horários livres.",
+      "marcar": "Marcar",
+      "marcado": "Retorno de {pet} marcado para {quando}.",
+      "ligar": "Ligar um horário",
+      "ligarTitulo": "Ligar um horário ao retorno",
+      "ligarDica": "Os horários de {pet} na agenda. Valem os de {de} a {ate}, o período do passo.",
+      "horariosDoPaciente": "Na agenda",
+      "noPeriodo": "No período",
+      "foraDoPeriodo": "Fora do período",
+      "semHorarios": "{pet} não tem consulta nem retorno na agenda perto desta data. Agende o retorno.",
+      "erroHorarios": "Não foi possível ler a agenda.",
+      "ligarConfirmar": "Ligar",
+      "ligado": "Horário de {pet} em {quando} ligado ao retorno do plano.",
+      "ligadoFeito": "O horário de {pet} já foi atendido: o retorno do plano ficou feito.",
+      "foraDaJanela": "Escolha um horário entre {de} e {ate}, ou peça ao veterinário para mudar a data do passo.",
+      "pedirNoAtendimento": "Pedir no atendimento",
+      "ligarPedido": "Ligar um pedido",
+      "ligarPedidoTitulo": "Ligar um pedido de exame",
+      "ligarPedidoDica": "Os pedidos de exame de {pet} desde o início do plano ({data}). Ligado, o passo fica feito quando os exames do passo tiverem o resultado final.",
+      "pedidosDoPaciente": "Pedidos de exame",
+      "pedidoEm": "Pedido em {data}",
+      "temOsExames": "Tem os exames do passo",
+      "semPedidos": "{pet} não tem pedido de exame desde o início do plano. Peça no atendimento.",
+      "erroPedidos": "Não foi possível ler os pedidos de exame.",
+      "pedidoLigado": "Pedido de exame ligado ao passo.",
+      "esperaResultado": "Pedido de exame ligado: fica feito com o resultado final",
+      "erroAtendimento": "Não foi possível abrir o atendimento.",
+      "ligadoAOutro": "Ligado a outro passo"
+    },
+    "aAgendar": {
+      "titulo": "Retornos do plano",
+      "resumo": "{n} retorno do plano atrasado | {n} retornos do plano atrasados",
+      "resumoEmDia": "Nenhum retorno do plano atrasado.",
+      "atrasado": "Atrasado há {n} dia | Atrasado há {n} dias",
+      "ligue": "Ligue",
+      "ligueDica": "O responsável não recebe o lembrete no app: ligue para avisar.",
+      "erro": "Não foi possível carregar os retornos a agendar.",
+      "verMais": "Ver mais",
+      "vazio": "Nenhum retorno do plano para agendar",
+      "guia": {
+        "titulo": "Como o retorno chega aqui",
+        "texto": "Os retornos dos planos de acompanhamento aparecem aqui 7 dias antes da data, até ganharem um horário.",
+        "plano": {
+          "titulo": "O veterinário monta o plano",
+          "texto": "No atendimento, com os retornos e as datas."
+        },
+        "chega": {
+          "titulo": "O retorno chega aqui",
+          "texto": "Sete dias antes da data, ou quando já venceu sem horário."
+        },
+        "marca": {
+          "titulo": "A recepção marca",
+          "texto": "Agende um horário livre ou ligue um que já está na agenda."
+        }
+      }
     }
   }
 }

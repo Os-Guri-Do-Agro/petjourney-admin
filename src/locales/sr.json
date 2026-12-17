@@ -10379,7 +10379,8 @@
       "conciliacao": "Usklađivanje",
       "recorrentes": "Ponavljajući",
       "relatoriosDoFinanceiro": "Izveštaji",
-      "exames": "Analize"
+      "exames": "Analize",
+      "aAgendar": "Za zakazivanje"
     },
     "abasAria": "Ekrani: {destino}",
     "secoes": {
@@ -10447,7 +10448,8 @@
       "resultadosCriticosSemContato": "{total} kritičan rezultat bez kontakta sa vlasnikom | {total} kritična rezultata bez kontakta sa vlasnikom | {total} kritičnih rezultata bez kontakta sa vlasnikom",
       "passosDePlanoVencidos": "{total} zakasneli korak plana | {total} zakasnela koraka plana | {total} zakasnelih koraka plana",
       "cirurgiasSemFecho": "{total} operacija u oporavku duže od 12 h bez otpusta | {total} operacije u oporavku duže od 12 h bez otpusta | {total} operacija u oporavku duže od 12 h bez otpusta",
-      "cirurgiasComGraveSemContato": "{total} operacija sa teškom komplikacijom bez kontakta sa vlasnikom | {total} operacije sa teškom komplikacijom bez kontakta sa vlasnikom | {total} operacija sa teškom komplikacijom bez kontakta sa vlasnikom"
+      "cirurgiasComGraveSemContato": "{total} operacija sa teškom komplikacijom bez kontakta sa vlasnikom | {total} operacije sa teškom komplikacijom bez kontakta sa vlasnikom | {total} operacija sa teškom komplikacijom bez kontakta sa vlasnikom",
+      "passosDePlanoAAgendar": "{total} kontrola iz plana za zakazivanje | {total} kontrole iz plana za zakazivanje | {total} kontrola iz plana za zakazivanje"
     }
   },
   "cadastro": {
@@ -22744,6 +22746,70 @@
       "ligarAoApp": "Poveži sa aplikacijom u kartonu",
       "voltar": "Otkaži",
       "confirmar": "Podeli sa vlasnikom"
+    },
+    "agenda": {
+      "agendar": "Zakaži kontrolu",
+      "agendarDica": "Kontrola iz plana za {pet} predviđena je za {data}: izaberite jedan od slobodnih termina.",
+      "tipo": "Vrsta pregleda",
+      "comQuem": "Kod koga",
+      "horarios": "Slobodni termini",
+      "semSugestao": "Nema slobodnih termina narednih nedelja. Promenite ko prima ili povežite termin koji je već u rasporedu.",
+      "semTipo": "Nema aktivne vrste pregleda ili kontrole. Dodajte je u podešavanjima rasporeda.",
+      "erroSugestoes": "Slobodni termini nisu učitani.",
+      "marcar": "Zakaži",
+      "marcado": "Kontrola za {pet} zakazana je za {quando}.",
+      "ligar": "Poveži termin",
+      "ligarTitulo": "Poveži termin sa kontrolom",
+      "ligarDica": "Termini za {pet} u rasporedu. Važe oni od {de} do {ate}, u periodu koraka.",
+      "horariosDoPaciente": "U rasporedu",
+      "noPeriodo": "U periodu",
+      "foraDoPeriodo": "Van perioda",
+      "semHorarios": "{pet} nema pregled ni kontrolu u rasporedu blizu ovog datuma. Zakažite kontrolu.",
+      "erroHorarios": "Raspored nije učitan.",
+      "ligarConfirmar": "Poveži",
+      "ligado": "Termin za {pet} ({quando}) povezan je sa kontrolom iz plana.",
+      "ligadoFeito": "Pregled za {pet} je već obavljen: kontrola iz plana je završena.",
+      "foraDaJanela": "Izaberite termin između {de} i {ate} ili zamolite veterinara da promeni datum koraka.",
+      "pedirNoAtendimento": "Naruči u pregledu",
+      "ligarPedido": "Poveži nalog",
+      "ligarPedidoTitulo": "Poveži nalog za analize",
+      "ligarPedidoDica": "Nalozi za analize za {pet} od početka plana ({data}). Kada se poveže, korak je završen kad analize iz koraka dobiju konačne rezultate.",
+      "pedidosDoPaciente": "Nalozi za analize",
+      "pedidoEm": "Naručeno {data}",
+      "temOsExames": "Ima analize iz koraka",
+      "semPedidos": "{pet} nema nalog za analize od početka plana. Naručite ga u pregledu.",
+      "erroPedidos": "Nalozi za analize nisu učitani.",
+      "pedidoLigado": "Nalog za analize povezan je sa korakom.",
+      "esperaResultado": "Nalog za analize povezan: završava se konačnim rezultatom",
+      "erroAtendimento": "Pregled nije otvoren.",
+      "ligadoAOutro": "Povezan sa drugim korakom"
+    },
+    "aAgendar": {
+      "titulo": "Kontrole iz plana",
+      "resumo": "{n} zakasnela kontrola iz plana | {n} zakasnele kontrole iz plana | {n} zakasnelih kontrola iz plana",
+      "resumoEmDia": "Nema zakasnelih kontrola iz plana.",
+      "atrasado": "Kasni {n} dan | Kasni {n} dana | Kasni {n} dana",
+      "ligue": "Pozovite",
+      "ligueDica": "Vlasnik ne dobija podsetnik u aplikaciji: pozovite ga.",
+      "erro": "Kontrole za zakazivanje nisu učitane.",
+      "verMais": "Prikaži još",
+      "vazio": "Nema kontrola iz plana za zakazivanje",
+      "guia": {
+        "titulo": "Kako kontrole stižu ovde",
+        "texto": "Kontrole iz planova praćenja pojavljuju se ovde 7 dana pre datuma, dok ne dobiju termin.",
+        "plano": {
+          "titulo": "Veterinar pravi plan",
+          "texto": "Tokom pregleda, sa kontrolama i datumima."
+        },
+        "chega": {
+          "titulo": "Kontrola stiže ovde",
+          "texto": "Sedam dana pre datuma, ili kada istekne bez termina."
+        },
+        "marca": {
+          "titulo": "Recepcija zakazuje",
+          "texto": "Zakažite slobodan termin ili povežite postojeći iz rasporeda."
+        }
+      }
     }
   }
 }

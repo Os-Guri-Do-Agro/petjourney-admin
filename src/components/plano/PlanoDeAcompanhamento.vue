@@ -14,6 +14,10 @@
  * anulado) mostra o aviso e "Reativar plano". Outra pessoa mexeu antes (409 `PLANO_ALTERADO`,
  * `PLANO_PASSO_JA_CONCLUIDO`): a frase da API e a tela relê.
  *
+ * O retorno pendente se agenda pela agenda ou liga um horário que já está nela (PJ-JX6DQV,
+ * `agenda.escrever`); o exame de controle se pede no atendimento (o pedido com os exames do passo
+ * liga sozinho) ou liga um pedido à mão. Os dois fecham sozinhos: o "Concluir" à mão vai para o menu.
+ *
  * Ler pede `prontuario.ler`; mexer, `prontuario.escrever` com o CRMV conferido.
  */
 import Button from 'primevue/button'
@@ -29,7 +33,12 @@ import UiPagina from '@/components/ui/UiPagina.vue'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import { invalidarPendenciasDoPortal } from '@/composables/usePendenciasDoPortal'
 import { ApiError } from '@/service/api'
+import type { MutacaoDaAgendaDto } from '@/service/contrato/openapi'
+import { criarChaveadorDeIdempotencia } from '@/service/idempotencia'
+import { listarTipos, type TipoDeAtendimento } from '@/service/parceiro/agenda-config-service'
+import { abrirAvulso, obterAtendimento } from '@/service/parceiro/atendimentos-service'
 import { obterPaciente, type Paciente } from '@/service/parceiro/pacientes-service'
+import { listarProfissionais, type Profissional } from '@/service/parceiro/profissionais-service'
 import {
   ativarPlano,
   obterPlano,
@@ -38,14 +47,20 @@ import {
   planoVivo,
   podeReabrir,
   reabrirPasso,
+  somarDiasAoDia,
   type PassoDoPlano,
+  type PassoNaAgenda,
   type PlanoDeAcompanhamento,
 } from '@/service/parceiro/planos-service'
 
+import AgendarPassoGaveta from './AgendarPassoGaveta.vue'
 import CancelarPlanoGaveta from './CancelarPlanoGaveta.vue'
 import ConcluirPassoGaveta from './ConcluirPassoGaveta.vue'
 import HistoricoDoPlano from './HistoricoDoPlano.vue'
 import LiberacaoDoPlano from './LiberacaoDoPlano.vue'
+import LigarHorarioGaveta from './LigarHorarioGaveta.vue'
+import LigarPedidoGaveta from './LigarPedidoGaveta.vue'
+import type { PassoParaAgendar } from './passo-na-agenda'
 import RetomarPlanoGaveta from './RetomarPlanoGaveta.vue'
 import { ICONE_DO_KIND, TOM_DA_SITUACAO, useRotulosDoPlano } from './useRotulosDoPlano'
 
@@ -67,6 +82,11 @@ const podeEscrever = computed(
 /** Liberar e retirar do app (PJ-BHCK89): `resumo.liberar`, o mesmo do resumo do atendimento. */
 const podeLiberar = computed(
   () => Boolean(store.modulo('CLINICA')?.podeEscrever) && store.temPermissao('resumo.liberar'),
+)
+
+/** Agendar o retorno e ligar um horário (PJ-JX6DQV): `agenda.escrever`. */
+const podeAgendar = computed(
+  () => Boolean(store.modulo('CLINICA')?.podeEscrever) && store.temPermissao('agenda.escrever'),
 )
 
 /* ------------------------------------------------------------------------------- a leitura */
@@ -266,13 +286,35 @@ const itensDoPlano = computed<MenuItem[]>(() => [
 const itensDoPasso = computed<MenuItem[]>(() => {
   const passo = passoDoMenu.value
   if (!passo) return []
-  return [
-    {
-      label: t('planoCronico.passo.dispensar'),
-      icon: 'ph ph-minus-circle',
-      command: () => abrirPasso(passo, 'dispensar'),
-    },
-  ]
+  const itens: MenuItem[] = []
+  if (esperaAgenda(passo)) {
+    itens.push({
+      label: t('planoCronico.agenda.ligar'),
+      icon: 'ph ph-link',
+      command: () => void abrirNaAgenda(passo, 'ligar'),
+    })
+  }
+  if (esperaPedido(passo)) {
+    itens.push({
+      label: t('planoCronico.agenda.ligarPedido'),
+      icon: 'ph ph-link',
+      command: () => abrirLigarPedido(passo),
+    })
+  }
+  /* O retorno e o exame fecham sozinhos: o "Concluir" à mão continua valendo, no menu. */
+  if (acaoPrincipal(passo) !== 'concluir') {
+    itens.push({
+      label: t('planoCronico.passo.concluir'),
+      icon: 'ph ph-check',
+      command: () => abrirPasso(passo, 'concluir'),
+    })
+  }
+  itens.push({
+    label: t('planoCronico.passo.dispensar'),
+    icon: 'ph ph-minus-circle',
+    command: () => abrirPasso(passo, 'dispensar'),
+  })
+  return itens
 })
 
 function abrirMenuDoPasso(evento: Event, passo: PassoDoPlano) {
@@ -288,6 +330,140 @@ const passosMexem = computed(
     podeEscrever.value && (plano.value?.status === 'ATIVO' || plano.value?.status === 'PAUSADO'),
 )
 
+/* ------------------------------------------------- a agenda e o pedido de exame (PJ-JX6DQV) */
+
+/** O retorno pendente com data: agendar ou ligar um horário. */
+function esperaAgenda(passo: PassoDoPlano) {
+  return (
+    podeAgendar.value &&
+    passo.kind === 'RETORNO' &&
+    passo.status === 'PENDENTE' &&
+    Boolean(passo.dataAlvo)
+  )
+}
+
+/** O exame de controle pendente: ligar um pedido (desde o início do plano). */
+function esperaPedido(passo: PassoDoPlano) {
+  return passo.kind === 'EXAME_DE_CONTROLE' && passo.status === 'PENDENTE'
+}
+
+/**
+ * Pedir no atendimento só liga sozinho dentro do período do passo (de 7 dias antes da data-alvo em
+ * diante): antes disso, o pedido de hoje não serve a este passo e o botão não aparece.
+ */
+function pedirAgora(passo: PassoDoPlano) {
+  const hoje = plano.value?.hoje
+  return (
+    esperaPedido(passo) &&
+    Boolean(passo.dataAlvo && hoje && hoje >= somarDiasAoDia(passo.dataAlvo, -7))
+  )
+}
+
+/** O botão à vista no passo aberto: agendar o retorno, pedir o exame ou concluir à mão. */
+function acaoPrincipal(passo: PassoDoPlano): 'agendar' | 'pedir' | 'concluir' {
+  if (esperaAgenda(passo)) return 'agendar'
+  if (pedirAgora(passo)) return 'pedir'
+  return 'concluir'
+}
+
+const tipos = ref<TipoDeAtendimento[]>([])
+const profissionais = ref<Profissional[]>([])
+let agendaLida: Promise<void> | null = null
+
+/** Os tipos e os profissionais da agenda, lidos na primeira vez que alguém agenda daqui. */
+function lerAgenda() {
+  agendaLida ??= Promise.all([
+    listarTipos({ ...parceiroQuery(), ativos: true }).catch(() => []),
+    listarProfissionais({ ...parceiroQuery(), ativo: true }).catch(() => []),
+  ]).then(([listaDeTipos, listaDeProfissionais]) => {
+    tipos.value = listaDeTipos
+    profissionais.value = listaDeProfissionais
+  })
+  return agendaLida
+}
+
+const passoNaAgenda = ref<PassoParaAgendar | null>(null)
+const agendando = ref(false)
+const ligandoHorario = ref(false)
+
+async function abrirNaAgenda(passo: PassoDoPlano, modo: 'agendar' | 'ligar') {
+  const atual = plano.value
+  if (!atual || !passo.dataAlvo) return
+  agindo.value = `agenda-${passo.id}`
+  await lerAgenda()
+  agindo.value = null
+  passoNaAgenda.value = {
+    passoId: passo.id,
+    pacienteId: atual.pacienteId,
+    pacienteNome: paciente.value?.nome ?? '',
+    dataAlvo: passo.dataAlvo,
+    toleranciaDias: passo.toleranciaDias,
+    profissionalId: atual.responsavelProfissionalId,
+    profissionalNome: atual.responsavelProfissionalNome,
+  }
+  if (modo === 'agendar') agendando.value = true
+  else ligandoHorario.value = true
+}
+
+/** A agenda respondeu: a tela relê o plano, que agora traz o horário no passo. */
+function depoisDaAgenda(texto: string) {
+  toast.add({ severity: 'success', summary: texto, life: 5000 })
+  invalidarPendenciasDoPortal()
+  void carregar()
+}
+
+function marcadoNaAgenda(_mutacao: MutacaoDaAgendaDto, texto: string) {
+  depoisDaAgenda(texto)
+}
+
+function ligadoNaAgenda(_passo: PassoNaAgenda, texto: string) {
+  depoisDaAgenda(texto)
+}
+
+const passoDoPedido = ref<PassoDoPlano | null>(null)
+const ligandoPedido = ref(false)
+
+function abrirLigarPedido(passo: PassoDoPlano) {
+  passoDoPedido.value = passo
+  ligandoPedido.value = true
+}
+
+const chaveadorDoAvulso = criarChaveadorDeIdempotencia()
+
+/**
+ * "Pedir no atendimento": o exame se pede no atendimento, e o pedido com os exames do passo liga
+ * sozinho. Abre o atendimento de origem do plano se ainda está em rascunho; senão, um avulso do
+ * paciente. Os dois na seção de exames.
+ */
+async function pedirNoAtendimento(passo: PassoDoPlano) {
+  const atual = plano.value
+  if (!atual) return
+  agindo.value = `pedir-${passo.id}`
+  try {
+    let atendimentoId: string | null = null
+    if (atual.atendimentoOrigemId) {
+      const origem = await obterAtendimento(
+        atual.atendimentoOrigemId,
+        undefined,
+        parceiroQuery(),
+      ).catch(() => null)
+      if (origem?.status === 'RASCUNHO') atendimentoId = origem.id
+    }
+    if (!atendimentoId) {
+      const corpo = { pacienteId: atual.pacienteId }
+      const novo = await abrirAvulso(corpo, chaveadorDoAvulso.para(corpo), parceiroQuery())
+      chaveadorDoAvulso.concluir()
+      atendimentoId = novo.id
+    }
+    void router.push({ path: `/clinica/atendimento/${atendimentoId}`, query: { secao: 'EXAMES' } })
+  } catch (err) {
+    const lido = lerErroDoCadastro(err, t('planoCronico.agenda.erroAtendimento'))
+    toast.add({ severity: 'error', summary: lido.mensagem, life: 7000 })
+  } finally {
+    agindo.value = null
+  }
+}
+
 const formatoDoPeso = computed(
   () => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 3 }),
 )
@@ -302,6 +478,7 @@ function linhaDaData(passo: PassoDoPlano) {
       data: rotulos.diaDoInstante(passo.concluidoEm, hoje),
     })
   }
+  if (passo.pedidoDeExameId && passoAberto(passo)) return t('planoCronico.agenda.esperaResultado')
   if (passo.agendamento && passoAberto(passo)) {
     return t('planoCronico.passo.horario', { data: rotulos.instante(passo.agendamento.inicio) })
   }
@@ -530,7 +707,33 @@ function abrirOutroPlano() {
                   {{ rotulos.situacao(passo.situacao) }}
                 </span>
                 <template v-if="passosMexem && passoAberto(passo)">
+                  <!-- O retorno e o exame fecham sozinhos pela agenda e pelo pedido (PJ-JX6DQV). -->
                   <Button
+                    v-if="acaoPrincipal(passo) === 'agendar'"
+                    type="button"
+                    size="small"
+                    severity="secondary"
+                    outlined
+                    icon="ph ph-calendar-plus"
+                    :label="t('planoCronico.agenda.agendar')"
+                    :loading="agindo === `agenda-${passo.id}`"
+                    :disabled="agindo !== null"
+                    @click="abrirNaAgenda(passo, 'agendar')"
+                  />
+                  <Button
+                    v-else-if="acaoPrincipal(passo) === 'pedir'"
+                    type="button"
+                    size="small"
+                    severity="secondary"
+                    outlined
+                    icon="ph ph-test-tube"
+                    :label="t('planoCronico.agenda.pedirNoAtendimento')"
+                    :loading="agindo === `pedir-${passo.id}`"
+                    :disabled="agindo !== null"
+                    @click="pedirNoAtendimento(passo)"
+                  />
+                  <Button
+                    v-else
                     type="button"
                     size="small"
                     severity="secondary"
@@ -652,6 +855,34 @@ function abrirOutroPlano() {
           v-model:visible="cancelando"
           :plano="plano"
           @feito="(novo) => aplicar(novo, t('planoCronico.plano.cancelado'))"
+          @conflito="aoConflito"
+        />
+        <LigarPedidoGaveta
+          v-model:visible="ligandoPedido"
+          :plano="plano"
+          :passo="passoDoPedido"
+          :paciente-nome="paciente?.nome ?? ''"
+          @feito="(novo) => aplicar(novo, t('planoCronico.agenda.pedidoLigado'))"
+          @conflito="aoConflito"
+        />
+      </template>
+      <template v-if="plano && podeAgendar">
+        <AgendarPassoGaveta
+          v-model:visible="agendando"
+          :passo="passoNaAgenda"
+          :hoje="plano.hoje"
+          :tipos="tipos"
+          :profissionais="profissionais"
+          @marcado="marcadoNaAgenda"
+          @conflito="aoConflito"
+        />
+        <LigarHorarioGaveta
+          v-model:visible="ligandoHorario"
+          :passo="passoNaAgenda"
+          :hoje="plano.hoje"
+          :tipos="tipos"
+          :profissionais="profissionais"
+          @ligado="ligadoNaAgenda"
           @conflito="aoConflito"
         />
       </template>

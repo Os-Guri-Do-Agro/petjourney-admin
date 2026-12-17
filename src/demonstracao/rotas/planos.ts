@@ -7,6 +7,7 @@
  * começam vazios: nascem do modelo, no atendimento ou na ficha.
  */
 import type {
+  AgendarPassoDto,
   AtualizarModeloDePlanoDto,
   AtualizarPlanoDto,
   CancelarPlanoDto,
@@ -18,14 +19,18 @@ import type {
   EventoDoPlanoDto,
   ModeloDePlanoDto,
   ModeloDePlanoUsavelDto,
+  PassoAAgendarDto,
   PassoDefinicaoDto,
   PassoDoModeloDto,
   PassoDoPlanoDto,
+  PassoNaAgendaDto,
   PlanoDeAcompanhamentoDto,
   PlanoResumoDto,
   ResultadoDoPassoDto,
   RetomarPlanoDto,
   VersaoDoPlanoDto,
+  VincularAgendamentoDto,
+  VincularPedidoDto,
 } from '@/service/contrato/openapi'
 import {
   LIMITES_DO_PLANO,
@@ -34,8 +39,18 @@ import {
   planoVivo,
 } from '@/service/parceiro/planos-service'
 
+import { AGENDAMENTOS } from '../base/agenda'
 import { paciente } from '../base/cadastro'
+import { TIPOS } from '../base/clinica'
+import {
+  criarNaAgenda,
+  ErroDaDemo,
+  guardarDesfazer,
+  mutacaoDe,
+  primeiroLivre,
+} from '../dados/agenda-grade'
 import { vinculoDe } from '../dados/cadastro'
+import { pedido as pedidoDeExame, temResultadoFinal } from '../dados/exames'
 import { registroDoAtendimento } from '../dados/prontuario'
 import { exame } from '../dados/prontuario-catalogos'
 import { agoraIso, diasEntre, hoje, isoDe, somarDias } from '../relogio'
@@ -973,6 +988,242 @@ function registrarPlanosDoPaciente() {
       statusAntes: antes,
       statusDepois: passo.status,
     })
+    mudou(plano)
+    return ok(vista(plano))
+  })
+
+  registrarPlanoNaAgenda(doPassoAberto)
+}
+
+/* ------------------------------------------------- a agenda e o pedido de exame (PJ-JX6DQV) */
+
+const MENSAGEM_DA_AGENDA = {
+  PLANO_PASSO_JA_AGENDADO: 'Este passo já tem um horário. Atualize para ver como está.',
+  PLANO_PASSO_FORA_DO_TIPO: 'Este passo não se marca por aqui.',
+  RETORNO_SEM_HORARIO: 'Sem horário livre nas próximas cinco semanas.',
+  OUTRO_PACIENTE: 'Este horário é de outro paciente.',
+  TIPO: 'O retorno do plano se marca num tipo de consulta ou de retorno.',
+  CANCELADO: 'Este horário foi cancelado.',
+  FALTA: 'Este horário virou falta.',
+  SEM_DATA: 'Este passo ainda espera o passo anterior.',
+  FORA_DA_JANELA: 'Este horário está fora do período do passo.',
+  PLANO_AGENDAMENTO_JA_LIGADO: 'Este horário já está ligado a outro passo de plano.',
+  PEDIDO_CANCELADO: 'Este pedido de exame foi cancelado.',
+  FALTAM_EXAMES: 'Este pedido não tem todos os exames do passo.',
+  ANTES_DO_PLANO: 'Este pedido é de antes do início do plano.',
+  PLANO_PEDIDO_JA_LIGADO: 'Este pedido de exame já está ligado a outro passo de plano.',
+} as const
+
+/** O período em que um horário vale para o passo: 7 dias antes da data-alvo até o fim do prazo. */
+function janelaDe(passo: Passo) {
+  const alvo = passo.dataAlvo ?? hoje()
+  return { de: somarDias(alvo, -7), ate: passo.fimDoPrazo ?? alvo }
+}
+
+/** A lista "a agendar": os retornos pendentes dos planos ativos, até 7 dias à frente ou vencidos. */
+function passosAAgendar(): PassoAAgendarDto[] {
+  const dia = hoje()
+  const limite = somarDias(dia, 7)
+  return PLANOS.filter((plano) => plano.status === 'ATIVO')
+    .flatMap((plano) => {
+      const { semCanalNoApp } = vista(plano)
+      return plano.passos
+        .filter(
+          (passo) =>
+            passo.kind === 'RETORNO' &&
+            passo.status === 'PENDENTE' &&
+            passo.dataAlvo !== null &&
+            passo.dataAlvo <= limite,
+        )
+        .map((passo) => ({
+          passoId: passo.id,
+          pacienteId: plano.pacienteId,
+          pacienteNome: paciente(plano.pacienteId)?.nome ?? '',
+          kind: passo.kind,
+          dataAlvo: passo.dataAlvo ?? dia,
+          toleranciaDias: passo.toleranciaDias,
+          situacao: situacaoDe(passo, dia),
+          diasDeAtraso:
+            passo.fimDoPrazo && dia > passo.fimDoPrazo ? diasEntre(passo.fimDoPrazo, dia) : 0,
+          profissionalNome: plano.responsavelProfissionalNome,
+          semCanalNoApp,
+        }))
+    })
+    .sort((a, b) => a.dataAlvo.localeCompare(b.dataAlvo))
+}
+
+/** Para o contador `passosDePlanoAAgendar` do painel. */
+export function contagemDosPassosAAgendar() {
+  return passosAAgendar().length
+}
+
+function naoLiga(codigo: string, reason: keyof typeof MENSAGEM_DA_AGENDA, extra = {}) {
+  return erro(422, codigo, MENSAGEM_DA_AGENDA[reason], { reason, ...extra })
+}
+
+function registrarPlanoNaAgenda(
+  doPassoAberto: (
+    id: string | undefined,
+  ) =>
+    | { plano: Plano; passo: Passo; falha?: undefined }
+    | { falha: ReturnType<typeof erro>; plano?: undefined; passo?: undefined },
+) {
+  rota('GET', `${CLINICA}/planos-a-agendar`, ({ query }) =>
+    ok({ hoje: hoje(), ...paginar(passosAAgendar(), query, 50) }),
+  )
+
+  rota('POST', `${CLINICA}/planos/passos/:id/agendar`, (pedido) => {
+    const achado = doPassoAberto(pedido.params.id)
+    if (!achado.plano) return achado.falha
+    const { plano, passo } = achado
+    if (passo.kind !== 'RETORNO') {
+      return erro(409, 'PLANO_PASSO_FORA_DO_TIPO', MENSAGEM_DA_AGENDA.PLANO_PASSO_FORA_DO_TIPO)
+    }
+    if (passo.status === 'AGENDADO') {
+      return erro(409, 'PLANO_PASSO_JA_AGENDADO', MENSAGEM_DA_AGENDA.PLANO_PASSO_JA_AGENDADO)
+    }
+    const corpo = corpoDe<AgendarPassoDto>(pedido)
+    const tipoId = corpo.tipoId ?? ''
+    const tipo = TIPOS.find((item) => item.id === tipoId)
+    if (tipo && tipo.kind !== 'CONSULTA' && tipo.kind !== 'RETORNO') {
+      return naoLiga('PLANO_AGENDAMENTO_INVALIDO', 'TIPO')
+    }
+    const profissionalId = corpo.profissionalId ?? plano.responsavelProfissionalId
+    const alvo = passo.dataAlvo ?? hoje()
+    try {
+      const inicio =
+        corpo.inicio ??
+        primeiroLivre({
+          tipoId,
+          pacienteId: plano.pacienteId,
+          profissionalIds: [profissionalId],
+          aPartirDe: alvo > hoje() ? alvo : hoje(),
+        })?.inicio
+      if (!inicio) {
+        return erro(409, 'RETORNO_SEM_HORARIO', MENSAGEM_DA_AGENDA.RETORNO_SEM_HORARIO)
+      }
+      const { principal } = criarNaAgenda({
+        pacienteId: plano.pacienteId,
+        profissionalId,
+        tipoId,
+        inicio,
+        duracaoMinutos: corpo.duracaoMinutos,
+        salaIds: corpo.salaIds,
+        origem: 'RETORNO',
+        confirmarConflitos: corpo.confirmarConflitos,
+      })
+      passo.status = 'AGENDADO'
+      passo.agendamento = { id: principal.id, inicio: principal.inicio, status: principal.status }
+      registrar(plano, 'AGENDOU', { passoId: passo.id, statusAntes: 'PENDENTE' })
+      mudou(plano)
+      const desfazer = guardarDesfazer([], [principal], () => {
+        passo.status = 'PENDENTE'
+        passo.agendamento = null
+        mudou(plano)
+      })
+      return ok(mutacaoDe(principal, [principal], desfazer))
+    } catch (falha) {
+      if (falha instanceof ErroDaDemo) {
+        return erro(falha.status, falha.codigo, falha.message, falha.extra)
+      }
+      throw falha
+    }
+  })
+
+  rota('POST', `${CLINICA}/planos/passos/:id/vincular-agendamento`, (pedido) => {
+    const achado = doPassoAberto(pedido.params.id)
+    if (!achado.plano) return achado.falha
+    const { plano, passo } = achado
+    if (passo.kind !== 'RETORNO') {
+      return erro(409, 'PLANO_PASSO_FORA_DO_TIPO', MENSAGEM_DA_AGENDA.PLANO_PASSO_FORA_DO_TIPO)
+    }
+    const { agendamentoId } = corpoDe<VincularAgendamentoDto>(pedido)
+    const horario = AGENDAMENTOS.find((item) => item.id === agendamentoId)
+    if (!horario) return semAcesso()
+    if (horario.pacienteId !== plano.pacienteId) {
+      return naoLiga('PLANO_AGENDAMENTO_INVALIDO', 'OUTRO_PACIENTE')
+    }
+    if (horario.status === 'CANCELADO') return naoLiga('PLANO_AGENDAMENTO_INVALIDO', 'CANCELADO')
+    if (horario.status === 'FALTA') return naoLiga('PLANO_AGENDAMENTO_INVALIDO', 'FALTA')
+    const tipo = TIPOS.find((item) => item.id === horario.tipoId)
+    if (tipo && tipo.kind !== 'CONSULTA' && tipo.kind !== 'RETORNO') {
+      return naoLiga('PLANO_AGENDAMENTO_INVALIDO', 'TIPO')
+    }
+    if (!passo.dataAlvo) return naoLiga('PLANO_AGENDAMENTO_INVALIDO', 'SEM_DATA')
+    const janela = janelaDe(passo)
+    const dia = horario.inicio.slice(0, 10)
+    if (dia < janela.de || dia > janela.ate) {
+      return naoLiga('PLANO_AGENDAMENTO_INVALIDO', 'FORA_DA_JANELA', { janela })
+    }
+    const outro = PLANOS.flatMap((p) => p.passos).find(
+      (item) => item.id !== passo.id && item.agendamento?.id === horario.id,
+    )
+    if (outro) {
+      return erro(
+        409,
+        'PLANO_AGENDAMENTO_JA_LIGADO',
+        MENSAGEM_DA_AGENDA.PLANO_AGENDAMENTO_JA_LIGADO,
+        {
+          passoId: outro.id,
+        },
+      )
+    }
+    passo.agendamento = { id: horario.id, inicio: horario.inicio, status: horario.status }
+    if (horario.status === 'FINALIZADO') fecharPasso(plano, passo, 'CONCLUIDO')
+    else passo.status = 'AGENDADO'
+    registrar(plano, 'VINCULOU', { passoId: passo.id })
+    mudou(plano)
+    const resposta: PassoNaAgendaDto = {
+      id: passo.id,
+      kind: passo.kind,
+      status: passo.status,
+      dataAlvo: passo.dataAlvo,
+      agendamento: passo.agendamento,
+    }
+    return ok(resposta)
+  })
+
+  rota('POST', `${CLINICA}/planos/passos/:id/vincular-pedido`, (pedido) => {
+    const achado = doPassoAberto(pedido.params.id)
+    if (!achado.plano) return achado.falha
+    const { plano, passo } = achado
+    if (passo.kind !== 'EXAME_DE_CONTROLE') {
+      return erro(409, 'PLANO_PASSO_FORA_DO_TIPO', MENSAGEM_DA_AGENDA.PLANO_PASSO_FORA_DO_TIPO)
+    }
+    const { pedidoId } = corpoDe<VincularPedidoDto>(pedido)
+    const doExame = pedidoDeExame(pedidoId ?? '')
+    if (!doExame || doExame.pacienteId !== plano.pacienteId) return semAcesso()
+    if (doExame.status === 'CANCELADO') {
+      return erro(422, 'PLANO_PEDIDO_INVALIDO', MENSAGEM_DA_AGENDA.PEDIDO_CANCELADO, {
+        reason: 'CANCELADO',
+      })
+    }
+    const faltam = passo.exameIds.filter(
+      (id) => !doExame.exames.some((exame) => exame.exameId === id),
+    )
+    if (faltam.length) {
+      return erro(422, 'PLANO_PEDIDO_INVALIDO', MENSAGEM_DA_AGENDA.FALTAM_EXAMES, {
+        reason: 'FALTAM_EXAMES',
+        faltam,
+      })
+    }
+    if (doExame.solicitadoEm.slice(0, 10) < plano.iniciadoEm) {
+      return erro(422, 'PLANO_PEDIDO_INVALIDO', MENSAGEM_DA_AGENDA.ANTES_DO_PLANO, {
+        reason: 'ANTES_DO_PLANO',
+      })
+    }
+    const outro = PLANOS.flatMap((p) => p.passos).find(
+      (item) => item.id !== passo.id && item.pedidoDeExameId === doExame.id,
+    )
+    if (outro) {
+      return erro(409, 'PLANO_PEDIDO_JA_LIGADO', MENSAGEM_DA_AGENDA.PLANO_PEDIDO_JA_LIGADO, {
+        passoId: outro.id,
+      })
+    }
+    passo.pedidoDeExameId = doExame.id
+    passo.status = 'AGENDADO'
+    registrar(plano, 'LIGOU_PEDIDO', { passoId: passo.id })
+    if (temResultadoFinal(doExame)) fecharPasso(plano, passo, 'CONCLUIDO')
     mudou(plano)
     return ok(vista(plano))
   })

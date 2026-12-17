@@ -182,6 +182,8 @@ const CLINICAL_BLOCKS: readonly BlocoDeModulo[] = [
         icon: 'ph ph-calendar-plus',
       },
       { key: 'clinico.fila.titulo', to: '/clinica/fila', icon: 'ph ph-hourglass' },
+      /* Os retornos dos planos de acompanhamento sem horário (PJ-JX6DQV): a recepção marca daqui. */
+      { key: 'planoCronico.aAgendar.titulo', to: '/clinica/planos-a-agendar', icon: 'ph ph-path' },
     ],
   },
   {

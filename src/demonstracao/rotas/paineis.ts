@@ -42,7 +42,7 @@ import { registrarFonteDaLinhaDoTempo } from '../dados/prontuario'
 import { ordemDaSala, triagemDoItemDaSala } from '../dados/triagem'
 import { aplicacoesDoPaciente } from '../dados/vacinas'
 import { acompanhamentosComPioraSemContato } from './acompanhamento'
-import { passosDePlanoVencidos } from './planos'
+import { contagemDosPassosAAgendar, passosDePlanoVencidos } from './planos'
 import { fontes } from './fontes'
 
 /* ---------------------------------------------------------------------------------- blocos */
@@ -489,6 +489,15 @@ function pendencias(query: URLSearchParams): Pendencia[] {
       valor: passosDePlanoVencidos().length,
       tom: 'ATENCAO',
       rota: '/clinica/planos?situacao=ATRASADO',
+      destinosDoMenu: [],
+    },
+    {
+      /* Os retornos dos planos sem horário (PJ-JX6DQV): a recepção marca pela lista a agendar. */
+      chave: 'passosDePlanoAAgendar',
+      modulo: 'CLINICA',
+      valor: contagemDosPassosAAgendar(),
+      tom: 'ATENCAO',
+      rota: '/clinica/planos-a-agendar',
       destinosDoMenu: [],
     },
     {

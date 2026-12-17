@@ -10379,7 +10379,8 @@
       "conciliacao": "Reconciliation",
       "recorrentes": "Recurring",
       "relatoriosDoFinanceiro": "Reports",
-      "exames": "Tests"
+      "exames": "Tests",
+      "aAgendar": "To book"
     },
     "abasAria": "{destino} screens",
     "secoes": {
@@ -10447,7 +10448,8 @@
       "resultadosCriticosSemContato": "{total} critical result without contact with the owner | {total} critical results without contact with the owner",
       "passosDePlanoVencidos": "{total} overdue plan step | {total} overdue plan steps",
       "cirurgiasSemFecho": "{total} surgery in recovery for more than 12 h without discharge | {total} surgeries in recovery for more than 12 h without discharge",
-      "cirurgiasComGraveSemContato": "{total} surgery with a severe complication and no contact with the owner | {total} surgeries with a severe complication and no contact with the owner"
+      "cirurgiasComGraveSemContato": "{total} surgery with a severe complication and no contact with the owner | {total} surgeries with a severe complication and no contact with the owner",
+      "passosDePlanoAAgendar": "{total} plan follow-up to book | {total} plan follow-ups to book"
     }
   },
   "cadastro": {
@@ -22744,6 +22746,70 @@
       "ligarAoApp": "Link to the app in the record",
       "voltar": "Cancel",
       "confirmar": "Share with the owner"
+    },
+    "agenda": {
+      "agendar": "Book the follow-up",
+      "agendarDica": "{pet}’s plan follow-up is due on {data}: pick one of the free times.",
+      "tipo": "Appointment type",
+      "comQuem": "With",
+      "horarios": "Free times",
+      "semSugestao": "No free times in the coming weeks. Change who sees the pet or link a time already on the schedule.",
+      "semTipo": "No active consultation or follow-up type. Add one in the schedule settings.",
+      "erroSugestoes": "Couldn’t load the free times.",
+      "marcar": "Book",
+      "marcado": "{pet}’s follow-up booked for {quando}.",
+      "ligar": "Link a time",
+      "ligarTitulo": "Link a time to the follow-up",
+      "ligarDica": "{pet}’s times on the schedule. Those from {de} to {ate}, the step’s range, count.",
+      "horariosDoPaciente": "On the schedule",
+      "noPeriodo": "In range",
+      "foraDoPeriodo": "Out of range",
+      "semHorarios": "{pet} has no consultation or follow-up on the schedule near this date. Book the follow-up instead.",
+      "erroHorarios": "Couldn’t load the schedule.",
+      "ligarConfirmar": "Link",
+      "ligado": "{pet}’s time on {quando} linked to the plan’s follow-up.",
+      "ligadoFeito": "{pet}’s visit already happened: the plan’s follow-up is done.",
+      "foraDaJanela": "Pick a time between {de} and {ate}, or ask the vet to change the step’s date.",
+      "pedirNoAtendimento": "Order in a visit",
+      "ligarPedido": "Link an order",
+      "ligarPedidoTitulo": "Link a lab order",
+      "ligarPedidoDica": "{pet}’s lab orders since the plan started ({data}). Once linked, the step is done when its tests have final results.",
+      "pedidosDoPaciente": "Lab orders",
+      "pedidoEm": "Ordered on {data}",
+      "temOsExames": "Has the step’s tests",
+      "semPedidos": "{pet} has no lab order since the plan started. Order it in a visit.",
+      "erroPedidos": "Couldn’t load the lab orders.",
+      "pedidoLigado": "Lab order linked to the step.",
+      "esperaResultado": "Lab order linked: done once the results are final",
+      "erroAtendimento": "Couldn’t open the visit.",
+      "ligadoAOutro": "Linked to another step"
+    },
+    "aAgendar": {
+      "titulo": "Plan follow-ups",
+      "resumo": "{n} overdue plan follow-up | {n} overdue plan follow-ups",
+      "resumoEmDia": "No overdue plan follow-ups.",
+      "atrasado": "{n} day overdue | {n} days overdue",
+      "ligue": "Call",
+      "ligueDica": "The owner doesn’t get the reminder in the app: call to let them know.",
+      "erro": "Couldn’t load the follow-ups to book.",
+      "verMais": "Show more",
+      "vazio": "No plan follow-ups to book",
+      "guia": {
+        "titulo": "How follow-ups get here",
+        "texto": "Follow-up visits from care plans show up here 7 days before their date, until they get a time.",
+        "plano": {
+          "titulo": "The vet sets up the plan",
+          "texto": "During the visit, with the follow-ups and dates."
+        },
+        "chega": {
+          "titulo": "The follow-up shows up here",
+          "texto": "Seven days before the date, or once it’s overdue without a time."
+        },
+        "marca": {
+          "titulo": "The front desk books it",
+          "texto": "Book a free time or link one already on the schedule."
+        }
+      }
     }
   }
 }

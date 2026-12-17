@@ -158,6 +158,17 @@ export function useRotulosDoPlano() {
     })
   }
 
+  /** O horário da agenda, que vem com o offset da clínica: "sex., 18 de dez., 09:00". */
+  function horario(iso: string) {
+    return naClinica(iso, {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+    })
+  }
+
   /** O dia de um instante na clínica ("15 de jan."): o `concluidoEm` das 22h não vira o dia seguinte. */
   function diaDoInstante(iso: string, hoje?: string) {
     const civil = naClinica(iso, { year: 'numeric', month: '2-digit', day: '2-digit' }, 'en-CA')
@@ -170,6 +181,7 @@ export function useRotulosDoPlano() {
     situacao,
     dia,
     diaDoInstante,
+    horario,
     instante,
     especie,
     especies,

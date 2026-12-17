@@ -10379,7 +10379,8 @@
       "conciliacao": "Conciliación",
       "recorrentes": "Recurrentes",
       "relatoriosDoFinanceiro": "Informes",
-      "exames": "Exámenes"
+      "exames": "Exámenes",
+      "aAgendar": "Por agendar"
     },
     "abasAria": "Pantallas de {destino}",
     "secoes": {
@@ -10447,7 +10448,8 @@
       "resultadosCriticosSemContato": "{total} resultado crítico sin contacto con el responsable | {total} resultados críticos sin contacto con el responsable",
       "passosDePlanoVencidos": "{total} paso de plan vencido | {total} pasos de plan vencidos",
       "cirurgiasSemFecho": "{total} cirugía en recuperación hace más de 12 h sin alta | {total} cirugías en recuperación hace más de 12 h sin alta",
-      "cirurgiasComGraveSemContato": "{total} cirugía con complicación grave sin contacto con el responsable | {total} cirugías con complicación grave sin contacto con el responsable"
+      "cirurgiasComGraveSemContato": "{total} cirugía con complicación grave sin contacto con el responsable | {total} cirugías con complicación grave sin contacto con el responsable",
+      "passosDePlanoAAgendar": "{total} control del plan por agendar | {total} controles del plan por agendar"
     }
   },
   "cadastro": {
@@ -22744,6 +22746,70 @@
       "ligarAoApp": "Vincular a la app en la ficha",
       "voltar": "Cancelar",
       "confirmar": "Liberar al responsable"
+    },
+    "agenda": {
+      "agendar": "Agendar el control",
+      "agendarDica": "Control del plan de {pet} para el {data}: elige uno de los horarios libres.",
+      "tipo": "Tipo de atención",
+      "comQuem": "Con quién",
+      "horarios": "Horarios libres",
+      "semSugestao": "No hay horarios libres en las próximas semanas. Cambia quién atiende o vincula un horario que ya está en la agenda.",
+      "semTipo": "No hay ningún tipo de consulta o control activo. Crea uno en la configuración de la agenda.",
+      "erroSugestoes": "No se pudieron buscar los horarios libres.",
+      "marcar": "Agendar",
+      "marcado": "Control de {pet} agendado para el {quando}.",
+      "ligar": "Vincular un horario",
+      "ligarTitulo": "Vincular un horario al control",
+      "ligarDica": "Los horarios de {pet} en la agenda. Valen los del {de} al {ate}, el período del paso.",
+      "horariosDoPaciente": "En la agenda",
+      "noPeriodo": "En el período",
+      "foraDoPeriodo": "Fuera del período",
+      "semHorarios": "{pet} no tiene consulta ni control en la agenda cerca de esta fecha. Agenda el control.",
+      "erroHorarios": "No se pudo leer la agenda.",
+      "ligarConfirmar": "Vincular",
+      "ligado": "Horario de {pet} del {quando} vinculado al control del plan.",
+      "ligadoFeito": "El horario de {pet} ya se atendió: el control del plan quedó hecho.",
+      "foraDaJanela": "Elige un horario entre el {de} y el {ate}, o pide al veterinario que cambie la fecha del paso.",
+      "pedirNoAtendimento": "Pedir en la atención",
+      "ligarPedido": "Vincular un pedido",
+      "ligarPedidoTitulo": "Vincular un pedido de examen",
+      "ligarPedidoDica": "Los pedidos de examen de {pet} desde el inicio del plan ({data}). Vinculado, el paso queda hecho cuando los exámenes del paso tengan el resultado final.",
+      "pedidosDoPaciente": "Pedidos de examen",
+      "pedidoEm": "Pedido el {data}",
+      "temOsExames": "Tiene los exámenes del paso",
+      "semPedidos": "{pet} no tiene pedidos de examen desde el inicio del plan. Pídelo en la atención.",
+      "erroPedidos": "No se pudieron leer los pedidos de examen.",
+      "pedidoLigado": "Pedido de examen vinculado al paso.",
+      "esperaResultado": "Pedido de examen vinculado: queda hecho con el resultado final",
+      "erroAtendimento": "No se pudo abrir la atención.",
+      "ligadoAOutro": "Vinculado a otro paso"
+    },
+    "aAgendar": {
+      "titulo": "Controles del plan",
+      "resumo": "{n} control del plan atrasado | {n} controles del plan atrasados",
+      "resumoEmDia": "Ningún control del plan atrasado.",
+      "atrasado": "{n} día de atraso | {n} días de atraso",
+      "ligue": "Llama",
+      "ligueDica": "El responsable no recibe el recordatorio en la app: llama para avisarle.",
+      "erro": "No se pudieron cargar los controles por agendar.",
+      "verMais": "Ver más",
+      "vazio": "Ningún control del plan por agendar",
+      "guia": {
+        "titulo": "Cómo llega el control aquí",
+        "texto": "Los controles de los planes de seguimiento aparecen aquí 7 días antes de la fecha, hasta tener un horario.",
+        "plano": {
+          "titulo": "El veterinario arma el plan",
+          "texto": "En la atención, con los controles y las fechas."
+        },
+        "chega": {
+          "titulo": "El control llega aquí",
+          "texto": "Siete días antes de la fecha, o cuando ya venció sin horario."
+        },
+        "marca": {
+          "titulo": "La recepción agenda",
+          "texto": "Agenda un horario libre o vincula uno que ya está en la agenda."
+        }
+      }
     }
   }
 }
