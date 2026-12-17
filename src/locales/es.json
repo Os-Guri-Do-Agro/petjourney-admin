@@ -21745,6 +21745,30 @@
       "doDia": "resultado del {dia}",
       "abrirAtendimento": "Abrir la atención",
       "rascunho": "Este resultado todavía es un borrador: termínelo y finalícelo en la atención."
+    },
+    "historico": {
+      "titulo": "Exámenes",
+      "descricao": "Los resultados finalizados, del más reciente. Elija un parámetro para ver la curva.",
+      "vazio": "Ningún resultado de examen finalizado",
+      "verMais": "Ver más",
+      "erro": "No se pudieron cargar los exámenes. Inténtelo de nuevo.",
+      "resultadoDe": "Resultado del {dia}",
+      "valores": "{n} valor | {n} valores",
+      "foraDaFaixa": "{n} fuera del rango | {n} fuera del rango",
+      "noApp": "en la app",
+      "retificado": "rectificado",
+      "anulado": "Atención anulada"
+    },
+    "serie": {
+      "rotulo": "Evolución",
+      "escolher": "Elija uno o más parámetros",
+      "dica": "Hasta {n} parámetros, cada uno en su gráfico, con el rango.",
+      "faixa": "Rango {faixa}",
+      "resumo": "{nome}: {n} resultado en el gráfico | {nome}: {n} resultados en el gráfico",
+      "abrir": "Abrir el resultado",
+      "truncado": "El gráfico muestra los {n} resultados más recientes; había más.",
+      "omitidos": "{n} parámetro más quedó fuera (el límite es 60). | {n} parámetros más quedaron fuera (el límite es 60).",
+      "erro": "No se pudo cargar la evolución de los exámenes."
     }
   },
   "cirurgia": {

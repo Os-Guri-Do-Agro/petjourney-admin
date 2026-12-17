@@ -22,6 +22,7 @@ import {
   exameDoPedido,
   finalizar,
   gravarRascunho,
+  historicoDoPaciente,
   liberar,
   onde,
   parametrosParaOPaciente,
@@ -35,6 +36,7 @@ import {
   resultado,
   resultadoAtual,
   retificar,
+  serieDoPaciente,
   temResultadoFinal,
 } from '../dados/exames'
 import { registroDoAtendimento } from '../dados/prontuario'
@@ -238,6 +240,22 @@ export function registrarExames() {
     }
     return ok(liberar(r))
   })
+
+  /* PJ-SIA2RA: o histórico e a série do paciente, na ficha. */
+
+  rota('GET', '/parceiro/portal/pacientes/:id/exames', ({ params, query }) =>
+    ok(
+      historicoDoPaciente(
+        params.id ?? '',
+        Number(query.get('cursor')) || 0,
+        Math.min(Number(query.get('limit')) || 20, 50),
+      ),
+    ),
+  )
+
+  rota('GET', '/parceiro/portal/pacientes/:id/exames/serie', ({ params, query }) =>
+    ok(serieDoPaciente(params.id ?? '', (query.get('parametro') ?? '').split(',').filter(Boolean))),
+  )
 }
 
 const RESULTADO_NAO_ENCONTRADO = () =>

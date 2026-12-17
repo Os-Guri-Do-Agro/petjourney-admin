@@ -21745,6 +21745,30 @@
       "doDia": "rezultat od {dia}",
       "abrirAtendimento": "Otvori pregled",
       "rascunho": "Ovaj rezultat je još nacrt: dovršite ga i završite u pregledu."
+    },
+    "historico": {
+      "titulo": "Analize",
+      "descricao": "Završeni rezultati, od najnovijeg. Izaberite parametar da vidite krivu.",
+      "vazio": "Nema završenih rezultata analiza",
+      "verMais": "Prikaži još",
+      "erro": "Analize nije moguće učitati. Pokušajte ponovo.",
+      "resultadoDe": "Rezultat od {dia}",
+      "valores": "{n} vrednost | {n} vrednosti | {n} vrednosti",
+      "foraDaFaixa": "{n} van opsega | {n} van opsega | {n} van opsega",
+      "noApp": "u aplikaciji",
+      "retificado": "ispravljen",
+      "anulado": "Pregled poništen"
+    },
+    "serie": {
+      "rotulo": "Kretanje",
+      "escolher": "Izaberite jedan ili više parametara",
+      "dica": "Do {n} parametara, svaki na svom grafikonu, sa opsegom.",
+      "faixa": "Opseg {faixa}",
+      "resumo": "{nome}: {n} rezultat na grafikonu | {nome}: {n} rezultata na grafikonu | {nome}: {n} rezultata na grafikonu",
+      "abrir": "Otvori rezultat",
+      "truncado": "Grafikon prikazuje {n} najnovijih rezultata; bilo ih je više.",
+      "omitidos": "Još {n} parametar je izostavljen (ograničenje je 60). | Još {n} parametra su izostavljena (ograničenje je 60). | Još {n} parametara je izostavljeno (ograničenje je 60).",
+      "erro": "Kretanje analiza nije moguće učitati."
     }
   },
   "cirurgia": {

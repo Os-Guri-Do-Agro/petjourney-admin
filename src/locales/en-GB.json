@@ -21745,6 +21745,30 @@
       "doDia": "result from {dia}",
       "abrirAtendimento": "Open the visit",
       "rascunho": "This result is still a draft: finish and finalise it in the visit."
+    },
+    "historico": {
+      "titulo": "Lab tests",
+      "descricao": "Finalised results, most recent first. Pick a parameter to see its curve.",
+      "vazio": "No finalised test results",
+      "verMais": "Show more",
+      "erro": "Could not load the tests. Try again.",
+      "resultadoDe": "Result from {dia}",
+      "valores": "{n} value | {n} values",
+      "foraDaFaixa": "{n} out of range | {n} out of range",
+      "noApp": "in the app",
+      "retificado": "amended",
+      "anulado": "Visit voided"
+    },
+    "serie": {
+      "rotulo": "Trend",
+      "escolher": "Pick one or more parameters",
+      "dica": "Up to {n} parameters, each in its own chart, with the range.",
+      "faixa": "Range {faixa}",
+      "resumo": "{nome}: {n} result in the chart | {nome}: {n} results in the chart",
+      "abrir": "Open the result",
+      "truncado": "The chart shows the {n} most recent results; there were more.",
+      "omitidos": "{n} more parameter was left out (the limit is 60). | {n} more parameters were left out (the limit is 60).",
+      "erro": "Could not load the test trend."
     }
   },
   "cirurgia": {

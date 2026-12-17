@@ -9,12 +9,16 @@
  */
 import type {
   ExameDoPedido,
+  ItemDoHistorico,
+  PaginaDoHistorico,
   Parametro,
   Parametros,
   PedidoDeExame,
   Rascunho,
   Resultado,
   ResumoDoResultado,
+  SerieDeExames,
+  SerieDoParametro,
   StatusDoPedido,
   ValorDoResultado,
 } from '@/service/parceiro/exames-service'
@@ -484,4 +488,82 @@ export function liberar(r: Resultado) {
 
 export function pedidoDto(p: PedidoGuardado) {
   return dto(p)
+}
+
+/* ------------------------------------------------- o histórico e a série da ficha (PJ-SIA2RA) */
+
+/** Os finalizados vivos do paciente (o retificado sai), do mais recente: o pedido e o resultado. */
+function finaisDoPaciente(pacienteId: string) {
+  return PEDIDOS.filter((p) => p.pacienteId === pacienteId)
+    .flatMap((p) =>
+      p.exames.map((e) => ({ p, r: e.resultadoId ? RESULTADOS.get(e.resultadoId) : undefined })),
+    )
+    .filter((x): x is { p: PedidoGuardado; r: Resultado } => x.r?.status === 'FINAL')
+    .sort((a, b) => (b.r.finalizadoEm ?? '').localeCompare(a.r.finalizadoEm ?? ''))
+}
+
+export function historicoDoPaciente(
+  pacienteId: string,
+  cursor: number,
+  limite: number,
+): PaginaDoHistorico {
+  const todos = finaisDoPaciente(pacienteId)
+  const itens: ItemDoHistorico[] = todos.slice(cursor, cursor + limite).map(({ p, r }) => ({
+    id: r.id,
+    pedidoId: p.id,
+    exameNome: r.exameNome,
+    grupo: p.exames.find((e) => e.id === r.exameDoPedidoId)?.grupo ?? null,
+    dataDaColeta: r.dataDaColeta,
+    dataDoResultado: r.dataDoResultado ?? hoje(),
+    valores: r.valores.length,
+    foraDaFaixa: r.valores.filter(
+      (v) => v.flag && v.flag !== 'DENTRO' && v.flag !== 'SEM_REFERENCIA',
+    ).length,
+    temCritico: r.temCritico,
+    contatoRegistrado: Boolean(r.contatoRegistradoEm),
+    liberado: Boolean(r.liberadoEm),
+    retificacao: Boolean(r.retificaId),
+    atendimentoAnulado: false,
+  }))
+  const proximo = cursor + limite
+  return { itens, proximoCursor: proximo < todos.length ? String(proximo) : null }
+}
+
+const PONTOS_MAX = 24
+
+/** Cada parâmetro numérico com código, do mais antigo ao mais recente, até 24 pontos. */
+export function serieDoPaciente(pacienteId: string, codigos: string[]): SerieDeExames {
+  const porCodigo = new Map<string, SerieDoParametro>()
+  for (const { r } of [...finaisDoPaciente(pacienteId)].reverse()) {
+    for (const v of r.valores) {
+      if (!v.codigo || v.valorNumero === null || v.tipoValor !== 'NUMERICO') continue
+      if (codigos.length && !codigos.includes(v.codigo)) continue
+      const serie = porCodigo.get(v.codigo) ?? {
+        codigo: v.codigo,
+        nome: v.nome,
+        unidade: v.unidade,
+        casas: v.casas,
+        pontos: [],
+        truncado: false,
+      }
+      serie.pontos.push({
+        data: r.dataDoResultado ?? hoje(),
+        valor: v.valorNumero,
+        faixaMin: v.faixaMin,
+        faixaMax: v.faixaMax,
+        flag: v.flag,
+        resultadoId: r.id,
+      })
+      porCodigo.set(v.codigo, serie)
+    }
+  }
+  const parametros = [...porCodigo.values()].map((s) =>
+    s.pontos.length > PONTOS_MAX
+      ? { ...s, pontos: s.pontos.slice(-PONTOS_MAX), truncado: true }
+      : s,
+  )
+  return {
+    parametros: parametros.slice(0, 60),
+    parametrosOmitidos: Math.max(0, parametros.length - 60),
+  }
 }

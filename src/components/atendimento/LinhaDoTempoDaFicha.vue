@@ -162,6 +162,8 @@ function meta(item: ItemDaLinhaDoTempo) {
 function destino(item: ItemDaLinhaDoTempo) {
   if (item.tipo === 'ATENDIMENTO') return `/clinica/atendimento/${item.id}`
   if (item.tipo === 'INTERNACAO') return `/clinica/internacao/${item.id}`
+  /* O exame (PJ-SIA2RA) é o resultado finalizado que vale: abre na tela dele. */
+  if (item.tipo === 'EXAME') return `/clinica/resultados/${item.id}`
   if (item.tipo === 'FALTA') {
     return { path: '/clinica/agenda', query: { data: item.em.slice(0, 10), horario: item.id } }
   }

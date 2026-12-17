@@ -8,7 +8,9 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { useRotulosDoCadastro } from '@/components/cadastro/useRotulosDoCadastro'
-import { CASAS_MAX, type Flag, type Resultado } from '@/service/parceiro/exames-service'
+import { CASAS_MAX, type Resultado } from '@/service/parceiro/exames-service'
+
+import { classeDoSelo, MARCA } from './marca-do-valor'
 
 const props = defineProps<{ resultado: Resultado; paraQuem?: string }>()
 
@@ -20,17 +22,6 @@ function numero(valor: number, casas: number) {
     minimumFractionDigits: 0,
     maximumFractionDigits: Math.min(CASAS_MAX, Math.max(casas, 0)),
   }).format(valor)
-}
-
-type Marca = { icone: string; tom: string }
-
-const MARCA: Record<Flag, Marca> = {
-  ABAIXO: { icone: 'ph ph-arrow-down', tom: 'atencao' },
-  ACIMA: { icone: 'ph ph-arrow-up', tom: 'atencao' },
-  DENTRO: { icone: 'ph ph-check', tom: 'ok' },
-  CRITICO_ABAIXO: { icone: 'ph ph-arrow-down', tom: 'risco' },
-  CRITICO_ACIMA: { icone: 'ph ph-arrow-up', tom: 'risco' },
-  SEM_REFERENCIA: { icone: 'ph ph-minus', tom: '' },
 }
 
 const valores = computed(() =>
@@ -94,7 +85,7 @@ const valores = computed(() =>
         <span
           v-if="valor.marca && valor.flag"
           class="ui-selo vr__marca"
-          :class="valor.marca.tom ? `ui-selo--${valor.marca.tom}` : 'ui-selo--contorno'"
+          :class="classeDoSelo(valor.marca)"
         >
           <i :class="valor.marca.icone" aria-hidden="true" />
           {{ t(`exames.flag.${valor.flag}`) }}

@@ -17,12 +17,16 @@ import type {
   FlagDoValor,
   GravarResultadoDto,
   GrupoExame,
+  ItemDoHistoricoDto,
+  PaginaDoHistoricoDto,
   ParametroDoExameDto,
   ParametrosDoExameDto,
   PedidoDeExameDto,
   LiberarResultadoDto,
   ResultadoDeExameDto,
   RetificarResultadoDto,
+  SerieDeExamesDto,
+  SerieDoParametroDto,
   StatusDoPedidoDeExame,
   StatusDoResultado,
   TipoDoValor,
@@ -49,6 +53,11 @@ export type Retificacao = RetificarResultadoDto
 export type Contato = ContatoDoResultadoDto
 export type CanalDoContato = CanalDoContatoDoExame
 export type Liberacao = LiberarResultadoDto
+export type ItemDoHistorico = ItemDoHistoricoDto
+export type PaginaDoHistorico = PaginaDoHistoricoDto
+export type SerieDeExames = SerieDeExamesDto
+export type SerieDoParametro = SerieDoParametroDto
+export type PontoDaSerie = SerieDoParametroDto['pontos'][number]
 
 /**
  * O resumo do resultado vivo de um exame do pedido (rascunho ou final).
@@ -327,6 +336,44 @@ export function liberarResultado(resultadoId: string, corpo: Liberacao, params?:
         parceiroId: params?.parceiroId,
       }),
       json('POST', corpo),
+    ),
+  )
+}
+
+/*
+ * PJ-SIA2RA: o histórico e a série do paciente, na ficha. O histórico traz só os finalizados vivos
+ * (o retificado sai), do mais recente, por cursor; a série, até 24 pontos (os mais recentes) por
+ * parâmetro e até 60 parâmetros, com `truncado` quando havia mais pontos.
+ */
+
+const doPaciente = (pacienteId: string, resto: string) =>
+  `/parceiro/portal/pacientes/${id(pacienteId)}/exames${resto}`
+
+/** Os resultados finalizados do paciente, do mais recente. */
+export function historicoDeExames(
+  pacienteId: string,
+  filtro: { cursor?: string | null; limit?: number } = {},
+  params?: ParceiroQuery,
+) {
+  return dados(
+    apiFetch<ApiEnvelope<PaginaDoHistorico>>(
+      comQuery(doPaciente(pacienteId, ''), {
+        cursor: filtro.cursor,
+        limit: filtro.limit,
+        parceiroId: params?.parceiroId,
+      }),
+    ),
+  )
+}
+
+/** A série de cada parâmetro (do mais antigo ao mais recente); `codigos` filtra. */
+export function serieDeExames(pacienteId: string, codigos: string[] = [], params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<SerieDeExames>>(
+      comQuery(doPaciente(pacienteId, '/serie'), {
+        parametro: codigos.join(','),
+        parceiroId: params?.parceiroId,
+      }),
     ),
   )
 }
