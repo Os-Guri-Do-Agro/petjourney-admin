@@ -23844,21 +23844,52 @@
       "confirmar": {
         "titulo": "Potvrdite uvoz",
         "texto": "Čuvanje radi u pozadini, u serijama. Može se pauzirati i, kasnije, poništiti.",
-        "resumo": "{registros} ulazi u istoriju za {pacientes}.",
+        "resumo": "{registros} ulazi u istoriju za {pacientes}. | {registros} ulaze u istoriju za {pacientes}. | {registros} ulazi u istoriju za {pacientes}.",
         "registros": "{n} zapis | {n} zapisa | {n} zapisa",
         "pacientes": "{n} pacijenta | {n} pacijenta | {n} pacijenata",
         "botao": "Potvrdi uvoz",
         "pergunta": "Potvrditi uvoz?",
-        "perguntaTexto": "{registros} ulazi u istoriju za {pacientes}, označeno kao uvezeno i samo za čitanje. Čuvanje radi u pozadini; može se pauzirati i, kasnije, poništiti.",
+        "perguntaTexto": "{registros} ulazi u istoriju za {pacientes}, označen kao uvezen i samo za čitanje. Čuvanje radi u pozadini; može se pauzirati i, kasnije, poništiti. | {registros} ulaze u istoriju za {pacientes}, označeni kao uvezeni i samo za čitanje. Čuvanje radi u pozadini; može se pauzirati i, kasnije, poništiti. | {registros} ulazi u istoriju za {pacientes}, označeno kao uvezeno i samo za čitanje. Čuvanje radi u pozadini; može se pauzirati i, kasnije, poništiti.",
         "voltar": "Nazad",
         "sim": "Potvrdi",
         "feito": "Uvoz je potvrđen: čuvanje je počelo.",
         "nada": "Nijedan red ne ulazi. Proverite razloge, odbacite i počnite ponovo.",
         "duvidas": "{n} naziv vakcine čeka izbor: izaberite ga u koraku vakcina pre potvrde. | {n} naziva vakcina čekaju izbor: izaberite ih u koraku vakcina pre potvrde. | {n} naziva vakcina čeka izbor: izaberite ih u koraku vakcina pre potvrde.",
         "semPermissao": "Ovaj uvoz donosi {tipos}. Zamolite nekoga ko ima pristup kartonu (vlasnika ili veterinara sa tom dozvolom) da potvrdi.",
-        "recusada": "Potvrda za {tipo} traži drugu dozvolu. Zamolite nekoga ko ima pristup kartonu (vlasnika ili veterinara sa tom dozvolom) da potvrdi."
+        "recusada": "Potvrda za {tipo} traži drugu dozvolu. Zamolite nekoga ko ima pristup kartonu (vlasnika ili veterinara sa tom dozvolom) da potvrdi.",
+        "escolher": "Izaberi vakcine"
       },
-      "voltarAoResultado": "Kako je stigao svaki red"
+      "voltarAoResultado": "Kako je stigao svaki red",
+      "voltarAsVacinas": "Vakcine"
+    },
+    "vacinas": {
+      "titulo": "Nazivi vakcina iz tabele",
+      "texto": "كل نظام يكتب الاسم بطريقته. لكل اسم، اختر اللقاح من الدليل أو استبعده؛ ويمكن أيضًا تغيير ما تم التعرف عليه تلقائيًا.",
+      "lendo": "Čitaju se nazivi vakcina…",
+      "erro": "Nazive vakcina nije moguće pročitati.",
+      "semVacinas": "Ovaj uvoz nema nazive vakcina za izbor.",
+      "resumo": "{pendentes} od {total} čeka izbor.",
+      "todas": "Svaki naziv ima vakcinu ili je izostavljen.",
+      "situacao": {
+        "PENDENTE": "Za izbor",
+        "RECONHECIDA": "Prepoznata",
+        "MAPEADA": "Izabrana",
+        "FORA": "Izostavljena"
+      },
+      "aSalvar": "Nije sačuvano",
+      "grupo": {
+        "sugestoes": "Predlozi",
+        "catalogo": "Katalog",
+        "fora": "Bez vakcine"
+      },
+      "deixarDeFora": "Izostavi",
+      "escolher": "Izaberite vakcinu",
+      "procurar": "Pretraži vakcinu",
+      "campo": "Vakcina za {nome}",
+      "mais": "Prikaži još naziva",
+      "salvar": "Sačuvaj {n} izbor | Sačuvaj {n} izbora | Sačuvaj {n} izbora",
+      "salvas": "Izbori su sačuvani.",
+      "invalida": "\"{nome}\": {motivo}"
     }
   }
 }

@@ -23844,21 +23844,52 @@
       "confirmar": {
         "titulo": "Confirm the import",
         "texto": "Saving runs in the background, in batches. You can pause it and, later, undo it.",
-        "resumo": "{registros} come into the history of {pacientes}.",
+        "resumo": "{registros} comes into the history of {pacientes}. | {registros} come into the history of {pacientes}.",
         "registros": "{n} record | {n} records",
         "pacientes": "{n} patient | {n} patients",
         "botao": "Confirm the import",
         "pergunta": "Confirm the import?",
-        "perguntaTexto": "{registros} come into the history of {pacientes}, marked as imported and read-only. Saving runs in the background; you can pause it and, later, undo it.",
+        "perguntaTexto": "{registros} comes into the history of {pacientes}, marked as imported and read-only. Saving runs in the background; you can pause it and, later, undo it. | {registros} come into the history of {pacientes}, marked as imported and read-only. Saving runs in the background; you can pause it and, later, undo it.",
         "voltar": "Back",
         "sim": "Confirm",
         "feito": "Import confirmed: saving has started.",
         "nada": "No row comes in. Check the reasons, discard and start again.",
         "duvidas": "{n} vaccine name is waiting for a choice: choose it in the vaccines step before confirming. | {n} vaccine names are waiting for a choice: choose them in the vaccines step before confirming.",
         "semPermissao": "This import brings {tipos}. Ask someone with access to the medical record (the owner or a veterinarian with that permission) to confirm.",
-        "recusada": "Confirming {tipo} needs another permission. Ask someone with access to the medical record (the owner or a veterinarian with that permission) to confirm."
+        "recusada": "Confirming {tipo} needs another permission. Ask someone with access to the medical record (the owner or a veterinarian with that permission) to confirm.",
+        "escolher": "Choose the vaccines"
       },
-      "voltarAoResultado": "How each row arrived"
+      "voltarAoResultado": "How each row arrived",
+      "voltarAsVacinas": "The vaccines"
+    },
+    "vacinas": {
+      "titulo": "The vaccine names in the spreadsheet",
+      "texto": "Each system writes the name its own way. For each name, choose the catalog vaccine or leave it out; the ones recognized on their own can be changed too.",
+      "lendo": "Reading the vaccine names…",
+      "erro": "The vaccine names could not be read.",
+      "semVacinas": "This import has no vaccine names to choose.",
+      "resumo": "{pendentes} of {total} waiting for a choice.",
+      "todas": "Every name has a vaccine or was left out.",
+      "situacao": {
+        "PENDENTE": "To choose",
+        "RECONHECIDA": "Recognised",
+        "MAPEADA": "Chosen",
+        "FORA": "Left out"
+      },
+      "aSalvar": "Not saved",
+      "grupo": {
+        "sugestoes": "Suggestions",
+        "catalogo": "Catalogue",
+        "fora": "No vaccine"
+      },
+      "deixarDeFora": "Leave out",
+      "escolher": "Choose the vaccine",
+      "procurar": "Search vaccine",
+      "campo": "Vaccine for {nome}",
+      "mais": "Show more names",
+      "salvar": "Save {n} choice | Save {n} choices",
+      "salvas": "Choices saved.",
+      "invalida": "\"{nome}\": {motivo}"
     }
   }
 }

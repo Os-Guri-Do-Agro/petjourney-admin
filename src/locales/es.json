@@ -23844,21 +23844,52 @@
       "confirmar": {
         "titulo": "Confirmar la importación",
         "texto": "La grabación corre en segundo plano, por lotes. Se puede pausar y, después, deshacer.",
-        "resumo": "{registros} entran en el historial de {pacientes}.",
+        "resumo": "{registros} entra en el historial de {pacientes}. | {registros} entran en el historial de {pacientes}.",
         "registros": "{n} registro | {n} registros",
         "pacientes": "{n} paciente | {n} pacientes",
         "botao": "Confirmar la importación",
         "pergunta": "¿Confirmar la importación?",
-        "perguntaTexto": "{registros} entran en el historial de {pacientes}, marcados como importados y solo de lectura. La grabación corre en segundo plano; se puede pausar y, después, deshacer.",
+        "perguntaTexto": "{registros} entra en el historial de {pacientes}, marcado como importado y solo de lectura. La grabación corre en segundo plano; se puede pausar y, después, deshacer. | {registros} entran en el historial de {pacientes}, marcados como importados y solo de lectura. La grabación corre en segundo plano; se puede pausar y, después, deshacer.",
         "voltar": "Volver",
         "sim": "Confirmar",
         "feito": "Importación confirmada: la grabación empezó.",
         "nada": "Ninguna fila entra. Revise los motivos, descarte y empiece de nuevo.",
         "duvidas": "{n} nombre de vacuna espera la elección: elíjalo en el paso de vacunas antes de confirmar. | {n} nombres de vacuna esperan la elección: elíjalos en el paso de vacunas antes de confirmar.",
         "semPermissao": "Esta importación trae {tipos}. Pida a quien tiene acceso a la historia clínica (el dueño o un veterinario con ese permiso) que confirme.",
-        "recusada": "Confirmar {tipo} pide otro permiso. Pida a quien tiene acceso a la historia clínica (el dueño o un veterinario con ese permiso) que confirme."
+        "recusada": "Confirmar {tipo} pide otro permiso. Pida a quien tiene acceso a la historia clínica (el dueño o un veterinario con ese permiso) que confirme.",
+        "escolher": "Elegir las vacunas"
       },
-      "voltarAoResultado": "Cómo llegó cada fila"
+      "voltarAoResultado": "Cómo llegó cada fila",
+      "voltarAsVacinas": "Las vacunas"
+    },
+    "vacinas": {
+      "titulo": "Los nombres de vacuna de la planilla",
+      "texto": "Each system writes the name its own way. For each name, choose the catalogue vaccine or leave it out; the ones recognised on their own can be changed too.",
+      "lendo": "Leyendo los nombres de vacuna…",
+      "erro": "No se pudieron leer los nombres de vacuna.",
+      "semVacinas": "Esta importación no tiene nombres de vacuna para elegir.",
+      "resumo": "{pendentes} de {total} esperando la elección.",
+      "todas": "Todos los nombres tienen vacuna o quedaron fuera.",
+      "situacao": {
+        "PENDENTE": "Elegir",
+        "RECONHECIDA": "Reconocida",
+        "MAPEADA": "Elegida",
+        "FORA": "Fuera"
+      },
+      "aSalvar": "Sin guardar",
+      "grupo": {
+        "sugestoes": "Sugerencias",
+        "catalogo": "Catálogo",
+        "fora": "Sin vacuna"
+      },
+      "deixarDeFora": "Dejar fuera",
+      "escolher": "Elija la vacuna",
+      "procurar": "Buscar vacuna",
+      "campo": "Vacuna para {nome}",
+      "mais": "Mostrar más nombres",
+      "salvar": "Guardar {n} elección | Guardar {n} elecciones",
+      "salvas": "Elecciones guardadas.",
+      "invalida": "\"{nome}\": {motivo}"
     }
   }
 }

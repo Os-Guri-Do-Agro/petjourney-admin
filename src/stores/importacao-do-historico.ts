@@ -7,6 +7,7 @@
  *    lidas no navegador, mais quem responde pela transcrição, a ordem das datas e a unidade do peso.
  * 2. **Colunas.** Cada coluna ligada ao campo certo (o palpite vem pelo título); depois as linhas
  *    vão em lotes de até 500 linhas e 1 MB, e cada uma volta com o destino e os motivos.
+ * 3. **Vacinas.** Os nomes que o catálogo não reconheceu: a vacina certa ou "deixar de fora".
  * 4. **Prévia.** O resumo do servidor (por tipo e por motivo) e o confirmar, que pede a permissão
  *    clínica de cada tipo que entra.
  *
@@ -49,11 +50,13 @@ import {
   enviarLinhasDoHistorico,
   lerResumoDoHistorico,
   listarImportacoesDeHistorico,
+  responderVacinasDoHistorico,
   obterImportacaoDeHistorico,
   type CampoDoHistorico,
   type ImportacaoDeHistorico,
   type LinhaDeHistoricoRecebida,
   type OrdemDasDatas,
+  type RespostaDeVacina,
   type ResumoDoHistorico,
   type StatusDoHistorico,
   type TipoDeHistorico,
@@ -64,9 +67,9 @@ import { criarUltimaLeitura } from '@/utils/ultima-leitura'
 
 /**
  * Onde a pessoa está: escolhendo as planilhas ou ligando as colunas (antes do servidor) e, com as
- * linhas lá, vendo como chegaram (`colunas`) ou a prévia.
+ * linhas lá, vendo como chegaram (`colunas`), escolhendo as vacinas ou a prévia.
  */
-export type VistaLocal = 'arquivos' | 'colunas' | 'previa'
+export type VistaLocal = 'arquivos' | 'colunas' | 'vacinas' | 'previa'
 
 /** As linhas estão todas no servidor e nada foi gravado: o resultado, as vacinas e a prévia. */
 const ANTES_DE_CONFIRMAR: readonly StatusDoHistorico[] = ['COM_DUVIDAS', 'PRONTA']
@@ -159,7 +162,9 @@ export const useImportacaoDoHistoricoStore = defineStore('importacao-do-historic
   const etapa = computed<EtapaDoHistorico>(() => {
     const status = importacao.value?.status
     if (!status || STATUS_FINAIS.includes(status)) return vista.value
-    if (ANTES_DE_CONFIRMAR.includes(status)) return vista.value === 'previa' ? 'previa' : 'colunas'
+    if (ANTES_DE_CONFIRMAR.includes(status)) {
+      return vista.value === 'previa' || vista.value === 'vacinas' ? vista.value : 'colunas'
+    }
     if (status === 'RECEBENDO_LINHAS') return 'colunas'
     return 'importar'
   })
@@ -237,7 +242,7 @@ export const useImportacaoDoHistoricoStore = defineStore('importacao-do-historic
     const linhasNoServidor = Boolean(
       importacao.value && ANTES_DE_CONFIRMAR.includes(importacao.value.status),
     )
-    if (nova === 'previa' && !linhasNoServidor) return
+    if ((nova === 'previa' || nova === 'vacinas') && !linhasNoServidor) return
     if (nova === 'colunas' && !arquivosProntos.value && !linhasNoServidor) return
     vista.value = nova
   }
@@ -388,8 +393,12 @@ export const useImportacaoDoHistoricoStore = defineStore('importacao-do-historic
       const aberta = pagina.itens.find((item) => STATUS_ABERTOS.includes(item.status))
       if (aberta) {
         importacao.value = aberta
-        /* Recarregou com as linhas lá: as planilhas se perderam, então vai direto para a prévia. */
-        if (ANTES_DE_CONFIRMAR.includes(aberta.status)) vista.value = 'previa'
+        /*
+         * Recarregou com as linhas lá: as planilhas se perderam. Com vacina sem escolha, o passo das
+         * vacinas; sem, a prévia.
+         */
+        if (aberta.status === 'COM_DUVIDAS') vista.value = 'vacinas'
+        else if (aberta.status === 'PRONTA') vista.value = 'previa'
       }
     } finally {
       retomando.value = false
@@ -407,8 +416,32 @@ export const useImportacaoDoHistoricoStore = defineStore('importacao-do-historic
   }
 
   /**
+   * Depois de ver como as linhas chegaram: as vacinas, se a importação tem planilha de vacinas ou
+   * nome sem escolha; senão, a prévia.
+   */
+  function continuarDoResultado() {
+    const comVacinas =
+      tiposEscolhidos.value.includes('VACINA') || importacao.value?.status === 'COM_DUVIDAS'
+    irPara(comVacinas ? 'vacinas' : 'previa')
+  }
+
+  /** O de-para das vacinas: o plano roda de novo, e o status diz se ainda há dúvida. */
+  async function responderVacinas(respostas: RespostaDeVacina[]) {
+    const atual = importacao.value
+    if (!atual || !respostas.length) return null
+
+    const resposta = await responderVacinasDoHistorico(atual.id, respostas, query())
+    if (importacao.value?.id === atual.id) {
+      leitura.nova()
+      importacao.value = { ...importacao.value, status: resposta.status }
+      resumo.value = null
+    }
+    return resposta
+  }
+
+  /**
    * Grava em segundo plano (PROCESSANDO). Com vacina ainda sem escolha (409 `HISTORICO_COM_DUVIDAS`),
-   * o servidor refaz o plano: o status e a prévia são relidos antes de o erro seguir para a tela.
+   * o servidor refaz o plano: o erro segue para a tela, e o status e a prévia são relidos.
    */
   async function confirmar() {
     const atual = importacao.value
@@ -423,8 +456,10 @@ export const useImportacaoDoHistoricoStore = defineStore('importacao-do-historic
       )
       resumo.value = null
     } catch (erro) {
-      await atualizar().catch(() => undefined)
-      await lerResumo().catch(() => undefined)
+      /* A recusa vai já para a tela; o status e a prévia relidos chegam logo depois. */
+      void atualizar()
+        .then(() => lerResumo())
+        .catch(() => undefined)
       throw erro
     }
   }
@@ -495,6 +530,8 @@ export const useImportacaoDoHistoricoStore = defineStore('importacao-do-historic
     responderReimportacao,
     atualizar,
     lerResumo,
+    continuarDoResultado,
+    responderVacinas,
     confirmar,
     retomar,
     descartar,

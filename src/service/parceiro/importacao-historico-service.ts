@@ -17,7 +17,10 @@ import type {
   LinhaDeHistoricoEnviadaDto,
   LinhaDeHistoricoRecebidaDto,
   LinhasDeHistoricoRecebidasDto,
+  MapaRespondidoDto,
   PaginaImportacoesDeHistoricoDto,
+  PaginaVacinasDaPlanilhaDto,
+  RespostaDoMapaDto,
   ResumoDoHistoricoDto,
 } from '../contrato/openapi'
 import { comIdempotencia } from '../idempotencia'
@@ -41,6 +44,15 @@ export type MotivoDoHistorico = LinhaDeHistoricoRecebidaDto['motivos'][number]
 export type ResumoDoHistorico = ResumoDoHistoricoDto
 export type ResumoPorTipoDoHistorico = ResumoDoHistoricoDto['porTipo'][number]
 export type ContagemPorMotivoDoHistorico = ResumoDoHistoricoDto['foraPorMotivo'][number]
+export type PaginaDeVacinasDoHistorico = PaginaVacinasDaPlanilhaDto
+export type VacinaDaPlanilha = PaginaVacinasDaPlanilhaDto['itens'][number]
+export type SituacaoDaVacinaDaPlanilha = VacinaDaPlanilha['situacao']
+export type RespostaDeVacina = RespostaDoMapaDto
+export type VacinasRespondidas = MapaRespondidoDto
+
+/** O de-para: até 50 nomes por página (as pendentes primeiro) e 200 respostas por chamada. */
+export const VACINAS_POR_PAGINA = 50
+export const RESPOSTAS_POR_CHAMADA = 200
 
 /**
  * Quem confirma (e quem desfaz) precisa da permissão clínica de cada tipo que entra, a mesma da tela
@@ -191,6 +203,36 @@ export function lerResumoDoHistorico(id: string, params?: ParceiroQuery) {
       comQuery(daImportacao(id, '/resumo'), { parceiroId: params?.parceiroId }),
     ),
   )
+}
+
+/** Os nomes de vacina da planilha, as pendentes primeiro, com as sugestões do catálogo. */
+export function listarVacinasDoHistorico(
+  id: string,
+  pagina: { limite?: number; cursor?: string | null } = {},
+  params?: ParceiroQuery,
+) {
+  return dados(
+    apiFetch<ApiEnvelope<PaginaDeVacinasDoHistorico>>(
+      comQuery(daImportacao(id, '/vacinas'), {
+        parceiroId: params?.parceiroId,
+        limite: Math.min(pagina.limite ?? VACINAS_POR_PAGINA, VACINAS_POR_PAGINA),
+        cursor: pagina.cursor,
+      }),
+    ),
+  )
+}
+
+/**
+ * O nome vai para uma vacina do catálogo (global ou da clínica, ativa) ou fica de fora (`null`); o
+ * plano roda de novo. 400 `HISTORICO_VACINA_INVALIDA` (`reason`: SEM_ESCOLHA, VACINA_INATIVA,
+ * NOME_DESCONHECIDO).
+ */
+export function responderVacinasDoHistorico(
+  id: string,
+  respostas: RespostaDeVacina[],
+  params?: ParceiroQuery,
+) {
+  return acaoDaImportacao<VacinasRespondidas>(id, 'vacinas', params, { respostas })
 }
 
 /**

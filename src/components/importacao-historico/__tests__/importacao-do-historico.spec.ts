@@ -14,6 +14,7 @@ const listar = vi.fn<(...args: unknown[]) => Promise<unknown>>()
 const obter = vi.fn<(...args: unknown[]) => Promise<unknown>>()
 const lerResumo = vi.fn<(...args: unknown[]) => Promise<unknown>>()
 const confirmar = vi.fn<(...args: unknown[]) => Promise<unknown>>()
+const responder = vi.fn<(...args: unknown[]) => Promise<unknown>>()
 
 vi.mock('@/service/parceiro/importacao-historico-service', async (original) => ({
   ...(await original<typeof import('@/service/parceiro/importacao-historico-service')>()),
@@ -21,6 +22,7 @@ vi.mock('@/service/parceiro/importacao-historico-service', async (original) => (
   obterImportacaoDeHistorico: (...args: unknown[]) => obter(...args),
   lerResumoDoHistorico: (...args: unknown[]) => lerResumo(...args),
   confirmarImportacaoDeHistorico: (...args: unknown[]) => confirmar(...args),
+  responderVacinasDoHistorico: (...args: unknown[]) => responder(...args),
 }))
 
 function importacao(status: StatusDoHistorico, id = 'imp-1') {
@@ -53,14 +55,36 @@ describe('tiposSemPermissao', () => {
 describe('store da importação do histórico: prévia e confirmar', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
-    for (const fn of [listar, obter, lerResumo, confirmar]) fn.mockReset()
+    for (const fn of [listar, obter, lerResumo, confirmar, responder]) fn.mockReset()
   })
 
-  it('a aberta com as linhas no servidor volta direto na prévia', async () => {
-    listar.mockResolvedValue({ itens: [importacao('COM_DUVIDAS')], proximoCursor: null })
+  it('a aberta com as linhas no servidor volta na prévia, ou nas vacinas com dúvida', async () => {
+    listar.mockResolvedValue({ itens: [importacao('PRONTA')], proximoCursor: null })
     const store = useImportacaoDoHistoricoStore()
     await store.retomar()
     expect(store.etapa).toBe('previa')
+
+    setActivePinia(createPinia())
+    listar.mockResolvedValue({ itens: [importacao('COM_DUVIDAS')], proximoCursor: null })
+    const outra = useImportacaoDoHistoricoStore()
+    await outra.retomar()
+    expect(outra.etapa).toBe('vacinas')
+  })
+
+  it('responder as vacinas troca o status e esquece a prévia antiga', async () => {
+    listar.mockResolvedValue({ itens: [importacao('COM_DUVIDAS')], proximoCursor: null })
+    lerResumo.mockResolvedValue({ ...RESUMO, duvidasAbertas: 1 })
+    responder.mockResolvedValue({ status: 'PRONTA', duvidasAbertas: 0 })
+    const store = useImportacaoDoHistoricoStore()
+    await store.retomar()
+    await store.lerResumo()
+
+    const resposta = await store.responderVacinas([{ nome: 'Raiva', vacinaId: null }])
+    expect(responder).toHaveBeenCalledWith('imp-1', [{ nome: 'Raiva', vacinaId: null }], undefined)
+    expect(resposta?.duvidasAbertas).toBe(0)
+    expect(store.importacao?.status).toBe('PRONTA')
+    expect(store.resumo).toBeNull()
+    expect(store.etapa).toBe('vacinas')
   })
 
   it('a que ainda recebe linhas fica nas colunas, e a prévia não abre', async () => {
@@ -86,7 +110,7 @@ describe('store da importação do histórico: prévia e confirmar', () => {
     expect(store.resumo).toBeNull()
   })
 
-  it('a recusa relê o status e a prévia antes de seguir para a tela', async () => {
+  it('a recusa segue para a tela, e o status e a prévia são relidos', async () => {
     listar.mockResolvedValue({ itens: [importacao('PRONTA')], proximoCursor: null })
     confirmar.mockRejectedValue(
       new ApiError('Há vacinas sem escolha.', 409, 'Conflict', undefined, {
@@ -100,8 +124,8 @@ describe('store da importação do histórico: prévia e confirmar', () => {
     await store.retomar()
 
     await expect(store.confirmar()).rejects.toMatchObject({ codigo: 'HISTORICO_COM_DUVIDAS' })
+    await vi.waitFor(() => expect(store.resumo?.duvidasAbertas).toBe(2))
     expect(store.importacao?.status).toBe('COM_DUVIDAS')
-    expect(store.resumo?.duvidasAbertas).toBe(2)
     expect(store.etapa).toBe('previa')
   })
 })

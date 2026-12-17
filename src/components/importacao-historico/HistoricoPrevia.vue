@@ -138,14 +138,16 @@ const frase = computed(() => ({
   ),
 }))
 
+/*
+ * Com vacina ainda sem escolha, o confirmar fica de pé: o servidor recusa com
+ * HISTORICO_COM_DUVIDAS, e o aviso diz quantas faltam e leva ao passo das vacinas.
+ */
 const podeConfirmar = computed(
-  () =>
-    Boolean(resumo.value) &&
-    registros.value > 0 &&
-    duvidas.value === 0 &&
-    emDuvida.value === 0 &&
-    semPermissao.value.length === 0,
+  () => Boolean(resumo.value) && registros.value > 0 && semPermissao.value.length === 0,
 )
+
+/** A importação tem planilha de vacinas: o passo anterior é o delas. */
+const temVacinas = computed(() => porTipo.value.some((item) => item.tipo === 'VACINA'))
 
 /* ---------------------------------------------------------------------------- confirmar */
 
@@ -349,23 +351,35 @@ async function descartar() {
 
       <div v-if="resumo" class="hv__confirmar">
         <p v-if="registros" class="hv__resumo ui-num">
-          {{ t('importacaoHistorico.previa.confirmar.resumo', frase) }}
+          {{ t('importacaoHistorico.previa.confirmar.resumo', frase, registros) }}
         </p>
         <p v-else class="eg__erro" role="alert">
           <i class="ph ph-info" aria-hidden="true" />
           <span>{{ t('importacaoHistorico.previa.confirmar.nada') }}</span>
         </p>
 
-        <p v-if="duvidas || emDuvida" class="hv__aviso" role="status">
-          <i class="ph ph-syringe" aria-hidden="true" />
-          <span>{{
-            t(
-              'importacaoHistorico.previa.confirmar.duvidas',
-              { n: rotulos.numero(duvidas || emDuvida) },
-              duvidas || emDuvida,
-            )
-          }}</span>
-        </p>
+        <div v-if="duvidas || emDuvida" class="hv__duvidas">
+          <p class="hv__aviso" role="status">
+            <i class="ph ph-syringe" aria-hidden="true" />
+            <span>{{
+              t(
+                'importacaoHistorico.previa.confirmar.duvidas',
+                { n: rotulos.numero(duvidas || emDuvida) },
+                duvidas || emDuvida,
+              )
+            }}</span>
+          </p>
+          <Button
+            type="button"
+            size="small"
+            severity="secondary"
+            outlined
+            icon="ph ph-syringe"
+            :label="t('importacaoHistorico.previa.confirmar.escolher')"
+            :disabled="ocupado"
+            @click="store.irPara('vacinas')"
+          />
+        </div>
 
         <p v-if="registros && semPermissao.length" class="hv__aviso" role="status">
           <i class="ph ph-lock-simple" aria-hidden="true" />
@@ -382,7 +396,17 @@ async function descartar() {
 
       <footer class="ui-cartao__pe hv__pe">
         <Button
-          v-if="store.recebidas.length"
+          v-if="temVacinas"
+          type="button"
+          severity="secondary"
+          outlined
+          icon="ph ph-arrow-left"
+          :label="t('importacaoHistorico.previa.voltarAsVacinas')"
+          :disabled="ocupado"
+          @click="store.irPara('vacinas')"
+        />
+        <Button
+          v-else-if="store.recebidas.length"
           type="button"
           severity="secondary"
           outlined
@@ -420,7 +444,7 @@ async function descartar() {
       class="hv__dialogo"
     >
       <p class="hv__dialogo-texto">
-        {{ t('importacaoHistorico.previa.confirmar.perguntaTexto', frase) }}
+        {{ t('importacaoHistorico.previa.confirmar.perguntaTexto', frase, registros) }}
       </p>
       <template #footer>
         <Button
@@ -620,6 +644,14 @@ async function descartar() {
   color: var(--tinta);
   font-size: 14.5px;
   font-weight: 550;
+}
+
+.hv__duvidas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
 }
 
 .hv__aviso {

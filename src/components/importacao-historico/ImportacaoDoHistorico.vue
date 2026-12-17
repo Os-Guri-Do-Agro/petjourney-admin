@@ -18,6 +18,7 @@ import HistoricoColunas from '@/components/importacao-historico/HistoricoColunas
 import HistoricoPassos from '@/components/importacao-historico/HistoricoPassos.vue'
 import HistoricoPrevia from '@/components/importacao-historico/HistoricoPrevia.vue'
 import HistoricoResultado from '@/components/importacao-historico/HistoricoResultado.vue'
+import HistoricoVacinas from '@/components/importacao-historico/HistoricoVacinas.vue'
 import UiPagina from '@/components/ui/UiPagina.vue'
 import { useImportacaoDoHistoricoStore } from '@/stores/importacao-do-historico'
 
@@ -86,11 +87,12 @@ const vendoResultado = computed(
             icon="ph ph-arrow-right"
             icon-pos="right"
             :label="t('importacaoHistorico.resultado.continuar')"
-            @click="store.irPara('previa')"
+            @click="store.continuarDoResultado()"
           />
         </template>
       </HistoricoResultado>
       <HistoricoColunas v-else-if="store.etapa === 'colunas'" />
+      <HistoricoVacinas v-else-if="store.etapa === 'vacinas'" />
       <HistoricoPrevia v-else-if="store.etapa === 'previa'" />
       <section v-else class="ui-folha ui-cartao" aria-labelledby="ih-status">
         <header class="ui-cartao__cabeca">
