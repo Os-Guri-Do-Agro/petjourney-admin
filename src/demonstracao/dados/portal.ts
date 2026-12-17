@@ -58,6 +58,7 @@ import {
   somarDias,
   somarMinutos,
 } from '../relogio'
+import { respostasDosOrcamentos, type RespostaDoOrcamento } from './orcamentos'
 import { contagensDosAcessos } from './portal-acessos'
 
 const sorte = criarSorteio('portal')
@@ -629,6 +630,19 @@ function aviso(
   })
 }
 
+/** O título e o corpo do aviso `ORCAMENTO_RESPONDIDO`, como o catálogo da API escreve. */
+const TEXTO_DA_RESPOSTA: Record<RespostaDoOrcamento['decisao'], [string, string]> = {
+  APROVADO: ['aprovado', 'O responsável aprovou pelo app. Abra o orçamento para ver a conta.'],
+  APROVADO_PARCIAL: [
+    'aprovado em parte',
+    'O responsável aprovou parte dos itens pelo app. Abra o orçamento para ver o que foi aprovado.',
+  ],
+  RECUSADO: [
+    'recusado',
+    'O responsável recusou pelo app. Abra o orçamento para ver e, se for o caso, revisar.',
+  ],
+}
+
 function montarAvisos() {
   const pendente = SAQUES.find((s) => s.status === 'PENDENTE')
   const pagos = SAQUES.filter((s) => s.status === 'PAGO')
@@ -756,6 +770,21 @@ function montarAvisos() {
     true,
     { pacienteId: 'demo-pac-010', petNome: 'Duna', motivo: 'QUEDA' },
   )
+  /*
+   * As respostas do responsável aos orçamentos (PJ-6S5B1U, `dados/orcamentos.ts`), no instante da
+   * resposta e com o texto da API: só o número e a decisão. O toque abre o orçamento.
+   */
+  for (const r of respostasDosOrcamentos()) {
+    const [titulo, corpo] = TEXTO_DA_RESPOSTA[r.decisao]
+    aviso(
+      'ORCAMENTO_RESPONDIDO',
+      `Orçamento ${r.numero} ${titulo} pelo responsável`,
+      corpo,
+      r.decididoEm,
+      r.lida,
+      { orcamentoId: r.orcamentoId, numero: r.numero, versao: r.versao, decisao: r.decisao },
+    )
+  }
 
   AVISOS.sort((a, b) => b.criadoEm.localeCompare(a.criadoEm))
 }

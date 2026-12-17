@@ -1,17 +1,18 @@
 /**
- * O orçamento do tratamento (guia `orcamento-aprovado.md`, PJ-4DSDCA): a tabela de preços para montar,
- * a lista, criar, editar o rascunho, enviar (o preço congela), revisar (versão nova com os itens
- * copiados), cancelar e o PDF da versão enviada, com as regras e os erros da API.
+ * O orçamento do tratamento (guia `orcamento-aprovado.md`; PJ-4DSDCA e PJ-6S5B1U): a tabela de preços
+ * para montar, a lista, criar, editar o rascunho, enviar (o preço congela), revisar (versão nova com
+ * os itens copiados), cancelar e o PDF da versão enviada, com as regras e os erros da API.
  *
- * A clínica de exemplo começa sem orçamento: a ficha mostra o vazio e o "Novo orçamento". A tabela é
- * a de preços da Vila Madalena Pet (consulta, exames, castração, diária, analgésico e um procedimento
- * de valor a definir). A Marina é dona: troca preço e lança avulso (`precos.gerir`).
+ * A tabela, os orçamentos e a história da clínica de exemplo (um aprovado, um aprovado em parte, um
+ * recusado e um esperando a resposta) moram em `dados/orcamentos.ts`. A Marina é dona: troca preço e
+ * lança avulso (`precos.gerir`) e lê o caixa (`financeiro.ler`), então o detalhe traz a conta do
+ * aprovado com os valores. Cancelar o aprovado tira os itens da conta aberta: a vazia e sem
+ * pagamento é cancelada, como na API.
  */
 import type {
   CancelarOrcamentoDto,
   CriarOrcamentoDto,
   EditarOrcamentoDto,
-  ItemDaTabelaDoOrcamentoDto,
   ItemDoOrcamentoDto,
   ItemDoOrcamentoEntradaDto,
   OrcamentoDetalheDto,
@@ -21,60 +22,23 @@ import type {
 import { LIMITES_DO_ORCAMENTO } from '@/service/parceiro/orcamentos-service'
 
 import { paciente } from '../base/cadastro'
+import {
+  hashDaVersao,
+  ORCAMENTOS,
+  SEQUENCIA,
+  somar,
+  TABELA,
+  validadeAPartirDe,
+  type Orcamento,
+} from '../dados/orcamentos'
 import { pdfDe, type Bloco } from '../dados/prontuario-pdf'
-import { agoraIso, hoje, instante, somarDias } from '../relogio'
+import { agoraIso, hoje, somarDias } from '../relogio'
 import { arquivo, corpoDe, erro, normalizar, ok, paginar, rota } from '../roteador'
 
 const BASE = '/parceiro/portal/clinica/orcamentos'
 const L = LIMITES_DO_ORCAMENTO
 
-/* ------------------------------------------------------------------------------- a tabela */
-
-const TABELA: ItemDaTabelaDoOrcamentoDto[] = [
-  item('demo-preco-consulta', 'SERVICO', 'Consulta clínica', 18000, false, 'demo-tipo-consulta'),
-  item('demo-preco-hemograma', 'SERVICO', 'Hemograma completo', 8500),
-  item('demo-preco-bioquimico', 'SERVICO', 'Perfil bioquímico (renal e hepático)', 14000),
-  item('demo-preco-castracao', 'PROCEDIMENTO', 'Castração (fêmea, até 15 kg)', 95000),
-  item('demo-preco-diaria', 'DIARIA_HOTEL', 'Diária de internação', 32000),
-  item('demo-preco-analgesico', 'PRODUTO', 'Analgésico (5 dias)', 4500),
-  item('demo-preco-a-definir', 'PROCEDIMENTO', 'Procedimento (valor a definir)', 0, true),
-]
-
-function item(
-  id: string,
-  tipo: ItemDaTabelaDoOrcamentoDto['tipo'],
-  nome: string,
-  precoCentavos: number,
-  precoLivre = false,
-  tipoDeAtendimentoId: string | null = null,
-): ItemDaTabelaDoOrcamentoDto {
-  /* A Marina é dona: com `precos.gerir`, troca o preço de qualquer item. */
-  return {
-    id,
-    tipo,
-    nome,
-    codigo: null,
-    unidade: 'un',
-    precoCentavos,
-    precoLivre,
-    podeTrocarPreco: true,
-    tipoDeAtendimentoId,
-  }
-}
-
 /* ------------------------------------------------------------------------------- os orçamentos */
-
-type Orcamento = Omit<
-  OrcamentoDetalheDto,
-  'itens' | 'versaoLida' | 'conta' | 'contaAberta' | 'usaFinanceiro'
-> & {
-  /** Os itens de cada versão (a enviada não muda mais). */
-  versoes: Map<number, ItemDoOrcamentoDto[]>
-}
-
-const ORCAMENTOS: Orcamento[] = []
-let proximoNumero = 1
-let proximoItem = 1
 
 function semAcesso() {
   return erro(403, 'OWNERSHIP_FORBIDDEN', 'Você não tem acesso a este orçamento.')
@@ -92,10 +56,6 @@ function statusDe(o: Orcamento): StatusDoOrcamento {
 
 function itensDe(o: Orcamento, versao = o.versao) {
   return o.versoes.get(versao) ?? []
-}
-
-function somar(itens: readonly { totalCentavos: number }[]) {
-  return itens.reduce((soma, i) => soma + i.totalCentavos, 0)
 }
 
 function resumoDe(o: Orcamento): OrcamentoResumoDto {
@@ -132,10 +92,20 @@ function vista(o: Orcamento, versao = o.versao): OrcamentoDetalheDto {
     motivoCancelamento: o.motivoCancelamento,
     itens,
     decisoes: o.decisoes,
-    conta: null,
-    contaAberta: false,
-    usaFinanceiro: false,
+    /* A Marina lê o caixa (`financeiro.ler`): a API manda a conta com total e recebido. */
+    conta: o.conta ? { ...o.conta } : null,
+    contaAberta: Boolean(o.conta && o.conta.status !== 'CANCELADA'),
+    /* A clínica de exemplo usa o financeiro: a conta do aprovado nasce sozinha. */
+    usaFinanceiro: true,
   }
+}
+
+/** Cancelado o aprovado, os itens saem da conta aberta; a vazia e sem pagamento é cancelada. */
+function tirarDaConta(o: Orcamento) {
+  const conta = o.conta
+  if (!conta || conta.status !== 'ABERTA') return
+  conta.totalCentavos = 0
+  if (!conta.recebidoCentavos) conta.status = 'CANCELADA'
 }
 
 /* ------------------------------------------------------------------------------- os itens */
@@ -195,7 +165,7 @@ function resolverItens(entrada: readonly ItemDoOrcamentoEntradaDto[] | undefined
       })
     }
     itens.push({
-      id: `demo-item-orcamento-${proximoItem++}`,
+      id: `demo-item-orcamento-${SEQUENCIA.item++}`,
       ordem,
       fase: i.fase,
       dataSugerida: i.dataSugerida ?? null,
@@ -317,8 +287,8 @@ export function registrarOrcamentos() {
     if (!Array.isArray(itens)) return resposta(itens)
     const agoraNaClinica = agoraIso()
     const novo: Orcamento = {
-      id: `demo-orcamento-${proximoNumero}`,
-      numero: proximoNumero++,
+      id: `demo-orcamento-${SEQUENCIA.numero}`,
+      numero: SEQUENCIA.numero++,
       versao: 1,
       status: 'RASCUNHO',
       titulo: corpo.titulo?.trim() || null,
@@ -339,6 +309,7 @@ export function registrarOrcamentos() {
       canceladoEm: null,
       motivoCancelamento: null,
       decisoes: [],
+      conta: null,
       versoes: new Map([[1, itens]]),
     }
     ORCAMENTOS.push(novo)
@@ -397,8 +368,8 @@ export function registrarOrcamentos() {
     o.status = 'ENVIADO'
     o.enviadoEm = enviadoEm
     o.publicadoEm ??= enviadoEm
-    o.validadeAte = instante(somarDias(hoje(), o.validadeDias + 1), '00:00')
-    o.hash = `demo${o.id}v${o.versao}`.padEnd(64, '0')
+    o.validadeAte = validadeAPartirDe(hoje(), o.validadeDias)
+    o.hash = hashDaVersao(o.id, o.versao)
     mudou(o)
     /* O responsável da demonstração usa o app quando o pet está ligado a ele. */
     const noApp = Boolean(paciente(o.pacienteId)?.noApp)
@@ -425,7 +396,7 @@ export function registrarOrcamentos() {
     }
     const copia = itensDe(o).map((i) => ({
       ...i,
-      id: `demo-item-orcamento-${proximoItem++}`,
+      id: `demo-item-orcamento-${SEQUENCIA.item++}`,
       decisao: null,
     }))
     o.versao += 1
@@ -455,6 +426,7 @@ export function registrarOrcamentos() {
         reason: 'MOTIVO_OBRIGATORIO',
       })
     }
+    if (status === 'APROVADO' || status === 'APROVADO_PARCIAL') tirarDaConta(o)
     o.status = 'CANCELADO'
     o.canceladoEm = agoraIso()
     o.motivoCancelamento = motivo || null
