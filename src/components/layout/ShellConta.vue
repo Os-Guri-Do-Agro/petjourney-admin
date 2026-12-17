@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /**
  * Quem está usando, no pé da barra — e o menu da conta: perfil, configurações, trocar de empresa,
- * idioma, tema, formato do menu, personalizar o menu (PJ-1DOHZZ) e sair.
+ * idioma, tema, formato do menu, personalizar o menu (PJ-1DOHZZ), o app no celular nas lojas
+ * (PJ-O5ZOSN) e sair.
  *
  * O formato do menu (na barra lateral ou no alto; desde 16/12/2026 só esses dois) também mora aqui,
  * e não só em Configurações → Aparência: cada pessoa prefere o seu, e trocar não pode custar três
@@ -34,6 +35,7 @@ import { getAuthUser } from '@/service/auth/auth-session'
 import { useParceiroStore } from '@/stores/parceiro'
 import { useUsuarioPerfilStore } from '@/stores/usuario-perfil'
 import { isDarkMode, toggleColorMode } from '@/theme/color-mode'
+import { LOJAS_DO_APP, NOME_DO_APP } from '@/utils/parceiro/lojas-do-app'
 import { VERSAO_DO_PORTAL, descricaoDoBuild } from '@/utils/versao'
 
 defineProps<{ recolhida: boolean }>()
@@ -323,6 +325,35 @@ async function sair() {
             :model-value="demonstracaoAtiva"
             @update:model-value="alternarDemonstracao"
           />
+        </div>
+
+        <hr class="conta__divisa" />
+
+        <!-- O app no celular (PJ-O5ZOSN): aviso discreto, aqui e não num cartão no Início. -->
+        <div class="conta__app" role="none">
+          <span id="conta-app" class="conta__linha conta__app-rotulo">
+            <i class="ph ph-device-mobile" aria-hidden="true" />
+            <span class="conta__app-texto">
+              <span>{{ t('shell.appNoCelular.titulo') }}</span>
+              <small>{{ t('shell.appNoCelular.texto', { app: NOME_DO_APP }) }}</small>
+            </span>
+          </span>
+          <div class="conta__lojas" role="group" aria-labelledby="conta-app">
+            <a
+              v-for="loja in LOJAS_DO_APP"
+              :key="loja.id"
+              role="menuitem"
+              class="conta__loja"
+              :href="loja.url"
+              target="_blank"
+              rel="noopener noreferrer"
+              :aria-label="t('shell.appNoCelular.naLoja', { app: NOME_DO_APP, loja: loja.nome })"
+              @click="fechar"
+            >
+              <i :class="loja.icone" aria-hidden="true" />
+              <span>{{ loja.nome }}</span>
+            </a>
+          </div>
         </div>
 
         <hr class="conta__divisa" />
@@ -715,6 +746,66 @@ button.conta__item {
   font-weight: 500;
 }
 
+/* ------------------------------------------------------------------------ app no celular */
+
+/* O nome e a frase como a conta no alto do menu: o texto em duas linhas, o ícone no eixo dos outros. */
+.conta__app-rotulo {
+  min-height: 44px;
+}
+
+.conta__app-texto {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.conta__app-texto small {
+  color: var(--tinta-3);
+  font-size: 12px;
+}
+
+/* As duas lojas na largura do texto, como links com contorno: discretas, mas com cara de clique. */
+.conta__lojas {
+  display: grid;
+  gap: 6px;
+  padding-block: 2px 6px;
+  padding-inline: 40px 6px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.conta__loja {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 8px;
+  border: 1px solid var(--linha-media);
+  border-radius: 9px;
+  color: var(--tinta-2);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color var(--pj-tempo-curto) ease-out,
+    color var(--pj-tempo-curto) ease-out;
+}
+
+.conta__loja i {
+  font-size: 16px;
+}
+
+.conta__loja:hover {
+  background: var(--superficie-2);
+  color: var(--tinta);
+}
+
+.conta__loja:focus-visible {
+  outline: 2px solid var(--musgo);
+  outline-offset: -2px;
+}
+
 /* A versão no ar, discreta no canto do pé: para conferir o que subiu, não para chamar atenção. */
 .conta__versao {
   flex: none;
@@ -729,7 +820,8 @@ button.conta__item {
 @media (prefers-reduced-motion: reduce) {
   .conta__idiomas,
   .conta__seta,
-  .conta__botao {
+  .conta__botao,
+  .conta__loja {
     transition: none;
   }
 }

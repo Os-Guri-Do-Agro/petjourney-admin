@@ -482,6 +482,11 @@
       "ler": "Read the terms",
       "novaAba": "(opens in a new tab)",
       "aceitar": "Accept"
+    },
+    "appNoCelular": {
+      "titulo": "App on your phone",
+      "texto": "{app}, with the same account",
+      "naLoja": "{loja}: the {app} app (opens in a new tab)"
     }
   },
   "frame": {

@@ -482,6 +482,11 @@
       "ler": "Ler os termos",
       "novaAba": "(abre em outra aba)",
       "aceitar": "Aceitar"
+    },
+    "appNoCelular": {
+      "titulo": "App no celular",
+      "texto": "{app}, com a mesma conta",
+      "naLoja": "{loja}: o app {app} (abre em outra aba)"
     }
   },
   "frame": {

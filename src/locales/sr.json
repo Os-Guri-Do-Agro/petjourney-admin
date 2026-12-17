@@ -482,6 +482,11 @@
       "ler": "Pročitaj uslove",
       "novaAba": "(otvara se u novoj kartici)",
       "aceitar": "Prihvati"
+    },
+    "appNoCelular": {
+      "titulo": "Aplikacija na telefonu",
+      "texto": "{app}, sa istim nalogom",
+      "naLoja": "{loja}: aplikacija {app} (otvara se u novoj kartici)"
     }
   },
   "frame": {
