@@ -38,6 +38,7 @@ import { abrirAbaVazia, levarAoArquivo, paraAbrirNaAba } from '@/utils/arquivo-a
 
 import '@/components/parceiro/estabelecimento/gaveta.css'
 
+import { chamadoAvisado } from './avisos-do-suporte'
 import NovoChamadoGaveta from './NovoChamadoGaveta.vue'
 import { useRotulosDoSuporte } from './useRotulosDoSuporte'
 
@@ -109,6 +110,14 @@ watch(
   },
   { immediate: true },
 )
+
+/*
+ * O toque no aviso deste chamado no sino (PJ-N6I3HU) com a conversa já aberta: a rota não muda,
+ * então relê aqui, e a resposta nova do suporte aparece. O texto da caixa fica.
+ */
+watch(chamadoAvisado, (avisado) => {
+  if (avisado?.id === props.id) void carregar()
+})
 
 async function verAnteriores() {
   if (!maisAntigas.value || carregandoAnteriores.value) return

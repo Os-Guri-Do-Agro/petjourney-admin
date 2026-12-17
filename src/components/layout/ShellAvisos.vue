@@ -27,6 +27,12 @@ import {
 } from '@/components/orcamento/avisos-do-orcamento'
 import { ICONE_DOS_AVISOS_DO_PLANO, rotaDoAvisoDoPlano } from '@/components/plano/avisos-do-plano'
 import {
+  avisarConversaDoChamado,
+  ICONE_DOS_AVISOS_DO_SUPORTE,
+  prazoDoAvisoDoSuporte,
+  rotaDoAvisoDoSuporte,
+} from '@/components/suporte/avisos-do-suporte'
+import {
   ICONE_DOS_AVISOS_DA_TRIAGEM,
   rotaDoAvisoDaTriagem,
 } from '@/components/triagem/avisos-da-triagem'
@@ -92,8 +98,10 @@ function rotaDoAviso(aviso: Aviso): string | null {
    * A triagem (PJ-0S45CJ): o chamado da sala de espera abre o Meu dia com o horário em foco.
    * O plano de acompanhamento (PJ-BHCK89): o passo vencido abre o plano.
    * O orçamento (PJ-6S5B1U): a resposta do responsável abre o orçamento.
+   * O suporte (PJ-N6I3HU): a resposta e o "resolvido" abrem a conversa do chamado.
    */
   const rota =
+    rotaDoAvisoDoSuporte(aviso) ??
     rotaDoAvisoDaTriagem(aviso) ??
     rotaDoAvisoDoPlano(aviso) ??
     rotaDoAvisoDoOrcamento(aviso) ??
@@ -122,6 +130,7 @@ const ICONE_DO_AVISO: Record<string, string> = {
   ...ICONE_DOS_AVISOS_DA_TRIAGEM,
   ...ICONE_DOS_AVISOS_DO_PLANO,
   ...ICONE_DOS_AVISOS_DO_ORCAMENTO,
+  ...ICONE_DOS_AVISOS_DO_SUPORTE,
 }
 
 const { t, locale } = useI18n()
@@ -185,6 +194,8 @@ function quando(iso: string) {
 
 function irPara(aviso: Aviso) {
   abrir(aviso)
+  /* O aviso do chamado que já está aberto: a rota não muda, e a conversa relê pelo sinal. */
+  avisarConversaDoChamado(aviso)
   aberta.value = false
 }
 </script>
@@ -298,6 +309,10 @@ function irPara(aviso: Aviso) {
             <span class="aviso__texto">
               <strong class="aviso__titulo">{{ aviso.titulo }}</strong>
               <span class="aviso__corpo">{{ aviso.corpo }}</span>
+              <span v-if="prazoDoAvisoDoSuporte(aviso)" class="aviso__prazo">
+                <i class="ph ph-clock-counter-clockwise" aria-hidden="true" />
+                {{ t('suporteDoPortal.avisos.prazo', { data: prazoDoAvisoDoSuporte(aviso) }) }}
+              </span>
               <time class="aviso__quando" :datetime="aviso.criadoEm">{{
                 quando(aviso.criadoEm)
               }}</time>
@@ -516,6 +531,22 @@ function irPara(aviso: Aviso) {
 .aviso__corpo {
   font-size: 13px;
   line-height: 1.45;
+}
+
+/* O prazo para reabrir o chamado resolvido (PJ-N6I3HU): uma linha a mais, sem caixa. */
+.aviso__prazo {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--tinta-2);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.aviso__prazo > i {
+  flex: none;
+  font-size: 13px;
+  transform: translateY(1px);
 }
 
 .aviso__quando {

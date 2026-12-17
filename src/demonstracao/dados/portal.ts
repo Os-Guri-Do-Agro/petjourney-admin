@@ -659,6 +659,35 @@ function montarAvisos() {
     somarMinutos(agoraIso(), -113),
     false,
   )
+  /*
+   * O suporte respondeu e resolveu (PJ-N6I3HU): os dois chamados da demonstração
+   * (`rotas/suporte.ts`), nos mesmos instantes da resposta deles. O toque abre a conversa.
+   */
+  aviso(
+    'SUPORTE_CHAMADO_RESPONDIDO',
+    'O suporte respondeu',
+    'Chegou resposta no chamado SUP-2026-000418. Abra o portal para ler e continuar a conversa.',
+    somarMinutos(agoraIso(), -26 * 60 + 95),
+    false,
+    { chamadoId: 'chamado-demo-agenda', protocolo: 'SUP-2026-000418', idioma: 'pt-BR' },
+  )
+  aviso(
+    'SUPORTE_CHAMADO_RESOLVIDO',
+    'Chamado resolvido',
+    'O suporte marcou o chamado SUP-2026-000377 como resolvido. Se algo ainda não estiver certo, responda em até 7 dias.',
+    somarMinutos(agoraIso(), -6 * 24 * 60 + 300),
+    true,
+    {
+      chamadoId: 'chamado-demo-foto',
+      protocolo: 'SUP-2026-000377',
+      idioma: 'pt-BR',
+      prazoLocal: new Date(somarMinutos(agoraIso(), 24 * 60)).toLocaleString('pt-BR', {
+        timeZone: 'America/Sao_Paulo',
+        dateStyle: 'short',
+        timeStyle: 'short',
+      }),
+    },
+  )
   aviso(
     'ADESAO_EM_QUEDA',
     'Um tratamento de Bento pede atenção',

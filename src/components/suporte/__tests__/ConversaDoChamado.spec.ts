@@ -16,6 +16,7 @@ import i18n from '@/i18n'
 import { ApiError } from '@/service/api'
 import type { Chamado, MensagemDoChamado } from '@/service/parceiro/suporte-service'
 
+import { avisarConversaDoChamado } from '../avisos-do-suporte'
 import ConversaDoChamado from '../ConversaDoChamado.vue'
 
 type Servico = typeof import('@/service/parceiro/suporte-service')
@@ -172,6 +173,38 @@ describe('ConversaDoChamado', () => {
     await flushPromises()
 
     expect(servico.lerChamado).toHaveBeenCalledTimes(2)
+  })
+
+  it('o toque no aviso deste chamado no sino relê a conversa; o de outro chamado, não', async () => {
+    servico.lerChamado.mockResolvedValue(chamado())
+    const { wrapper } = await montar()
+    await wrapper.find('#cdc-resposta').setValue('Rascunho da resposta')
+
+    avisarConversaDoChamado({ tipo: 'SUPORTE_CHAMADO_RESPONDIDO', dados: { chamadoId: 'outro' } })
+    await flushPromises()
+    expect(servico.lerChamado).toHaveBeenCalledTimes(1)
+
+    servico.lerChamado.mockResolvedValue(
+      chamado({
+        mensagens: [
+          ...chamado().mensagens,
+          mensagem('m4', {
+            lado: 'SUPORTE',
+            texto: 'Resposta nova',
+            autor: { nome: 'Carla', souEu: false },
+          }),
+        ],
+      }),
+    )
+    avisarConversaDoChamado({ tipo: 'SUPORTE_CHAMADO_RESPONDIDO', dados: { chamadoId: 'ch1' } })
+    await flushPromises()
+
+    expect(servico.lerChamado).toHaveBeenCalledTimes(2)
+    const textos = wrapper.findAll('.cdc__texto')
+    expect(textos[textos.length - 1]!.text()).toBe('Resposta nova')
+    expect((wrapper.find('#cdc-resposta').element as HTMLTextAreaElement).value).toBe(
+      'Rascunho da resposta',
+    )
   })
 
   it('responde com a chave e usa o chamado que volta', async () => {

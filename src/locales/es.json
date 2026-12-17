@@ -23399,6 +23399,9 @@
       "suaResposta": "Tu respuesta",
       "respostaVazia": "Escribe la respuesta antes de enviar.",
       "responder": "Responder"
+    },
+    "avisos": {
+      "prazo": "Para reabrirla, responde hasta el {data}."
     }
   },
   "modelosProntuario": {

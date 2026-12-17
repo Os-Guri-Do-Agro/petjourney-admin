@@ -23399,6 +23399,9 @@
       "suaResposta": "ردك",
       "respostaVazia": "اكتب الرد قبل الإرسال.",
       "responder": "رد"
+    },
+    "avisos": {
+      "prazo": "لإعادة فتح الطلب، رد قبل {data}."
     }
   },
   "modelosProntuario": {
