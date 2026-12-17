@@ -1,0 +1,32 @@
+{
+  "id": "",
+  "card": "PJ-P5V8I0",
+  "onde": "portal-dev, depois da subida da 0.15.0; até lá, portal local",
+  "titulo": "Exames no atendimento",
+  "sub": "O atendimento ganhou a aba Exames: pedir do catálogo, registrar a coleta e digitar o resultado com a faixa do paciente ou a do laboratório.",
+  "contas": "portal-demo@petjourney.test",
+  "antes": "Deixei uma consulta da Fubá de 16/12 em rascunho (em Prontuários, \"Iniciado, não aberto\").",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Clínica › \"Prontuários\" › a consulta da Fubá \"Iniciado, não aberto\" › aba \"Exames\" › \"Pedir exames\" › \"Hemograma completo\" e \"Perfil bioquímico (ALT, FA, ureia, creatinina)\" › \"Pedir 2 exames\"",
+      "ve": "O pedido com \"Esperando coleta\" e os dois exames."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Registrar coleta\" › \"Registrar\" › em \"Perfil bioquímico\", \"Digitar resultado\"",
+      "ve": "Os parâmetros com \"Sem referência\" e o aviso \"15 parâmetros sem referência\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Creatinina 1,8; ligue \"O laudo traz a faixa do laboratório\", digite 0,5 e 1,5 › \"Salvar rascunho\"",
+      "ve": "\"Rascunho salvo às\" com a hora; o \"Sem referência\" da creatinina fica riscado."
+    }
+  ],
+  "preparo": "Passou.",
+  "eBug": [],
+  "naoEBug": [],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

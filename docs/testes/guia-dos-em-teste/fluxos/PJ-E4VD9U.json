@@ -1,0 +1,27 @@
+{
+  "id": "",
+  "card": "PJ-E4VD9U",
+  "onde": "app de dev (depois do push do app)",
+  "titulo": "Cadastro do estabelecimento pelo app",
+  "sub": "O cadastro do parceiro pelo app aceita os termos no envio e entra direto no painel, sem esperar aprovação.",
+  "contas": "uma conta nova de Profissional, criada no app com um e-mail @petjourney.test",
+  "antes": "",
+  "passos": [
+    {
+      "lado": "A",
+      "faz": "\"Criar conta\" › \"Profissional\" › preencha › \"Criar conta\" › \"Aceitar e criar conta\"",
+      "ve": "Abre o cadastro do estabelecimento, em passos."
+    },
+    {
+      "lado": "A",
+      "faz": "Preencha os passos; no último, escolha Clínica, o CNPJ, um programa e aceite os termos › envie",
+      "ve": "\"Cadastro concluído\" e o \"Painel do parceiro\" com o nome da clínica."
+    }
+  ],
+  "preparo": "Passou (conta qa-estabelecimento-16-12@petjourney.test, \"Clínica QA 16/12\").",
+  "eBug": [],
+  "naoEBug": [],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

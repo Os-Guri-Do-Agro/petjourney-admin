@@ -1,0 +1,32 @@
+{
+  "id": "",
+  "card": "PJ-NHSIRS",
+  "onde": "portal-dev, depois da subida da 0.15.0; até lá, portal local",
+  "titulo": "Ficha cirúrgica",
+  "sub": "O atendimento de cirurgia ganhou a ficha cirúrgica: equipe, ASA, checklist e as fases, que só andam para a frente.",
+  "contas": "portal-demo@petjourney.test",
+  "antes": "Deixei uma cirurgia da Fubá de 16/12 em rascunho (em Prontuários, \"Iniciado, não aberto\").",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Clínica › \"Prontuários\" › a cirurgia da Fubá \"Iniciado, não aberto\" › \"Ficha cirúrgica\" › \"Abrir a ficha cirúrgica\" › procedimento, ligue \"Emergência\" (a casa não tem sala de cirurgia), ASA › a equipe › \"Abrir a ficha\"",
+      "ve": "As fases com \"Pré-operatório\" em \"Agora\" e o checklist \"Antes de começar\", 0 de 10."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Conferir\" em cada item (no termo, ⋯ › \"Dispensar\" com a justificativa)",
+      "ve": "O checklist chega a \"10 de 10\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Iniciar a cirurgia\" › \"Iniciar a cirurgia\" › \"Terminar a cirurgia\" › \"Terminar a cirurgia\"",
+      "ve": "A ficha em \"Recuperação\", com \"Depois da cirurgia\", 0 de 6."
+    }
+  ],
+  "preparo": "Passou.",
+  "eBug": [],
+  "naoEBug": [],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

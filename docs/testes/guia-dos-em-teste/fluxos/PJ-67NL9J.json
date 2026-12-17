@@ -1,0 +1,27 @@
+{
+  "id": "",
+  "card": "PJ-67NL9J",
+  "onde": "portal-dev, depois da subida da 0.15.0; até lá, portal local",
+  "titulo": "\"Tornar dono\" vira convite",
+  "sub": "\"Tornar dono\" não muda mais o papel na hora: manda um convite, e a pessoa vira dona só quando aceitar.",
+  "contas": "portal-demo@petjourney.test e qa-vacina-enfermagem@petjourney.test",
+  "antes": "",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "portal-demo: Portal › \"Equipe\" › na linha da Enfermagem QA Vacina, o botão de ações › \"Tornar dono\" › \"Enviar o convite\"",
+      "ve": "A linha continua \"Operador\", com \"Aguardando a pessoa aceitar\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Entre com a qa-vacina-enfermagem › o aviso do sino (ou o endereço terminado em /parceiro/convite)",
+      "ve": "O convite de dono, com \"Recusar\" e \"Aceitar\". Toque \"Recusar\", para a equipe da demo ficar como está."
+    }
+  ],
+  "preparo": "Passou, até o convite chegar a ela (ninguém aceitou).",
+  "eBug": [],
+  "naoEBug": [],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

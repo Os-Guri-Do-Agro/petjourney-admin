@@ -1,0 +1,22 @@
+{
+  "id": "",
+  "card": "PJ-A07TFZ",
+  "onde": "app de dev (depois do push do app)",
+  "titulo": "Foto grande demais no diário",
+  "sub": "Quando a API recusa a foto por ser grande demais, o app mostra a mensagem dela e o botão de escolher outra, sem reenviar sozinho.",
+  "contas": "qa-premium@petjourney.test",
+  "antes": "Tenha na galeria o pesado.png (7000 x 7000 px, 16 bits).",
+  "passos": [
+    {
+      "lado": "A",
+      "faz": "Diário da Luna › uma anotação › \"Adicionar foto\" › \"Escolher da galeria\" › pesado.png",
+      "ve": "\"Não deu para enviar esta foto\", \"Esta imagem é grande demais para enviar. Use uma foto com resolução menor ou em JPEG.\" e \"Escolher outra foto\"."
+    }
+  ],
+  "preparo": "Passou, com a resposta da API simulada (no navegador o diário não envia foto).",
+  "eBug": [],
+  "naoEBug": [],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

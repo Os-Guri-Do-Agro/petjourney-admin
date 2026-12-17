@@ -1,0 +1,32 @@
+{
+  "id": "",
+  "card": "PJ-4ROLYN",
+  "onde": "portal-dev, depois da subida da 0.15.0; até lá, portal local",
+  "titulo": "Preparo do atendimento e política do acompanhamento",
+  "sub": "Cada tipo de atendimento ganhou o preparo (jejum, caixa de transporte...), e a Configuração ganhou a aba da política do acompanhamento.",
+  "contas": "portal-demo@petjourney.test",
+  "antes": "",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Clínica › \"Configuração\" › \"Tipos de atendimento\" › em \"Cirurgia QA 16/12\", \"Preparo\"",
+      "ve": "\"Jejum de alimento\" de 8 h, \"Jejum de água\" de 2 h e \"Caixa de transporte\", nesta ordem."
+    },
+    {
+      "lado": "P",
+      "faz": "Adicione \"Levar os exames\" › \"Salvar\"",
+      "ve": "\"Preparo de Cirurgia QA 16/12 salvo\", com os quatro itens."
+    },
+    {
+      "lado": "P",
+      "faz": "Aba \"Acompanhamento\" › marque também o 7 › \"Salvar\"",
+      "ve": "\"Política do acompanhamento salva\" e \"A pergunta sai 1 e 7 dias depois.\""
+    }
+  ],
+  "preparo": "Passou.",
+  "eBug": [],
+  "naoEBug": [],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

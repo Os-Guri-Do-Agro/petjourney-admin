@@ -1,0 +1,22 @@
+{
+  "id": "",
+  "card": "PJ-HR09Q3",
+  "onde": "app de dev (depois do push do app)",
+  "titulo": "Imagem grande demais na identidade",
+  "sub": "Quando a API recusa uma imagem grande demais na verificação de identidade, a mensagem aparece no arquivo certo.",
+  "contas": "qa-estabelecimento-16-12@petjourney.test",
+  "antes": "Tenha no aparelho o pesado.png (7000 x 7000 px, 16 bits).",
+  "passos": [
+    {
+      "lado": "A",
+      "faz": "Clínica › ao emitir um documento, \"Verificar identidade\" › nome e CPF › no documento, \"Arquivo\" › pesado.png; fotos comuns no verso e na selfie › \"Li e entendi, enviar\"",
+      "ve": "Volta ao passo Documento com \"Esta imagem é grande demais para enviar. Use uma foto com resolução menor ou em JPEG.\" só embaixo do documento."
+    }
+  ],
+  "preparo": "Passou (no documento de verdade; na selfie, com a resposta simulada).",
+  "eBug": [],
+  "naoEBug": [],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

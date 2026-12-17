@@ -1,0 +1,27 @@
+{
+  "id": "",
+  "card": "PJ-VQD00P",
+  "onde": "portal-dev, depois da subida da 0.15.0; até lá, portal local",
+  "titulo": "Modelos de plano",
+  "sub": "Clínica › Gestão › Modelos de plano: o modelo do plano de acompanhamento, com os passos e as repetições, da clínica ou só seu.",
+  "contas": "portal-demo@petjourney.test",
+  "antes": "",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Clínica › \"Modelos de plano\" › \"Novo modelo\" › nome \"Doença renal\"; com \"Adicionar passo\": retorno em 15 dias, \"Exame de controle\" em 30, \"Pesagem\" em 30 repetida a cada 30 dias, 6 vezes, e reavaliação em 90 › \"Criar modelo\"",
+      "ve": "O modelo na lista com \"9 passos no plano\"."
+    },
+    {
+      "lado": "P",
+      "faz": "No modelo, ⋯ › \"Duplicar\"",
+      "ve": "\"Doença renal (cópia)\" aparece na lista."
+    }
+  ],
+  "preparo": "Passou.",
+  "eBug": [],
+  "naoEBug": [],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

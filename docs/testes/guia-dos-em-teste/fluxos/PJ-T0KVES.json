@@ -1,0 +1,27 @@
+{
+  "id": "",
+  "card": "PJ-T0KVES",
+  "onde": "app de dev (depois do push do app)",
+  "titulo": "Atalhos do parceiro pelo menu da pessoa",
+  "sub": "Os atalhos do parceiro no app vêm do menu da API, e esconder um no app esconde também no portal.",
+  "contas": "qa-estabelecimento-16-12@petjourney.test",
+  "antes": "",
+  "passos": [
+    {
+      "lado": "A",
+      "faz": "Perfil do parceiro › Minha empresa › \"Personalizar\"",
+      "ve": "\"Personalizar atalhos\", com Clínica e Minha empresa na ordem do portal."
+    },
+    {
+      "lado": "A",
+      "faz": "No olho de \"Agenda\", esconda; abra o portal com a mesma conta",
+      "ve": "No app, \"Escondido\" na Agenda; no portal, a Agenda some do menu da Clínica."
+    }
+  ],
+  "preparo": "Passou (o portal conferido pela API do menu; a Agenda voltou a aparecer).",
+  "eBug": [],
+  "naoEBug": [],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

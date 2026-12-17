@@ -1,0 +1,22 @@
+{
+  "id": "",
+  "card": "PJ-B4CCBO",
+  "onde": "app de dev (depois do push do app)",
+  "titulo": "Preparo no agendamento",
+  "sub": "O agendamento mostra o preparo que a clínica configurou para o tipo (jejum com as horas, o que levar).",
+  "contas": "qa-bruna@petjourney.test",
+  "antes": "Já está marcada a \"Cirurgia QA 16/12\" da Fubá (18/12, 10h), com o preparo configurado.",
+  "passos": [
+    {
+      "lado": "A",
+      "faz": "Abra o agendamento \"Cirurgia QA 16/12\" da Fubá",
+      "ve": "\"Preparo\", com \"Jejum de alimento de 8 h\", \"Jejum de água de 2 h\" e \"Caixa de transporte\"."
+    }
+  ],
+  "preparo": "Passou (também no \"Pedir horário\", com preparo posto por alguns minutos na Vacinação).",
+  "eBug": [],
+  "naoEBug": [],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

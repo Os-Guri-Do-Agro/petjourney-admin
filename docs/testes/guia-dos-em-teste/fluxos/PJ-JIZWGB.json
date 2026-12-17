@@ -1,0 +1,32 @@
+{
+  "id": "",
+  "card": "PJ-JIZWGB",
+  "onde": "portal-dev, depois da subida da 0.15.0; até lá, portal local",
+  "titulo": "Configuração inicial: o assistente do dono",
+  "sub": "Um assistente em passos (tipo, áreas, dados, horário, serviços, espaços, equipe, financeiro e revisão) que o dono novo vê ao abrir o portal. Cada passo salva na tela do assunto.",
+  "contas": "qa.onboarding.1612@petjourney.test",
+  "antes": "",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Portal › \"Reabrir configuração\" › \"Reabrir configuração\"",
+      "ve": "O assistente abre em \"O que você vai usar\", com a lista dos passos à esquerda."
+    },
+    {
+      "lado": "P",
+      "faz": "Na lista, \"Serviços\" › \"Criar o pacote inicial\"",
+      "ve": "Consulta, Retorno, Vacinação, Exame e Consultório 1 aparecem como \"Já existia\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Na lista, \"Revisão\" › \"Concluir a configuração\"",
+      "ve": "Abre o Início, e o menu volta a mostrar \"Reabrir configuração\"."
+    }
+  ],
+  "preparo": "Passou, com um dono novo de verdade.",
+  "eBug": [],
+  "naoEBug": [],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

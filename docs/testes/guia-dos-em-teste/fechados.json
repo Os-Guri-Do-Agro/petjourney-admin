@@ -1,0 +1,92 @@
+[
+  {
+    "codigo": "PJ-UJ1VZ9",
+    "titulo": "Site: cadastro do parceiro chama a API direto, sem o proxy",
+    "resumo": "No site de dev, o envio do cadastro do negócio foi direto à API, e não ao \"/api/proxy\"; os 355 testes do site passaram."
+  },
+  {
+    "codigo": "PJ-AQ3HHT",
+    "titulo": "Foto do diário que não abre mostra o aviso certo",
+    "resumo": "As frases certas no erro e no servidor ocupado (simulado: a conta de teste não tem diário liberado)."
+  },
+  {
+    "codigo": "PJ-WCNJ09",
+    "titulo": "Foto do paciente na lista renova depois de 15 minutos",
+    "resumo": "Com o relógio adiantado, a lista releu uma vez e as 21 fotos carregaram."
+  },
+  {
+    "codigo": "PJ-M22BEZ",
+    "titulo": "Ficha do paciente abre com um pedido só",
+    "resumo": "Um pedido só, também no duplo clique."
+  },
+  {
+    "codigo": "PJ-ME2D4S",
+    "titulo": "Início e Meu dia abrem com um pedido só",
+    "resumo": "Um pedido só, com os nomes certos."
+  },
+  {
+    "codigo": "PJ-ICI674",
+    "titulo": "Foto do paciente aceita até 30 MB",
+    "resumo": "JPEG de 22 MB subiu; 31 MB e PNG de 23 MB recusados com a frase certa."
+  },
+  {
+    "codigo": "PJ-SD6WYZ",
+    "titulo": "Foto do animal da ONG aceita até 30 MB",
+    "resumo": "O mesmo na ONG, com os limites de 30 e 10 MB."
+  },
+  {
+    "codigo": "PJ-0KQGJK",
+    "titulo": "Imagem grande demais mostra a mensagem no campo",
+    "resumo": "Na estadia, a frase aparece no campo e nada é gravado."
+  },
+  {
+    "codigo": "PJ-YQHCUB",
+    "titulo": "App: carteira de vacina sem o aviso de recurso desligado",
+    "resumo": "Nada trata mais o recurso desligado."
+  },
+  {
+    "codigo": "PJ-50SZTY",
+    "titulo": "App: home abre com um pedido só",
+    "resumo": "Um pedido só; tocar o aviso marca lido."
+  },
+  {
+    "codigo": "PJ-86TBLX",
+    "titulo": "App: carteirinha abre com um pedido só",
+    "resumo": "Um pedido só, com QR e link na hora."
+  },
+  {
+    "codigo": "PJ-7PPUIN",
+    "titulo": "App: aba Saúde abre com um pedido só",
+    "resumo": "Um pedido só."
+  },
+  {
+    "codigo": "PJ-97N6MG",
+    "titulo": "App: lembretes concluídos num pedido só",
+    "resumo": "Os de todos os pets num pedido só."
+  },
+  {
+    "codigo": "PJ-LD7D6F",
+    "titulo": "App: anexo da consulta pede o link de novo",
+    "resumo": "Cada toque pede o link, e o PDF abre."
+  },
+  {
+    "codigo": "PJ-QS4YLB",
+    "titulo": "App: nome do pet com até 80 caracteres",
+    "resumo": "Para em 80 no cadastro e na edição."
+  },
+  {
+    "codigo": "PJ-BR2NXZ",
+    "titulo": "App: espécie Outro sempre aceita",
+    "resumo": "Tartaruga cadastrada e editada, sem aviso."
+  },
+  {
+    "codigo": "PJ-8QXHA7",
+    "titulo": "App: tratamento fixo com teto de texto",
+    "resumo": "Para em 500 caracteres e salva."
+  },
+  {
+    "codigo": "PJ-OBOVV5",
+    "titulo": "App: resumo dos documentos sem o aviso de desligado",
+    "resumo": "Sem o aviso com o acesso de verdade."
+  }
+]

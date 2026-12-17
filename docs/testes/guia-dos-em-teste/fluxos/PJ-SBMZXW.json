@@ -1,0 +1,27 @@
+{
+  "id": "",
+  "card": "PJ-SBMZXW",
+  "onde": "app de dev (depois do push do app)",
+  "titulo": "Conta desativada pelo suporte",
+  "sub": "Na conta que o suporte desativou, o \"Reativar\" dá lugar à mensagem e ao contato do suporte.",
+  "contas": "qa-reativar-16-12@petjourney.test",
+  "antes": "No CMS de dev, inative essa conta agendando a exclusão.",
+  "passos": [
+    {
+      "lado": "A",
+      "faz": "Entre com a conta",
+      "ve": "\"Perfil inativo\" com \"Reativar\"."
+    },
+    {
+      "lado": "A",
+      "faz": "\"Reativar\"",
+      "ve": "\"Esta conta foi desativada pelo suporte. Para reativar, fale com o suporte.\", com WhatsApp e E-mail no lugar do botão."
+    }
+  ],
+  "preparo": "Passou (o 409 simulado; a reativação comum, de verdade).",
+  "eBug": [],
+  "naoEBug": [],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

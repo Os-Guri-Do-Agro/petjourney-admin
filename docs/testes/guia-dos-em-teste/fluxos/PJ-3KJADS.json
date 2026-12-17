@@ -1,0 +1,32 @@
+{
+  "id": "",
+  "card": "PJ-3KJADS",
+  "onde": "portal-dev, depois da subida da 0.15.0; até lá, portal local",
+  "titulo": "Cor de prioridade na sala de espera",
+  "sub": "A sala de espera (Hoje) mostra a fila na ordem do servidor, e a triagem dá a cor de prioridade com a escala que vem da API.",
+  "contas": "portal-demo@petjourney.test",
+  "antes": "",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Com a chegada da Fubá marcada (fluxo anterior), Clínica › \"Hoje\"",
+      "ve": "A Fubá na sala de espera com \"Falta triar\" e a queixa."
+    },
+    {
+      "lado": "P",
+      "faz": "Toque na Fubá › \"Triagem\" › em \"Dar a cor\", \"Vermelho · Imediato\"",
+      "ve": "\"Cor gravada: Vermelho.\" e \"Cor dada por\" com o seu nome e a hora."
+    },
+    {
+      "lado": "P",
+      "faz": "Feche a gaveta",
+      "ve": "A Fubá fica no alto da fila, com a cor vermelha."
+    }
+  ],
+  "preparo": "Passou.",
+  "eBug": [],
+  "naoEBug": [],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

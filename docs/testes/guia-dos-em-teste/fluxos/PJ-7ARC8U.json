@@ -1,0 +1,22 @@
+{
+  "id": "",
+  "card": "PJ-7ARC8U",
+  "onde": "portal-dev, depois da subida da 0.15.0; até lá, portal local",
+  "titulo": "Área que o tipo de estabelecimento não permite",
+  "sub": "No passo das áreas, o que o tipo de estabelecimento não permite aparece travado. Quem não pode usar nenhuma área fica só com o portal comercial.",
+  "contas": "qa.petshop.1612@petjourney.test",
+  "antes": "",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Portal › \"Configuração inicial\" › na lista, \"O que você vai usar\"",
+      "ve": "Todas as áreas travadas, com o aviso e o botão \"Usar só o portal comercial\"."
+    }
+  ],
+  "preparo": "Passou.",
+  "eBug": [],
+  "naoEBug": [],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

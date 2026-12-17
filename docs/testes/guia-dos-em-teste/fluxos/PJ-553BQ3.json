@@ -1,0 +1,22 @@
+{
+  "id": "",
+  "card": "PJ-553BQ3",
+  "onde": "portal-dev, depois da subida da 0.15.0; até lá, portal local",
+  "titulo": "Contador dos pedidos do titular",
+  "sub": "A aba \"Pedidos do titular\" mostra quantos pedidos esperam resposta (em vermelho quando algum passou do prazo), e o sino avisa 3 dias antes de vencer.",
+  "contas": "portal-demo@petjourney.test",
+  "antes": "",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "No endereço, troque o fim por /lgpd/pedidos-do-titular",
+      "ve": "A aba tem um selo com o número de pedidos abertos, e o resumo diz quantos esperam resposta."
+    }
+  ],
+  "preparo": "Passou.",
+  "eBug": [],
+  "naoEBug": [],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

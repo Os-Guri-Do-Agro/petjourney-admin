@@ -1,0 +1,22 @@
+{
+  "id": "",
+  "card": "PJ-L7778S",
+  "onde": "app de dev (depois do push do app)",
+  "titulo": "Foto de até 30 MB na pré-consulta",
+  "sub": "A pré-consulta aceita foto JPEG de celular de até 30 MB (antes, 8 MB).",
+  "contas": "qa-bruna@petjourney.test",
+  "antes": "Já está marcada a \"Cirurgia QA 16/12\" da Fubá (18/12, 10h), com a pré-consulta aberta; tenha uma foto JPEG entre 20 e 30 MB.",
+  "passos": [
+    {
+      "lado": "A",
+      "faz": "Agendamento \"Cirurgia QA 16/12\" › \"Responder agora\" › em Fotos, \"Foto\" › \"Escolher da galeria\" › a foto grande",
+      "ve": "A foto aparece em Fotos, sem erro."
+    }
+  ],
+  "preparo": "Passou (foto de 23 MB).",
+  "eBug": [],
+  "naoEBug": [],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

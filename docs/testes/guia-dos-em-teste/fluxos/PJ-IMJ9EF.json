@@ -1,0 +1,27 @@
+{
+  "id": "",
+  "card": "PJ-IMJ9EF",
+  "onde": "app de dev (depois do push do app)",
+  "titulo": "Como está o pet depois do atendimento",
+  "sub": "Tela nova em que o dono conta se o pet está melhor, igual ou pior depois do atendimento; com \"pior\", aparecem os contatos da clínica.",
+  "contas": "qa-bruna@petjourney.test",
+  "antes": "No portal, finalize uma consulta da Fubá e mande o aviso pelo enviar-agora da simulação (só no dev).",
+  "passos": [
+    {
+      "lado": "A",
+      "faz": "Toque no aviso \"Como está Fubá?\"",
+      "ve": "Abre a pergunta, com \"Melhor\", \"Igual\" e \"Pior\"."
+    },
+    {
+      "lado": "A",
+      "faz": "\"Pior\", um comentário › \"Enviar para a clínica\"",
+      "ve": "\"Fale com a clínica agora\", \"Você contou que Fubá está pior.\", com Ligar e WhatsApp."
+    }
+  ],
+  "preparo": "Passou (o toque e a tela respondida de verdade; a pergunta, simulada).",
+  "eBug": [],
+  "naoEBug": [],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

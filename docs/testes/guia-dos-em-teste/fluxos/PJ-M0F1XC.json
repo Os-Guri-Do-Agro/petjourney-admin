@@ -1,0 +1,22 @@
+{
+  "id": "",
+  "card": "PJ-M0F1XC",
+  "onde": "app de dev (depois do push do app)",
+  "titulo": "Foto de até 30 MB no diário",
+  "sub": "O diário do pet aceita foto JPEG de celular de até 30 MB (antes, 8 MB).",
+  "contas": "qa-premium@petjourney.test",
+  "antes": "Tenha na galeria uma foto JPEG entre 20 e 30 MB.",
+  "passos": [
+    {
+      "lado": "A",
+      "faz": "Diário da Luna › nova anotação › \"Mais detalhes\" › \"Adicionar foto\" › \"Escolher da galeria\" › a foto grande › \"Salvar\"",
+      "ve": "A anotação salva, com a foto."
+    }
+  ],
+  "preparo": "A tela aceitou a foto de 23 MB; a foto subindo só se confere no aparelho.",
+  "eBug": [],
+  "naoEBug": [],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

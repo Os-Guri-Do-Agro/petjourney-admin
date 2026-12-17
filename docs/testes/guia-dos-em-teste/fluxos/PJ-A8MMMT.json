@@ -1,0 +1,27 @@
+{
+  "id": "",
+  "card": "PJ-A8MMMT",
+  "onde": "app de dev (depois do push do app)",
+  "titulo": "Cadastro do pet para a clínica",
+  "sub": "Em Serviços pet, um cartão pede licença para a clínica receber também o cadastro do pet (nascimento, raça, castração e outros).",
+  "contas": "qa-bruna@petjourney.test",
+  "antes": "",
+  "passos": [
+    {
+      "lado": "A",
+      "faz": "Home › \"Serviços pet\"",
+      "ve": "O cartão da \"Clínica e Hotel Demo\" com \"A clínica recebe também o cadastro do pet: nascimento, sexo, raça, castração, porte, pelagem e microchip.\" e \"Permitir\"."
+    },
+    {
+      "lado": "A",
+      "faz": "\"Permitir\"",
+      "ve": "\"Pronto: Clínica e Hotel Demo passa a receber o cadastro do pet.\" e o cartão some."
+    }
+  ],
+  "preparo": "Passou (o \"Permitir\" com a resposta simulada, para o cartão ficar para este teste).",
+  "eBug": [],
+  "naoEBug": [],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

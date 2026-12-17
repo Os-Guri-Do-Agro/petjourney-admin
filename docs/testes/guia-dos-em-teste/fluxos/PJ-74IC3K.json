@@ -1,0 +1,32 @@
+{
+  "id": "",
+  "card": "PJ-74IC3K",
+  "onde": "portal-dev, depois da subida da 0.15.0; até lá, portal local",
+  "titulo": "Pacote do titular (LGPD)",
+  "sub": "No pedido de dados do titular, a gaveta gera o pacote, baixa o ZIP com os dados e registra a entrega.",
+  "contas": "portal-demo@petjourney.test",
+  "antes": "",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Clínica › \"Pacientes\" › \"QA 16/12 Foto\" › no responsável, o menu ⋯ › \"Pedido de dados do titular\" › preencha › \"Registrar pedido\"",
+      "ve": "\"Pedido registrado\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Na gaveta do pedido, \"Gerar pacote\" › \"Baixar\"",
+      "ve": "Em alguns segundos, \"Pacote pronto\"; baixa um ZIP com dados.json e resumo.html."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Registrar entrega\" › \"Em mãos\" › \"Confirmar entrega\"",
+      "ve": "O pedido vai para \"Encerrados\", como \"Entregue\"."
+    }
+  ],
+  "preparo": "Passou, depois da correção 04e05f41.",
+  "eBug": [],
+  "naoEBug": [],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}
