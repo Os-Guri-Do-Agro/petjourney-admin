@@ -20,13 +20,20 @@
 import { apiFetch } from '../api'
 import type { ApiEnvelope } from '../api-envelope'
 import type {
+  AplicarProtocoloDto,
   AtualizarProtocoloDto,
+  AvaliacaoDoItemDto,
   CriarProtocoloDto,
   ItemDoProtocoloDto,
   ItemDoProtocoloEntradaDto,
   ListaDeProtocolosDto,
+  PreviaDoProtocoloDto,
+  ProtocoloAplicadoDto,
+  ProtocoloAplicadoNaGravacaoDto,
   ProtocoloDto,
   ProtocoloResumoDto,
+  ProtocolosDisponiveisDto,
+  ProtocolosDoAtendimentoDto,
 } from '../contrato/openapi'
 import { comIdempotencia } from '../idempotencia'
 
@@ -212,6 +219,92 @@ export function ordenarKits(escopo: EscopoDoKit, ids: string[], params?: Parceir
     apiFetch<ApiEnvelope<ListaDeKits>>(
       comQuery(`${baseDosKits(escopo)}/ordem`, { parceiroId: params?.parceiroId }),
       { method: 'PUT', body: JSON.stringify({ ids }) },
+    ),
+  )
+}
+
+/* --------------------------------------------------------------- no atendimento (PJ-73729J) */
+
+/*
+ * Aplicar um kit no atendimento em rascunho (guia 3.4): o seletor traz só os kits da espécie do
+ * paciente e os já aplicados; a prévia faz a conta da dose com o peso dele (o `mgReal` é o que o
+ * animal recebe); o aplicar é tudo ou nada e manda a `chaveDaPrevia` e só as confirmações que a
+ * prévia pediu, item a item. Os 409/422 do aplicar trazem `itens` (a avaliação de todos) e a
+ * `chaveDaPrevia` de agora, que chegam no `detalhes` do `ApiError`.
+ */
+
+export type KitsDoAtendimento = ProtocolosDisponiveisDto
+export type PreviaDoKit = PreviaDoProtocoloDto
+export type ItemDaPrevia = AvaliacaoDoItemDto
+export type ConfirmacaoDoKit = AvaliacaoDoItemDto['confirmacoes'][number]
+export type AplicacaoDoKit = AplicarProtocoloDto
+export type KitAplicado = ProtocoloAplicadoNaGravacaoDto
+export type AplicacaoNoAtendimento = ProtocoloAplicadoDto
+
+function noAtendimento(atendimentoId: string, resto = '') {
+  return `${CLINICA}/atendimentos/${encodeURIComponent(atendimentoId)}/protocolos${resto}`
+}
+
+/** Os kits que servem a este paciente (os da clínica e os seus) e os já aplicados. */
+export function kitsDoAtendimento(atendimentoId: string, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<KitsDoAtendimento>>(
+      comQuery(noAtendimento(atendimentoId, '/disponiveis'), { parceiroId: params?.parceiroId }),
+    ),
+  )
+}
+
+/** O kit inteiro, pela rota do atendimento (o veterinário não lê o kit pela gestão). */
+export function kitNoAtendimento(atendimentoId: string, kitId: string, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<Kit>>(
+      comQuery(noAtendimento(atendimentoId, `/${encodeURIComponent(kitId)}`), {
+        parceiroId: params?.parceiroId,
+      }),
+    ),
+  )
+}
+
+/** A conta de cada item com o peso do paciente; sem peso no atendimento, mande `pesoKg`. */
+export function previaDoKit(
+  atendimentoId: string,
+  kitId: string,
+  pesoKg: number | null,
+  params?: ParceiroQuery,
+) {
+  return dados(
+    apiFetch<ApiEnvelope<PreviaDoKit>>(
+      comQuery(noAtendimento(atendimentoId, `/${encodeURIComponent(kitId)}/previa`), {
+        parceiroId: params?.parceiroId,
+        pesoKg: pesoKg ? String(pesoKg) : null,
+      }),
+    ),
+  )
+}
+
+/** Uma chave por "Aplicar" (`Idempotency-Key`): o toque repetido não aplica duas vezes. */
+export function aplicarKit(
+  atendimentoId: string,
+  kitId: string,
+  corpo: AplicacaoDoKit,
+  chave: string,
+  params?: ParceiroQuery,
+) {
+  return dados(
+    apiFetch<ApiEnvelope<KitAplicado>>(
+      comQuery(noAtendimento(atendimentoId, `/${encodeURIComponent(kitId)}/aplicar`), {
+        parceiroId: params?.parceiroId,
+      }),
+      comIdempotencia(chave, post(corpo)),
+    ),
+  )
+}
+
+/** O que já foi aplicado neste atendimento, na ordem. */
+export function kitsAplicados(atendimentoId: string, params?: ParceiroQuery) {
+  return dados(
+    apiFetch<ApiEnvelope<ProtocolosDoAtendimentoDto>>(
+      comQuery(noAtendimento(atendimentoId), { parceiroId: params?.parceiroId }),
     ),
   )
 }

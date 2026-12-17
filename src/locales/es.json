@@ -22969,6 +22969,94 @@
         "exameRepetido": "Este examen ya está en el kit.",
         "orientacao": "Escribe la indicación."
       }
+    },
+    "aplicar": {
+      "botao": "Aplicar kit",
+      "titulo": "Aplicar kit a {pet}",
+      "escolherDica": "Solo los kits que sirven para la especie del paciente ({especie}). La vista previa calcula la dosis con su peso antes de aplicar.",
+      "vazio": "Ningún kit activo sirve para la especie del paciente ({especie}).",
+      "montar": "Armar un kit",
+      "itens": "{n} ítem | {n} ítems",
+      "jaAplicado": "Aplicado",
+      "jaAplicadoAqui": "Este kit ya está en esta atención.",
+      "trocar": "Otro kit",
+      "verKit": "Ver el kit completo",
+      "versaoDoKit": "Versión {versao} · {especies}",
+      "erroDaLista": "No se pudieron leer los kits ahora.",
+      "erroDaPrevia": "No se pudo hacer la vista previa ahora.",
+      "erroDoKit": "No se pudo abrir el kit ahora.",
+      "erro": "No se pudo aplicar el kit ahora.",
+      "peso": {
+        "INFORMADO": "Cálculo con {kg} kg (ingresado ahora)",
+        "EXAME": "Cálculo con {kg} kg (del examen físico de esta atención)",
+        "CADASTRO": "Cálculo con {kg} kg (del registro del paciente)",
+        "pedir": "Peso de hoy",
+        "pedirDica": "Sin peso, los medicamentos quedan sin dosis. Ingresa el peso para rehacer el cálculo.",
+        "refazer": "Rehacer el cálculo"
+      },
+      "dose": {
+        "quantidade": "{quantidade} {unidade}",
+        "recebe": "el animal recibe {mg} mg",
+        "conta": "Cálculo: {kg} kg × {mgKg} mg/kg = {mg} mg",
+        "faixaEspecie": "rango de la especie de {min} a {max} mg/kg",
+        "faixaGeral": "rango general de {min} a {max} mg/kg (el vademécum no trae la especie)",
+        "aproximado": "Redondeado"
+      },
+      "aviso": {
+        "ALERGIA": "Alergia registrada",
+        "REATIVIDADE_CRUZADA": "Alergia a un medicamento de la misma clase",
+        "ACIMA_DA_USUAL": "Por encima de la dosis habitual",
+        "ABAIXO_DA_USUAL": "Por debajo de la dosis habitual",
+        "SEM_DOSE_DA_ESPECIE": "El vademécum no trae dosis para la especie",
+        "ESPECIE_PROIBIDA": "Contraindicado para la especie",
+        "CUIDADO": "Precaución del vademécum",
+        "outro": "Aviso del vademécum"
+      },
+      "naReceita": "En la receta, el responsable lee",
+      "oResponsavelLe": "En las indicaciones, el responsable lee",
+      "exame": {
+        "vaiComo": "Va a la solicitud de examen como {nome}",
+        "estruturado": "resultado estructurado, con {n} parámetro | resultado estructurado, con {n} parámetros",
+        "texto": "resultado en texto"
+      },
+      "ciente": {
+        "rotulo": "Estoy al tanto:",
+        "ALERGIA": "el paciente tiene alergia registrada a este medicamento o a su clase.",
+        "DOSE_ARREDONDADA": "el comprimido no se parte en la dosis exacta; el animal recibe {real} mg (el cálculo da {conta} mg).",
+        "FORA_DA_FAIXA": "la dosis queda fuera del rango habitual de la especie ({min} a {max} mg/kg).",
+        "FORA_DA_FAIXA_GERAL": "el vademécum no trae esta especie; el cálculo usa el rango general ({min} a {max} mg/kg).",
+        "FORA_DA_FAIXA_SEM_FAIXA": "la dosis queda fuera del rango habitual del vademécum.",
+        "PESO_IMPLAUSIVEL": "un peso de {kg} kg es poco común para la especie."
+      },
+      "situacao": {
+        "EXIGE_CONFIRMACAO": "Pide confirmación",
+        "RECUSADO": "No entra",
+        "INDISPONIVEL": "Salió del catálogo",
+        "DEIXADO": "Dejado fuera"
+      },
+      "motivo": {
+        "ESPECIE_PROIBIDA": "Prohibido para la especie del paciente.",
+        "DOSE_MUITO_ACIMA_DA_FAIXA": "La dosis supera por mucho el rango del vademécum.",
+        "DOSE_MENOR_QUE_UM_QUARTO_DE_COMPRIMIDO": "La dosis es demasiado pequeña para partir el comprimido.",
+        "VIA_NAO_PERMITIDA": "La vía del kit no está permitida para este medicamento.",
+        "PESO_AUSENTE": "Sin peso, no hay cálculo de la dosis. Ingresa el peso arriba.",
+        "SEM_DOSE_NO_CATALOGO": "El vademécum no trae dosis por kg de este medicamento: prescríbelo por cantidad, en la receta.",
+        "PRESCRICAO_LIMITE": "La atención ya tiene el máximo de 10 prescripciones.",
+        "ORIENTACAO_NAO_CABE": "La indicación no cabe en las indicaciones de la atención.",
+        "EXAME_ITENS_DEMAIS": "Una solicitud de examen lleva hasta 20 exámenes.",
+        "ITEM_INDISPONIVEL": "Salió del catálogo de la clínica después de armar el kit.",
+        "outro": "Este ítem no puede entrar por kit para este paciente."
+      },
+      "deixar": "Dejar este ítem fuera",
+      "pedido": {
+        "titulo": "Solicitud de examen del kit",
+        "dica": "Los exámenes del kit se vuelven una solicitud de examen. Estos campos no cambian después de aplicar."
+      },
+      "tudoOuNada": "Aplicar es todo o nada: si algún ítem todavía pide algo, nada entra en la atención.",
+      "acao": "Aplicar kit",
+      "feito": "Kit aplicado: {nome}",
+      "feitoItens": "{n} ítem en la atención | {n} ítems en la atención",
+      "feitoDeixados": "{n} dejado fuera | {n} dejados fuera"
     }
   },
   "orcamento": {

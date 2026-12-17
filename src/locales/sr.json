@@ -22969,6 +22969,94 @@
         "exameRepetido": "Ova analiza je već u kompletu.",
         "orientacao": "Napišite uputstvo."
       }
+    },
+    "aplicar": {
+      "botao": "Primeni komplet",
+      "titulo": "Primeni komplet na {pet}",
+      "escolherDica": "Samo kompleti za vrstu pacijenta ({especie}). Pregled računa dozu prema njegovoj težini pre primene.",
+      "vazio": "Nijedan aktivan komplet ne odgovara vrsti pacijenta ({especie}).",
+      "montar": "Sastavi komplet",
+      "itens": "{n} stavka | {n} stavke | {n} stavki",
+      "jaAplicado": "Primenjen",
+      "jaAplicadoAqui": "Ovaj komplet je već u ovom pregledu.",
+      "trocar": "Drugi komplet",
+      "verKit": "Prikaži ceo komplet",
+      "versaoDoKit": "Verzija {versao} · {especies}",
+      "erroDaLista": "Kompleti trenutno ne mogu da se učitaju.",
+      "erroDaPrevia": "Pregled trenutno ne može da se napravi.",
+      "erroDoKit": "Komplet trenutno ne može da se otvori.",
+      "erro": "Komplet trenutno ne može da se primeni.",
+      "peso": {
+        "INFORMADO": "Račun sa {kg} kg (uneto sada)",
+        "EXAME": "Račun sa {kg} kg (iz fizičkog pregleda ovog pregleda)",
+        "CADASTRO": "Račun sa {kg} kg (iz kartona pacijenta)",
+        "pedir": "Današnja težina",
+        "pedirDica": "Bez težine lekovi nemaju dozu. Unesite težinu da se račun uradi ponovo.",
+        "refazer": "Ponovi račun"
+      },
+      "dose": {
+        "quantidade": "{quantidade} {unidade}",
+        "recebe": "životinja dobija {mg} mg",
+        "conta": "Račun: {kg} kg × {mgKg} mg/kg = {mg} mg",
+        "faixaEspecie": "opseg za vrstu od {min} do {max} mg/kg",
+        "faixaGeral": "opšti opseg od {min} do {max} mg/kg (priručnik ne navodi vrstu)",
+        "aproximado": "Zaokruženo"
+      },
+      "aviso": {
+        "ALERGIA": "Zabeležena alergija",
+        "REATIVIDADE_CRUZADA": "Alergija na lek iz iste grupe",
+        "ACIMA_DA_USUAL": "Iznad uobičajene doze",
+        "ABAIXO_DA_USUAL": "Ispod uobičajene doze",
+        "SEM_DOSE_DA_ESPECIE": "Priručnik ne navodi dozu za vrstu",
+        "ESPECIE_PROIBIDA": "Kontraindikovano za vrstu",
+        "CUIDADO": "Oprez iz priručnika",
+        "outro": "Upozorenje iz priručnika"
+      },
+      "naReceita": "Na receptu vlasnik čita",
+      "oResponsavelLe": "U uputstvima vlasnik čita",
+      "exame": {
+        "vaiComo": "Ide u zahtev za analizu kao {nome}",
+        "estruturado": "strukturisan rezultat, sa {n} parametrom | strukturisan rezultat, sa {n} parametra | strukturisan rezultat, sa {n} parametara",
+        "texto": "rezultat u tekstu"
+      },
+      "ciente": {
+        "rotulo": "Upoznat sam:",
+        "ALERGIA": "pacijent ima zabeleženu alergiju na ovaj lek ili njegovu grupu.",
+        "DOSE_ARREDONDADA": "tableta se ne deli na tačnu dozu; životinja dobija {real} mg (račun daje {conta} mg).",
+        "FORA_DA_FAIXA": "doza je van uobičajenog opsega za vrstu ({min} do {max} mg/kg).",
+        "FORA_DA_FAIXA_GERAL": "priručnik ne navodi ovu vrstu; račun koristi opšti opseg ({min} do {max} mg/kg).",
+        "FORA_DA_FAIXA_SEM_FAIXA": "doza je van uobičajenog opsega iz priručnika.",
+        "PESO_IMPLAUSIVEL": "težina od {kg} kg je neuobičajena za vrstu."
+      },
+      "situacao": {
+        "EXIGE_CONFIRMACAO": "Traži potvrdu",
+        "RECUSADO": "Ne ulazi",
+        "INDISPONIVEL": "Izašao iz kataloga",
+        "DEIXADO": "Izostavljeno"
+      },
+      "motivo": {
+        "ESPECIE_PROIBIDA": "Zabranjeno za vrstu pacijenta.",
+        "DOSE_MUITO_ACIMA_DA_FAIXA": "Doza je daleko iznad opsega iz priručnika.",
+        "DOSE_MENOR_QUE_UM_QUARTO_DE_COMPRIMIDO": "Doza je premala da bi se tableta podelila.",
+        "VIA_NAO_PERMITIDA": "Put primene iz kompleta nije dozvoljen za ovaj lek.",
+        "PESO_AUSENTE": "Bez težine nema računa doze. Unesite težinu iznad.",
+        "SEM_DOSE_NO_CATALOGO": "Priručnik ne navodi dozu po kg za ovaj lek: propišite ga po količini, na receptu.",
+        "PRESCRICAO_LIMITE": "Pregled već ima najviše 10 propisanih lekova.",
+        "ORIENTACAO_NAO_CABE": "Uputstvo ne staje u uputstva pregleda.",
+        "EXAME_ITENS_DEMAIS": "Zahtev za analizu ima najviše 20 analiza.",
+        "ITEM_INDISPONIVEL": "Izašao je iz kataloga klinike posle sastavljanja kompleta.",
+        "outro": "Ova stavka ne može da uđe preko kompleta za ovog pacijenta."
+      },
+      "deixar": "Izostavi ovu stavku",
+      "pedido": {
+        "titulo": "Zahtev za analizu iz kompleta",
+        "dica": "Analize iz kompleta postaju zahtev za analizu. Ova polja se ne menjaju posle primene."
+      },
+      "tudoOuNada": "Primena je sve ili ništa: ako neka stavka još nešto traži, ništa ne ulazi u pregled.",
+      "acao": "Primeni komplet",
+      "feito": "Komplet primenjen: {nome}",
+      "feitoItens": "{n} stavka u pregledu | {n} stavke u pregledu | {n} stavki u pregledu",
+      "feitoDeixados": "{n} izostavljena | {n} izostavljene | {n} izostavljenih"
     }
   },
   "orcamento": {

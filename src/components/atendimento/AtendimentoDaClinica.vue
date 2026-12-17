@@ -439,6 +439,25 @@ function atoAnulado(ato: Ato) {
   void edicao.reler()
 }
 
+/* ------------------------------------------------------------------------- kit aplicado */
+
+/** Relida a cada kit: o PDF do pedido de exame do kit entra nos documentos. */
+const documentosLidos = ref(0)
+
+/*
+ * O kit aplicado (PJ-73729J) anexa as orientações dele à conduta no servidor. O `reler` não toca o
+ * rascunho desta aba (para não perder o que se digita), então a conduta recebe o texto novo daqui:
+ * sem isso, a próxima gravação da conduta mandaria o texto antigo por cima das orientações do kit.
+ */
+async function kitAplicado() {
+  await edicao.reler()
+  const servidor = atendimento.value?.conduta.orientacoes
+  if (rascunho.value && servidor !== undefined && rascunho.value.conduta.orientacoes !== servidor) {
+    rascunho.value.conduta.orientacoes = servidor
+  }
+  documentosLidos.value += 1
+}
+
 const podeAnularAto = computed(() => {
   const a = atendimento.value
   if (!a || a.status === 'ANULADO') return false
@@ -777,9 +796,11 @@ const aguardaSelo = computed(
           :falta="faltaNa('PRESCRICAO_SEM_RECEITA') || faltaNa('RECEITA_EM_RASCUNHO')"
           @versao="edicao.versaoDoAto"
           @mudou="edicao.reler"
+          @kit="kitAplicado"
         />
         <!-- Os documentos e os laudos do atendimento (E4-06). -->
         <DocumentosDoPaciente
+          :key="documentosLidos"
           :paciente-id="atendimento.paciente.id"
           :atendimento-id="atendimento.id"
           :pode-criar="atendimento.status !== 'ANULADO'"

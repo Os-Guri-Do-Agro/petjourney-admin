@@ -13,6 +13,10 @@
  *
  * Receita só antes de finalizar (P1): o finalizar cobra a que falta (`PRESCRICAO_SEM_RECEITA`,
  * `RECEITA_EM_RASCUNHO`).
+ *
+ * "Aplicar kit" (PJ-73729J): o kit vira prescrições daqui, um pedido de exame e as orientações da
+ * conduta. A tela relê as prescrições e avisa quem a abriu (`kit`), que relê a conduta e os
+ * documentos.
  */
 import Button from 'primevue/button'
 import { useToast } from 'primevue/usetoast'
@@ -22,6 +26,7 @@ import { useI18n } from 'vue-i18n'
 import { lerErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
 import { useRotulosDoCadastro } from '@/components/cadastro/useRotulosDoCadastro'
 import PdfPelaApiGaveta from '@/components/documentos/PdfPelaApiGaveta.vue'
+import AplicarKitGaveta from '@/components/kits/AplicarKitGaveta.vue'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import { useSeloDeAssinatura } from '@/composables/useSeloDeAssinatura'
 import type { Atendimento } from '@/service/parceiro/atendimentos-service'
@@ -40,6 +45,7 @@ import {
   type Receita,
   type Repeticao,
 } from '@/service/parceiro/receitas-service'
+import type { KitAplicado } from '@/service/parceiro/protocolos-service'
 import { abrirAbaVazia, levarAoArquivo } from '@/utils/arquivo-assinado'
 
 import AssinarReceitaGaveta from './AssinarReceitaGaveta.vue'
@@ -59,7 +65,12 @@ const props = defineProps<{
   /** O finalizar apontou a receita que falta. */
   falta?: boolean
 }>()
-const emit = defineEmits<{ versao: [versao: number]; mudou: [] }>()
+const emit = defineEmits<{
+  versao: [versao: number]
+  mudou: []
+  /** Um kit entrou no atendimento: a conduta (as orientações) e os documentos mudaram. */
+  kit: []
+}>()
 
 const { t } = useI18n()
 const toast = useToast()
@@ -187,6 +198,34 @@ function gravada(gravacao: GravacaoDaPrescricao) {
   })
   void carregar()
   emit('mudou')
+}
+
+/* ------------------------------------------------------------------------- aplicar kit */
+
+const kitAberto = ref(false)
+
+function kitAplicado(resposta: KitAplicado) {
+  emit('versao', resposta.versao)
+  const { itensAplicados, itensDeixados } = resposta.aplicacao
+  toast.add({
+    severity: 'success',
+    summary: t('kits.aplicar.feito', { nome: resposta.aplicacao.nome }),
+    detail: [
+      t('kits.aplicar.feitoItens', { n: itensAplicados }, itensAplicados),
+      itensDeixados ? t('kits.aplicar.feitoDeixados', { n: itensDeixados }, itensDeixados) : '',
+    ]
+      .filter(Boolean)
+      .join(' · '),
+    life: 5000,
+  })
+  void carregar()
+  /* Quem abriu relê o atendimento, a conduta e os documentos. */
+  emit('kit')
+}
+
+function kitJaEstava() {
+  void carregar()
+  emit('kit')
 }
 
 const removendo = ref<string | null>(null)
@@ -448,6 +487,20 @@ function nomeDoItem(receita: Receita) {
           </ul>
           <p v-else-if="!carregando" class="sa__vazio">{{ t('atendimento.receita.nenhuma') }}</p>
 
+          <!-- O kit de prescrição (PJ-73729J): remédios, exames e orientação de uma vez. -->
+          <div v-if="podePrescrever" class="rc__fazer">
+            <Button
+              type="button"
+              size="small"
+              severity="secondary"
+              outlined
+              icon="ph ph-first-aid-kit"
+              :label="t('kits.aplicar.botao')"
+              data-aplicar-kit
+              @click="kitAberto = true"
+            />
+          </div>
+
           <div v-if="livres.length && !rascunho && podePrescrever" class="rc__fazer">
             <Button
               type="button"
@@ -613,6 +666,18 @@ function nomeDoItem(receita: Receita) {
       :versao="versao"
       :esperar-gravar="esperarGravar"
       @gravada="gravada"
+      @alterado="emit('mudou')"
+    />
+    <AplicarKitGaveta
+      v-if="podePrescrever"
+      v-model:visible="kitAberto"
+      :atendimento-id="atendimento.id"
+      :paciente="atendimento.paciente"
+      :dispositivo-id="dispositivoId"
+      :versao="versao"
+      :esperar-gravar="esperarGravar"
+      @aplicado="kitAplicado"
+      @ja-aplicado="kitJaEstava"
       @alterado="emit('mudou')"
     />
     <AssinarReceitaGaveta

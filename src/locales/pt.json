@@ -22969,6 +22969,94 @@
         "exameRepetido": "Este exame já está no kit.",
         "orientacao": "Escreva a orientação."
       }
+    },
+    "aplicar": {
+      "botao": "Aplicar kit",
+      "titulo": "Aplicar kit em {pet}",
+      "escolherDica": "Só os kits que servem para a espécie do paciente ({especie}). A prévia faz a conta da dose com o peso dele antes de aplicar.",
+      "vazio": "Nenhum kit ativo serve para a espécie do paciente ({especie}).",
+      "montar": "Montar um kit",
+      "itens": "{n} item | {n} itens",
+      "jaAplicado": "Aplicado",
+      "jaAplicadoAqui": "Este kit já está neste atendimento.",
+      "trocar": "Outro kit",
+      "verKit": "Ver o kit inteiro",
+      "versaoDoKit": "Versão {versao} · {especies}",
+      "erroDaLista": "Não deu para ler os kits agora.",
+      "erroDaPrevia": "Não deu para fazer a prévia agora.",
+      "erroDoKit": "Não deu para abrir o kit agora.",
+      "erro": "Não deu para aplicar o kit agora.",
+      "peso": {
+        "INFORMADO": "Conta com {kg} kg (informado agora)",
+        "EXAME": "Conta com {kg} kg (do exame físico deste atendimento)",
+        "CADASTRO": "Conta com {kg} kg (do cadastro do paciente)",
+        "pedir": "Peso de hoje",
+        "pedirDica": "Sem peso, os remédios ficam sem dose. Informe o peso para refazer a conta.",
+        "refazer": "Refazer a conta"
+      },
+      "dose": {
+        "quantidade": "{quantidade} {unidade}",
+        "recebe": "o animal recebe {mg} mg",
+        "conta": "Conta: {kg} kg × {mgKg} mg/kg = {mg} mg",
+        "faixaEspecie": "faixa da espécie de {min} a {max} mg/kg",
+        "faixaGeral": "faixa geral de {min} a {max} mg/kg (o bulário não traz a espécie)",
+        "aproximado": "Arredondado"
+      },
+      "aviso": {
+        "ALERGIA": "Alergia registrada",
+        "REATIVIDADE_CRUZADA": "Alergia a remédio da mesma classe",
+        "ACIMA_DA_USUAL": "Acima da dose usual",
+        "ABAIXO_DA_USUAL": "Abaixo da dose usual",
+        "SEM_DOSE_DA_ESPECIE": "O bulário não traz dose para a espécie",
+        "ESPECIE_PROIBIDA": "Contraindicado para a espécie",
+        "CUIDADO": "Cuidado do bulário",
+        "outro": "Aviso do bulário"
+      },
+      "naReceita": "Na receita, o responsável lê",
+      "oResponsavelLe": "Nas orientações, o responsável lê",
+      "exame": {
+        "vaiComo": "Vai ao pedido de exame como {nome}",
+        "estruturado": "resultado estruturado, com {n} parâmetro | resultado estruturado, com {n} parâmetros",
+        "texto": "resultado em texto"
+      },
+      "ciente": {
+        "rotulo": "Estou ciente:",
+        "ALERGIA": "o paciente tem alergia registrada a este remédio ou à classe dele.",
+        "DOSE_ARREDONDADA": "o comprimido não parte na conta exata; o animal recebe {real} mg (a conta dá {conta} mg).",
+        "FORA_DA_FAIXA": "a dose fica fora da faixa usual da espécie ({min} a {max} mg/kg).",
+        "FORA_DA_FAIXA_GERAL": "o bulário não traz esta espécie; a conta usa a faixa geral ({min} a {max} mg/kg).",
+        "FORA_DA_FAIXA_SEM_FAIXA": "a dose fica fora da faixa usual do bulário.",
+        "PESO_IMPLAUSIVEL": "o peso de {kg} kg está fora do comum para a espécie."
+      },
+      "situacao": {
+        "EXIGE_CONFIRMACAO": "Pede confirmação",
+        "RECUSADO": "Não entra",
+        "INDISPONIVEL": "Saiu do catálogo",
+        "DEIXADO": "Deixado de fora"
+      },
+      "motivo": {
+        "ESPECIE_PROIBIDA": "Proibido para a espécie do paciente.",
+        "DOSE_MUITO_ACIMA_DA_FAIXA": "A dose passa muito da faixa do bulário.",
+        "DOSE_MENOR_QUE_UM_QUARTO_DE_COMPRIMIDO": "A dose é pequena demais para partir o comprimido.",
+        "VIA_NAO_PERMITIDA": "A via do kit não é permitida para este remédio.",
+        "PESO_AUSENTE": "Sem peso, não há conta da dose. Informe o peso acima.",
+        "SEM_DOSE_NO_CATALOGO": "O bulário não traz dose por kg deste remédio: prescreva com a quantidade, na receita.",
+        "PRESCRICAO_LIMITE": "O atendimento já tem o máximo de 10 prescrições.",
+        "ORIENTACAO_NAO_CABE": "A orientação não cabe nas orientações do atendimento.",
+        "EXAME_ITENS_DEMAIS": "Um pedido de exame leva até 20 exames.",
+        "ITEM_INDISPONIVEL": "Saiu do catálogo da clínica depois que o kit foi montado.",
+        "outro": "Este item não pode entrar por kit para este paciente."
+      },
+      "deixar": "Deixar este item de fora",
+      "pedido": {
+        "titulo": "Pedido de exame do kit",
+        "dica": "Os exames do kit viram um pedido de exame. Estes campos não mudam depois de aplicar."
+      },
+      "tudoOuNada": "Aplicar é tudo ou nada: se algum item ainda pede algo, nada entra no atendimento.",
+      "acao": "Aplicar kit",
+      "feito": "Kit aplicado: {nome}",
+      "feitoItens": "{n} item no atendimento | {n} itens no atendimento",
+      "feitoDeixados": "{n} deixado de fora | {n} deixados de fora"
     }
   },
   "orcamento": {

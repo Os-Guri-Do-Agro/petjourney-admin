@@ -5,8 +5,17 @@
  * A clínica de exemplo já vem com um kit (gastroenterite aguda no cão); os pessoais começam vazios,
  * para a tela mostrar o guia do vazio. O item nunca guarda dose: mandar `mgPorKg` ou `quantidade` dá
  * 400, como na API.
+ *
+ * No atendimento (PJ-73729J): os kits da espécie do paciente, a prévia com a conta da dose e o
+ * aplicar tudo ou nada (no fim do arquivo).
  */
-import type { ItemDoProtocoloDto, ProtocoloDto } from '@/service/contrato/openapi'
+import type {
+  AplicarProtocoloDto,
+  AvaliacaoDoItemDto,
+  ItemDoProtocoloDto,
+  ProtocoloAplicadoDto,
+  ProtocoloDto,
+} from '@/service/contrato/openapi'
 import {
   LIMITES_DO_KIT,
   type EdicaoDoKit,
@@ -15,9 +24,17 @@ import {
   type NovoKit,
 } from '@/service/parceiro/protocolos-service'
 
+import { paciente } from '../base/cadastro'
+import { criarPedido } from '../dados/exames'
+import {
+  marcarEdicao,
+  montarPrescricao,
+  registroDoAtendimento,
+  type RegistroDoAtendimento,
+} from '../dados/prontuario'
 import { EXAMES, exame, medicamento } from '../dados/prontuario-catalogos'
 import { agoraIso } from '../relogio'
-import { corpoDe, erro, normalizar, ok, rota, type Pedido } from '../roteador'
+import { corpoDe, erro, normalizar, ok, rota, type Pedido, type Resposta } from '../roteador'
 
 const CLINICA = '/parceiro/portal/clinica'
 
@@ -413,4 +430,430 @@ function registrarDoEscopo(escopo: EscopoDoKit, base: string) {
 export function registrarProtocolos() {
   registrarDoEscopo('CLINICA', `${CLINICA}/protocolos`)
   registrarDoEscopo('PESSOAL', `${CLINICA}/meus-protocolos`)
+  registrarNoAtendimento()
+}
+
+/* --------------------------------------------------------------- no atendimento (PJ-73729J) */
+
+/*
+ * Aplicar o kit (guia 3.4): a prévia faz a conta de cada remédio com a mesma regra da prescrição da
+ * demonstração (`montarPrescricao`), o aplicar é tudo ou nada, confere a `chaveDaPrevia` e só as
+ * confirmações pedidas, e vira prescrições, um pedido de exame e as orientações da conduta.
+ */
+
+const APLICADOS = new Map<string, ProtocoloAplicadoDto[]>()
+type Avaliacao = AvaliacaoDoItemDto
+type Confirmacao = Avaliacao['confirmacoes'][number]
+
+function usaveis(especie: string) {
+  return (escopo: EscopoDoKit) =>
+    ativos(escopo).filter((kit) => !kit.especies.length || kit.especies.includes(especie as never))
+}
+
+function kitUsavel(id: string | undefined) {
+  return KITS.find((kit) => kit.id === id) ?? null
+}
+
+function mgPorKgDo(item: ItemDoProtocoloDto, especie: string) {
+  const m = medicamento(item.medicamento?.id)
+  const dose = m?.doses.find((d) => d.especie === especie)
+  if (!dose || dose.proibido || !dose.mgKgMax) return null
+  if (item.pontoDaFaixa === 'INICIO') return dose.mgKgMin
+  if (item.pontoDaFaixa === 'FIM') return dose.mgKgMax
+  return Math.round(((dose.mgKgMin + dose.mgKgMax) / 2) * 100) / 100
+}
+
+function avaliar(
+  r: RegistroDoAtendimento,
+  kit: ProtocoloDto,
+  pesoKg: number | null,
+  confirmadas: Set<string> = new Set(),
+): { itens: Avaliacao[]; peso: { kg: number; origem: 'INFORMADO' | 'EXAME' | 'CADASTRO' } | null } {
+  const p = paciente(r.pacienteId)
+  const especie = p?.especie ?? 'CACHORRO'
+  const doExame = r.exame.vitais.peso.valor
+  const kg = pesoKg ?? doExame ?? p?.pesoKg ?? null
+  const peso = kg
+    ? {
+        kg,
+        origem: pesoKg
+          ? ('INFORMADO' as const)
+          : doExame
+            ? ('EXAME' as const)
+            : ('CADASTRO' as const),
+      }
+    : null
+  const itens = kit.itens.map((item): Avaliacao => {
+    const base: Avaliacao = {
+      itemId: item.id,
+      ordem: item.ordem,
+      tipo: item.tipo,
+      nome: item.medicamento?.nome ?? item.exame?.nome ?? null,
+      situacao: 'PRONTO',
+      motivo: null,
+      confirmacoes: [],
+      via: item.via,
+      frequenciaHoras: item.frequenciaHoras,
+      duracaoDias: item.duracaoDias,
+      reavaliarEmDias: item.reavaliarEmDias,
+      instrucoes: item.instrucoes,
+      orientacao: item.orientacao,
+      critico: item.critico,
+      dose: null,
+      avisos: [],
+      detalhes: null,
+      exame: null,
+    }
+    if (item.tipo === 'ORIENTACAO') return base
+    if (item.tipo === 'EXAME') {
+      const doCatalogo = EXAMES.find((e) => e.id === item.exame?.id && e.ativo)
+      if (!doCatalogo) return { ...base, situacao: 'INDISPONIVEL', motivo: 'ITEM_INDISPONIVEL' }
+      return {
+        ...base,
+        exame: {
+          exameId: doCatalogo.id,
+          nome: doCatalogo.nome,
+          grupo: doCatalogo.grupo,
+          parametros: doCatalogo.grupo === 'IMAGEM' ? 0 : 6,
+        },
+      }
+    }
+    const m = medicamento(item.medicamento?.id)
+    if (!m || !m.ativo) return { ...base, situacao: 'INDISPONIVEL', motivo: 'ITEM_INDISPONIVEL' }
+    const daEspecie = m.doses.find((d) => d.especie === especie)
+    if (daEspecie?.proibido) return { ...base, situacao: 'RECUSADO', motivo: 'ESPECIE_PROIBIDA' }
+    const mgPorKg = mgPorKgDo(item, especie)
+    if (mgPorKg === null) return { ...base, situacao: 'RECUSADO', motivo: 'SEM_DOSE_NO_CATALOGO' }
+    if (!peso) return { ...base, situacao: 'RECUSADO', motivo: 'PESO_AUSENTE' }
+    const entrada = {
+      medicamentoId: m.id,
+      mgPorKg,
+      pesoKg: peso.kg,
+      via: item.via ?? 'ORAL',
+      frequenciaHoras: item.frequenciaHoras ?? 24,
+      duracaoDias: item.duracaoDias,
+    }
+    const tudo = {
+      alergiaConfirmada: true,
+      arredondamentoConfirmado: true,
+      foraDaFaixaConfirmada: true,
+      proibidoConfirmado: true,
+    }
+    const conta = montarPrescricao(r, 'previa', 0, { ...entrada, ...tudo })
+    if (!conta.ok) return { ...base, situacao: 'RECUSADO', motivo: conta.codigo }
+    const pedidas = montarPrescricao(r, 'previa', 0, entrada)
+    const confirmacoes = (
+      !pedidas.ok && pedidas.codigo === 'CONFIRMACAO_PENDENTE'
+        ? ((pedidas.detalhes.avisos as string[]) ?? [])
+        : []
+    ).filter((c): c is Confirmacao => c !== 'ESPECIE_PROIBIDA')
+    const faltam = confirmacoes.filter((c) => !confirmadas.has(`${item.id}:${c}`))
+    const pr = conta.prescricao
+    return {
+      ...base,
+      situacao: faltam.length ? 'EXIGE_CONFIRMACAO' : 'PRONTO',
+      confirmacoes: faltam,
+      avisos: conta.avisos,
+      dose: {
+        origem: 'FAIXA',
+        pontoDaFaixa: item.pontoDaFaixa,
+        faixa: daEspecie
+          ? { mgKgMin: daEspecie.mgKgMin, mgKgMax: daEspecie.mgKgMax, origem: 'ESPECIE' }
+          : null,
+        mgPorKg,
+        mgPorAdministracao: pr.mgPorAdministracao,
+        quantidade: pr.quantidade,
+        unidade: pr.unidade,
+        fracao: pr.fracao,
+        mgReal: pr.mgReal,
+        aproximado: confirmacoes.includes('DOSE_ARREDONDADA'),
+      },
+    }
+  })
+  return { itens, peso }
+}
+
+function chaveDa(kit: ProtocoloDto, peso: unknown, itens: Avaliacao[]) {
+  return `demo-${kit.id}-${kit.versao}-${JSON.stringify(peso)}-${itens
+    .map((i) => `${i.itemId}:${i.situacao}:${i.confirmacoes.join('+')}:${i.dose?.mgReal ?? ''}`)
+    .join('|')}`
+}
+
+function previaDe(r: RegistroDoAtendimento, kit: ProtocoloDto, pesoKg: number | null) {
+  const { itens, peso } = avaliar(r, kit, pesoKg)
+  return {
+    protocoloId: kit.id,
+    nome: kit.nome,
+    versaoDoProtocolo: kit.versao,
+    chaveDaPrevia: chaveDa(kit, peso, itens),
+    atendimentoId: r.id,
+    versaoDoAtendimento: r.versao,
+    especie: paciente(r.pacienteId)?.especie ?? 'CACHORRO',
+    peso,
+    itens,
+    prontoParaAplicar: itens.every((i) => i.situacao === 'PRONTO'),
+  }
+}
+
+function comKitNoAtendimento(
+  manipulador: (
+    r: RegistroDoAtendimento,
+    kit: ProtocoloDto,
+    pedido: Pedido,
+  ) => Resposta | Promise<Resposta>,
+) {
+  return (pedido: Pedido) => {
+    semear()
+    const r = registroDoAtendimento(pedido.params.id ?? '')
+    if (!r) return erro(404, 'ATENDIMENTO_NAO_ENCONTRADO', 'Atendimento não encontrado.')
+    const kit = kitUsavel(pedido.params.protocoloId)
+    if (!kit) return naoAchado()
+    if (kit.arquivadoEm) {
+      return erro(
+        409,
+        'PROTOCOLO_ARQUIVADO',
+        'Este kit foi arquivado. Atualize a lista e escolha outro.',
+      )
+    }
+    const especie = paciente(r.pacienteId)?.especie
+    if (kit.especies.length && especie && !kit.especies.includes(especie as never)) {
+      return erro(
+        422,
+        'PROTOCOLO_OUTRA_ESPECIE',
+        'Este kit é de outra espécie. Escolha um kit para a espécie deste paciente.',
+      )
+    }
+    return manipulador(r, kit, pedido)
+  }
+}
+
+function pesoDaQuery(valor: string | null | undefined) {
+  const n = Number(valor)
+  return valor && Number.isFinite(n) && n > 0 ? n : null
+}
+
+function registrarNoAtendimento() {
+  const BASE = `${CLINICA}/atendimentos/:id/protocolos`
+
+  rota('GET', `${BASE}/disponiveis`, ({ params }) => {
+    semear()
+    const r = registroDoAtendimento(params.id ?? '')
+    if (!r) return erro(404, 'ATENDIMENTO_NAO_ENCONTRADO', 'Atendimento não encontrado.')
+    const especie = paciente(r.pacienteId)?.especie ?? 'CACHORRO'
+    const doPaciente = usaveis(especie)
+    return ok({
+      especie,
+      clinica: doPaciente('CLINICA').map(resumo),
+      pessoais: doPaciente('PESSOAL').map(resumo),
+      jaAplicados: (APLICADOS.get(r.id) ?? []).map((a) => a.protocoloId),
+    })
+  })
+
+  rota('GET', BASE, ({ params }) =>
+    ok({ atendimentoId: params.id ?? '', aplicacoes: APLICADOS.get(params.id ?? '') ?? [] }),
+  )
+
+  rota(
+    'GET',
+    `${BASE}/:protocoloId`,
+    comKitNoAtendimento((_r, kit) => ok(kit)),
+  )
+
+  rota(
+    'GET',
+    `${BASE}/:protocoloId/previa`,
+    comKitNoAtendimento((r, kit, pedido) =>
+      ok(previaDe(r, kit, pesoDaQuery(pedido.query.get('pesoKg')))),
+    ),
+  )
+
+  rota(
+    'POST',
+    `${BASE}/:protocoloId/aplicar`,
+    comKitNoAtendimento((r, kit, pedido) => {
+      const corpo = corpoDe<AplicarProtocoloDto>(pedido)
+      const ja = (APLICADOS.get(r.id) ?? []).find((a) => a.protocoloId === kit.id)
+      if (ja) {
+        return erro(409, 'PROTOCOLO_JA_APLICADO', 'Este kit já foi aplicado neste atendimento.', {
+          aplicacaoId: ja.id,
+        })
+      }
+      if (r.status !== 'RASCUNHO') {
+        return erro(409, 'RECEITA_ATENDIMENTO_FECHADO', 'O atendimento já foi finalizado.')
+      }
+      if (corpo.versao !== r.versao) {
+        return erro(409, 'ATENDIMENTO_ALTERADO', 'O atendimento mudou. Recarregue e tente de novo.')
+      }
+      if (corpo.versaoDoProtocolo !== kit.versao) {
+        return erro(409, 'PROTOCOLO_ALTERADO', MENSAGEM.PROTOCOLO_ALTERADO, {
+          versaoAtual: kit.versao,
+        })
+      }
+      const pesoKg = corpo.pesoKg ?? null
+      const previa = previaDe(r, kit, pesoKg)
+      if (previa.chaveDaPrevia !== corpo.chaveDaPrevia) {
+        return erro(
+          409,
+          'PROTOCOLO_PREVIA_DESATUALIZADA',
+          'O peso, os alertas ou a dose de algum item mudaram depois da prévia. Confira a prévia nova antes de aplicar. Nada foi aplicado.',
+          { itens: previa.itens, chaveDaPrevia: previa.chaveDaPrevia },
+        )
+      }
+      const deixados = new Set(corpo.itensDeixados ?? [])
+      const pedidas = new Map(previa.itens.map((i) => [i.itemId, i.confirmacoes]))
+      for (const c of corpo.confirmacoes ?? []) {
+        if (deixados.has(c.itemId) || !pedidas.get(c.itemId)?.includes(c.tipo)) {
+          return erro(
+            400,
+            'PROTOCOLO_CONFIRMACAO_NAO_PEDIDA',
+            'Uma confirmação enviada não foi pedida para esse item. Confirme só o que a prévia mostrou. Nada foi aplicado.',
+            { itemId: c.itemId, tipo: c.tipo },
+          )
+        }
+      }
+      const confirmadas = new Set((corpo.confirmacoes ?? []).map((c) => `${c.itemId}:${c.tipo}`))
+      const avaliados = avaliar(r, kit, pesoKg, confirmadas).itens.map((i) =>
+        deixados.has(i.itemId) ? { ...i, situacao: 'DEIXADO' as const, confirmacoes: [] } : i,
+      )
+      const falha = (situacao: Avaliacao['situacao']) =>
+        avaliados.some((i) => i.situacao === situacao)
+      const extras = { itens: avaliados, chaveDaPrevia: previa.chaveDaPrevia }
+      if (falha('RECUSADO')) {
+        return erro(
+          422,
+          'PROTOCOLO_ITEM_RECUSADO',
+          'Algum item do kit não pode ser prescrito para este paciente. Nada foi aplicado. Deixe o item de fora ou ajuste a dose.',
+          extras,
+        )
+      }
+      if (falha('INDISPONIVEL')) {
+        return erro(
+          409,
+          'PROTOCOLO_ITEM_INDISPONIVEL',
+          'Um medicamento ou exame do kit não está mais disponível no catálogo. Nada foi aplicado. Deixe o item de fora ou atualize o kit.',
+          extras,
+        )
+      }
+      if (falha('EXIGE_CONFIRMACAO')) {
+        return erro(
+          409,
+          'PROTOCOLO_EXIGE_CONFIRMACAO',
+          'Alguns itens do kit precisam da sua confirmação antes de aplicar. Nada foi aplicado.',
+          extras,
+        )
+      }
+      const prontos = avaliados.filter((i) => i.situacao === 'PRONTO')
+      if (!prontos.length) {
+        return erro(400, 'PROTOCOLO_INVALIDO', MENSAGEM.PROTOCOLO_INVALIDO, {
+          reason: 'NADA_A_APLICAR',
+        })
+      }
+      const exames = prontos.filter((i) => i.tipo === 'EXAME' && i.exame)
+      if (corpo.pedidoDeExame && !exames.length) {
+        return erro(400, 'PROTOCOLO_INVALIDO', MENSAGEM.PROTOCOLO_INVALIDO, {
+          reason: 'PEDIDO_SEM_EXAME',
+        })
+      }
+      const remedios = prontos.filter((i) => i.tipo === 'MEDICAMENTO')
+      if (r.prescricoes.length + remedios.length > 10) {
+        return erro(409, 'PRESCRICOES_NO_LIMITE', 'O atendimento já tem 10 prescrições.')
+      }
+
+      /* Tudo certo: as prescrições, o pedido de exame e as orientações. */
+      const prescricaoDe = new Map<string, string>()
+      for (const item of remedios) {
+        const doKit = kit.itens.find((i) => i.id === item.itemId)!
+        const ordem = Math.max(0, ...r.prescricoes.map((p) => p.ordem)) + 1
+        const feito = montarPrescricao(r, `${r.id}-presc-${ordem}`, ordem, {
+          medicamentoId: doKit.medicamento?.id,
+          mgPorKg: item.dose?.mgPorKg ?? undefined,
+          pesoKg: previa.peso?.kg,
+          via: doKit.via ?? 'ORAL',
+          frequenciaHoras: doKit.frequenciaHoras ?? 24,
+          duracaoDias: doKit.duracaoDias,
+          reavaliarEmDias: doKit.reavaliarEmDias,
+          instrucoes: doKit.instrucoes ?? undefined,
+          critico: doKit.critico,
+          alergiaConfirmada: true,
+          arredondamentoConfirmado: true,
+          foraDaFaixaConfirmada: true,
+        })
+        if (feito.ok) {
+          r.prescricoes.push(feito.prescricao)
+          prescricaoDe.set(item.itemId, feito.prescricao.id)
+        }
+      }
+      const pedidoDoKit = exames.length
+        ? criarPedido(
+            {
+              atendimentoId: r.id,
+              pacienteId: r.pacienteId,
+              pacienteNome: paciente(r.pacienteId)?.nome ?? '',
+              solicitadoPor: null,
+              exames: exames.map((i) => ({ exameId: i.exame!.exameId })),
+              urgente: corpo.pedidoDeExame?.urgente,
+              indicacao: corpo.pedidoDeExame?.indicacao,
+              laboratorio: corpo.pedidoDeExame?.laboratorio,
+              gerarDocumento: true,
+            },
+            null,
+          )
+        : null
+      const orientacoes = prontos
+        .filter((i) => i.tipo === 'ORIENTACAO' && i.orientacao)
+        .map((i) => i.orientacao!)
+      if (orientacoes.length) {
+        r.conduta.orientacoes = [r.conduta.orientacoes, ...orientacoes]
+          .filter((texto) => texto && texto.trim())
+          .join('\n\n')
+      }
+      r.versao += 1
+      r.nuncaAberto = false
+      marcarEdicao(r, 'PRESCRICAO')
+
+      const aplicacao: ProtocoloAplicadoDto = {
+        id: `demo-aplicacao-${(APLICADOS.get(r.id)?.length ?? 0) + 1}-${kit.id}`,
+        protocoloId: kit.id,
+        nome: kit.nome,
+        versaoDoProtocolo: kit.versao,
+        escopo: kit.escopo,
+        aplicadoEm: agoraIso(),
+        aplicadoPor: { profissionalId: r.profissionalId, nome: 'Dra. Marina Lopes' },
+        itensAplicados: prontos.length,
+        itensDeixados: deixados.size,
+        itens: avaliados.map((i) => {
+          const doKit = kit.itens.find((x) => x.id === i.itemId)!
+          return {
+            itemId: i.itemId,
+            ordem: i.ordem,
+            tipo: i.tipo,
+            nome: i.nome,
+            resultado: i.situacao === 'DEIXADO' ? ('DEIXADO' as const) : ('APLICADO' as const),
+            prescricaoId: prescricaoDe.get(i.itemId) ?? null,
+            pedidoDeExameId:
+              i.tipo === 'EXAME' && i.situacao !== 'DEIXADO' ? (pedidoDoKit?.id ?? null) : null,
+            documentoId: null,
+            via: doKit.via,
+            frequenciaHoras: doKit.frequenciaHoras,
+            duracaoDias: doKit.duracaoDias,
+            reavaliarEmDias: doKit.reavaliarEmDias,
+            instrucoes: doKit.instrucoes,
+            orientacao: doKit.orientacao,
+            critico: doKit.critico,
+          }
+        }),
+      }
+      APLICADOS.set(r.id, [...(APLICADOS.get(r.id) ?? []), aplicacao])
+      return ok(
+        {
+          id: r.id,
+          versao: r.versao,
+          lock: null,
+          aplicacao,
+          orientacoesAnexadas: orientacoes.length > 0,
+        },
+        201,
+      )
+    }),
+  )
 }

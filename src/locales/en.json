@@ -22969,6 +22969,94 @@
         "exameRepetido": "This test is already in the kit.",
         "orientacao": "Write the guidance."
       }
+    },
+    "aplicar": {
+      "botao": "Apply kit",
+      "titulo": "Apply a kit to {pet}",
+      "escolherDica": "Only kits for the patient's species ({especie}). The preview works out the dose from its weight before you apply.",
+      "vazio": "No active kit fits the patient's species ({especie}).",
+      "montar": "Build a kit",
+      "itens": "{n} item | {n} items",
+      "jaAplicado": "Applied",
+      "jaAplicadoAqui": "This kit is already in this consultation.",
+      "trocar": "Another kit",
+      "verKit": "See the whole kit",
+      "versaoDoKit": "Version {versao} · {especies}",
+      "erroDaLista": "Could not load the kits right now.",
+      "erroDaPrevia": "Could not build the preview right now.",
+      "erroDoKit": "Could not open the kit right now.",
+      "erro": "Could not apply the kit right now.",
+      "peso": {
+        "INFORMADO": "Worked out with {kg} kg (entered now)",
+        "EXAME": "Worked out with {kg} kg (from this consultation's physical exam)",
+        "CADASTRO": "Worked out with {kg} kg (from the patient record)",
+        "pedir": "Today's weight",
+        "pedirDica": "Without a weight, the medicines have no dose. Enter the weight to work it out again.",
+        "refazer": "Work it out again"
+      },
+      "dose": {
+        "quantidade": "{quantidade} {unidade}",
+        "recebe": "the animal gets {mg} mg",
+        "conta": "Calculation: {kg} kg × {mgKg} mg/kg = {mg} mg",
+        "faixaEspecie": "species range {min} to {max} mg/kg",
+        "faixaGeral": "general range {min} to {max} mg/kg (the formulary has no entry for the species)",
+        "aproximado": "Rounded"
+      },
+      "aviso": {
+        "ALERGIA": "Allergy on record",
+        "REATIVIDADE_CRUZADA": "Allergy to a medicine of the same class",
+        "ACIMA_DA_USUAL": "Above the usual dose",
+        "ABAIXO_DA_USUAL": "Below the usual dose",
+        "SEM_DOSE_DA_ESPECIE": "The formulary has no dose for the species",
+        "ESPECIE_PROIBIDA": "Contraindicated for the species",
+        "CUIDADO": "Formulary caution",
+        "outro": "Formulary warning"
+      },
+      "naReceita": "On the prescription, the owner reads",
+      "oResponsavelLe": "In the instructions, the owner reads",
+      "exame": {
+        "vaiComo": "Goes to the test request as {nome}",
+        "estruturado": "structured result, with {n} parameter | structured result, with {n} parameters",
+        "texto": "text result"
+      },
+      "ciente": {
+        "rotulo": "I am aware:",
+        "ALERGIA": "the patient has an allergy on record to this medicine or its class.",
+        "DOSE_ARREDONDADA": "the tablet does not split to the exact dose; the animal gets {real} mg (the calculation gives {conta} mg).",
+        "FORA_DA_FAIXA": "the dose is outside the usual range for the species ({min} to {max} mg/kg).",
+        "FORA_DA_FAIXA_GERAL": "the formulary has no entry for this species; the calculation uses the general range ({min} to {max} mg/kg).",
+        "FORA_DA_FAIXA_SEM_FAIXA": "the dose is outside the usual formulary range.",
+        "PESO_IMPLAUSIVEL": "a weight of {kg} kg is unusual for the species."
+      },
+      "situacao": {
+        "EXIGE_CONFIRMACAO": "Needs confirmation",
+        "RECUSADO": "Not included",
+        "INDISPONIVEL": "Left the catalog",
+        "DEIXADO": "Left out"
+      },
+      "motivo": {
+        "ESPECIE_PROIBIDA": "Not allowed for the patient's species.",
+        "DOSE_MUITO_ACIMA_DA_FAIXA": "The dose is far above the formulary range.",
+        "DOSE_MENOR_QUE_UM_QUARTO_DE_COMPRIMIDO": "The dose is too small to split the tablet.",
+        "VIA_NAO_PERMITIDA": "The kit's route is not allowed for this medicine.",
+        "PESO_AUSENTE": "Without a weight, there is no dose calculation. Enter the weight above.",
+        "SEM_DOSE_NO_CATALOGO": "The formulary has no per-kg dose for this medicine: prescribe it by quantity, on the prescription.",
+        "PRESCRICAO_LIMITE": "The consultation already has the maximum of 10 prescriptions.",
+        "ORIENTACAO_NAO_CABE": "The instruction does not fit in the consultation instructions.",
+        "EXAME_ITENS_DEMAIS": "A test request takes up to 20 tests.",
+        "ITEM_INDISPONIVEL": "It left the clinic catalog after the kit was built.",
+        "outro": "This item cannot go in by kit for this patient."
+      },
+      "deixar": "Leave this item out",
+      "pedido": {
+        "titulo": "The kit's test request",
+        "dica": "The kit's tests become a test request. These fields do not change after applying."
+      },
+      "tudoOuNada": "Applying is all or nothing: if any item still needs something, nothing goes into the consultation.",
+      "acao": "Apply kit",
+      "feito": "Kit applied: {nome}",
+      "feitoItens": "{n} item in the consultation | {n} items in the consultation",
+      "feitoDeixados": "{n} left out | {n} left out"
     }
   },
   "orcamento": {

@@ -258,18 +258,18 @@ function especiaisDaBase(): Especiais {
   }
 
   const consultas = fechados.filter((a) => kindDe(a) === 'CONSULTA' && a.inicio.slice(0, 10) < dia)
-  const ultimoDia = consultas.at(-1)?.inicio.slice(0, 10)
+  const ultimoDia = consultas.slice(-1)[0]?.inicio.slice(0, 10)
   const doRafael = consultas.filter(
     (a) => a.inicio.slice(0, 10) === ultimoDia && a.profissionalId === 'demo-prof-rafael',
   )
-  const ultimoDoRafael = doRafael.at(-1)
+  const ultimoDoRafael = doRafael.slice(-1)[0]
   if (ultimoDoRafael) esquecidos.add(ultimoDoRafael.id)
 
   const tresDias = somarDias(dia, -3)
   const daCamila = consultas.filter(
     (a) => a.inicio.slice(0, 10) <= tresDias && a.profissionalId === 'demo-prof-camila',
   )
-  const ultimoDaCamila = daCamila.at(-1)
+  const ultimoDaCamila = daCamila.slice(-1)[0]
   if (ultimoDaCamila) esquecidos.add(ultimoDaCamila.id)
 
   for (const atras of [19, 46]) {
@@ -373,7 +373,7 @@ function consultaAnteriorDoRetorno(a: AgendamentoDaDemo) {
         b.status === 'FINALIZADO' &&
         ['CONSULTA', 'EMERGENCIA', 'CIRURGIA'].includes(kindDe(b)),
     )
-    .at(-1)
+    .slice(-1)[0]
 }
 
 export function casoDe(a: AgendamentoDaDemo): Caso {
