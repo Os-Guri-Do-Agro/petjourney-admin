@@ -5566,7 +5566,7 @@
         "semAlteracaoCurto": "Bez promena",
         "valorEm": "{valor} u jedinom unosu | {valor} u {alterados} od {total} unosa | {valor} u {alterados} od {total} unosa",
         "naoLiberadoTitulo": "Staratelj nije podelio dnevnik sa klinikom",
-        "naoLiberadoDescricao": "Deljenje zavisi od staratelja, u aplikaciji, u odeljku Moje klinike. Bez toga, rezime prikazuje samo zapise klinike."
+        "naoLiberadoDescricao": "Deljenje zavisi od staratelja, u aplikaciji, u odeljku Usluge za ljubimce. Bez toga, rezime prikazuje samo zapise klinike."
       },
       "peso": {
         "titulo": "Težina u poslednjih 6 meseci",
@@ -10858,7 +10858,7 @@
       "anteriorCancelado": "Prethodna pozivnica više ne važi.",
       "outrasFormas": "Drugi načini",
       "imprimir": "Štampaj",
-      "folha": "Usmerite kameru telefona na QR kod. Ili preuzmite aplikaciju PetJourney sa App Store-a ili Google Play-a, otvorite Moje klinike i unesite kod {codigo}.",
+      "folha": "Usmerite kameru telefona na QR i otvorite link. Ako još nemate aplikaciju, preuzmite PetJourney sa App Store-a ili Google Play-a. Ili, u aplikaciji, dodirnite Usluge za ljubimce, zatim Imam kod, i unesite kod {codigo}.",
       "agora": "Pozvati u aplikaciju sada?",
       "agoraNao": "Ne sada",
       "reenviar": "Pošalji ponovo"

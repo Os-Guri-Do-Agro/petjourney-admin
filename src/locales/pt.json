@@ -5566,7 +5566,7 @@
         "semAlteracaoCurto": "Sem alteração",
         "valorEm": "{valor} no único registro | {valor} em {alterados} de {total} registros",
         "naoLiberadoTitulo": "O responsável não liberou o diário para a clínica",
-        "naoLiberadoDescricao": "A liberação é do responsável, no app, em Minhas clínicas. Sem ela, o resumo mostra só o que é da clínica."
+        "naoLiberadoDescricao": "A liberação é do responsável, no app, em Serviços pet. Sem ela, o resumo mostra só o que é da clínica."
       },
       "peso": {
         "titulo": "Peso nos últimos 6 meses",
@@ -10858,7 +10858,7 @@
       "anteriorCancelado": "O convite anterior deixou de valer.",
       "outrasFormas": "Outras formas",
       "imprimir": "Imprimir",
-      "folha": "Aponte a câmera do celular para o QR. Ou baixe o app PetJourney na App Store ou no Google Play, abra Minhas clínicas e digite o código {codigo}.",
+      "folha": "Aponte a câmera do celular para o QR e abra o link. Se ainda não tem o app, baixe o PetJourney na App Store ou no Google Play. Ou, no app, toque em Serviços pet, depois em Tenho um código, e digite o código {codigo}.",
       "agora": "Convidar para o app agora?",
       "agoraNao": "Agora não",
       "reenviar": "Reenviar"

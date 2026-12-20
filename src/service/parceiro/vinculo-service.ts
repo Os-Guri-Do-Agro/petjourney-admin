@@ -17,6 +17,7 @@ import type {
   PropostaEnviadaDto,
   VinculoDoPacienteDto,
 } from '../contrato/openapi'
+import { comCaminhoAtualDoApp, whatsappComCaminhoAtual } from './caminho-do-convite'
 import { pacientesDoCliente } from './pacientes-service'
 
 export type PropostaCriada = PropostaCriadaDto
@@ -64,18 +65,25 @@ function post(corpo: unknown): RequestInit {
  *   devolve link nem código.
  * - `CODIGO`: o mesmo convite do `LINK` (atalho antigo).
  */
-export function proporVinculo(
+export async function proporVinculo(
   clienteId: string,
   pacienteIds: string[],
   canal: CanalDoConvite,
   params?: ParceiroQuery,
-) {
-  return dados(
+): Promise<PropostaCriada> {
+  const proposta = await dados(
     apiFetch<ApiEnvelope<PropostaCriada>>(
       comParceiro(`/clientes/${encodeURIComponent(clienteId)}/propostas-de-vinculo`, params),
       post({ pacienteIds, canal }),
     ),
   )
+
+  /* A mensagem da API ainda ensina o caminho antigo do app (lacuna D90): `caminho-do-convite.ts`. */
+  return {
+    ...proposta,
+    ...(proposta.mensagem ? { mensagem: comCaminhoAtualDoApp(proposta.mensagem) } : {}),
+    ...(proposta.whatsappUrl ? { whatsappUrl: whatsappComCaminhoAtual(proposta.whatsappUrl) } : {}),
+  }
 }
 
 /** Pelo QR da carteirinha do pet: a resposta é sempre `{ propostaId }`, exista o pet ou não. */

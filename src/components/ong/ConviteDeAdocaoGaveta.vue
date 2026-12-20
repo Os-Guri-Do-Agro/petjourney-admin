@@ -22,10 +22,10 @@ import { useI18n } from 'vue-i18n'
 
 import CadastroGaveta from '@/components/cadastro/CadastroGaveta.vue'
 import { useRotulosDoCadastro } from '@/components/cadastro/useRotulosDoCadastro'
-import { imagemDoQr } from '@/components/parceiro/estabelecimento/qr-da-pagina'
 import { lerErroDaOng } from '@/components/ong/regras-da-ong'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import { gerarConvite, type AnimalDaOng, type ConviteGerado } from '@/service/parceiro/ong-service'
+import { imagemDoQrDaMarca } from '@/utils/qr-da-marca'
 
 const props = defineProps<{ animal: AnimalDaOng; temConviteValendo: boolean }>()
 /** Um convite nasceu (ou a ficha mudou na API): a ficha lê os convites de novo. */
@@ -72,7 +72,7 @@ async function gerar() {
     )
 
     convite.value = criado
-    qr.value = await imagemDoQr(criado.link, 480).catch(() => '')
+    qr.value = imagemDoQrDaMarca(criado.link)
     emit('mudou')
   } catch (err) {
     const lido = lerErroDaOng(err, t, t('ong.erros.salvar'))
@@ -120,9 +120,9 @@ function whatsapp() {
 const qrAberto = ref(false)
 const qrGrande = ref('')
 
-async function mostrarQr() {
+function mostrarQr() {
   if (!convite.value) return
-  qrGrande.value = await imagemDoQr(convite.value.link, 720)
+  qrGrande.value = imagemDoQrDaMarca(convite.value.link)
   qrAberto.value = true
 }
 

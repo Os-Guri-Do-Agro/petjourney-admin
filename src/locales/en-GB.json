@@ -5566,7 +5566,7 @@
         "semAlteracaoCurto": "No change",
         "valorEm": "{valor} in the only entry | {valor} in {alterados} of {total} entries",
         "naoLiberadoTitulo": "The pet parent hasn't shared the diary with the clinic",
-        "naoLiberadoDescricao": "Sharing is up to the pet parent, in the app, under My clinics. Without it, the summary shows only the clinic's own records."
+        "naoLiberadoDescricao": "Sharing is up to the pet parent, in the app, under Pet services. Without it, the summary shows only the clinic's own records."
       },
       "peso": {
         "titulo": "Weight over the last 6 months",
@@ -10858,7 +10858,7 @@
       "anteriorCancelado": "The previous invitation is no longer valid.",
       "outrasFormas": "Other ways",
       "imprimir": "Print",
-      "folha": "Point your phone's camera at the QR code. Or download the PetJourney app from the App Store or Google Play, open My clinics and enter the code {codigo}.",
+      "folha": "Point your phone's camera at the QR code and open the link. If you don't have the app yet, download PetJourney from the App Store or Google Play. Or, in the app, tap Pet services, then I have a code, and enter the code {codigo}.",
       "agora": "Invite to the app now?",
       "agoraNao": "Not now",
       "reenviar": "Resend"

@@ -88,6 +88,39 @@ describe('vinculo-service', () => {
     ])
   })
 
+  it('a mensagem e o WhatsApp do convite saem com o caminho de hoje do app (Serviços pet)', async () => {
+    const servico = await loadService()
+    const mensagem =
+      'Ou, no app, abra Minhas clínicas > Tenho um código da clínica e digite K7MQ-X3PA.'
+    responder(
+      {
+        id: 'pr1',
+        codigo: 'K7MQX3PA',
+        mensagem,
+        whatsappUrl: `https://wa.me/5511988887701?text=${encodeURIComponent(mensagem)}`,
+      },
+      201,
+    )
+
+    const criada = await servico.proporVinculo('cli1', ['pac1'], 'LINK')
+    const esperado = 'Ou, no app, abra Serviços pet > Tenho um código e digite K7MQ-X3PA.'
+
+    expect(criada.mensagem).toBe(esperado)
+    expect(criada.whatsappUrl).toBe(
+      `https://wa.me/5511988887701?text=${encodeURIComponent(esperado)}`,
+    )
+  })
+
+  it('convite sem mensagem nem WhatsApp (e-mail) segue sem eles', async () => {
+    const servico = await loadService()
+    responder({ id: 'pr1', mensagem: null, whatsappUrl: null }, 201)
+
+    const criada = await servico.proporVinculo('cli1', ['pac1'], 'EMAIL')
+
+    expect(criada.mensagem).toBeNull()
+    expect(criada.whatsappUrl).toBeNull()
+  })
+
   it('lista, cancela, lê e encerra o vínculo, e lista e resolve correções', async () => {
     const servico = await loadService()
     const fetchMock = responder([])

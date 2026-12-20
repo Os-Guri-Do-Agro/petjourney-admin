@@ -190,12 +190,13 @@ describe('convite para o app', () => {
     await vi.waitFor(() => expect(wrapper.find('.cv-qr__codigo').exists()).toBe(true))
 
     expect(wrapper.find('.cv-qr__codigo').text()).toBe('K7MQ-X3PA')
-    expect(wrapper.find('.cv-qr__imagem').attributes('src')).toMatch(/^data:image\/png;base64,/)
-    /* N49: o app não lê QR em Minhas clínicas; a folha manda digitar o código. */
+    /* O QR no padrão da marca (20/12): sálvia, olhos redondos e a pata, desenhado em SVG. */
+    expect(wrapper.find('.cv-qr__imagem').attributes('src')).toMatch(/^data:image\/svg\+xml;/)
+    /* N49: o código se digita no app; desde 20/12 o caminho é Serviços pet > Tenho um código. */
     expect(wrapper.find('.cv-qr__como').text()).toContain(
-      'abra Minhas clínicas e digite o código K7MQ-X3PA.',
+      'toque em Serviços pet, depois em Tenho um código, e digite o código K7MQ-X3PA.',
     )
-    expect(wrapper.find('.cv-qr__como').text()).not.toContain('toque em Minhas clínicas e aponte')
+    expect(wrapper.find('.cv-qr__como').text()).not.toContain('Minhas clínicas')
   })
 
   it('Escape com o QR aberto fecha só o QR: a gaveta de baixo não recebe a tecla', async () => {

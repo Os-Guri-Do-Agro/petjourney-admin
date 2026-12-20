@@ -32,7 +32,6 @@ import { useI18n } from 'vue-i18n'
 import AvisoDaVerificacao from '@/components/cadastro/AvisoDaVerificacao.vue'
 import { lerErroDoCadastro, type ErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
 import { useRotulosDoCadastro } from '@/components/cadastro/useRotulosDoCadastro'
-import { imagemDoQr } from '@/components/parceiro/estabelecimento/qr-da-pagina'
 import { useAutoCadastro } from '@/composables/useAutoCadastro'
 import { useLeitorDeQr } from '@/composables/useLeitorDeQr'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
@@ -46,6 +45,7 @@ import {
   proporVinculo,
   type PropostaCriada,
 } from '@/service/parceiro/vinculo-service'
+import { imagemDoQrDaMarca } from '@/utils/qr-da-marca'
 
 const props = withDefaults(defineProps<{ paciente: Paciente; criarAoAbrir?: boolean }>(), {
   criarAoAbrir: false,
@@ -229,7 +229,8 @@ async function mostrarQr() {
   const convite = await comConvite('qr')
   if (!convite?.link) return
 
-  qrImagem.value = await imagemDoQr(convite.link, 720)
+  /* O QR no padrão da PetJourney (sálvia, arredondado, a pata no centro): `utils/qr-da-marca.ts`. */
+  qrImagem.value = imagemDoQrDaMarca(convite.link)
   qrAberto.value = true
 }
 
