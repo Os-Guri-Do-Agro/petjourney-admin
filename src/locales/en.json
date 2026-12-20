@@ -12410,6 +12410,7 @@
       "nome": "Name",
       "fabricante": "Manufacturer",
       "especies": "Species",
+      "especiesEscolha": "Choose the species",
       "serie": "Series and booster",
       "dosesFilhote": "Doses for young animals",
       "dosesAdulto": "Doses for adults with no history",

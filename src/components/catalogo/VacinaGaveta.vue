@@ -7,6 +7,10 @@
  * Também abre por cima do Receber lote (18/11/2026), quando a vacina do frasco ainda não está no
  * catálogo: `nomeInicial` traz o que a pessoa digitou na busca, e `salvo` devolve a vacina criada
  * para o lote já sair com ela escolhida.
+ *
+ * A vacina nova nasce sem espécie (20/12/2026): antes vinha com Cachorro marcado, e uma "Fiv/Felv"
+ * cadastrada sem mexer no campo virou vacina de cão, e o plano vacinal passou a sugerir FIV/FeLV
+ * para cachorro (a API filtra o plano pelas espécies da vacina). Agora a clínica escolhe.
  */
 import Button from 'primevue/button'
 import InputNumber from 'primevue/inputnumber'
@@ -41,7 +45,7 @@ const VIAS = ['SUBCUTANEA', 'INTRAMUSCULAR', 'INTRANASAL', 'ORAL'] as const
 
 const nome = ref('')
 const fabricante = ref('')
-const especies = ref<string[]>(['CACHORRO'])
+const especies = ref<string[]>([])
 const vias = ref<string[]>(['SUBCUTANEA'])
 const dosesFilhote = ref<number | null>(3)
 const dosesAdulto = ref<number | null>(1)
@@ -68,7 +72,7 @@ watch([aberta, () => props.vacina?.id] as const, ([agora]) => {
   erroGeral.value = ''
   nome.value = v?.nome ?? props.nomeInicial ?? ''
   fabricante.value = v?.fabricante ?? ''
-  especies.value = v ? [...v.especies] : ['CACHORRO']
+  especies.value = v ? [...v.especies] : []
   vias.value = v ? [...v.vias] : ['SUBCUTANEA']
   dosesFilhote.value = v?.dosesSerieFilhote ?? 3
   dosesAdulto.value = v?.dosesSerieAdultoSemHistorico ?? 1
@@ -200,6 +204,7 @@ async function salvar() {
               option-label="rotulo"
               option-value="valor"
               display="chip"
+              :placeholder="t('catalogo.vacina.especiesEscolha')"
               :invalid="tentou && !especies.length"
               :disabled="salvando"
             />

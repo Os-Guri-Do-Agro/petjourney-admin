@@ -12410,6 +12410,7 @@
       "nome": "Naziv",
       "fabricante": "Proizvođač",
       "especies": "Vrste",
+      "especiesEscolha": "Izaberite vrste",
       "serie": "Serija i revakcinacija",
       "dosesFilhote": "Doze za mladunče",
       "dosesAdulto": "Doze za odraslog bez istorije",

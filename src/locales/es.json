@@ -12410,6 +12410,7 @@
       "nome": "Nombre",
       "fabricante": "Fabricante",
       "especies": "Especies",
+      "especiesEscolha": "Elija las especies",
       "serie": "Serie y refuerzo",
       "dosesFilhote": "Dosis en el cachorro",
       "dosesAdulto": "Dosis en el adulto sin historial",
