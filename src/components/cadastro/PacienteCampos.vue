@@ -24,6 +24,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { INTL_LOCALE, type Locale } from '@/i18n/locales'
+import CampoDaRaca from '@/components/cadastro/CampoDaRaca.vue'
 import type { CamposDoPaciente, ErrosDoPaciente } from '@/components/cadastro/campos'
 import { ESPECIES, PORTES } from '@/service/parceiro/pacientes-service'
 
@@ -168,7 +169,12 @@ const intl = computed(() => INTL_LOCALE[locale.value as Locale])
         {{ t('cadastro.campos.raca') }}
         <span class="eg__opcional">{{ t('cadastro.opcional') }}</span>
       </label>
-      <InputText :id="`${id}-raca`" v-model="campos.raca" maxlength="60" :disabled="desabilitado" />
+      <CampoDaRaca
+        v-model="campos.raca"
+        :input-id="`${id}-raca`"
+        :especie="campos.especie"
+        :disabled="desabilitado"
+      />
     </section>
   </div>
 

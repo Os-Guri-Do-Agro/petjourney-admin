@@ -21,6 +21,7 @@ import type {
   ErrosDoAnimal,
   ParteDoAnimal,
 } from '@/components/ong/campos-do-animal'
+import CampoDaRaca from '@/components/cadastro/CampoDaRaca.vue'
 import { diaNoFormatoDaApi, diaParaData } from '@/components/ong/regras-da-ong'
 import { ESPECIES, PORTES } from '@/service/parceiro/pacientes-service'
 import { AVISOS_DE_MANEJO, ORIGENS_DA_ENTRADA } from '@/service/parceiro/ong-service'
@@ -186,10 +187,10 @@ const hoje = new Date()
           {{ t('cadastro.campos.raca') }}
           <span class="eg__opcional">{{ t('cadastro.opcional') }}</span>
         </label>
-        <InputText
-          :id="`${id}-raca`"
+        <CampoDaRaca
           v-model="campos.raca"
-          maxlength="60"
+          :input-id="`${id}-raca`"
+          :especie="campos.especie"
           :disabled="desabilitado"
         />
       </section>
