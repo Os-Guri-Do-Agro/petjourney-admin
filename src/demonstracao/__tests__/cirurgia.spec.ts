@@ -41,9 +41,12 @@ const ficha = async () => (await chamar('GET', base)).data as Ficha
 
 beforeAll(async () => {
   vi.useFakeTimers({ toFake: ['Date'] })
-  const agora = new Date()
-  agora.setHours(10, 40, 0, 0)
-  vi.setSystemTime(agora)
+  /*
+   * Um dia fixo, e não o de hoje: a agenda da demonstração sorteia o histórico a partir do dia (a
+   * emergência da Lasanha cai em um dia ou em outro) e não abre no domingo (`gerarHoje`), quando o
+   * Duque some. Com "hoje", o teste falhava em alguns dias, como no domingo 20/12/2026.
+   */
+  vi.setSystemTime(new Date(2026, 11, 17, 10, 40, 0, 0))
   const roteador = await import('../roteador')
   const { registrarCirurgia } = await import('../rotas/cirurgia')
   const { AGENDAMENTOS } = await import('../base/agenda')
