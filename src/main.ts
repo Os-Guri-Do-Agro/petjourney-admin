@@ -22,6 +22,7 @@ import { prepararDemonstracao, useModoDemonstracao } from './composables/useModo
 import i18n, { syncDocumentLang } from './i18n'
 import { sincronizarPrimeVue } from './i18n/primevue'
 import router from './router'
+import { instalarGoogleAnalytics } from './service/analytics/google-analytics'
 import { instalarRegistroDeUso } from './service/uso/registro-de-uso'
 import { useParceiroStore } from './stores/parceiro'
 import './theme/color-mode'
@@ -54,6 +55,8 @@ instalarRegistroDeUso(router, {
   parceiroAtual: () => useParceiroStore().parceiroId,
   emDemonstracao: () => useModoDemonstracao().ativo.value,
 })
+/* O Google Analytics (PJ-ZYM80G): só na produção, com a página redigida. */
+instalarGoogleAnalytics(router, { emDemonstracao: () => useModoDemonstracao().ativo.value })
 app.use(router)
 app.use(i18n)
 sincronizarPrimeVue(app)
