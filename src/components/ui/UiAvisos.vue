@@ -8,14 +8,34 @@
  * A largura é medida na própria gaveta, e não lida de `--pj-side-panel-offset`: abaixo de 1280 px a
  * gaveta passa por cima da tela sem pôr essa variável (`useTelaLarga`). O aviso que ainda está na
  * tela quando uma gaveta abre (a pessoa salvou uma coisa e já abriu a próxima) anda junto com ela.
+ *
+ * O aviso pode trazer uma ação (`aviso-com-acao.ts`, 20/12/2026): o botão vai embaixo do texto, e o
+ * clique faz a ação e tira o aviso. O texto é desenhado aqui, com as classes do PrimeVue, para o
+ * `main.css` valer igual; o ícone de erro e de aviso é o do Phosphor.
  */
+import Button from 'primevue/button'
 import Toast from 'primevue/toast'
+import type { ToastMessageOptions } from 'primevue/toast'
+import { useToast } from 'primevue/usetoast'
 import { computed, onBeforeUnmount, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import { ehDetalheComAcao } from '@/components/ui/aviso-com-acao'
 import { isRTLLocale, type Locale } from '@/i18n/locales'
 
 const { locale } = useI18n()
+const toast = useToast()
+
+const ICONES: Partial<Record<string, string>> = {
+  warn: 'ph ph-warning',
+  error: 'ph ph-warning-circle',
+}
+
+function agir(mensagem: ToastMessageOptions) {
+  if (!ehDetalheComAcao(mensagem.detail)) return
+  toast.remove(mensagem)
+  mensagem.detail.acao.executar()
+}
 
 const posicao = computed(() => (isRTLLocale(locale.value as Locale) ? 'top-left' : 'top-right'))
 
@@ -67,7 +87,32 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <Toast :position="posicao" class="ui-avisos" :pt="{ messageIcon: { style: 'display: none' } }" />
+  <Toast :position="posicao" class="ui-avisos">
+    <template #message="{ message }">
+      <i
+        v-if="ICONES[message.severity ?? '']"
+        :class="['p-toast-message-icon', ICONES[message.severity ?? '']]"
+        aria-hidden="true"
+      />
+      <div class="p-toast-message-text">
+        <span class="p-toast-summary">{{ message.summary }}</span>
+        <template v-if="ehDetalheComAcao(message.detail)">
+          <div v-if="message.detail.texto" class="p-toast-detail">
+            {{ message.detail.texto }}
+          </div>
+          <Button
+            type="button"
+            size="small"
+            class="ui-avisos__acao"
+            :icon="message.detail.acao.icone"
+            :label="message.detail.acao.rotulo"
+            @click.stop="agir(message)"
+          />
+        </template>
+        <div v-else-if="message.detail" class="p-toast-detail">{{ message.detail }}</div>
+      </div>
+    </template>
+  </Toast>
 </template>
 
 <style>
@@ -102,6 +147,19 @@ onBeforeUnmount(() => {
     calc(var(--pj-aviso-gaveta-esquerda, 0px) + 20px),
     calc(100vw - var(--aviso-largura) - 20px)
   ) !important;
+}
+
+/* O ícone de erro e de aviso é fonte do Phosphor: o `main.css` dá a cor e mostra só nesses dois. */
+.p-toast.ui-avisos i.p-toast-message-icon {
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.p-toast.ui-avisos .ui-avisos__acao {
+  justify-self: start;
+  margin-top: 0.45rem;
 }
 
 @media (prefers-reduced-motion: no-preference) {

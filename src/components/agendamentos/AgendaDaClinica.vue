@@ -73,6 +73,7 @@ import {
 import { useRotulosDoCadastro } from '@/components/cadastro/useRotulosDoCadastro'
 import { useContasDaLista } from '@/components/financeiro/useContasDaLista'
 import { hojeNoFuso } from '@/components/parceiro/estabelecimento/horario'
+import { detalheComAcao } from '@/components/ui/aviso-com-acao'
 import UiPagina from '@/components/ui/UiPagina.vue'
 import type { PassoDoGuia } from '@/components/ui/UiPassos.vue'
 import UiVazioIlustrado from '@/components/ui/UiVazioIlustrado.vue'
@@ -650,8 +651,9 @@ function aplicarNaTela(mutacao: Pick<Mutacao, 'agendamentos' | 'removidos'>) {
  * Depois de gravar: aplica, oferece o "Desfazer" e relê. Os avisos do horário gravado aparecem
  * depois (guia 2.6: mostra, não impede), só em quem acabou de marcar, mover ou editar.
  *
- * O aviso ao responsável (guia e3 4.1): a faixa diz que ele sai em 1 a 2 minutos; sem canal no app,
- * o aviso pede para ligar, com o telefone (`contato`; a gaveta do horário mostra o dela).
+ * O aviso ao responsável (guia e3 4.1): a faixa diz que ele sai em 1 a 2 minutos. Sem canal no app,
+ * o aviso diz que não chegou, com o nome e o telefone (`contato`), e o botão "Avisar o responsável"
+ * abre a gaveta do horário com o WhatsApp e o convite para o app (pedido de 20/12/2026).
  */
 function depoisDeMudar(
   mutacao: Mutacao,
@@ -666,9 +668,9 @@ function depoisDeMudar(
     ? { texto: frase, token: mutacao.desfazerToken, ate: Date.now() + DESFAZER_NA_TELA_MS }
     : null
   invalidarPendenciasDoPortal()
-  if (mutacao.aviso?.semCanalNoApp && contato) void avisarSemCanal(contato)
-
   const alvo = mutacao.agendamentos.find((item) => item.id === mutacao.id)
+  if (mutacao.aviso?.semCanalNoApp && contato) void avisarSemCanal(contato, alvo ?? null)
+
   const avisos = ordenarConflitos(alvo?.conflitos ?? []).filter((item) => item.severity !== 'info')
   if (avisar && avisos.length) {
     toast.add({
@@ -700,14 +702,23 @@ async function contatoCompleto(contato: ContatoDoResponsavel) {
   }
 }
 
-/** Sem canal no app: "ligue para o responsável", com o número (sem botão de ligar). */
-async function avisarSemCanal(contato: ContatoDoResponsavel) {
+/**
+ * Sem canal no app: o aviso não chegou, com o nome e o número (sem botão de ligar). O botão do aviso
+ * abre a gaveta do horário já com o que resolve: WhatsApp com a mensagem pronta e o convite.
+ */
+async function avisarSemCanal(contato: ContatoDoResponsavel, agendamento: Agendamento | null) {
   const { nome, telefone } = await contatoCompleto(contato)
-  const numero = telefoneNaTela(telefone)
+  const texto = [nome, telefoneNaTela(telefone)].filter(Boolean).join(' · ') || undefined
   toast.add({
     severity: 'warn',
     summary: t('agendamentos.aviso.semCanal'),
-    detail: [nome, numero].filter(Boolean).join(' · ') || undefined,
+    detail: agendamento
+      ? detalheComAcao(texto, {
+          rotulo: t('agendamentos.aviso.resolver.avisar'),
+          icone: 'ph ph-chat-circle-text',
+          executar: () => abrirParaAvisar(agendamento),
+        })
+      : texto,
     life: 20000,
   })
 }
@@ -889,6 +900,18 @@ function abrir(agendamento: Agendamento) {
   ultimoAberto.value = agendamento
   detalheAberto.value = true
 }
+
+/** O horário cujo responsável ficou sem o aviso: a gaveta abre com o WhatsApp e o convite. */
+const avisarNaGaveta = ref<string | null>(null)
+
+function abrirParaAvisar(agendamento: Agendamento) {
+  avisarNaGaveta.value = agendamento.id
+  abrir(agendamento)
+}
+
+watch(detalheAberto, (aberta) => {
+  if (!aberta) avisarNaGaveta.value = null
+})
 
 /**
  * Veio de outra tela (Meu dia, Atividades, a caixa de pedidos) com `?horario=<id>`: abre a gaveta
@@ -1578,6 +1601,7 @@ const passosDaAgenda = computed<PassoDoGuia[]>(() => {
         :hoje="hoje"
         :relogio="relogio"
         :nome-do-usuario="nomeDoUsuario"
+        :avisar-sem-canal="avisarNaGaveta"
         @mudou="mudouNaGaveta"
         @alterado="alterado"
         @retorno="marcarRetorno"

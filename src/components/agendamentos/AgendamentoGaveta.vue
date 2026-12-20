@@ -11,8 +11,10 @@
  *
  * Avisar o responsável (E3-06, guia e3 4.1 e 4.2): mudar e cancelar têm o interruptor e a mensagem,
  * ligado quando o comprovante diz que há canal no app. Mudar sem trocar dia, hora nem profissional
- * esconde os dois. Sem canal, a gaveta diz na hora para ligar, com o telefone do cadastro. O
- * comprovante (recolhido) lista o que saiu e dá o selo "sem canal no app".
+ * esconde os dois. Sem canal, a gaveta diz na hora que o aviso não chegou, com o telefone do
+ * cadastro, o WhatsApp com a mensagem pronta e o convite para o app (pedido de 20/12/2026; sem botão
+ * de ligar). O aviso da agenda abre a gaveta assim (`avisarSemCanal`). O comprovante (recolhido)
+ * lista o que saiu e dá o selo "sem canal no app".
  */
 import Button from 'primevue/button'
 import DatePicker from 'primevue/datepicker'
@@ -32,12 +34,14 @@ import AvisoAoResponsavelCampos from '@/components/agendamentos/AvisoAoResponsav
 import AvisosDoHorario from '@/components/agendamentos/AvisosDoHorario.vue'
 import { horaNoFuso, ordenarConflitos } from '@/components/agendamentos/leitura-da-agenda'
 import { useAvisoAoResponsavel } from '@/components/agendamentos/useAvisoAoResponsavel'
+import { linkDoWhatsApp, primeiroNome } from '@/components/agendamentos/whatsapp-do-responsavel'
 import {
   erroDoAviso,
   lerErroDaAgenda,
   useFrasesDaAgenda,
 } from '@/components/agendamentos/useFrasesDaAgenda'
 import CadastroGaveta from '@/components/cadastro/CadastroGaveta.vue'
+import LigarAoAppGaveta from '@/components/cadastro/LigarAoAppGaveta.vue'
 import { useRotulosDoCadastro } from '@/components/cadastro/useRotulosDoCadastro'
 import PreConsultaDoHorario from '@/components/agendamentos/PreConsultaDoHorario.vue'
 import FaltaDoHorario from '@/components/faltas/FaltaDoHorario.vue'
@@ -75,7 +79,7 @@ import {
   type NovaJustificativa,
   type Obito,
 } from '@/service/parceiro/faltas-service'
-import { obterCliente, telefoneNaTela } from '@/service/parceiro/pacientes-service'
+import { obterPaciente, telefoneNaTela, type Paciente } from '@/service/parceiro/pacientes-service'
 import type { ContaResumo } from '@/service/parceiro/financeiro-integracoes-service'
 import { chegarComTriagem } from '@/service/parceiro/triagem-service'
 
@@ -97,6 +101,8 @@ const props = defineProps<{
   nomeDoUsuario?: (usuarioId: string) => string
   /** A conta de cada atendimento do dia (PJ-X9AUVP); sem a prop, a gaveta não mostra a conta. */
   contas?: Record<string, ContaResumo | null> | null
+  /** O id do horário que abriu pelo aviso "sem canal no app": a gaveta já mostra como avisar. */
+  avisarSemCanal?: string | null
 }>()
 const emit = defineEmits<{
   mudou: [mutacao: Mutacao, texto: string]
@@ -266,8 +272,11 @@ const semCanalAgora = ref<boolean | null>(null)
 
 const aviso = useAvisoAoResponsavel()
 const comprovante = ref<InstanceType<typeof AvisosDoHorario> | null>(null)
-/** Gravou com aviso e não há canal no app: quem ligar, com o telefone do cadastro. */
-const ligar = ref<{ nome: string; telefone: string } | null>(null)
+/** Gravou com aviso e não há canal no app: quem avisar, com o telefone do cadastro (só dígitos). */
+const ligar = ref<{ nome: string; telefone: string | null } | null>(null)
+/** O paciente lido para o convite para o app; sem ele, o botão do convite não aparece. */
+const pacienteDoConvite = ref<Paciente | null>(null)
+const convidando = ref(false)
 
 /*
  * Outro horário, ou a gaveta reaberta: some o canal e o "ligue". Só pelo id (o horário que a
@@ -279,7 +288,18 @@ watch(
     if (!aberta || (antes && antes[0] && antes[1] === id)) return
     semCanalAgora.value = null
     ligar.value = null
+    pacienteDoConvite.value = null
   },
+)
+
+/* Aberta pelo aviso da agenda: já mostra como avisar (depois do watch acima, que limpa). */
+watch(
+  () => [visible.value, props.avisarSemCanal ?? null, props.agendamento?.id ?? null] as const,
+  ([aberta, pedido, id]) => {
+    const atual = ag.value
+    if (aberta && pedido && pedido === id && atual && !ligar.value) void mostrarSemCanal(atual)
+  },
+  { immediate: true },
 )
 
 function prepararAviso() {
@@ -290,23 +310,62 @@ function nomeDeQuemPediu(usuarioId: string) {
   return props.nomeDoUsuario?.(usuarioId) ?? ''
 }
 
-/** Depois de mudar ou cancelar com aviso: relê o comprovante e, sem canal, mostra quem ligar. */
+/** Depois de mudar ou cancelar com aviso: relê o comprovante e, sem canal, mostra como avisar. */
 async function depoisDoAviso(mutacao: Mutacao) {
   if (!mutacao.aviso) return
   comprovante.value?.reler()
   const atual = ag.value
   if (!mutacao.aviso.semCanalNoApp || !atual) return
+  await mostrarSemCanal(atual)
+}
+
+/** Sem canal no app: quem avisar, com o telefone do cadastro, e o paciente para o convite. */
+async function mostrarSemCanal(atual: Agendamento) {
   const nome = atual.paciente.clienteNome
-  ligar.value = { nome, telefone: '' }
+  ligar.value = { nome, telefone: null }
+  pacienteDoConvite.value = null
   try {
-    const cliente = await obterCliente(atual.paciente.clienteId, parceiroQuery())
-    if (ligar.value) {
-      ligar.value = { nome: cliente.nome || nome, telefone: telefoneNaTela(cliente.telefone) }
+    const paciente = await obterPaciente(atual.paciente.id, parceiroQuery())
+    if (ligar.value && ag.value?.id === atual.id) {
+      ligar.value = {
+        nome: paciente.cliente.nome || nome,
+        telefone: paciente.cliente.telefone ?? null,
+      }
+      pacienteDoConvite.value = paciente
     }
   } catch {
     /* Sem o cadastro, fica o nome: o número está na ficha. */
   }
 }
+
+/**
+ * O WhatsApp com a mensagem pronta do horário como está agora (marcado, mudado ou cancelado). Com o
+ * número do cadastro, a conversa abre nele; sem número, a recepção escolhe o contato.
+ */
+const whatsappDoResponsavel = computed(() => {
+  const atual = ag.value
+  const quem = ligar.value
+  if (!atual || !quem) return ''
+
+  const nome = primeiroNome(quem.nome)
+  const texto = t(
+    atual.status === 'CANCELADO'
+      ? 'agendamentos.aviso.resolver.cancelado'
+      : 'agendamentos.aviso.resolver.marcado',
+    {
+      ola: nome
+        ? t('agendamentos.aviso.resolver.olaComNome', { nome })
+        : t('agendamentos.aviso.resolver.ola'),
+      clinica: store.parceiroNome,
+      pet: atual.paciente.nome,
+      tipo: nomeDoTipo(atual.tipoId),
+      dia: frases.diaNaFrase(atual.inicio.slice(0, 10)),
+      hora: horaNoFuso(atual.inicio, props.fuso),
+    },
+  )
+
+  return linkDoWhatsApp(quem.telefone, texto)
+})
 
 /* ------------------------------------------------------------------------------ escrever */
 
@@ -760,16 +819,44 @@ const itensDoMenu = computed<MenuItem[]>(() => {
     <template v-if="ag">
       <!-- Ver -->
       <template v-if="modo === 'ver'">
-        <!-- Gravou com aviso e não há canal no app: ligar, com o número do cadastro (sem botão). -->
-        <p v-if="ligar" class="agv__ligar" role="status">
-          <i class="ph ph-phone" aria-hidden="true" />
-          <span>
+        <!--
+          Gravou com aviso e não há canal no app: o aviso não chegou. O WhatsApp leva a mensagem
+          pronta do horário e o convite resolve os próximos avisos (sem botão de ligar: o número fica
+          escrito).
+        -->
+        <section v-if="ligar" class="agv__ligar" role="status">
+          <i class="ph ph-bell-slash" aria-hidden="true" />
+          <div class="agv__ligar-corpo">
             <strong>{{ t('agendamentos.aviso.semCanal') }}</strong>
             <span class="ui-num">{{
-              ligar.telefone ? `${ligar.nome} · ${ligar.telefone}` : ligar.nome
+              ligar.telefone ? `${ligar.nome} · ${telefoneNaTela(ligar.telefone)}` : ligar.nome
             }}</span>
-          </span>
-        </p>
+            <div class="agv__ligar-acoes">
+              <Button
+                as="a"
+                :href="whatsappDoResponsavel"
+                target="_blank"
+                rel="noopener noreferrer"
+                size="small"
+                icon="ph ph-whatsapp-logo"
+                :label="t('agendamentos.aviso.resolver.whatsapp')"
+              />
+              <Button
+                v-if="pacienteDoConvite"
+                type="button"
+                size="small"
+                severity="secondary"
+                outlined
+                icon="ph ph-device-mobile"
+                :label="t('agendamentos.aviso.resolver.convidar')"
+                @click="convidando = true"
+              />
+            </div>
+            <span v-if="pacienteDoConvite" class="agv__ligar-dica">{{
+              t('agendamentos.aviso.resolver.dica')
+            }}</span>
+          </div>
+        </section>
 
         <section class="eg__secao">
           <p class="agv__quem">
@@ -1254,6 +1341,9 @@ const itensDoMenu = computed<MenuItem[]>(() => {
       </template>
     </template>
   </CadastroGaveta>
+
+  <!-- O convite para o app, por cima da gaveta do horário (abre só pelo bloco "sem canal"). -->
+  <LigarAoAppGaveta v-model:visible="convidando" :paciente="pacienteDoConvite" />
 </template>
 
 <style scoped>
@@ -1287,14 +1377,27 @@ const itensDoMenu = computed<MenuItem[]>(() => {
   font-size: 13.5px;
 }
 
-.agv__ligar i {
+.agv__ligar > i {
   margin-top: 2px;
   font-size: 16px;
 }
 
-.agv__ligar > span {
+.agv__ligar-corpo {
   display: grid;
   gap: 2px;
+  min-width: 0;
+}
+
+.agv__ligar-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.agv__ligar-dica {
+  margin-top: 2px;
+  font-size: 12.5px;
 }
 
 .agv__ligar strong {
