@@ -29,6 +29,19 @@ const EXPIRATION_SKEW_SECONDS = 30
 
 export const authSessionVersion = ref(0)
 
+/** Avisa a raiz (App.vue) que a sessão caiu no meio do uso, para levar de volta à entrada. */
+export const EVENTO_SESSAO_EXPIRADA = 'petjourney:sessao-expirada'
+
+/**
+ * A sessão caiu: a API recusou o token (401) ou ele venceu no navegador. Quem escuta é a raiz, que
+ * limpa a conta e volta à entrada.
+ */
+export function avisarSessaoExpirada() {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent(EVENTO_SESSAO_EXPIRADA))
+  }
+}
+
 function notifyAuthSessionChange() {
   authSessionVersion.value += 1
 }
@@ -144,7 +157,13 @@ export function getAccessToken() {
   const payload = decodeJwtPayload<AuthUser>(token)
 
   if (!payload || isExpired(payload)) {
+    /*
+     * O token venceu com a página aberta (vale 30 dias). Antes ele sumia calado: a chamada seguinte
+     * ia sem token, voltava 401 e, como "não havia sessão", ninguém levava a pessoa à entrada. A
+     * tela ficava sem menu e com os dados da conta antiga na memória.
+     */
     clearAuthSession()
+    avisarSessaoExpirada()
     return null
   }
 

@@ -1,7 +1,12 @@
 import i18n from '@/i18n'
 import { API_LOCALE, DEFAULT_LOCALE, isLocale } from '@/i18n/locales'
 
-import { clearAuthSession, getAccessToken } from './auth/auth-session'
+import {
+  avisarSessaoExpirada,
+  clearAuthSession,
+  EVENTO_SESSAO_EXPIRADA,
+  getAccessToken,
+} from './auth/auth-session'
 import type { CodigoClinico } from './contrato/openapi'
 
 /**
@@ -183,8 +188,8 @@ export interface ApiFetchOpcoes {
   manterSessaoEm401?: boolean | ((codigo: string | undefined) => boolean)
 }
 
-/** Avisa a raiz (App.vue) que a sessão caiu no meio do uso, para levar de volta à entrada. */
-export const EVENTO_SESSAO_EXPIRADA = 'petjourney:sessao-expirada'
+/** Avisa a raiz (App.vue) que a sessão caiu no meio do uso. Mora em `auth-session`. */
+export { EVENTO_SESSAO_EXPIRADA }
 
 type Interceptador = (endpoint: string, init: RequestInit) => Promise<Response>
 
@@ -244,8 +249,8 @@ async function falhou(
     clearAuthSession()
 
     /* Só quem tinha sessão perde a sessão: o 401 do login (senha errada) não é queda. */
-    if (token && typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent(EVENTO_SESSAO_EXPIRADA))
+    if (token) {
+      avisarSessaoExpirada()
     }
   }
 

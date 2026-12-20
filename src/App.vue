@@ -7,6 +7,7 @@ import { RouterView, useRoute, useRouter } from 'vue-router'
 import AppShell from '@/components/layout/AppShell.vue'
 import UiAvisos from '@/components/ui/UiAvisos.vue'
 import UiPagina from '@/components/ui/UiPagina.vue'
+import { useLogout } from '@/composables/useLogout'
 import { moduloDaPaginaAberta } from '@/router/paginas-abertas'
 import { EVENTO_SESSAO_EXPIRADA } from '@/service/api'
 import { authSessionVersion, isAuthenticated } from '@/service/auth/auth-session'
@@ -16,6 +17,7 @@ const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const toast = useToast()
+const { limparConta } = useLogout()
 const publicRoutes = new Set(['/auth/login', '/auth/register', '/auth/forgot-password'])
 
 /* As telas já no design Trilha levam `trilha` na raiz — ver `theme/trilha/rotas.ts`. */
@@ -52,6 +54,8 @@ function aoExpirarSessao() {
   }
 
   saindoPorSessaoExpirada = true
+  /* A empresa e o perfil da conta que caiu não podem passar para quem entrar em seguida. */
+  limparConta()
   toast.add({
     severity: 'warn',
     summary: t('auth.login.sessaoExpirada'),
@@ -64,12 +68,30 @@ function aoExpirarSessao() {
   })
 }
 
+/**
+ * O token vale 30 dias e pode vencer com a página aberta, sem nenhum pedido à API para notar. A
+ * conferência a cada minuto, e quando a aba volta a ficar visível, leva à entrada na hora: ler o
+ * token vencido já avisa a queda (`getAccessToken`).
+ */
+const CONFERIR_SESSAO_A_CADA_MS = 60_000
+let conferencia: ReturnType<typeof setInterval> | undefined
+
+function conferirSessao() {
+  if (document.visibilityState === 'visible') {
+    isAuthenticated()
+  }
+}
+
 onMounted(() => {
   window.addEventListener(EVENTO_SESSAO_EXPIRADA, aoExpirarSessao)
+  document.addEventListener('visibilitychange', conferirSessao)
+  conferencia = setInterval(conferirSessao, CONFERIR_SESSAO_A_CADA_MS)
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener(EVENTO_SESSAO_EXPIRADA, aoExpirarSessao)
+  document.removeEventListener('visibilitychange', conferirSessao)
+  clearInterval(conferencia)
 })
 </script>
 

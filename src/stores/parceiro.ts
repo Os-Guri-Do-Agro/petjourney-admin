@@ -4,6 +4,7 @@ import { computed, ref } from 'vue'
 import i18n from '@/i18n'
 import { permissoesNoPortal } from '@/navegacao/financeiro-em-teste'
 import { ApiError } from '@/service/api'
+import { getAuthUser } from '@/service/auth/auth-session'
 import {
   obterEuNoParceiro,
   type EuNoParceiro,
@@ -40,6 +41,12 @@ const PARCEIRO_AUDITORIA_STORAGE_KEY = 'petjourney-parceiro-auditoria'
  * outros, a cada recarga, e o menu "pulava" diante de quem olhava.
  */
 const PARCEIRO_MENU_STORAGE_KEY = 'petjourney-parceiro-menu'
+/**
+ * De quem é a empresa guardada acima (o `userId` da sessão que a guardou). O token vence em 30 dias
+ * e a sessão cai sem passar pelo "Sair": quem entrava depois com outra conta abria o portal na
+ * clínica da conta anterior (relato de 20/12/2026). A empresa de outra conta é descartada.
+ */
+const PARCEIRO_CONTA_STORAGE_KEY = 'petjourney-parceiro-conta'
 
 type LoadState = 'idle' | 'loading' | 'ready' | 'error'
 
@@ -263,7 +270,29 @@ export const useParceiroStore = defineStore('parceiro', () => {
    */
   let cargaEmAndamento: Promise<void> | null = null
 
+  /**
+   * O estado da loja (na memória e no navegador) é de uma conta só. Entrou outra conta, ou não se
+   * sabe de quem é o que está guardado: começa do zero, e a API resolve a empresa desta conta.
+   */
+  function conferirConta() {
+    const conta = getAuthUser()?.userId ?? null
+
+    if (!conta || lerDoArmazenamento(PARCEIRO_CONTA_STORAGE_KEY) === conta) {
+      return
+    }
+
+    reset()
+
+    try {
+      window.localStorage.setItem(PARCEIRO_CONTA_STORAGE_KEY, conta)
+    } catch {
+      /* Sem armazenamento, a conferência volta a zerar na próxima carga: só custa um pedido. */
+    }
+  }
+
   async function bootstrap(force = false) {
+    conferirConta()
+
     if (!force && loadState.value === 'ready' && dashboard.value) {
       return
     }
@@ -438,6 +467,14 @@ export const useParceiroStore = defineStore('parceiro', () => {
     setParceiroId(null)
     guardarNome(null)
     guardarFormaDoMenu(null)
+
+    if (typeof window !== 'undefined') {
+      try {
+        window.localStorage.removeItem(PARCEIRO_CONTA_STORAGE_KEY)
+      } catch {
+        /* Sem armazenamento, não há o que tirar. */
+      }
+    }
   }
 
   return {

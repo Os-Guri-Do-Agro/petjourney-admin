@@ -249,3 +249,58 @@ describe('store parceiro: aprovação vista pela primeira vez', () => {
     expect(outraVez.aprovacaoRecente).toBe(false)
   })
 })
+
+describe('store parceiro: a empresa guardada é de uma conta só', () => {
+  /** Tokens que só vencem em 2100, de duas contas. */
+  const tokenDe = (userId: string) => `x.${btoa(JSON.stringify({ userId, exp: 4102444800 }))}.y`
+
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    window.localStorage.clear()
+    getPortalDashboard.mockReset()
+    getPortalStatus.mockReset()
+  })
+
+  it('a sessão de uma conta caiu e outra entrou: abre na empresa da conta nova, não na da anterior', async () => {
+    /* Relato de 20/12/2026: o token venceu, outra pessoa entrou e o portal abriu na clínica da
+       conta que tinha caído (a loja continuava "pronta" na memória e o id ficava no navegador). */
+    window.localStorage.setItem('access_token', tokenDe('conta-a'))
+    respondeOk('clinica-da-a')
+    const store = useParceiroStore()
+    await store.bootstrap()
+    expect(store.parceiroId).toBe('clinica-da-a')
+
+    window.localStorage.setItem('access_token', tokenDe('conta-b'))
+    respondeOk('clinica-da-b')
+    await store.bootstrap()
+
+    expect(store.parceiroId).toBe('clinica-da-b')
+    expect(getPortalDashboard).toHaveBeenLastCalledWith(undefined)
+    expect(window.localStorage.getItem('petjourney-parceiro-id')).toBe('clinica-da-b')
+  })
+
+  it('a mesma conta, de volta: continua na empresa que tinha escolhido', async () => {
+    window.localStorage.setItem('access_token', tokenDe('conta-a'))
+    respondeOk('clinica-2')
+    await useParceiroStore().bootstrap()
+
+    setActivePinia(createPinia())
+    respondeOk('clinica-2')
+    await useParceiroStore().bootstrap()
+
+    expect(getPortalDashboard).toHaveBeenLastCalledWith({ parceiroId: 'clinica-2' })
+  })
+
+  it('empresa guardada sem dono conhecido (de antes da conferência): a API escolhe de novo', async () => {
+    window.localStorage.setItem('petjourney-parceiro-id', 'clinica-de-alguem')
+    window.localStorage.setItem('petjourney-parceiro-nome', 'Clínica de Alguém')
+    window.localStorage.setItem('access_token', tokenDe('conta-b'))
+    respondeOk('clinica-da-b')
+
+    const store = useParceiroStore()
+    await store.bootstrap()
+
+    expect(getPortalDashboard).toHaveBeenCalledWith(undefined)
+    expect(store.parceiroNome).toBe('Clínica Teste')
+  })
+})

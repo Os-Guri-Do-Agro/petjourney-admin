@@ -331,6 +331,28 @@ describe('apiFetch — 401 com sessão aberta', () => {
     window.removeEventListener(EVENTO_SESSAO_EXPIRADA, ouvinte)
   })
 
+  it('token que venceu com a página aberta: some, avisa a raiz uma vez e a chamada vai sem ele', async () => {
+    /* Relato de 20/12/2026: o token vencia, a chamada ia sem ele, o 401 voltava "sem sessão" e a
+       pessoa ficava na tela, sem menu e sem ir à entrada. */
+    const vencido = `x.${btoa(JSON.stringify({ userId: 'u-1', exp: 1_000_000 }))}.y`
+    const { apiFetch, EVENTO_SESSAO_EXPIRADA } = await loadApi('https://api.exemplo.test')
+    localStorage.setItem('access_token', vencido)
+    localStorage.setItem('refresh_token', 'r-1')
+    const fetchMock = mockFetch(resposta401())
+    const ouvinte = vi.fn<() => void>()
+    window.addEventListener(EVENTO_SESSAO_EXPIRADA, ouvinte)
+
+    await expect(apiFetch('/parceiro/portal/status')).rejects.toMatchObject({ statusCode: 401 })
+    await expect(apiFetch('/parceiro/portal/eu')).rejects.toMatchObject({ statusCode: 401 })
+
+    expect(localStorage.getItem('access_token')).toBeNull()
+    expect(localStorage.getItem('refresh_token')).toBeNull()
+    expect(ouvinte).toHaveBeenCalledTimes(1)
+    const cabecalhos = new Headers(fetchMock.mock.calls[0]?.[1]?.headers)
+    expect(cabecalhos.has('Authorization')).toBe(false)
+    window.removeEventListener(EVENTO_SESSAO_EXPIRADA, ouvinte)
+  })
+
   it('401 do login, sem sessão, não dispara o aviso de sessão expirada', async () => {
     const { apiFetch, EVENTO_SESSAO_EXPIRADA } = await loadApi('https://api.exemplo.test')
     mockFetch(resposta401())
