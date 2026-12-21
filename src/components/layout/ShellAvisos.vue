@@ -25,6 +25,10 @@ import {
   ICONE_DOS_AVISOS_DO_ORCAMENTO,
   rotaDoAvisoDoOrcamento,
 } from '@/components/orcamento/avisos-do-orcamento'
+import {
+  ICONE_DOS_AVISOS_DO_CONVITE,
+  rotaDoAvisoDoConvite,
+} from '@/components/parceiro/avisos-do-convite'
 import { ICONE_DOS_AVISOS_DO_PLANO, rotaDoAvisoDoPlano } from '@/components/plano/avisos-do-plano'
 import {
   avisarConversaDoChamado,
@@ -99,9 +103,11 @@ function rotaDoAviso(aviso: Aviso): string | null {
    * O plano de acompanhamento (PJ-BHCK89): o passo vencido abre o plano.
    * O orçamento (PJ-6S5B1U): a resposta do responsável abre o orçamento.
    * O suporte (PJ-N6I3HU): a resposta e o "resolvido" abrem a conversa do chamado.
+   * O convite para a equipe (PJ-67NL9J): abre os convites desta conta, com aceitar e recusar.
    */
   const rota =
     rotaDoAvisoDoSuporte(aviso) ??
+    rotaDoAvisoDoConvite(aviso) ??
     rotaDoAvisoDaTriagem(aviso) ??
     rotaDoAvisoDoPlano(aviso) ??
     rotaDoAvisoDoOrcamento(aviso) ??
@@ -118,7 +124,6 @@ function rotaDoAviso(aviso: Aviso): string | null {
 const ICONE_DO_AVISO: Record<string, string> = {
   PARCEIRO_MODULO_VENCENDO: 'ph ph-hourglass-medium',
   PARCEIRO_MODULO_SUSPENSO: 'ph ph-pause-circle',
-  PARCEIRO_CONVITE_EQUIPE: 'ph ph-envelope-simple',
   VINCULO_RESPONDIDO: 'ph ph-device-mobile',
   VINCULO_ENCERRADO_PELO_RESPONSAVEL: 'ph ph-link-break',
   ADESAO_EM_QUEDA: 'ph ph-pill',
@@ -131,6 +136,7 @@ const ICONE_DO_AVISO: Record<string, string> = {
   ...ICONE_DOS_AVISOS_DO_PLANO,
   ...ICONE_DOS_AVISOS_DO_ORCAMENTO,
   ...ICONE_DOS_AVISOS_DO_SUPORTE,
+  ...ICONE_DOS_AVISOS_DO_CONVITE,
 }
 
 const { t, locale } = useI18n()
