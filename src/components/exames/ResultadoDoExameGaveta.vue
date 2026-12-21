@@ -317,6 +317,8 @@ function tirarLivre(chave: string) {
 
 function mudarTipo(linha: LinhaDoValor, tipo: LinhaDoValor['tipoValor']) {
   linha.tipoValor = tipo
+  /* A unidade é só do número, e o campo dela some fora dele: não pode seguir escondida no corpo. */
+  if (tipo !== 'NUMERICO') linha.unidade = ''
   linha.valorNumero = null
   linha.valorTexto = ''
   linha.faixaMin = null
@@ -801,7 +803,10 @@ const titulo = computed(() => props.exame?.nome ?? t('exames.resultado.titulo'))
               v-for="linha in linhas"
               :key="linha.chave"
               class="rg__linha"
-              :class="{ 'rg__linha--erro': erroNaLinha(linha) || problemaNaTela(linha) }"
+              :class="{
+                'rg__linha--erro': erroNaLinha(linha) || problemaNaTela(linha),
+                'rg__linha--livre': linha.livre,
+              }"
               role="row"
               :data-parametro="linha.codigo ?? linha.chave"
             >
@@ -810,40 +815,64 @@ const titulo = computed(() => props.exame?.nome ?? t('exames.resultado.titulo'))
                 <strong>{{ linha.nome }}</strong>
                 <small v-if="linha.unidade">{{ linha.unidade }}</small>
               </span>
+              <!--
+                O livre não tem o catálogo para dizer o que é cada caixa, e o cabeçalho da tabela já
+                rolou para fora quando se chega aqui: cada campo leva o próprio nome em cima.
+              -->
               <span v-else class="rg__livre" role="cell">
-                <InputText
-                  v-model="linha.nome"
-                  :maxlength="NOME_DO_PARAMETRO_MAX"
-                  :placeholder="t('exames.resultado.nomeDoParametro')"
-                  :aria-label="t('exames.resultado.nomeDoParametro')"
-                  :invalid="invalido(linha, 'nome')"
-                  :disabled="salvando"
-                />
-                <span class="rg__livre-linha">
-                  <Select
-                    :model-value="linha.tipoValor"
-                    :options="opcoesDeTipo"
-                    option-label="rotulo"
-                    option-value="valor"
-                    :aria-label="t('exames.resultado.tipoDoValor')"
-                    :disabled="salvando"
-                    @update:model-value="mudarTipo(linha, $event)"
-                  />
+                <span class="rg__campo">
+                  <label class="rg__campo-nome" :for="`rg-nome-${linha.chave}`">{{
+                    t('exames.resultado.nomeDoParametro')
+                  }}</label>
                   <InputText
-                    v-model="linha.unidade"
-                    :maxlength="UNIDADE_MAX"
-                    :placeholder="t('exames.resultado.unidade')"
-                    :aria-label="t('exames.resultado.unidade')"
-                    :disabled="salvando || linha.tipoValor !== 'NUMERICO'"
+                    :id="`rg-nome-${linha.chave}`"
+                    v-model="linha.nome"
+                    :maxlength="NOME_DO_PARAMETRO_MAX"
+                    :placeholder="t('exames.resultado.nomeExemplo')"
+                    :invalid="invalido(linha, 'nome')"
+                    :disabled="salvando"
                   />
+                </span>
+                <span class="rg__livre-linha">
+                  <span class="rg__campo">
+                    <label class="rg__campo-nome" :for="`rg-tipo-${linha.chave}`">{{
+                      t('exames.resultado.tipoDoValor')
+                    }}</label>
+                    <Select
+                      :model-value="linha.tipoValor"
+                      :input-id="`rg-tipo-${linha.chave}`"
+                      :options="opcoesDeTipo"
+                      option-label="rotulo"
+                      option-value="valor"
+                      :disabled="salvando"
+                      @update:model-value="mudarTipo(linha, $event)"
+                    />
+                  </span>
+                  <!-- A unidade só existe no número: fora dele o campo sai, em vez de ficar travado. -->
+                  <span v-if="linha.tipoValor === 'NUMERICO'" class="rg__campo">
+                    <label class="rg__campo-nome" :for="`rg-unidade-${linha.chave}`">{{
+                      t('exames.resultado.unidade')
+                    }}</label>
+                    <InputText
+                      :id="`rg-unidade-${linha.chave}`"
+                      v-model="linha.unidade"
+                      :maxlength="UNIDADE_MAX"
+                      :placeholder="t('exames.resultado.unidadeExemplo')"
+                      :disabled="salvando"
+                    />
+                  </span>
                 </span>
               </span>
 
               <!-- O valor, no tipo do parâmetro. -->
-              <span class="rg__valor" role="cell">
+              <span class="rg__valor" :class="{ rg__campo: linha.livre }" role="cell">
+                <label v-if="linha.livre" class="rg__campo-nome" :for="`rg-valor-${linha.chave}`">{{
+                  t('exames.resultado.valor')
+                }}</label>
                 <InputNumber
                   v-if="linha.tipoValor === 'NUMERICO'"
                   v-model="linha.valorNumero"
+                  :input-id="`rg-valor-${linha.chave}`"
                   :min-fraction-digits="0"
                   :max-fraction-digits="CASAS_MAX"
                   :locale="rotulos.intl()"
@@ -855,6 +884,7 @@ const titulo = computed(() => props.exame?.nome ?? t('exames.resultado.titulo'))
                 <Select
                   v-else-if="linha.tipoValor === 'ESCALA'"
                   v-model="linha.valorTexto"
+                  :input-id="`rg-valor-${linha.chave}`"
                   :options="opcoesDaEscala"
                   option-label="rotulo"
                   option-value="valor"
@@ -866,6 +896,7 @@ const titulo = computed(() => props.exame?.nome ?? t('exames.resultado.titulo'))
                 />
                 <InputText
                   v-else
+                  :id="`rg-valor-${linha.chave}`"
                   v-model="linha.valorTexto"
                   :maxlength="TEXTO_DO_VALOR_MAX"
                   :aria-label="t('exames.resultado.valorDe', { nome: linha.nome || '' })"
@@ -875,8 +906,11 @@ const titulo = computed(() => props.exame?.nome ?? t('exames.resultado.titulo'))
               </span>
 
               <!-- A faixa: a nossa (ou "sem referência") e, com a chave ligada, a do laboratório. -->
-              <span class="rg__faixa" role="cell">
+              <span class="rg__faixa" :class="{ 'rg__faixa--livre': linha.livre }" role="cell">
                 <template v-if="comFaixaDoLaboratorio && linha.tipoValor === 'NUMERICO'">
+                  <span v-if="linha.livre" class="rg__campo-nome">{{
+                    t('exames.resultado.faixaDoLaboratorio')
+                  }}</span>
                   <span class="rg__faixa-campos">
                     <InputNumber
                       v-model="linha.faixaMin"
@@ -1259,6 +1293,67 @@ const titulo = computed(() => props.exame?.nome ?? t('exames.resultado.titulo'))
 .rg__livre .p-select {
   width: 100%;
   min-width: 0;
+}
+
+/* Sem a unidade (escala e texto), o tipo ocupa a linha inteira. */
+.rg__livre-linha > .rg__campo:only-child {
+  grid-column: 1 / -1;
+}
+
+/*
+ * O livre: cada campo com o nome em cima, na letra do cabeçalho da tabela. A linha alinha pelo
+ * topo, e assim o nome do parâmetro e o valor ficam lado a lado, como nas linhas do catálogo.
+ */
+.rg__linha--livre {
+  align-items: start;
+}
+
+.rg__campo {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.rg__campo-nome {
+  color: var(--tinta-2);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+/*
+ * A faixa do livre guarda a linha do nome do campo mesmo vazia: a lixeira desce para a altura dos
+ * campos (42px, a do campo de texto) e fica ao lado da faixa do laboratório, não embaixo dela.
+ */
+.rg__faixa.rg__faixa--livre {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: 18px minmax(42px, auto);
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.rg__faixa--livre .rg__campo-nome {
+  grid-area: 1 / 1 / 2 / -1;
+}
+
+.rg__faixa--livre .rg__faixa-campos {
+  grid-area: 2 / 1;
+}
+
+.rg__faixa--livre .rg__tirar {
+  grid-area: 2 / 2;
+}
+
+/* No estreito o livre empilha: o nome, o tipo e a unidade em cima; o valor e a faixa embaixo. */
+@media (max-width: 640px) {
+  .rg__linha--livre {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .rg__linha--livre .rg__livre {
+    grid-column: 1 / -1;
+  }
 }
 
 .rg__valor :deep(.p-inputnumber),
