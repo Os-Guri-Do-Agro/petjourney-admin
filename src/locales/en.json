@@ -21836,7 +21836,13 @@
       "abrir": "Open the result",
       "truncado": "The chart shows the {n} most recent results; there were more.",
       "omitidos": "{n} more parameter was left out (the limit is 60). | {n} more parameters were left out (the limit is 60).",
-      "erro": "Could not load the test trend."
+      "erro": "Could not load the test trend.",
+      "legenda": "Reference range: {faixa}",
+      "semFaixa": "No reference range",
+      "noDia": "result {n} of {total} that day",
+      "variacao": "{valor} since the previous one",
+      "igual": "same as the previous one",
+      "teclas": "Use the arrow keys to move from one result to another."
     }
   },
   "cirurgia": {

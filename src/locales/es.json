@@ -21836,7 +21836,13 @@
       "abrir": "Abrir el resultado",
       "truncado": "El gráfico muestra los {n} resultados más recientes; había más.",
       "omitidos": "{n} parámetro más quedó fuera (el límite es 60). | {n} parámetros más quedaron fuera (el límite es 60).",
-      "erro": "No se pudo cargar la evolución de los exámenes."
+      "erro": "No se pudo cargar la evolución de los exámenes.",
+      "legenda": "Rango de referencia: {faixa}",
+      "semFaixa": "Sin rango de referencia",
+      "noDia": "resultado {n} de {total} del día",
+      "variacao": "{valor} desde el anterior",
+      "igual": "igual al anterior",
+      "teclas": "Use las flechas para pasar de un resultado a otro."
     }
   },
   "cirurgia": {

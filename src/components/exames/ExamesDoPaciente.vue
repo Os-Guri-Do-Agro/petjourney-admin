@@ -254,6 +254,11 @@ const criticoSemContato = (item: ItemDoHistorico) => item.temCritico && !item.co
 /* A evolução mora na mesma caixa, separada da lista por um fio. */
 .ep__evolucao {
   display: grid;
+  /*
+   * A coluna não cresce com o conteúdo: com quatro parâmetros escolhidos, os chips do MultiSelect
+   * (que não quebram linha) esticavam a coluna, e os gráficos passavam da caixa.
+   */
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   padding-top: 14px;
   border-top: 1px solid var(--linha-suave);

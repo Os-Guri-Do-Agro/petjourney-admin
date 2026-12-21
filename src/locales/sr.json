@@ -21836,7 +21836,13 @@
       "abrir": "Otvori rezultat",
       "truncado": "Grafikon prikazuje {n} najnovijih rezultata; bilo ih je više.",
       "omitidos": "Još {n} parametar je izostavljen (ograničenje je 60). | Još {n} parametra su izostavljena (ograničenje je 60). | Još {n} parametara je izostavljeno (ograničenje je 60).",
-      "erro": "Kretanje analiza nije moguće učitati."
+      "erro": "Kretanje analiza nije moguće učitati.",
+      "legenda": "Referentni opseg: {faixa}",
+      "semFaixa": "Bez referentnog opsega",
+      "noDia": "rezultat {n} od {total} tog dana",
+      "variacao": "{valor} od prethodnog",
+      "igual": "isto kao prethodni",
+      "teclas": "Koristite strelice da pređete s jednog rezultata na drugi."
     }
   },
   "cirurgia": {
