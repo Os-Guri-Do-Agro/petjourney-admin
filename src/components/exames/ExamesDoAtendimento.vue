@@ -342,6 +342,7 @@ function acaoDoExame(alvo: PedidoDeExame, exame: ExameDoPedido) {
               class="ui-linha ea__exame"
               :class="{ 'ea__exame--cancelado': item.status === 'CANCELADO' }"
             >
+              <i class="ph ph-test-tube ea__icone" aria-hidden="true" />
               <span class="ui-linha__texto">
                 <strong class="ui-linha__titulo">{{ exame.nome }}</strong>
                 <span class="ui-linha__meta">{{ naTela.metaDoExame(exame) }}</span>
@@ -508,6 +509,16 @@ function acaoDoExame(alvo: PedidoDeExame, exame: ExameDoPedido) {
   color: var(--risco-tinta);
 }
 
+/*
+ * O ritmo da caixa (20/12/2026, "o espaçamento está incorreto entre a barra e o botão e demais
+ * itens"): o que vem depois do fio do título fica a 14 px dele, como nas caixas da ficha; o primeiro
+ * pedido encostava no fio. O fio entre dois pedidos segue o mesmo passo, uns 16 px até o texto em
+ * cima e embaixo.
+ */
+.ea > header + * {
+  margin-top: 14px;
+}
+
 .ea__pedidos {
   display: grid;
   margin: 0;
@@ -518,7 +529,7 @@ function acaoDoExame(alvo: PedidoDeExame, exame: ExameDoPedido) {
 .ea__pedido {
   display: grid;
   gap: 4px;
-  padding: 14px 0;
+  padding-block: 14px 6px;
 }
 
 .ea__pedido:first-child {
@@ -530,15 +541,21 @@ function acaoDoExame(alvo: PedidoDeExame, exame: ExameDoPedido) {
 }
 
 .ea__pedido + .ea__pedido {
-  border-top: 1px solid var(--linha);
+  border-top: 1px solid var(--app-regua, var(--linha));
 }
 
+/*
+ * O cabeçalho do pedido no mesmo recuo das linhas dos exames (o da linha do app, 10 px), para o
+ * texto e os botões dos dois alinharem nas duas pontas; os botões no meio do bloco de texto.
+ */
 .ea__cabeca {
   display: flex;
+  min-height: 40px;
   flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 8px 16px;
+  padding-inline: 10px;
 }
 
 .ea__titulos {
@@ -572,12 +589,39 @@ function acaoDoExame(alvo: PedidoDeExame, exame: ExameDoPedido) {
 .ea__acoes {
   display: inline-flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
 }
 
-.ea__exames .ui-linha {
-  min-height: 56px;
-  padding-inline: 0;
+/*
+ * Os exames são filhos do pedido: o ícone fica na coluna do título do pedido e o nome do exame
+ * começa depois dele, um recuo que vem do desenho e não de uma margem solta. O fio entre dois exames
+ * começa no texto, e o fio inteiro fica para separar um pedido do outro.
+ */
+.ea .ea__exames > li + li {
+  position: relative;
+  border-top: 0;
+}
+
+.ea .ea__exames > li + li::before {
+  position: absolute;
+  top: 0;
+  border-top: 1px solid var(--app-regua, var(--linha-suave));
+  content: '';
+  inset-inline: 42px 0;
+}
+
+.ea .ea__exame.ui-linha {
+  min-height: 52px;
+  gap: 12px;
+  padding: 10px;
+}
+
+.ea__icone {
+  flex: none;
+  width: 20px;
+  color: var(--tinta-2);
+  font-size: 20px;
 }
 
 .ea__fim {
