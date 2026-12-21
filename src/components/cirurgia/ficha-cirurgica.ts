@@ -114,26 +114,249 @@ export const momentoAberto = (f: Pick<Cirurgia, 'fase'>, momento: Momento) =>
 
 export const ehJejum = (item: ItemDoChecklist) => ITENS_DE_JEJUM.includes(item)
 
+/** O termo de consentimento como a API o vê (`sistema.termo.situacao`). */
+export type SituacaoDoTermo = Cirurgia['sistema']['termo']['situacao']
+
 /**
  * As situações que a tela oferece para um item, para quem pode o quê (guia "O checklist"):
  * - identificação, peso e alergias: só "conferido" (nunca se dispensam);
- * - o termo só se dispensa na emergência;
+ * - o termo vem do documento, nunca da palavra de quem marca (regra D7 da API): "conferido" só com
+ *   o termo aceito, "não se aplica" nunca, a dispensa só na emergência e, recusado, nada (a API
+ *   recusa qualquer marcação). Sem a situação do termo, a tela não esconde o "conferir";
  * - conferir e "não se aplica" pedem `cirurgia.monitorar` (a enfermagem marca sem CRMV);
  *   dispensar, e trocar um item já dispensado, pedem também `prontuario.escrever` (a enfermagem
  *   receberia 403: a ação nem aparece).
  */
 export function situacoesDoItem(
   marcacao: Pick<MarcacaoDoItem, 'item' | 'indispensavel' | 'situacao'>,
-  contexto: { emergencia: boolean; podeMonitorar: boolean; podeEscrever: boolean },
+  contexto: {
+    emergencia: boolean
+    podeMonitorar: boolean
+    podeEscrever: boolean
+    termo?: SituacaoDoTermo
+  },
 ): Situacao[] {
   if (!contexto.podeMonitorar) return []
   const podeDispensar = contexto.podeEscrever
   if (marcacao.situacao === 'DISPENSADO' && !podeDispensar) return []
   if (marcacao.indispensavel) return ['CONFERIDO']
+  if (marcacao.item === 'TERMO_ACEITO') {
+    if (contexto.termo === 'RECUSADO') return []
+    const situacoes: Situacao[] = []
+    if (!contexto.termo || contexto.termo === 'ACEITO') situacoes.push('CONFERIDO')
+    if (podeDispensar && contexto.emergencia) situacoes.push('DISPENSADO')
+    return situacoes
+  }
   const situacoes: Situacao[] = ['CONFERIDO', 'NAO_SE_APLICA']
-  const termoSemEmergencia = marcacao.item === 'TERMO_ACEITO' && !contexto.emergencia
-  if (podeDispensar && !termoSemEmergencia) situacoes.push('DISPENSADO')
+  if (podeDispensar) situacoes.push('DISPENSADO')
   return situacoes
+}
+
+/**
+ * O que a linha do termo oferece para chegar ao aceite, sem sair da ficha: sem termo, emitir um
+ * (a gaveta do documento já com o termo de consentimento); emitido e esperando, registrar o aceite
+ * no balcão. Aceito, nada (a linha volta a ter o "conferir"); recusado, também nada aqui: o caminho
+ * é anular o recusado nos documentos do atendimento e emitir outro.
+ */
+export function acaoDoTermo(termo: SituacaoDoTermo): 'EMITIR' | 'ACEITE' | null {
+  if (termo === 'AUSENTE') return 'EMITIR'
+  if (termo === 'PENDENTE') return 'ACEITE'
+  return null
+}
+
+/* ------------------------------------------------------------------- o que o iniciar confere */
+
+/** A API trata como divergente o peso a mais de 10% do conferido (`PESO_DIVERGENTE_FRACAO`). */
+export const PESO_DIVERGENTE_FRACAO = 0.1
+
+/** O peso que o checklist conferiu (o que o sistema viu na marcação), se o item foi conferido. */
+export function pesoConferidoNoChecklist(f: Pick<Cirurgia, 'checklist'>) {
+  const m = f.checklist.pre.find((x) => x.item === 'PESO_CONFERIDO')
+  if (m?.situacao !== 'CONFERIDO') return null
+  const kg = Number((m.vistoPeloSistema ?? {}).pesoKg)
+  return Number.isFinite(kg) && kg > 0 ? { kg, em: m.em } : null
+}
+
+/**
+ * O peso da ficha anestésica contra o conferido no checklist, na regra do iniciar da API
+ * (`pesoDaFichaConferido`): confere quando fica a até 10% do conferido ou quando a divergência foi
+ * confirmada depois da conferência. Sem ficha anestésica, o iniciar não olha o peso.
+ */
+export function pesoDaAnestesia(
+  f: Pick<Cirurgia, 'anestesia' | 'checklist'>,
+):
+  | { situacao: 'SEM_FICHA' }
+  | { situacao: 'SEM_CONFERENCIA'; fichaKg: number }
+  | { situacao: 'CONFERE' | 'CONFIRMADO' | 'DIVERGE'; fichaKg: number; conferidoKg: number } {
+  const a = f.anestesia
+  if (!a) return { situacao: 'SEM_FICHA' }
+  const conferido = pesoConferidoNoChecklist(f)
+  if (!conferido) return { situacao: 'SEM_CONFERENCIA', fichaKg: a.pesoKg }
+  const base = { fichaKg: a.pesoKg, conferidoKg: conferido.kg }
+  if (Math.abs(a.pesoKg - conferido.kg) / conferido.kg <= PESO_DIVERGENTE_FRACAO) {
+    return { situacao: 'CONFERE', ...base }
+  }
+  const confirmado = a.pesoDivergenteConfirmadoEm ? Date.parse(a.pesoDivergenteConfirmadoEm) : NaN
+  const conferidoEm = conferido.em ? Date.parse(conferido.em) : NaN
+  return { situacao: confirmado >= conferidoEm ? 'CONFIRMADO' : 'DIVERGE', ...base }
+}
+
+/**
+ * Uma coisa que impede (ou impediu) o iniciar, com o lugar que resolve:
+ * - `CHECKLIST`: itens de antes de começar sem marca (ou que mudaram desde a marcação);
+ * - `SEM_CIRURGIAO`, `SEM_ANESTESISTA` e `EQUIPE` (o CRMV, a ficha congelada): a equipe;
+ * - `PESO_DIVERGENTE`: a ficha anestésica;
+ * - `TERMO_AUSENTE` e `TERMO_RECUSADO`: o termo de consentimento;
+ * - `OUTRA`: o que a tela não sabe apontar; vale a frase da API.
+ */
+export type FaltaParaIniciar =
+  | { tipo: 'CHECKLIST'; itens: ItemDoChecklist[]; mudou: boolean }
+  | { tipo: 'SEM_CIRURGIAO' }
+  | { tipo: 'SEM_ANESTESISTA' }
+  | { tipo: 'EQUIPE'; mensagem: string }
+  | { tipo: 'PESO_DIVERGENTE'; fichaKg: number | null; conferidoKg: number | null }
+  | { tipo: 'TERMO_AUSENTE' }
+  | { tipo: 'TERMO_RECUSADO' }
+  | { tipo: 'OUTRA'; mensagem: string }
+
+/** O que se sabe antes de clicar, com a ficha que a tela tem (a API confere tudo de novo). */
+export function faltasParaIniciar(
+  f: Pick<Cirurgia, 'checklist' | 'equipe' | 'anestesia' | 'sistema' | 'emergencia'>,
+): FaltaParaIniciar[] {
+  const faltas: FaltaParaIniciar[] = []
+  // Os da API (`faltamPre`) e os sem marca, na ordem do checklist.
+  const itens = f.checklist.pre
+    .filter((m) => !m.situacao || f.checklist.faltamPre.includes(m.item))
+    .map((m) => m.item)
+  if (itens.length) faltas.push({ tipo: 'CHECKLIST', itens, mudou: false })
+  if (!f.equipe.some((m) => m.papel === 'CIRURGIAO')) faltas.push({ tipo: 'SEM_CIRURGIAO' })
+  if (!f.equipe.some((m) => m.papel === 'ANESTESISTA')) faltas.push({ tipo: 'SEM_ANESTESISTA' })
+  const termo = f.checklist.pre.find((m) => m.item === 'TERMO_ACEITO')
+  if (f.sistema.termo.situacao === 'RECUSADO') faltas.push({ tipo: 'TERMO_RECUSADO' })
+  else if (termo?.situacao === 'CONFERIDO' && f.sistema.termo.situacao !== 'ACEITO') {
+    faltas.push({ tipo: 'TERMO_AUSENTE' })
+  }
+  const peso = pesoDaAnestesia(f)
+  if (peso.situacao === 'DIVERGE') {
+    faltas.push({ tipo: 'PESO_DIVERGENTE', fichaKg: peso.fichaKg, conferidoKg: peso.conferidoKg })
+  }
+  return faltas
+}
+
+/**
+ * As faltas que a tela tem certeza de que a API recusaria: o checklist (a lista é a da própria API,
+ * `faltamPre`) e a equipe sem cirurgião ou sem anestesista. Com elas, o "iniciar" mostra o que falta
+ * sem perguntar nem chamar a API; o resto (o peso, o termo) a API confere e diz.
+ */
+export const faltaQueImpede = (falta: FaltaParaIniciar) =>
+  falta.tipo === 'CHECKLIST' || falta.tipo === 'SEM_CIRURGIAO' || falta.tipo === 'SEM_ANESTESISTA'
+
+const numeroOuNulo = (valor: unknown) => {
+  const n = Number(valor)
+  return valor === null || valor === undefined || !Number.isFinite(n) ? null : n
+}
+
+/**
+ * A recusa do "iniciar" (o código e os detalhes do erro da API) no mesmo formato das faltas, para a
+ * tela dizer o que falta e levar à aba que resolve. `mensagem` é a frase da API, para o que a tela
+ * não sabe apontar.
+ */
+export function faltaDaRecusa(
+  codigo: string | undefined,
+  detalhes: Readonly<Record<string, unknown>>,
+  reason: string | undefined,
+  mensagem: string,
+): FaltaParaIniciar {
+  const motivo = typeof detalhes.reason === 'string' ? detalhes.reason : reason
+  switch (codigo) {
+    case 'CIRURGIA_CHECKLIST_INCOMPLETO':
+      return {
+        tipo: 'CHECKLIST',
+        itens: Array.isArray(detalhes.faltam) ? (detalhes.faltam as ItemDoChecklist[]) : [],
+        mudou: motivo === 'MUDOU_DESDE_A_MARCACAO',
+      }
+    case 'CIRURGIA_JEJUM_INSUFICIENTE':
+      return { tipo: 'CHECKLIST', itens: ['JEJUM_DE_ALIMENTO', 'JEJUM_DE_AGUA'], mudou: false }
+    case 'CIRURGIA_TERMO_AUSENTE':
+      return { tipo: 'TERMO_AUSENTE' }
+    case 'CIRURGIA_TERMO_RECUSADO':
+      return { tipo: 'TERMO_RECUSADO' }
+    case 'ANESTESIA_PESO_DIVERGENTE':
+      return {
+        tipo: 'PESO_DIVERGENTE',
+        fichaKg: numeroOuNulo(detalhes.pesoDaFichaKg),
+        conferidoKg: numeroOuNulo(detalhes.conferidoKg),
+      }
+    case 'CIRURGIA_EQUIPE_SEM_CRMV':
+      return motivo === 'SEM_ANESTESISTA'
+        ? { tipo: 'SEM_ANESTESISTA' }
+        : { tipo: 'EQUIPE', mensagem }
+    case 'CIRURGIA_EQUIPE_INVALIDA':
+      return motivo === 'SEM_CIRURGIAO' ? { tipo: 'SEM_CIRURGIAO' } : { tipo: 'EQUIPE', mensagem }
+    default:
+      return { tipo: 'OUTRA', mensagem }
+  }
+}
+
+/** A aba (ou a gaveta) que resolve cada falta. */
+export function ondeResolve(falta: FaltaParaIniciar): 'CHECKLIST' | 'EQUIPE' | 'ANESTESIA' | null {
+  switch (falta.tipo) {
+    case 'CHECKLIST':
+    case 'TERMO_AUSENTE':
+    case 'TERMO_RECUSADO':
+      return 'CHECKLIST'
+    case 'SEM_CIRURGIAO':
+    case 'SEM_ANESTESISTA':
+    case 'EQUIPE':
+      return 'EQUIPE'
+    case 'PESO_DIVERGENTE':
+      return 'ANESTESIA'
+    default:
+      return null
+  }
+}
+
+/* ----------------------------------------------------------------- a busca do medicamento */
+
+/** O texto sem acento, sem caixa e com um espaço só: "Dipirona Sódica" e "dipirona sodica" batem. */
+export const semAcento = (texto: string | null | undefined) =>
+  (texto ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim()
+
+type MedicamentoDaBusca = {
+  nome: string
+  principioAtivo?: string | null
+  sinonimosDoPrincipio?: readonly string[] | null
+}
+
+/**
+ * O filtro da gaveta do fármaco: qualquer parte do nome, do princípio ativo ou de um sinônimo
+ * acha, sem diferença de acento e de caixa; com mais de uma palavra, todas precisam estar lá. Vem
+ * primeiro o nome que começa com o termo, depois a palavra do nome que começa com ele, depois o
+ * nome que o contém e, por último, o que só o princípio ou um sinônimo tem. Sem termo, o catálogo
+ * inteiro em ordem de nome.
+ */
+export function filtrarMedicamentos<M extends MedicamentoDaBusca>(
+  lista: readonly M[],
+  termo: string,
+): M[] {
+  const busca = semAcento(termo)
+  const porNome = (a: M, b: M) => semAcento(a.nome).localeCompare(semAcento(b.nome))
+  if (!busca) return [...lista].sort(porNome)
+  const palavras = busca.split(' ')
+  const classe = (m: M) => {
+    const nome = semAcento(m.nome)
+    const resto = [m.principioAtivo, ...(m.sinonimosDoPrincipio ?? [])].map(semAcento).join(' | ')
+    if (!palavras.every((p) => nome.includes(p) || resto.includes(p))) return -1
+    if (nome.startsWith(busca)) return 0
+    if (nome.split(/[\s\-+/(),]+/).some((parte) => parte.startsWith(palavras[0]!))) return 1
+    if (nome.includes(palavras[0]!)) return 2
+    return 3
+  }
+  return lista
+    .map((m) => ({ m, c: classe(m) }))
+    .filter((x) => x.c >= 0)
+    .sort((a, b) => a.c - b.c || porNome(a.m, b.m))
+    .map((x) => x.m)
 }
 
 /** Conta só os caracteres que a pessoa vê (a API mede a justificativa depois de aparar). */
@@ -283,6 +506,30 @@ export function etapaLiberavel(
     return (f.fase === 'RECUPERACAO' || f.fase === 'ALTA') && !f.liberacao
   }
   return f.fase === 'ALTA' && f.liberacao?.etapa !== 'ALTA'
+}
+
+/**
+ * A linha de cada etapa na liberação ao responsável:
+ * - `LIBERADA`: o app já mostra a etapa (a hora e quem vêm da ficha);
+ * - `LIBERAVEL`: a etapa da vez, com o botão. Uma por vez: com a alta dada, liberar "em recuperação"
+ *   não diz mais nada ao responsável (a API aceitaria, mas o caminho é a alta);
+ * - `DISPENSAVEL`: "em recuperação" que não precisa mais (a alta já foi dada ou liberada);
+ * - `DEPOIS`: a fase ainda não chegou.
+ */
+export type EstadoDaEtapa = 'LIBERADA' | 'LIBERAVEL' | 'DISPENSAVEL' | 'DEPOIS'
+
+export function estadoDaEtapa(
+  f: { fase: Cirurgia['fase']; liberacao: { etapa: 'EM_RECUPERACAO' | 'ALTA' } | null },
+  etapa: 'EM_RECUPERACAO' | 'ALTA',
+): EstadoDaEtapa {
+  const liberada = f.liberacao?.etapa ?? null
+  if (etapa === 'ALTA') {
+    if (liberada === 'ALTA') return 'LIBERADA'
+    return f.fase === 'ALTA' ? 'LIBERAVEL' : 'DEPOIS'
+  }
+  if (liberada === 'EM_RECUPERACAO') return 'LIBERADA'
+  if (liberada === 'ALTA' || f.fase === 'ALTA') return 'DISPENSAVEL'
+  return f.fase === 'RECUPERACAO' ? 'LIBERAVEL' : 'DEPOIS'
 }
 
 /** Houve intercorrência grave: a liberação sai sem aviso no app (a notícia é pelo telefone). */

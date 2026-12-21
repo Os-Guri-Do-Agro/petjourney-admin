@@ -21906,8 +21906,6 @@
       "contatos": "{n} contacto con el responsable | {n} contactos con el responsable"
     },
     "recusa": {
-      "mudou": "Algo cambió después de la marcación. Revise de nuevo los ítems señalados.",
-      "pesoDivergente": "Peso de la ficha anestésica: {ficha}; verificado en el checklist: {conferido}.",
       "abrirAnestesia": "Abrir la ficha anestésica"
     },
     "fechado": {
@@ -22219,7 +22217,8 @@
         "quando": "Aplicado",
         "registrar": "Registrar",
         "erro": "No se pudo registrar el fármaco ahora.",
-        "erroDaConta": "No se pudo hacer el cálculo ahora."
+        "erroDaConta": "No se pudo hacer el cálculo ahora.",
+        "nenhum": "Ningún medicamento del catálogo con ese nombre."
       }
     },
     "monitoracao": {
@@ -22402,27 +22401,46 @@
     },
     "liberacao": {
       "titulo": "Lo que el responsable ve en la app",
-      "descricao": "Solo lo que liberas: \"en recuperación\" con la hora y, en el alta, las instrucciones y los cuidados. Nunca la ficha.",
-      "nada": "Nada liberado todavía.",
-      "liberada": "{etapa}, liberada a las {hora} por {nome}.",
+      "descricao": "El responsable ve solo lo que liberas, una etapa a la vez. Nunca la ficha.",
       "etapa": {
         "EM_RECUPERACAO": "En recuperación",
         "ALTA": "El alta"
       },
-      "liberar": {
-        "EM_RECUPERACAO": "Liberar \"en recuperación\"",
-        "ALTA": "Liberar el alta"
-      },
-      "avisado": "Liberado. El responsable recibió un aviso en la app.",
-      "semAviso": "Liberado, sin aviso en la app.",
-      "semAvisoGrave": "Liberado, sin aviso en la app: con complicación grave, la noticia es por teléfono.",
       "naoPublicado": {
         "SEM_VINCULO": "No hay a quién liberar: el paciente no está vinculado a una mascota en la app.",
         "OBITO": "No hay a quién liberar: el paciente tiene el fallecimiento registrado. Habla con el responsable."
       },
-      "quando": "Libera \"en recuperación\" desde la recuperación, y el alta después del alta.",
-      "tudoLiberado": "Todo liberado: el responsable ya ve el alta.",
-      "erro": "No se pudo liberar ahora."
+      "erro": "No se pudo liberar ahora.",
+      "cancelada": "Cirugía cancelada: no hay nada que liberar.",
+      "liberarEtapa": "Liberar",
+      "tentarDeNovo": "Intentar de nuevo",
+      "liberar": {},
+      "oQue": {
+        "EM_RECUPERACAO": "El responsable ve que la mascota está en recuperación, con la hora.",
+        "ALTA": "El responsable ve el alta, con las instrucciones y los cuidados."
+      },
+      "estado": {
+        "LIBERADA": "Liberada",
+        "LIBERAVEL": "Por liberar",
+        "DISPENSAVEL": "Ya no hace falta",
+        "DEPOIS": "Todavía no es su turno"
+      },
+      "linha": {
+        "liberada": "Liberada a las {hora} por {nome}",
+        "liberadaHora": "Liberada a las {hora}",
+        "naoLiberada": "Todavía no liberada",
+        "cobertaPelaAlta": "Ya no hace falta: el responsable ya ve el alta.",
+        "pulaParaAlta": "Ya no hace falta: libere directamente el alta.",
+        "depois": {
+          "EM_RECUPERACAO": "A partir de la recuperación",
+          "ALTA": "Después del alta"
+        }
+      },
+      "nota": {
+        "avisado": "El responsable recibió un aviso en la app.",
+        "semAviso": "Sin aviso en la app: el responsable lo ve al abrirla.",
+        "semAvisoGrave": "Sin aviso en la app: con complicación grave, la noticia es por teléfono."
+      }
     },
     "historico": {
       "titulo": "Cirugías",
@@ -22431,6 +22449,38 @@
       "anulado": "Atención anulada",
       "verMais": "Ver más",
       "erro": "No se pudieron cargar las cirugías. Inténtelo de nuevo."
+    },
+    "asHora": "a las {hora}",
+    "faseFeita": "Concluida",
+    "inicio": {
+      "naoDa": "Todavía no se puede iniciar",
+      "naoTerminou": "Todavía no se puede terminar",
+      "verNoChecklist": "Ver en el checklist",
+      "tambem": "Al iniciar, el sistema también verifica",
+      "equipeOk": "El equipo tiene cirujano y anestesista.",
+      "semFicha": "La ficha anestésica todavía no se abrió: no hay peso de ella para comparar.",
+      "pesoSemConferencia": "Peso de la ficha anestésica: {peso}. Verifique el peso en el checklist para que el sistema compare.",
+      "pesoOk": "El peso de la ficha anestésica ({peso}) coincide con el verificado en el checklist.",
+      "pesoConfirmado": "El peso de la ficha anestésica ({peso}) es distinto del verificado, con la diferencia confirmada.",
+      "falta": {
+        "checklist": "Falta marcar 1 ítem del checklist: {itens}. | Falta marcar {n} ítems del checklist: {itens}.",
+        "checklistMudou": "1 ítem cambió después de la marcación: {itens}. Verifíquelo de nuevo. | {n} ítems cambiaron después de la marcación: {itens}. Verifíquelos de nuevo.",
+        "checklistSemLista": "El checklist de antes de empezar no está completo.",
+        "peso": "El peso de la ficha anestésica ({ficha}) no coincide con el verificado en el checklist ({conferido}). Corrija la ficha o confirme la diferencia en ella.",
+        "pesoSemNumeros": "El peso de la ficha anestésica no coincide con el verificado en el checklist. Corrija la ficha o confirme la diferencia en ella.",
+        "semCirurgiao": "El equipo todavía no tiene cirujano.",
+        "semAnestesista": "El equipo todavía no tiene anestesista.",
+        "termoAusente": "No hay consentimiento aceptado. Emita el consentimiento y registre la aceptación en el checklist.",
+        "termoRecusado": "El responsable rechazó el consentimiento: la cirugía no puede empezar."
+      }
+    },
+    "termo": {
+      "emitir": "Emitir el consentimiento",
+      "registrarAceite": "Registrar la aceptación",
+      "verDeNovo": "Actualizar",
+      "objeto": "Cirugía: {procedimento}.",
+      "rascunho": "Borrador del consentimiento guardado.",
+      "emitido": "Consentimiento emitido. Ahora falta la aceptación del responsable."
     }
   },
   "planoCronico": {

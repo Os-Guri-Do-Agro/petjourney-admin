@@ -11,16 +11,32 @@
  *   confere e marca "não se aplica", sem a opção de dispensar.
  * - Depois do "iniciar" recusado, os itens que faltam (ou que mudaram desde a marcação) ficam
  *   apontados na linha.
+ *
+ * **Pendente, conferido, não se aplica e dispensado** se distinguem pelo ícone, pela cor e pela
+ * palavra (pedido de 20/12: os pendentes pareciam apagados). O pendente é o que tem o botão cheio;
+ * o marcado fica quieto, com quem marcou e quando. A contagem vem com a barra de progresso.
+ *
+ * **O termo** vem do documento, não da marca: sem termo, a linha oferece emitir (a gaveta do
+ * documento, já com o termo de consentimento) e, emitido, registrar o aceite no balcão, sem sair da
+ * ficha. Aceito, a ficha relida devolve o "conferir".
+ *
+ * **O pé de antes de começar** diz o que o "iniciar" também confere e que não é item do checklist:
+ * a equipe com cirurgião e anestesista e o peso da ficha anestésica contra o conferido.
  */
+import { PhCheckCircle, PhMinusCircle, PhProhibit } from '@phosphor-icons/vue'
 import Button from 'primevue/button'
 import InputNumber from 'primevue/inputnumber'
 import Menu from 'primevue/menu'
+import ProgressBar from 'primevue/progressbar'
 import Textarea from 'primevue/textarea'
+import { useToast } from 'primevue/usetoast'
 import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { lerErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
 import { useRotulosDoCadastro } from '@/components/cadastro/useRotulosDoCadastro'
+import AceiteGaveta from '@/components/documentos/AceiteGaveta.vue'
+import DocumentoGaveta from '@/components/documentos/DocumentoGaveta.vue'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import { ApiError } from '@/service/api'
 import type { Atendimento } from '@/service/parceiro/atendimentos-service'
@@ -35,35 +51,60 @@ import {
   type Momento,
   type Situacao,
 } from '@/service/parceiro/cirurgia-service'
+import type { Documento } from '@/service/parceiro/documentos-service'
 import { criarChaveadorDeIdempotencia } from '@/service/idempotencia'
 
-import { ehJejum, momentoAberto, situacoesDoItem, tamanho } from './ficha-cirurgica'
+import {
+  acaoDoTermo,
+  ehJejum,
+  momentoAberto,
+  pesoDaAnestesia,
+  situacoesDoItem,
+  tamanho,
+  type Secao,
+} from './ficha-cirurgica'
 
-const props = defineProps<{
-  atendimentoId: string
-  ficha: Cirurgia
-  momento: Momento
-  paciente: Atendimento['paciente']
-  podeMonitorar: boolean
-  podeEscrever: boolean
-  /** O atendimento fechado: só leitura. */
-  somenteLeitura: boolean
-  /** O que o "iniciar" (ou a alta) apontou: a linha ganha a marca. */
-  faltam: readonly ItemDoChecklist[]
-  /** Os apontados mudaram desde a marcação (o peso ou as alergias): pede marcar de novo. */
-  mudouDesdeAMarcacao: boolean
-  tratarAlterada: (err: unknown) => Promise<boolean>
+const props = withDefaults(
+  defineProps<{
+    atendimentoId: string
+    ficha: Cirurgia
+    momento: Momento
+    paciente: Atendimento['paciente']
+    podeMonitorar: boolean
+    podeEscrever: boolean
+    /** O atendimento fechado: só leitura. */
+    somenteLeitura: boolean
+    /** O que o "iniciar" (ou a alta) apontou: a linha ganha a marca. */
+    faltam: readonly ItemDoChecklist[]
+    /** Os apontados mudaram desde a marcação (o peso ou as alergias): pede marcar de novo. */
+    mudouDesdeAMarcacao: boolean
+    tratarAlterada: (err: unknown) => Promise<boolean>
+    /** A equipe se edita daqui (o pé de antes de começar oferece o botão). */
+    podeEditarEquipe?: boolean
+  }>(),
+  { podeEditarEquipe: false },
+)
+const emit = defineEmits<{
+  gravou: [ficha: Cirurgia]
+  /** O termo foi emitido ou aceito aqui: a ficha precisa ser relida. */
+  termo: []
+  editarEquipe: []
+  irPara: [secao: Secao]
 }>()
-const emit = defineEmits<{ gravou: [ficha: Cirurgia] }>()
 
 const { t } = useI18n()
+const toast = useToast()
 const rotulos = useRotulosDoCadastro()
-const { parceiroQuery } = useParceiroPortal()
+const { store, parceiroQuery } = useParceiroPortal()
 
 const itens = computed(() =>
   props.momento === 'PRE' ? props.ficha.checklist.pre : props.ficha.checklist.pos,
 )
 const marcados = computed(() => itens.value.filter((m) => m.situacao).length)
+const completo = computed(() => itens.value.length > 0 && marcados.value === itens.value.length)
+const progresso = computed(() =>
+  itens.value.length ? Math.round((marcados.value / itens.value.length) * 100) : 0,
+)
 const aberto = computed(() => !props.somenteLeitura && momentoAberto(props.ficha, props.momento))
 
 /* Fora da fase dele, o checklist vira um resumo (a contagem); os itens abrem por botão. */
@@ -204,8 +245,135 @@ function opcoes(m: MarcacaoDoItem) {
     emergencia: props.ficha.emergencia,
     podeMonitorar: props.podeMonitorar,
     podeEscrever: props.podeEscrever,
+    termo: props.ficha.sistema.termo.situacao,
   })
 }
+
+/* --------------------------------------------------------------------------- o termo */
+
+const termo = computed(() => props.ficha.sistema.termo)
+const documentoAberto = ref(false)
+const aceiteAberto = ref(false)
+/** O rascunho salvo aqui: o próximo "emitir" continua nele (não cria outro documento). */
+const rascunhoDoTermo = ref<Documento | null>(null)
+
+const podeEmitirDocumento = computed(
+  () =>
+    Boolean(store.modulo('CLINICA')?.podeEscrever) && store.temPermissao('prontuario.finalizar'),
+)
+
+/** O caminho até o aceite, na linha do termo: só no checklist aberto, para quem escreve. */
+function acaoDaLinhaDoTermo(m: MarcacaoDoItem) {
+  if (m.item !== 'TERMO_ACEITO' || !aberto.value || !props.podeEscrever) return null
+  if (m.situacao && !apontado(m)) return null
+  return acaoDoTermo(termo.value.situacao)
+}
+
+const conteudoDoTermo = computed(() => ({
+  objeto: t('cirurgia.termo.objeto', { procedimento: props.ficha.procedimento }),
+}))
+
+function termoGravado(documento: Documento) {
+  rascunhoDoTermo.value = documento
+  toast.add({ severity: 'success', summary: t('cirurgia.termo.rascunho'), life: 4000 })
+}
+
+function termoEmitido() {
+  rascunhoDoTermo.value = null
+  toast.add({ severity: 'success', summary: t('cirurgia.termo.emitido'), life: 4000 })
+  emit('termo')
+}
+
+function aceiteRegistrado() {
+  toast.add({ severity: 'success', summary: t('documentos.aceite.feito'), life: 3000 })
+  emit('termo')
+}
+
+/* ------------------------------------------------- o que o iniciar também confere (o pé) */
+
+type LinhaDoPe = {
+  id: string
+  tom: 'ok' | 'atencao' | 'info'
+  texto: string
+  acao?: { rotulo: string; icone: string; fazer: () => void }
+}
+
+const linhasDoPe = computed<LinhaDoPe[]>(() => {
+  if (props.momento !== 'PRE' || !aberto.value) return []
+  const f = props.ficha
+  const linhas: LinhaDoPe[] = []
+  const editar = props.podeEditarEquipe
+    ? {
+        rotulo: t('cirurgia.equipe.editarEquipe'),
+        icone: 'ph ph-users-three',
+        fazer: () => emit('editarEquipe'),
+      }
+    : undefined
+  const semCirurgiao = !f.equipe.some((m) => m.papel === 'CIRURGIAO')
+  const semAnestesista = !f.equipe.some((m) => m.papel === 'ANESTESISTA')
+  linhas.push(
+    semCirurgiao || semAnestesista
+      ? {
+          id: 'equipe',
+          tom: 'atencao',
+          texto: semCirurgiao
+            ? t('cirurgia.inicio.falta.semCirurgiao')
+            : t('cirurgia.inicio.falta.semAnestesista'),
+          acao: editar,
+        }
+      : { id: 'equipe', tom: 'ok', texto: t('cirurgia.inicio.equipeOk') },
+  )
+  const peso = pesoDaAnestesia(f)
+  const abrirAnestesia = {
+    rotulo: t('cirurgia.recusa.abrirAnestesia'),
+    icone: 'ph ph-syringe',
+    fazer: () => emit('irPara', 'ANESTESIA'),
+  }
+  switch (peso.situacao) {
+    case 'SEM_FICHA':
+      linhas.push({ id: 'peso', tom: 'info', texto: t('cirurgia.inicio.semFicha') })
+      break
+    case 'SEM_CONFERENCIA':
+      linhas.push({
+        id: 'peso',
+        tom: 'info',
+        texto: t('cirurgia.inicio.pesoSemConferencia', { peso: rotulos.peso(peso.fichaKg) }),
+      })
+      break
+    case 'CONFERE':
+      linhas.push({
+        id: 'peso',
+        tom: 'ok',
+        texto: t('cirurgia.inicio.pesoOk', { peso: rotulos.peso(peso.fichaKg) }),
+      })
+      break
+    case 'CONFIRMADO':
+      linhas.push({
+        id: 'peso',
+        tom: 'ok',
+        texto: t('cirurgia.inicio.pesoConfirmado', { peso: rotulos.peso(peso.fichaKg) }),
+      })
+      break
+    case 'DIVERGE':
+      linhas.push({
+        id: 'peso',
+        tom: 'atencao',
+        texto: t('cirurgia.inicio.falta.peso', {
+          ficha: rotulos.peso(peso.fichaKg),
+          conferido: rotulos.peso(peso.conferidoKg),
+        }),
+        acao: abrirAnestesia,
+      })
+      break
+  }
+  return linhas
+})
+
+const ICONE_DO_PE = {
+  ok: 'ph ph-check-circle',
+  atencao: 'ph ph-warning-circle',
+  info: 'ph ph-info',
+} as const
 
 const apontado = (m: MarcacaoDoItem) => props.faltam.includes(m.item)
 
@@ -306,15 +474,6 @@ function abrirMenu(evento: Event, m: MarcacaoDoItem) {
   }))
   menu.value?.toggle(evento)
 }
-
-function iconeDaSituacao(m: MarcacaoDoItem) {
-  if (!m.situacao) return 'ph ph-circle'
-  return {
-    CONFERIDO: 'ph ph-check-circle',
-    NAO_SE_APLICA: 'ph ph-minus-circle',
-    DISPENSADO: 'ph ph-prohibit',
-  }[m.situacao]
-}
 </script>
 
 <template>
@@ -335,11 +494,18 @@ function iconeDaSituacao(m: MarcacaoDoItem) {
           }}
         </p>
       </span>
-      <span
-        class="cc__contagem ui-num"
-        :aria-label="t('cirurgia.checklist.contagemRotulo', { n: marcados, total: itens.length })"
-      >
-        {{ t('cirurgia.checklist.contagem', { n: marcados, total: itens.length }) }}
+      <!-- O progresso: "3 de 6" e a barra; completo, o visto ao lado. -->
+      <span class="cc__progresso" :class="{ 'cc__progresso--completo': completo }">
+        <span class="cc__contagem ui-num">
+          <PhCheckCircle v-if="completo" weight="fill" class="cc__completo" aria-hidden="true" />
+          {{ t('cirurgia.checklist.contagem', { n: marcados, total: itens.length }) }}
+        </span>
+        <ProgressBar
+          :value="progresso"
+          :show-value="false"
+          class="cc__barra"
+          :aria-label="t('cirurgia.checklist.contagemRotulo', { n: marcados, total: itens.length })"
+        />
       </span>
       <span v-if="recolhivel" class="ui-cartao__acoes">
         <Button
@@ -362,28 +528,37 @@ function iconeDaSituacao(m: MarcacaoDoItem) {
       <li v-for="m in itens" :key="m.item">
         <div
           class="cc__linha"
-          :class="{
-            'cc__linha--feito': m.situacao === 'CONFERIDO' && !apontado(m),
-            'cc__linha--apontado': apontado(m),
-          }"
+          :class="[
+            `cc__linha--${(m.situacao ?? 'pendente').toLowerCase()}`,
+            { 'cc__linha--apontado': apontado(m) },
+          ]"
           :data-item="m.item"
         >
-          <i
-            :class="[
-              iconeDaSituacao(m),
-              `cc__estado cc__estado--${(m.situacao ?? 'vazio').toLowerCase()}`,
-            ]"
+          <!-- O estado no ícone (e no nome, para o leitor de tela). -->
+          <span
+            class="cc__estado"
+            role="img"
             :aria-label="
               m.situacao
                 ? t(`cirurgia.checklist.situacao.${m.situacao}`)
                 : t('cirurgia.checklist.naoMarcado')
             "
-            role="img"
-          />
+          >
+            <PhCheckCircle v-if="m.situacao === 'CONFERIDO'" weight="fill" />
+            <PhMinusCircle v-else-if="m.situacao === 'NAO_SE_APLICA'" weight="fill" />
+            <PhProhibit v-else-if="m.situacao === 'DISPENSADO'" weight="bold" />
+            <span v-else class="cc__pendente" />
+          </span>
           <span class="cc__texto">
             <span class="cc__nome">
               {{ t(`cirurgia.checklist.item.${m.item}`) }}
-              <span v-if="m.indispensavel" class="cc__trava">
+              <span v-if="m.situacao === 'NAO_SE_APLICA'" class="ui-selo">
+                {{ t('cirurgia.checklist.situacao.NAO_SE_APLICA') }}
+              </span>
+              <span v-else-if="m.situacao === 'DISPENSADO'" class="ui-selo ui-selo--atencao">
+                {{ t('cirurgia.checklist.situacao.DISPENSADO') }}
+              </span>
+              <span v-if="m.indispensavel && !m.situacao" class="cc__trava">
                 <i class="ph ph-lock-simple" aria-hidden="true" />
                 {{ t('cirurgia.checklist.naoSeDispensa') }}
               </span>
@@ -409,7 +584,36 @@ function iconeDaSituacao(m: MarcacaoDoItem) {
             </span>
           </span>
 
-          <span v-if="opcoes(m).length" class="cc__acoes">
+          <span v-if="opcoes(m).length || acaoDaLinhaDoTermo(m)" class="cc__acoes">
+            <!-- O termo: emitir (sem termo) ou registrar o aceite (emitido, esperando). -->
+            <template v-if="acaoDaLinhaDoTermo(m) === 'EMITIR'">
+              <Button
+                type="button"
+                size="small"
+                icon="ph ph-file-plus"
+                :label="t('cirurgia.termo.emitir')"
+                @click="documentoAberto = true"
+              />
+            </template>
+            <template v-else-if="acaoDaLinhaDoTermo(m) === 'ACEITE'">
+              <!-- O aceite pelo app chega sozinho: "atualizar" relê a ficha sem sair dela. -->
+              <Button
+                type="button"
+                size="small"
+                severity="secondary"
+                outlined
+                icon="ph ph-arrows-clockwise"
+                :label="t('cirurgia.termo.verDeNovo')"
+                @click="emit('termo')"
+              />
+              <Button
+                type="button"
+                size="small"
+                icon="ph ph-signature"
+                :label="t('cirurgia.termo.registrarAceite')"
+                @click="aceiteAberto = true"
+              />
+            </template>
             <InputNumber
               v-if="ehJejum(m.item) && mostraConferir(m)"
               v-model="linha(m).horas"
@@ -427,12 +631,13 @@ function iconeDaSituacao(m: MarcacaoDoItem) {
               "
               :disabled="linha(m).salvando"
             />
+            <!-- Pendente, o conferir é o botão cheio da linha; conferido, "de novo" fica contornado. -->
             <Button
               v-if="mostraConferir(m)"
               type="button"
               size="small"
-              severity="secondary"
-              outlined
+              :severity="m.situacao ? 'secondary' : undefined"
+              :outlined="Boolean(m.situacao)"
               icon="ph ph-check"
               :label="
                 m.situacao
@@ -456,6 +661,7 @@ function iconeDaSituacao(m: MarcacaoDoItem) {
               :disabled="linha(m).salvando"
               @click="abrirMenu($event, m)"
             />
+            <span v-else class="cc__menu-vago" aria-hidden="true" />
           </span>
         </div>
 
@@ -543,7 +749,54 @@ function iconeDaSituacao(m: MarcacaoDoItem) {
         </p>
       </li>
     </ul>
+
+    <!-- O que o "iniciar" confere além dos itens: antes do clique, não depois da recusa. -->
+    <footer v-if="mostraItens && linhasDoPe.length" class="ui-cartao__pe cc__inicio">
+      <h3 class="cc__inicio-titulo">{{ t('cirurgia.inicio.tambem') }}</h3>
+      <ul class="cc__inicio-lista">
+        <li
+          v-for="l in linhasDoPe"
+          :key="l.id"
+          class="cc__inicio-linha"
+          :class="`cc__inicio-linha--${l.tom}`"
+          :data-pe="l.id"
+        >
+          <i :class="ICONE_DO_PE[l.tom]" aria-hidden="true" />
+          <span class="cc__inicio-texto">{{ l.texto }}</span>
+          <Button
+            v-if="l.acao"
+            type="button"
+            size="small"
+            severity="secondary"
+            outlined
+            :icon="l.acao.icone"
+            :label="l.acao.rotulo"
+            @click="l.acao.fazer()"
+          />
+        </li>
+      </ul>
+    </footer>
+
     <Menu ref="menu" :model="itensDoMenu" popup />
+
+    <DocumentoGaveta
+      v-if="momento === 'PRE'"
+      v-model:visible="documentoAberto"
+      :paciente-id="paciente.id"
+      :atendimento-id="atendimentoId"
+      :documento="rascunhoDoTermo"
+      :pode-emitir="podeEmitirDocumento"
+      tipo-inicial="TERMO_CONSENTIMENTO"
+      :conteudo-inicial="conteudoDoTermo"
+      @gravado="termoGravado"
+      @emitido="termoEmitido"
+    />
+    <AceiteGaveta
+      v-if="momento === 'PRE'"
+      v-model:visible="aceiteAberto"
+      :documento="termo.termoId ? { id: termo.termoId } : null"
+      @registrado="aceiteRegistrado"
+    />
   </section>
 </template>
 
@@ -552,11 +805,38 @@ function iconeDaSituacao(m: MarcacaoDoItem) {
   container: checklist / inline-size;
 }
 
-.cc__contagem {
+/* O progresso no cabeçalho: a contagem legível e a barra curta embaixo dela. */
+.cc__progresso {
+  display: grid;
   flex: none;
-  color: var(--tinta-2);
-  font-size: 13px;
+  justify-items: end;
+  gap: 6px;
+  min-width: 8rem;
+}
+
+.cc__contagem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--tinta);
+  font-size: 14px;
   font-weight: 600;
+}
+
+.cc__completo {
+  color: var(--ok-tinta);
+  font-size: 18px;
+}
+
+.cc .cc__barra {
+  width: 8rem;
+  height: 6px;
+  /* O trilho à vista também com zero marcado (o do tema some no véu do cartão): o mesmo fio das fases a seguir. */
+  background: var(--linha-media);
+}
+
+.cc__progresso--completo .cc__barra :deep(.p-progressbar-value) {
+  background: var(--ok-tinta);
 }
 
 .cc__linha {
@@ -567,26 +847,40 @@ function iconeDaSituacao(m: MarcacaoDoItem) {
   padding: 12px 24px;
 }
 
+/* O estado no ícone: anel vazio (pendente), visto cheio, traço cheio e o proibido do dispensado. */
 .cc__estado {
+  display: inline-flex;
   flex: none;
-  margin-top: 1px;
-  font-size: 20px;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  /* Centrado com os botões da linha (34 px), não com o topo dela. */
+  margin-top: 6px;
+  font-size: 22px;
 }
 
-.cc__estado--vazio {
-  color: var(--tinta-3);
+.cc__pendente {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--tinta-2);
+  border-radius: 50%;
 }
 
-.cc__estado--conferido {
+.cc__linha--conferido .cc__estado {
   color: var(--ok-tinta);
 }
 
-.cc__estado--nao_se_aplica {
-  color: var(--tinta-2);
+.cc__linha--nao_se_aplica .cc__estado {
+  color: var(--tinta-3);
 }
 
-.cc__estado--dispensado {
+.cc__linha--dispensado .cc__estado {
   color: var(--atencao-tinta);
+}
+
+.cc__linha--apontado .cc__pendente {
+  border-color: var(--atencao-tinta);
 }
 
 /* O apontado pela API (falta ou mudou): o traço na borda, como a marca de gravidade da lista. */
@@ -601,11 +895,13 @@ function iconeDaSituacao(m: MarcacaoDoItem) {
   content: '';
 }
 
+/* A primeira linha do texto fica na altura do meio dos botões; o resto desce embaixo dela. */
 .cc__texto {
   display: grid;
   flex: 1;
   min-width: 0;
   gap: 3px;
+  padding-top: 7px;
 }
 
 .cc__nome {
@@ -619,7 +915,11 @@ function iconeDaSituacao(m: MarcacaoDoItem) {
   line-height: 1.35;
 }
 
-.cc__linha--feito .cc__nome {
+/* O marcado fica quieto (o pendente é que pede o olho): o nome sem o peso. */
+.cc__linha--conferido .cc__nome,
+.cc__linha--nao_se_aplica .cc__nome,
+.cc__linha--dispensado .cc__nome {
+  color: var(--tinta-2);
   font-weight: 500;
 }
 
@@ -675,6 +975,12 @@ function iconeDaSituacao(m: MarcacaoDoItem) {
   flex: none;
   align-items: center;
   gap: 8px;
+}
+
+/* O lugar do menu, vago: o "conferir" de todas as linhas fica na mesma coluna. */
+.cc__menu-vago {
+  flex: none;
+  width: 34px;
 }
 
 .cc__horas {
@@ -743,6 +1049,58 @@ function iconeDaSituacao(m: MarcacaoDoItem) {
 
 .cc__erro > span {
   flex: 1 1 16rem;
+}
+
+/* O pé: o que o "iniciar" também confere, fora dos itens. */
+.cc .cc__inicio {
+  display: grid;
+  gap: 8px;
+}
+
+.cc__inicio-titulo {
+  margin: 0;
+  color: var(--tinta-2);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.cc__inicio-lista {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cc__inicio-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  color: var(--tinta);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.cc__inicio-linha > i {
+  flex: none;
+  font-size: 16px;
+}
+
+.cc__inicio-linha--ok > i {
+  color: var(--ok-tinta);
+}
+
+.cc__inicio-linha--atencao > i {
+  color: var(--atencao-tinta);
+}
+
+.cc__inicio-linha--info > i {
+  color: var(--tinta-2);
+}
+
+.cc__inicio-texto {
+  flex: 1 1 14rem;
 }
 
 /* A caixa é que decide (no tablet ela ocupa a largura toda): só a estreita põe as ações embaixo. */

@@ -5,8 +5,12 @@
  * o procedimento, a sala, a equipe e a ASA, e as fases, que só andam para a frente (pré,
  * intraoperatório, recuperação e alta; cancelada só no pré).
  *
- * - **Antes de começar**, o checklist de 10 itens mostra o que o sistema já sabe; o "iniciar" confere
- *   tudo de novo e diz o que falta (ou o que mudou desde a marcação: o peso, as alergias).
+ * - **Antes de começar**, o checklist de 10 itens mostra o que o sistema já sabe, e o pé dele, o que
+ *   o "iniciar" também confere (a equipe, o peso da ficha anestésica). O "iniciar" nunca passa
+ *   calado: com falta que a tela já conhece (o checklist, a equipe), ele mostra o que falta sem
+ *   perguntar; a recusa da API vira a mesma faixa, com o que falta e o botão que leva aonde se
+ *   resolve. Cada tentativa redesenha a faixa e põe o foco nela (antes, a segunda recusa igual
+ *   não mudava nada na tela e parecia que o clique não tinha feito nada).
  * - **Toda escrita** leva a versão que a tela leu e o `Idempotency-Key`. A ficha mudada em outro
  *   aparelho volta relida, com o que mudou à vista, e a pessoa faz de novo.
  * - **Sem ficha** (404 `CIRURGIA_NAO_ABERTA`), a tela ensina e oferece abrir.
@@ -23,10 +27,11 @@
  * "Alta e liberação" mostra o que foi para o responsável e libera "em recuperação" e a alta
  * (`resumo.liberar`, também com o atendimento finalizado; nunca com o anulado).
  */
+import { PhCheck } from '@phosphor-icons/vue'
 import Button from 'primevue/button'
 import Menu from 'primevue/menu'
 import { useToast } from 'primevue/usetoast'
-import { computed, nextTick, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
@@ -45,7 +50,6 @@ import {
   TIPOS_COM_CIRURGIA,
   type Cirurgia,
   type ItemDoChecklist,
-  type Liberacao,
   type MotivoDoContato,
 } from '@/service/parceiro/cirurgia-service'
 import { criarChaveadorDeIdempotencia } from '@/service/idempotencia'
@@ -59,12 +63,17 @@ import CirurgiaGaveta from './CirurgiaGaveta.vue'
 import ContatoGaveta from './ContatoGaveta.vue'
 import {
   ehSecao,
+  faltaDaRecusa,
+  faltaQueImpede,
+  faltasParaIniciar,
   fichaEditavel,
   graveMaisRecente,
   horaDoIso,
   indiceDaFase,
+  ondeResolve,
   secaoPadrao,
   SECOES,
+  type FaltaParaIniciar,
   type Mudanca,
   type Secao,
 } from './ficha-cirurgica'
@@ -149,12 +158,19 @@ const fases = computed(() => {
     RECUPERACAO: f.terminadaEm,
     ALTA: f.altaEm,
   }
-  return FASES.map((fase, indice) => ({
-    fase,
-    feita: indice < atual,
-    agora: indice === atual,
-    hora: hora(quando[fase] ?? null),
-  }))
+  return FASES.map((fase, indice) => {
+    const h = hora(quando[fase] ?? null)
+    const agora = indice === atual
+    // A de agora diz "desde"; a alta, que é o fim, e as feitas dizem a hora em que começaram.
+    const quandoFoi = !h
+      ? agora
+        ? t('cirurgia.agora')
+        : ''
+      : agora && fase !== 'ALTA'
+        ? t('cirurgia.desde', { hora: h })
+        : t('cirurgia.asHora', { hora: h })
+    return { fase, numero: indice + 1, feita: indice < atual, agora, quandoFoi }
+  })
 })
 
 /* ------------------------------------------------------------------- o que a tela avisa */
@@ -187,15 +203,141 @@ const fraseDasMudancas = computed(() => {
 const chaveador = criarChaveadorDeIdempotencia()
 const passando = ref(false)
 const confirmando = ref<'iniciar' | 'terminar' | null>(null)
-/** O que o "iniciar" recusou: a frase da API e o que a tela aponta. */
-const recusa = ref<{
-  mensagem: string
+
+/**
+ * A faixa do que impediu o passo. `TELA`: o "iniciar" com falta que a tela já conhece (não pergunta
+ * nem chama a API), e as faltas acompanham a ficha: somem conforme se resolvem. `API`: a recusa,
+ * que fica até a próxima tentativa ou até a ficha mudar. `vez` redesenha a faixa a cada clique.
+ */
+const aviso = ref<{
+  passo: 'iniciar' | 'terminar'
+  origem: 'TELA' | 'API'
+  faltas: FaltaParaIniciar[]
   detalhe: string
-  equipe: boolean
-  anestesia: boolean
+  vez: number
 } | null>(null)
+let vezes = 0
+const faixaDoAviso = ref<HTMLElement | null>(null)
 const faltamPre = ref<ItemDoChecklist[]>([])
 const mudouDesdeAMarcacao = ref(false)
+
+/** O que a tela já sabe que falta para iniciar, com a ficha que tem (a API confere de novo). */
+const faltasConhecidas = computed(() => {
+  const f = ficha.value
+  return f && f.fase === 'PRE_OPERATORIO' ? faltasParaIniciar(f) : []
+})
+
+const faltasDoAviso = computed(() => {
+  const a = aviso.value
+  if (!a) return []
+  return a.origem === 'TELA' ? faltasConhecidas.value : a.faltas
+})
+
+/* A faixa da tela some quando não falta mais nada; a de qualquer origem, quando a fase muda. */
+watch(faltasDoAviso, (faltas) => {
+  if (aviso.value?.origem === 'TELA' && !faltas.length) limparAviso()
+})
+watch(
+  () => ficha.value?.fase,
+  () => limparAviso(),
+)
+
+function limparAviso() {
+  aviso.value = null
+  faltamPre.value = []
+  mudouDesdeAMarcacao.value = false
+}
+
+const reduzMovimento = () =>
+  typeof window !== 'undefined' &&
+  Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+
+/** Mostra a faixa (nova a cada vez), aponta os itens do checklist e leva o foco até ela. */
+async function mostrarAviso(
+  passo: 'iniciar' | 'terminar',
+  origem: 'TELA' | 'API',
+  faltas: FaltaParaIniciar[],
+  detalhe = '',
+) {
+  aviso.value = { passo, origem, faltas, detalhe, vez: ++vezes }
+  const doChecklist = faltas.find((f) => f.tipo === 'CHECKLIST')
+  const doTermo = faltas.some((f) => f.tipo === 'TERMO_AUSENTE' || f.tipo === 'TERMO_RECUSADO')
+  faltamPre.value =
+    doChecklist?.tipo === 'CHECKLIST' ? [...doChecklist.itens] : doTermo ? ['TERMO_ACEITO'] : []
+  mudouDesdeAMarcacao.value = doChecklist?.tipo === 'CHECKLIST' && doChecklist.mudou
+  await nextTick()
+  const faixa = faixaDoAviso.value
+  faixa?.scrollIntoView({ block: 'nearest', behavior: reduzMovimento() ? 'auto' : 'smooth' })
+  faixa?.focus({ preventScroll: true })
+}
+
+const tituloDoAviso = computed(() =>
+  aviso.value?.passo === 'terminar' ? t('cirurgia.inicio.naoTerminou') : t('cirurgia.inicio.naoDa'),
+)
+
+function kg(valor: number | null) {
+  return valor === null ? '-' : rotulos.peso(valor)
+}
+
+/** A frase de cada falta: o que falta, com o nome de cada item. */
+function textoDaFalta(falta: FaltaParaIniciar) {
+  switch (falta.tipo) {
+    case 'CHECKLIST': {
+      const itens = falta.itens.map((item) => t(`cirurgia.checklist.item.${item}`)).join(', ')
+      const n = falta.itens.length
+      if (!n) return t('cirurgia.inicio.falta.checklistSemLista')
+      return falta.mudou
+        ? t('cirurgia.inicio.falta.checklistMudou', { n, itens }, n)
+        : t('cirurgia.inicio.falta.checklist', { n, itens }, n)
+    }
+    case 'PESO_DIVERGENTE':
+      return falta.fichaKg !== null && falta.conferidoKg !== null
+        ? t('cirurgia.inicio.falta.peso', {
+            ficha: kg(falta.fichaKg),
+            conferido: kg(falta.conferidoKg),
+          })
+        : t('cirurgia.inicio.falta.pesoSemNumeros')
+    case 'SEM_CIRURGIAO':
+      return t('cirurgia.inicio.falta.semCirurgiao')
+    case 'SEM_ANESTESISTA':
+      return t('cirurgia.inicio.falta.semAnestesista')
+    case 'TERMO_AUSENTE':
+      return t('cirurgia.inicio.falta.termoAusente')
+    case 'TERMO_RECUSADO':
+      return t('cirurgia.inicio.falta.termoRecusado')
+    default:
+      return falta.mensagem
+  }
+}
+
+/** O botão de cada falta, que leva aonde ela se resolve (a equipe, só para quem a edita). */
+function acaoDaFalta(falta: FaltaParaIniciar) {
+  const onde = ondeResolve(falta)
+  if (onde === 'CHECKLIST') {
+    return { rotulo: t('cirurgia.inicio.verNoChecklist'), icone: 'ph ph-list-checks' }
+  }
+  if (onde === 'EQUIPE' && podeEditar.value) {
+    return { rotulo: t('cirurgia.equipe.editarEquipe'), icone: 'ph ph-users-three' }
+  }
+  if (onde === 'ANESTESIA') {
+    return { rotulo: t('cirurgia.recusa.abrirAnestesia'), icone: 'ph ph-syringe' }
+  }
+  return null
+}
+
+async function resolver(falta: FaltaParaIniciar) {
+  const onde = ondeResolve(falta)
+  if (onde === 'EQUIPE') {
+    gavetaAberta.value = true
+    return
+  }
+  if (onde === 'ANESTESIA') return irPara('ANESTESIA')
+  if (secao.value !== 'CHECKLIST') await router.push(destinoDaSecao('CHECKLIST'))
+  await nextTick()
+  const primeiro = faltamPre.value[0] ?? 'TERMO_ACEITO'
+  const linha = document.querySelector<HTMLElement>(`[data-item="${primeiro}"]`)
+  linha?.scrollIntoView({ block: 'center', behavior: reduzMovimento() ? 'auto' : 'smooth' })
+}
 
 const acaoDaFase = computed(() => {
   const f = ficha.value
@@ -222,24 +364,28 @@ function confirmarPasso() {
   if (acao && acao.passo !== 'alta') void passar(acao.passo)
 }
 
-/** A alta abre a gaveta dela; iniciar e terminar pedem a confirmação. */
+/**
+ * A alta abre a gaveta dela; iniciar e terminar pedem a confirmação. O iniciar com falta que a tela
+ * já conhece (o checklist, a equipe) não pergunta: mostra o que falta.
+ */
 function acionar() {
   const acao = acaoDaFase.value
   if (!acao) return
-  if (acao.passo === 'alta') altaAberta.value = true
-  else confirmando.value = acao.passo
-}
-
-function numero(valor: unknown) {
-  const n = Number(valor)
-  return Number.isFinite(n) ? rotulos.peso(n) : '-'
+  if (acao.passo === 'alta') {
+    altaAberta.value = true
+    return
+  }
+  if (acao.passo === 'iniciar' && faltasConhecidas.value.some(faltaQueImpede)) {
+    void mostrarAviso('iniciar', 'TELA', faltasConhecidas.value)
+    return
+  }
+  confirmando.value = acao.passo
 }
 
 async function passar(passo: 'iniciar' | 'terminar') {
   const f = ficha.value
   if (!f) return
   passando.value = true
-  recusa.value = null
   const corpo = { passo, versao: f.versao }
   try {
     const nova = await passarDeFase(
@@ -251,8 +397,7 @@ async function passar(passo: 'iniciar' | 'terminar') {
     )
     chaveador.concluir()
     fc.substituir(nova)
-    faltamPre.value = []
-    mudouDesdeAMarcacao.value = false
+    limparAviso()
     toast.add({
       severity: 'success',
       summary: t(`cirurgia.acao.${passo}Feito`, { fase: t(`cirurgia.fase.${nova.fase}`) }),
@@ -260,52 +405,20 @@ async function passar(passo: 'iniciar' | 'terminar') {
     })
   } catch (err) {
     if (await fc.tratarAlterada(err)) return
+    // Toda recusa vira a faixa, com o que falta e o caminho; o que a tela não sabe apontar leva a
+    // frase da API. Nunca calada.
     const lido = lerErroDoCadastro(err, t('cirurgia.erro.passar'))
     const detalhes = err instanceof ApiError ? err.detalhes : {}
     const reason = err instanceof ApiError ? err.reason : undefined
-    let detalhe = ''
-    let equipe = false
-    let anestesia = false
-    switch (lido.codigo) {
-      case 'CIRURGIA_CHECKLIST_INCOMPLETO':
-        faltamPre.value = Array.isArray(detalhes.faltam)
-          ? (detalhes.faltam as ItemDoChecklist[])
-          : []
-        mudouDesdeAMarcacao.value = reason === 'MUDOU_DESDE_A_MARCACAO'
-        if (mudouDesdeAMarcacao.value) detalhe = t('cirurgia.recusa.mudou')
-        break
-      case 'CIRURGIA_TERMO_RECUSADO':
-      case 'CIRURGIA_TERMO_AUSENTE':
-        faltamPre.value = ['TERMO_ACEITO']
-        break
-      case 'CIRURGIA_JEJUM_INSUFICIENTE':
-        faltamPre.value = ['JEJUM_DE_ALIMENTO', 'JEJUM_DE_AGUA']
-        if (detalhes.exigidoHoras != null) {
-          detalhe = t('cirurgia.checklist.jejumConta', {
+    const falta = faltaDaRecusa(lido.codigo, detalhes, reason, lido.mensagem)
+    const detalhe =
+      lido.codigo === 'CIRURGIA_JEJUM_INSUFICIENTE' && detalhes.exigidoHoras != null
+        ? t('cirurgia.checklist.jejumConta', {
             exigido: detalhes.exigidoHoras,
             relatado: detalhes.relatadoHoras ?? '-',
           })
-        }
-        break
-      case 'ANESTESIA_PESO_DIVERGENTE':
-        detalhe = t('cirurgia.recusa.pesoDivergente', {
-          ficha: numero(detalhes.pesoDaFichaKg),
-          conferido: numero(detalhes.conferidoKg),
-        })
-        anestesia = podeEscrever.value
-        break
-      case 'CIRURGIA_EQUIPE_SEM_CRMV':
-      case 'CIRURGIA_EQUIPE_INVALIDA':
-        equipe = podeEscrever.value && fichaEditavel(f)
-        break
-    }
-    recusa.value = { mensagem: lido.mensagem, detalhe, equipe, anestesia }
-    if (faltamPre.value.length) {
-      await nextTick()
-      document
-        .querySelector(`[data-item="${faltamPre.value[0]}"]`)
-        ?.scrollIntoView({ block: 'center', behavior: 'smooth' })
-    }
+        : ''
+    await mostrarAviso(passo, 'API', [falta], detalhe)
   } finally {
     passando.value = false
   }
@@ -332,9 +445,10 @@ const itensDoMenu = computed(() => {
   return itens
 })
 
+/** Gravou outra coisa (a equipe, a anestesia): a recusa da API já não vale; a da tela se refaz. */
 function gravou(nova: Cirurgia) {
   fc.substituir(nova)
-  recusa.value = null
+  if (aviso.value?.origem === 'API') limparAviso()
 }
 
 /** Marcar de novo tira a marca de "falta" do item; a recusa some quando nada mais falta. */
@@ -349,19 +463,20 @@ function marcou(nova: Cirurgia) {
   faltamPre.value = faltamPre.value.filter((item) => !remarcados.has(item))
   if (!faltamPre.value.length) {
     mudouDesdeAMarcacao.value = false
-    recusa.value = null
+    if (aviso.value?.origem === 'API') limparAviso()
   }
+}
+
+/** O termo emitido ou aceito na própria ficha: a ficha relida mostra a situação nova dele. */
+async function termoMudou() {
+  await fc.atualizar()
+  if (aviso.value?.origem === 'API') limparAviso()
 }
 
 function altaDada(nova: Cirurgia) {
   fc.substituir(nova)
   toast.add({ severity: 'success', summary: t('cirurgia.alta.feita'), life: 3000 })
   irPara('ALTA')
-}
-
-/** A liberação devolve só o que fez: a ficha é relida para mostrar quem liberou e quando. */
-function liberou(r: Liberacao) {
-  if (r.publicado) void fc.atualizar()
 }
 
 function cancelada(nova: Cirurgia) {
@@ -597,33 +712,33 @@ onMounted(() => {
             <span v-if="ficha.motivoDoCancelamento">{{ ficha.motivoDoCancelamento }}</span>
           </span>
         </section>
+        <!--
+          As fases, em quatro colunas iguais: o marco no centro de cada uma, o fio de centro a
+          centro (cheio até a fase de agora), o nome e a hora embaixo. Feita: marco cheio com o
+          visto; agora: o anel com o ponto; a seguir: o número, vazado.
+        -->
         <section v-else class="ui-folha fc__fases" :aria-label="t('cirurgia.fases')">
           <ol class="fc__fases-lista">
             <li
               v-for="item in fases"
               :key="item.fase"
               class="fc__fase"
-              :class="{ 'fc__fase--feita': item.feita, 'fc__fase--agora': item.agora }"
+              :class="{
+                'fc__fase--feita': item.feita,
+                'fc__fase--agora': item.agora,
+                'fc__fase--alcancada': item.feita || item.agora,
+              }"
               :aria-current="item.agora ? 'step' : undefined"
             >
               <span class="fc__fase-marco" aria-hidden="true">
-                <i
-                  :class="
-                    item.feita ? 'ph ph-check' : item.agora ? 'ph ph-circle-fill' : 'ph ph-circle'
-                  "
-                />
+                <PhCheck v-if="item.feita" weight="bold" />
+                <span v-else-if="item.agora" class="fc__fase-ponto" />
+                <span v-else class="ui-num">{{ item.numero }}</span>
               </span>
-              <span class="fc__fase-texto">
-                <strong>{{ t(`cirurgia.fase.${item.fase}`) }}</strong>
-                <small>
-                  {{
-                    item.agora && !item.hora
-                      ? t('cirurgia.agora')
-                      : item.hora
-                        ? t('cirurgia.desde', { hora: item.hora })
-                        : ' '
-                  }}
-                </small>
+              <strong class="fc__fase-nome">{{ t(`cirurgia.fase.${item.fase}`) }}</strong>
+              <span class="fc__fase-hora ui-num">
+                <span v-if="item.feita" class="sr-only">{{ t('cirurgia.faseFeita') }}</span>
+                {{ item.quandoFoi }}
               </span>
             </li>
           </ol>
@@ -647,32 +762,48 @@ onMounted(() => {
           />
         </section>
 
-        <!-- O que o "iniciar" recusou: a frase da API e o que fazer. -->
-        <section v-if="recusa" class="ui-folha fc__faixa fc__faixa--atencao" role="alert">
+        <!--
+          O que impediu o passo (o que a tela já sabia ou a recusa da API): uma linha por falta,
+          cada uma com o botão que leva aonde se resolve. Redesenhada a cada clique, com o foco.
+        -->
+        <section
+          v-if="aviso && faltasDoAviso.length"
+          :key="aviso.vez"
+          ref="faixaDoAviso"
+          class="ui-folha fc__faixa fc__faixa--atencao fc__aviso"
+          role="alert"
+          tabindex="-1"
+          data-aviso="passo"
+        >
           <i class="ph ph-warning-circle fc__faixa-icone" aria-hidden="true" />
-          <span class="fc__faixa-texto">
-            <strong>{{ recusa.mensagem }}</strong>
-            <span v-if="recusa.detalhe">{{ recusa.detalhe }}</span>
-          </span>
+          <div class="fc__faixa-texto">
+            <strong>{{ tituloDoAviso }}</strong>
+            <span v-if="aviso.detalhe">{{ aviso.detalhe }}</span>
+            <ul class="fc__faltas">
+              <li v-for="(falta, indice) in faltasDoAviso" :key="indice" class="fc__falta">
+                <span class="fc__falta-texto">{{ textoDaFalta(falta) }}</span>
+                <Button
+                  v-if="acaoDaFalta(falta)"
+                  type="button"
+                  size="small"
+                  severity="secondary"
+                  outlined
+                  :icon="acaoDaFalta(falta)!.icone"
+                  :label="acaoDaFalta(falta)!.rotulo"
+                  @click="resolver(falta)"
+                />
+              </li>
+            </ul>
+          </div>
           <Button
-            v-if="recusa.equipe"
             type="button"
             size="small"
             severity="secondary"
             outlined
-            icon="ph ph-users-three"
-            :label="t('cirurgia.equipe.editarEquipe')"
-            @click="gavetaAberta = true"
-          />
-          <Button
-            v-if="recusa.anestesia"
-            type="button"
-            size="small"
-            severity="secondary"
-            outlined
-            icon="ph ph-syringe"
-            :label="t('cirurgia.recusa.abrirAnestesia')"
-            @click="irPara('ANESTESIA')"
+            icon="ph ph-x"
+            :label="t('cirurgia.entendi')"
+            class="fc__aviso-fechar"
+            @click="limparAviso"
           />
         </section>
 
@@ -740,8 +871,8 @@ onMounted(() => {
           :ficha="ficha"
           :pode-dar-alta="acaoDaFase?.passo === 'alta'"
           :pode-liberar="podeLiberar"
+          :atualizar="fc.atualizar"
           @dar-alta="altaAberta = true"
-          @liberou="liberou"
         />
 
         <div v-else class="fc__colunas">
@@ -773,7 +904,11 @@ onMounted(() => {
               :faltam="faltamPre"
               :mudou-desde-a-marcacao="mudouDesdeAMarcacao"
               :tratar-alterada="fc.tratarAlterada"
+              :pode-editar-equipe="podeEditar"
               @gravou="marcou"
+              @termo="termoMudou"
+              @editar-equipe="gavetaAberta = true"
+              @ir-para="irPara"
             />
           </div>
 
@@ -882,9 +1017,11 @@ onMounted(() => {
 </template>
 
 <style scoped>
+/* A ficha mede a si mesma: com a gaveta aberta ela estreita sem a janela mudar. */
 .fc {
   display: grid;
   gap: 16px;
+  container: ficha / inline-size;
 }
 
 .fc__voltar {
@@ -902,108 +1039,128 @@ onMounted(() => {
 
 /* ------------------------------------------------------------------------- as fases */
 
+/*
+ * Quatro colunas iguais, o marco no centro de cada uma. O fio vai do centro da fase anterior ao
+ * centro desta (o `::before` de cada fase, menos a primeira), com um respiro de 6 px em volta dos
+ * marcos; cheio até a fase de agora. Propriedades lógicas: no árabe a linha corre da direita.
+ */
 .fc__fases {
-  container: fases / inline-size;
-  padding: 16px 24px;
+  --marco: 32px;
+
+  padding: 18px 16px 16px;
 }
 
 .fc__fases-lista {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .fc__fase {
-  display: flex;
-  flex: 1 1 auto;
-  align-items: center;
-  gap: 10px;
-  color: var(--tinta-3);
+  position: relative;
+  display: grid;
+  min-width: 0;
+  justify-items: center;
+  gap: 2px;
+  padding-inline: 6px;
+  text-align: center;
 }
 
-.fc__fase:last-child {
-  flex: none;
-}
-
-/* O fio até a fase seguinte, depois do nome. */
-.fc__fase:not(:last-child)::after {
-  flex: 1 0 12px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--linha);
+.fc__fase + .fc__fase::before {
+  position: absolute;
+  top: calc(var(--marco) / 2 - 1.5px);
+  inset-inline-start: calc(-50% + var(--marco) / 2 + 6px);
+  inset-inline-end: calc(50% + var(--marco) / 2 + 6px);
+  height: 3px;
+  border-radius: 3px;
+  background: var(--linha-media);
   content: '';
 }
 
-.fc__fase--feita:not(:last-child)::after {
-  background: color-mix(in oklab, var(--p-primary-color) 55%, var(--linha));
+.fc__fase--alcancada + .fc__fase--alcancada::before {
+  background: var(--p-primary-color);
 }
 
 .fc__fase-marco {
   display: grid;
-  flex: none;
-  width: 30px;
-  height: 30px;
+  width: var(--marco);
+  height: var(--marco);
+  box-sizing: border-box;
+  margin-bottom: 6px;
   place-items: center;
-  border: 1.5px solid var(--linha);
+  border: 2px solid var(--linha-forte, var(--linha-media));
   border-radius: 50%;
+  color: var(--tinta-2);
   font-size: 13px;
+  font-weight: 650;
 }
 
 .fc__fase--feita .fc__fase-marco {
-  border-color: color-mix(in oklab, var(--p-primary-color) 55%, var(--linha));
-  background: color-mix(in oklab, var(--p-primary-color) 18%, transparent);
-  color: var(--tinta);
-  font-size: 15px;
-}
-
-.fc__fase--agora .fc__fase-marco {
   border-color: var(--p-primary-color);
   background: var(--p-primary-color);
   color: var(--p-primary-contrast-color);
-  font-size: 10px;
+  font-size: 16px;
 }
 
-.fc__fase-texto {
-  display: grid;
-  min-width: 0;
-  gap: 1px;
+/* Agora: o anel na cor da ação, um halo leve em volta e o ponto no meio. */
+.fc__fase--agora .fc__fase-marco {
+  border-color: var(--p-primary-color);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--p-primary-color) 20%, transparent);
 }
 
-.fc__fase-texto strong {
+.fc__fase-ponto {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--p-primary-color);
+}
+
+.fc__fase-nome {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--tinta-2);
   font-size: 14px;
   font-weight: 600;
+  line-height: 1.3;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.fc__fase--feita .fc__fase-texto strong {
-  color: var(--tinta-2);
+.fc__fase--feita .fc__fase-nome {
+  color: var(--tinta);
 }
 
-.fc__fase--agora .fc__fase-texto strong {
+.fc__fase--agora .fc__fase-nome {
   color: var(--tinta);
   font-weight: 700;
 }
 
-.fc__fase-texto small {
+/* A hora: a linha existe sempre (a fase a seguir fica vazia), para os nomes ficarem alinhados. */
+.fc__fase-hora {
+  min-height: 1.45em;
   color: var(--tinta-2);
-  font-family: var(--font-dados);
   font-size: 12.5px;
-  font-variant-numeric: tabular-nums;
+  line-height: 1.45;
+  white-space: nowrap;
 }
 
-/* Na caixa estreita (tablet), só a fase de agora leva o nome; as outras ficam no marco. */
-@container fases (max-width: 44rem) {
-  .fc__fase:not(.fc__fase--agora) .fc__fase-texto {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
+.fc__fase--agora .fc__fase-hora {
+  padding: 0 8px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--p-primary-color) 14%, transparent);
+  color: var(--tinta);
+  font-weight: 600;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* ------------------------------------------------------------------------- as faixas */
@@ -1045,6 +1202,75 @@ onMounted(() => {
   font-size: 14px;
 }
 
+/*
+ * A faixa do passo recusado: o fundo no pastel da atenção (é estado, não enfeite) e as faltas, uma
+ * por linha, cada uma com o botão dela. Cada tentativa redesenha a faixa; o realce curto da chegada
+ * diz que a recusa é nova, mesmo quando o texto é o mesmo.
+ */
+.fc__aviso {
+  align-items: flex-start;
+  border-color: color-mix(in oklab, var(--atencao) 45%, var(--linha));
+  background: color-mix(in oklab, var(--atencao-fundo) 40%, var(--superficie));
+}
+
+.fc__aviso:focus {
+  outline: none;
+}
+
+.fc__aviso:focus-visible {
+  box-shadow: var(--anel-foco);
+}
+
+.fc__aviso .fc__faixa-icone {
+  margin-top: 1px;
+}
+
+.fc__faltas {
+  display: grid;
+  gap: 8px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fc__falta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding-top: 8px;
+  border-top: 1px solid color-mix(in oklab, var(--atencao) 30%, var(--linha-suave));
+  color: var(--tinta);
+}
+
+.fc__falta-texto {
+  min-width: 0;
+  flex: 1 1 18rem;
+}
+
+.fc__aviso-fechar {
+  flex: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fc__aviso {
+    animation: fc-aviso-chega 200ms ease-out;
+  }
+}
+
+@keyframes fc-aviso-chega {
+  from {
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--atencao) 50%, transparent);
+    transform: translateY(-3px);
+  }
+
+  to {
+    box-shadow: none;
+    transform: none;
+  }
+}
+
 /* ------------------------------------------------------------------- o corpo em colunas */
 
 .fc__colunas {
@@ -1080,7 +1306,9 @@ onMounted(() => {
   margin-top: 2px;
 }
 
-@media (max-width: 1180px) {
+/* Pela largura da ficha, não da janela: a gaveta lateral empurra o conteúdo e as duas colunas
+   ficavam uma por cima da outra. 52rem é a largura da ficha numa janela de 1180 px. */
+@container ficha (max-width: 52rem) {
   .fc__colunas {
     grid-template-columns: minmax(0, 1fr);
   }

@@ -42,6 +42,10 @@ const props = defineProps<{
   /** O rascunho a continuar; `null` começa um documento novo. */
   documento: Documento | null
   podeEmitir: boolean
+  /** O documento novo já com o tipo escolhido (a ficha cirúrgica abre direto no termo). */
+  tipoInicial?: TipoDeDocumento | null
+  /** E com o molde começado (o objeto do termo já com o procedimento). */
+  conteudoInicial?: Record<string, unknown> | null
 }>()
 const aberta = defineModel<boolean>('visible', { default: false })
 const emit = defineEmits<{ gravado: [documento: Documento]; emitido: [documento: Documento] }>()
@@ -141,8 +145,10 @@ watch([aberta, () => props.documento?.id] as const, ([agora]) => {
     return
   }
   atual.value = props.documento
-  tipo.value = props.documento?.tipo ?? null
-  const conteudo = (props.documento?.conteudo ?? {}) as Record<string, unknown>
+  tipo.value = props.documento?.tipo ?? props.tipoInicial ?? null
+  const conteudo = (
+    props.documento ? (props.documento.conteudo ?? {}) : (props.conteudoInicial ?? {})
+  ) as Record<string, unknown>
   valores.value = { ...conteudo }
   exames.value = Array.isArray(conteudo.exames)
     ? (conteudo.exames as { nome?: string }[]).map((item) => item.nome ?? '').filter(Boolean)

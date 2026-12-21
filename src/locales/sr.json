@@ -21906,8 +21906,6 @@
       "contatos": "{n} kontakt sa vlasnikom | {n} kontakta sa vlasnikom | {n} kontakata sa vlasnikom"
     },
     "recusa": {
-      "mudou": "Nešto se promenilo posle označavanja. Ponovo proverite označene stavke.",
-      "pesoDivergente": "Težina u anesteziološkom kartonu: {ficha}; provereno na kontrolnoj listi: {conferido}.",
       "abrirAnestesia": "Otvori anestezijski karton"
     },
     "fechado": {
@@ -22219,7 +22217,8 @@
         "quando": "Dato",
         "registrar": "Zabeleži",
         "erro": "Lek sada nije zabeležen.",
-        "erroDaConta": "Račun sada nije uspeo."
+        "erroDaConta": "Račun sada nije uspeo.",
+        "nenhum": "Nema leka iz kataloga sa tim nazivom."
       }
     },
     "monitoracao": {
@@ -22402,27 +22401,46 @@
     },
     "liberacao": {
       "titulo": "Šta vlasnik vidi u aplikaciji",
-      "descricao": "Samo ono što objavite: „u oporavku\" sa vremenom i, pri otpustu, uputstva i negu. Nikada karton.",
-      "nada": "Još ništa nije objavljeno.",
-      "liberada": "{etapa}, objavljeno u {hora}, {nome}.",
+      "descricao": "Vlasnik vidi samo ono što objavite, korak po korak. Nikada karton.",
       "etapa": {
         "EM_RECUPERACAO": "U oporavku",
         "ALTA": "Otpust"
       },
-      "liberar": {
-        "EM_RECUPERACAO": "Objavi „u oporavku\"",
-        "ALTA": "Objavi otpust"
-      },
-      "avisado": "Objavljeno. Vlasnik je dobio obaveštenje u aplikaciji.",
-      "semAviso": "Objavljeno, bez obaveštenja u aplikaciji.",
-      "semAvisoGrave": "Objavljeno, bez obaveštenja u aplikaciji: uz tešku komplikaciju vest ide telefonom.",
       "naoPublicado": {
         "SEM_VINCULO": "Nema kome da se objavi: pacijent nije povezan sa ljubimcem u aplikaciji.",
         "OBITO": "Nema kome da se objavi: smrt pacijenta je zabeležena. Razgovarajte sa vlasnikom."
       },
-      "quando": "Objavite „u oporavku\" od oporavka, a otpust posle otpusta.",
-      "tudoLiberado": "Sve je objavljeno: vlasnik već vidi otpust.",
-      "erro": "Trenutno nije moguće objaviti."
+      "erro": "Trenutno nije moguće objaviti.",
+      "cancelada": "Operacija je otkazana: nema šta da se objavi.",
+      "liberarEtapa": "Objavi",
+      "tentarDeNovo": "Pokušaj ponovo",
+      "liberar": {},
+      "oQue": {
+        "EM_RECUPERACAO": "Vlasnik vidi da je ljubimac u oporavku, sa vremenom.",
+        "ALTA": "Vlasnik vidi otpust, sa uputstvima i negom."
+      },
+      "estado": {
+        "LIBERADA": "Objavljeno",
+        "LIBERAVEL": "Za objavljivanje",
+        "DISPENSAVEL": "Više nije potrebno",
+        "DEPOIS": "Još nije na redu"
+      },
+      "linha": {
+        "liberada": "Objavljeno u {hora}, {nome}",
+        "liberadaHora": "Objavljeno u {hora}",
+        "naoLiberada": "Još nije objavljeno",
+        "cobertaPelaAlta": "Više nije potrebno: vlasnik već vidi otpust.",
+        "pulaParaAlta": "Više nije potrebno: objavite odmah otpust.",
+        "depois": {
+          "EM_RECUPERACAO": "Od oporavka nadalje",
+          "ALTA": "Posle otpusta"
+        }
+      },
+      "nota": {
+        "avisado": "Vlasnik je dobio obaveštenje u aplikaciji.",
+        "semAviso": "Bez obaveštenja u aplikaciji: vlasnik vidi kada je otvori.",
+        "semAvisoGrave": "Bez obaveštenja u aplikaciji: uz tešku komplikaciju vest ide telefonom."
+      }
     },
     "historico": {
       "titulo": "Operacije",
@@ -22431,6 +22449,38 @@
       "anulado": "Pregled poništen",
       "verMais": "Prikaži još",
       "erro": "Operacije nije moguće učitati. Pokušajte ponovo."
+    },
+    "asHora": "u {hora}",
+    "faseFeita": "Završeno",
+    "inicio": {
+      "naoDa": "Još nije moguće započeti",
+      "naoTerminou": "Još nije moguće završiti",
+      "verNoChecklist": "Pogledaj na kontrolnoj listi",
+      "tambem": "Pri započinjanju sistem proverava i",
+      "equipeOk": "Tim ima hirurga i anesteziologa.",
+      "semFicha": "Anestezijski karton još nije otvoren: nema težine iz njega za poređenje.",
+      "pesoSemConferencia": "Težina u anestezijskom kartonu: {peso}. Proverite težinu na kontrolnoj listi da bi sistem mogao da uporedi.",
+      "pesoOk": "Težina u anestezijskom kartonu ({peso}) odgovara proverenoj na kontrolnoj listi.",
+      "pesoConfirmado": "Težina u anestezijskom kartonu ({peso}) razlikuje se od proverene, a razlika je potvrđena.",
+      "falta": {
+        "checklist": "Treba označiti još {n} stavku kontrolne liste: {itens}. | Treba označiti još {n} stavke kontrolne liste: {itens}. | Treba označiti još {n} stavki kontrolne liste: {itens}.",
+        "checklistMudou": "{n} stavka se promenila posle označavanja: {itens}. Proverite ponovo. | {n} stavke su se promenile posle označavanja: {itens}. Proverite ponovo. | {n} stavki se promenilo posle označavanja: {itens}. Proverite ponovo.",
+        "checklistSemLista": "Kontrolna lista pre početka nije potpuna.",
+        "peso": "Težina u anestezijskom kartonu ({ficha}) ne odgovara proverenoj na kontrolnoj listi ({conferido}). Ispravite karton ili u njemu potvrdite razliku.",
+        "pesoSemNumeros": "Težina u anestezijskom kartonu ne odgovara proverenoj na kontrolnoj listi. Ispravite karton ili u njemu potvrdite razliku.",
+        "semCirurgiao": "Tim još nema hirurga.",
+        "semAnestesista": "Tim još nema anesteziologa.",
+        "termoAusente": "Nema prihvaćene saglasnosti. Izdajte saglasnost i evidentirajte prihvatanje na kontrolnoj listi.",
+        "termoRecusado": "Vlasnik je odbio saglasnost: operacija ne može da počne."
+      }
+    },
+    "termo": {
+      "emitir": "Izdaj saglasnost",
+      "registrarAceite": "Evidentiraj prihvatanje",
+      "verDeNovo": "Osveži",
+      "objeto": "Operacija: {procedimento}.",
+      "rascunho": "Nacrt saglasnosti je sačuvan.",
+      "emitido": "Saglasnost je izdata. Sada je potrebno prihvatanje vlasnika."
     }
   },
   "planoCronico": {

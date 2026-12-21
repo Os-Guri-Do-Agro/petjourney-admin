@@ -21906,8 +21906,6 @@
       "contatos": "{n} contact with the owner | {n} contacts with the owner"
     },
     "recusa": {
-      "mudou": "Something changed after the item was marked. Check the flagged items again.",
-      "pesoDivergente": "Weight in the anesthesia record: {ficha}; checked in the checklist: {conferido}.",
       "abrirAnestesia": "Open the anesthesia record"
     },
     "fechado": {
@@ -22219,7 +22217,8 @@
         "quando": "Given",
         "registrar": "Record",
         "erro": "Could not record the drug now.",
-        "erroDaConta": "Could not calculate now."
+        "erroDaConta": "Could not calculate now.",
+        "nenhum": "No drug in the catalog with that name."
       }
     },
     "monitoracao": {
@@ -22402,27 +22401,46 @@
     },
     "liberacao": {
       "titulo": "What the owner sees in the app",
-      "descricao": "Only what you release: \"in recovery\" with the time and, at discharge, the instructions and care. Never the record.",
-      "nada": "Nothing released yet.",
-      "liberada": "{etapa}, released at {hora} by {nome}.",
+      "descricao": "The owner sees only what you release, one step at a time. Never the record.",
       "etapa": {
         "EM_RECUPERACAO": "In recovery",
         "ALTA": "The discharge"
       },
-      "liberar": {
-        "EM_RECUPERACAO": "Release \"in recovery\"",
-        "ALTA": "Release the discharge"
-      },
-      "avisado": "Released. The owner got a notice in the app.",
-      "semAviso": "Released, with no notice in the app.",
-      "semAvisoGrave": "Released, with no notice in the app: with a severe complication, the news goes by phone.",
       "naoPublicado": {
         "SEM_VINCULO": "There is no one to release to: the patient is not linked to a pet in the app.",
         "OBITO": "There is no one to release to: the patient has a recorded death. Talk to the owner."
       },
-      "quando": "Release \"in recovery\" from recovery on, and the discharge after discharge.",
-      "tudoLiberado": "Everything released: the owner already sees the discharge.",
-      "erro": "Could not release right now."
+      "erro": "Could not release right now.",
+      "cancelada": "Surgery cancelled: there is nothing to release.",
+      "liberarEtapa": "Release",
+      "tentarDeNovo": "Try again",
+      "liberar": {},
+      "oQue": {
+        "EM_RECUPERACAO": "The owner sees that the pet is in recovery, with the time.",
+        "ALTA": "The owner sees the discharge, with the instructions and care."
+      },
+      "estado": {
+        "LIBERADA": "Released",
+        "LIBERAVEL": "To release",
+        "DISPENSAVEL": "No longer needed",
+        "DEPOIS": "Not its turn yet"
+      },
+      "linha": {
+        "liberada": "Released at {hora} by {nome}",
+        "liberadaHora": "Released at {hora}",
+        "naoLiberada": "Not released yet",
+        "cobertaPelaAlta": "No longer needed: the owner already sees the discharge.",
+        "pulaParaAlta": "No longer needed: release the discharge directly.",
+        "depois": {
+          "EM_RECUPERACAO": "From recovery on",
+          "ALTA": "After discharge"
+        }
+      },
+      "nota": {
+        "avisado": "The owner got a notice in the app.",
+        "semAviso": "No notice in the app: the owner sees it when opening it.",
+        "semAvisoGrave": "No notice in the app: with a severe complication, the news goes by phone."
+      }
     },
     "historico": {
       "titulo": "Surgeries",
@@ -22431,6 +22449,38 @@
       "anulado": "Visit voided",
       "verMais": "Show more",
       "erro": "Could not load the surgeries. Try again."
+    },
+    "asHora": "at {hora}",
+    "faseFeita": "Done",
+    "inicio": {
+      "naoDa": "It cannot start yet",
+      "naoTerminou": "It cannot finish yet",
+      "verNoChecklist": "See in the checklist",
+      "tambem": "On start, the system also checks",
+      "equipeOk": "The team has a surgeon and an anesthetist.",
+      "semFicha": "The anesthesia record has not been opened yet: there is no weight from it to compare.",
+      "pesoSemConferencia": "Weight in the anesthesia record: {peso}. Check the weight in the checklist so the system can compare.",
+      "pesoOk": "The weight in the anesthesia record ({peso}) matches the one checked in the checklist.",
+      "pesoConfirmado": "The weight in the anesthesia record ({peso}) differs from the checked one, with the difference confirmed.",
+      "falta": {
+        "checklist": "1 checklist item still to mark: {itens}. | {n} checklist items still to mark: {itens}.",
+        "checklistMudou": "1 item changed after it was marked: {itens}. Check it again. | {n} items changed after they were marked: {itens}. Check them again.",
+        "checklistSemLista": "The before-starting checklist is not complete.",
+        "peso": "The weight in the anesthesia record ({ficha}) does not match the one checked in the checklist ({conferido}). Fix the record or confirm the difference in it.",
+        "pesoSemNumeros": "The weight in the anesthesia record does not match the one checked in the checklist. Fix the record or confirm the difference in it.",
+        "semCirurgiao": "The team has no surgeon yet.",
+        "semAnestesista": "The team has no anesthetist yet.",
+        "termoAusente": "There is no accepted consent form. Issue the form and record the acceptance in the checklist.",
+        "termoRecusado": "The owner refused the consent form: the surgery cannot start."
+      }
+    },
+    "termo": {
+      "emitir": "Issue the form",
+      "registrarAceite": "Record the acceptance",
+      "verDeNovo": "Refresh",
+      "objeto": "Surgery: {procedimento}.",
+      "rascunho": "Consent form draft saved.",
+      "emitido": "Form issued. The owner's acceptance is still needed."
     }
   },
   "planoCronico": {
