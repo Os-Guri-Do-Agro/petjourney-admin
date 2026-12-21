@@ -69,7 +69,7 @@ type Opcao = { valor: string; rotulo: string; termos: string }
 type Grupo = { rotulo: string; itens: Opcao[] }
 
 function opcoesDoCatalogo(seletor: VueWrapper) {
-  const grupos = seletor.props('options') as Grupo[]
+  const grupos = (seletor.props() as unknown as { options: Grupo[] }).options
   return grupos.find((grupo) => grupo.rotulo === 'Catálogo')?.itens ?? []
 }
 

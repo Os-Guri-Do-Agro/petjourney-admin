@@ -79,7 +79,9 @@ export function segurarABuscaDoSelect() {
       return
     }
     ligarClique.call(this)
-    const doPrimeVue = this.outsideClickListener
+    /* Relido pelo tipo declarado: o `return` acima estreitaria o campo para `null`, mas a chamada do
+     * PrimeVue acabou de preenchê-lo. */
+    const doPrimeVue = (this as SelectInterno).outsideClickListener
     if (!doPrimeVue) return
 
     const dentro = (evento: Event) => {
