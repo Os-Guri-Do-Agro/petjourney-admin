@@ -18,6 +18,7 @@ import type {
   DestinoDoMenuDto,
   EspacoInicialDoMenu,
   MenuDoParceiroDto,
+  OnboardingNoEuDto,
   PendenciaDto,
 } from '@/service/contrato/openapi'
 
@@ -210,6 +211,97 @@ function foraDasEscolhidas(destino: DestinoDoMenuDto, escolhidas: ReadonlySet<Ar
     destino.areas.length > 0 &&
     !destino.areas.some((area) => escolhidas.has(area))
   )
+}
+
+/** As áreas que o dono escolheu, do `/eu`. Sem o onboarding lido (`indisponivel`), nenhuma. */
+export function areasEscolhidas(
+  onboarding: Pick<OnboardingNoEuDto, 'areas' | 'indisponivel'> | null | undefined,
+): AreaDoPortal[] {
+  return onboarding && !onboarding.indisponivel ? [...onboarding.areas] : []
+}
+
+/* ------------------------------------------------------- o recorte das áreas que não veio */
+
+/**
+ * A resposta veio sem o recorte das áreas (PJ-YI5IA3, 21/12/2026). A API lê "o que tem dado" junto
+ * com as pendências, num prazo de 600 ms; com o cache das pendências frio (o primeiro pedido depois
+ * do login), o prazo estoura e ela lista tudo, como se toda área tivesse dado: `foraDasAreas` vazio
+ * e Prontuários e Internação em "Mais áreas" numa conta sem atendimento nem internação. O mesmo GET,
+ * um segundo depois, vem recortado. A resposta não diz qual dos dois casos é (lacuna da API), e o
+ * sinal é este: há área escolhida, nada veio em `foraDasAreas` e a lista tem destino só de área de
+ * fora. Uma conta com dado em todas as áreas de fora dá o mesmo sinal; para ela, a releitura vem
+ * igual e vale.
+ */
+export function recorteDasAreasFaltou(
+  menu: Pick<MenuLido, 'espacos' | 'foraDasAreas'>,
+  escolhidas: readonly AreaDoPortal[],
+): boolean {
+  const naConta = new Set(escolhidas)
+
+  return (
+    naConta.size > 0 &&
+    menu.foraDasAreas.length === 0 &&
+    destinosEmOrdem(menu).some((destino) => foraDasEscolhidas(destino, naConta))
+  )
+}
+
+/** Os destinos de fora das áreas que o menu lista: a API só os lista porque têm dado. */
+export function chavesComDadoForaDasAreas(
+  menu: Pick<MenuLido, 'espacos'> | null,
+  escolhidas: readonly AreaDoPortal[],
+): Set<ChaveDoMenu> {
+  const naConta = new Set(escolhidas)
+
+  return new Set(
+    menu
+      ? destinosEmOrdem(menu)
+          .filter((destino) => foraDasEscolhidas(destino, naConta))
+          .map((destino) => destino.chave)
+      : [],
+  )
+}
+
+/**
+ * O recorte que a API não fez, feito aqui enquanto a releitura não volta: o destino de fora das
+ * áreas sai do menu (vai para `foraDasAreas`), menos os que o último menu recortado já mostrava em
+ * "Mais áreas" (`comDado`), que ficam onde estavam, sem piscar. Na dúvida o portal esconde: quem
+ * escolheu as áreas pediu um menu sem o resto, e o que tem dado volta com a releitura.
+ */
+export function recortarAsAreas<M extends MenuLido>(
+  menu: M,
+  escolhidas: readonly AreaDoPortal[],
+  comDado: ReadonlySet<ChaveDoMenu>,
+): M {
+  const naConta = new Set(escolhidas)
+  const saem = new Set(
+    destinosEmOrdem(menu)
+      .filter((destino) => foraDasEscolhidas(destino, naConta) && !comDado.has(destino.chave))
+      .map((destino) => destino.chave),
+  )
+
+  if (!saem.size) return menu
+
+  const espacos = menu.espacos
+    .map((espaco) => ({
+      ...espaco,
+      secoes: espaco.secoes
+        .map((secao) => ({
+          ...secao,
+          destinos: secao.destinos.filter((destino) => !saem.has(destino.chave)),
+        }))
+        .filter((secao) => secao.destinos.length > 0),
+    }))
+    .filter((espaco) => espaco.secoes.length > 0)
+  const ficam = (chave: ChaveDoMenu) => !saem.has(chave)
+
+  return {
+    ...menu,
+    espacos,
+    fixados: menu.fixados.filter(ficam),
+    ocultos: menu.ocultos.filter(ficam),
+    precisaDeAtencao: menu.precisaDeAtencao.filter(ficam),
+    foraDasAreas: [...menu.foraDasAreas, ...saem],
+  }
 }
 
 /**

@@ -6,7 +6,12 @@ import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick, ref } from 'vue'
 
-import type { MenuDoParceiroDto, PreferenciasDoMenuDto } from '@/service/contrato/openapi'
+import type {
+  AreaDoPortal,
+  ChaveDoMenu,
+  MenuDoParceiroDto,
+  PreferenciasDoMenuDto,
+} from '@/service/contrato/openapi'
 
 const servico = vi.hoisted(() => ({
   lerMenu: vi.fn<(params?: unknown) => Promise<MenuDoParceiroDto>>(),
@@ -89,8 +94,9 @@ describe('useMenuDoParceiro', () => {
     expect(servico.lerMenu).toHaveBeenCalledWith({ parceiroId })
     expect(menu.value?.ocultos).toEqual(['clinica.caixa'])
     expect(
-      JSON.parse(window.localStorage.getItem(`petjourney-menu:usuario-1:${parceiroId}`) ?? 'null')
-        ?.ocultos,
+      JSON.parse(
+        window.localStorage.getItem(`petjourney-menu-v2:usuario-1:${parceiroId}`) ?? 'null',
+      )?.ocultos,
     ).toEqual(['clinica.caixa'])
   })
 
@@ -235,5 +241,216 @@ describe('useMenuDoParceiro', () => {
     })
     expect(menu.value?.versao).toBe(7)
     expect(menu.value?.ocultos).toEqual(['clinica.agenda'])
+  })
+})
+
+/*
+ * PJ-YI5IA3 (21/12/2026): a conta escolheu Agenda e Financeiro. O primeiro GET depois do login veio
+ * sem o recorte das áreas (o prazo das pendências estourou na API); o mesmo GET, logo depois, veio
+ * recortado, com Vacinas em "Mais áreas" (o estoque tem dado).
+ */
+describe('useMenuDoParceiro com as áreas do dono', () => {
+  type Item = [ChaveDoMenu, AreaDoPortal[]]
+
+  function comDestinos(itens: Item[], extra: Partial<MenuDoParceiroDto> = {}) {
+    const destinos = itens.map(([chave, areas]) => ({
+      chave,
+      areas,
+      fixado: false,
+      oculto: false,
+      precisaDeAtencao: false,
+    }))
+
+    return menuDaApi({
+      espacos: [{ espaco: 'clinica', secoes: [{ secao: 'dia', destinos }] }],
+      ...extra,
+    })
+  }
+
+  const SEM_RECORTE: Item[] = [
+    ['clinica.agenda', ['AGENDA']],
+    ['clinica.prontuarios', ['PRONTUARIO']],
+    ['clinica.internacao', ['INTERNACAO']],
+    ['clinica.vacinas', ['VACINACAO', 'ESTOQUE']],
+    ['clinica.caixa', ['FINANCEIRO']],
+  ]
+  const semRecorte = () => comDestinos(SEM_RECORTE)
+  const recortado = () =>
+    comDestinos(
+      [
+        ['clinica.agenda', ['AGENDA']],
+        ['clinica.vacinas', ['VACINACAO', 'ESTOQUE']],
+        ['clinica.caixa', ['FINANCEIRO']],
+      ],
+      { foraDasAreas: ['clinica.prontuarios', 'clinica.internacao'] },
+    )
+  const chaves = (menu: MenuDoParceiroDto | null) =>
+    menu?.espacos.flatMap((e) => e.secoes.flatMap((s) => s.destinos.map((d) => d.chave))) ?? null
+  const guardado = (parceiroId: string | null) =>
+    JSON.parse(window.localStorage.getItem(`petjourney-menu-v2:usuario-1:${parceiroId}`) ?? 'null')
+
+  function comAreas(areas: string[]) {
+    useParceiroStore().eu = {
+      onboarding: {
+        estado: 'EM_ANDAMENTO',
+        concluido: false,
+        passoAtual: 'AREAS',
+        pendentes: [],
+        areas,
+        podeGerir: true,
+      },
+    } as unknown as ReturnType<typeof useParceiroStore>['eu']
+  }
+
+  /** Abre o parceiro sem correr os relógios: os testes andam o tempo à mão. */
+  async function abrirSemRelogio() {
+    const store = useParceiroStore()
+
+    parceiros += 1
+    store.parceiroId = `parceiro-${parceiros}`
+    store.loadState = 'ready'
+    await nextTick()
+    await vi.advanceTimersByTimeAsync(0)
+
+    return store.parceiroId
+  }
+
+  it('a resposta sem o recorte: o portal recorta, não guarda e relê', async () => {
+    comAreas(['AGENDA', 'FINANCEIRO'])
+    servico.lerMenu.mockResolvedValueOnce(semRecorte()).mockResolvedValueOnce(recortado())
+    const { menu } = useMenuDoParceiro()
+
+    const parceiroId = await abrirSemRelogio()
+
+    /* Nunca Prontuários nem Internação; Vacinas também espera a releitura (nada guardado). */
+    expect(chaves(menu.value)).toEqual(['clinica.agenda', 'clinica.caixa'])
+    expect(guardado(parceiroId)).toBeNull()
+
+    await vi.advanceTimersByTimeAsync(1500)
+
+    expect(servico.lerMenu).toHaveBeenCalledTimes(2)
+    expect(chaves(menu.value)).toEqual(['clinica.agenda', 'clinica.vacinas', 'clinica.caixa'])
+    expect(guardado(parceiroId)?.foraDasAreas).toEqual([
+      'clinica.prontuarios',
+      'clinica.internacao',
+    ])
+  })
+
+  it('com um menu recortado guardado, o que ele tinha em "Mais áreas" não pisca', async () => {
+    comAreas(['AGENDA', 'FINANCEIRO'])
+    const parceiroId = `parceiro-${parceiros + 1}`
+
+    window.localStorage.setItem(
+      `petjourney-menu-v2:usuario-1:${parceiroId}`,
+      JSON.stringify(recortado()),
+    )
+    servico.lerMenu.mockResolvedValueOnce(semRecorte()).mockResolvedValueOnce(recortado())
+    const { menu } = useMenuDoParceiro()
+
+    await abrirSemRelogio()
+
+    expect(chaves(menu.value)).toEqual(['clinica.agenda', 'clinica.vacinas', 'clinica.caixa'])
+  })
+
+  it('a conta com dado em tudo: depois das releituras, a resposta vale e fica guardada', async () => {
+    comAreas(['AGENDA', 'FINANCEIRO'])
+    servico.lerMenu.mockResolvedValue(semRecorte())
+    const { menu } = useMenuDoParceiro()
+
+    const parceiroId = await abrirSemRelogio()
+
+    await vi.advanceTimersByTimeAsync(1500)
+    await vi.advanceTimersByTimeAsync(1500)
+    await vi.advanceTimersByTimeAsync(1500)
+
+    expect(servico.lerMenu).toHaveBeenCalledTimes(3)
+    expect(chaves(menu.value)).toEqual(SEM_RECORTE.map(([chave]) => chave))
+    expect(guardado(parceiroId)).not.toBeNull()
+  })
+
+  it('com áreas e nada guardado, a barra espera a primeira resposta, até o teto', async () => {
+    comAreas(['AGENDA', 'FINANCEIRO'])
+    let responder: (menu: MenuDoParceiroDto) => void = () => {}
+
+    servico.lerMenu.mockReturnValueOnce(new Promise((resolver) => (responder = resolver)))
+    servico.lerMenu.mockReturnValueOnce(new Promise(() => {}))
+    const { esperandoORecorte } = useMenuDoParceiro()
+
+    await abrirSemRelogio()
+    expect(esperandoORecorte.value).toBe(true)
+
+    responder(recortado())
+    await vi.advanceTimersByTimeAsync(0)
+    expect(esperandoORecorte.value).toBe(false)
+
+    /* A API que não responde: passado o teto, o menu de sempre. */
+    limparMenuDoParceiro()
+    useMenuDoParceiro()
+    await abrirSemRelogio()
+    expect(esperandoORecorte.value).toBe(true)
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(esperandoORecorte.value).toBe(false)
+  })
+
+  it('sem área escolhida, a barra não espera', async () => {
+    comAreas([])
+    servico.lerMenu.mockReturnValue(new Promise(() => {}))
+    const { esperandoORecorte } = useMenuDoParceiro()
+
+    await abrirSemRelogio()
+
+    expect(esperandoORecorte.value).toBe(false)
+  })
+
+  it('o guardado de antes do recorte conferido é ignorado e apagado', async () => {
+    comAreas(['AGENDA', 'FINANCEIRO'])
+    const parceiroId = `parceiro-${parceiros + 1}`
+
+    window.localStorage.setItem(
+      `petjourney-menu:usuario-1:${parceiroId}`,
+      JSON.stringify(semRecorte()),
+    )
+    servico.lerMenu.mockReturnValue(new Promise(() => {}))
+    const { menu } = useMenuDoParceiro()
+
+    await abrirSemRelogio()
+
+    expect(menu.value).toBeNull()
+    expect(window.localStorage.getItem(`petjourney-menu:usuario-1:${parceiroId}`)).toBeNull()
+  })
+
+  it('sair não pede o menu sem parceiro (o /eu zerado chega antes da troca de dono)', async () => {
+    comAreas(['AGENDA', 'FINANCEIRO'])
+    servico.lerMenu.mockResolvedValue(recortado())
+    useMenuDoParceiro()
+
+    await abrirSemRelogio()
+    expect(servico.lerMenu).toHaveBeenCalledTimes(1)
+
+    /* A ordem do `reset()` do store: o /eu primeiro, o parceiro depois. */
+    const store = useParceiroStore()
+
+    store.eu = null
+    store.loadState = 'idle'
+    store.parceiroId = null
+    await nextTick()
+    await vi.advanceTimersByTimeAsync(0)
+
+    expect(servico.lerMenu).toHaveBeenCalledTimes(1)
+  })
+
+  it('trocar de estabelecimento no meio da leitura lê o menu do novo', async () => {
+    comAreas([])
+    servico.lerMenu
+      .mockReturnValueOnce(new Promise(() => {}))
+      .mockResolvedValueOnce(menuDaApi({ versao: 9 }))
+    const { menu } = useMenuDoParceiro()
+
+    await abrirSemRelogio()
+    const novo = await abrirSemRelogio()
+
+    expect(servico.lerMenu).toHaveBeenCalledTimes(2)
+    expect(servico.lerMenu).toHaveBeenLastCalledWith({ parceiroId: novo })
+    expect(menu.value?.versao).toBe(9)
   })
 })

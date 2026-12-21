@@ -30,13 +30,17 @@ import {
   aplicarRascunho,
   alternarFixado,
   alternarOculto,
+  areasEscolhidas,
   caminhoDeAbertura,
   chaveDoDestino,
   chavesAcesas,
+  chavesComDadoForaDasAreas,
   LUGAR_DA_CHAVE,
   MAXIMO_DE_FIXADOS,
   montarMenuNaTela,
   rascunhoDe,
+  recortarAsAreas,
+  recorteDasAreasFaltou,
   reordenarFixados,
   reordenarSecao,
   secoesParaPersonalizar,
@@ -463,6 +467,91 @@ describe('montarMenuNaTela', () => {
       expect(semAreas.espacos.flatMap((e) => e.secoes.map((s) => s.id))).not.toContain('maisAreas')
       expect(semApi.espacos).toEqual(mapa())
     })
+  })
+})
+
+/*
+ * O primeiro GET do menu depois do login (21/12/2026) veio sem o recorte das áreas: o prazo das
+ * pendências estourou na API e ela listou tudo, com `foraDasAreas` vazio. O mesmo GET, um segundo
+ * depois, veio recortado.
+ */
+describe('a resposta sem o recorte das áreas (PJ-YI5IA3)', () => {
+  const ESCOLHIDAS: AreaDoPortal[] = ['AGENDA', 'FINANCEIRO']
+
+  /* A resposta com o prazo estourado: tudo listado, nada em foraDasAreas. */
+  const semRecorte = () =>
+    menuDaApi([
+      ['clinica.agenda', { areas: ['AGENDA'] }],
+      'clinica.pacientes',
+      ['clinica.prontuarios', { areas: ['PRONTUARIO'], fixado: true }],
+      ['clinica.internacao', { areas: ['INTERNACAO'] }],
+      ['clinica.vacinas', { areas: ['VACINACAO', 'ESTOQUE'] }],
+      ['clinica.caixa', { areas: ['FINANCEIRO'] }],
+    ])
+
+  /* A mesma conta, recortada: só Vacinas tem dado (o estoque). */
+  const recortada = () =>
+    menuDaApi(
+      [
+        ['clinica.agenda', { areas: ['AGENDA'] }],
+        'clinica.pacientes',
+        ['clinica.vacinas', { areas: ['VACINACAO', 'ESTOQUE'] }],
+        ['clinica.caixa', { areas: ['FINANCEIRO'] }],
+      ],
+      { foraDasAreas: ['clinica.prontuarios', 'clinica.internacao'] },
+    )
+
+  const chaves = (menu: MenuDoParceiroDto) =>
+    menu.espacos.flatMap((e) => e.secoes.flatMap((s) => s.destinos.map((d) => d.chave)))
+
+  it('reconhece a resposta sem o recorte, e só ela', () => {
+    expect(recorteDasAreasFaltou(semRecorte(), ESCOLHIDAS)).toBe(true)
+    expect(recorteDasAreasFaltou(recortada(), ESCOLHIDAS)).toBe(false)
+    /* Sem área escolhida não há recorte a fazer. */
+    expect(recorteDasAreasFaltou(semRecorte(), [])).toBe(false)
+    /* Tudo listado dentro das áreas: nada a desconfiar. */
+    expect(
+      recorteDasAreasFaltou(menuDaApi([['clinica.agenda', { areas: ['AGENDA'] }]]), ESCOLHIDAS),
+    ).toBe(false)
+  })
+
+  it('o recorte do portal tira o que é só de fora das áreas, e o fixado dele', () => {
+    const feito = recortarAsAreas(semRecorte(), ESCOLHIDAS, new Set())
+
+    expect(chaves(feito)).toEqual(['clinica.agenda', 'clinica.pacientes', 'clinica.caixa'])
+    expect(feito.foraDasAreas).toEqual([
+      'clinica.prontuarios',
+      'clinica.internacao',
+      'clinica.vacinas',
+    ])
+    expect(feito.fixados).toEqual([])
+    expect(recorteDasAreasFaltou(feito, ESCOLHIDAS)).toBe(false)
+  })
+
+  it('o que o último menu recortado mostrava em "Mais áreas" fica, sem piscar', () => {
+    const comDado = chavesComDadoForaDasAreas(recortada(), ESCOLHIDAS)
+
+    expect([...comDado]).toEqual(['clinica.vacinas'])
+    expect(chaves(recortarAsAreas(semRecorte(), ESCOLHIDAS, comDado))).toEqual([
+      'clinica.agenda',
+      'clinica.pacientes',
+      'clinica.vacinas',
+      'clinica.caixa',
+    ])
+  })
+
+  it('sem nada a tirar, devolve o mesmo menu', () => {
+    const menu = recortada()
+
+    expect(recortarAsAreas(menu, ESCOLHIDAS, chavesComDadoForaDasAreas(menu, ESCOLHIDAS))).toBe(
+      menu,
+    )
+  })
+
+  it('as áreas do /eu: nenhuma sem o onboarding lido', () => {
+    expect(areasEscolhidas({ areas: ['AGENDA'] })).toEqual(['AGENDA'])
+    expect(areasEscolhidas({ areas: ['AGENDA'], indisponivel: true })).toEqual([])
+    expect(areasEscolhidas(null)).toEqual([])
   })
 })
 

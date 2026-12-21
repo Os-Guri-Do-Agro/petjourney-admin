@@ -14,6 +14,14 @@
  * até a API responder. Se a API falha (erro, rede), fica o guardado ou o de sempre, sem aviso: o
  * resto do portal segue.
  *
+ * ## As áreas do dono (PJ-YI5IA3, 21/12/2026)
+ *
+ * Com áreas escolhidas, o menu de sempre mostraria justamente o que o dono pediu para não ver. Sem
+ * nada guardado, a barra espera a primeira resposta (no máximo `ESPERA_MAXIMA_DO_RECORTE_MS`) em
+ * vez de mostrar tudo e depois recortar. E a primeira resposta depois do login pode vir sem o
+ * recorte das áreas (a API estoura o prazo das pendências e lista tudo; ver `recorteDasAreasFaltou`):
+ * aí o portal faz o recorte, não guarda essa resposta e relê logo depois, quando ela já vem certa.
+ *
  * ## O formato do menu
  *
  * Lateral ou no alto, densidade, largura, selos, estilo e espaços abertos (`useLayoutPreferences`)
@@ -41,7 +49,14 @@ import {
   LAYOUT_FORMATS,
 } from '@/composables/useLayoutPreferences'
 import { donoDaAbertura, gravarCaminhoDeAbertura } from '@/navegacao/abertura'
-import { aplicarRascunho, type Rascunho } from '@/navegacao/menu-da-api'
+import {
+  aplicarRascunho,
+  areasEscolhidas,
+  chavesComDadoForaDasAreas,
+  recortarAsAreas,
+  recorteDasAreasFaltou,
+  type Rascunho,
+} from '@/navegacao/menu-da-api'
 import { ApiError } from '@/service/api'
 import { authSessionVersion } from '@/service/auth/auth-session'
 import {
@@ -54,31 +69,57 @@ import {
 } from '@/service/parceiro/menu-service'
 import { useParceiroStore } from '@/stores/parceiro'
 
-const PREFIXO_DO_CACHE = 'petjourney-menu'
+/**
+ * `v2` desde 21/12/2026: só guarda o menu com o recorte das áreas conferido. O guardado de antes
+ * (`petjourney-menu:<dono>`) podia ser a resposta sem o recorte, e o primeiro desenho mostrava de novo
+ * Prontuários e Internação em "Mais áreas": ele é ignorado e apagado.
+ */
+const PREFIXO_DO_CACHE = 'petjourney-menu-v2'
+const PREFIXO_ANTIGO_DO_CACHE = 'petjourney-menu'
 const ESPERA_DO_FORMATO_MS = 800
+/**
+ * A releitura da resposta que veio sem o recorte das áreas. A API segue lendo as pendências depois
+ * de responder e o cache dela dura 30 s; no dev, as pendências frias levaram 1,9 a 2,2 s e a resposta
+ * do menu 1,4 s, então 1,5 s depois dela a segunda leitura já vem recortada (medido em 21/12/2026).
+ */
+const ESPERA_DA_RELEITURA_MS = 1500
+/** Releituras por resposta sem recorte. Depois delas a resposta vale: a conta tem dado em tudo. */
+const MAXIMO_DE_RELEITURAS = 2
+/** O teto da barra vazia à espera do primeiro menu: passou, o menu de sempre, como sem a API. */
+const ESPERA_MAXIMA_DO_RECORTE_MS = 5000
 
 /** De quem é o menu em memória: `<usuario>:<parceiro>`. */
 const dono = ref<string | null>(null)
 const menu = ref<MenuDoParceiro | null>(null)
 /** O último menu que a API devolveu: a prévia da tela de personalizar volta a ele se salvar falhar. */
 let confirmado: MenuDoParceiro | null = null
+/** O último menu com o recorte das áreas conferido: o que ele lista de fora das áreas tem dado. */
+let recortado: MenuDoParceiro | null = null
 /** O menu em memória veio da API nesta visita (só assim há `versao` para salvar). */
 const lidoAgora = ref(false)
 const carregando = ref(false)
+/** A barra espera a primeira resposta: há áreas escolhidas e nada guardado (o menu de sempre as ignora). */
+const esperandoORecorte = ref(false)
 /** Uma frase para a moldura mostrar (o formato que não salvou por taxa ou por build velha). */
 const aviso = ref<string | null>(null)
 
 /** O formato que a API já tem (ou que acabou de receber daqui): igual a ele, nada a gravar. */
 let formatoConhecido: string | null = null
 let esperaDoFormato: ReturnType<typeof setTimeout> | null = null
+let tetoDaEspera: ReturnType<typeof setTimeout> | null = null
+let releitura: ReturnType<typeof setTimeout> | null = null
+let releiturasFeitas = 0
 /** As gravações vão uma de cada vez: a `versao` de uma é a que a anterior devolveu. */
 let fila: Promise<unknown> = Promise.resolve()
-let leituraEmVoo: Promise<void> | null = null
+/** A leitura em voo e de quem ela é: a de outro dono (troca no meio) não serve ao de agora. */
+let leituraEmVoo: { chave: string; promessa: Promise<void> } | null = null
 
 const chaveDaSessao = donoDaAbertura
 
 function lerGuardado(chave: string): MenuDoParceiro | null {
   try {
+    localStorage.removeItem(`${PREFIXO_ANTIGO_DO_CACHE}:${chave}`)
+
     const guardado = JSON.parse(localStorage.getItem(`${PREFIXO_DO_CACHE}:${chave}`) ?? 'null')
 
     return guardado && Array.isArray(guardado.espacos) && Array.isArray(guardado.fixados)
@@ -140,16 +181,48 @@ function aplicarFormato(layout: LayoutDoMenu) {
   }
 }
 
+/** As áreas que o dono escolheu, do `/eu` do contexto de agora. */
+function escolhidasDaVez() {
+  return areasEscolhidas(useParceiroStore().eu?.onboarding)
+}
+
 function receber(chave: string, valor: MenuDoParceiro, { comFormato = true } = {}) {
   if (dono.value !== chave) return
 
-  menu.value = valor
-  confirmado = valor
+  const escolhidas = escolhidasDaVez()
+  /*
+   * Sem o recorte das áreas: o portal recorta, não guarda e relê (até o máximo; depois, vale). Se o
+   * recorte não tira nada (tudo o que veio de fora o último menu recortado já mostrava), vale já.
+   */
+  const naTela =
+    releiturasFeitas < MAXIMO_DE_RELEITURAS && recorteDasAreasFaltou(valor, escolhidas)
+      ? recortarAsAreas(valor, escolhidas, chavesComDadoForaDasAreas(recortado, escolhidas))
+      : valor
+  const semRecorte = naTela !== valor
+
+  menu.value = naTela
+  confirmado = naTela
   lidoAgora.value = true
-  guardar(chave, valor)
+
+  if (semRecorte) {
+    releiturasFeitas += 1
+    reler()
+  } else {
+    releiturasFeitas = 0
+    recortado = valor
+    guardar(chave, valor)
+  }
 
   if (comFormato && valor.layout) aplicarFormato(valor.layout)
   if (comFormato || formatoConhecido === null) formatoConhecido = JSON.stringify(formatoAtual())
+}
+
+function reler() {
+  if (releitura) clearTimeout(releitura)
+  releitura = setTimeout(() => {
+    releitura = null
+    void carregar({ comFormato: false })
+  }, ESPERA_DA_RELEITURA_MS)
 }
 
 /* ------------------------------------------------------------------------------ leitura */
@@ -158,26 +231,57 @@ function parceiroDaVez() {
   return useParceiroStore().parceiroId
 }
 
+/**
+ * Sem nada na barra ainda e com áreas escolhidas, a barra espera a resposta em vez de mostrar o menu
+ * de sempre (o que o dono pediu para não ver). O teto devolve o menu de sempre à API lenta.
+ */
+function esperarORecorte() {
+  if (menu.value || escolhidasDaVez().length === 0) return
+
+  esperandoORecorte.value = true
+  if (tetoDaEspera) clearTimeout(tetoDaEspera)
+  tetoDaEspera = setTimeout(pararDeEsperar, ESPERA_MAXIMA_DO_RECORTE_MS)
+}
+
+function pararDeEsperar() {
+  esperandoORecorte.value = false
+  if (tetoDaEspera) clearTimeout(tetoDaEspera)
+  tetoDaEspera = null
+}
+
 async function carregar({ comFormato = true } = {}) {
   const chave = dono.value
   const parceiroId = parceiroDaVez()
 
-  if (!chave) return
+  /*
+   * Sem parceiro, o dono em memória é o de antes de sair: na saída, o `/eu` zerado avisava "as áreas
+   * mudaram" antes de o dono trocar, e o portal pedia o menu sem `parceiroId` e já sem token (401,
+   * visto em 21/12/2026 ao sair da portal-demo).
+   */
+  if (!chave || !parceiroId) return
 
-  if (leituraEmVoo) return leituraEmVoo
+  if (leituraEmVoo?.chave === chave) return leituraEmVoo.promessa
 
   carregando.value = true
-  leituraEmVoo = lerMenu({ parceiroId })
+  esperarORecorte()
+
+  const promessa: Promise<void> = lerMenu({ parceiroId })
     .then((valor) => receber(chave, valor, { comFormato }))
     .catch(() => {
       /* Sem a API do menu, o guardado ou o de sempre: nada a mostrar à pessoa. */
     })
     .finally(() => {
+      /* A leitura de um dono que já saiu não mexe na de agora. */
+      if (leituraEmVoo?.promessa !== promessa) return
+
       carregando.value = false
       leituraEmVoo = null
+      pararDeEsperar()
     })
 
-  return leituraEmVoo
+  leituraEmVoo = { chave, promessa }
+
+  return promessa
 }
 
 /** Troca de dono (outra pessoa, outro parceiro): o guardado dele na hora, a API logo depois. */
@@ -189,6 +293,11 @@ function assumir(chave: string | null) {
   formatoConhecido = null
   menu.value = chave ? lerGuardado(chave) : null
   confirmado = menu.value
+  recortado = menu.value
+  releiturasFeitas = 0
+  if (releitura) clearTimeout(releitura)
+  releitura = null
+  pararDeEsperar()
 
   /* O formato guardado com o menu é o da última leitura: vale já no primeiro desenho. */
   if (menu.value?.layout) aplicarFormato(menu.value.layout)
@@ -395,6 +504,8 @@ export function useMenuDoParceiro() {
     /** Já há resposta da API nesta visita: dá para salvar. */
     lidoAgora: computed(() => lidoAgora.value),
     carregando: computed(() => carregando.value),
+    /** Com áreas escolhidas e nada guardado, a barra espera o primeiro menu (PJ-YI5IA3). */
+    esperandoORecorte: computed(() => esperandoORecorte.value),
     aviso,
     recarregar: () => carregar({ comFormato: false }),
     salvarPreferencias,
@@ -409,12 +520,18 @@ export function limparMenuDoParceiro() {
   dono.value = null
   menu.value = null
   confirmado = null
+  recortado = null
   lidoAgora.value = false
+  carregando.value = false
   aviso.value = null
   formatoConhecido = null
   leituraEmVoo = null
   fila = Promise.resolve()
+  releiturasFeitas = 0
+  pararDeEsperar()
 
   if (esperaDoFormato) clearTimeout(esperaDoFormato)
   esperaDoFormato = null
+  if (releitura) clearTimeout(releitura)
+  releitura = null
 }

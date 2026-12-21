@@ -13,7 +13,7 @@ import { saudePublicaNoMenu } from '@/features/saude-publica/prototipo'
 import { useParceiroStore } from '@/stores/parceiro'
 import type { LugarDoTrilha } from '@/theme/trilha/rotas'
 
-import { caminhoDeAbertura, chavesAcesas, montarMenuNaTela } from './menu-da-api'
+import { caminhoDeAbertura, chavesAcesas, montarMenuNaTela, type MenuNaTela } from './menu-da-api'
 
 /**
  * O mapa do portal: **espaços**, e dentro deles **destinos** de trabalho.
@@ -1054,8 +1054,15 @@ function criarEspacos() {
       ? { escolhidas: onboarding.areas, rotuloDeMaisAreas: t('menuPersonalizado.barra.maisAreas') }
       : null
   })
-  const menu = computed(() =>
-    montarMenuNaTela(espacos.value, menuDaApi.menu.value, acesas.value, areas.value),
+  /*
+   * Com áreas escolhidas e nenhum menu guardado, a barra fica só com o Início até a primeira resposta
+   * (21/12/2026): o menu de sempre mostraria Prontuários e Internação a quem não os escolheu, e a
+   * resposta tiraria logo depois. O teto da espera está no `useMenuDoParceiro`.
+   */
+  const menu = computed<MenuNaTela>(() =>
+    menuDaApi.esperandoORecorte.value
+      ? { atencao: [], fixados: [], espacos: [], daApi: false }
+      : montarMenuNaTela(espacos.value, menuDaApi.menu.value, acesas.value, areas.value),
   )
 
   const aqui = computed(() => localizar(espacos.value, route.path))
