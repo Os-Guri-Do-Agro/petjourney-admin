@@ -465,15 +465,18 @@ function aoMudar(novo: ResumoDaConta) {
     :erro="erro && !conta ? erro : ''"
     @tentar-de-novo="carregar"
   >
+    <!--
+      O voltar mora no lugar dos voltar (20/12/2026): entre as ações, ele ficava ao lado do que a folha
+      passou a pôr sozinha em toda tela de detalhe, e a conta tinha dois.
+    -->
+    <template #voltar>
+      <RouterLink to="/clinica/caixa">
+        <i class="ph ph-arrow-left" aria-hidden="true" />
+        {{ t('financeiro.contaDoCliente.voltar') }}
+      </RouterLink>
+    </template>
+
     <template #acoes>
-      <Button
-        :as="RouterLink"
-        to="/clinica/caixa"
-        icon="ph ph-arrow-left"
-        severity="secondary"
-        outlined
-        :label="t('financeiro.contaDoCliente.voltar')"
-      />
       <Button
         v-if="conta && conta.itens.length"
         type="button"

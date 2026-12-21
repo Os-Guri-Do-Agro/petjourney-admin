@@ -10307,7 +10307,8 @@
       "relatorios": "Reports",
       "configuracao": "Settings",
       "prontuarios": "Medical records",
-      "vacinas": "Vaccines"
+      "vacinas": "Vaccines",
+      "biblioteca": "Clinical library"
     },
     "hotel": {
       "rotulo": "Hotel",
@@ -10349,7 +10350,6 @@
       "acomodacoes": "Rooms",
       "rotinaPadrao": "Standard routine",
       "correcoes": "Corrections",
-      "copias": "Copies",
       "historicoLiberado": "Shared history",
       "calendario": "Calendar",
       "cadastros": "Patient list",
@@ -10411,7 +10411,12 @@
       "animais": "Animals",
       "entregas": "Handovers",
       "perfil": "Charity profile"
-    }
+    },
+    "variantes": {
+      "daClinica": "Clinic",
+      "meus": "Mine"
+    },
+    "voltarPara": "Back to {lugar}"
   },
   "pendencias": {
     "contador": {
@@ -22486,7 +22491,6 @@
   "planoCronico": {
     "menu": {
       "modelos": "Plan templates",
-      "daClinica": "Clinic",
       "meus": "My templates"
     },
     "kind": {
@@ -22934,7 +22938,8 @@
     },
     "menu": {
       "daClinica": "Clinic kits",
-      "meus": "My kits"
+      "meus": "My kits",
+      "titulo": "Kits"
     },
     "resumo": {
       "CLINICA": "The usual prescription for each case, set up once and applied in the consultation in seconds. The whole team uses it.",
@@ -23517,7 +23522,8 @@
   "modelosProntuario": {
     "menu": {
       "daClinica": "Clinic templates",
-      "meus": "My medical record templates"
+      "meus": "My medical record templates",
+      "titulo": "Medical record templates"
     },
     "titulo": {
       "CLINICA": "Clinic templates",

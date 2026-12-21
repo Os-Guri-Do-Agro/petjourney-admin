@@ -10307,7 +10307,8 @@
       "relatorios": "Informes",
       "configuracao": "Configuración",
       "prontuarios": "Historias clínicas",
-      "vacinas": "Vacunas"
+      "vacinas": "Vacunas",
+      "biblioteca": "Biblioteca clínica"
     },
     "hotel": {
       "rotulo": "Hotel",
@@ -10349,7 +10350,6 @@
       "acomodacoes": "Alojamientos",
       "rotinaPadrao": "Rutina estándar",
       "correcoes": "Correcciones",
-      "copias": "Copias",
       "historicoLiberado": "Historial compartido",
       "calendario": "Calendario",
       "cadastros": "Fichas",
@@ -10411,7 +10411,12 @@
       "animais": "Animales",
       "entregas": "Entregas",
       "perfil": "Perfil de la ONG"
-    }
+    },
+    "variantes": {
+      "daClinica": "De la clínica",
+      "meus": "Míos"
+    },
+    "voltarPara": "Volver a {lugar}"
   },
   "pendencias": {
     "contador": {
@@ -22486,7 +22491,6 @@
   "planoCronico": {
     "menu": {
       "modelos": "Plantillas de plan",
-      "daClinica": "De la clínica",
       "meus": "Mis plantillas"
     },
     "kind": {
@@ -22934,7 +22938,8 @@
     },
     "menu": {
       "daClinica": "Kits de la clínica",
-      "meus": "Mis kits"
+      "meus": "Mis kits",
+      "titulo": "Kits"
     },
     "resumo": {
       "CLINICA": "La receta de siempre de cada caso, armada una vez y aplicada en la consulta en segundos. Vale para todo el equipo.",
@@ -23517,7 +23522,8 @@
   "modelosProntuario": {
     "menu": {
       "daClinica": "Plantillas de la clínica",
-      "meus": "Mis plantillas de historia clínica"
+      "meus": "Mis plantillas de historia clínica",
+      "titulo": "Plantillas de historia clínica"
     },
     "titulo": {
       "CLINICA": "Plantillas de la clínica",

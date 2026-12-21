@@ -10307,7 +10307,8 @@
       "relatorios": "Relatórios",
       "configuracao": "Configuração",
       "prontuarios": "Prontuários",
-      "vacinas": "Vacinas"
+      "vacinas": "Vacinas",
+      "biblioteca": "Biblioteca clínica"
     },
     "hotel": {
       "rotulo": "Hotel",
@@ -10349,7 +10350,6 @@
       "acomodacoes": "Acomodações",
       "rotinaPadrao": "Rotina padrão",
       "correcoes": "Correções",
-      "copias": "Cópias",
       "historicoLiberado": "Histórico liberado",
       "calendario": "Calendário",
       "cadastros": "Cadastros",
@@ -10411,7 +10411,12 @@
       "animais": "Animais",
       "entregas": "Entregas",
       "perfil": "Perfil da ONG"
-    }
+    },
+    "variantes": {
+      "daClinica": "Da clínica",
+      "meus": "Meus"
+    },
+    "voltarPara": "Voltar para {lugar}"
   },
   "pendencias": {
     "contador": {
@@ -22486,7 +22491,6 @@
   "planoCronico": {
     "menu": {
       "modelos": "Modelos de plano",
-      "daClinica": "Da clínica",
       "meus": "Meus modelos"
     },
     "kind": {
@@ -22934,7 +22938,8 @@
     },
     "menu": {
       "daClinica": "Kits da clínica",
-      "meus": "Meus kits"
+      "meus": "Meus kits",
+      "titulo": "Kits"
     },
     "resumo": {
       "CLINICA": "A receita de sempre de cada caso, montada uma vez e aplicada no atendimento em segundos. Vale para a equipe toda.",
@@ -23517,7 +23522,8 @@
   "modelosProntuario": {
     "menu": {
       "daClinica": "Modelos da clínica",
-      "meus": "Meus modelos de prontuário"
+      "meus": "Meus modelos de prontuário",
+      "titulo": "Modelos de prontuário"
     },
     "titulo": {
       "CLINICA": "Modelos da clínica",

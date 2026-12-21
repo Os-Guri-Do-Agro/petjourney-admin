@@ -573,3 +573,72 @@ describe('caminhoDeAbertura', () => {
     expect(caminhoDeAbertura(naTela, 'hotel')).toBe('/inicio')
   })
 })
+
+/* ------------------------------------------------------------------- a Biblioteca clínica */
+
+/*
+ * A Biblioteca clínica (20/12/2026) juntou os modelos de plano (que tinham destino próprio) com os
+ * kits, os modelos de prontuário e o bulário (que eram abas de Prontuários). Ela leva a chave dos
+ * modelos de plano; a de Prontuários é a reserva, para quem só lê prontuário (a enfermagem) não
+ * perder o bulário.
+ */
+describe('a Biblioteca clínica no menu da API', () => {
+  const comBiblioteca = () => [
+    espacoDe('clinica', {
+      atendimento: [destino('pacientes'), destino('prontuarios')],
+      gestao: [destino('biblioteca')],
+    }),
+  ]
+
+  it('leva a chave dos modelos de plano', () => {
+    expect(chaveDoDestino('clinica', 'biblioteca')).toBe('clinica.planos-modelo')
+    expect(chaveDoDestino('clinica', 'planos-modelo')).toBeNull()
+  })
+
+  it('aparece quando a API lista os modelos de plano', () => {
+    const naTela = montarMenuNaTela(
+      comBiblioteca(),
+      menuDaApi(['clinica.pacientes', 'clinica.prontuarios', 'clinica.planos-modelo']),
+      null,
+    )
+
+    expect(ids(naTela.espacos[0])).toEqual(['pacientes', 'prontuarios', 'biblioteca'])
+  })
+
+  it('sem eles (a enfermagem), aparece pela chave de Prontuários', () => {
+    const naTela = montarMenuNaTela(
+      comBiblioteca(),
+      menuDaApi(['clinica.pacientes', 'clinica.prontuarios']),
+      null,
+    )
+
+    expect(ids(naTela.espacos[0])).toEqual(['pacientes', 'prontuarios', 'biblioteca'])
+  })
+
+  it('pela reserva, some com Prontuários escondido e não sobe ao topo com ele fixado', () => {
+    const escondido = montarMenuNaTela(
+      comBiblioteca(),
+      menuDaApi(['clinica.pacientes', ['clinica.prontuarios', { oculto: true }]]),
+      null,
+    )
+
+    expect(ids(escondido.espacos[0])).toEqual(['pacientes'])
+
+    const fixado = montarMenuNaTela(
+      comBiblioteca(),
+      menuDaApi(['clinica.pacientes', ['clinica.prontuarios', { fixado: true }]], {
+        fixados: ['clinica.prontuarios'],
+      }),
+      null,
+    )
+
+    expect(fixado.fixados.map((item) => item.chave)).toEqual(['clinica.prontuarios'])
+    expect(ids(fixado.espacos[0])).toEqual(['pacientes', 'biblioteca'])
+  })
+
+  it('sem nenhuma das duas chaves, não aparece', () => {
+    const naTela = montarMenuNaTela(comBiblioteca(), menuDaApi(['clinica.pacientes']), null)
+
+    expect(ids(naTela.espacos[0])).toEqual(['pacientes'])
+  })
+})

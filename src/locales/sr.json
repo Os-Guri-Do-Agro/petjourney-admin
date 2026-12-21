@@ -10307,7 +10307,8 @@
       "relatorios": "Izveštaji",
       "configuracao": "Podešavanja",
       "prontuarios": "Kartoni",
-      "vacinas": "Vakcine"
+      "vacinas": "Vakcine",
+      "biblioteca": "Klinička biblioteka"
     },
     "hotel": {
       "rotulo": "Hotel",
@@ -10349,7 +10350,6 @@
       "acomodacoes": "Smeštaj",
       "rotinaPadrao": "Standardna rutina",
       "correcoes": "Ispravke",
-      "copias": "Kopije",
       "historicoLiberado": "Podeljena istorija",
       "calendario": "Kalendar",
       "cadastros": "Kartoteka",
@@ -10411,7 +10411,12 @@
       "animais": "Životinje",
       "entregas": "Predaje",
       "perfil": "Profil udruženja"
-    }
+    },
+    "variantes": {
+      "daClinica": "Klinike",
+      "meus": "Moji"
+    },
+    "voltarPara": "Nazad na {lugar}"
   },
   "pendencias": {
     "contador": {
@@ -22486,7 +22491,6 @@
   "planoCronico": {
     "menu": {
       "modelos": "Šabloni plana",
-      "daClinica": "Klinike",
       "meus": "Moji šabloni"
     },
     "kind": {
@@ -22934,7 +22938,8 @@
     },
     "menu": {
       "daClinica": "Kompleti klinike",
-      "meus": "Moji kompleti"
+      "meus": "Moji kompleti",
+      "titulo": "Kompleti"
     },
     "resumo": {
       "CLINICA": "Uobičajeni recept za svaki slučaj, složen jednom i primenjen na pregledu za nekoliko sekundi. Važi za ceo tim.",
@@ -23517,7 +23522,8 @@
   "modelosProntuario": {
     "menu": {
       "daClinica": "Šabloni klinike",
-      "meus": "Moji šabloni kartona"
+      "meus": "Moji šabloni kartona",
+      "titulo": "Šabloni kartona"
     },
     "titulo": {
       "CLINICA": "Šabloni klinike",

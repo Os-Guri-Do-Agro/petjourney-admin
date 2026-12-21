@@ -87,6 +87,8 @@ async function montar() {
       plugins: [i18n, PrimeVue],
       stubs: {
         UiPagina: { template: '<div><slot name="acoes" /><slot /><slot name="sempre" /></div>' },
+        /* A pílula "Da clínica | Meus" lê o mapa da moldura, que o teste não monta. */
+        UiVariantesDaAba: true,
         KitGaveta: true,
       },
     },

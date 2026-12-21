@@ -6,6 +6,9 @@
  * Cada linha leva uma ação só (gerar, acompanhar, baixar e entregar, ver); o resto mora na gaveta
  * do pedido. Quem entra: `copia.gerir` (o dono e o gestor). O pedido do balcão nasce na gaveta
  * "Registrar pedido".
+ *
+ * Desde 20/12/2026 a tela é a segunda versão da aba Documentos de Prontuários (a pílula "Documentos |
+ * Cópias do prontuário"), e não mais uma aba própria: a cópia é documento que sai para o responsável.
  */
 import Button from 'primevue/button'
 import SelectButton from 'primevue/selectbutton'
@@ -17,6 +20,7 @@ import { lerErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
 import { useRotulosDoCadastro } from '@/components/cadastro/useRotulosDoCadastro'
 import UiPagina from '@/components/ui/UiPagina.vue'
 import type { PassoDoGuia } from '@/components/ui/UiPassos.vue'
+import UiVariantesDaAba from '@/components/ui/UiVariantesDaAba.vue'
 import UiVazioIlustrado from '@/components/ui/UiVazioIlustrado.vue'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import { invalidarPendenciasDoPortal } from '@/composables/usePendenciasDoPortal'
@@ -194,6 +198,8 @@ function registrado(pedido: PedidoDeCopia, jaExistia: boolean) {
 
     <div class="cp">
       <div class="cp__filtros">
+        <!-- Os documentos ou as cópias do prontuário (a aba Documentos junta as duas listas). -->
+        <UiVariantesDaAba />
         <SelectButton
           v-model="situacao"
           :options="opcoesDeSituacao"

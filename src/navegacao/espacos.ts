@@ -81,6 +81,13 @@ export type Aba = {
   bloqueado?: boolean
   /** Só o caminho exato acende a aba: o que vem depois dele é tela de detalhe do destino. */
   exata?: boolean
+  /**
+   * As telas que a aba junta, quando são duas versões da mesma lista (os kits da clínica e os seus;
+   * os documentos e as cópias do prontuário). A aba acende em qualquer uma delas, abre na primeira
+   * (`to`), soma os selos de todas, e a troca entre elas é a pílula dentro da tela
+   * (`UiVariantesDaAba`). Só existe com duas ou mais que a conta abre.
+   */
+  variantes?: Aba[]
 }
 
 export type Destino = {
@@ -113,13 +120,22 @@ export type Espaco = {
   tom?: TomDoSelo
 }
 
+/**
+ * Uma aba da receita: uma rota, ou as `variantes` de uma lista só (na ordem da pílula; a aba abre na
+ * primeira que a conta abre). `chave` é o nome da aba; o de cada variante vai na pílula.
+ */
+type AbaDaReceita = { chave: string; exata?: boolean } & (
+  | { rota: string; variantes?: never }
+  | { rota?: never; variantes: { rota: string; chave: string }[] }
+)
+
 /** Como um destino junta as rotas do menu antigo. */
 type ReceitaDeDestino = {
   id: string
   chave: string
   icone: string
   secao: IdDaSecao
-  abas: { rota: string; chave: string; exata?: boolean }[]
+  abas: AbaDaReceita[]
   prefixos?: string[]
 }
 
@@ -182,7 +198,15 @@ const RECEITA_DA_CLINICA: ReceitaDeDestino[] = [
   },
   { ...PACIENTES, secao: 'atendimento' },
   {
-    /* O prontuário é a consulta, não o cadastro: quem não lê prontuário nem vê este destino. */
+    /*
+     * O prontuário é a consulta, não o cadastro: quem não lê prontuário nem vê este destino.
+     *
+     * Só o trabalho clínico de cada caso (20/12/2026, pedido do Luís: "itens demais nas tabs"). A
+     * faixa chegou a dez abas, transbordando até na tela larga: as quatro do caso, as cópias e cinco
+     * do que se prepara antes da consulta (bulário, kits e modelos, cada um em dobro, "da clínica" e
+     * "meus"). O preparo foi para a Biblioteca clínica, na Gestão; as cópias do prontuário, que são
+     * documento entregue ao responsável, viraram a pílula de Documentos.
+     */
     id: 'prontuarios',
     chave: 'espacos.clinica.prontuarios',
     icone: 'ph ph-clipboard-text',
@@ -196,16 +220,18 @@ const RECEITA_DA_CLINICA: ReceitaDeDestino[] = [
        * `/clinica/orcamentos/<id>` é um orçamento, com o título dele, não a aba.
        */
       { rota: '/clinica/orcamentos', chave: 'orcamento.menu', exata: true },
-      { rota: '/clinica/documentos', chave: 'espacos.abas.documentos' },
-      { rota: '/clinica/copias-do-prontuario', chave: 'espacos.abas.copias' },
-      { rota: '/clinica/bulario', chave: 'espacos.abas.bulario' },
-      /* Os kits de prescrição (PJ-4F5HPF): a receita de sempre, ao lado do bulário. */
-      { rota: '/clinica/kits', chave: 'kits.menu.daClinica' },
-      { rota: '/clinica/meus-kits', chave: 'kits.menu.meus' },
-      /* Os modelos de anamnese, exame e evolução (PJ-3W5DE8), ao lado dos kits. */
-      { rota: '/clinica/modelos-de-prontuario', chave: 'modelosProntuario.menu.daClinica' },
-      /* Os seus modelos (PJ-R83N8I): na aba, "Meus modelos" basta, ao lado dos da clínica. */
-      { rota: '/clinica/meus-modelos-de-prontuario', chave: 'modelosProntuario.titulo.PESSOAL' },
+      /*
+       * Os documentos da clínica toda (N35) e os pedidos de cópia do prontuário (E4-06c): o que sai
+       * da clínica em papel para o responsável. Quem só lê o prontuário vê os documentos; quem gere as
+       * cópias (`copia.gerir`), as cópias; com as duas, a pílula troca.
+       */
+      {
+        chave: 'espacos.abas.documentos',
+        variantes: [
+          { rota: '/clinica/documentos', chave: 'espacos.abas.documentos' },
+          { rota: '/clinica/copias-do-prontuario', chave: 'copias.titulo' },
+        ],
+      },
     ],
     /* O resultado de um exame (PJ-9SZOMI) é parte do prontuário; o orçamento (PJ-4DSDCA) também. */
     prefixos: ['/clinica/atendimento/', '/clinica/resultados/', '/clinica/orcamentos/'],
@@ -246,14 +272,43 @@ const RECEITA_DA_CLINICA: ReceitaDeDestino[] = [
     abas: [{ rota: '/clinica/resumo', chave: 'espacos.clinica.relatorios' }],
   },
   {
-    /* Os modelos de plano (PJ-VQD00P): os da clínica (catálogo) e os de cada veterinário. */
-    id: 'planos-modelo',
-    chave: 'planoCronico.menu.modelos',
-    icone: 'ph ph-path',
+    /*
+     * A Biblioteca clínica (20/12/2026): o que se prepara antes da consulta e se usa dentro dela. Os
+     * modelos de anamnese, exame e evolução (PJ-3W5DE8, PJ-R83N8I), os kits de prescrição
+     * (PJ-4F5HPF), os modelos de plano (PJ-VQD00P), na ordem em que o atendimento os pede, e o bulário
+     * para consultar. Moravam em cinco abas de Prontuários e nas duas de um destino "Modelos de
+     * plano" à parte; agora é uma aba por assunto, e "da clínica" ou "meus" é a pílula dentro da
+     * tela. Cada variante segue com a permissão dela (os da clínica, `catalogo.gerir`; os meus,
+     * `prontuario.escrever`; o bulário, `prontuario.ler`): a enfermagem, que só lê, abre aqui só o
+     * bulário.
+     */
+    id: 'biblioteca',
+    chave: 'espacos.clinica.biblioteca',
+    icone: 'ph ph-books',
     secao: 'gestao',
     abas: [
-      { rota: '/clinica/planos-modelo', chave: 'planoCronico.menu.daClinica' },
-      { rota: '/clinica/meus-planos-modelo', chave: 'planoCronico.menu.meus' },
+      {
+        chave: 'modelosProntuario.menu.titulo',
+        variantes: [
+          { rota: '/clinica/modelos-de-prontuario', chave: 'espacos.variantes.daClinica' },
+          { rota: '/clinica/meus-modelos-de-prontuario', chave: 'espacos.variantes.meus' },
+        ],
+      },
+      {
+        chave: 'kits.menu.titulo',
+        variantes: [
+          { rota: '/clinica/kits', chave: 'espacos.variantes.daClinica' },
+          { rota: '/clinica/meus-kits', chave: 'espacos.variantes.meus' },
+        ],
+      },
+      {
+        chave: 'planoCronico.menu.modelos',
+        variantes: [
+          { rota: '/clinica/planos-modelo', chave: 'espacos.variantes.daClinica' },
+          { rota: '/clinica/meus-planos-modelo', chave: 'espacos.variantes.meus' },
+        ],
+      },
+      { rota: '/clinica/bulario', chave: 'espacos.abas.bulario' },
     ],
   },
   {
@@ -531,6 +586,38 @@ function abaDoItem(item: AppNavigationItem, rotulo: string): Aba {
   }
 }
 
+/**
+ * A aba de uma lista com versões (a da clínica e as minhas): abre na primeira que a conta abre, com o
+ * ícone dela, e o selo é a soma, no tom mais grave, como o destino faz com as abas. Com uma versão só
+ * não há o que trocar: a aba é ela, com o nome da aba.
+ */
+function abaDasVariantes(rotulo: string, variantes: Aba[]): Aba {
+  const [primeira] = variantes as [Aba, ...Aba[]]
+
+  if (variantes.length === 1) {
+    return { ...primeira, rotulo }
+  }
+
+  const selo = somaDosSelos(variantes)
+  const frases = variantes.flatMap((variante) =>
+    variante.selo && variante.tituloDoSelo ? [variante.tituloDoSelo] : [],
+  )
+
+  return {
+    rotulo,
+    to: primeira.to,
+    icone: primeira.icone,
+    selo,
+    tom: selo
+      ? tomMaisGrave(variantes.map((variante) => (variante.selo ? variante.tom : undefined)))
+      : undefined,
+    /* O separador não é traduzido porque não é texto (o mesmo dos selos do menu). */
+    tituloDoSelo: frases.length ? frases.join(' · ') : undefined,
+    bloqueado: variantes.every((variante) => variante.bloqueado) || undefined,
+    variantes,
+  }
+}
+
 function destinoDe(
   id: string,
   rotulo: string,
@@ -597,8 +684,20 @@ function montarPelaReceita(
   const porRota = new Map(itens.map((item) => [item.to, item]))
 
   return receita.flatMap((passo) => {
-    const abas = passo.abas.flatMap(({ rota, chave, exata }) => {
-      const item = porRota.get(rota)
+    const abas = passo.abas.flatMap((receitaDaAba): Aba[] => {
+      const { chave, exata } = receitaDaAba
+
+      if (receitaDaAba.variantes) {
+        const abertas = receitaDaAba.variantes.flatMap(({ rota, chave: daVariante }) => {
+          const item = porRota.get(rota)
+
+          return item ? [abaDoItem(item, t(daVariante))] : []
+        })
+
+        return abertas.length ? [abaDasVariantes(t(chave), abertas)] : []
+      }
+
+      const item = porRota.get(receitaDaAba.rota)
 
       return item ? [{ ...abaDoItem(item, t(chave)), ...(exata ? { exata } : {}) }] : []
     })
@@ -770,9 +869,14 @@ function casaComRota(caminho: string, alvo: string) {
   return caminho === alvo || caminho.startsWith(`${alvo}/`)
 }
 
+/** As telas de uma aba: as variantes dela, ou ela mesma. */
+function telasDaAba(aba: Aba): Aba[] {
+  return aba.variantes?.length ? aba.variantes : [aba]
+}
+
 export function destinoContemRota(destino: Destino, caminho: string) {
   return (
-    destino.abas.some((aba) => casaComRota(caminho, aba.to)) ||
+    destino.abas.some((aba) => telasDaAba(aba).some((tela) => casaComRota(caminho, tela.to))) ||
     destino.prefixos.some((prefixo) => caminho.startsWith(prefixo))
   )
 }
@@ -788,11 +892,82 @@ export type Localizacao = {
  * `/clinica/internacao/plantao` acenderia o mapa (`/clinica/internacao`), que vem antes na fileira.
  */
 function abaDaRota(destino: Destino, caminho: string): Aba | null {
+  /* O tamanho do caminho da tela que casou (de uma das variantes, se a aba tiver); -1 sem nenhuma. */
+  const casou = (aba: Aba) =>
+    Math.max(
+      -1,
+      ...telasDaAba(aba)
+        .filter((tela) => (tela.exata ? caminho === tela.to : casaComRota(caminho, tela.to)))
+        .map((tela) => tela.to.length),
+    )
+
   return (
     destino.abas
-      .filter((aba) => (aba.exata ? caminho === aba.to : casaComRota(caminho, aba.to)))
-      .sort((uma, outra) => outra.to.length - uma.to.length)[0] ?? null
+      .map((aba) => ({ aba, tamanho: casou(aba) }))
+      .filter(({ tamanho }) => tamanho >= 0)
+      .sort((uma, outra) => outra.tamanho - uma.tamanho)[0]?.aba ?? null
   )
+}
+
+/**
+ * De onde sai cada tela de detalhe que não mora embaixo da própria lista. O resultado de um exame sai
+ * da fila de Exames, não de Atendimentos (a primeira aba de Prontuários); a estadia sai dos Hóspedes,
+ * não do Painel do dia. O que mora embaixo da lista (`/clinica/orcamentos/<id>`, a conta do caixa)
+ * acha a lista sozinho, pelo caminho.
+ */
+const LISTA_DO_DETALHE: readonly (readonly [prefixo: string, lista: string])[] = [
+  ['/clinica/resultados/', '/clinica/exames'],
+  ['/clinica/atendimento/', '/clinica/atendimentos'],
+  ['/clinica/ficha/', '/clinica/pacientes'],
+  ['/clinica/paciente/', '/clinica/pacientes'],
+  ['/clinica/planos/', '/clinica/pacientes'],
+  ['/hotel/hospedagem/', '/hotel/hospedes'],
+  ['/hotel/reserva/', '/hotel/reservas'],
+  ['/ong/animal/', '/ong/animais'],
+]
+
+/** Onde o voltar de uma tela leva, e o nome que ele mostra ("← Pacientes"). */
+export type TelaMae = { to: string; rotulo: string }
+
+/**
+ * O nome de uma aba no voltar: a primeira aba de um destino é a porta dele e leva o nome do destino
+ * ("Pacientes", e não "Cadastros"); as outras, o próprio ("Exames", "Hóspedes").
+ */
+function nomeDaAba(destino: Destino, aba: Aba) {
+  return aba === destino.abas[0] ? destino.rotulo : aba.rotulo
+}
+
+/**
+ * A tela-mãe de um detalhe: a aba do destino que lista aquele item. Primeiro a aba embaixo da qual o
+ * detalhe mora; depois a lista da tabela; senão, a porta do destino.
+ */
+export function telaMaeDe(destino: Destino, caminho: string): TelaMae {
+  const embaixo = destino.abas
+    .flatMap((aba) =>
+      telasDaAba(aba)
+        .filter((tela) => caminho.startsWith(`${tela.to}/`))
+        .map((tela) => ({ aba, tamanho: tela.to.length })),
+    )
+    .sort((uma, outra) => outra.tamanho - uma.tamanho)[0]?.aba
+  const lista = LISTA_DO_DETALHE.find(([prefixo]) => caminho.startsWith(prefixo))?.[1]
+  const daTabela = lista
+    ? destino.abas.find((aba) => telasDaAba(aba).some((tela) => tela.to === lista))
+    : undefined
+  const aba = embaixo ?? daTabela ?? destino.abas[0]
+
+  return aba
+    ? { to: aba.to, rotulo: nomeDaAba(destino, aba) }
+    : { to: destino.to, rotulo: destino.rotulo }
+}
+
+/**
+ * O nome do lugar de um caminho, para o voltar que volta no histórico: a aba e o destino dele.
+ * `null` quando o caminho é outro detalhe ou não está no mapa (o voltar diz só "Voltar").
+ */
+export function nomeDoLugar(espacos: Espaco[], caminho: string): string | null {
+  const { destino, aba } = localizar(espacos, caminho)
+
+  return destino && aba ? nomeDaAba(destino, aba) : null
 }
 
 /** Onde a rota aberta mora no mapa — espaço, destino e aba. */

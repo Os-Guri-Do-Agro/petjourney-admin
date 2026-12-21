@@ -58,7 +58,8 @@ export const LUGAR_DA_CHAVE: Record<ChaveDoMenu, LugarDaChave | null> = {
   'clinica.relatorios': { espacos: ['clinica'], destino: 'relatorios' },
   'clinica.configuracao': { espacos: ['clinica'], destino: 'configuracao' },
   'clinica.planos': null,
-  'clinica.planos-modelo': { espacos: ['clinica'], destino: 'planos-modelo' },
+  /* Os modelos de plano viraram aba da Biblioteca clínica (20/12/2026): a chave passou a ser dela. */
+  'clinica.planos-modelo': { espacos: ['clinica'], destino: 'biblioteca' },
   'clinica.encaminhamentos': null,
   'clinica.encaminhamentos-recebidos': null,
   'hotel.hoje': { espacos: ['hotel'], destino: 'hoje' },
@@ -92,6 +93,38 @@ const CHAVE_POR_LUGAR = new Map<string, ChaveDoMenu>(
 /** A chave do destino que mora neste espaço do portal; `null` para o que não é do catálogo. */
 export function chaveDoDestino(espaco: IdDoEspaco, destino: string): ChaveDoMenu | null {
   return CHAVE_POR_LUGAR.get(`${espaco}|${destino}`) ?? null
+}
+
+/**
+ * A chave de reserva de um destino que juntou abas de mais de uma chave do catálogo, para quem a API
+ * não lista a dele. A Biblioteca clínica (20/12/2026) leva a chave de Modelos de plano, que a API só
+ * lista para quem gere o catálogo ou escreve prontuário; o bulário, que veio de Prontuários, também
+ * abre para quem só lê (a enfermagem). Sem a de Modelos de plano, a Biblioteca segue a de Prontuários:
+ * aparece e some com ela, sem fixar e sem linha própria em "Personalizar menu". Quando a API ganhar a
+ * chave da Biblioteca, isto sai.
+ */
+const CHAVE_DE_RESERVA: Readonly<Record<string, ChaveDoMenu>> = {
+  'clinica|biblioteca': 'clinica.prontuarios',
+}
+
+/** O destino da API que vale para este destino do portal: o da chave dele ou, sem ele, o da reserva. */
+function destinoNaApi(
+  espaco: IdDoEspaco,
+  destino: string,
+  daApi: ReadonlyMap<ChaveDoMenu, DestinoDoMenuDto>,
+): { chave: ChaveDoMenu; naApi: DestinoDoMenuDto | undefined; reserva: boolean } | null {
+  const chave = chaveDoDestino(espaco, destino)
+
+  if (!chave) return null
+
+  const naApi = daApi.get(chave)
+  const reserva = CHAVE_DE_RESERVA[`${espaco}|${destino}`]
+
+  if (!naApi && reserva && daApi.has(reserva)) {
+    return { chave, naApi: daApi.get(reserva), reserva: true }
+  }
+
+  return { chave, naApi, reserva: false }
 }
 
 /** Um destino do menu fora do espaço dele (o grupo "Precisa de atenção", os fixados). */
@@ -224,17 +257,20 @@ export function montarMenuNaTela(
     const deFora: Destino[] = []
     const secoes = espaco.secoes.flatMap((secao) => {
       const ficam = secao.destinos.filter((destino) => {
-        const chave = chaveDoDestino(espaco.id, destino.id)
+        const lido = destinoNaApi(espaco.id, destino.id, daApi)
 
         /* Fora do catálogo (o protótipo da Saúde pública): fica como está. */
-        if (!chave) return true
+        if (!lido) return true
 
-        const naApi = daApi.get(chave)
+        const { chave, naApi, reserva } = lido
 
         /* A API não lista: fora das áreas do dono e sem dado, ou um recorte que o portal não fez. */
         if (!naApi) return false
 
-        if (naApi.fixado || fixadas.has(chave)) {
+        /* Pela chave de reserva, o destino some junto com ela; fixar é da chave do outro destino. */
+        if (reserva && naApi.oculto) return false
+
+        if (!reserva && (naApi.fixado || fixadas.has(chave))) {
           fixadosAchados.set(chave, { destino, espaco, chave })
           return false
         }

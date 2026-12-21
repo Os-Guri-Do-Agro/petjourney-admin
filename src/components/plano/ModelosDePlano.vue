@@ -3,7 +3,9 @@
  * Os modelos de plano de acompanhamento (PJ-VQD00P; guia `plano-cronico.md`, "Modelos"): da clínica
  * (`/clinica/planos-modelo`, `catalogo.gerir`: o dono e o gestor) ou os seus
  * (`/clinica/meus-planos-modelo`, `prontuario.escrever`: o veterinário com CRMV). As duas telas são
- * abas do mesmo destino e usam este componente com o `escopo` de cada uma.
+ * a aba "Modelos de plano" da Biblioteca clínica (desde 20/12/2026; antes, um destino próprio com
+ * duas abas), com a pílula "Da clínica | Meus" para trocar, e usam este componente com o `escopo`
+ * de cada uma.
  *
  * A lista mostra quantos passos cada modelo vira no plano (`passosNoPlano`) e o limite do escopo
  * (100 da clínica, 30 por profissional). A ordem é a da escolha no atendimento (as setas). Duplicar,
@@ -23,6 +25,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { lerErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
 import UiPagina from '@/components/ui/UiPagina.vue'
 import type { PassoDoGuia } from '@/components/ui/UiPassos.vue'
+import UiVariantesDaAba from '@/components/ui/UiVariantesDaAba.vue'
 import UiVazioIlustrado from '@/components/ui/UiVazioIlustrado.vue'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import { novaChaveDeIdempotencia } from '@/service/idempotencia'
@@ -365,15 +368,19 @@ const passosDoGuia = computed<PassoDoGuia[]>(() => {
 
     <div class="mp">
       <div class="mp__filtros">
-        <SelectButton
-          :model-value="arquivados"
-          :options="opcoesDoFiltro"
-          option-label="rotulo"
-          option-value="valor"
-          :allow-empty="false"
-          :aria-label="t('planoCronico.modelos.filtro')"
-          @update:model-value="trocarFiltro"
-        />
+        <!-- Da clínica ou os meus (a aba da Biblioteca clínica junta as duas listas). -->
+        <div class="mp__pilulas">
+          <UiVariantesDaAba />
+          <SelectButton
+            :model-value="arquivados"
+            :options="opcoesDoFiltro"
+            option-label="rotulo"
+            option-value="valor"
+            :allow-empty="false"
+            :aria-label="t('planoCronico.modelos.filtro')"
+            @update:model-value="trocarFiltro"
+          />
+        </div>
         <span
           v-if="fraseDoLimite && !arquivados"
           class="mp__limite"
@@ -523,6 +530,13 @@ const passosDoGuia = computed<PassoDoGuia[]>(() => {
   align-items: center;
   justify-content: space-between;
   gap: 12px 20px;
+}
+
+.mp__pilulas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
 }
 
 .mp__limite {

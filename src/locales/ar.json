@@ -10307,7 +10307,8 @@
       "relatorios": "التقارير",
       "configuracao": "الإعدادات",
       "prontuarios": "السجلات الطبية",
-      "vacinas": "اللقاحات"
+      "vacinas": "اللقاحات",
+      "biblioteca": "المكتبة السريرية"
     },
     "hotel": {
       "rotulo": "الفندق",
@@ -10349,7 +10350,6 @@
       "acomodacoes": "الغرف",
       "rotinaPadrao": "الروتين القياسي",
       "correcoes": "التصحيحات",
-      "copias": "النسخ",
       "historicoLiberado": "السجل المُشارَك",
       "calendario": "التقويم",
       "cadastros": "قائمة المرضى",
@@ -10411,7 +10411,12 @@
       "animais": "الحيوانات",
       "entregas": "التسليمات",
       "perfil": "ملف الجمعية"
-    }
+    },
+    "variantes": {
+      "daClinica": "العيادة",
+      "meus": "الخاصة بي"
+    },
+    "voltarPara": "العودة إلى {lugar}"
   },
   "pendencias": {
     "contador": {
@@ -22486,7 +22491,6 @@
   "planoCronico": {
     "menu": {
       "modelos": "قوالب الخطط",
-      "daClinica": "العيادة",
       "meus": "قوالبي"
     },
     "kind": {
@@ -22934,7 +22938,8 @@
     },
     "menu": {
       "daClinica": "حزم العيادة",
-      "meus": "حزمي"
+      "meus": "حزمي",
+      "titulo": "الحزم"
     },
     "resumo": {
       "CLINICA": "الوصفة المعتادة لكل حالة، تُعدّ مرة واحدة وتُطبَّق في الزيارة خلال ثوانٍ. يستخدمها الفريق كله.",
@@ -23517,7 +23522,8 @@
   "modelosProntuario": {
     "menu": {
       "daClinica": "نماذج العيادة",
-      "meus": "نماذجي للسجل الطبي"
+      "meus": "نماذجي للسجل الطبي",
+      "titulo": "نماذج السجل الطبي"
     },
     "titulo": {
       "CLINICA": "نماذج العيادة",

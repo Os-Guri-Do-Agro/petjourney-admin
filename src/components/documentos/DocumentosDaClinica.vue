@@ -26,6 +26,7 @@ import { useListaAoClicar } from '@/components/cadastro/useListaAoClicar'
 import { useRotulosDoCadastro } from '@/components/cadastro/useRotulosDoCadastro'
 import UiPagina from '@/components/ui/UiPagina.vue'
 import type { PassoDoGuia } from '@/components/ui/UiPassos.vue'
+import UiVariantesDaAba from '@/components/ui/UiVariantesDaAba.vue'
 import UiVazioIlustrado from '@/components/ui/UiVazioIlustrado.vue'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import { invalidarPendenciasDoPortal } from '@/composables/usePendenciasDoPortal'
@@ -285,6 +286,8 @@ const passosDoTermo = computed<PassoDoGuia[]>(() =>
   >
     <div class="dl">
       <div class="dl__filtros">
+        <!-- Os documentos ou as cópias do prontuário (a aba Documentos junta as duas listas). -->
+        <UiVariantesDaAba />
         <SelectButton
           :model-value="recorte"
           :options="opcoesDeRecorte"

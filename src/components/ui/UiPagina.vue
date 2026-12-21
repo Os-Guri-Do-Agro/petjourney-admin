@@ -7,7 +7,7 @@
  * O título é o nome do **destino** (Agenda, Pendências…) e a aba diz qual tela dele está aberta:
  * o mesmo nome que está aceso na barra, então quem olha para a esquerda e para cima lê a mesma
  * coisa. Tela de detalhe (ficha, prontuário, leito) troca o bloco do título pelo dela, no slot
- * `cabecalho`, e volta pelo slot `voltar`.
+ * `cabecalho`, e volta pelo slot `voltar` — ou, sem ele, pelo voltar que a folha põe sozinha.
  *
  * O slot `sempre` é montado em qualquer estado. Diálogos moram nele: com a lista vazia, o botão
  * "Adicionar" ainda precisa abrir o formulário que vai deixar de deixá-la vazia.
@@ -19,7 +19,7 @@
 import Button from 'primevue/button'
 import { computed, defineAsyncComponent } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RouterLink, useRoute } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import { molduraPedida } from '@/components/layout/moldura'
 import UiAbas from '@/components/ui/UiAbas.vue'
@@ -28,7 +28,7 @@ import UiRabiscos from '@/components/ui/UiRabiscos.vue'
 import UiVazioIlustrado from '@/components/ui/UiVazioIlustrado.vue'
 import { isGuidanceVisible, toggleGuidance } from '@/composables/useLayoutPreferences'
 import { useLogout } from '@/composables/useLogout'
-import { type Aba, useEspacos } from '@/navegacao/espacos'
+import { type Aba, nomeDoLugar, telaMaeDe, useEspacos } from '@/navegacao/espacos'
 import { rotaDoModulo } from '@/navegacao/rotas-dos-modulos'
 import type { NomeDoModulo } from '@/service/parceiro/acesso-service'
 import { useParceiroStore } from '@/stores/parceiro'
@@ -98,7 +98,7 @@ const props = withDefaults(
 const emit = defineEmits<{ tentarDeNovo: []; acaoDoVazio: []; tour: [] }>()
 
 const { t, te } = useI18n()
-const { aqui } = useEspacos()
+const { aqui, espacos } = useEspacos()
 const parceiroStore = useParceiroStore()
 const { logout } = useLogout()
 
@@ -210,6 +210,75 @@ const comFaixa = computed(() => molduraPedida.value === 'app')
 const abasDePasta = computed(() => comFaixa.value && abas.value.length > 0)
 
 const rotaAtual = useRoute()
+const roteador = useRouter()
+
+/*
+ * O voltar de toda tela de detalhe (20/12/2026, pedido do Luís: "estou sentindo falta do botão de
+ * voltar ao acessar uma tela interna"). Detalhe é a tela que mora num destino sem ser aba dele: a
+ * ficha, o resultado de um exame, a conta do caixa, a configuração do financeiro. A tela que já passa
+ * o `#voltar` ("← Atendimentos", "Voltar ao atendimento") fica com o dela.
+ *
+ * Volta no histórico quando a entrada anterior é deste portal: quem abriu a ficha pela Agenda volta à
+ * Agenda, com o filtro e a rolagem de lá. Sem ela (link colado, guia nova, recarga vinda de fora), vai
+ * para a tela-mãe, a aba que lista aquele item. O rótulo é o nome de onde volta ("← Pacientes"); para
+ * outro detalhe, "Voltar".
+ */
+const ehDetalhe = computed(() => Boolean(aqui.value.destino) && !aqui.value.aba)
+
+/** A entrada anterior do histórico, se for deste portal (o roteador a guarda em `history.state`). */
+const anterior = computed<string | null>(() => {
+  void rotaAtual.fullPath
+  const volta: unknown = typeof window === 'undefined' ? null : window.history.state?.back
+
+  if (typeof volta !== 'string' || !volta.startsWith('/') || volta.startsWith('/auth/')) {
+    return null
+  }
+
+  return volta.split(/[?#]/)[0] === rotaAtual.path ? null : volta
+})
+
+const voltarSozinho = computed<{ to: string; rotulo: string; historico: boolean } | null>(() => {
+  const destino = aqui.value.destino
+
+  if (!ehDetalhe.value || !destino) {
+    return null
+  }
+
+  if (anterior.value) {
+    const caminho = anterior.value.split(/[?#]/)[0]!
+    const nome =
+      caminho === '/inicio' ? t('shell.barra.inicio') : nomeDoLugar(espacos.value, caminho)
+
+    return { to: anterior.value, rotulo: nome ?? '', historico: true }
+  }
+
+  return { ...telaMaeDe(destino, rotaAtual.path), historico: false }
+})
+
+/** Clique comum volta; com Ctrl, Shift ou o botão do meio, o link abre a tela em outra guia. */
+function voltar(evento: MouseEvent) {
+  const alvo = voltarSozinho.value
+
+  if (
+    !alvo ||
+    evento.defaultPrevented ||
+    evento.button !== 0 ||
+    evento.metaKey ||
+    evento.ctrlKey ||
+    evento.shiftKey ||
+    evento.altKey
+  ) {
+    return
+  }
+
+  evento.preventDefault()
+
+  if (alvo.historico) {
+    roteador.back()
+  } else {
+    void roteador.push(alvo.to)
+  }
+}
 
 /*
  * O aviso "Fechado até…" do financeiro (PJ-8P3WFE): no alto das abas do destino Financeiro e da
@@ -287,8 +356,24 @@ const avisoDeConsulta = computed(() => {
             class="faixa__cabeca ui-na-faixa"
             :class="{ 'faixa__cabeca--pasta': abasDePasta }"
           >
-            <div v-if="$slots.voltar" class="pagina__voltar faixa__voltar">
-              <slot name="voltar" />
+            <div v-if="$slots.voltar || voltarSozinho" class="pagina__voltar faixa__voltar">
+              <slot name="voltar">
+                <RouterLink v-if="voltarSozinho" v-slot="{ href }" :to="voltarSozinho.to" custom>
+                  <a
+                    :href="href"
+                    data-voltar
+                    :aria-label="
+                      voltarSozinho.rotulo
+                        ? t('espacos.voltarPara', { lugar: voltarSozinho.rotulo })
+                        : undefined
+                    "
+                    @click="voltar"
+                  >
+                    <i class="ph ph-arrow-left" aria-hidden="true" />
+                    {{ voltarSozinho.rotulo || t('common.back') }}
+                  </a>
+                </RouterLink>
+              </slot>
             </div>
 
             <div class="pagina__linha">
@@ -340,8 +425,24 @@ const avisoDeConsulta = computed(() => {
     </section>
 
     <header v-else class="pagina__cabeca">
-      <div v-if="$slots.voltar" class="pagina__voltar">
-        <slot name="voltar" />
+      <div v-if="$slots.voltar || voltarSozinho" class="pagina__voltar">
+        <slot name="voltar">
+          <RouterLink v-if="voltarSozinho" v-slot="{ href }" :to="voltarSozinho.to" custom>
+            <a
+              :href="href"
+              data-voltar
+              :aria-label="
+                voltarSozinho.rotulo
+                  ? t('espacos.voltarPara', { lugar: voltarSozinho.rotulo })
+                  : undefined
+              "
+              @click="voltar"
+            >
+              <i class="ph ph-arrow-left" aria-hidden="true" />
+              {{ voltarSozinho.rotulo || t('common.back') }}
+            </a>
+          </RouterLink>
+        </slot>
       </div>
 
       <div class="pagina__linha">
@@ -832,6 +933,10 @@ const avisoDeConsulta = computed(() => {
 
 .pagina__voltar :deep(a:hover) {
   color: var(--tinta);
+}
+
+[dir='rtl'] .pagina__voltar :deep(a .ph-arrow-left) {
+  scale: -1 1;
 }
 
 .pagina__linha {

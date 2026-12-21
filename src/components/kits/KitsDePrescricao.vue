@@ -2,8 +2,9 @@
 /**
  * A biblioteca de kits de prescrição (PJ-4F5HPF; guia `protocolos-terapeuticos.md`, 3.1 a 3.3): os
  * da clínica (`/clinica/kits`, `catalogo.gerir`: o dono e o gestor) ou os seus (`/clinica/meus-kits`,
- * `prontuario.escrever` com CRMV). As duas telas são abas do prontuário e usam este componente com o
- * `escopo` de cada uma.
+ * `prontuario.escrever` com CRMV). As duas telas são a aba "Kits de prescrição" da Biblioteca clínica
+ * (desde 20/12/2026; antes, duas abas de Prontuários), com a pílula "Da clínica | Meus" para trocar, e
+ * usam este componente com o `escopo` de cada uma.
  *
  * A ordem é a da escolha no atendimento: arrastar a linha (no computador) ou as setas (no toque e no
  * teclado) mandam a lista inteira (`PUT .../ordem`). Duplicar, "copiar para os meus" (ou "para a
@@ -23,6 +24,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { lerErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
 import UiPagina from '@/components/ui/UiPagina.vue'
 import type { PassoDoGuia } from '@/components/ui/UiPassos.vue'
+import UiVariantesDaAba from '@/components/ui/UiVariantesDaAba.vue'
 import UiVazioIlustrado from '@/components/ui/UiVazioIlustrado.vue'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import { novaChaveDeIdempotencia } from '@/service/idempotencia'
@@ -395,15 +397,19 @@ const passosDoGuia = computed<PassoDoGuia[]>(() => {
 
     <div class="kl">
       <div class="kl__filtros">
-        <SelectButton
-          :model-value="arquivados"
-          :options="opcoesDoFiltro"
-          option-label="rotulo"
-          option-value="valor"
-          :allow-empty="false"
-          :aria-label="t('kits.lista.filtro')"
-          @update:model-value="trocarFiltro"
-        />
+        <!-- Da clínica ou os meus (a aba da Biblioteca clínica junta as duas listas). -->
+        <div class="kl__pilulas">
+          <UiVariantesDaAba />
+          <SelectButton
+            :model-value="arquivados"
+            :options="opcoesDoFiltro"
+            option-label="rotulo"
+            option-value="valor"
+            :allow-empty="false"
+            :aria-label="t('kits.lista.filtro')"
+            @update:model-value="trocarFiltro"
+          />
+        </div>
         <span
           v-if="fraseDoLimite && !arquivados"
           class="kl__limite"
@@ -574,6 +580,13 @@ const passosDoGuia = computed<PassoDoGuia[]>(() => {
   align-items: center;
   justify-content: space-between;
   gap: 12px 20px;
+}
+
+.kl__pilulas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
 }
 
 .kl__limite {

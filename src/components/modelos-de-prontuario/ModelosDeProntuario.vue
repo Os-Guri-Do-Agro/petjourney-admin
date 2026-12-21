@@ -3,7 +3,9 @@
  * Os modelos de prontuário (guia `modelos-de-prontuario.md`, 3.1 a 3.4 e 3.8): os da clínica
  * (`/clinica/modelos-de-prontuario`, `catalogo.gerir`: o dono e o gestor, PJ-3W5DE8) ou os seus
  * (`/clinica/meus-modelos-de-prontuario`, `prontuario.escrever` com CRMV, PJ-R83N8I). As duas telas
- * são abas do prontuário e usam este componente com o `escopo` de cada uma.
+ * são a aba "Modelos de prontuário" da Biblioteca clínica (desde 20/12/2026; antes, duas abas de
+ * Prontuários), com a pílula "Da clínica | Meus" para trocar, e usam este componente com o `escopo`
+ * de cada uma.
  *
  * A lista é por parte do atendimento (anamnese, exame físico, evolução): a ordem de uma parte é a
  * ordem do seletor no atendimento, e arrastar a linha (ou as setas, no toque e no teclado) manda a
@@ -25,6 +27,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { lerErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
 import UiPagina from '@/components/ui/UiPagina.vue'
 import type { PassoDoGuia } from '@/components/ui/UiPassos.vue'
+import UiVariantesDaAba from '@/components/ui/UiVariantesDaAba.vue'
 import UiVazioIlustrado from '@/components/ui/UiVazioIlustrado.vue'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import { novaChaveDeIdempotencia } from '@/service/idempotencia'
@@ -417,21 +420,25 @@ const passosDoGuia = computed<PassoDoGuia[]>(() => {
 
     <div class="ml">
       <div class="ml__filtros">
-        <SelectButton
-          :model-value="secao"
-          :options="opcoesDaSecao"
-          option-label="rotulo"
-          option-value="valor"
-          :allow-empty="false"
-          :aria-label="t('modelosProntuario.lista.parte')"
-          data-partes
-          @update:model-value="(parte: SecaoDoModelo) => trocar({ parte })"
-        >
-          <template #option="{ option }">
-            <i :class="option.icone" aria-hidden="true" />
-            <span>{{ option.rotulo }}</span>
-          </template>
-        </SelectButton>
+        <!-- Da clínica ou os meus (a aba da Biblioteca clínica junta as duas listas). -->
+        <div class="ml__pilulas">
+          <UiVariantesDaAba />
+          <SelectButton
+            :model-value="secao"
+            :options="opcoesDaSecao"
+            option-label="rotulo"
+            option-value="valor"
+            :allow-empty="false"
+            :aria-label="t('modelosProntuario.lista.parte')"
+            data-partes
+            @update:model-value="(parte: SecaoDoModelo) => trocar({ parte })"
+          >
+            <template #option="{ option }">
+              <i :class="option.icone" aria-hidden="true" />
+              <span>{{ option.rotulo }}</span>
+            </template>
+          </SelectButton>
+        </div>
         <div class="ml__filtros-fim">
           <span
             v-if="fraseDoLimite && !arquivados"
@@ -616,6 +623,13 @@ const passosDoGuia = computed<PassoDoGuia[]>(() => {
   align-items: center;
   justify-content: space-between;
   gap: 12px 20px;
+}
+
+.ml__pilulas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
 }
 
 .ml__filtros-fim {
