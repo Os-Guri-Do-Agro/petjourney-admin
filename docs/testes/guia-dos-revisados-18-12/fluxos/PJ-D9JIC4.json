@@ -1,0 +1,31 @@
+{
+  "id": "",
+  "card": "PJ-D9JIC4",
+  "onde": "portal-dev (0.17.1)",
+  "titulo": "Queixa e chamada na chegada",
+  "sub": "Na gaveta do horário da Agenda, a chegada leva junto a queixa e o pedido para chamar um profissional.",
+  "contas": "portal-demo@petjourney.test",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Clínica › \"Agenda\" › marque um horário de hoje para a Fubá (em 18/12 ela já tem o das 10:00) › toque no horário",
+      "ve": "A gaveta tem a seção \"Triagem na chegada\", com \"Queixa (opcional)\" e \"Chamar um profissional na chegada\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Escreva \"vomitando desde ontem\", ligue \"Chamar um profissional na chegada\" › \"Marcar chegada\"",
+      "ve": "\"Chegada marcada com a triagem\", com \"Desfazer\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Abra o horário de novo",
+      "ve": "\"Falta triar\" e \"Equipe chamada às\" com a hora; \"Chamar de novo\" fica desligado por 10 minutos."
+    }
+  ],
+  "preparo": "Em 16/12: passou.",
+  "eBug": [],
+  "naoEBug": [],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

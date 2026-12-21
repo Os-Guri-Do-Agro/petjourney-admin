@@ -1,0 +1,31 @@
+{
+  "id": "",
+  "card": "PJ-4DSDCA",
+  "onde": "portal-dev (0.17.1)",
+  "titulo": "Orçamento do tratamento",
+  "sub": "Na ficha do paciente, a seção \"Orçamentos\" monta o orçamento com os itens da tabela de preços, por fase; a tela do orçamento envia ao responsável, baixa o PDF, revisa e cancela. A lista da clínica fica na aba \"Orçamentos\" de Prontuários.",
+  "contas": "portal-demo@petjourney.test",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Clínica › \"Pacientes\" › \"Fubá\" › seção \"Orçamentos\" › \"Novo orçamento\" › busque \"Consulta\" e clique em \"Consulta clínica\" › título \"QA Teste\" › \"Criar orçamento\"",
+      "ve": "Abre a tela do orçamento, \"Rascunho\", com a consulta na fase \"Consulta\" e o total."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Enviar ao responsável\" › \"Baixar PDF\"",
+      "ve": "Fica \"Aguardando o responsável\", com \"Vale até\" a data; baixa o PDF do orçamento."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Revisar\" › no seletor de versão, \"Versão 1\"",
+      "ve": "A versão 2 em rascunho, com os itens copiados; a versão 1 aparece só para leitura."
+    }
+  ],
+  "preparo": "Em 17/12: passou.",
+  "eBug": [],
+  "naoEBug": [],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

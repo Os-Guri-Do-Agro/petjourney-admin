@@ -1,0 +1,38 @@
+{
+  "id": "",
+  "card": "PJ-4F5HPF",
+  "onde": "portal-dev (0.17.1)",
+  "titulo": "Biblioteca de kits de prescrição",
+  "sub": "Prontuários ganha as abas \"Kits da clínica\" e \"Meus kits\": a receita de sempre de um caso, com remédios sem campo de dose, exames e a orientação ao responsável.",
+  "contas": "portal-demo@petjourney.test",
+  "antes": "Os kits da clínica já têm \"Gastroenterite aguda QA 17/12\", \"Otite externa QA 17/12\" e \"Saiu do catálogo QA 17/12\"; crie os seus com outro nome.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Prontuários › \"Kits da clínica\" › \"Novo kit\" › nome, \"Cachorro\", um remédio do bulário (\"Metronidazol 250 mg QA 17/12\"), \"Adicionar exame\", \"Adicionar orientação\" › \"Criar kit\"",
+      "ve": "O remédio só tem via, de quantas em quantas horas, por quantos dias e o ponto da faixa (início, meio, fim): nenhum campo de mg. O kit entra na lista com \"1 remédio · 1 exame · 1 orientação · Cachorro\"."
+    },
+    {
+      "lado": "P",
+      "faz": "No menu \"...\" do kit, \"Copiar para os meus\"; depois arraste a última linha para o topo e recarregue a página",
+      "ve": "A cópia aparece em \"Meus kits\" com o mesmo nome; a ordem nova continua depois de recarregar."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Editar\" no kit \"Saiu do catálogo QA 17/12\"",
+      "ve": "O remédio aparece com o selo \"Saiu do catálogo\" e a frase de que, no atendimento, ele sai como indisponível."
+    }
+  ],
+  "preparo": "Em 17/12: passou na API de dev; a recepção só foi simulada no navegador.",
+  "eBug": [
+    "O formulário do remédio deixa digitar dose (mg, mg/kg ou quantidade).",
+    "O kit pessoal aparece para outra pessoa da equipe."
+  ],
+  "naoEBug": [
+    "Com 7 abas, a fileira do Prontuários rola no tablet: o menu da API ainda não tem lugar próprio para os kits.",
+    "O gestor (sem acesso ao prontuário) não acha a busca do bulário para montar um kit: a busca da API pede o prontuário."
+  ],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

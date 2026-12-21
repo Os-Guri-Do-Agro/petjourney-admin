@@ -1,0 +1,32 @@
+{
+  "id": "",
+  "card": "PJ-JX6DQV",
+  "onde": "portal-dev (0.17.1)",
+  "titulo": "Retorno e exame do plano na agenda",
+  "sub": "A aba \"A agendar\" da Agenda lista os retornos dos planos sem horário, para marcar ou ligar um horário que já existe. No plano, o exame de controle se pede no atendimento e o pedido fica ligado ao passo.",
+  "contas": "portal-demo@petjourney.test",
+  "antes": "Pronto no cachorro \"QA 17/12 Paçoca\" (há um gato com o mesmo nome) o plano \"QA 17/12 Acompanhamento\": um retorno vencido (13/12), um retorno para 18/12, um exame de controle para 17/12 e duas consultas na agenda, em 19/12 e em 5/1. O teste depende das datas: depois de 19/12 o horário desse dia já passou, e o passo 2 pode responder diferente.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Agenda › aba \"A agendar\" › na linha da \"QA 17/12 Paçoca\" atrasada, \"Agendar o retorno\" › um dos horários › \"Marcar\"",
+      "ve": "A linha sai da lista e aparece \"Retorno de QA 17/12 Paçoca marcado para ...\" com \"Desfazer\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Na linha da Paçoca de 18 de dez., \"Ligar um horário\" › o de 5 de jan. (\"Fora do período\") › \"Ligar\"; depois o de 19 de dez. › \"Ligar\"",
+      "ve": "No primeiro, \"Escolha um horário entre 11 de dez. e 21 de dez., ou peça ao veterinário para mudar a data do passo.\" No segundo, a linha sai da lista e aparece \"Horário de QA 17/12 Paçoca em ... ligado ao retorno do plano.\""
+    },
+    {
+      "lado": "P",
+      "faz": "Clínica › \"Pacientes\" › \"QA 17/12 Paçoca\" (o cachorro) › o plano \"QA 17/12 Acompanhamento\" › no exame de controle de 17 de dez., \"Pedir no atendimento\" › \"Pedir exames\" › \"Perfil bioquímico (ALT, FA, ureia, creatinina)\" › pedir; volte ao plano",
+      "ve": "O atendimento abre na parte de exames. De volta ao plano, os dois retornos dizem \"Marcado para ...\" e o exame diz \"Pedido de exame ligado: fica feito com o resultado final\"."
+    }
+  ],
+  "preparo": "Em 17/12: passou.",
+  "eBug": [],
+  "naoEBug": [],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

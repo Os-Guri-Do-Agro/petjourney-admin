@@ -1,0 +1,32 @@
+{
+  "id": "",
+  "card": "PJ-WRVOH6",
+  "onde": "portal-dev (0.17.1)",
+  "titulo": "Acompanhamentos com piora",
+  "sub": "Tela nova Acompanhamentos: o que o responsável respondeu no app depois do atendimento, com \"Registrar contato\" para quem piorou.",
+  "contas": "portal-demo@petjourney.test",
+  "antes": "Deixei uma resposta \"pior\" da Fubá sem contato registrado.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "\"Avisos\" › \"Fubá piorou, segundo o responsável\"",
+      "ve": "Acompanhamentos com \"Pior\" e \"Só sem contato\"; a Fubá com \"Relato do responsável\" e o comentário."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Registrar contato\" › escreva uma nota › \"Registrar contato\"",
+      "ve": "\"Nenhuma piora esperando contato.\""
+    },
+    {
+      "lado": "P",
+      "faz": "\"Todas\"",
+      "ve": "A Fubá com \"Contato registrado em\", o seu nome e a nota."
+    }
+  ],
+  "preparo": "Em 16/12: passou.",
+  "eBug": [],
+  "naoEBug": [],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

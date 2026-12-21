@@ -1,0 +1,34 @@
+{
+  "id": "",
+  "card": "PJ-B9Z9TK",
+  "onde": "portal-dev (0.17.1)",
+  "titulo": "Abrir um chamado de suporte com anexo",
+  "sub": "Em Suporte, \"Novo chamado\" abre o formulário: categoria, assunto, descrição e até 3 anexos (imagem ou PDF). Ao terminar, o protocolo SUP aparece no aviso e o chamado entra na lista.",
+  "contas": "portal-demo@petjourney.test",
+  "antes": "Um print qualquer em PNG no computador.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Clínica › \"Agenda\" › \"Ajuda\" › \"Falar com o suporte\"",
+      "ve": "Abre Chamados de suporte já com o formulário \"Novo chamado\" à direita."
+    },
+    {
+      "lado": "P",
+      "faz": "Preencha categoria, assunto (comece com \"QA\") e descrição, anexe o PNG e clique duas vezes rápido em \"Abrir chamado\"",
+      "ve": "\"Chamado aberto. Protocolo SUP-2026-…\" e um só chamado novo na lista."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Novo chamado\" de novo e anexe um arquivo .txt ou .exe",
+      "ve": "O arquivo nem entra: o campo diz que o anexo precisa ser imagem ou PDF."
+    }
+  ],
+  "preparo": "Em 17/12: passou na API de dev (chamado SUP-2026-000174).",
+  "eBug": [],
+  "naoEBug": [
+    "O anexo aparece para o suporte com outro nome (anexo-1.png): a API troca o nome do arquivo."
+  ],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

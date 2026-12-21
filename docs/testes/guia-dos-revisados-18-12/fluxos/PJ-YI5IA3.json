@@ -1,0 +1,22 @@
+{
+  "id": "",
+  "card": "PJ-YI5IA3",
+  "onde": "portal-dev (0.17.1)",
+  "titulo": "O menu segue as áreas escolhidas",
+  "sub": "O menu mostra só as áreas escolhidas na configuração. O que não foi escolhido, mas tem dado, vai para \"Mais áreas\", no fim.",
+  "contas": "qa.onboarding.1612@petjourney.test",
+  "antes": "A conta escolheu as áreas Agenda e Financeiro. Se \"Mais áreas\" mostrar também \"Prontuários\", \"Internação\" e \"Modelos de plano\", recarregue a página (F5): em 18/12 a primeira resposta da API depois do login veio sem o recorte das áreas, e a seguinte veio certa.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Abra a Clínica",
+      "ve": "O menu não tem \"Prontuários\" nem \"Internação\"; no fim, \"Mais áreas\", com \"Vacinas\"."
+    }
+  ],
+  "preparo": "Em 16/12: passou. Em 18/12 vi o mesmo menu no portal-dev (0.17.1), depois de recarregar a página.",
+  "eBug": [],
+  "naoEBug": [],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

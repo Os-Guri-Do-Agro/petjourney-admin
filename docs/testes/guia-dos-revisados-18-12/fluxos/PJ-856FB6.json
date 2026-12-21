@@ -1,0 +1,38 @@
+{
+  "id": "",
+  "card": "PJ-856FB6",
+  "onde": "portal-dev (0.17.1)",
+  "titulo": "Acompanhar, pausar e desfazer a importação do histórico",
+  "sub": "O passo 5 da importação: a barra da gravação com pausar e continuar, o relatório linha por linha com filtros e o desfazer, que mostra o que saiu e o que ficou.",
+  "contas": "portal-demo@petjourney.test",
+  "antes": "Na pasta D:\\PROJETOS\\arquivos-de-teste-dezembro\\historico-QA-17-12-dia, a planilha \"pesos QA 1712 guia grande.csv\" (1.903 pesos da \"Mimi QA 17/12 dia\": 1.900 entram e 3 não entram).",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Pacientes › \"Importar planilha\" › \"Histórico clínico\" › em Pesos, escolha \"pesos QA 1712 guia grande.csv\"; em \"Veterinário\", escolha \"Portal Demo\" › \"Ligar as colunas\" › \"Enviar as linhas\" › \"Ver a prévia\" › \"Confirmar a importação\" › \"Confirmar\"",
+      "ve": "\"Importando o histórico…\" com a barra andando (\"… de 1.900 linhas gravadas\"); \"Pausar\" deixa a barra parada em \"Importação pausada\", e \"Continuar\" segue até \"Importação concluída\" com 1.900 registros e 3 linhas que não entraram."
+    },
+    {
+      "lado": "P",
+      "faz": "Em \"Linha por linha\", troque \"Todas as linhas\" por \"Não entra · 3\"",
+      "ve": "As 3 linhas com o motivo de cada uma (animal que não existe, data no futuro, data antes do nascimento) e um segundo filtro com os motivos."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Desfazer\" › \"Desfazer\"",
+      "ve": "\"Desfazendo a importação…\" e, em menos de um minuto, \"Importação desfeita\" com 1.900 registros que saíram; no relatório, cada linha com o selo \"Saiu\"."
+    }
+  ],
+  "preparo": "Em 17/12: passou no portal local com a API de dev: 2.400 pesos pausados, continuados, concluídos e desfeitos.",
+  "eBug": [
+    "Depois de \"Pausar\", a contagem de linhas gravadas continua subindo.",
+    "O desfazer tira um registro que a equipe anulou ou editou depois da importação."
+  ],
+  "naoEBug": [
+    "Em uma importação pequena, a barra vai direto ao fim: a gravação acaba antes da primeira releitura (a tela relê a cada 2 s).",
+    "Os pesos desfeitos continuam aparecendo como \"Entra\" ao lado do selo \"Saiu\": o primeiro é o destino da linha no plano, o segundo é o que o desfazer fez."
+  ],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": "Também dá para abrir uma importação antiga pela lista \"Importações anteriores\" do passo 1 (botão \"Abrir\"), com o relatório e o desfazer dela."
+}

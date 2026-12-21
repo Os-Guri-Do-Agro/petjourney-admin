@@ -1,0 +1,35 @@
+{
+  "id": "",
+  "card": "PJ-XE1763",
+  "onde": "portal-dev (0.17.1)",
+  "titulo": "Nota de evolução no atendimento",
+  "sub": "O atendimento ganha a aba Evolução, com texto livre que salva sozinho e aceita os modelos de evolução. Quem escreveu a evolução aparece no Registro.",
+  "contas": "portal-demo@petjourney.test",
+  "antes": "A consulta em rascunho de \"Cacau QA 17/12 dia\" está em branco. O retorno de \"Mel QA 17/12 dia\" já está finalizado, com a evolução escrita.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Clínica › \"Prontuários\" › o atendimento de \"Cacau QA 17/12 dia\" › aba \"Evolução\" › escreva \"Comendo bem, mais ativo.\" › recarregue a página",
+      "ve": "\"Salvo às ...\" no canto da barra; depois de recarregar, o texto continua na caixa."
+    },
+    {
+      "lado": "P",
+      "faz": "Na mesma aba, \"Aplicar modelo\" › \"Evolução clínica (SOAP)\" › \"Aplicar\"",
+      "ve": "O texto do modelo (S (subjetivo), O (objetivo), A (avaliação), P (plano)) entra depois de \"Comendo bem, mais ativo.\", e o bloco \"Evolução clínica (SOAP)\" aparece no fim da caixa."
+    },
+    {
+      "lado": "P",
+      "faz": "Abra o atendimento de \"Mel QA 17/12 dia\" › aba \"Evolução\" e desça até \"Registro\"",
+      "ve": "A evolução aparece só para leitura e, no Registro, a linha \"Escreveu uma seção · Anamnese, Conduta, Diagnóstico, Evolução\"."
+    }
+  ],
+  "preparo": "Em 17/12: passou no portal local com a API de dev, em atendimentos próprios.",
+  "eBug": [
+    "A evolução some depois de recarregar.",
+    "Aplicar o modelo apaga o que já estava escrito."
+  ],
+  "naoEBug": [],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

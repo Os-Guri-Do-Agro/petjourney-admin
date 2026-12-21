@@ -1,0 +1,34 @@
+{
+  "id": "",
+  "card": "PJ-8CW620",
+  "onde": "portal-dev (0.17.1)",
+  "titulo": "Alta da cirurgia, liberação ao responsável e finalizar com a ficha",
+  "sub": "A ficha cirúrgica ganhou a aba Alta e liberação: a alta em gaveta e o que vai ao app do responsável em cada etapa. Finalizar o atendimento passou a cobrar o que falta na ficha, a conduta oferece o retorno sugerido na alta, e a ficha do paciente lista as cirurgias. As cirurgias do dia aparecem no Meu dia.",
+  "contas": "portal-demo@petjourney.test (senha de assinatura: Teste@123)",
+  "antes": "A cirurgia da \"QA 17/12 Torresmo\" está na recuperação, com o checklist de depois e o fim da anestesia registrados; o atendimento já tem queixa e \"sem diagnóstico\".",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Clínica › \"Prontuários\" › o atendimento de \"QA 17/12 Torresmo\" › \"Revisar e finalizar\" › \"Finalizar\" (se pedir a senha, Teste@123)",
+      "ve": "A gaveta mostra a ficha cirúrgica (Orquiectomia · Recuperação) e não finaliza: \"A alta da cirurgia\" em \"Falta para finalizar\", com \"Abrir a ficha cirúrgica\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Abrir a ficha cirúrgica\" › \"Dar alta\" › Casa, instruções com 10 ou mais letras, \"Colar elizabetano\", 10 dias › \"Dar alta\" › depois, \"Liberar a alta\"",
+      "ve": "\"Alta registrada\" e, na aba \"Alta e liberação\", o destino, a retirada dos pontos em 10 dias, o retorno sugerido e quem deu a alta. Na liberação: \"Não há para quem liberar: o paciente não está ligado a um pet no app.\""
+    },
+    {
+      "lado": "P",
+      "faz": "\"Voltar ao atendimento\" › aba \"Conduta\" › \"Usar esta data\" › \"Revisar e finalizar\" › \"Finalizar\"",
+      "ve": "Os dias do retorno são preenchidos e o \"Vence em\" mostra a mesma data sugerida na alta; a gaveta mostra \"Alta às\" com a hora; o atendimento fica finalizado."
+    }
+  ],
+  "preparo": "Em 17/12: passou na API de dev com a QA 17/12 Paçoca; a Torresmo ficou pronta para você.",
+  "eBug": [],
+  "naoEBug": [
+    "Paciente sem responsável no app: a liberação não publica e a tela diz por quê; é o esperado."
+  ],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": "A liberação publicada, com aviso no app do responsável, não foi conferida de verdade: pede uma cirurgia em um paciente ligado ao app (como a Fubá da qa-bruna)."
+}

@@ -1,0 +1,31 @@
+{
+  "id": "",
+  "card": "PJ-0S45CJ",
+  "onde": "portal-dev (0.17.1)",
+  "titulo": "Emergência em um clique",
+  "sub": "O botão \"Emergência\" da sala de espera põe o animal na fila com o sinal de atenção e avisa a equipe, sem cadastro antes.",
+  "contas": "portal-demo@petjourney.test",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Clínica › \"Hoje\" › \"Emergência\"",
+      "ve": "A gaveta \"Emergência\", com \"Animal novo\" e \"Já cadastrado\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Escolha \"Cachorro\", escreva a queixa \"cão grande, atropelado\" › \"Abrir a emergência\"",
+      "ve": "\"Emergência na sala de espera. A equipe clínica foi avisada.\" e o \"Cadastro rápido\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Completar o cadastro\" › \"Editar\" › dê um nome ao animal › \"Salvar\"",
+      "ve": "O animal com o nome novo; o selo de cadastros para completar some de \"Pacientes\"."
+    }
+  ],
+  "preparo": "Em 16/12: passou, depois da correção afebc8ff.",
+  "eBug": [],
+  "naoEBug": [],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

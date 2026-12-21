@@ -1,0 +1,32 @@
+{
+  "id": "",
+  "card": "PJ-QZF82Y",
+  "onde": "portal-dev (0.17.1)",
+  "titulo": "Botão de ajuda em toda tela",
+  "sub": "Um botão de interrogação no pé do menu abre a ajuda à direita: os artigos da tela aberta, a busca e \"Falar com o suporte\". A central inteira fica em /ajuda.",
+  "contas": "portal-demo@petjourney.test",
+  "antes": "Na API de dev ainda não há artigo publicado: publique um no CMS ligado à tela clinica.agenda para ver a lista cheia.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Clínica › \"Agenda\" › no pé do menu, \"Ajuda\"",
+      "ve": "A ajuda abre à direita com \"Nesta tela\" (o artigo da agenda, ou \"Esta tela ainda não tem artigo de ajuda\"), a busca e \"Falar com o suporte\"."
+    },
+    {
+      "lado": "P",
+      "faz": "Digite \"agenda\" na busca",
+      "ve": "Depois de um instante, \"Resultados da busca\" com os artigos que têm a palavra."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Abrir a central de ajuda\"",
+      "ve": "A Central de ajuda com todos os artigos, na ordem do CMS, e a busca."
+    }
+  ],
+  "preparo": "Em 17/12: passou com os artigos simulados no navegador (a API de dev não tem artigo).",
+  "eBug": [],
+  "naoEBug": [],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}

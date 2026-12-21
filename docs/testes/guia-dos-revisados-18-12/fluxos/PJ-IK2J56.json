@@ -1,0 +1,35 @@
+{
+  "id": "",
+  "card": "PJ-IK2J56",
+  "onde": "portal-dev (0.17.1)",
+  "titulo": "Aplicar um modelo no atendimento",
+  "sub": "Anamnese e Exame físico ganham \"Aplicar modelo\": o texto do modelo entra depois do que já está escrito e as perguntas aparecem em um bloco no fim da parte, que pode ser removido.",
+  "contas": "portal-demo@petjourney.test",
+  "antes": "A consulta em rascunho de \"Apolo QA 17/12 dia\" já está aberta, só para este teste, e o modelo \"Anamnese QA 17/12 dia\" (com texto e 4 perguntas) já existe.",
+  "passos": [
+    {
+      "lado": "P",
+      "faz": "Clínica › \"Prontuários\" › o atendimento de \"Apolo QA 17/12 dia\" › na História, escreva \"Escrito antes\" › \"Aplicar modelo\"",
+      "ve": "A gaveta \"Modelo na anamnese\" com os modelos que valem para Cachorro, em \"Da clínica\"."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Anamnese QA 17/12 dia\" › confira o texto e as perguntas › \"Aplicar\"",
+      "ve": "\"Modelo aplicado: Anamnese QA 17/12 dia.\"; a História fica \"Escrito antes\" e, embaixo, o texto do modelo; no fim da Anamnese, o bloco do modelo com as 4 perguntas."
+    },
+    {
+      "lado": "P",
+      "faz": "\"Aplicar modelo\" de novo; depois, feche a gaveta e toque em \"Remover\" no bloco",
+      "ve": "Na gaveta, o modelo aparece \"Aplicado\" e não pode ser escolhido; removido, o bloco sai e o texto continua na História."
+    }
+  ],
+  "preparo": "Em 17/12: passou no portal local com a API de dev, em um atendimento próprio.",
+  "eBug": [
+    "O texto do modelo apaga o que já estava escrito na História.",
+    "Remover o bloco apaga o texto que o modelo trouxe."
+  ],
+  "naoEBug": [],
+  "conhecido": [],
+  "soNoCelular": [],
+  "obs": ""
+}
