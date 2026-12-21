@@ -24038,7 +24038,8 @@
       "mais": "Show more names",
       "salvar": "Save {n} choice | Save {n} choices",
       "salvas": "Choices saved.",
-      "invalida": "\"{nome}\": {motivo}"
+      "invalida": "\"{nome}\": {motivo}",
+      "procurando": "Searching the catalog…"
     },
     "anexos": {
       "titulo": "Attachments",

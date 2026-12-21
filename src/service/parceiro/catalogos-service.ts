@@ -114,6 +114,45 @@ export function buscarMedicamentos(
   )
 }
 
+/** O teto de itens de uma busca no catálogo (`limite` acima disso é 400). */
+export const BUSCA_LIMITE_MAX = 50
+
+/**
+ * Uma vacina da busca (`VacinaDaBuscaDto` da API de 20/12/2026, ainda fora do contrato gerado no
+ * portal): a do pacote, com os nomes populares no idioma pedido e o que casou com o termo. Aqui
+ * só o que o portal lê.
+ */
+export type VacinaDaBusca = Pick<Vacina, 'id' | 'nome'> & {
+  /** Nomes populares no idioma do pedido (pt-BR quando falta): "raiva", "gripe canina". */
+  sinonimos: string[]
+  /** Marcas vendidas, só para mostrar e buscar ("Nobivac Rabies"). */
+  nomesComerciais: string[]
+  /** A marca que casou com o termo; nula quando casou pelo nome. */
+  marcaQueCasou: string | null
+}
+
+/**
+ * A busca de vacinas da clínica (`GET catalogos/vacinas`, 20/12/2026): por nome, sigla ("V10"),
+ * nome popular em qualquer idioma ("raiva", "rabies") ou marca, com erro de digitação. Sem termo,
+ * as que a clínica mais aplicou no último ano e depois as mais comuns. Até 1.200 buscas por hora
+ * por pessoa (429 `CATALOGO_BUSCA_TAXA_EXCEDIDA`).
+ */
+export function buscarVacinas(
+  filtro: { q?: string; especie?: EspecieDoCatalogo | null; limite?: number },
+  params?: ParceiroQuery,
+) {
+  return dados(
+    apiFetch<ApiEnvelope<VacinaDaBusca[]>>(
+      comQuery(`${BASE}/catalogos/vacinas`, {
+        q: filtro.q?.trim().slice(0, BUSCA_TEXTO_MAX),
+        especie: filtro.especie,
+        limite: Math.min(filtro.limite ?? BUSCA_LIMITE, BUSCA_LIMITE_MAX),
+        parceiroId: params?.parceiroId,
+      }),
+    ),
+  )
+}
+
 /** Por código ("GE-01" ou "ge01") e por descrição, em qualquer idioma. */
 export function buscarDiagnosticos(
   filtro: { q?: string; limite?: number },

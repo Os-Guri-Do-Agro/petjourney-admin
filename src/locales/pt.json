@@ -24038,7 +24038,8 @@
       "mais": "Mostrar mais nomes",
       "salvar": "Salvar {n} escolha | Salvar {n} escolhas",
       "salvas": "Escolhas salvas.",
-      "invalida": "\"{nome}\": {motivo}"
+      "invalida": "\"{nome}\": {motivo}",
+      "procurando": "Procurando no catálogo…"
     },
     "anexos": {
       "titulo": "Os anexos",

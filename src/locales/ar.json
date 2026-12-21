@@ -24013,7 +24013,7 @@
     },
     "vacinas": {
       "titulo": "أسماء اللقاحات في الجدول",
-      "texto": "Cada sistema escribe el nombre a su manera. Para cada nombre, elija la vacuna del catálogo o déjelo fuera; las reconocidas solas también se pueden cambiar.",
+      "texto": "كل نظام يكتب الاسم بطريقته. لكل اسم، اختر اللقاح من الدليل أو استبعده؛ ويمكن أيضًا تغيير ما تم التعرف عليه تلقائيًا.",
       "lendo": "جارٍ قراءة أسماء اللقاحات…",
       "erro": "تعذرت قراءة أسماء اللقاحات.",
       "semVacinas": "لا يحتوي هذا الاستيراد على أسماء لقاحات للاختيار.",
@@ -24038,7 +24038,8 @@
       "mais": "عرض المزيد من الأسماء",
       "salvar": "لا اختيارات | حفظ اختيار واحد | حفظ اختيارين | حفظ {n} اختيارات | حفظ {n} اختيارًا | حفظ {n} اختيار",
       "salvas": "تم حفظ الاختيارات.",
-      "invalida": "\"{nome}\": {motivo}"
+      "invalida": "\"{nome}\": {motivo}",
+      "procurando": "جارٍ البحث في الدليل…"
     },
     "anexos": {
       "titulo": "المرفقات",

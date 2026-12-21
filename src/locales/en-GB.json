@@ -24013,7 +24013,7 @@
     },
     "vacinas": {
       "titulo": "The vaccine names in the spreadsheet",
-      "texto": "Each system writes the name its own way. For each name, choose the catalog vaccine or leave it out; the ones recognized on their own can be changed too.",
+      "texto": "Each system writes the name its own way. For each name, choose the catalogue vaccine or leave it out; the ones recognised on their own can be changed too.",
       "lendo": "Reading the vaccine names…",
       "erro": "The vaccine names could not be read.",
       "semVacinas": "This import has no vaccine names to choose.",
@@ -24038,7 +24038,8 @@
       "mais": "Show more names",
       "salvar": "Save {n} choice | Save {n} choices",
       "salvas": "Choices saved.",
-      "invalida": "\"{nome}\": {motivo}"
+      "invalida": "\"{nome}\": {motivo}",
+      "procurando": "Searching the catalogue…"
     },
     "anexos": {
       "titulo": "Attachments",

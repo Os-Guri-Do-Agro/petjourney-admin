@@ -24013,7 +24013,7 @@
     },
     "vacinas": {
       "titulo": "Los nombres de vacuna de la planilla",
-      "texto": "Each system writes the name its own way. For each name, choose the catalogue vaccine or leave it out; the ones recognised on their own can be changed too.",
+      "texto": "Cada sistema escribe el nombre a su manera. Para cada nombre, elija la vacuna del catálogo o déjelo fuera; las reconocidas solas también se pueden cambiar.",
       "lendo": "Leyendo los nombres de vacuna…",
       "erro": "No se pudieron leer los nombres de vacuna.",
       "semVacinas": "Esta importación no tiene nombres de vacuna para elegir.",
@@ -24038,7 +24038,8 @@
       "mais": "Mostrar más nombres",
       "salvar": "Guardar {n} elección | Guardar {n} elecciones",
       "salvas": "Elecciones guardadas.",
-      "invalida": "\"{nome}\": {motivo}"
+      "invalida": "\"{nome}\": {motivo}",
+      "procurando": "Buscando en el catálogo…"
     },
     "anexos": {
       "titulo": "Los adjuntos",

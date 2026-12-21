@@ -24013,7 +24013,7 @@
     },
     "vacinas": {
       "titulo": "Nazivi vakcina iz tabele",
-      "texto": "كل نظام يكتب الاسم بطريقته. لكل اسم، اختر اللقاح من الدليل أو استبعده؛ ويمكن أيضًا تغيير ما تم التعرف عليه تلقائيًا.",
+      "texto": "Svaki sistem piše naziv na svoj način. Za svaki naziv izaberite vakcinu iz kataloga ili ga izostavite; i one koje su same prepoznate mogu da se promene.",
       "lendo": "Čitaju se nazivi vakcina…",
       "erro": "Nazive vakcina nije moguće pročitati.",
       "semVacinas": "Ovaj uvoz nema nazive vakcina za izbor.",
@@ -24038,7 +24038,8 @@
       "mais": "Prikaži još naziva",
       "salvar": "Sačuvaj {n} izbor | Sačuvaj {n} izbora | Sačuvaj {n} izbora",
       "salvas": "Izbori su sačuvani.",
-      "invalida": "\"{nome}\": {motivo}"
+      "invalida": "\"{nome}\": {motivo}",
+      "procurando": "Pretražuje se katalog…"
     },
     "anexos": {
       "titulo": "Prilozi",

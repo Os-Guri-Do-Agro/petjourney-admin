@@ -27,11 +27,13 @@ import { instalarRegistroDeUso } from './service/uso/registro-de-uso'
 import { useParceiroStore } from './stores/parceiro'
 import './theme/color-mode'
 import { PetJourneyPreset } from './theme/primevue'
+import { segurarABuscaDoSelect } from './theme/primevue-busca-do-select'
 import { deixarEscPassarPeloSelectFechado } from './theme/primevue-esc-do-select'
 import { dinheiroQueAceitaDigitar } from './theme/primevue-dinheiro'
 import { aceitarPontoComoDecimal } from './theme/primevue-ponto-decimal'
 
 deixarEscPassarPeloSelectFechado()
+segurarABuscaDoSelect()
 aceitarPontoComoDecimal()
 dinheiroQueAceitaDigitar()
 
