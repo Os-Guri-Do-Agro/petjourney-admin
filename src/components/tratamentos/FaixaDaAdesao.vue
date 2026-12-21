@@ -1,9 +1,10 @@
 <script setup lang="ts">
 /**
  * A faixa de doses pela API (E4-05b, guia e4 7b.2): uma coluna por dia, uma bolinha por dose, na
- * ordem do dia. A mesma regra da faixa da demonstração (e as mesmas cores, `faixa-cores.css`):
- * **não julgar**. Dada é o musgo; pulada, o âmbar; sem registro, o cinza neutro (nunca vermelho:
- * "sem registro" não é dose perdida); a dose da vez, só o contorno.
+ * linha do horário dela (`linhas-da-faixa.ts`), e todas as colunas da mesma altura. A mesma regra
+ * da faixa da demonstração (e as mesmas cores, `faixa-cores.css`): **não julgar**. Dada é o
+ * musgo; pulada, o âmbar; sem registro, o cinza neutro (nunca vermelho: "sem registro" não é dose
+ * perdida); a dose da vez, só o contorno.
  *
  * O leitor de tela recebe a frase inteira pelo `rotulo`; cada bolinha diz o dia, a hora e quem
  * registrou ao passar o ponteiro.
@@ -21,12 +22,16 @@ import {
   type FaixaDeDoses,
 } from '@/service/parceiro/adesao-service'
 
+import { linhasDaFaixa } from './linhas-da-faixa'
+
 const props = defineProps<{ faixa: FaixaDeDoses; rotulo: string }>()
 
 const { t, locale } = useI18n()
 const intl = computed(() => INTL_LOCALE[locale.value as Locale])
 
 const dias = computed(() => diasDaFaixa(props.faixa))
+/** As colunas com o mesmo número de linhas, e cada dose na linha do horário dela. */
+const grade = computed(() => linhasDaFaixa(dias.value))
 
 /**
  * A faixa abre no fim: o dia de hoje é o que a equipe procura, e numa caixa estreita os 42 dias
@@ -115,13 +120,14 @@ function legendaDoDia(dia: number) {
 
 <template>
   <figure ref="caixa" class="fa faixa-cores" :aria-label="rotulo" role="img">
-    <div class="fa__dias">
-      <div v-for="item in dias" :key="item.dia" class="fa__dia">
+    <div class="fa__dias" :style="{ '--fa-linhas': grade.linhas }">
+      <div v-for="item in grade.dias" :key="item.dia" class="fa__dia">
         <span
           v-for="dose in item.doses"
           :key="dose.indice"
           class="fa__dose"
           :class="CLASSE[dose.estado]"
+          :style="{ gridRow: dose.linha }"
           :title="leitura(dose)"
         />
         <small class="fa__data ui-num" aria-hidden="true">{{ legendaDoDia(item.dia) }}</small>
@@ -144,9 +150,15 @@ function legendaDoDia(dia: number) {
   min-width: min-content;
 }
 
+/*
+ * Cada coluna tem as linhas do dia mais cheio, mesmo com menos doses: a data mora no pé da coluna,
+ * e a coluna mais baixa punha a data em cima das bolinhas das vizinhas.
+ */
 .fa__dia {
   position: relative;
   display: grid;
+  grid-template-rows: repeat(var(--fa-linhas, 1), 10px);
+  align-content: start;
   justify-items: center;
   gap: 3px;
   min-width: 10px;
@@ -179,6 +191,8 @@ function legendaDoDia(dia: number) {
   inset-inline-start: 0;
   color: var(--tinta-2);
   font-size: 11px;
+  /* Altura fixa, menor que o pé da coluna (16px): a data nunca encosta na última linha. */
+  line-height: 13px;
   white-space: nowrap;
 }
 
