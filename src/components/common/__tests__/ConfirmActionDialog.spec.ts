@@ -91,7 +91,7 @@ describe('ConfirmActionDialog', () => {
 
   it('o confirmar de success é o botão principal, sem o verde do PrimeVue', async () => {
     await abrir({ severity: 'success', confirmLabel: 'Terminar' })
-    const confirmar = botoes().at(-1)!
+    const confirmar = botoes()[botoes().length - 1]!
 
     expect(confirmar.textContent).toContain('Terminar')
     expect(confirmar.className).not.toMatch(/p-button-success/)
@@ -100,7 +100,7 @@ describe('ConfirmActionDialog', () => {
   it('o de perigo pinta o botão na escala de risco', async () => {
     await abrir({ severity: 'danger', confirmLabel: 'Sair' })
 
-    expect(botoes().at(-1)!.className).toMatch(/p-button-danger/)
+    expect(botoes()[botoes().length - 1]!.className).toMatch(/p-button-danger/)
   })
 
   it('o cancelar vem primeiro, contornado e com o foco', async () => {
@@ -124,9 +124,10 @@ describe('ConfirmActionDialog', () => {
   it('confirmar e cancelar emitem e fecham', async () => {
     const wrapper = await abrir({})
 
-    botoes().at(-1)!.click()
+    botoes()[botoes().length - 1]!.click()
     expect(wrapper.emitted('confirm')).toHaveLength(1)
-    expect(wrapper.emitted('update:visible')?.at(-1)).toEqual([false])
+    const emitidos = wrapper.emitted('update:visible') ?? []
+    expect(emitidos[emitidos.length - 1]).toEqual([false])
 
     botoes()[0]!.click()
     expect(wrapper.emitted('cancel')).toHaveLength(1)

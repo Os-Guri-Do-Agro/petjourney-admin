@@ -146,7 +146,9 @@ const unidade = computed(() => (props.serie.unidade ? ` ${props.serie.unidade}` 
 /** A série atravessa o ano: a data curta leva o ano, senão 17/12 de dois anos seria a mesma. */
 const variosAnos = computed(() => {
   const pontos = props.serie.pontos
-  return pontos.length > 1 && pontos[0]!.data.slice(0, 4) !== pontos.at(-1)!.data.slice(0, 4)
+  return (
+    pontos.length > 1 && pontos[0]!.data.slice(0, 4) !== pontos[pontos.length - 1]!.data.slice(0, 4)
+  )
 })
 
 function dataCurta(data: string) {

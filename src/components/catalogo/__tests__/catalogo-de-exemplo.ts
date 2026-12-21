@@ -12,7 +12,7 @@ const dose = (especie: Dose['especie'], mgKgMin: number, mgKgMax: number, proibi
     especie,
     mgKgMin,
     mgKgMax,
-    frequenciaHoras: null,
+    frequenciaHoras: 12,
     duracaoUsualDias: null,
     proibido,
     nota: null,

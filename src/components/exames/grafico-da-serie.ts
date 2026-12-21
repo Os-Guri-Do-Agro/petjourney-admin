@@ -227,11 +227,11 @@ function datasDoEixo(
       quantos = 0
     }
   })
-  const ultimo = dias.at(-1)
+  const ultimo = dias[dias.length - 1]
   if (!ultimo) return []
   const ficam: typeof dias = []
   for (const dia of dias.slice(0, -1)) {
-    const antes = ficam.at(-1)
+    const antes = ficam[ficam.length - 1]
     if (antes && dia.px - antes.px < DATA_MIN) continue
     if (ultimo.px - dia.px < DATA_MIN) continue
     ficam.push(dia)

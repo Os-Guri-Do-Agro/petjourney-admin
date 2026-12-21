@@ -120,7 +120,7 @@ describe('graficoDaSerie', () => {
       MEDIDAS,
     )
     const datas = g.datas.map((d) => d.data)
-    expect(datas.at(-1)).toBe('2026-12-30')
+    expect(datas[datas.length - 1]).toBe('2026-12-30')
     expect(datas).toContain('2026-12-01')
     for (let i = 1; i < g.datas.length; i += 1) {
       expect(emPx(g.datas[i]!.x) - emPx(g.datas[i - 1]!.x)).toBeGreaterThanOrEqual(56)
