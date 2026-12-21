@@ -1,10 +1,23 @@
 <script setup lang="ts">
+/**
+ * A confirmação antes de uma ação que pesa: sair da conta, remover, desligar um módulo, iniciar ou
+ * terminar a cirurgia.
+ *
+ * Desde 20/12/2026 no molde dos diálogos pequenos da casa (`FaltaPreencherDialogo`,
+ * `AtendimentoFinalizadoDialogo`): o disco pastel com o ícone do tipo de ação, o título e a frase no
+ * cabeçalho, o corpo só para quem passa o slot (o desligar do módulo conta o que muda) e, no pé,
+ * "Cancelar" contornado ao lado do botão da ação. A cor vem do tom da severidade (`confirmacao.ts`):
+ * nada do verde padrão do PrimeVue, que a ficha cirúrgica pedia com `success`.
+ *
+ * O foco abre no "Cancelar": Enter por engano não confirma o que não volta. Fechar pelo X ou pelo
+ * Esc é cancelar.
+ */
 import Button from 'primevue/button'
-import Card from 'primevue/card'
 import Dialog from 'primevue/dialog'
-import { computed } from 'vue'
+import { computed, useId, useSlots } from 'vue'
+import { useI18n } from 'vue-i18n'
 
-import { currentColors } from '@/theme/color-mode'
+import { aparenciaDaConfirmacao, type SeveridadeDaConfirmacao } from './confirmacao'
 
 const visible = defineModel<boolean>('visible', { default: false })
 
@@ -14,15 +27,11 @@ const props = withDefaults(
     message?: string
     confirmLabel?: string
     cancelLabel?: string
-    severity?: 'secondary' | 'success' | 'info' | 'warn' | 'danger' | 'help' | 'contrast'
+    severity?: SeveridadeDaConfirmacao
+    /** O ícone do disco (classe Phosphor), quando o do tom não diz a ação. */
+    icone?: string
   }>(),
-  {
-    title: 'Confirmar ação',
-    message: 'Tem certeza que deseja continuar?',
-    confirmLabel: 'Confirmar',
-    cancelLabel: 'Cancelar',
-    severity: 'danger',
-  },
+  { title: '', message: '', confirmLabel: '', cancelLabel: '', severity: 'danger', icone: '' },
 )
 
 const emit = defineEmits<{
@@ -30,147 +39,139 @@ const emit = defineEmits<{
   cancel: []
 }>()
 
-const dialogStyle = computed(() => {
-  const colors = currentColors.value
+const { t } = useI18n()
+const slots = useSlots()
+const id = useId()
 
-  return {
-    '--confirm-bg': colors.auth.white,
-    '--confirm-text': colors.auth.text,
-    '--confirm-muted': colors.auth.muted,
-    '--confirm-line': colors.dashboard.line,
-    '--confirm-shadow-rgb': colors.auth.shadowRgb,
-  }
-})
+const aparencia = computed(() => aparenciaDaConfirmacao(props.severity, props.icone))
+const temCorpo = computed(() => Boolean(slots.default))
 
-function handleCancel() {
+function cancelar() {
   visible.value = false
   emit('cancel')
 }
 
-function handleConfirm() {
+function confirmar() {
   visible.value = false
   emit('confirm')
+}
+
+/** O X e o Esc fecham pelo `update:visible`: valem como cancelar. */
+function aoMudarVisibilidade(aberto: boolean) {
+  if (!aberto && visible.value) cancelar()
 }
 </script>
 
 <template>
-  <Dialog v-model:visible="visible" modal :draggable="false" class="confirm-action-dialog">
-    <template #container>
-      <Card class="confirm-dialog" :style="dialogStyle">
-        <template #title>
-          <h2 class="confirm-dialog__title">{{ props.title }}</h2>
-        </template>
+  <Dialog
+    :visible="visible"
+    modal
+    :draggable="false"
+    class="confirm-dialog"
+    :class="[`confirm-dialog--${aparencia.tom}`, { 'confirm-dialog--sem-corpo': !temCorpo }]"
+    :style="{ width: 'min(28rem, calc(100vw - 2rem))' }"
+    role="alertdialog"
+    :aria-labelledby="`${id}-titulo`"
+    :aria-describedby="props.message ? `${id}-texto` : undefined"
+    @update:visible="aoMudarVisibilidade"
+  >
+    <template #header>
+      <span class="confirm-dialog__cabeca">
+        <span class="confirm-dialog__selo" aria-hidden="true"><i :class="aparencia.icone" /></span>
+        <span class="confirm-dialog__titulos">
+          <strong :id="`${id}-titulo`" class="confirm-dialog__titulo">
+            {{ props.title || t('common.confirm') }}
+          </strong>
+          <span v-if="props.message" :id="`${id}-texto`" class="confirm-dialog__texto">
+            {{ props.message }}
+          </span>
+        </span>
+      </span>
+    </template>
 
-        <template #content>
-          <!-- Quem precisa de mais de um parágrafo (o desligar do módulo) passa o corpo no slot. -->
-          <slot>
-            <p class="confirm-dialog__message">{{ props.message }}</p>
-          </slot>
-        </template>
+    <!-- Quem precisa de mais de um parágrafo (o desligar do módulo) passa o corpo no slot. -->
+    <slot />
 
-        <template #footer>
-          <div class="confirm-dialog__actions">
-            <Button
-              class="confirm-dialog__cancel"
-              :label="props.cancelLabel"
-              severity="secondary"
-              text
-              type="button"
-              @click="handleCancel"
-            />
-            <Button
-              :label="props.confirmLabel"
-              :severity="props.severity"
-              type="button"
-              @click="handleConfirm"
-            />
-          </div>
-        </template>
-      </Card>
+    <template #footer>
+      <Button
+        type="button"
+        severity="secondary"
+        outlined
+        autofocus
+        :label="props.cancelLabel || t('common.cancel')"
+        @click="cancelar"
+      />
+      <Button
+        type="button"
+        :severity="aparencia.botao"
+        :label="props.confirmLabel || t('common.confirm')"
+        @click="confirmar"
+      />
     </template>
   </Dialog>
 </template>
 
 <style scoped>
-/* Fio de contorno próprio: sobre o scrim escuro o card precisa de aresta definida. */
-.confirm-dialog,
-.confirm-dialog.p-card {
-  width: min(26rem, calc(100vw - 2rem));
-  border: 1px solid var(--confirm-line) !important;
-  border-radius: 1.35rem;
-  background: var(--confirm-bg);
-  box-shadow: 0 24px 70px rgb(var(--confirm-shadow-rgb) / 0.18);
-  outline: 0 !important;
-  overflow: hidden !important;
+.confirm-dialog__cabeca {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
 }
 
-.confirm-dialog:focus,
-.confirm-dialog:focus-visible,
-.confirm-dialog.p-card:focus,
-.confirm-dialog.p-card:focus-visible {
-  outline: 0 !important;
+/* O tipo da ação no disco, em pastel: a janela continua da cor da folha. */
+.confirm-dialog__selo {
+  display: grid;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--neutro-fundo);
+  color: var(--neutro-tinta);
+  font-size: 24px;
 }
 
-.confirm-dialog :deep(.p-card-body) {
-  gap: 1.05rem;
-  padding: 1.25rem;
-  border: 0;
-  border-radius: inherit;
-  background: var(--confirm-bg);
+.confirm-dialog--perigo .confirm-dialog__selo {
+  background: var(--risco-fundo);
+  color: var(--risco-tinta);
 }
 
-.confirm-dialog :deep(.p-card-title),
-.confirm-dialog :deep(.p-card-content),
-.confirm-dialog :deep(.p-card-footer) {
-  padding: 0;
+.confirm-dialog--atencao .confirm-dialog__selo {
+  background: var(--atencao-fundo);
+  color: var(--atencao-tinta);
 }
 
-.confirm-dialog__title {
-  margin: 0;
-  color: var(--confirm-text);
-  font-size: 1.15rem;
+.confirm-dialog--positivo .confirm-dialog__selo {
+  background: var(--ok-fundo);
+  color: var(--ok-tinta);
+}
+
+.confirm-dialog__titulos {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+  padding-block-start: 2px;
+}
+
+.confirm-dialog__titulo {
+  color: var(--tinta);
+  font-size: 18px;
   font-weight: 700;
-  letter-spacing: -0.03em;
   line-height: 1.3;
 }
 
-.confirm-dialog__message {
-  margin: 0;
-  color: var(--confirm-muted);
-  font-size: 0.92rem;
-  line-height: 1.55;
-}
-
-.confirm-dialog__actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.75rem;
+.confirm-dialog__texto {
+  color: var(--tinta-2);
+  font-size: 14px;
+  line-height: 1.5;
 }
 </style>
 
-<!-- Sem scoped de propósito: o Dialog é teleportado para o body e o atributo de escopo
-     não alcança a raiz `.p-dialog`. As classes abaixo são exclusivas deste componente. -->
+<!-- Sem scoped: o Dialog vai para o body, e a classe abaixo é só deste componente. -->
 <style>
-/* O `#container` substitui o corpo do diálogo, mas a raiz do PrimeVue continua com
-   fundo, borda e raio próprios — a borda quadrada vazava nos cantos do card. */
-.confirm-action-dialog.p-dialog,
-.confirm-action-dialog .p-dialog {
-  border: 0;
-  border-radius: 1.35rem;
-  background: transparent;
-  box-shadow: none;
-  outline: 0;
-}
-
-/* Ação secundária do Aura no dark cai para um cinza quase ilegível. */
-.confirm-action-dialog .confirm-dialog__cancel {
-  color: var(--confirm-text);
-  font-weight: 650;
-}
-
-.confirm-action-dialog .confirm-dialog__cancel:hover,
-.confirm-action-dialog .confirm-dialog__cancel:focus-visible {
-  background: color-mix(in srgb, var(--confirm-text) 10%, transparent);
-  color: var(--confirm-text);
+/* Sem slot, a frase já mora no cabeçalho: o corpo vazio só abriria um vão antes dos botões. */
+.confirm-dialog--sem-corpo .p-dialog-content {
+  display: none;
 }
 </style>

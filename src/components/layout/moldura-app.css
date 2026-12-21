@@ -777,6 +777,14 @@ html:has(.shell--moldura-app) {
   --p-button-primary-color: #10302a;
   --p-button-primary-hover-color: #10302a;
   --p-button-primary-active-color: #10302a;
+
+  /*
+   * O botão de atenção cheio no escuro (20/12/2026): o tema dava a tinta geral, que aqui é clara, e
+   * o "Tirar do ar" saía em claro sobre âmbar (2:1). Passa à folha, como o de perigo: 6,8:1.
+   */
+  --p-button-warn-color: var(--superficie);
+  --p-button-warn-hover-color: var(--superficie);
+  --p-button-warn-active-color: var(--superficie);
 }
 
 /* O degradê do lugar vira o fundo pastel da família: nada de cor cheia nem de brilho. */
