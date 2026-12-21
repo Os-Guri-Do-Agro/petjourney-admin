@@ -77,15 +77,25 @@ onBeforeUnmount(parar)
 </template>
 
 <style scoped>
+/*
+ * A faixa fica no meio do que sobra da tela, não no meio da janela: com a gaveta do horário aberta
+ * (o "Desfazer" da chegada nasce com ela aberta), o meio da janela caía embaixo da gaveta e, a
+ * 1024 px, o botão nem recebia o clique (20/12/2026). As larguras vêm do `UiAvisos`, que mede as
+ * gavetas abertas de cada lado da tela (no árabe a gaveta abre à esquerda).
+ */
 .dn {
+  --dn-esquerda: var(--pj-aviso-gaveta-esquerda, 0px);
+  --dn-direita: var(--pj-aviso-gaveta-direita, 0px);
+  --dn-livre: calc(100vw - var(--dn-esquerda) - var(--dn-direita));
+
   position: fixed;
   bottom: 24px;
-  left: 50%;
+  left: calc(var(--dn-esquerda) + var(--dn-livre) / 2);
   z-index: 60;
   display: grid;
   overflow: hidden;
-  min-width: min(24rem, calc(100vw - 32px));
-  max-width: calc(100vw - 32px);
+  min-width: min(24rem, calc(var(--dn-livre) - 32px));
+  max-width: calc(var(--dn-livre) - 32px);
   align-items: center;
   gap: 12px;
   padding: 12px 12px 14px 14px;
