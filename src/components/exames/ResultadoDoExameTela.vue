@@ -113,7 +113,7 @@ function mudou(novo: Resultado) {
     </template>
 
     <div v-if="resultado" class="rt">
-      <section class="ui-folha ui-cartao" aria-labelledby="rt-valores">
+      <section class="ui-folha ui-cartao rt__cartao" aria-labelledby="rt-valores">
         <header class="ui-cartao__cabeca">
           <span class="ui-ladrilho" aria-hidden="true"><i class="ph ph-list-numbers" /></span>
           <span class="ui-cartao__titulos">
@@ -128,7 +128,7 @@ function mudou(novo: Resultado) {
 
       <section
         v-if="resultado.status !== 'RASCUNHO'"
-        class="ui-folha ui-cartao"
+        class="ui-folha ui-cartao rt__cartao"
         aria-labelledby="rt-app"
       >
         <header class="ui-cartao__cabeca">
@@ -162,6 +162,14 @@ function mudou(novo: Resultado) {
   .rt {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/*
+ * O conteúdo a 14 px do fio do título, como nas caixas da ficha (20/12/2026, "arrumar espaçamentos
+ * entre as seções"): "Finalizado por" encostava no fio e os valores ficavam a 9 px dele.
+ */
+.rt__cartao {
+  gap: 14px;
 }
 
 .rt__nota {

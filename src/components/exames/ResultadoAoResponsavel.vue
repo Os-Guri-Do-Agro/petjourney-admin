@@ -191,14 +191,20 @@ async function liberar() {
       >
     </p>
 
-    <p v-if="assinatura" class="ar__linha">
-      <i class="ph ph-seal-check" aria-hidden="true" />
-      <span>{{ assinatura }}</span>
-    </p>
-    <p v-if="resultado.retificaId && resultado.motivoRetificacao" class="ar__linha">
-      <i class="ph ph-pencil-line" aria-hidden="true" />
-      <span>{{ t('exames.final.retifica', { motivo: resultado.motivoRetificacao }) }}</span>
-    </p>
+    <!-- Quem finalizou e, na versão nova de uma retificação, o motivo: um bloco só. -->
+    <div
+      v-if="assinatura || (resultado.retificaId && resultado.motivoRetificacao)"
+      class="ar__registro"
+    >
+      <p v-if="assinatura" class="ar__linha">
+        <i class="ph ph-seal-check" aria-hidden="true" />
+        <span>{{ assinatura }}</span>
+      </p>
+      <p v-if="resultado.retificaId && resultado.motivoRetificacao" class="ar__linha">
+        <i class="ph ph-pencil-line" aria-hidden="true" />
+        <span>{{ t('exames.final.retifica', { motivo: resultado.motivoRetificacao }) }}</span>
+      </p>
+    </div>
 
     <!-- Crítico: o contato com o responsável vem antes do app. -->
     <section
@@ -300,9 +306,20 @@ async function liberar() {
 </template>
 
 <style scoped>
+/*
+ * O ritmo (20/12/2026, "arrumar espaçamentos entre as seções"): 14 px entre os blocos (o registro de
+ * quem finalizou, o crítico, o app), 6 px entre as linhas de um mesmo bloco. O app do responsável é
+ * outro assunto e ganha o fio em cima, como os assuntos de um formulário; antes o subtítulo dele
+ * ficava à mesma distância da linha de cima que as linhas entre si, e o botão e a nota, colados.
+ */
 .ar {
   display: grid;
   gap: 14px;
+}
+
+.ar__registro {
+  display: grid;
+  gap: 6px;
 }
 
 .ar a {
@@ -381,12 +398,19 @@ async function liberar() {
 
 .ar__app {
   display: grid;
-  gap: 8px;
+  gap: 6px;
+}
+
+/* Depois de outro bloco, o fio separa o app do que veio antes. */
+.ar__app:not(:first-child) {
+  padding-top: 14px;
+  border-top: 1px solid var(--app-regua, var(--linha-suave));
 }
 
 .ar__liberar {
   display: grid;
   justify-items: start;
-  gap: 6px;
+  gap: 8px;
+  margin-top: 6px;
 }
 </style>

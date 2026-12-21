@@ -50,6 +50,11 @@ const valores = computed(() =>
       marca: valor.flag ? MARCA[valor.flag] : null,
     })),
 )
+
+const temDados = computed(() => {
+  const r = props.resultado
+  return Boolean(r.dataDaColeta || r.dataDoResultado || r.interpretacao || r.observacao)
+})
 </script>
 
 <template>
@@ -94,7 +99,7 @@ const valores = computed(() =>
       </li>
     </ul>
 
-    <dl class="vr__dados">
+    <dl v-if="temDados" class="vr__dados">
       <div v-if="resultado.dataDaColeta">
         <dt>{{ t('exames.resultado.dataDaColeta') }}</dt>
         <dd>{{ rotulos.dia(resultado.dataDaColeta) }}</dd>
@@ -103,11 +108,11 @@ const valores = computed(() =>
         <dt>{{ t('exames.resultado.dataDoResultado') }}</dt>
         <dd>{{ rotulos.dia(resultado.dataDoResultado) }}</dd>
       </div>
-      <div v-if="resultado.interpretacao">
+      <div v-if="resultado.interpretacao" class="vr__longo">
         <dt>{{ t('exames.resultado.interpretacao') }}</dt>
         <dd class="vr__texto">{{ resultado.interpretacao }}</dd>
       </div>
-      <div v-if="resultado.observacao">
+      <div v-if="resultado.observacao" class="vr__longo">
         <dt>{{ t('exames.resultado.observacao') }}</dt>
         <dd class="vr__texto">{{ resultado.observacao }}</dd>
       </div>
@@ -116,16 +121,21 @@ const valores = computed(() =>
 </template>
 
 <style scoped>
+/*
+ * O ritmo (20/12/2026, "arrumar espaçamentos entre as seções"): as linhas dos valores com 12 px em
+ * cima e embaixo e o fio entre elas; as datas e os textos vêm depois de mais um fio, no mesmo passo,
+ * lado a lado quando cabem. Antes a data ficava solta, 18 px abaixo da última linha e sem fio, e a
+ * primeira linha a 9 px do fio do título.
+ */
 .vr {
   display: grid;
-  gap: 18px;
 }
 
 .vr__para-quem {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 0;
+  margin: 0 0 12px;
   color: var(--tinta);
   font-size: 14px;
   font-weight: 600;
@@ -148,12 +158,15 @@ const valores = computed(() =>
   grid-template-columns: minmax(0, 1fr) auto minmax(8.5rem, auto);
   align-items: center;
   gap: 4px 14px;
-  min-height: 52px;
-  padding: 8px 0;
+  padding-block: 12px;
+}
+
+.vr__linha:first-child {
+  padding-top: 0;
 }
 
 .vr__linha + .vr__linha {
-  border-top: 1px solid var(--linha-suave);
+  border-top: 1px solid var(--app-regua, var(--linha-suave));
 }
 
 .vr__nome {
@@ -195,13 +208,21 @@ const valores = computed(() =>
 
 .vr__dados {
   display: grid;
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  gap: 14px 24px;
   margin: 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--app-regua, var(--linha-suave));
 }
 
 .vr__dados div {
   display: grid;
+  align-content: start;
   gap: 2px;
+}
+
+.vr__dados .vr__longo {
+  grid-column: 1 / -1;
 }
 
 .vr__dados dt {
