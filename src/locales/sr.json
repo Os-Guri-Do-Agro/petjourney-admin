@@ -11888,14 +11888,14 @@
       "titulo": "Termin",
       "responsavel": "Vlasnik: {nome}",
       "abrirFicha": "Otvori karton",
-      "quando": "Kada",
       "tipo": "Vrsta pregleda",
       "profissional": "Stručnjak",
       "salas": "Prostorija | Prostorije | Prostorije",
-      "situacao": "Status",
       "avisos": "Upozorenja",
       "observacao": "Interna napomena",
-      "rastro": "Istorija"
+      "rastro": "Istorija",
+      "rastroVer": "Prikaži sve ({n})",
+      "rastroRecolher": "Skupi"
     },
     "rastro": {
       "criado": "Zakazano {quando} ({origem})",
@@ -21466,7 +21466,8 @@
         "meta": "cilj čekanja {n} min",
         "acimaDaMeta": "Iznad cilja čekanja",
         "metaNaHora": "primiti odmah"
-      }
+      },
+      "carregando": "Učitava se trijaža"
     },
     "fila": {
       "botao": "Trijaža",

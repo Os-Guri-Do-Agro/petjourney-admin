@@ -11888,14 +11888,14 @@
       "titulo": "Appointment",
       "responsavel": "Owner: {nome}",
       "abrirFicha": "Open the record",
-      "quando": "When",
       "tipo": "Appointment type",
       "profissional": "Professional",
       "salas": "Room | Rooms",
-      "situacao": "Status",
       "avisos": "Warnings",
       "observacao": "Internal note",
-      "rastro": "History"
+      "rastro": "History",
+      "rastroVer": "See all ({n})",
+      "rastroRecolher": "Collapse"
     },
     "rastro": {
       "criado": "Booked on {quando} ({origem})",
@@ -21466,7 +21466,8 @@
         "meta": "waiting target of {n} min",
         "acimaDaMeta": "Over the waiting target",
         "metaNaHora": "see right away"
-      }
+      },
+      "carregando": "Loading the triage"
     },
     "fila": {
       "botao": "Triage",

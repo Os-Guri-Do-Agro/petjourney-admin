@@ -15,9 +15,21 @@
  * cadastro, o WhatsApp com a mensagem pronta e o convite para o app (pedido de 20/12/2026; sem botão
  * de ligar). O aviso da agenda abre a gaveta assim (`avisarSemCanal`). O comprovante (recolhido)
  * lista o que saiu e dá o selo "sem canal no app".
+ *
+ * O desenho do "ver" (pedido do Luís, 20/12/2026: "tem tudo que é necessário, mas devemos melhorar
+ * tanto o layout quanto o design"): quem é no cabeçalho (o rosto, o nome e o responsável, com a
+ * ficha); o horário de relance numa caixa só (a hora, a situação, o quê, com quem, onde, a conta,
+ * os avisos e a observação); depois as seções por assunto, separadas por fio, cada uma com o título
+ * e o ladrilho: a triagem, que é o que se faz na chegada, aberta; a pré-consulta, o histórico e os
+ * avisos ao responsável recolhidos numa linha. O passo seguinte fica no pé.
+ *
+ * Depois da chegada, e sempre que a situação muda com a gaveta aberta (o desfazer da faixa da
+ * agenda, outra pessoa), a gaveta lê o horário de novo e a triagem relê sozinha pela situação nova:
+ * o estado novo aparece sem fechar e reabrir (mesmo pedido).
  */
 import Button from 'primevue/button'
 import DatePicker from 'primevue/datepicker'
+import Drawer from 'primevue/drawer'
 import InputMask from 'primevue/inputmask'
 import InputNumber from 'primevue/inputnumber'
 import Menu from 'primevue/menu'
@@ -40,15 +52,17 @@ import {
   lerErroDaAgenda,
   useFrasesDaAgenda,
 } from '@/components/agendamentos/useFrasesDaAgenda'
-import CadastroGaveta from '@/components/cadastro/CadastroGaveta.vue'
 import LigarAoAppGaveta from '@/components/cadastro/LigarAoAppGaveta.vue'
-import { useRotulosDoCadastro } from '@/components/cadastro/useRotulosDoCadastro'
+import { iniciais, useRotulosDoCadastro } from '@/components/cadastro/useRotulosDoCadastro'
 import PreConsultaDoHorario from '@/components/agendamentos/PreConsultaDoHorario.vue'
 import FaltaDoHorario from '@/components/faltas/FaltaDoHorario.vue'
 import ContaNaLinha from '@/components/financeiro/ContaNaLinha.vue'
 import JustificativaCampos from '@/components/faltas/JustificativaCampos.vue'
 import TriagemDoHorario from '@/components/triagem/TriagemDoHorario.vue'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
+import { useSidePanelOffset } from '@/composables/useSidePanelOffset'
+import { useTelaLarga } from '@/composables/useTelaLarga'
+import PetAvatar from '@/features/hotel/components/base/PetAvatar.vue'
 import { criarChaveadorDeIdempotencia } from '@/service/idempotencia'
 import {
   diaLocal,
@@ -67,6 +81,7 @@ import {
   moverAgendamento,
   moverMudaParaOResponsavel,
   MOTIVOS_DE_CANCELAMENTO,
+  obterAgendamento,
   type Agendamento,
   type EdicaoDoAgendamento,
   type MotivoDoCancelamento,
@@ -82,8 +97,13 @@ import {
 import { obterPaciente, telefoneNaTela, type Paciente } from '@/service/parceiro/pacientes-service'
 import type { ContaResumo } from '@/service/parceiro/financeiro-integracoes-service'
 import { chegarComTriagem } from '@/service/parceiro/triagem-service'
+import { ESPECIE_DO_AVATAR } from '@/utils/parceiro/acesso-na-lista'
+
+import '@/components/parceiro/estabelecimento/gaveta.css'
 
 const OBSERVACAO_MAX = 500
+/** A largura das gavetas do cadastro, que esta seguia pela `CadastroGaveta`. */
+const LARGURA = '34rem'
 
 const props = defineProps<{
   agendamento: Agendamento | null
@@ -120,6 +140,16 @@ const frases = useFrasesDaAgenda()
 const { store, parceiroQuery } = useParceiroPortal()
 const router = useRouter()
 
+/*
+ * A gaveta é a das do cadastro (`CadastroGaveta`: à direita, sem cobrir a tela, empurrando a página
+ * em tela larga), montada aqui para o cabeçalho do "ver" levar o rosto e o responsável.
+ */
+const telaLarga = useTelaLarga()
+useSidePanelOffset(
+  computed(() => visible.value && telaLarga.value),
+  LARGURA,
+)
+
 /**
  * O atendimento do horário (E4-01): quem lê prontuário abre daqui; quem escreve nele cai direto no
  * atendimento depois do "Iniciar". A recepção inicia e fica na agenda.
@@ -151,7 +181,67 @@ watch(
   },
 )
 
-const ag = computed(() => props.agendamento)
+/**
+ * O horário que a própria gaveta leu de novo (depois da chegada e quando a situação muda com ela
+ * aberta). Fica o mais novo, pela `versao`, entre ele e o da página: a releitura do dia que volta
+ * atrasada não leva a gaveta de volta ao estado de antes.
+ */
+const relido = ref<Agendamento | null>(null)
+
+const ag = computed(() => {
+  const daPagina = props.agendamento
+  const meu = relido.value
+  if (!daPagina || !meu || meu.id !== daPagina.id || meu.versao <= daPagina.versao) return daPagina
+  /* A foto só vem na agenda do dia; a leitura pelo id manda `null`. */
+  if (meu.paciente.fotoUrl || !daPagina.paciente.fotoUrl) return meu
+  return { ...meu, paciente: { ...meu.paciente, fotoUrl: daPagina.paciente.fotoUrl } }
+})
+
+/**
+ * Gravou: a página aplica e relê o dia, e a gaveta guarda o horário que a escrita devolveu. Assim a
+ * releitura do dia que passou na frente da escrita não a mostra de antes, nem por um instante.
+ */
+function mudou(mutacao: Mutacao, texto: string) {
+  const id = props.agendamento?.id
+  const gravado = mutacao.agendamentos.find((item) => item.id === id)
+  if (gravado) relido.value = gravado
+  emit('mudou', mutacao, texto)
+}
+
+const relendo = ref(false)
+let releitura: Promise<void> | null = null
+
+/** Lê o horário de novo pelo id; duas chamadas juntas (a chegada e a situação nova) fazem uma. */
+function relerOHorario() {
+  const id = props.agendamento?.id
+  if (!id) return Promise.resolve()
+  if (releitura) return releitura
+  relendo.value = true
+  releitura = (async () => {
+    try {
+      const lido = await obterAgendamento(id, parceiroQuery())
+      if (props.agendamento?.id === id) relido.value = lido
+    } catch {
+      /* Sem a releitura, fica o que a chegada devolveu e a página aplicou. */
+    } finally {
+      releitura = null
+      relendo.value = false
+    }
+  })()
+  return releitura
+}
+
+/*
+ * A situação mudou com a gaveta aberta (a chegada, o desfazer da faixa da agenda, outra pessoa): a
+ * gaveta lê o horário de novo, e a triagem relê sozinha pela situação nova.
+ */
+watch(
+  () => [visible.value, ag.value?.id ?? null, ag.value?.status ?? null] as const,
+  ([aberta, id, status], antes) => {
+    if (!aberta || !id || !antes?.[0] || antes[1] !== id || antes[2] === status) return
+    void relerOHorario()
+  },
+)
 
 /** A conta do atendimento deste horário, quando a agenda leu (só quem opera o caixa). */
 const contaDoHorario = computed(() => {
@@ -289,6 +379,7 @@ watch(
     semCanalAgora.value = null
     ligar.value = null
     pacienteDoConvite.value = null
+    relido.value = null
   },
 )
 
@@ -412,11 +503,9 @@ async function marcarChegada() {
     const chave = chavesDaChegada.para({ id: atual.id, versao: atual.versao, triagem })
     const mutacao = await chegarComTriagem(atual.id, atual.versao, triagem, chave, parceiroQuery())
     chavesDaChegada.concluir()
-    emit(
-      'mudou',
-      mutacao,
-      t(triagem ? 'triagem.horario.feito.chegada' : 'agendamentos.feito.chegada'),
-    )
+    mudou(mutacao, t(triagem ? 'triagem.horario.feito.chegada' : 'agendamentos.feito.chegada'))
+    /* A gaveta busca de novo o horário (e a triagem relê pela situação nova): o estado da sala. */
+    void relerOHorario()
   } catch (err) {
     /* A chave fica para a repetição do mesmo pedido; a versão nova (409) já faz outra. */
     falhou(err)
@@ -434,7 +523,7 @@ async function agir(acao: 'confirmar-presenca' | 'chegada' | 'iniciar') {
 
   try {
     const mutacao = await agirNoAgendamento(atual.id, acao, atual.versao, parceiroQuery())
-    emit('mudou', mutacao, t(`agendamentos.feito.${acao}`))
+    mudou(mutacao, t(`agendamentos.feito.${acao}`))
     const atendimentoId = mutacao.agendamentos.find((item) => item.id === atual.id)?.atendimentoId
     if (acao === 'iniciar' && atendimentoId && escreveProntuario.value) {
       void router.push(`/clinica/atendimento/${atendimentoId}`)
@@ -521,7 +610,7 @@ async function salvarEdicao() {
   try {
     const mutacao = await editarAgendamento(atual.id, edicao, parceiroQuery())
     modo.value = 'ver'
-    emit('mudou', mutacao, t('agendamentos.feito.editar'))
+    mudou(mutacao, t('agendamentos.feito.editar'))
   } catch (err) {
     falhou(err)
   } finally {
@@ -594,7 +683,7 @@ async function salvarMudanca(confirmar = false) {
     )
     modo.value = 'ver'
     bloqueante.value = null
-    emit('mudou', mutacao, t('agendamentos.feito.mover'))
+    mudou(mutacao, t('agendamentos.feito.mover'))
     void depoisDoAviso(mutacao)
   } catch (err) {
     const lido = lerErroDaAgenda(err, t('agendamentos.erros.salvar'))
@@ -643,7 +732,7 @@ async function cancelar() {
       parceiroQuery(),
     )
     modo.value = 'ver'
-    emit('mudou', mutacao, t('agendamentos.feito.cancelar'))
+    mudou(mutacao, t('agendamentos.feito.cancelar'))
     void depoisDoAviso(mutacao)
   } catch (err) {
     falhou(err)
@@ -695,7 +784,7 @@ async function salvarFalta() {
       parceiroQuery(),
     )
     modo.value = 'ver'
-    emit('mudou', marcada, t('faltas.feito.marcada'))
+    mudou(marcada, t('faltas.feito.marcada'))
     if (marcada.obito) emit('obito', marcada.obito)
   } catch (err) {
     const lido = lerErroDaAgenda(err, t('agendamentos.erros.salvar'))
@@ -757,6 +846,53 @@ const ICONE_DA_ACAO = {
   iniciar: 'ph ph-stethoscope',
 } as const
 
+/*
+ * A situação no selo do horário, com o ícone da grade: cor só quando ela diz algo (confirmado e
+ * finalizado em verde, esperando na sala em atenção, falta em risco); agendado e cancelado, neutros.
+ */
+const SELO_DA_SITUACAO: Record<Agendamento['status'], string> = {
+  AGENDADO: '',
+  CONFIRMADO: 'ui-selo--ok',
+  AGUARDANDO: 'ui-selo--atencao',
+  EM_ATENDIMENTO: 'ui-selo--clinica',
+  FINALIZADO: 'ui-selo--ok',
+  FALTA: 'ui-selo--risco',
+  CANCELADO: 'ui-selo--contorno',
+}
+
+const ICONE_DA_SITUACAO: Record<Agendamento['status'], string> = {
+  AGENDADO: 'ph ph-calendar-blank',
+  CONFIRMADO: 'ph ph-check-circle',
+  AGUARDANDO: 'ph ph-hourglass-medium',
+  EM_ATENDIMENTO: 'ph ph-stethoscope',
+  FINALIZADO: 'ph ph-check-square',
+  FALTA: 'ph ph-user-minus',
+  CANCELADO: 'ph ph-x-circle',
+}
+
+/** O histórico recolhido mostra o último passo; aberto, todos, do mais antigo ao mais novo. */
+const rastroAberto = ref(false)
+watch(
+  () => props.agendamento?.id,
+  () => {
+    rastroAberto.value = false
+  },
+)
+const rastroNaTela = computed(() =>
+  rastroAberto.value || rastro.value.length < 2 ? rastro.value : rastro.value.slice(-1),
+)
+
+/**
+ * O atendimento que o "Iniciar" abriu (E4-01), para quem lê prontuário: durante o atendimento é o
+ * passo do pé; finalizado, fica ao lado do "Marcar retorno".
+ */
+const atendimentoDoHorario = computed(() =>
+  ag.value?.atendimentoId && leProntuario.value
+    ? `/clinica/atendimento/${ag.value.atendimentoId}`
+    : null,
+)
+const retornoNoPe = computed(() => ag.value?.status === 'FINALIZADO' && props.podeEscrever)
+
 /**
  * O passo que vem a seguir é o único em destaque: antes de chegar, a chegada; aguardando, iniciar.
  * O resto (confirmar presença, editar, mudar, cancelar) fica recolhido em "Mais ações".
@@ -815,554 +951,803 @@ const itensDoMenu = computed<MenuItem[]>(() => {
 </script>
 
 <template>
-  <CadastroGaveta v-model:visible="visible" :titulo="titulo" :icone="icone" largura="34rem">
-    <template v-if="ag">
-      <!-- Ver -->
-      <template v-if="modo === 'ver'">
-        <!--
+  <Drawer
+    v-model:visible="visible"
+    position="right"
+    :modal="false"
+    :dismissable="false"
+    :block-scroll="false"
+    class="cadastro-gaveta"
+    :style="{ width: `min(${LARGURA}, 100vw)` }"
+  >
+    <template #header>
+      <!-- Ver: quem é, de relance (o rosto, o nome e o responsável, com o caminho da ficha). -->
+      <div v-if="ag && modo === 'ver'" class="agv-cabeca">
+        <PetAvatar
+          :nome="ag.paciente.nome"
+          :iniciais="iniciais(ag.paciente.nome)"
+          :especie="ESPECIE_DO_AVATAR[ag.paciente.especie] ?? null"
+          :foto-url="ag.paciente.fotoUrl"
+          tamanho="md"
+        />
+        <span class="agv-cabeca__texto">
+          <h2 class="agv-cabeca__titulo">
+            <bdi>{{ ag.paciente.nome }}</bdi>
+          </h2>
+          <span class="agv-cabeca__meta">
+            <span>{{
+              t('agendamentos.detalhe.responsavel', { nome: ag.paciente.clienteNome })
+            }}</span>
+            <span v-if="semCanalAgora" class="ui-selo ui-selo--atencao">
+              <i class="ph ph-phone" aria-hidden="true" />
+              {{ t('agendamentos.aviso.semCanalSelo') }}
+            </span>
+            <RouterLink class="agv-cabeca__ficha" :to="`/clinica/ficha/${ag.paciente.id}`">
+              {{ t('agendamentos.detalhe.abrirFicha') }}
+              <i class="ph ph-arrow-right" aria-hidden="true" />
+            </RouterLink>
+          </span>
+        </span>
+      </div>
+      <h2 v-else class="eg-titulo">
+        <span class="ui-ladrilho ui-ladrilho--lugar" aria-hidden="true">
+          <i :class="icone" />
+        </span>
+        {{ titulo }}
+      </h2>
+    </template>
+
+    <div class="eg">
+      <template v-if="ag">
+        <!-- Ver -->
+        <template v-if="modo === 'ver'">
+          <!--
           Gravou com aviso e não há canal no app: o aviso não chegou. O WhatsApp leva a mensagem
           pronta do horário e o convite resolve os próximos avisos (sem botão de ligar: o número fica
           escrito).
         -->
-        <section v-if="ligar" class="agv__ligar" role="status">
-          <i class="ph ph-bell-slash" aria-hidden="true" />
-          <div class="agv__ligar-corpo">
-            <strong>{{ t('agendamentos.aviso.semCanal') }}</strong>
-            <span class="ui-num">{{
-              ligar.telefone ? `${ligar.nome} · ${telefoneNaTela(ligar.telefone)}` : ligar.nome
-            }}</span>
-            <div class="agv__ligar-acoes">
+          <section v-if="ligar" class="agv__ligar" role="status">
+            <i class="ph ph-bell-slash" aria-hidden="true" />
+            <div class="agv__ligar-corpo">
+              <strong>{{ t('agendamentos.aviso.semCanal') }}</strong>
+              <span class="ui-num">{{
+                ligar.telefone ? `${ligar.nome} · ${telefoneNaTela(ligar.telefone)}` : ligar.nome
+              }}</span>
+              <div class="agv__ligar-acoes">
+                <Button
+                  as="a"
+                  :href="whatsappDoResponsavel"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  size="small"
+                  icon="ph ph-whatsapp-logo"
+                  :label="t('agendamentos.aviso.resolver.whatsapp')"
+                />
+                <Button
+                  v-if="pacienteDoConvite"
+                  type="button"
+                  size="small"
+                  severity="secondary"
+                  outlined
+                  icon="ph ph-device-mobile"
+                  :label="t('agendamentos.aviso.resolver.convidar')"
+                  @click="convidando = true"
+                />
+              </div>
+              <span v-if="pacienteDoConvite" class="agv__ligar-dica">{{
+                t('agendamentos.aviso.resolver.dica')
+              }}</span>
+            </div>
+          </section>
+
+          <!--
+          O horário de relance, a única caixa da gaveta: a hora e a situação em cima, o dia embaixo;
+          depois o quê, com quem, onde e a conta; os avisos do servidor e a observação no fim.
+        -->
+          <section
+            class="agv__resumo ui-poco"
+            :aria-label="t('agendamentos.detalhe.titulo')"
+            :aria-busy="relendo"
+            data-resumo-do-horario
+          >
+            <div class="agv__resumo-topo">
+              <p class="agv__horas">
+                <bdi dir="ltr" class="ui-num">{{
+                  `${ag.inicio.slice(11, 16)}–${ag.fim.slice(11, 16)}`
+                }}</bdi>
+              </p>
+              <span class="ui-selo" :class="SELO_DA_SITUACAO[ag.status]" data-situacao>
+                <i :class="ICONE_DA_SITUACAO[ag.status]" aria-hidden="true" />
+                {{ t(`agendamentos.status.${ag.status}`) }}
+              </span>
+            </div>
+            <p class="agv__dia">
+              {{ frases.diaPorExtenso(ag.inicio.slice(0, 10)) }} ·
+              <span class="ui-num">{{ frases.duracao(ag.duracaoMinutos) }}</span>
+            </p>
+
+            <dl class="agv__dados">
+              <div>
+                <dt>{{ t('agendamentos.detalhe.tipo') }}</dt>
+                <dd>
+                  {{ nomeDoTipo(ag.tipoId) }}
+                  <span v-if="ag.encaixe" class="ui-selo">{{ t('agendamentos.encaixe') }}</span>
+                </dd>
+              </div>
+              <div>
+                <dt>{{ t('agendamentos.detalhe.profissional') }}</dt>
+                <dd>{{ nomeDoProfissional(ag.profissionalId) }}</dd>
+              </div>
+              <div v-if="nomesDasSalas">
+                <dt>{{ t('agendamentos.detalhe.salas', ag.salaIds.length) }}</dt>
+                <dd>{{ nomesDasSalas }}</dd>
+              </div>
+              <!-- A conta do atendimento (PJ-X9AUVP): a situação e o caminho para cobrar. -->
+              <div v-if="contaDoHorario" data-conta-do-horario>
+                <dt class="ui-num">
+                  {{ t('financeiro.contaNaLinha.numero', { numero: contaDoHorario.numero }) }}
+                </dt>
+                <dd>
+                  <ContaNaLinha :conta="contaDoHorario" />
+                  <RouterLink
+                    class="agv__link"
+                    :to="`/clinica/caixa/conta/${encodeURIComponent(contaDoHorario.id)}`"
+                    data-abrir-conta-do-horario
+                  >
+                    {{ t('financeiro.contaNaLinha.abrir') }}
+                    <i class="ph ph-arrow-right" aria-hidden="true" />
+                  </RouterLink>
+                </dd>
+              </div>
+            </dl>
+
+            <!-- Os avisos do servidor: a urgência no ícone, a frase em tinta. -->
+            <ul
+              v-if="avisos.length"
+              class="agv__avisos"
+              :aria-label="t('agendamentos.detalhe.avisos')"
+            >
+              <li
+                v-for="(aviso, indice) in avisos"
+                :key="`${aviso.kind}-${indice}`"
+                :class="`agv__aviso--${aviso.severity}`"
+              >
+                <i :class="ICONE_DO_AVISO[aviso.severity]" aria-hidden="true" />
+                <span>{{ frases.frase(aviso) }}</span>
+              </li>
+            </ul>
+
+            <div v-if="ag.observacao" class="agv__observacao">
+              <span class="agv__observacao-rotulo">{{ t('agendamentos.detalhe.observacao') }}</span>
+              <p>{{ ag.observacao }}</p>
+            </div>
+          </section>
+
+          <!-- A falta: em que pé está, os registros, o contato e o reagendar. -->
+          <FaltaDoHorario
+            v-if="horarioQueFaltou"
+            :falta="horarioQueFaltou"
+            :fuso="fuso"
+            :profissionais="profissionais"
+            :pode-escrever="podeEscrever"
+            :pode-obito="podeObito"
+            :hoje="hoje"
+            @justificado="(obito) => emit('justificado', obito)"
+            @reagendado="(mutacao) => emit('mudou', mutacao, t('faltas.feito.reagendada'))"
+          />
+
+          <!-- A triagem (PJ-D9JIC4): a queixa e o sinal, na chegada e na sala de espera. -->
+          <TriagemDoHorario
+            ref="triagemDoHorario"
+            class="agv__secao"
+            ladrilho
+            :agendamento-id="ag.id"
+            :status="ag.status"
+            :fuso="fuso"
+            :pode-escrever="podeEscrever"
+            :banho="ehBanho"
+            @alterado="(mensagem) => emit('alterado', mensagem)"
+          />
+
+          <!-- A pré-consulta do app (E3-07): recolhida até alguém pedir para ler. -->
+          <PreConsultaDoHorario
+            v-if="ag.status !== 'CANCELADO'"
+            class="agv__secao"
+            :agendamento-id="ag.id"
+            :fuso="fuso"
+          />
+
+          <!-- O histórico: recolhido, o último passo; aberto, todos. -->
+          <section class="eg__secao agv__secao" :aria-labelledby="`agv-rastro-${ag.id}`">
+            <header class="agv__secao-cabeca">
+              <h3 :id="`agv-rastro-${ag.id}`" class="agv__titulo">
+                <span class="ui-ladrilho ui-ladrilho--p" aria-hidden="true">
+                  <i class="ph ph-clock-counter-clockwise" />
+                </span>
+                {{ t('agendamentos.detalhe.rastro') }}
+              </h3>
               <Button
-                as="a"
-                :href="whatsappDoResponsavel"
-                target="_blank"
-                rel="noopener noreferrer"
-                size="small"
-                icon="ph ph-whatsapp-logo"
-                :label="t('agendamentos.aviso.resolver.whatsapp')"
-              />
-              <Button
-                v-if="pacienteDoConvite"
+                v-if="rastro.length > 1"
                 type="button"
                 size="small"
                 severity="secondary"
                 outlined
-                icon="ph ph-device-mobile"
-                :label="t('agendamentos.aviso.resolver.convidar')"
-                @click="convidando = true"
+                :icon="rastroAberto ? 'ph ph-caret-up' : 'ph ph-caret-down'"
+                :label="
+                  rastroAberto
+                    ? t('agendamentos.detalhe.rastroRecolher')
+                    : t('agendamentos.detalhe.rastroVer', { n: rastro.length })
+                "
+                :aria-expanded="rastroAberto"
+                :aria-controls="`agv-rastro-lista-${ag.id}`"
+                data-ver-rastro
+                @click="rastroAberto = !rastroAberto"
               />
-            </div>
-            <span v-if="pacienteDoConvite" class="agv__ligar-dica">{{
-              t('agendamentos.aviso.resolver.dica')
-            }}</span>
-          </div>
-        </section>
+            </header>
+            <ul :id="`agv-rastro-lista-${ag.id}`" class="agv__rastro">
+              <li v-for="linha in rastroNaTela" :key="linha.texto">
+                <i :class="linha.icone" aria-hidden="true" />
+                <span>{{ linha.texto }}</span>
+              </li>
+            </ul>
+          </section>
+        </template>
 
-        <section class="eg__secao">
-          <p class="agv__quem">
-            <span class="agv__responsavel">
-              {{ t('agendamentos.detalhe.responsavel', { nome: ag.paciente.clienteNome }) }}
-              <span v-if="semCanalAgora" class="ui-selo ui-selo--atencao">
-                <i class="ph ph-phone" aria-hidden="true" />
-                {{ t('agendamentos.aviso.semCanalSelo') }}
-              </span>
-            </span>
-            <RouterLink class="agv__ficha" :to="`/clinica/ficha/${ag.paciente.id}`">
-              {{ t('agendamentos.detalhe.abrirFicha') }}
-              <i class="ph ph-arrow-right" aria-hidden="true" />
-            </RouterLink>
-          </p>
-        </section>
-
-        <section class="eg__secao">
-          <span class="eg__rotulo">{{ t('agendamentos.detalhe.quando') }}</span>
-          <p class="agv__quando">
-            <strong>{{ frases.diaPorExtenso(ag.inicio.slice(0, 10)) }}</strong>
-            <span class="ui-num">{{ frases.horario(ag) }}</span>
-          </p>
-        </section>
-
-        <dl class="agv__dados">
-          <div>
-            <dt>{{ t('agendamentos.detalhe.tipo') }}</dt>
-            <dd>
-              {{ nomeDoTipo(ag.tipoId) }}
-              <span v-if="ag.encaixe" class="ui-selo">{{ t('agendamentos.encaixe') }}</span>
-            </dd>
-          </div>
-          <div>
-            <dt>{{ t('agendamentos.detalhe.profissional') }}</dt>
-            <dd>{{ nomeDoProfissional(ag.profissionalId) }}</dd>
-          </div>
-          <div v-if="nomesDasSalas">
-            <dt>{{ t('agendamentos.detalhe.salas', ag.salaIds.length) }}</dt>
-            <dd>{{ nomesDasSalas }}</dd>
-          </div>
-          <div>
-            <dt>{{ t('agendamentos.detalhe.situacao') }}</dt>
-            <dd>{{ t(`agendamentos.status.${ag.status}`) }}</dd>
-          </div>
-        </dl>
-
-        <section v-if="avisos.length" class="eg__secao">
-          <span class="eg__rotulo">{{ t('agendamentos.detalhe.avisos') }}</span>
-          <ul class="agv__avisos">
-            <li
-              v-for="(aviso, indice) in avisos"
-              :key="`${aviso.kind}-${indice}`"
-              :class="`agv__aviso--${aviso.severity}`"
-            >
-              <i :class="ICONE_DO_AVISO[aviso.severity]" aria-hidden="true" />
-              <span>{{ frases.frase(aviso) }}</span>
-            </li>
-          </ul>
-        </section>
-
-        <!-- A triagem (PJ-D9JIC4): a queixa e o sinal, na chegada e na sala de espera. -->
-        <TriagemDoHorario
-          ref="triagemDoHorario"
-          :agendamento-id="ag.id"
-          :status="ag.status"
-          :fuso="fuso"
-          :pode-escrever="podeEscrever"
-          :banho="ehBanho"
-          @alterado="(mensagem) => emit('alterado', mensagem)"
-        />
-
-        <!-- O atendimento que o "Iniciar" abriu (E4-01). -->
-        <RouterLink
-          v-if="ag.atendimentoId && leProntuario"
-          class="p-button p-component p-button-secondary p-button-outlined agv__atendimento"
-          :to="`/clinica/atendimento/${ag.atendimentoId}`"
+        <!-- Editar -->
+        <form
+          v-else-if="modo === 'editar'"
+          id="agendamento-editar"
+          class="eg"
+          novalidate
+          @submit.prevent="salvarEdicao"
         >
-          <i class="ph ph-note-pencil p-button-icon p-button-icon-left" aria-hidden="true" />
-          <span class="p-button-label">{{ t('atendimento.abrirDoHorario') }}</span>
-        </RouterLink>
-
-        <!-- A conta do atendimento (PJ-X9AUVP): a situação e o caminho para cobrar. -->
-        <section v-if="contaDoHorario" class="agv__conta" data-conta-do-horario>
-          <span class="agv__conta-texto">
-            <span class="eg__rotulo">{{
-              t('financeiro.contaNaLinha.numero', { numero: contaDoHorario.numero })
-            }}</span>
-            <ContaNaLinha :conta="contaDoHorario" />
-          </span>
-          <Button
-            :as="RouterLink"
-            :to="`/clinica/caixa/conta/${encodeURIComponent(contaDoHorario.id)}`"
-            size="small"
-            severity="secondary"
-            outlined
-            icon="ph ph-cash-register"
-            :label="t('financeiro.contaNaLinha.abrir')"
-            data-abrir-conta-do-horario
-          />
-        </section>
-
-        <!-- A pré-consulta do app (E3-07): recolhida até alguém pedir para ler. -->
-        <PreConsultaDoHorario
-          v-if="ag.status !== 'CANCELADO'"
-          :agendamento-id="ag.id"
-          :fuso="fuso"
-        />
-
-        <!-- A falta: em que pé está, os registros, o contato e o reagendar. -->
-        <FaltaDoHorario
-          v-if="horarioQueFaltou"
-          :falta="horarioQueFaltou"
-          :fuso="fuso"
-          :profissionais="profissionais"
-          :pode-escrever="podeEscrever"
-          :pode-obito="podeObito"
-          :hoje="hoje"
-          @justificado="(obito) => emit('justificado', obito)"
-          @reagendado="(mutacao) => emit('mudou', mutacao, t('faltas.feito.reagendada'))"
-        />
-
-        <section v-if="ag.observacao" class="eg__secao">
-          <span class="eg__rotulo">{{ t('agendamentos.detalhe.observacao') }}</span>
-          <p class="agv__observacao">{{ ag.observacao }}</p>
-        </section>
-
-        <section class="eg__secao">
-          <span class="eg__rotulo">{{ t('agendamentos.detalhe.rastro') }}</span>
-          <ul class="agv__rastro">
-            <li v-for="(linha, indice) in rastro" :key="indice">
-              <i :class="linha.icone" aria-hidden="true" />
-              <span>{{ linha.texto }}</span>
-            </li>
-          </ul>
-        </section>
-      </template>
-
-      <!-- Editar -->
-      <form
-        v-else-if="modo === 'editar'"
-        id="agendamento-editar"
-        class="eg"
-        novalidate
-        @submit.prevent="salvarEdicao"
-      >
-        <p class="eg__dica">
-          {{ ag.paciente.nome }} · {{ frases.diaPorExtenso(ag.inicio.slice(0, 10)) }},
-          {{ ag.inicio.slice(11, 16) }}
-        </p>
-        <div class="eg__linha">
+          <p class="eg__dica">
+            {{ ag.paciente.nome }} · {{ frases.diaPorExtenso(ag.inicio.slice(0, 10)) }},
+            {{ ag.inicio.slice(11, 16) }}
+          </p>
+          <div class="eg__linha">
+            <section class="eg__secao">
+              <label class="eg__rotulo" for="ag-editar-tipo">{{
+                t('agendamentos.detalhe.tipo')
+              }}</label>
+              <Select
+                :model-value="tipoId"
+                input-id="ag-editar-tipo"
+                :options="opcoesDeTipo"
+                option-label="rotulo"
+                option-value="valor"
+                :disabled="Boolean(enviando)"
+                @update:model-value="trocarTipo"
+              />
+            </section>
+            <section class="eg__secao">
+              <label class="eg__rotulo" for="ag-editar-duracao">{{
+                t('agendamentos.marcar.duracao')
+              }}</label>
+              <InputNumber
+                v-model="duracao"
+                input-id="ag-editar-duracao"
+                :min="DURACAO_MIN"
+                :max="DURACAO_MAX"
+                :step="DURACAO_PASSO"
+                :suffix="` ${t('agendamentos.duracao.sufixo')}`"
+                show-buttons
+                :disabled="Boolean(enviando)"
+              />
+            </section>
+          </div>
           <section class="eg__secao">
-            <label class="eg__rotulo" for="ag-editar-tipo">{{
-              t('agendamentos.detalhe.tipo')
+            <label class="eg__rotulo" for="ag-editar-salas">{{
+              t('agendamentos.marcar.salas')
             }}</label>
-            <Select
-              :model-value="tipoId"
-              input-id="ag-editar-tipo"
-              :options="opcoesDeTipo"
+            <MultiSelect
+              v-model="salaIds"
+              input-id="ag-editar-salas"
+              :options="opcoesDeSala"
               option-label="rotulo"
               option-value="valor"
+              :selection-limit="4"
+              display="chip"
+              :invalid="tentou && Boolean(problemaDaEdicao) && !salaIds.length"
               :disabled="Boolean(enviando)"
-              @update:model-value="trocarTipo"
             />
           </section>
           <section class="eg__secao">
-            <label class="eg__rotulo" for="ag-editar-duracao">{{
-              t('agendamentos.marcar.duracao')
-            }}</label>
-            <InputNumber
-              v-model="duracao"
-              input-id="ag-editar-duracao"
-              :min="DURACAO_MIN"
-              :max="DURACAO_MAX"
-              :step="DURACAO_PASSO"
-              :suffix="` ${t('agendamentos.duracao.sufixo')}`"
-              show-buttons
+            <label class="eg__rotulo" for="ag-editar-observacao">
+              {{ t('agendamentos.detalhe.observacao') }}
+              <span class="eg__opcional">{{ t('cadastro.opcional') }}</span>
+            </label>
+            <Textarea
+              id="ag-editar-observacao"
+              v-model="observacao"
+              rows="3"
+              auto-resize
+              :maxlength="OBSERVACAO_MAX"
               :disabled="Boolean(enviando)"
             />
+            <small class="eg__dica">{{ t('agendamentos.marcar.observacaoDica') }}</small>
           </section>
-        </div>
-        <section class="eg__secao">
-          <label class="eg__rotulo" for="ag-editar-salas">{{
-            t('agendamentos.marcar.salas')
-          }}</label>
-          <MultiSelect
-            v-model="salaIds"
-            input-id="ag-editar-salas"
-            :options="opcoesDeSala"
-            option-label="rotulo"
-            option-value="valor"
-            :selection-limit="4"
-            display="chip"
-            :invalid="tentou && Boolean(problemaDaEdicao) && !salaIds.length"
-            :disabled="Boolean(enviando)"
-          />
-        </section>
-        <section class="eg__secao">
-          <label class="eg__rotulo" for="ag-editar-observacao">
-            {{ t('agendamentos.detalhe.observacao') }}
-            <span class="eg__opcional">{{ t('cadastro.opcional') }}</span>
+          <label class="agv__chave">
+            <span>
+              <strong>{{ t('agendamentos.encaixe') }}</strong>
+              <small>{{ t('agendamentos.marcar.encaixeDica') }}</small>
+            </span>
+            <ToggleSwitch v-model="encaixe" :disabled="Boolean(enviando)" />
           </label>
-          <Textarea
-            id="ag-editar-observacao"
-            v-model="observacao"
-            rows="3"
-            auto-resize
-            :maxlength="OBSERVACAO_MAX"
-            :disabled="Boolean(enviando)"
-          />
-          <small class="eg__dica">{{ t('agendamentos.marcar.observacaoDica') }}</small>
-        </section>
-        <label class="agv__chave">
-          <span>
-            <strong>{{ t('agendamentos.encaixe') }}</strong>
-            <small>{{ t('agendamentos.marcar.encaixeDica') }}</small>
-          </span>
-          <ToggleSwitch v-model="encaixe" :disabled="Boolean(enviando)" />
-        </label>
-      </form>
+        </form>
 
-      <!-- Mudar o horário -->
-      <form
-        v-else-if="modo === 'mudar'"
-        id="agendamento-mudar"
-        class="eg"
-        novalidate
-        @submit.prevent="salvarMudanca()"
-      >
-        <p class="eg__dica">{{ t('agendamentos.mudar.dica') }}</p>
-        <section class="eg__secao">
-          <span id="ag-mudar-dia" class="eg__rotulo">{{ t('agendamentos.marcar.dia') }}</span>
-          <DatePicker
-            v-model="novoDia"
-            inline
-            aria-labelledby="ag-mudar-dia"
-            class="agv__calendario"
-            :disabled="Boolean(enviando)"
-          />
-        </section>
-        <div class="eg__linha">
+        <!-- Mudar o horário -->
+        <form
+          v-else-if="modo === 'mudar'"
+          id="agendamento-mudar"
+          class="eg"
+          novalidate
+          @submit.prevent="salvarMudanca()"
+        >
+          <p class="eg__dica">{{ t('agendamentos.mudar.dica') }}</p>
           <section class="eg__secao">
-            <label class="eg__rotulo" for="ag-mudar-hora">{{
-              t('agendamentos.marcar.hora')
-            }}</label>
-            <InputMask
-              id="ag-mudar-hora"
-              v-model="novaHora"
-              mask="99:99"
-              :auto-clear="false"
-              :invalid="tentou && !HORA.test(novaHora)"
+            <span id="ag-mudar-dia" class="eg__rotulo">{{ t('agendamentos.marcar.dia') }}</span>
+            <DatePicker
+              v-model="novoDia"
+              inline
+              aria-labelledby="ag-mudar-dia"
+              class="agv__calendario"
               :disabled="Boolean(enviando)"
             />
           </section>
+          <div class="eg__linha">
+            <section class="eg__secao">
+              <label class="eg__rotulo" for="ag-mudar-hora">{{
+                t('agendamentos.marcar.hora')
+              }}</label>
+              <InputMask
+                id="ag-mudar-hora"
+                v-model="novaHora"
+                mask="99:99"
+                :auto-clear="false"
+                :invalid="tentou && !HORA.test(novaHora)"
+                :disabled="Boolean(enviando)"
+              />
+            </section>
+            <section class="eg__secao">
+              <label class="eg__rotulo" for="ag-mudar-profissional">{{
+                t('agendamentos.detalhe.profissional')
+              }}</label>
+              <Select
+                v-model="novoProfissional"
+                input-id="ag-mudar-profissional"
+                :options="profissionais"
+                option-label="nome"
+                option-value="id"
+                :disabled="Boolean(enviando)"
+              />
+            </section>
+          </div>
+          <AvisoAoResponsavelCampos
+            v-if="mudancaAvisavel"
+            :aviso="aviso"
+            :prefixo="`ag-mudar-aviso-${ag.id}`"
+            :desabilitado="Boolean(enviando)"
+          />
+          <div v-if="bloqueante" class="agv__confirmar" role="alert">
+            <p>
+              <i class="ph ph-prohibit" aria-hidden="true" />
+              <span>{{ bloqueante }}</span>
+            </p>
+            <Button
+              type="button"
+              size="small"
+              severity="secondary"
+              outlined
+              :label="t('agendamentos.marcar.mesmoAssim')"
+              :loading="enviando === 'mudar'"
+              @click="salvarMudanca(true)"
+            />
+          </div>
+        </form>
+
+        <!-- Marcar a falta, com o contato junto se já houve -->
+        <form
+          v-else-if="modo === 'falta'"
+          id="agendamento-falta"
+          class="eg"
+          novalidate
+          @submit.prevent="salvarFalta"
+        >
+          <p class="eg__dica">
+            {{
+              t('faltas.marcar.dica', {
+                paciente: ag.paciente.nome,
+                hora: ag.inicio.slice(11, 16),
+              })
+            }}
+          </p>
+          <label v-if="!semContato" class="agv__chave">
+            <span>
+              <strong>{{ t('faltas.marcar.comContato') }}</strong>
+              <small>{{ t('faltas.marcar.comContatoDica') }}</small>
+            </span>
+            <ToggleSwitch v-model="comContato" :disabled="Boolean(enviando)" />
+          </label>
+          <JustificativaCampos
+            v-if="comContato && !semContato"
+            v-model="justificativa"
+            :prefixo="`falta-${ag.id}`"
+            :pode-obito="podeObito"
+            :tentou="tentou"
+            :desabilitado="Boolean(enviando)"
+            :hoje="hoje"
+          />
+        </form>
+
+        <!-- Cancelar -->
+        <form v-else id="agendamento-cancelar" class="eg" novalidate @submit.prevent="cancelar">
+          <p class="eg__dica">
+            {{
+              t('agendamentos.cancelar.dica', {
+                paciente: ag.paciente.nome,
+                quando: `${frases.diaNaFrase(ag.inicio.slice(0, 10))}, ${ag.inicio.slice(11, 16)}`,
+              })
+            }}
+          </p>
           <section class="eg__secao">
-            <label class="eg__rotulo" for="ag-mudar-profissional">{{
-              t('agendamentos.detalhe.profissional')
+            <label class="eg__rotulo" for="ag-cancelar-motivo">{{
+              t('agendamentos.cancelar.motivo')
             }}</label>
             <Select
-              v-model="novoProfissional"
-              input-id="ag-mudar-profissional"
-              :options="profissionais"
-              option-label="nome"
-              option-value="id"
+              v-model="motivo"
+              input-id="ag-cancelar-motivo"
+              :options="opcoesDeMotivo"
+              option-label="rotulo"
+              option-value="valor"
+              :placeholder="t('agendamentos.cancelar.escolha')"
+              :invalid="tentou && !motivo"
               :disabled="Boolean(enviando)"
             />
+            <small v-if="tentou && !motivo" class="eg__invalido">{{
+              t('agendamentos.cancelar.semMotivo')
+            }}</small>
           </section>
-        </div>
-        <AvisoAoResponsavelCampos
-          v-if="mudancaAvisavel"
-          :aviso="aviso"
-          :prefixo="`ag-mudar-aviso-${ag.id}`"
-          :desabilitado="Boolean(enviando)"
-        />
-        <div v-if="bloqueante" class="agv__confirmar" role="alert">
-          <p>
-            <i class="ph ph-prohibit" aria-hidden="true" />
-            <span>{{ bloqueante }}</span>
-          </p>
-          <Button
-            type="button"
-            size="small"
-            severity="secondary"
-            outlined
-            :label="t('agendamentos.marcar.mesmoAssim')"
-            :loading="enviando === 'mudar'"
-            @click="salvarMudanca(true)"
+          <AvisoAoResponsavelCampos
+            :aviso="aviso"
+            :prefixo="`ag-cancelar-aviso-${ag.id}`"
+            :desabilitado="Boolean(enviando)"
           />
-        </div>
-      </form>
+        </form>
 
-      <!-- Marcar a falta, com o contato junto se já houve -->
-      <form
-        v-else-if="modo === 'falta'"
-        id="agendamento-falta"
-        class="eg"
-        novalidate
-        @submit.prevent="salvarFalta"
-      >
-        <p class="eg__dica">
-          {{
-            t('faltas.marcar.dica', {
-              paciente: ag.paciente.nome,
-              hora: ag.inicio.slice(11, 16),
-            })
-          }}
-        </p>
-        <label v-if="!semContato" class="agv__chave">
-          <span>
-            <strong>{{ t('faltas.marcar.comContato') }}</strong>
-            <small>{{ t('faltas.marcar.comContatoDica') }}</small>
-          </span>
-          <ToggleSwitch v-model="comContato" :disabled="Boolean(enviando)" />
-        </label>
-        <JustificativaCampos
-          v-if="comContato && !semContato"
-          v-model="justificativa"
-          :prefixo="`falta-${ag.id}`"
-          :pode-obito="podeObito"
-          :tentou="tentou"
-          :desabilitado="Boolean(enviando)"
-          :hoje="hoje"
-        />
-      </form>
-
-      <!-- Cancelar -->
-      <form v-else id="agendamento-cancelar" class="eg" novalidate @submit.prevent="cancelar">
-        <p class="eg__dica">
-          {{
-            t('agendamentos.cancelar.dica', {
-              paciente: ag.paciente.nome,
-              quando: `${frases.diaNaFrase(ag.inicio.slice(0, 10))}, ${ag.inicio.slice(11, 16)}`,
-            })
-          }}
-        </p>
-        <section class="eg__secao">
-          <label class="eg__rotulo" for="ag-cancelar-motivo">{{
-            t('agendamentos.cancelar.motivo')
-          }}</label>
-          <Select
-            v-model="motivo"
-            input-id="ag-cancelar-motivo"
-            :options="opcoesDeMotivo"
-            option-label="rotulo"
-            option-value="valor"
-            :placeholder="t('agendamentos.cancelar.escolha')"
-            :invalid="tentou && !motivo"
-            :disabled="Boolean(enviando)"
-          />
-          <small v-if="tentou && !motivo" class="eg__invalido">{{
-            t('agendamentos.cancelar.semMotivo')
-          }}</small>
-        </section>
-        <AvisoAoResponsavelCampos
-          :aviso="aviso"
-          :prefixo="`ag-cancelar-aviso-${ag.id}`"
-          :desabilitado="Boolean(enviando)"
-        />
-      </form>
-
-      <!--
+        <!--
         O comprovante dos avisos (E3-06): montado em todos os modos para ler uma vez ao abrir e
         reler depois de uma escrita com aviso; à vista só no "ver", depois do histórico.
       -->
-      <AvisosDoHorario
-        v-show="modo === 'ver'"
-        ref="comprovante"
-        :agendamento-id="ag.id"
-        :nome-do-usuario="nomeDeQuemPediu"
-        @canal="(valor) => (semCanalAgora = valor)"
-      />
+        <AvisosDoHorario
+          v-show="modo === 'ver'"
+          ref="comprovante"
+          class="agv__secao"
+          :agendamento-id="ag.id"
+          :nome-do-usuario="nomeDeQuemPediu"
+          @canal="(valor) => (semCanalAgora = valor)"
+        />
+      </template>
+    </div>
 
-      <p
-        v-if="erro || (tentou && modo === 'editar' && problemaDaEdicao)"
-        class="eg__erro"
-        role="alert"
-      >
-        <i class="ph ph-warning-circle" aria-hidden="true" />
-        <span>{{ erro || problemaDaEdicao }}</span>
-      </p>
-    </template>
+    <template #footer>
+      <div class="agv__rodape">
+        <!-- O erro da escrita fica junto do botão que a pediu, à vista com a gaveta rolada. -->
+        <p
+          v-if="ag && (erro || (tentou && modo === 'editar' && problemaDaEdicao))"
+          class="eg__erro"
+          role="alert"
+        >
+          <i class="ph ph-warning-circle" aria-hidden="true" />
+          <span>{{ erro || problemaDaEdicao }}</span>
+        </p>
 
-    <template #pe>
-      <template v-if="ag && modo === 'ver'">
-        <div class="agv__pe">
-          <template v-if="itensDoMenu.length">
-            <Button
-              type="button"
-              severity="secondary"
-              outlined
-              icon="ph ph-dots-three"
-              :label="t('agendamentos.acao.mais')"
-              aria-haspopup="true"
-              :loading="Boolean(enviando) && enviando !== principal"
-              :disabled="Boolean(enviando)"
-              @click="menu?.toggle($event)"
-            />
-            <Menu ref="menu" :model="itensDoMenu" popup />
+        <div class="eg__pe">
+          <template v-if="ag && modo === 'ver'">
+            <div class="agv__pe">
+              <template v-if="itensDoMenu.length">
+                <Button
+                  type="button"
+                  severity="secondary"
+                  outlined
+                  icon="ph ph-dots-three"
+                  :label="t('agendamentos.acao.mais')"
+                  aria-haspopup="true"
+                  :loading="Boolean(enviando) && enviando !== principal"
+                  :disabled="Boolean(enviando)"
+                  @click="menu?.toggle($event)"
+                />
+                <Menu ref="menu" :model="itensDoMenu" popup />
+              </template>
+              <div class="agv__passos">
+                <Button
+                  v-if="podeMarcarFalta"
+                  type="button"
+                  severity="secondary"
+                  outlined
+                  icon="ph ph-user-minus"
+                  :label="t('faltas.marcar.titulo')"
+                  :disabled="Boolean(enviando)"
+                  @click="abrirFalta"
+                />
+                <Button
+                  v-if="principal"
+                  type="button"
+                  :icon="ICONE_DA_ACAO[principal]"
+                  :label="t(ROTULO_DA_ACAO[principal])"
+                  :loading="enviando === principal"
+                  :disabled="Boolean(enviando) && enviando !== principal"
+                  @click="agir(principal)"
+                />
+                <template v-else>
+                  <!-- O atendimento que o "Iniciar" abriu (E4-01): o passo do pé enquanto ele corre. -->
+                  <Button
+                    v-if="atendimentoDoHorario"
+                    :as="RouterLink"
+                    :to="atendimentoDoHorario"
+                    icon="ph ph-note-pencil"
+                    :label="t('atendimento.abrirDoHorario')"
+                    :severity="retornoNoPe ? 'secondary' : undefined"
+                    :outlined="retornoNoPe"
+                    data-abrir-atendimento
+                  />
+                  <Button
+                    v-if="retornoNoPe"
+                    type="button"
+                    icon="ph ph-arrow-clockwise"
+                    :label="t('agendamentos.acao.retorno')"
+                    @click="emit('retorno', ag)"
+                  />
+                  <Button
+                    v-if="!atendimentoDoHorario && !retornoNoPe"
+                    type="button"
+                    severity="secondary"
+                    outlined
+                    :label="t('agenda.config.expediente.fechar')"
+                    @click="visible = false"
+                  />
+                </template>
+              </div>
+            </div>
           </template>
-          <div class="agv__passos">
+
+          <template v-else-if="ag">
             <Button
-              v-if="podeMarcarFalta"
               type="button"
               severity="secondary"
               outlined
+              :label="t('agendamentos.voltar')"
+              :disabled="Boolean(enviando)"
+              @click="modo = 'ver'"
+            />
+            <Button
+              v-if="modo === 'editar'"
+              type="submit"
+              form="agendamento-editar"
+              icon="ph ph-check"
+              :label="t('cadastro.salvar')"
+              :loading="enviando === 'editar'"
+            />
+            <Button
+              v-else-if="modo === 'mudar'"
+              type="submit"
+              form="agendamento-mudar"
+              icon="ph ph-check"
+              :label="t('agendamentos.mudar.salvar')"
+              :loading="enviando === 'mudar' && !bloqueante"
+              :disabled="Boolean(bloqueante)"
+            />
+            <Button
+              v-else-if="modo === 'falta'"
+              type="submit"
+              form="agendamento-falta"
               icon="ph ph-user-minus"
               :label="t('faltas.marcar.titulo')"
-              :disabled="Boolean(enviando)"
-              @click="abrirFalta"
-            />
-            <Button
-              v-if="principal"
-              type="button"
-              :icon="ICONE_DA_ACAO[principal]"
-              :label="t(ROTULO_DA_ACAO[principal])"
-              :loading="enviando === principal"
-              :disabled="Boolean(enviando) && enviando !== principal"
-              @click="agir(principal)"
-            />
-            <Button
-              v-else-if="ag.status === 'FINALIZADO' && podeEscrever"
-              type="button"
-              icon="ph ph-arrow-clockwise"
-              :label="t('agendamentos.acao.retorno')"
-              @click="emit('retorno', ag)"
+              :loading="enviando === 'falta'"
             />
             <Button
               v-else
-              type="button"
-              severity="secondary"
-              outlined
-              :label="t('agenda.config.expediente.fechar')"
-              @click="visible = false"
+              type="submit"
+              form="agendamento-cancelar"
+              severity="danger"
+              icon="ph ph-calendar-x"
+              :label="t('agendamentos.cancelar.confirmar')"
+              :loading="enviando === 'cancelar'"
             />
-          </div>
+          </template>
         </div>
-      </template>
-
-      <template v-else-if="ag">
-        <Button
-          type="button"
-          severity="secondary"
-          outlined
-          :label="t('agendamentos.voltar')"
-          :disabled="Boolean(enviando)"
-          @click="modo = 'ver'"
-        />
-        <Button
-          v-if="modo === 'editar'"
-          type="submit"
-          form="agendamento-editar"
-          icon="ph ph-check"
-          :label="t('cadastro.salvar')"
-          :loading="enviando === 'editar'"
-        />
-        <Button
-          v-else-if="modo === 'mudar'"
-          type="submit"
-          form="agendamento-mudar"
-          icon="ph ph-check"
-          :label="t('agendamentos.mudar.salvar')"
-          :loading="enviando === 'mudar' && !bloqueante"
-          :disabled="Boolean(bloqueante)"
-        />
-        <Button
-          v-else-if="modo === 'falta'"
-          type="submit"
-          form="agendamento-falta"
-          icon="ph ph-user-minus"
-          :label="t('faltas.marcar.titulo')"
-          :loading="enviando === 'falta'"
-        />
-        <Button
-          v-else
-          type="submit"
-          form="agendamento-cancelar"
-          severity="danger"
-          icon="ph ph-calendar-x"
-          :label="t('agendamentos.cancelar.confirmar')"
-          :loading="enviando === 'cancelar'"
-        />
-      </template>
+      </div>
     </template>
-  </CadastroGaveta>
+  </Drawer>
 
   <!-- O convite para o app, por cima da gaveta do horário (abre só pelo bloco "sem canal"). -->
   <LigarAoAppGaveta v-model:visible="convidando" :paciente="pacienteDoConvite" />
 </template>
 
 <style scoped>
-.agv__quem {
+/* ------------------------------------------------------------------------------ cabeçalho */
+
+.agv-cabeca {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+}
+
+.agv-cabeca__texto {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.agv-cabeca__titulo {
+  margin: 0;
+  color: var(--tinta);
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.agv-cabeca__meta {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
+  align-items: center;
   gap: 4px 12px;
+  color: var(--tinta-2);
+  font-size: 13px;
+}
+
+.agv-cabeca__ficha,
+.agv__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--tinta);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+[dir='rtl'] .agv-cabeca__ficha .ph-arrow-right,
+[dir='rtl'] .agv__link .ph-arrow-right {
+  transform: scaleX(-1);
+}
+
+/* ------------------------------------------------------------------ o horário, de relance */
+
+.agv__resumo {
+  display: grid;
+  gap: 12px;
+  padding: 16px 18px;
+}
+
+.agv__resumo-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+
+.agv__horas {
   margin: 0;
+  color: var(--tinta);
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.agv__dia {
+  margin: -8px 0 0;
   color: var(--tinta-2);
   font-size: 13.5px;
 }
 
-.agv__responsavel {
-  display: inline-flex;
+/*
+ * Na caixa em véu, o selo sem cor (agendado, cancelado, encaixe) é papel: o fundo neutro dele é o
+ * mesmo tom do véu e sumia, sobretudo no escuro.
+ */
+.agv__resumo
+  .ui-selo:not(
+    .ui-selo--ok,
+    .ui-selo--atencao,
+    .ui-selo--risco,
+    .ui-selo--clinica,
+    .ui-selo--lugar
+  ) {
+  background: var(--superficie);
+}
+
+/* O rótulo numa coluna só, na largura do maior: os valores começam todos no mesmo lugar. */
+.agv__dados {
+  display: grid;
+  align-items: baseline;
+  gap: 8px 16px;
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--linha-suave);
+  grid-template-columns: max-content minmax(0, 1fr);
+}
+
+.agv__dados > div {
+  display: contents;
+}
+
+.agv__dados dt {
+  color: var(--tinta-2);
+  font-size: 13px;
+}
+
+.agv__dados dd {
+  display: flex;
+  min-width: 0;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 8px;
+  gap: 4px 10px;
+  margin: 0;
+  color: var(--tinta);
+  font-size: 14px;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+
+.agv__resumo > .agv__avisos,
+.agv__resumo > .agv__observacao {
+  padding-top: 12px;
+  border-top: 1px solid var(--linha-suave);
+}
+
+.agv__observacao {
+  display: grid;
+  gap: 2px;
+}
+
+.agv__observacao-rotulo {
+  color: var(--tinta-2);
+  font-size: 13px;
+}
+
+.agv__observacao p {
+  margin: 0;
+  color: var(--tinta);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+/* ------------------------------------------------------------------------- as seções */
+
+/* Cada assunto depois da caixa do horário: o fio em cima, o título com o ladrilho. */
+.agv__secao {
+  padding-top: 18px;
+  border-top: 1px solid var(--linha);
+}
+
+/* O título de cada seção: o ladrilho e o nome, menores que o do cabeçalho. */
+.agv__titulo {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--tinta);
+  font-size: 15.5px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.agv__secao-cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
 }
 
 .agv__ligar {
@@ -1404,62 +1789,6 @@ const itensDoMenu = computed<MenuItem[]>(() => {
   font-weight: 650;
 }
 
-.agv__ficha {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--tinta);
-  font-size: 13.5px;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.agv__quando {
-  display: grid;
-  gap: 2px;
-  margin: 0;
-}
-
-.agv__quando strong {
-  color: var(--tinta);
-  font-size: 15px;
-  font-weight: 650;
-}
-
-.agv__quando span {
-  color: var(--tinta-2);
-  font-size: 13.5px;
-}
-
-.agv__dados {
-  display: grid;
-  gap: 12px 16px;
-  margin: 0;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.agv__dados div {
-  display: grid;
-  min-width: 0;
-  gap: 2px;
-}
-
-.agv__dados dt {
-  color: var(--tinta-2);
-  font-size: 12.5px;
-}
-
-.agv__dados dd {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin: 0;
-  color: var(--tinta);
-  font-size: 14px;
-}
-
 .agv__avisos,
 .agv__rastro {
   display: grid;
@@ -1498,13 +1827,6 @@ const itensDoMenu = computed<MenuItem[]>(() => {
 
 .agv__aviso--info i {
   color: var(--tinta-2);
-}
-
-.agv__observacao {
-  margin: 0;
-  color: var(--tinta);
-  font-size: 14px;
-  white-space: pre-line;
 }
 
 .agv__chave {
@@ -1573,25 +1895,10 @@ const itensDoMenu = computed<MenuItem[]>(() => {
   margin-inline-start: auto;
 }
 
-.agv__atendimento {
-  justify-self: start;
-}
-
-.agv__conta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 0.75rem;
-  padding: 0.65rem 0.85rem;
-  border-radius: 0.85rem;
-  background: var(--superficie-2);
-}
-
-.agv__conta-texto {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
+/* O pé: o erro da escrita (quando houver) em cima dos botões. */
+.agv__rodape {
+  display: grid;
+  width: 100%;
+  gap: 10px;
 }
 </style>

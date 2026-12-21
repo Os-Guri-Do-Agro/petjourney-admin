@@ -202,9 +202,32 @@ const rotuloDoVer = computed(() =>
 
 <template>
   <section v-if="!escondido" class="eg__secao avh" :aria-busy="carregando">
-    <span class="eg__rotulo">{{ t('agendamentos.aviso.comprovante.titulo') }}</span>
+    <!-- O título e, na mesma linha, o que abre e recolhe a lista (recolhida: só o último aviso). -->
+    <header class="avh__cabeca">
+      <h3 class="avh__titulo">
+        <span class="ui-ladrilho ui-ladrilho--p" aria-hidden="true">
+          <i class="ph ph-chat-circle-text" />
+        </span>
+        {{ t('agendamentos.aviso.comprovante.titulo') }}
+      </h3>
+      <Button
+        v-if="itens.length"
+        type="button"
+        size="small"
+        severity="secondary"
+        outlined
+        :icon="aberto ? 'ph ph-caret-up' : 'ph ph-caret-down'"
+        :label="aberto ? t('agendamentos.aviso.comprovante.recolher') : rotuloDoVer"
+        :aria-expanded="aberto"
+        @click="aberto = !aberto"
+      />
+    </header>
 
-    <Skeleton v-if="!lido && carregando" height="2.25rem" />
+    <span v-if="!lido && carregando" class="avh__esqueleto">
+      <Skeleton width="1rem" height="1rem" border-radius="50%" />
+      <Skeleton width="9rem" height="0.95rem" />
+      <Skeleton width="4.5rem" height="1.5rem" border-radius="999px" />
+    </span>
     <p v-else-if="erro && !lido" class="avh__erro" role="alert">{{ erro }}</p>
     <p v-else-if="!itens.length" class="avh__vazio">
       {{ t('agendamentos.aviso.comprovante.vazio') }}
@@ -240,39 +263,17 @@ const rotuloDoVer = computed(() =>
 
       <p v-if="erro && lido" class="avh__erro" role="alert">{{ erro }}</p>
 
-      <div class="avh__acoes">
+      <div v-if="aberto && proximoCursor" class="avh__acoes">
         <Button
-          v-if="!aberto"
           type="button"
           size="small"
           severity="secondary"
           outlined
-          icon="ph ph-list-bullets"
-          :label="rotuloDoVer"
-          @click="aberto = true"
+          icon="ph ph-caret-down"
+          :label="t('agendamentos.aviso.comprovante.mais')"
+          :loading="carregando"
+          @click="ler(true)"
         />
-        <template v-else>
-          <Button
-            v-if="proximoCursor"
-            type="button"
-            size="small"
-            severity="secondary"
-            outlined
-            icon="ph ph-caret-down"
-            :label="t('agendamentos.aviso.comprovante.mais')"
-            :loading="carregando"
-            @click="ler(true)"
-          />
-          <Button
-            type="button"
-            size="small"
-            severity="secondary"
-            outlined
-            icon="ph ph-caret-up"
-            :label="t('agendamentos.aviso.comprovante.recolher')"
-            @click="aberto = false"
-          />
-        </template>
       </div>
     </template>
   </section>
@@ -288,6 +289,34 @@ const rotuloDoVer = computed(() =>
 
 .avh__erro {
   color: var(--risco-tinta);
+}
+
+.avh__cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+/* O título das seções da gaveta do horário: o ladrilho e o nome, menores que o do cabeçalho. */
+.avh__titulo {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--tinta);
+  font-size: 15.5px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.avh__esqueleto {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .avh__linha {

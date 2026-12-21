@@ -11888,14 +11888,14 @@
       "titulo": "Turno",
       "responsavel": "Responsable: {nome}",
       "abrirFicha": "Abrir la ficha",
-      "quando": "Cuándo",
       "tipo": "Atención",
       "profissional": "Profesional",
       "salas": "Sala | Salas",
-      "situacao": "Estado",
       "avisos": "Avisos",
       "observacao": "Nota interna",
-      "rastro": "Historial"
+      "rastro": "Historial",
+      "rastroVer": "Ver todo ({n})",
+      "rastroRecolher": "Contraer"
     },
     "rastro": {
       "criado": "Agendado el {quando} ({origem})",
@@ -21466,7 +21466,8 @@
         "meta": "meta de espera de {n} min",
         "acimaDaMeta": "Por encima de la meta de espera",
         "metaNaHora": "atender en el momento"
-      }
+      },
+      "carregando": "Cargando el triaje"
     },
     "fila": {
       "botao": "Triaje",

@@ -174,23 +174,31 @@ function fotoQuebrou() {
 
 <template>
   <section v-if="!semPermissao" class="eg__secao pcv" :aria-busy="carregando">
-    <span class="eg__rotulo">{{ t('agendamentos.preConsulta.titulo') }}</span>
-
-    <!-- Antes de ler: uma linha e o botão. Ler deixa rastro para o responsável. -->
-    <template v-if="!lida">
-      <p class="pcv__dica">{{ t('agendamentos.preConsulta.dica') }}</p>
-      <p v-if="erro" class="pcv__erro" role="alert">{{ erro }}</p>
+    <!-- O título e, antes de ler, o botão na mesma linha: recolhida, a seção é uma linha e a dica. -->
+    <header class="pcv__cabeca">
+      <h3 class="pcv__titulo">
+        <span class="ui-ladrilho ui-ladrilho--p" aria-hidden="true">
+          <i class="ph ph-clipboard-text" />
+        </span>
+        {{ t('agendamentos.preConsulta.titulo') }}
+      </h3>
       <Button
+        v-if="!lida"
         type="button"
         :label="t('agendamentos.preConsulta.ver')"
-        icon="ph ph-clipboard-text"
+        icon="ph ph-eye"
         size="small"
         severity="secondary"
         outlined
-        class="pcv__ver"
         :loading="carregando"
         @click="carregar"
       />
+    </header>
+
+    <!-- Antes de ler: a dica. Ler deixa rastro para o responsável. -->
+    <template v-if="!lida">
+      <p class="pcv__dica">{{ t('agendamentos.preConsulta.dica') }}</p>
+      <p v-if="erro" class="pcv__erro" role="alert">{{ erro }}</p>
     </template>
 
     <template v-else>
@@ -285,8 +293,26 @@ function fotoQuebrou() {
   color: var(--risco-tinta);
 }
 
-.pcv__ver {
-  justify-self: start;
+.pcv__cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+/* O título das seções da gaveta do horário: o ladrilho e o nome, menores que o do cabeçalho. */
+.pcv__titulo {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--tinta);
+  font-size: 15.5px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
 }
 
 .pcv__situacao {

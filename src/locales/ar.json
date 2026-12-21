@@ -11888,14 +11888,14 @@
       "titulo": "الموعد",
       "responsavel": "المسؤول: {nome}",
       "abrirFicha": "فتح الملف",
-      "quando": "الموعد",
       "tipo": "نوع الزيارة",
       "profissional": "المختص",
       "salas": "لا غرف | الغرفة | الغرفتان | الغرف | الغرف | الغرف",
-      "situacao": "الحالة",
       "avisos": "التنبيهات",
       "observacao": "ملاحظة داخلية",
-      "rastro": "السجل"
+      "rastro": "السجل",
+      "rastroVer": "عرض الكل ({n})",
+      "rastroRecolher": "طي"
     },
     "rastro": {
       "criado": "حُجز في {quando} ({origem})",
@@ -21466,7 +21466,8 @@
         "meta": "هدف الانتظار {n} دقيقة",
         "acimaDaMeta": "تجاوز هدف الانتظار",
         "metaNaHora": "الاستقبال فورًا"
-      }
+      },
+      "carregando": "جارٍ تحميل الفرز"
     },
     "fila": {
       "botao": "الفرز",

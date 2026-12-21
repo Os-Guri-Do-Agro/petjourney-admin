@@ -11888,14 +11888,14 @@
       "titulo": "Horário",
       "responsavel": "Responsável: {nome}",
       "abrirFicha": "Abrir a ficha",
-      "quando": "Quando",
       "tipo": "Atendimento",
       "profissional": "Profissional",
       "salas": "Sala | Salas",
-      "situacao": "Situação",
       "avisos": "Avisos",
       "observacao": "Observação interna",
-      "rastro": "Histórico"
+      "rastro": "Histórico",
+      "rastroVer": "Ver tudo ({n})",
+      "rastroRecolher": "Recolher"
     },
     "rastro": {
       "criado": "Marcado em {quando} ({origem})",
@@ -21466,7 +21466,8 @@
         "meta": "meta de espera de {n} min",
         "acimaDaMeta": "Acima da meta de espera",
         "metaNaHora": "atender na hora"
-      }
+      },
+      "carregando": "Carregando a triagem"
     },
     "fila": {
       "botao": "Triagem",

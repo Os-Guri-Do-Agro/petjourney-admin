@@ -196,6 +196,57 @@ describe('TriagemDoHorario', () => {
     expect(wrapper.text()).toContain('a queixa só muda com o profissional')
   })
 
+  it('enquanto a triagem não volta, o esqueleto fica no lugar da queixa', async () => {
+    let entregar: (lida: Triagem) => void = () => {}
+    servico.lerTriagem.mockReturnValue(new Promise((resolve) => (entregar = resolve)))
+    const wrapper = await montar({ status: 'AGENDADO' })
+
+    expect(wrapper.find('[data-triagem-carregando]').exists()).toBe(true)
+    expect(wrapper.find('textarea').exists()).toBe(false)
+    /* Sem a triagem lida, a chegada vai simples: nada do rascunho vazio vai junto. */
+    expect((wrapper.vm as unknown as Exposto).paraAChegada()).toBeNull()
+
+    entregar(triagem({ existe: true, versao: 1, queixa: 'mancando' }))
+    await flushPromises()
+    expect(wrapper.find('[data-triagem-carregando]').exists()).toBe(false)
+    expect((wrapper.find('textarea').element as HTMLTextAreaElement).value).toBe('mancando')
+  })
+
+  it('na situação nova, relê com o esqueleto, e a leitura de antes que volta por último não vale', async () => {
+    let entregarAntes: (lida: Triagem) => void = () => {}
+    let entregarNaSala: (lida: Triagem) => void = () => {}
+    servico.lerTriagem
+      .mockReturnValueOnce(new Promise((resolve) => (entregarAntes = resolve)))
+      .mockReturnValueOnce(new Promise((resolve) => (entregarNaSala = resolve)))
+    const wrapper = await montar({ status: 'AGENDADO' })
+
+    /* A chegada mudou a situação com a primeira leitura ainda no ar. */
+    await wrapper.setProps({ status: 'AGUARDANDO' })
+    await flushPromises()
+    expect(servico.lerTriagem).toHaveBeenCalledTimes(2)
+    expect(wrapper.find('[data-triagem-carregando]').exists()).toBe(true)
+
+    entregarNaSala(
+      triagem({
+        existe: true,
+        versao: 1,
+        status: 'AGUARDANDO',
+        sinalDeAtencao: true,
+        faltaClassificar: true,
+        sinalEm: '2026-12-16T10:12:00-03:00',
+        proximaChamadaEm: '2026-12-16T10:22:00-03:00',
+      }),
+    )
+    await flushPromises()
+    expect(wrapper.text()).toContain('Equipe chamada às 10:12')
+    expect(wrapper.text()).toContain('Falta triar')
+
+    entregarAntes(triagem())
+    await flushPromises()
+    expect(wrapper.text()).toContain('Equipe chamada às 10:12')
+    expect(wrapper.find('[data-chamar-de-novo]').exists()).toBe(true)
+  })
+
   it('o 409 de outra pessoa relê e avisa', async () => {
     servico.lerTriagem.mockResolvedValue(triagem({ status: 'AGUARDANDO' }))
     servico.registrarTriagem.mockRejectedValue(
