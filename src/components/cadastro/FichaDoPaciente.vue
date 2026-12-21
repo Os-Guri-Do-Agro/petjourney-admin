@@ -537,7 +537,8 @@ type DadoDaFicha = { rotulo: string; valor: string; num?: boolean; campo?: Campo
 
 /*
  * Os dados na ordem da ficha. Sexo e raça têm linha própria desde o PJ-6FF6S8: os dois também
- * vêm do app, e o selo "do app" precisa de um lugar ao lado do valor (o resumo do topo é uma frase).
+ * vêm do app, e o selo "do app" precisa de um lugar ao lado do valor (o resumo sob o nome é uma
+ * frase).
  */
 const dados = computed(() => {
   const atual = paciente.value
@@ -644,12 +645,13 @@ function cpfNaTela(cpf: string | null) {
   return `${cpf.slice(0, 3)}.${cpf.slice(3, 6)}.${cpf.slice(6, 9)}-${cpf.slice(9)}`
 }
 
-const resumo = computed(() => {
-  const atual = paciente.value
-  if (!atual) return ''
-
-  return atual.ativo ? metaDoPaciente.value : rotulos.situacao(atual)
-})
+/*
+ * O topo diz o que a tela é ("Dados do paciente"), e o nome mora no cabeçalho do cartão, ao lado
+ * da foto (pedido do Luís no teste de 18/12/2026): quem chega à ficha procura o pet onde está o
+ * rosto dele, e o topo com o "Editar" e o "Mais" passa a ler como a barra do cadastro. A situação
+ * (óbito, inativo) vai no selo ao lado do nome; a frase do topo só entra com o paciente aberto.
+ */
+const resumo = computed(() => (paciente.value ? t('cadastro.ficha.dadosDica') : ''))
 
 function aposMesclar() {
   toast.add({ severity: 'success', summary: t('cadastro.mesclar.feito'), life: 3500 })
@@ -697,7 +699,7 @@ watch(excluindo, (aberta) => {
 <template>
   <UiPagina
     class="tela-ficha"
-    :titulo="paciente?.nome ?? ''"
+    :titulo="t('cadastro.ficha.dadosDoPaciente')"
     :resumo="resumo"
     icone="ph ph-paw-print"
     :carregando="carregando && !paciente"
@@ -786,8 +788,8 @@ watch(excluindo, (aberta) => {
                 tamanho="xl"
               />
               <span class="fp__pet-texto">
-                <h2 id="fp-paciente" class="fp__nome">{{ t('cadastro.ficha.dadosDoPaciente') }}</h2>
-                <span class="fp__meta">{{ t('cadastro.ficha.dadosDica') }}</span>
+                <h2 id="fp-paciente" class="fp__nome">{{ paciente.nome }}</h2>
+                <span v-if="metaDoPaciente" class="fp__meta">{{ metaDoPaciente }}</span>
                 <span v-if="!paciente.ativo" class="ui-selo">
                   <i
                     :class="
@@ -1308,6 +1310,7 @@ watch(excluindo, (aberta) => {
   color: var(--tinta);
   font-size: 20px;
   font-weight: 650;
+  overflow-wrap: anywhere;
 }
 
 .fp__meta {
