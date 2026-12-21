@@ -6,6 +6,10 @@
  * tolerância, a repetição, os exames (só no exame de controle) e a instrução, que **vai ao
  * responsável** no app.
  *
+ * Dois assuntos com um fio entre eles: o modelo (nome, espécies, diagnóstico, descrição) e os
+ * passos. Cada passo é uma linha que se lê pela frase dele, e um só fica aberto com os campos, numa
+ * grade de quatro colunas (o redesenho do teste de 18/12/2026).
+ *
  * O total de passos que o modelo vira no plano é contado na tela, enquanto a pessoa monta: acima de
  * 60 a tela avisa, e a API responde 400 `PLANO_PASSOS_DEMAIS` com a frase dela. Editar manda a
  * `versao`: se outra pessoa (ou outra aba) salvou antes, 409 `PLANO_MODELO_ALTERADO`, e a gaveta
@@ -112,6 +116,18 @@ const passoApontado = ref<number | null>(null)
 
 const emEdicao = computed(() => Boolean(props.modelo))
 
+/*
+ * Um passo aberto por vez (teste de 18/12/2026, "muito bagunçadas as informações"): os outros
+ * ficam recolhidos na frase deles ("Retorno · 15 dias depois do início · tolerância de 7 dias"), e
+ * a lista se lê como o plano. O modelo novo abre com o primeiro passo aberto; o que se edita abre
+ * com todos recolhidos, para a pessoa ver o plano antes de mexer.
+ */
+const aberto = ref<number | null>(null)
+
+function alternarPasso(passo: PassoNaTela) {
+  aberto.value = aberto.value === passo.chave ? null : passo.chave
+}
+
 function preencher(modelo: ModeloDePlano | null) {
   nome.value = modelo?.nome ?? ''
   especies.value = [...(modelo?.especies ?? [])]
@@ -133,6 +149,7 @@ function preencher(modelo: ModeloDePlano | null) {
         instrucao: passo.instrucao ?? '',
       }))
     : [passoVazio()]
+  aberto.value = modelo ? null : (passos.value[0]?.chave ?? null)
 }
 
 watch(aberta, (agora) => {
@@ -247,10 +264,13 @@ function rotuloDoDiagnostico(item: Diagnostico | string) {
 
 function adicionarPasso() {
   if (passos.value.length >= L.passosDoModelo) return
-  passos.value = [...passos.value, passoVazio()]
+  const novo = passoVazio()
+  passos.value = [...passos.value, novo]
+  aberto.value = novo.chave
 }
 
 function removerPasso(indice: number) {
+  if (passos.value[indice]?.chave === aberto.value) aberto.value = null
   passos.value = passos.value.filter((_, i) => i !== indice)
   /* O primeiro passo não tem anterior: conta do início. */
   const primeiro = passos.value[0]
@@ -277,6 +297,15 @@ function alternarRepeticao(passo: PassoNaTela, liga: boolean) {
     passo.repeteACadaDias ??= passo.diasApos && passo.diasApos > 0 ? passo.diasApos : 30
     passo.repeticoes ??= L.repeticoesMin
   }
+}
+
+/** A frase do passo: a repetição só conta com a chave ligada. */
+function resumoDoPasso(passo: PassoNaTela) {
+  return rotulos.resumoDoPasso({
+    ...passo,
+    repeteACadaDias: passo.repete ? passo.repeteACadaDias : null,
+    repeticoes: passo.repete ? passo.repeticoes : null,
+  })
 }
 
 const totalNoPlano = computed(() =>
@@ -387,7 +416,12 @@ async function salvar() {
   erro.value = ''
   erroNoNome.value = ''
   passoApontado.value = null
-  if (!formularioValido.value) return
+  if (!formularioValido.value) {
+    /* O passo com problema abre, para a pessoa ver o campo; os recolhidos mostram a frase dele. */
+    const comProblema = passos.value[problemas.value.findIndex(Boolean)]
+    if (comProblema) aberto.value = comProblema.chave
+    return
+  }
 
   salvando.value = true
   const pedido = corpo()
@@ -414,6 +448,7 @@ async function salvar() {
     const indice = (err as { detalhes?: Record<string, unknown> }).detalhes?.indice
     if (lido.codigo === 'PLANO_PASSO_INVALIDO' && typeof indice === 'number') {
       passoApontado.value = indice
+      aberto.value = passos.value[indice]?.chave ?? aberto.value
     }
     if (lido.codigo === 'PLANO_MODELO_ALTERADO') {
       emit('mudou')
@@ -438,88 +473,90 @@ const titulo = computed(() =>
       </p>
 
       <!-- O modelo: o que o veterinário procura na hora de aplicar. -->
-      <section class="eg__grupo" aria-labelledby="mg-modelo">
-        <h3 id="mg-modelo" class="eg__grupo-titulo">{{ t('planoCronico.modelo.oModelo') }}</h3>
+      <section class="mg__assunto" aria-labelledby="mg-modelo">
+        <h3 id="mg-modelo" class="mg__assunto-titulo">{{ t('planoCronico.modelo.oModelo') }}</h3>
 
-        <div class="eg__secao">
-          <label class="eg__rotulo" for="mg-nome">{{ t('planoCronico.modelo.nome') }}</label>
-          <InputText
-            id="mg-nome"
-            v-model="nome"
-            :maxlength="L.nome"
-            :placeholder="t('planoCronico.modelo.nomeExemplo')"
-            :invalid="(tentou && !nomeValido) || Boolean(erroNoNome)"
-            :disabled="salvando"
-          />
-          <small v-if="erroNoNome" class="eg__invalido">{{ erroNoNome }}</small>
-          <small v-else-if="tentou && !nomeValido" class="eg__invalido">
-            {{ t('planoCronico.modelo.nomeObrigatorio', { max: L.nome }) }}
-          </small>
-        </div>
+        <div class="mg__grade">
+          <div class="eg__secao mg__meia">
+            <label class="eg__rotulo" for="mg-nome">{{ t('planoCronico.modelo.nome') }}</label>
+            <InputText
+              id="mg-nome"
+              v-model="nome"
+              :maxlength="L.nome"
+              :placeholder="t('planoCronico.modelo.nomeExemplo')"
+              :invalid="(tentou && !nomeValido) || Boolean(erroNoNome)"
+              :disabled="salvando"
+            />
+            <small v-if="erroNoNome" class="eg__invalido">{{ erroNoNome }}</small>
+            <small v-else-if="tentou && !nomeValido" class="eg__invalido">
+              {{ t('planoCronico.modelo.nomeObrigatorio', { max: L.nome }) }}
+            </small>
+          </div>
 
-        <div class="eg__secao">
-          <label class="eg__rotulo" for="mg-especies">
-            {{ t('planoCronico.modelo.especies') }}
-          </label>
-          <MultiSelect
-            v-model="especies"
-            input-id="mg-especies"
-            :options="opcoesDeEspecie"
-            option-label="rotulo"
-            option-value="valor"
-            display="chip"
-            :placeholder="t('planoCronico.modelos.todasAsEspecies')"
-            :show-toggle-all="false"
-            :disabled="salvando"
-            class="mg__largo"
-          />
-          <small class="eg__dica">{{ t('planoCronico.modelo.especiesDica') }}</small>
-        </div>
+          <!-- Sem espécie escolhida, o campo diz "Todas as espécies": a regra já está nele. -->
+          <div class="eg__secao mg__meia">
+            <label class="eg__rotulo" for="mg-especies">
+              {{ t('planoCronico.modelo.especies') }}
+            </label>
+            <MultiSelect
+              v-model="especies"
+              input-id="mg-especies"
+              :options="opcoesDeEspecie"
+              option-label="rotulo"
+              option-value="valor"
+              display="chip"
+              :placeholder="t('planoCronico.modelos.todasAsEspecies')"
+              :show-toggle-all="false"
+              :disabled="salvando"
+              class="mg__largo"
+            />
+          </div>
 
-        <div class="eg__secao">
-          <label class="eg__rotulo" for="mg-diagnostico">
-            {{ t('planoCronico.modelo.diagnostico') }}
-            <span class="eg__opcional">{{ t('planoCronico.modelo.opcional') }}</span>
-          </label>
-          <AutoComplete
-            ref="campoDoDiagnostico"
-            v-model="diagnostico"
-            input-id="mg-diagnostico"
-            :suggestions="sugestoes"
-            :option-label="rotuloDoDiagnostico"
-            :placeholder="t('planoCronico.modelo.diagnosticoExemplo')"
-            :disabled="salvando"
-            force-selection
-            fluid
-            @complete="buscar"
-            @focus="abrirLista"
-          />
-          <small v-if="digitouSemEscolher" class="eg__invalido">
-            {{ t('planoCronico.modelo.diagnosticoEscolha') }}
-          </small>
-          <small v-else class="eg__dica">{{ t('planoCronico.modelo.diagnosticoDica') }}</small>
-        </div>
+          <div class="eg__secao mg__inteira">
+            <label class="eg__rotulo" for="mg-diagnostico">
+              {{ t('planoCronico.modelo.diagnostico') }}
+              <span class="eg__opcional">{{ t('planoCronico.modelo.opcional') }}</span>
+            </label>
+            <AutoComplete
+              ref="campoDoDiagnostico"
+              v-model="diagnostico"
+              input-id="mg-diagnostico"
+              :suggestions="sugestoes"
+              :option-label="rotuloDoDiagnostico"
+              :placeholder="t('planoCronico.modelo.diagnosticoExemplo')"
+              :disabled="salvando"
+              force-selection
+              fluid
+              @complete="buscar"
+              @focus="abrirLista"
+            />
+            <small v-if="digitouSemEscolher" class="eg__invalido">
+              {{ t('planoCronico.modelo.diagnosticoEscolha') }}
+            </small>
+            <small v-else class="eg__dica">{{ t('planoCronico.modelo.diagnosticoDica') }}</small>
+          </div>
 
-        <div class="eg__secao">
-          <label class="eg__rotulo" for="mg-descricao">
-            {{ t('planoCronico.modelo.descricao') }}
-            <span class="eg__opcional">{{ t('planoCronico.modelo.opcional') }}</span>
-          </label>
-          <Textarea
-            id="mg-descricao"
-            v-model="descricao"
-            rows="2"
-            auto-resize
-            :maxlength="L.descricao"
-            :disabled="salvando"
-          />
+          <div class="eg__secao mg__inteira">
+            <label class="eg__rotulo" for="mg-descricao">
+              {{ t('planoCronico.modelo.descricao') }}
+              <span class="eg__opcional">{{ t('planoCronico.modelo.opcional') }}</span>
+            </label>
+            <Textarea
+              id="mg-descricao"
+              v-model="descricao"
+              rows="2"
+              auto-resize
+              :maxlength="L.descricao"
+              :disabled="salvando"
+            />
+          </div>
         </div>
       </section>
 
-      <!-- Os passos: cada um com quando acontece e o que vai ao responsável. -->
-      <section class="eg__grupo mg__passos" aria-labelledby="mg-passos">
-        <div class="mg__passos-cabeca">
-          <h3 id="mg-passos" class="eg__grupo-titulo">{{ t('planoCronico.modelo.osPassos') }}</h3>
+      <!-- Os passos: cada um uma linha que se lê pela frase dele; o aberto mostra os campos. -->
+      <section class="mg__assunto mg__assunto--passos" aria-labelledby="mg-passos">
+        <div class="mg__assunto-cabeca">
+          <h3 id="mg-passos" class="mg__assunto-titulo">{{ t('planoCronico.modelo.osPassos') }}</h3>
           <span
             class="ui-selo mg__total"
             :class="{ 'ui-selo--atencao': passouDoTeto }"
@@ -538,7 +575,6 @@ const titulo = computed(() =>
             }}
           </span>
         </div>
-        <small class="eg__dica">{{ t('planoCronico.modelo.passosDica') }}</small>
         <p v-if="passouDoTeto" class="eg__aviso">
           <i class="ph ph-warning" aria-hidden="true" />
           <span>{{ t('planoCronico.modelo.passouDoTeto', { max: L.passosDoPlano }) }}</span>
@@ -549,205 +585,256 @@ const titulo = computed(() =>
             v-for="(passo, indice) in passos"
             :key="passo.chave"
             class="mg__passo"
-            :class="{ 'mg__passo--apontado': passoApontado === indice }"
+            :class="{
+              'mg__passo--aberto': aberto === passo.chave,
+              'mg__passo--problema':
+                passoApontado === indice || (tentou && Boolean(problemas[indice])),
+            }"
           >
-            <div class="mg__passo-cabeca">
+            <!-- A linha inteira abre e fecha; a seta é o mesmo controle para o teclado. -->
+            <div class="mg__passo-cabeca" @click="alternarPasso(passo)">
               <span class="mg__numero ui-num" aria-hidden="true">{{ indice + 1 }}</span>
-              <Select
-                :model-value="passo.kind"
-                :options="opcoesDeKind"
-                option-label="rotulo"
-                option-value="valor"
-                :aria-label="t('planoCronico.modelo.tipoDoPasso', { numero: indice + 1 })"
-                :disabled="salvando"
-                class="mg__kind"
-                @update:model-value="trocarKind(passo, $event)"
-              >
-                <template #value="{ value }">
-                  <span v-if="value" class="mg__kind-valor">
-                    <i :class="ICONE_DO_KIND[value as KindDoPasso]" aria-hidden="true" />
-                    {{ rotulos.kind(value as KindDoPasso) }}
-                  </span>
+              <span class="mg__passo-texto">
+                <strong class="mg__passo-titulo">
+                  <i :class="ICONE_DO_KIND[passo.kind]" aria-hidden="true" />
+                  {{ rotulos.kind(passo.kind) }}
+                </strong>
+                <span :id="`mg-resumo-${passo.chave}`" class="mg__passo-resumo">
+                  {{ resumoDoPasso(passo) }}
+                </span>
+              </span>
+              <span class="mg__passo-acoes" @click.stop>
+                <template v-if="aberto === passo.chave">
+                  <Button
+                    type="button"
+                    size="small"
+                    severity="secondary"
+                    outlined
+                    icon="ph ph-arrow-up"
+                    :aria-label="t('planoCronico.modelo.subirPasso', { numero: indice + 1 })"
+                    :disabled="indice === 0 || salvando"
+                    @click="moverPasso(indice, -1)"
+                  />
+                  <Button
+                    type="button"
+                    size="small"
+                    severity="secondary"
+                    outlined
+                    icon="ph ph-arrow-down"
+                    :aria-label="t('planoCronico.modelo.descerPasso', { numero: indice + 1 })"
+                    :disabled="indice === passos.length - 1 || salvando"
+                    @click="moverPasso(indice, 1)"
+                  />
+                  <Button
+                    type="button"
+                    size="small"
+                    severity="secondary"
+                    outlined
+                    icon="ph ph-trash"
+                    :aria-label="t('planoCronico.modelo.tirarPasso', { numero: indice + 1 })"
+                    :disabled="passos.length === 1 || salvando"
+                    @click="removerPasso(indice)"
+                  />
                 </template>
-                <template #option="{ option }">
-                  <span class="mg__kind-valor">
-                    <i :class="option.icone" aria-hidden="true" />
-                    {{ option.rotulo }}
-                  </span>
-                </template>
-              </Select>
-              <span class="mg__passo-acoes">
                 <Button
                   type="button"
                   size="small"
                   severity="secondary"
                   outlined
-                  icon="ph ph-arrow-up"
-                  :aria-label="t('planoCronico.modelo.subirPasso', { numero: indice + 1 })"
-                  :disabled="indice === 0 || salvando"
-                  @click="moverPasso(indice, -1)"
-                />
-                <Button
-                  type="button"
-                  size="small"
-                  severity="secondary"
-                  outlined
-                  icon="ph ph-arrow-down"
-                  :aria-label="t('planoCronico.modelo.descerPasso', { numero: indice + 1 })"
-                  :disabled="indice === passos.length - 1 || salvando"
-                  @click="moverPasso(indice, 1)"
-                />
-                <Button
-                  type="button"
-                  size="small"
-                  severity="secondary"
-                  outlined
-                  icon="ph ph-trash"
-                  :aria-label="t('planoCronico.modelo.tirarPasso', { numero: indice + 1 })"
-                  :disabled="passos.length === 1 || salvando"
-                  @click="removerPasso(indice)"
+                  :icon="aberto === passo.chave ? 'ph ph-caret-up' : 'ph ph-caret-down'"
+                  :aria-label="
+                    aberto === passo.chave
+                      ? t('planoCronico.modelo.fecharPasso', { numero: indice + 1 })
+                      : t('planoCronico.modelo.abrirPasso', { numero: indice + 1 })
+                  "
+                  :aria-expanded="aberto === passo.chave"
+                  :aria-controls="`mg-corpo-${passo.chave}`"
+                  :aria-describedby="`mg-resumo-${passo.chave}`"
+                  @click="alternarPasso(passo)"
                 />
               </span>
             </div>
 
-            <div class="mg__campos">
-              <div class="eg__secao mg__ancora">
-                <span :id="`mg-ancora-${passo.chave}`" class="eg__rotulo">
-                  {{ t('planoCronico.modelo.contarDe') }}
-                </span>
-                <SelectButton
-                  v-model="passo.ancora"
-                  :options="opcoesDeAncora"
-                  option-label="rotulo"
-                  option-value="valor"
-                  :option-disabled="
-                    (opcao: { valor: AncoraDoPasso }) =>
-                      indice === 0 && opcao.valor === 'PASSO_ANTERIOR'
-                  "
-                  :allow-empty="false"
-                  :aria-labelledby="`mg-ancora-${passo.chave}`"
-                  :disabled="salvando"
-                />
-              </div>
-              <div class="eg__secao">
-                <label class="eg__rotulo" :for="`mg-dias-${passo.chave}`">
-                  {{ t('planoCronico.modelo.diasDepois') }}
-                </label>
-                <InputNumber
-                  v-model="passo.diasApos"
-                  :input-id="`mg-dias-${passo.chave}`"
-                  :min="0"
-                  :max="L.diasAposMax"
-                  :invalid="tentou && Boolean(problemas[indice]) && passo.diasApos === null"
-                  :disabled="salvando"
-                  fluid
-                />
-              </div>
-              <div class="eg__secao">
-                <label class="eg__rotulo" :for="`mg-tolerancia-${passo.chave}`">
-                  {{ t('planoCronico.modelo.tolerancia') }}
-                </label>
-                <InputNumber
-                  v-model="passo.toleranciaDias"
-                  :input-id="`mg-tolerancia-${passo.chave}`"
-                  :min="0"
-                  :max="L.toleranciaMax"
-                  :disabled="salvando"
-                  fluid
-                />
-              </div>
-            </div>
-            <small v-if="passo.ancora === 'PASSO_ANTERIOR'" class="eg__dica">
-              {{ t('planoCronico.modelo.ancoraDica.PASSO_ANTERIOR') }}
-            </small>
-
-            <label class="mg__chave">
-              <ToggleSwitch
-                :model-value="passo.repete"
-                :disabled="salvando"
-                @update:model-value="alternarRepeticao(passo, $event)"
-              />
-              <span>{{ t('planoCronico.modelo.repetir') }}</span>
-            </label>
-            <div v-if="passo.repete" class="mg__campos mg__campos--repete">
-              <div class="eg__secao">
-                <label class="eg__rotulo" :for="`mg-acada-${passo.chave}`">
-                  {{ t('planoCronico.modelo.aCada') }}
-                </label>
-                <InputNumber
-                  v-model="passo.repeteACadaDias"
-                  :input-id="`mg-acada-${passo.chave}`"
-                  :min="1"
-                  :max="L.repeteACadaDiasMax"
-                  :disabled="salvando"
-                  fluid
-                />
-              </div>
-              <div class="eg__secao">
-                <label class="eg__rotulo" :for="`mg-vezes-${passo.chave}`">
-                  {{ t('planoCronico.modelo.vezes') }}
-                </label>
-                <InputNumber
-                  v-model="passo.repeticoes"
-                  :input-id="`mg-vezes-${passo.chave}`"
-                  :min="L.repeticoesMin"
-                  :max="L.repeticoesMax"
-                  :disabled="salvando"
-                  fluid
-                />
-              </div>
-              <p class="eg__dica mg__repete-frase">{{ rotulos.passo(passoDoCorpo(passo)) }}</p>
-            </div>
-
-            <div v-if="passo.kind === 'EXAME_DE_CONTROLE'" class="eg__secao">
-              <label class="eg__rotulo" :for="`mg-exames-${passo.chave}`">
-                {{ t('planoCronico.modelo.exames') }}
-              </label>
-              <MultiSelect
-                v-model="passo.exameIds"
-                :input-id="`mg-exames-${passo.chave}`"
-                :options="opcoesDeExame(passo)"
-                option-label="rotulo"
-                option-value="valor"
-                display="chip"
-                filter
-                :selection-limit="L.examesMax"
-                :show-toggle-all="false"
-                :placeholder="t('planoCronico.modelo.examesEscolha')"
-                :invalid="
-                  tentou &&
-                  (passo.exameIds.length < L.examesMin || passo.exameIds.length > L.examesMax)
-                "
-                :disabled="salvando"
-                class="mg__largo"
-              />
-              <small v-if="erroDosExames" class="eg__invalido">{{ erroDosExames }}</small>
-            </div>
-
-            <div class="eg__secao">
-              <label class="eg__rotulo" :for="`mg-instrucao-${passo.chave}`">
-                {{ t('planoCronico.modelo.instrucao') }}
-                <span class="eg__opcional">{{ t('planoCronico.modelo.opcional') }}</span>
-              </label>
-              <Textarea
-                :id="`mg-instrucao-${passo.chave}`"
-                v-model="passo.instrucao"
-                rows="1"
-                auto-resize
-                :maxlength="L.instrucao"
-                :placeholder="t('planoCronico.modelo.instrucaoExemplo')"
-                :aria-describedby="`mg-instrucao-dica-${passo.chave}`"
-                :disabled="salvando"
-              />
-              <small :id="`mg-instrucao-dica-${passo.chave}`" class="eg__dica mg__vai-ao-app">
-                <i class="ph ph-device-mobile" aria-hidden="true" />
-                {{ t('planoCronico.modelo.instrucaoVaiAoApp') }}
-              </small>
-            </div>
-
-            <small v-if="tentou && problemas[indice]" class="eg__invalido" role="alert">
+            <small
+              v-if="tentou && problemas[indice]"
+              class="eg__invalido mg__problema"
+              role="alert"
+            >
               {{ problemas[indice] }}
             </small>
+
+            <Transition name="mg-abre">
+              <div v-if="aberto === passo.chave" :id="`mg-corpo-${passo.chave}`" class="mg__corpo">
+                <div class="mg__grade">
+                  <div class="eg__secao mg__meia mg__base">
+                    <span class="eg__rotulo" aria-hidden="true">
+                      {{ t('planoCronico.modelo.tipo') }}
+                    </span>
+                    <Select
+                      :model-value="passo.kind"
+                      :options="opcoesDeKind"
+                      option-label="rotulo"
+                      option-value="valor"
+                      :aria-label="t('planoCronico.modelo.tipoDoPasso', { numero: indice + 1 })"
+                      :disabled="salvando"
+                      @update:model-value="trocarKind(passo, $event)"
+                    >
+                      <template #value="{ value }">
+                        <span v-if="value" class="mg__kind-valor">
+                          <i :class="ICONE_DO_KIND[value as KindDoPasso]" aria-hidden="true" />
+                          {{ rotulos.kind(value as KindDoPasso) }}
+                        </span>
+                      </template>
+                      <template #option="{ option }">
+                        <span class="mg__kind-valor">
+                          <i :class="option.icone" aria-hidden="true" />
+                          {{ option.rotulo }}
+                        </span>
+                      </template>
+                    </Select>
+                  </div>
+
+                  <div class="eg__secao mg__base">
+                    <label class="eg__rotulo" :for="`mg-dias-${passo.chave}`">
+                      {{ t('planoCronico.modelo.diasDepois') }}
+                    </label>
+                    <InputNumber
+                      v-model="passo.diasApos"
+                      :input-id="`mg-dias-${passo.chave}`"
+                      :min="0"
+                      :max="L.diasAposMax"
+                      :invalid="tentou && Boolean(problemas[indice]) && passo.diasApos === null"
+                      :disabled="salvando"
+                      fluid
+                    />
+                  </div>
+                  <div class="eg__secao mg__base">
+                    <label class="eg__rotulo" :for="`mg-tolerancia-${passo.chave}`">
+                      {{ t('planoCronico.modelo.tolerancia') }}
+                    </label>
+                    <InputNumber
+                      v-model="passo.toleranciaDias"
+                      :input-id="`mg-tolerancia-${passo.chave}`"
+                      :min="0"
+                      :max="L.toleranciaMax"
+                      :aria-describedby="`mg-tolerancia-dica-${passo.chave}`"
+                      :disabled="salvando"
+                      fluid
+                    />
+                  </div>
+                  <p :id="`mg-tolerancia-dica-${passo.chave}`" class="eg__dica mg__inteira">
+                    {{ t('planoCronico.modelo.toleranciaDica') }}
+                  </p>
+
+                  <!-- Na largura das duas opções, não esticado: em sérvio elas não cabem em meia linha. -->
+                  <div class="eg__secao mg__inteira mg__ancora">
+                    <span :id="`mg-ancora-${passo.chave}`" class="eg__rotulo">
+                      {{ t('planoCronico.modelo.contarDe') }}
+                    </span>
+                    <SelectButton
+                      v-model="passo.ancora"
+                      :options="opcoesDeAncora"
+                      option-label="rotulo"
+                      option-value="valor"
+                      :option-disabled="
+                        (opcao: { valor: AncoraDoPasso }) =>
+                          indice === 0 && opcao.valor === 'PASSO_ANTERIOR'
+                      "
+                      :allow-empty="false"
+                      :aria-labelledby="`mg-ancora-${passo.chave}`"
+                      :disabled="salvando"
+                    />
+                    <small v-if="passo.ancora === 'PASSO_ANTERIOR'" class="eg__dica">
+                      {{ t('planoCronico.modelo.ancoraDica.PASSO_ANTERIOR') }}
+                    </small>
+                  </div>
+
+                  <label class="mg__chave mg__meia mg__base">
+                    <ToggleSwitch
+                      :model-value="passo.repete"
+                      :disabled="salvando"
+                      @update:model-value="alternarRepeticao(passo, $event)"
+                    />
+                    <span>{{ t('planoCronico.modelo.repetir') }}</span>
+                  </label>
+
+                  <template v-if="passo.repete">
+                    <div class="eg__secao mg__base">
+                      <label class="eg__rotulo" :for="`mg-acada-${passo.chave}`">
+                        {{ t('planoCronico.modelo.aCada') }}
+                      </label>
+                      <InputNumber
+                        v-model="passo.repeteACadaDias"
+                        :input-id="`mg-acada-${passo.chave}`"
+                        :min="1"
+                        :max="L.repeteACadaDiasMax"
+                        :disabled="salvando"
+                        fluid
+                      />
+                    </div>
+                    <div class="eg__secao mg__base">
+                      <label class="eg__rotulo" :for="`mg-vezes-${passo.chave}`">
+                        {{ t('planoCronico.modelo.vezes') }}
+                      </label>
+                      <InputNumber
+                        v-model="passo.repeticoes"
+                        :input-id="`mg-vezes-${passo.chave}`"
+                        :min="L.repeticoesMin"
+                        :max="L.repeticoesMax"
+                        :disabled="salvando"
+                        fluid
+                      />
+                    </div>
+                  </template>
+
+                  <div v-if="passo.kind === 'EXAME_DE_CONTROLE'" class="eg__secao mg__inteira">
+                    <label class="eg__rotulo" :for="`mg-exames-${passo.chave}`">
+                      {{ t('planoCronico.modelo.exames') }}
+                    </label>
+                    <MultiSelect
+                      v-model="passo.exameIds"
+                      :input-id="`mg-exames-${passo.chave}`"
+                      :options="opcoesDeExame(passo)"
+                      option-label="rotulo"
+                      option-value="valor"
+                      display="chip"
+                      filter
+                      :selection-limit="L.examesMax"
+                      :show-toggle-all="false"
+                      :placeholder="t('planoCronico.modelo.examesEscolha')"
+                      :invalid="
+                        tentou &&
+                        (passo.exameIds.length < L.examesMin || passo.exameIds.length > L.examesMax)
+                      "
+                      :disabled="salvando"
+                      class="mg__largo"
+                    />
+                    <small v-if="erroDosExames" class="eg__invalido">{{ erroDosExames }}</small>
+                  </div>
+
+                  <div class="eg__secao mg__inteira">
+                    <label class="eg__rotulo" :for="`mg-instrucao-${passo.chave}`">
+                      {{ t('planoCronico.modelo.instrucao') }}
+                      <span class="eg__opcional">{{ t('planoCronico.modelo.opcional') }}</span>
+                    </label>
+                    <Textarea
+                      :id="`mg-instrucao-${passo.chave}`"
+                      v-model="passo.instrucao"
+                      rows="1"
+                      auto-resize
+                      :maxlength="L.instrucao"
+                      :placeholder="t('planoCronico.modelo.instrucaoExemplo')"
+                      :aria-describedby="`mg-instrucao-dica-${passo.chave}`"
+                      :disabled="salvando"
+                    />
+                    <small :id="`mg-instrucao-dica-${passo.chave}`" class="eg__dica mg__vai-ao-app">
+                      <i class="ph ph-device-mobile" aria-hidden="true" />
+                      {{ t('planoCronico.modelo.instrucaoVaiAoApp') }}
+                    </small>
+                  </div>
+                </div>
+              </div>
+            </Transition>
           </li>
         </ol>
 
@@ -788,7 +875,12 @@ const titulo = computed(() =>
 </template>
 
 <style scoped>
+.mg {
+  gap: 0;
+}
+
 .mg__erro {
+  margin-bottom: 18px;
   padding: 12px 14px;
   border-radius: 14px;
   background: var(--risco-fundo);
@@ -798,7 +890,22 @@ const titulo = computed(() =>
   width: 100%;
 }
 
-.mg__passos-cabeca {
+/*
+ * Dois assuntos, um fio entre eles: o modelo (como ele se chama e quando aparece) e os passos (o
+ * que acontece com o paciente). O título é o do assunto, não um rótulo de campo em caixa alta.
+ */
+.mg__assunto {
+  display: grid;
+  gap: 16px;
+}
+
+.mg__assunto--passos {
+  margin-top: 22px;
+  padding-top: 22px;
+  border-top: 1px solid var(--app-regua, var(--linha-suave));
+}
+
+.mg__assunto-cabeca {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -806,8 +913,34 @@ const titulo = computed(() =>
   gap: 8px 12px;
 }
 
+.mg__assunto-titulo {
+  margin: 0;
+  color: var(--tinta);
+  font-size: 15px;
+  font-weight: 650;
+}
+
 .mg__total {
   gap: 6px;
+}
+
+/*
+ * Uma grade de quatro colunas para o formulário todo: os campos de texto ocupam a linha ou meia,
+ * os números um quarto. As bordas dos campos caem nas mesmas linhas de cima a baixo.
+ */
+.mg__grade {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px 12px;
+  align-items: start;
+}
+
+.mg__meia {
+  grid-column: span 2;
+}
+
+.mg__inteira {
+  grid-column: 1 / -1;
 }
 
 .mg__lista {
@@ -820,25 +953,22 @@ const titulo = computed(() =>
 /* Um passo por vez, separado do vizinho por um fio: a caixa é da gaveta, não do passo. */
 .mg__passo {
   display: grid;
-  gap: 12px;
-  padding: 16px 0;
+  gap: 8px;
+  padding: 12px 0;
   border-top: 1px solid var(--app-regua, var(--linha-suave));
 }
 
 .mg__passo:first-child {
-  padding-top: 4px;
+  padding-top: 0;
   border-top: 0;
-}
-
-.mg__passo--apontado .mg__numero {
-  background: var(--risco-fundo);
-  color: var(--risco-tinta);
 }
 
 .mg__passo-cabeca {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
+  min-height: 44px;
+  cursor: pointer;
 }
 
 .mg__numero {
@@ -854,9 +984,58 @@ const titulo = computed(() =>
   font-weight: 650;
 }
 
-.mg__kind {
+.mg__passo--aberto .mg__numero {
+  background: var(--pj-lugar-fundo);
+  color: var(--pj-lugar-tinta);
+}
+
+.mg__passo--problema .mg__numero {
+  background: var(--risco-fundo);
+  color: var(--risco-tinta);
+}
+
+.mg__passo-texto {
+  display: grid;
   flex: 1 1 auto;
+  gap: 2px;
   min-width: 0;
+}
+
+.mg__passo-titulo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--tinta);
+  font-size: 14.5px;
+  font-weight: 650;
+}
+
+.mg__passo-titulo i {
+  color: var(--tinta-2);
+  font-size: 16px;
+}
+
+.mg__passo-resumo {
+  color: var(--tinta-2);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.mg__passo-acoes {
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 6px;
+  cursor: default;
+}
+
+/* O problema e os campos começam na linha do texto, depois do número: o passo se lê como um bloco. */
+.mg__problema,
+.mg__corpo {
+  margin-inline-start: 40px;
+}
+
+.mg__corpo {
+  padding: 6px 0 6px;
 }
 
 .mg__kind-valor {
@@ -865,45 +1044,37 @@ const titulo = computed(() =>
   gap: 8px;
 }
 
-.mg__passo-acoes {
-  display: inline-flex;
-  flex: 0 0 auto;
-  gap: 6px;
-}
-
-/* De onde contar fica no tamanho dos dois botões; os dois números dividem o resto. */
-.mg__campos {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
-  gap: 10px;
-}
-
 .mg__ancora :deep(.p-selectbutton) {
-  display: flex;
+  justify-self: start;
 }
 
 .mg__ancora :deep(.p-togglebutton) {
   white-space: nowrap;
 }
 
+/*
+ * Os campos de número ficam numa coluna só, de cima a baixo (dias e tolerância; a cada quantos
+ * dias e quantas vezes), alinhados pela caixa e não pelo rótulo: em outro idioma o rótulo quebra
+ * em duas linhas e o campo não desce.
+ */
+.mg__base {
+  align-self: end;
+}
+
+/* A chave de repetir na altura dos campos de número ao lado dela. */
 .mg__chave {
   display: inline-flex;
   align-items: center;
   justify-self: start;
   gap: 10px;
+  min-height: 42px;
   color: var(--tinta);
   font-size: 14px;
   cursor: pointer;
 }
 
-.mg__campos--repete {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.6fr);
-  align-items: end;
-}
-
-.mg__repete-frase {
-  align-self: center;
-  margin: 0;
+.mg__grade > .eg__dica {
+  margin-top: -4px;
 }
 
 .mg__vai-ao-app {
@@ -916,13 +1087,21 @@ const titulo = computed(() =>
   justify-self: start;
 }
 
-@media (max-width: 720px) {
-  .mg__campos {
-    grid-template-columns: 1fr 1fr;
-  }
+/* O passo que abre aparece sem empurrar a gaveta de uma vez; quem pede menos movimento, não vê. */
+.mg-abre-enter-active {
+  transition:
+    opacity 160ms ease-out,
+    transform 160ms ease-out;
+}
 
-  .mg__ancora {
-    grid-column: 1 / -1;
+.mg-abre-enter-from {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mg-abre-enter-active {
+    transition: none;
   }
 }
 </style>

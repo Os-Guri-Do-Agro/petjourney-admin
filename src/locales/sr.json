@@ -22543,10 +22543,9 @@
       "nomeExemplo": "Npr.: Hronična bolest bubrega",
       "nomeObrigatorio": "Dajte šablonu naziv, do {max} znakova.",
       "especies": "Vrste",
-      "especiesDica": "Bez izabrane vrste, šablon važi za sve.",
-      "diagnostico": "Dijagnoza koja predlaže šablon",
+      "diagnostico": "Dijagnoza",
       "diagnosticoExemplo": "Tražite po šifri ili nazivu",
-      "diagnosticoDica": "Na pregledu sa ovom dijagnozom šablon je istaknut. Uvek bira veterinar.",
+      "diagnosticoDica": "Šablon je istaknut na pregledu sa ovom dijagnozom.",
       "diagnosticoEscolha": "Izaberite dijagnozu sa liste ili obrišite polje.",
       "descricao": "Opis",
       "opcional": "(neobavezno)",
@@ -22587,7 +22586,16 @@
         "vezes": "Unesite koliko puta se korak ponavlja, od {min} do {max}.",
         "exames": "Izaberite od {min} do {max} analiza."
       },
-      "passosDica": "Dani se računaju od početka plana ili od trenutka kada se prethodni korak obavi. Tolerancija je koliko dana posle datuma je korak još u roku."
+      "tipo": "Vrsta koraka",
+      "toleranciaDica": "Tolerancija je koliko dana posle datuma je korak još u roku.",
+      "abrirPasso": "Otvori korak {numero}",
+      "fecharPasso": "Zatvori korak {numero}",
+      "resumo": {
+        "semDias": "dani još nisu upisani",
+        "semTolerancia": "bez tolerancije",
+        "tolerancia": "tolerancija od {total} dana | tolerancija od {total} dana | tolerancija od {total} dana",
+        "exames": "{total} analiza | {total} analize | {total} analiza"
+      }
     },
     "status": {
       "RASCUNHO": "Nacrt",

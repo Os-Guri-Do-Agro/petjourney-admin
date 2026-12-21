@@ -22543,10 +22543,9 @@
       "nomeExemplo": "E.g.: Chronic kidney disease",
       "nomeObrigatorio": "Give the template a name of up to {max} characters.",
       "especies": "Species",
-      "especiesDica": "With no species selected, the template applies to all.",
-      "diagnostico": "Diagnosis that suggests the template",
+      "diagnostico": "Diagnosis",
       "diagnosticoExemplo": "Search by code or name",
-      "diagnosticoDica": "In visits with this diagnosis, the template is highlighted. The vet always makes the choice.",
+      "diagnosticoDica": "The template is highlighted in visits with this diagnosis.",
       "diagnosticoEscolha": "Pick a diagnosis from the list, or clear the field.",
       "descricao": "Description",
       "opcional": "(optional)",
@@ -22587,7 +22586,16 @@
         "vezes": "Enter how many times the step repeats, from {min} to {max}.",
         "exames": "Pick {min} to {max} tests."
       },
-      "passosDica": "Days are counted from the start of the plan or from when the previous step is done. The tolerance is how many days after the date the step is still on time."
+      "tipo": "Type of step",
+      "toleranciaDica": "The tolerance is how many days after the date the step is still on time.",
+      "abrirPasso": "Open step {numero}",
+      "fecharPasso": "Close step {numero}",
+      "resumo": {
+        "semDias": "days not set yet",
+        "semTolerancia": "no tolerance",
+        "tolerancia": "tolerance of {total} day | tolerance of {total} days",
+        "exames": "{total} test | {total} tests"
+      }
     },
     "status": {
       "RASCUNHO": "Draft",

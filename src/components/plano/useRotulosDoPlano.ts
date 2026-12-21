@@ -49,6 +49,12 @@ type PassoNaFrase = Pick<
   'kind' | 'ancora' | 'diasApos' | 'repeteACadaDias' | 'repeticoes'
 >
 
+/** O passo como está no editor: os dias e a tolerância podem estar em branco. */
+export type PassoNoEditor = Pick<
+  PassoDefinicao,
+  'kind' | 'ancora' | 'repeteACadaDias' | 'repeticoes' | 'exameIds'
+> & { diasApos: number | null; toleranciaDias: number | null }
+
 const COM_OFFSET = /[+-]\d{2}:\d{2}$/
 
 export function useRotulosDoPlano() {
@@ -96,6 +102,38 @@ export function useRotulosDoPlano() {
   /** "Pesagem 30 dias depois do início, a cada 30 dias, 6 vezes". */
   function passo(valor: PassoNaFrase) {
     return [`${kind(valor.kind)} ${quando(valor)}`, repeticao(valor)].filter(Boolean).join(', ')
+  }
+
+  /**
+   * A frase do passo no editor do modelo, sem o tipo (ele vai no título da linha): "15 dias depois
+   * do início · tolerância de 7 dias · a cada 30 dias, 6 vezes". O passo recolhido se lê por ela, e
+   * o aberto a atualiza enquanto a pessoa digita. O que ainda falta não vira número inventado.
+   */
+  function resumoDoPasso(valor: PassoNoEditor) {
+    const partes = [
+      valor.diasApos === null
+        ? t('planoCronico.modelo.resumo.semDias')
+        : quando({ ancora: valor.ancora, diasApos: valor.diasApos }),
+      valor.toleranciaDias === null
+        ? ''
+        : valor.toleranciaDias === 0
+          ? t('planoCronico.modelo.resumo.semTolerancia')
+          : t(
+              'planoCronico.modelo.resumo.tolerancia',
+              { total: valor.toleranciaDias },
+              valor.toleranciaDias,
+            ),
+      repeticao(valor),
+      valor.kind === 'EXAME_DE_CONTROLE' && valor.exameIds?.length
+        ? t(
+            'planoCronico.modelo.resumo.exames',
+            { total: valor.exameIds.length },
+            valor.exameIds.length,
+          )
+        : '',
+    ]
+
+    return partes.filter(Boolean).join(' · ')
   }
 
   /** "9 passos no plano". */
@@ -189,6 +227,7 @@ export function useRotulosDoPlano() {
     repeticao,
     passo,
     passoCurto,
+    resumoDoPasso,
     passosNoPlano,
     resumoDosPassos,
   }

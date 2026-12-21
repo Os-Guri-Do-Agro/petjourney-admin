@@ -22543,10 +22543,9 @@
       "nomeExemplo": "Ej.: Enfermedad renal crónica",
       "nomeObrigatorio": "Dale un nombre a la plantilla, de hasta {max} caracteres.",
       "especies": "Especies",
-      "especiesDica": "Sin especie elegida, la plantilla vale para todas.",
-      "diagnostico": "Diagnóstico que sugiere la plantilla",
+      "diagnostico": "Diagnóstico",
       "diagnosticoExemplo": "Busca por código o por nombre",
-      "diagnosticoDica": "En la consulta con este diagnóstico, la plantilla aparece destacada. Siempre elige el veterinario.",
+      "diagnosticoDica": "La plantilla aparece destacada en la consulta con este diagnóstico.",
       "diagnosticoEscolha": "Elige un diagnóstico de la lista o borra el campo.",
       "descricao": "Descripción",
       "opcional": "(opcional)",
@@ -22587,7 +22586,16 @@
         "vezes": "Indica cuántas veces se repite el paso, de {min} a {max}.",
         "exames": "Elige de {min} a {max} exámenes."
       },
-      "passosDica": "Los días cuentan desde el inicio del plan o desde que se haga el paso anterior. La tolerancia es cuántos días después de la fecha el paso sigue en plazo."
+      "tipo": "Tipo del paso",
+      "toleranciaDica": "La tolerancia es cuántos días después de la fecha el paso sigue en plazo.",
+      "abrirPasso": "Abrir el paso {numero}",
+      "fecharPasso": "Cerrar el paso {numero}",
+      "resumo": {
+        "semDias": "días por definir",
+        "semTolerancia": "sin tolerancia",
+        "tolerancia": "tolerancia de {total} día | tolerancia de {total} días",
+        "exames": "{total} examen | {total} exámenes"
+      }
     },
     "status": {
       "RASCUNHO": "Borrador",

@@ -22543,10 +22543,9 @@
       "nomeExemplo": "Ex.: Doença renal crônica",
       "nomeObrigatorio": "Dê um nome ao modelo, com até {max} letras.",
       "especies": "Espécies",
-      "especiesDica": "Sem espécie escolhida, o modelo vale para todas.",
-      "diagnostico": "Diagnóstico que sugere o modelo",
+      "diagnostico": "Diagnóstico",
       "diagnosticoExemplo": "Busque pelo código ou pelo nome",
-      "diagnosticoDica": "No atendimento com este diagnóstico, o modelo aparece em destaque. Quem escolhe é sempre o veterinário.",
+      "diagnosticoDica": "O modelo aparece em destaque no atendimento com este diagnóstico.",
       "diagnosticoEscolha": "Escolha um diagnóstico da lista, ou apague o campo.",
       "descricao": "Descrição",
       "opcional": "(opcional)",
@@ -22587,7 +22586,16 @@
         "vezes": "Informe quantas vezes o passo repete, de {min} a {max}.",
         "exames": "Escolha de {min} a {max} exames."
       },
-      "passosDica": "Os dias contam do início do plano ou de quando o passo anterior for feito. A tolerância é quantos dias depois da data o passo ainda está no prazo."
+      "tipo": "Tipo do passo",
+      "toleranciaDica": "A tolerância é quantos dias depois da data o passo ainda está no prazo.",
+      "abrirPasso": "Abrir o passo {numero}",
+      "fecharPasso": "Fechar o passo {numero}",
+      "resumo": {
+        "semDias": "dias a definir",
+        "semTolerancia": "sem tolerância",
+        "tolerancia": "tolerância de {total} dia | tolerância de {total} dias",
+        "exames": "{total} exame | {total} exames"
+      }
     },
     "status": {
       "RASCUNHO": "Rascunho",
