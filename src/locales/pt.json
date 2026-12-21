@@ -23406,7 +23406,8 @@
       "semArtigo": "Esta tela ainda não tem artigo de ajuda. Busque acima ou fale com o suporte.",
       "central": "Abrir a central de ajuda",
       "suporteTexto": "Não achou o que precisava? O suporte da PetJourney responde por aqui.",
-      "falarComOSuporte": "Falar com o suporte"
+      "falarComOSuporte": "Falar com o suporte",
+      "centralVazia": "A equipe PetJourney está escrevendo os artigos do portal. Até eles chegarem, o suporte responde as suas dúvidas por chamado."
     },
     "busca": {
       "placeholder": "Buscar na ajuda",
@@ -23417,7 +23418,22 @@
       "titulo": "Central de ajuda",
       "resumo": "Os artigos do portal, na ordem da equipe PetJourney. Busque pelo assunto ou abra um artigo.",
       "vazioTitulo": "A central ainda não tem artigos",
-      "vazioTexto": "Os artigos aparecem aqui assim que a equipe PetJourney publicar. Enquanto isso, fale com o suporte."
+      "vazioTexto": "A equipe PetJourney está escrevendo os artigos do portal. Eles aparecem aqui, e em cada tela no botão Ajuda, assim que forem publicados.",
+      "guia": {
+        "titulo": "Enquanto os artigos não chegam",
+        "chamado": {
+          "titulo": "Fale com o suporte",
+          "texto": "Abra um chamado com a sua dúvida. Quem responde é a equipe PetJourney."
+        },
+        "resposta": {
+          "titulo": "Receba a resposta",
+          "texto": "A resposta chega nos Avisos, no sino, e abre a conversa do chamado."
+        },
+        "artigos": {
+          "titulo": "Leia os artigos depois",
+          "texto": "Quando a equipe publicar, cada tela mostra os artigos dela no botão Ajuda."
+        }
+      }
     },
     "artigo": {
       "carregando": "Carregando o artigo",

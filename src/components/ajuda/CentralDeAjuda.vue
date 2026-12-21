@@ -5,22 +5,28 @@
  *
  * A busca (`data-tour="ajuda-busca"`, o passo do tour do financeiro) troca a lista pelos
  * resultados enquanto há o que buscar, e a lista volta quando a busca é apagada.
+ *
+ * A central sem nenhum artigo (21/12/2026; a API de dev ainda não tem artigo publicado) mostra o
+ * vazio de verdade: sem a busca, que só fingiria procurar, e com o "Falar com o suporte" como a
+ * primeira etapa do que fazer enquanto os artigos não chegam.
  */
 import Button from 'primevue/button'
 import IconField from 'primevue/iconfield'
 import InputIcon from 'primevue/inputicon'
 import InputText from 'primevue/inputtext'
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, toRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import UiLinhasCarregando from '@/components/ui/UiLinhasCarregando.vue'
 import UiPagina from '@/components/ui/UiPagina.vue'
+import type { PassoDoGuia } from '@/components/ui/UiPassos.vue'
 import UiVazioIlustrado from '@/components/ui/UiVazioIlustrado.vue'
 import { ApiError } from '@/service/api'
 import { listarArtigosDaAjuda, type ResumoDoArtigo } from '@/service/parceiro/ajuda-service'
 import { useParceiroStore } from '@/stores/parceiro'
 
+import { marcarCentralDaAjuda, useCentralVazia } from './central-da-ajuda'
 import { useBuscaDaAjuda } from './useBuscaDaAjuda'
 
 const { t } = useI18n()
@@ -52,6 +58,8 @@ async function carregar() {
       { limit: 50 },
       store.parceiroId ? { parceiroId: store.parceiroId } : undefined,
     )
+    /* Sem `tela` e sem `busca` vem a central inteira: vazia aqui, vazia de verdade. */
+    marcarCentralDaAjuda(store.parceiroId, artigos.value.length > 0)
   } catch (e) {
     erro.value = e instanceof ApiError ? e.message : String(e)
   } finally {
@@ -61,10 +69,43 @@ async function carregar() {
 
 onMounted(() => void carregar())
 
+const vaziaNaVisita = useCentralVazia(toRef(store, 'parceiroId'))
+/** A central sem nenhum artigo: a tela vira o vazio, sem busca. Erro de leitura não conta como vazio. */
+const centralVazia = computed(() => !erro.value && vaziaNaVisita.value)
+
 const lista = computed(() => (buscaAtiva.value ? resultados.value : artigos.value))
 
+const PARA_O_SUPORTE = { path: '/suporte/chamados', query: { novo: '1', tela: 'ajuda' } }
+
+/** O que fazer enquanto os artigos não chegam: o chamado, a resposta no sino, os artigos depois. */
+const passosSemArtigo = computed<PassoDoGuia[]>(() => [
+  {
+    id: 'chamado',
+    icone: 'ph ph-chat-circle-text',
+    titulo: t('ajudaDoPortal.central.guia.chamado.titulo'),
+    texto: t('ajudaDoPortal.central.guia.chamado.texto'),
+    acao: {
+      rotulo: t('ajudaDoPortal.painel.falarComOSuporte'),
+      icone: 'ph ph-chat-circle-text',
+      to: PARA_O_SUPORTE,
+    },
+  },
+  {
+    id: 'resposta',
+    icone: 'ph ph-bell',
+    titulo: t('ajudaDoPortal.central.guia.resposta.titulo'),
+    texto: t('ajudaDoPortal.central.guia.resposta.texto'),
+  },
+  {
+    id: 'artigos',
+    icone: 'ph ph-books',
+    titulo: t('ajudaDoPortal.central.guia.artigos.titulo'),
+    texto: t('ajudaDoPortal.central.guia.artigos.texto'),
+  },
+])
+
 function falarComOSuporte() {
-  void router.push({ path: '/suporte/chamados', query: { novo: '1', tela: 'ajuda' } })
+  void router.push(PARA_O_SUPORTE)
 }
 </script>
 
@@ -72,11 +113,12 @@ function falarComOSuporte() {
   <UiPagina
     class="central-de-ajuda"
     :titulo="t('ajudaDoPortal.central.titulo')"
-    :resumo="t('ajudaDoPortal.central.resumo')"
+    :resumo="centralVazia ? '' : t('ajudaDoPortal.central.resumo')"
     icone="ph ph-question"
     sem-abas
   >
-    <template #acoes>
+    <!-- Com a central vazia, o suporte é a primeira etapa do vazio: o botão não se repete aqui. -->
+    <template v-if="!centralVazia" #acoes>
       <Button
         type="button"
         severity="secondary"
@@ -87,7 +129,7 @@ function falarComOSuporte() {
     </template>
 
     <div class="cda">
-      <IconField class="cda__busca" data-tour="ajuda-busca">
+      <IconField v-if="!centralVazia" class="cda__busca" data-tour="ajuda-busca">
         <InputIcon class="ph ph-magnifying-glass" />
         <InputText
           v-model="textoDaBusca"
@@ -99,9 +141,18 @@ function falarComOSuporte() {
       </IconField>
 
       <UiLinhasCarregando
-        v-if="buscaAtiva ? buscando && respondido === null : carregando"
+        v-if="carregando || (buscaAtiva && !centralVazia && buscando && respondido === null)"
         class="ui-folha"
         :linhas="4"
+      />
+
+      <UiVazioIlustrado
+        v-else-if="centralVazia"
+        icone="ph ph-books"
+        :titulo="t('ajudaDoPortal.central.vazioTitulo')"
+        :texto="t('ajudaDoPortal.central.vazioTexto')"
+        :guia-titulo="t('ajudaDoPortal.central.guia.titulo')"
+        :passos="passosSemArtigo"
       />
 
       <div v-else-if="buscaAtiva ? erroDaBusca : erro" class="cda__aviso ui-folha" role="alert">
@@ -121,13 +172,6 @@ function falarComOSuporte() {
       <p v-else-if="buscaAtiva && !lista.length" class="cda__nada ui-folha ui-vazio">
         {{ t('ajudaDoPortal.busca.nada', { termo }) }}
       </p>
-
-      <UiVazioIlustrado
-        v-else-if="!lista.length"
-        icone="ph ph-books"
-        :titulo="t('ajudaDoPortal.central.vazioTitulo')"
-        :texto="t('ajudaDoPortal.central.vazioTexto')"
-      />
 
       <ul v-else class="ui-lista ui-folha cda__lista" :aria-busy="buscaAtiva && buscando">
         <li v-for="artigo in lista" :key="artigo.id">

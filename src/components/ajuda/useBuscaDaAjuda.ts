@@ -12,6 +12,8 @@ import {
 } from '@/service/parceiro/ajuda-service'
 import { useParceiroStore } from '@/stores/parceiro'
 
+import { marcarCentralDaAjuda } from './central-da-ajuda'
+
 export function useBuscaDaAjuda() {
   const store = useParceiroStore()
 
@@ -41,6 +43,7 @@ export function useBuscaDaAjuda() {
       if (meu !== pedido) return
       resultados.value = itens
       respondido.value = busca
+      if (itens.length) marcarCentralDaAjuda(store.parceiroId, true)
     } catch (e) {
       if (meu !== pedido) return
       resultados.value = []

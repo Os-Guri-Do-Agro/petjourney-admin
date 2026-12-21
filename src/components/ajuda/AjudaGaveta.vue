@@ -13,6 +13,10 @@
  *
  * "Rever o tour" (PJ-1R0O6T) lista os tours da pessoa nesta clínica, com o estado de cada um, e roda
  * qualquer um, mesmo os já vistos.
+ *
+ * A central inteira sem artigo (21/12/2026; a API de dev ainda não tem nenhum publicado): o painel
+ * diz isso no lugar de "Nesta tela", sem a busca (que só fingiria procurar) e sem o link para a
+ * central (que diria o mesmo). Fica o "Rever o tour" e, no pé, o "Falar com o suporte".
  */
 import Button from 'primevue/button'
 import Drawer from 'primevue/drawer'
@@ -20,7 +24,7 @@ import IconField from 'primevue/iconfield'
 import InputIcon from 'primevue/inputicon'
 import InputText from 'primevue/inputtext'
 import Skeleton from 'primevue/skeleton'
-import { computed, ref, watch } from 'vue'
+import { computed, ref, toRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
@@ -34,6 +38,7 @@ import {
 } from '@/service/parceiro/ajuda-service'
 import { useParceiroStore } from '@/stores/parceiro'
 
+import { conferirCentralDaAjuda, marcarCentralDaAjuda, useCentralVazia } from './central-da-ajuda'
 import { usePainelDaAjuda } from './painel-da-ajuda'
 import { chaveDaTela } from './telas-da-ajuda'
 import ArtigoDaAjuda from './ArtigoDaAjuda.vue'
@@ -56,6 +61,7 @@ const {
   buscando,
   erro: erroDaBusca,
   respondido,
+  limpar: limparBusca,
 } = useBuscaDaAjuda()
 
 useSidePanelOffset(
@@ -71,31 +77,34 @@ const tela = computed(() => chaveDaTela(route.path, route.query))
 const daTela = ref<ResumoDoArtigo[]>([])
 const carregando = ref(false)
 const erro = ref('')
-const lidaPara = ref<string | null>(null)
+/** A tela que a lista na tela responde; `undefined` antes da primeira leitura. */
+const lidaPara = ref<string | null | undefined>(undefined)
 let pedido = 0
+
+const centralVazia = useCentralVazia(toRef(store, 'parceiroId'))
 
 async function carregarDaTela() {
   const chave = tela.value
   const meu = ++pedido
   erro.value = ''
-
-  /* Tela fora do catálogo da API: sem chave não há o que pedir (sem `tela` viria a central inteira). */
-  if (!chave) {
-    daTela.value = []
-    carregando.value = false
-    lidaPara.value = null
-    return
-  }
-
   carregando.value = true
+
   try {
-    const itens = await listarArtigosDaAjuda(
-      { tela: chave },
-      store.parceiroId ? { parceiroId: store.parceiroId } : undefined,
-    )
+    const [itens] = await Promise.all([
+      /* Tela fora do catálogo da API: sem chave não há o que pedir (sem `tela` viria a central inteira). */
+      chave
+        ? listarArtigosDaAjuda(
+            { tela: chave },
+            store.parceiroId ? { parceiroId: store.parceiroId } : undefined,
+          )
+        : Promise.resolve<ResumoDoArtigo[]>([]),
+      /* Junto, se a central tem algum artigo: vazia, o painel diz isso em vez de mandar buscar. */
+      conferirCentralDaAjuda(store.parceiroId),
+    ])
     if (meu !== pedido) return
     daTela.value = itens
     lidaPara.value = chave
+    if (itens.length) marcarCentralDaAjuda(store.parceiroId, true)
   } catch (e) {
     if (meu !== pedido) return
     daTela.value = []
@@ -151,6 +160,11 @@ function reverTour(tour: TourDoPortal) {
 watch(buscaAtiva, (agora) => {
   if (agora) voltarAosArtigos()
 })
+
+/* A central vazia tira a busca: o que já estava digitado sai junto, sem "nenhum artigo encontrado". */
+watch(centralVazia, (vazia) => {
+  if (vazia) limparBusca()
+})
 </script>
 
 <template>
@@ -171,12 +185,13 @@ watch(buscaAtiva, (agora) => {
           </span>
           {{ t('ajudaDoPortal.painel.titulo') }}
         </h2>
-        <p class="ajuda__de">{{ t('ajudaDoPortal.painel.subtitulo') }}</p>
+        <!-- "Os artigos desta tela, a busca e o suporte": com a central vazia, o recado diz o que há. -->
+        <p v-if="!centralVazia" class="ajuda__de">{{ t('ajudaDoPortal.painel.subtitulo') }}</p>
       </div>
     </template>
 
     <div class="ajuda">
-      <IconField class="ajuda__busca">
+      <IconField v-if="!centralVazia" class="ajuda__busca">
         <InputIcon class="ph ph-magnifying-glass" />
         <InputText
           v-model="textoDaBusca"
@@ -188,7 +203,7 @@ watch(buscaAtiva, (agora) => {
       </IconField>
 
       <!-- A busca, quando há o que buscar; senão, os artigos desta tela. -->
-      <section v-if="buscaAtiva" class="ajuda__secao" aria-live="polite">
+      <section v-if="buscaAtiva && !centralVazia" class="ajuda__secao" aria-live="polite">
         <h3 class="ajuda__secao-titulo">{{ t('ajudaDoPortal.busca.titulo') }}</h3>
         <div
           v-if="buscando && respondido === null"
@@ -243,7 +258,9 @@ watch(buscaAtiva, (agora) => {
       </section>
 
       <section v-else class="ajuda__secao">
-        <h3 class="ajuda__secao-titulo">{{ t('ajudaDoPortal.painel.nestaTela') }}</h3>
+        <h3 v-if="!centralVazia || erro" class="ajuda__secao-titulo">
+          {{ t('ajudaDoPortal.painel.nestaTela') }}
+        </h3>
         <div
           v-if="carregando && lidaPara !== tela"
           class="ajuda__esqueleto"
@@ -265,6 +282,16 @@ watch(buscaAtiva, (agora) => {
             @click="carregarDaTela"
           />
         </div>
+        <!-- A central inteira vazia: um recado só, no lugar de "esta tela não tem; busque acima". -->
+        <div v-else-if="centralVazia" class="ajuda__sem-artigos" role="status">
+          <span class="ui-ladrilho ui-ladrilho--lugar" aria-hidden="true">
+            <i class="ph ph-books" />
+          </span>
+          <span class="ajuda__sem-artigos-texto">
+            <strong>{{ t('ajudaDoPortal.central.vazioTitulo') }}</strong>
+            <span>{{ t('ajudaDoPortal.painel.centralVazia') }}</span>
+          </span>
+        </div>
         <p v-else-if="!daTela.length" class="ajuda__nada">
           {{ t('ajudaDoPortal.painel.semArtigo') }}
         </p>
@@ -285,7 +312,7 @@ watch(buscaAtiva, (agora) => {
         </ul>
       </section>
 
-      <RouterLink class="ajuda__central" to="/ajuda" @click="aoEscolher">
+      <RouterLink v-if="!centralVazia" class="ajuda__central" to="/ajuda" @click="aoEscolher">
         <i class="ph ph-books" aria-hidden="true" />
         <span>{{ t('ajudaDoPortal.painel.central') }}</span>
       </RouterLink>
@@ -461,6 +488,30 @@ watch(buscaAtiva, (agora) => {
   color: var(--tinta-2);
   font-size: 13.5px;
   line-height: 1.5;
+}
+
+/* A central vazia: o recado com o ladrilho, sem caixa (o painel já é a caixa). */
+.ajuda__sem-artigos {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 2px 4px;
+}
+
+.ajuda__sem-artigos-texto {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  color: var(--tinta-2);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.ajuda__sem-artigos-texto strong {
+  color: var(--tinta);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
 }
 
 .ajuda__erro {

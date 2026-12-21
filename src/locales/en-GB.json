@@ -23406,7 +23406,8 @@
       "semArtigo": "This screen has no help article yet. Search above or talk to support.",
       "central": "Open the help centre",
       "suporteTexto": "Didn't find what you needed? PetJourney support answers here.",
-      "falarComOSuporte": "Talk to support"
+      "falarComOSuporte": "Talk to support",
+      "centralVazia": "The PetJourney team is writing the portal articles. Until they arrive, support answers your questions through a request."
     },
     "busca": {
       "placeholder": "Search help",
@@ -23417,7 +23418,22 @@
       "titulo": "Help centre",
       "resumo": "The portal articles, in the order set by the PetJourney team. Search by topic or open an article.",
       "vazioTitulo": "The help centre has no articles yet",
-      "vazioTexto": "Articles show up here as soon as the PetJourney team publishes them. Meanwhile, talk to support."
+      "vazioTexto": "The PetJourney team is writing the portal articles. They show up here, and on each screen under the Help button, as soon as they are published.",
+      "guia": {
+        "titulo": "While the articles are on their way",
+        "chamado": {
+          "titulo": "Talk to support",
+          "texto": "Open a request with your question. The PetJourney team answers it."
+        },
+        "resposta": {
+          "titulo": "Get the answer",
+          "texto": "The answer arrives in Notifications, in the bell, and opens the request conversation."
+        },
+        "artigos": {
+          "titulo": "Read the articles later",
+          "texto": "Once the team publishes them, each screen shows its articles under the Help button."
+        }
+      }
     },
     "artigo": {
       "carregando": "Loading the article",

@@ -23406,7 +23406,8 @@
       "semArtigo": "Ovaj ekran još nema članak pomoći. Pretraži iznad ili se obrati podršci.",
       "central": "Otvori centar za pomoć",
       "suporteTexto": "Nisi pronašao ono što ti treba? PetJourney podrška odgovara ovde.",
-      "falarComOSuporte": "Obrati se podršci"
+      "falarComOSuporte": "Obrati se podršci",
+      "centralVazia": "PetJourney tim piše članke portala. Dok ne stignu, podrška odgovara na tvoja pitanja kroz zahtev."
     },
     "busca": {
       "placeholder": "Pretraži pomoć",
@@ -23417,7 +23418,22 @@
       "titulo": "Centar za pomoć",
       "resumo": "Članci portala, redosledom koji je odredio PetJourney tim. Pretraži po temi ili otvori članak.",
       "vazioTitulo": "Centar za pomoć još nema članke",
-      "vazioTexto": "Članci se pojavljuju ovde čim ih PetJourney tim objavi. U međuvremenu, obrati se podršci."
+      "vazioTexto": "PetJourney tim piše članke portala. Pojavljuju se ovde, i na svakom ekranu u dugmetu Pomoć, čim budu objavljeni.",
+      "guia": {
+        "titulo": "Dok članci ne stignu",
+        "chamado": {
+          "titulo": "Obrati se podršci",
+          "texto": "Otvori zahtev sa svojim pitanjem. Odgovara PetJourney tim."
+        },
+        "resposta": {
+          "titulo": "Primi odgovor",
+          "texto": "Odgovor stiže u Obaveštenja, na zvonce, i otvara razgovor zahteva."
+        },
+        "artigos": {
+          "titulo": "Pročitaj članke kasnije",
+          "texto": "Kada ih tim objavi, svaki ekran prikazuje svoje članke u dugmetu Pomoć."
+        }
+      }
     },
     "artigo": {
       "carregando": "Učitavanje članka",
