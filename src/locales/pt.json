@@ -1064,7 +1064,7 @@
         "dica": "Pôr alguém na lista de espera por uma vaga."
       },
       "codigo": {
-        "rotulo": "Novo acesso temporário",
+        "rotulo": "Vincular código",
         "dica": "Abrir o acesso que o responsável liberou no app, pelo código de 6 dígitos."
       }
     }
@@ -1398,9 +1398,9 @@
       "minutos": "expira em {m}min"
     },
     "vincular": {
-      "cta": "Novo acesso temporário",
+      "cta": "Vincular código",
       "bloqueado": "Disponível após a aprovação do cadastro.",
-      "title": "Novo acesso temporário",
+      "title": "Vincular código",
       "lede": "Digite o código de 6 dígitos que o responsável gerou no app. O acesso passa a aparecer na sua lista.",
       "eyebrow": "Portal profissional",
       "codigoLabel": "Código de acesso",
@@ -1806,7 +1806,7 @@
       },
       "passo2": {
         "titulo": "Você vincula o código",
-        "texto": "Em Novo acesso temporário, digite os 6 dígitos. O pet aparece aqui com o resumo, a mensagem e os documentos liberados."
+        "texto": "Em Vincular código, digite os 6 dígitos. O pet aparece aqui com o resumo, a mensagem e os documentos liberados."
       },
       "passo3": {
         "titulo": "Sua anotação volta para o app",
@@ -10416,7 +10416,7 @@
   "pendencias": {
     "contador": {
       "convitesPendentes": "{total} convite esperando resposta | {total} convites esperando resposta",
-      "acessosTemporariosAtivos": "{total} acesso temporário ativo | {total} acessos temporários ativos",
+      "acessosTemporariosAtivos": "{total} prontuário compartilhado ativo | {total} prontuários compartilhados ativos",
       "selosVencendo": "{total} selo do CRMV vencendo ou vencido | {total} selos do CRMV vencendo ou vencidos",
       "importacoesPausadas": "{total} importação pausada | {total} importações pausadas",
       "agendamentosSemConfirmacao": "{total} agendamento sem confirmação | {total} agendamentos sem confirmação",
@@ -10803,7 +10803,7 @@
         "PEDIDO_APP": "pedido pelo app",
         "PROPOSTA_EMAIL": "e-mail",
         "PROPOSTA_CODIGO": "código",
-        "ACESSO_TEMPORARIO": "acesso temporário",
+        "ACESSO_TEMPORARIO": "prontuário compartilhado",
         "QR_CARTEIRINHA": "QR da carteirinha",
         "RESERVA_HOTEL": "reserva do hotel",
         "PROPOSTA_LINK": "convite por link"

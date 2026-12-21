@@ -1064,7 +1064,7 @@
         "dica": "Staviti nekoga na listu čekanja za slobodan termin."
       },
       "codigo": {
-        "rotulo": "Novi privremeni pristup",
+        "rotulo": "Povežite kod",
         "dica": "Otvoriti pristup koji je vlasnik podelio u aplikaciji, kodom od 6 cifara."
       }
     }
@@ -1398,9 +1398,9 @@
       "minutos": "ističe za {m} min"
     },
     "vincular": {
-      "cta": "Novi privremeni pristup",
+      "cta": "Povežite kod",
       "bloqueado": "Dostupno nakon odobrenja registracije.",
-      "title": "Novi privremeni pristup",
+      "title": "Povežite kod",
       "lede": "Unesite šestocifreni kod koji je staratelj generisao u aplikaciji. Pristup će se pojaviti na Vašoj listi.",
       "eyebrow": "Profesionalni portal",
       "codigoLabel": "Pristupni kod",
@@ -1806,7 +1806,7 @@
       },
       "passo2": {
         "titulo": "Vi povezujete kod",
-        "texto": "U opciji Novi privremeni pristup unesite 6 cifara. Ljubimac se pojavljuje ovde sa rezimeom, porukom i podeljenim dokumentima."
+        "texto": "U opciji Povežite kod unesite 6 cifara. Ljubimac se pojavljuje ovde sa rezimeom, porukom i podeljenim dokumentima."
       },
       "passo3": {
         "titulo": "Vaša beleška se vraća u aplikaciju",
@@ -10416,7 +10416,7 @@
   "pendencias": {
     "contador": {
       "convitesPendentes": "{total} pozivnica čeka odgovor | {total} pozivnice čekaju odgovor | {total} pozivnica čeka odgovor",
-      "acessosTemporariosAtivos": "{total} privremeni pristup je aktivan | {total} privremena pristupa su aktivna | {total} privremenih pristupa je aktivno",
+      "acessosTemporariosAtivos": "{total} podeljeni karton je aktivan | {total} podeljena kartona su aktivna | {total} podeljenih kartona je aktivno",
       "selosVencendo": "{total} CRMV pečat ističe ili je istekao | {total} CRMV pečata ističu ili su istekla | {total} CRMV pečata ističe ili je isteklo",
       "importacoesPausadas": "{total} pauziran uvoz | {total} pauzirana uvoza | {total} pauziranih uvoza",
       "agendamentosSemConfirmacao": "{total} termin nije potvrđen | {total} termina nisu potvrđena | {total} termina nije potvrđeno",
@@ -10803,7 +10803,7 @@
         "PEDIDO_APP": "zahtev iz aplikacije",
         "PROPOSTA_EMAIL": "e-pošta",
         "PROPOSTA_CODIGO": "kod",
-        "ACESSO_TEMPORARIO": "privremeni pristup",
+        "ACESSO_TEMPORARIO": "podeljeni karton",
         "QR_CARTEIRINHA": "QR kartice",
         "RESERVA_HOTEL": "rezervacija hotela",
         "PROPOSTA_LINK": "pozivnica linkom"

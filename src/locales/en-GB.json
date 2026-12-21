@@ -1064,7 +1064,7 @@
         "dica": "Add someone to the waiting list for an opening."
       },
       "codigo": {
-        "rotulo": "New temporary access",
+        "rotulo": "Link a code",
         "dica": "Open the access the owner shared in the app, with the 6-digit code."
       }
     }
@@ -1398,9 +1398,9 @@
       "minutos": "expires in {m}min"
     },
     "vincular": {
-      "cta": "New temporary access",
+      "cta": "Link a code",
       "bloqueado": "Available after registration approval.",
-      "title": "New temporary access",
+      "title": "Link a code",
       "lede": "Enter the 6-digit code the pet parent generated in the app. The access will show up in your list.",
       "eyebrow": "Professional portal",
       "codigoLabel": "Access code",
@@ -1806,7 +1806,7 @@
       },
       "passo2": {
         "titulo": "You link the code",
-        "texto": "In New temporary access, type the 6 digits. The pet shows up here with the summary, the message and the shared documents."
+        "texto": "In Link a code, type the 6 digits. The pet shows up here with the summary, the message and the shared documents."
       },
       "passo3": {
         "titulo": "Your note goes back to the app",
@@ -10416,7 +10416,7 @@
   "pendencias": {
     "contador": {
       "convitesPendentes": "{total} invitation awaiting a reply | {total} invitations awaiting a reply",
-      "acessosTemporariosAtivos": "{total} temporary access active | {total} temporary accesses active",
+      "acessosTemporariosAtivos": "{total} active shared record | {total} active shared records",
       "selosVencendo": "{total} CRMV check expiring or expired | {total} CRMV checks expiring or expired",
       "importacoesPausadas": "{total} paused import | {total} paused imports",
       "agendamentosSemConfirmacao": "{total} appointment not confirmed | {total} appointments not confirmed",
@@ -10803,7 +10803,7 @@
         "PEDIDO_APP": "request from the app",
         "PROPOSTA_EMAIL": "email",
         "PROPOSTA_CODIGO": "code",
-        "ACESSO_TEMPORARIO": "temporary access",
+        "ACESSO_TEMPORARIO": "shared record",
         "QR_CARTEIRINHA": "card QR",
         "RESERVA_HOTEL": "hotel booking",
         "PROPOSTA_LINK": "link invite"

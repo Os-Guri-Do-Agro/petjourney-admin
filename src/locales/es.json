@@ -1064,7 +1064,7 @@
         "dica": "Poner a alguien en la lista de espera por un turno."
       },
       "codigo": {
-        "rotulo": "Nuevo acceso temporal",
+        "rotulo": "Vincular código",
         "dica": "Abrir el acceso que el responsable liberó en la app, con el código de 6 dígitos."
       }
     }
@@ -1398,9 +1398,9 @@
       "minutos": "vence en {m}min"
     },
     "vincular": {
-      "cta": "Nuevo acceso temporal",
+      "cta": "Vincular código",
       "bloqueado": "Disponible después de la aprobación del registro.",
-      "title": "Nuevo acceso temporal",
+      "title": "Vincular código",
       "lede": "Ingrese el código de 6 dígitos que el tutor generó en la app. El acceso pasa a aparecer en su lista.",
       "eyebrow": "Portal profesional",
       "codigoLabel": "Código de acceso",
@@ -1806,7 +1806,7 @@
       },
       "passo2": {
         "titulo": "Usted vincula el código",
-        "texto": "En Nuevo acceso temporal, escriba los 6 dígitos. La mascota aparece aquí con el resumen, el mensaje y los documentos liberados."
+        "texto": "En Vincular código, escriba los 6 dígitos. La mascota aparece aquí con el resumen, el mensaje y los documentos liberados."
       },
       "passo3": {
         "titulo": "Su nota vuelve a la app",
@@ -10416,7 +10416,7 @@
   "pendencias": {
     "contador": {
       "convitesPendentes": "{total} invitación esperando respuesta | {total} invitaciones esperando respuesta",
-      "acessosTemporariosAtivos": "{total} acceso temporal activo | {total} accesos temporales activos",
+      "acessosTemporariosAtivos": "{total} historial compartido activo | {total} historiales compartidos activos",
       "selosVencendo": "{total} sello del CRMV por vencer o vencido | {total} sellos del CRMV por vencer o vencidos",
       "importacoesPausadas": "{total} importación en pausa | {total} importaciones en pausa",
       "agendamentosSemConfirmacao": "{total} cita sin confirmar | {total} citas sin confirmar",
@@ -10803,7 +10803,7 @@
         "PEDIDO_APP": "pedido desde la app",
         "PROPOSTA_EMAIL": "correo",
         "PROPOSTA_CODIGO": "código",
-        "ACESSO_TEMPORARIO": "acceso temporal",
+        "ACESSO_TEMPORARIO": "historial compartido",
         "QR_CARTEIRINHA": "QR de la credencial",
         "RESERVA_HOTEL": "reserva del hotel",
         "PROPOSTA_LINK": "invitación por enlace"

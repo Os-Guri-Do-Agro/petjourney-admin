@@ -196,7 +196,7 @@ describe('cadastro em análise', () => {
     expect(avisos()).toEqual(['O acesso de Thor aparece aqui quando o seu cadastro for aprovado.'])
   })
 
-  it('o botão "Novo acesso temporário" fica liberado', async () => {
+  it('o botão "Vincular código" fica liberado', async () => {
     cadastro('PENDENTE', false)
     lista()
     servico.getReivindicacoes.mockResolvedValue({ itens: [] })
@@ -205,7 +205,7 @@ describe('cadastro em análise', () => {
 
     const vincular = tela
       .findAll('button')
-      .filter((b) => b.text().includes('Novo acesso temporário'))
+      .filter((b) => b.text().includes('Vincular código'))
 
     expect(vincular.length).toBeGreaterThan(0)
     expect(vincular.every((b) => b.attributes('disabled') === undefined)).toBe(true)
@@ -295,7 +295,7 @@ describe('recusado ou suspenso', () => {
 
       const vincular = tela
         .findAll('button')
-        .filter((b) => b.text().includes('Novo acesso temporário'))
+        .filter((b) => b.text().includes('Vincular código'))
 
       expect(modal()).toBeNull()
       expect(vincular.length).toBeGreaterThan(0)
