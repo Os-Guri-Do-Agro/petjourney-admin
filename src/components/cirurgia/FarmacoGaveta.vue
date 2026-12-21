@@ -18,8 +18,9 @@
  * Dipirona da clínica, sem dose por espécie, sumia); e a tela só buscava a partir de 2 letras. Agora a
  * busca vai sem espécie: a conta usa a faixa da espécie ou, sem ela, a geral, e a espécie proibida
  * vira aviso com "estou ciente" (é a API que decide, na prévia). O catálogo pequeno vem inteiro ao
- * abrir e se filtra aqui, por qualquer parte do nome, do princípio ou do sinônimo, sem acento e sem
- * caixa, e a lista abre no foco; o grande vai à API a cada letra, só valendo a resposta mais nova.
+ * abrir e se filtra na tela, por qualquer parte do nome, do princípio ou do sinônimo, sem acento e
+ * sem caixa, e a lista abre no foco; o grande vai à API a cada letra, só valendo a resposta mais
+ * nova. A busca é a mesma da receita, do ato e da internação (`useBuscaDeMedicamentos`).
  */
 import AutoComplete from 'primevue/autocomplete'
 import Button from 'primevue/button'
@@ -33,14 +34,10 @@ import { useI18n } from 'vue-i18n'
 import CadastroGaveta from '@/components/cadastro/CadastroGaveta.vue'
 import { lerErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
 import { useRotulosDoCadastro } from '@/components/cadastro/useRotulosDoCadastro'
+import { useBuscaDeMedicamentos } from '@/composables/useBuscaDeMedicamentos'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import { ApiError } from '@/service/api'
-import {
-  BUSCA_LIMITE,
-  buscarMedicamentos,
-  numeroDoPasso,
-  type Medicamento,
-} from '@/service/parceiro/catalogos-service'
+import { numeroDoPasso, type Medicamento } from '@/service/parceiro/catalogos-service'
 import {
   CONFIRMACAO_DO_AVISO,
   MOMENTOS_DO_FARMACO,
@@ -57,10 +54,8 @@ import { criarChaveadorDeIdempotencia } from '@/service/idempotencia'
 
 import {
   confirmacoesMarcadas,
-  filtrarMedicamentos,
   isoDoQuando,
   quandoInvalido,
-  semAcento,
   type ModoDoQuando,
 } from './ficha-cirurgica'
 import QuandoFoi from './QuandoFoi.vue'
@@ -84,7 +79,8 @@ type Via = PedidoDeFarmaco['via']
 
 const momento = ref<MomentoDoFarmacoNaFicha | null>(null)
 const medicamento = ref<Medicamento | null>(null)
-const sugestoes = ref<Medicamento[]>([])
+/* A busca comum das gavetas que prescrevem (sem a espécie; o catálogo pequeno vem inteiro). */
+const { sugestoes, buscando, atraso, abrir: abrirBusca, buscar } = useBuscaDeMedicamentos()
 const via = ref<Via | null>(null)
 const modo = ref<Modo>('PESO')
 const mgPorKg = ref<number | null>(null)
@@ -111,7 +107,6 @@ watch(aberta, (agora) => {
   if (!agora) return
   momento.value = props.ficha.fase === 'PRE_OPERATORIO' ? 'PRE_ANESTESICO' : null
   medicamento.value = null
-  sugestoes.value = []
   via.value = null
   modo.value = 'PESO'
   mgPorKg.value = null
@@ -128,66 +123,10 @@ watch(aberta, (agora) => {
   erro.value = ''
   erroDoHorario.value = ''
   chaveador.concluir()
-  void carregarCatalogo()
+  void abrirBusca()
 })
 
 /* ---------------------------------------------------------------------- o medicamento */
-
-/** Até aqui o catálogo vem inteiro e se filtra na tela; o limite da API é 50. */
-const CATALOGO_LIMITE = 50
-
-const catalogo = ref<Medicamento[] | null>(null)
-/** Menos que o limite: é o catálogo todo (o filtro local responde sozinho). */
-const catalogoCompleto = computed(
-  () => catalogo.value !== null && catalogo.value.length < CATALOGO_LIMITE,
-)
-const buscando = ref(false)
-let carregamento: Promise<void> | null = null
-/** Só a resposta da busca mais nova vale (a API de dev leva mais de um segundo). */
-let rodada = 0
-
-function carregarCatalogo() {
-  carregamento = buscarMedicamentos({ limite: CATALOGO_LIMITE }, parceiroQuery())
-    .then((lista) => {
-      catalogo.value = lista
-    })
-    .catch(() => {
-      /* Sem a lista inteira, a busca vai à API a cada letra. */
-    })
-    .finally(() => {
-      carregamento = null
-    })
-  return carregamento
-}
-
-async function buscar(evento: { query: string }) {
-  const termo = evento.query
-  const minha = ++rodada
-  if (carregamento) {
-    buscando.value = true
-    await carregamento
-    if (minha !== rodada) return
-  }
-  if (catalogoCompleto.value || !semAcento(termo)) {
-    buscando.value = false
-    sugestoes.value = filtrarMedicamentos(catalogo.value ?? [], termo)
-    return
-  }
-  buscando.value = true
-  try {
-    const daApi = await buscarMedicamentos({ q: termo, limite: BUSCA_LIMITE }, parceiroQuery())
-    if (minha !== rodada) return
-    /* A API acha por semelhança (traz "Amoxicilina" para "tram"): o filtro local põe o que contém o
-       termo na frente; sem nenhum que contenha, fica o que ela achou. */
-    const juntos = new Map([...(catalogo.value ?? []), ...daApi].map((m) => [m.id, m]))
-    const contem = filtrarMedicamentos([...juntos.values()], termo)
-    sugestoes.value = contem.length ? contem : daApi
-  } catch {
-    if (minha === rodada) sugestoes.value = filtrarMedicamentos(catalogo.value ?? [], termo)
-  } finally {
-    if (minha === rodada) buscando.value = false
-  }
-}
 
 function escolher(item: Medicamento | null) {
   medicamento.value = item
@@ -509,7 +448,7 @@ async function registrar() {
           :invalid="tentou && !medicamento"
           :disabled="salvando"
           :loading="buscando"
-          :delay="catalogoCompleto ? 0 : 300"
+          :delay="atraso"
           :min-length="1"
           :empty-search-message="t('cirurgia.farmaco.gaveta.nenhum')"
           complete-on-focus

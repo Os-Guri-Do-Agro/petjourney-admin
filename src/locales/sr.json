@@ -12468,6 +12468,15 @@
         "NEUROLOGICO": "Neurološki",
         "LINFONODOS": "Limfni čvorovi"
       }
+    },
+    "busca": {
+      "nenhum": "Nema leka iz kataloga sa tim nazivom.",
+      "semDose": "Nema doze za ovu vrstu",
+      "semDoseComGeral": "Registar nema dozu za ovu vrstu: referenca je opšti uobičajeni opseg, od {min} do {max} mg/kg.",
+      "semDoseSemGeral": "Registar nema dozu za ovu vrstu, a ni opšti uobičajeni opseg.",
+      "proibido": "Kontraindikovan za ovu vrstu.",
+      "proibidoNota": "Kontraindikovan za ovu vrstu: {nota}.",
+      "pedeConfirmacao": "Pri čuvanju sistem traži vašu potvrdu."
     }
   },
   "vacinas": {
@@ -13319,7 +13328,10 @@
         "FORA_DA_FAIXA_ESPECIE": "Doza prelazi uobičajeni opseg za vrstu ({min} do {max} mg/kg).",
         "porQuantidade": "Ova količina daje {mgKg} mg/kg.",
         "PESO_IMPLAUSIVEL": "{kg} kg je iznad očekivanog za vrstu (do {limite} kg). Proverite težinu.",
-        "outro": "Server je tražio potvrdu."
+        "outro": "Server je tražio potvrdu.",
+        "SEM_DOSE": "Registar nema dozu za ovu vrstu: referenca je opšti uobičajeni opseg ({min} do {max} mg/kg).",
+        "SEM_DOSE_ACIMA": "Registar nema dozu za ovu vrstu, a doza prelazi opšti uobičajeni opseg ({min} do {max} mg/kg).",
+        "SEM_DOSE_SEM_FAIXA": "Registar nema dozu za ovu vrstu, a ni opšti uobičajeni opseg za poređenje."
       },
       "prescrever": {
         "titulo": "Propiši",

@@ -12468,6 +12468,15 @@
         "NEUROLOGICO": "Neurológico",
         "LINFONODOS": "Ganglios linfáticos"
       }
+    },
+    "busca": {
+      "nenhum": "Ningún medicamento del catálogo con ese nombre.",
+      "semDose": "Sin dosis para esta especie",
+      "semDoseComGeral": "El vademécum no trae dosis para esta especie: la referencia es el rango usual general, de {min} a {max} mg/kg.",
+      "semDoseSemGeral": "El vademécum no trae dosis para esta especie ni un rango usual general.",
+      "proibido": "Contraindicado en esta especie.",
+      "proibidoNota": "Contraindicado en esta especie: {nota}.",
+      "pedeConfirmacao": "Al guardar, el sistema le pide su confirmación."
     }
   },
   "vacinas": {
@@ -13319,7 +13328,10 @@
         "FORA_DA_FAIXA_ESPECIE": "La dosis supera el rango usual de la especie ({min} a {max} mg/kg).",
         "porQuantidade": "Esta cantidad da {mgKg} mg/kg.",
         "PESO_IMPLAUSIVEL": "{kg} kg supera lo esperado para la especie (hasta {limite} kg). Verifique el peso.",
-        "outro": "El servidor pidió una confirmación."
+        "outro": "El servidor pidió una confirmación.",
+        "SEM_DOSE": "El vademécum no trae dosis para esta especie: la referencia es el rango usual general ({min} a {max} mg/kg).",
+        "SEM_DOSE_ACIMA": "El vademécum no trae dosis para esta especie, y la dosis supera el rango usual general ({min} a {max} mg/kg).",
+        "SEM_DOSE_SEM_FAIXA": "El vademécum no trae dosis para esta especie ni un rango usual general para comparar."
       },
       "prescrever": {
         "titulo": "Prescribir",

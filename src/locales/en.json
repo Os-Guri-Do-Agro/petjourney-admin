@@ -12468,6 +12468,15 @@
         "NEUROLOGICO": "Neurological",
         "LINFONODOS": "Lymph nodes"
       }
+    },
+    "busca": {
+      "nenhum": "No drug in the catalog with that name.",
+      "semDose": "No dose for this species",
+      "semDoseComGeral": "The formulary has no dose for this species: the reference is the general usual range, {min} to {max} mg/kg.",
+      "semDoseSemGeral": "The formulary has no dose for this species and no general usual range.",
+      "proibido": "Contraindicated in this species.",
+      "proibidoNota": "Contraindicated in this species: {nota}.",
+      "pedeConfirmacao": "When saving, the system asks for your confirmation."
     }
   },
   "vacinas": {
@@ -13319,7 +13328,10 @@
         "FORA_DA_FAIXA_ESPECIE": "The dose is above the usual range for the species ({min} to {max} mg/kg).",
         "porQuantidade": "This amount gives {mgKg} mg/kg.",
         "PESO_IMPLAUSIVEL": "{kg} kg is above what is expected for the species (up to {limite} kg). Check the weight.",
-        "outro": "The server asked for a confirmation."
+        "outro": "The server asked for a confirmation.",
+        "SEM_DOSE": "The formulary has no dose for this species: the reference is the general usual range ({min} to {max} mg/kg).",
+        "SEM_DOSE_ACIMA": "The formulary has no dose for this species, and the dose is above the general usual range ({min} to {max} mg/kg).",
+        "SEM_DOSE_SEM_FAIXA": "The formulary has no dose for this species and no general usual range to compare with."
       },
       "prescrever": {
         "titulo": "Prescribe",

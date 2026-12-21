@@ -316,49 +316,6 @@ export function ondeResolve(falta: FaltaParaIniciar): 'CHECKLIST' | 'EQUIPE' | '
   }
 }
 
-/* ----------------------------------------------------------------- a busca do medicamento */
-
-/** O texto sem acento, sem caixa e com um espaço só: "Dipirona Sódica" e "dipirona sodica" batem. */
-export const semAcento = (texto: string | null | undefined) =>
-  (texto ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim()
-
-type MedicamentoDaBusca = {
-  nome: string
-  principioAtivo?: string | null
-  sinonimosDoPrincipio?: readonly string[] | null
-}
-
-/**
- * O filtro da gaveta do fármaco: qualquer parte do nome, do princípio ativo ou de um sinônimo
- * acha, sem diferença de acento e de caixa; com mais de uma palavra, todas precisam estar lá. Vem
- * primeiro o nome que começa com o termo, depois a palavra do nome que começa com ele, depois o
- * nome que o contém e, por último, o que só o princípio ou um sinônimo tem. Sem termo, o catálogo
- * inteiro em ordem de nome.
- */
-export function filtrarMedicamentos<M extends MedicamentoDaBusca>(
-  lista: readonly M[],
-  termo: string,
-): M[] {
-  const busca = semAcento(termo)
-  const porNome = (a: M, b: M) => semAcento(a.nome).localeCompare(semAcento(b.nome))
-  if (!busca) return [...lista].sort(porNome)
-  const palavras = busca.split(' ')
-  const classe = (m: M) => {
-    const nome = semAcento(m.nome)
-    const resto = [m.principioAtivo, ...(m.sinonimosDoPrincipio ?? [])].map(semAcento).join(' | ')
-    if (!palavras.every((p) => nome.includes(p) || resto.includes(p))) return -1
-    if (nome.startsWith(busca)) return 0
-    if (nome.split(/[\s\-+/(),]+/).some((parte) => parte.startsWith(palavras[0]!))) return 1
-    if (nome.includes(palavras[0]!)) return 2
-    return 3
-  }
-  return lista
-    .map((m) => ({ m, c: classe(m) }))
-    .filter((x) => x.c >= 0)
-    .sort((a, b) => a.c - b.c || porNome(a.m, b.m))
-    .map((x) => x.m)
-}
-
 /** Conta só os caracteres que a pessoa vê (a API mede a justificativa depois de aparar). */
 export const tamanho = (texto: string) => [...texto.trim()].length
 

@@ -25,7 +25,6 @@ import {
   faltasParaIniciar,
   fichaAberta,
   fichaEditavel,
-  filtrarMedicamentos,
   graveMaisRecente,
   isoDoQuando,
   medidasDoPonto,
@@ -40,7 +39,6 @@ import {
   rotaDaFicha,
   SECAO_DA_FALTA_DA_CIRURGIA,
   secaoPadrao,
-  semAcento,
   situacoesDoItem,
   tamanho,
   teveGrave,
@@ -560,78 +558,6 @@ describe('a recusa do iniciar vira falta com lugar', () => {
     expect(ondeResolve({ tipo: 'TERMO_AUSENTE' })).toBe('CHECKLIST')
     expect(ondeResolve({ tipo: 'SEM_ANESTESISTA' })).toBe('EQUIPE')
     expect(ondeResolve({ tipo: 'PESO_DIVERGENTE', fichaKg: 8, conferidoKg: 12 })).toBe('ANESTESIA')
-  })
-})
-
-describe('a busca do medicamento', () => {
-  /** O catálogo da conta de demonstração em 20/12 (GET real), com um sinônimo de exemplo. */
-  const CATALOGO = [
-    ['Amoxicilina + Clavulanato 250 mg', 'Amoxicilina'],
-    ['Carprofeno 25 mg', 'Carprofeno'],
-    ['Cefalexina 300 mg', 'Cefalexina'],
-    ['Dipirona 400ml', 'Teste'],
-    ['Dipirona sódica 500 mg/mL', 'Dipirona'],
-    ['Enrofloxacina 50 mg', 'Enrofloxacina'],
-    ['Furosemida 40 mg', 'Furosemida'],
-    ['Ivermectina 1%', 'Ivermectina'],
-    ['Maropitant 10 mg/mL', 'Maropitant'],
-    ['Meloxicam 2 mg/mL', 'Meloxicam'],
-    ['Metronidazol 250 mg', 'Metronidazol'],
-    ['Metronidazol 250 mg gato e cão QA 17/12', 'metronidazol'],
-    ['Metronidazol 250 mg QA 17/12', 'metronidazol'],
-    ['Omeprazol 10 mg', 'Omeprazol'],
-    ['Prednisolona 20 mg', 'Prednisolona'],
-  ].map(([nome, principioAtivo]) => ({
-    nome: nome!,
-    principioAtivo: principioAtivo!,
-    sinonimosDoPrincipio: principioAtivo === 'Dipirona' ? ['Metamizol'] : [],
-  }))
-  const nomes = (termo: string) => filtrarMedicamentos(CATALOGO, termo).map((m) => m.nome)
-  const DIPIRONAS = ['Dipirona 400ml', 'Dipirona sódica 500 mg/mL']
-
-  it('"Dipirona" aparece com qualquer parte do nome, sem acento e sem caixa', () => {
-    expect(nomes('Dipirona')).toEqual(DIPIRONAS)
-    expect(nomes('dip')).toEqual(DIPIRONAS)
-    expect(nomes('DIPIRONA')).toEqual(DIPIRONAS)
-    expect(nomes('pirona')).toEqual(DIPIRONAS)
-    expect(nomes('sodica')).toEqual(['Dipirona sódica 500 mg/mL'])
-    expect(nomes('SÓDICA')).toEqual(['Dipirona sódica 500 mg/mL'])
-  })
-
-  it('uma letra já busca: o nome que começa com ela vem na frente', () => {
-    const d = nomes('D')
-    expect(d.slice(0, 2)).toEqual(DIPIRONAS)
-    // Os que só contêm a letra vêm depois.
-    expect(d).toContain('Furosemida 40 mg')
-    expect(d).toContain('Prednisolona 20 mg')
-    expect(d).not.toContain('Omeprazol 10 mg')
-  })
-
-  it('todas as palavras contam, em qualquer ordem; o princípio e o sinônimo também acham', () => {
-    expect(nomes('dipirona 500')).toEqual(['Dipirona sódica 500 mg/mL'])
-    expect(nomes('qa metronidazol')).toEqual([
-      'Metronidazol 250 mg gato e cão QA 17/12',
-      'Metronidazol 250 mg QA 17/12',
-    ])
-    expect(nomes('metamizol')).toEqual(['Dipirona sódica 500 mg/mL'])
-    expect(nomes('cao')).toEqual(['Metronidazol 250 mg gato e cão QA 17/12'])
-  })
-
-  it('o vazio lista o catálogo inteiro pelo nome; o que não contém o termo não entra', () => {
-    expect(nomes('')).toHaveLength(CATALOGO.length)
-    expect(nomes('  ')[0]).toBe('Amoxicilina + Clavulanato 250 mg')
-    expect(nomes('tram')).toEqual([])
-  })
-
-  it('não mexe na lista recebida', () => {
-    const copia = CATALOGO.map((m) => m.nome)
-    filtrarMedicamentos(CATALOGO, 'meto')
-    expect(CATALOGO.map((m) => m.nome)).toEqual(copia)
-  })
-
-  it('semAcento iguala acento, caixa e espaços', () => {
-    expect(semAcento('  Dipirona   Sódica ')).toBe('dipirona sodica')
-    expect(semAcento(null)).toBe('')
   })
 })
 

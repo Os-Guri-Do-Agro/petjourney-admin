@@ -11,6 +11,12 @@
  *
  * A gravação usa a versão e a aba do atendimento: antes, o autosave termina; depois, a versão nova
  * volta para a tela.
+ *
+ * A busca do medicamento (pedido de 20/12: a "Dipirona" da clínica não aparecia) vai sem a espécie:
+ * com ela, a API só devolvia o que tem dose cadastrada para a espécie, e a espécie não fazia mais
+ * nada aqui (a conta é do servidor, ao gravar, com a espécie do paciente). Agora o catálogo pequeno
+ * vem inteiro e se filtra por qualquer parte do nome (`useBuscaDeMedicamentos`); o que não tem dose
+ * para a espécie aparece marcado, e o escolhido mostra a faixa da espécie ou o porquê de não ter.
  */
 import AutoComplete from 'primevue/autocomplete'
 import Button from 'primevue/button'
@@ -26,15 +32,18 @@ import { useI18n } from 'vue-i18n'
 
 import CadastroGaveta from '@/components/cadastro/CadastroGaveta.vue'
 import { lerErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
+import DoseNaEspecie from '@/components/catalogo/DoseNaEspecie.vue'
+import MedicamentoDaBusca from '@/components/catalogo/MedicamentoDaBusca.vue'
+import { useBuscaDeMedicamentos } from '@/composables/useBuscaDeMedicamentos'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import { INTL_LOCALE, type Locale } from '@/i18n/locales'
 import { ApiError } from '@/service/api'
 import {
-  buscarMedicamentos,
-  ESPECIES_DO_CATALOGO,
-  type EspecieDoCatalogo,
-  type Medicamento,
-} from '@/service/parceiro/catalogos-service'
+  CHAVE_DO_MOTIVO_DA_FAIXA,
+  especieDoCatalogo,
+  motivoDaFaixa,
+} from '@/service/parceiro/busca-de-medicamentos'
+import type { Medicamento } from '@/service/parceiro/catalogos-service'
 import {
   atualizarPrescricao,
   criarPrescricao,
@@ -77,7 +86,7 @@ const medicamento = ref<Medicamento | string | null>(null)
 const escolhido = computed<Medicamento | null>(() =>
   typeof medicamento.value === 'object' ? medicamento.value : null,
 )
-const sugestoes = ref<Medicamento[]>([])
+const { sugestoes, buscando, atraso, abrir: abrirBusca, buscar } = useBuscaDeMedicamentos()
 const nomeLivre = ref('')
 const declaraNaoControlado = ref(false)
 const via = ref<ViaDaPrescricao | null>(null)
@@ -140,28 +149,14 @@ watch([aberta, () => props.prescricao?.id] as const, ([agora]) => {
   tentou.value = false
   erro.value = ''
   faixaDaReavaliacao.value = { min: REAVALIACAO_MIN_DIAS, max: REAVALIACAO_MAX_DIAS }
+  /* Ao editar, o medicamento fica: o catálogo só vem para prescrever um novo. */
+  if (!p) void abrirBusca()
 })
 
 /* ------------------------------------------------------------------------------ opções */
 
-const especieDoCatalogo = computed<EspecieDoCatalogo | null>(
-  () => ESPECIES_DO_CATALOGO.find((item) => item === props.especie) ?? null,
-)
-
-async function buscar(evento: { query: string }) {
-  if (evento.query.trim().length < 2) {
-    sugestoes.value = []
-    return
-  }
-  try {
-    sugestoes.value = await buscarMedicamentos(
-      { q: evento.query, especie: especieDoCatalogo.value, limite: 8 },
-      parceiroQuery(),
-    )
-  } catch {
-    sugestoes.value = []
-  }
-}
+/** A espécie só marca a opção e a faixa; a busca vai sem ela. */
+const especie = computed(() => especieDoCatalogo(props.especie))
 
 function escolher(item: Medicamento) {
   medicamento.value = item
@@ -237,7 +232,6 @@ function numero(valor: unknown, casas = 2) {
 /** O texto de cada aviso com a conta que o servidor mandou. */
 function textoDoAviso(aviso: string, detalhes: Record<string, unknown>) {
   const dose = (detalhes.dose ?? {}) as Record<string, unknown>
-  const faixa = (detalhes.faixa ?? {}) as Record<string, unknown>
   const peso = (detalhes.peso ?? {}) as Record<string, unknown>
   const porQuantidade = (detalhes.porQuantidade ?? null) as Record<string, unknown> | null
   switch (aviso) {
@@ -251,12 +245,9 @@ function textoDoAviso(aviso: string, detalhes: Record<string, unknown>) {
         calculado: numero(dose.mgCalculado),
       })
     case 'FORA_DA_FAIXA': {
-      const base = t(
-        faixa.origem === 'ESPECIE'
-          ? 'atendimento.receita.aviso.FORA_DA_FAIXA_ESPECIE'
-          : 'atendimento.receita.aviso.FORA_DA_FAIXA',
-        { min: numero(faixa.mgKgMin), max: numero(faixa.mgKgMax) },
-      )
+      /* A mesma confirmação cobre a dose acima da faixa e o remédio sem dose da espécie. */
+      const { motivo, min, max } = motivoDaFaixa(detalhes)
+      const base = t(CHAVE_DO_MOTIVO_DA_FAIXA[motivo], { min: numero(min), max: numero(max) })
       return porQuantidade?.mgPorKg != null
         ? `${base} ${t('atendimento.receita.aviso.porQuantidade', { mgKg: numero(porQuantidade.mgPorKg) })}`
         : base
@@ -455,19 +446,29 @@ watch([mgPorKg, quantidade, unidade, pesoKg, modo], () => {
             :placeholder="t('atendimento.atos.buscarMedicamento')"
             :invalid="tentou && !escolhido"
             :disabled="salvando"
+            :loading="buscando"
+            :delay="atraso"
+            :min-length="1"
+            :empty-search-message="t('catalogo.busca.nenhum')"
+            complete-on-focus
+            dropdown
+            dropdown-icon="ph ph-caret-down"
             @complete="buscar"
             @option-select="escolher($event.value)"
           >
             <template #option="{ option }">
-              <span class="pg__opcao">
-                <span>{{ option.nome }}</span>
-                <small>{{ option.principioAtivo }} · {{ option.apresentacao }}</small>
-              </span>
+              <MedicamentoDaBusca :medicamento="option as Medicamento" :especie="especie" />
             </template>
           </AutoComplete>
           <small v-if="tentou && !escolhido" class="eg__invalido">{{
             t('atendimento.receita.prescrever.falta.medicamento')
           }}</small>
+          <DoseNaEspecie
+            v-else-if="escolhido"
+            :medicamento="escolhido"
+            :especie="especie"
+            pede-confirmacao
+          />
         </section>
         <template v-else>
           <section class="eg__secao">
@@ -763,16 +764,6 @@ watch([mgPorKg, quantidade, unidade, pesoKg, modo], () => {
 .pg__fixo {
   color: var(--tinta);
   font-size: 15px;
-}
-
-.pg__opcao {
-  display: grid;
-  gap: 2px;
-}
-
-.pg__opcao small {
-  color: var(--tinta-2);
-  font-size: 12px;
 }
 
 .pg__check {

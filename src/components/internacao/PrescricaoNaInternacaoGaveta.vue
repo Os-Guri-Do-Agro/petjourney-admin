@@ -10,6 +10,11 @@
  * - O servidor pede o que falta confirmar (422 `CONFIRMACAO_PENDENTE`): a gaveta mostra cada aviso
  *   com a conta que veio e o "estou ciente". Mesmo princípio já ativo: 409, confirmar de propósito.
  * - "Trocar a dose" é prescrever de novo com `substituiPrescricaoId`: a antiga para na hora.
+ * - A busca do medicamento vai sem a espécie (pedido de 20/12): com ela, a API só devolvia o que tem
+ *   dose cadastrada para a espécie, e a espécie não fazia mais nada aqui (a conta é do servidor, com
+ *   a espécie do paciente). O catálogo pequeno vem inteiro e se filtra por qualquer parte do nome
+ *   (`useBuscaDeMedicamentos`); o sem dose para a espécie aparece marcado, e o escolhido mostra a
+ *   faixa da espécie ou o porquê de não ter.
  */
 import AutoComplete from 'primevue/autocomplete'
 import Button from 'primevue/button'
@@ -25,16 +30,19 @@ import { useI18n } from 'vue-i18n'
 
 import CadastroGaveta from '@/components/cadastro/CadastroGaveta.vue'
 import { lerErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
+import DoseNaEspecie from '@/components/catalogo/DoseNaEspecie.vue'
+import MedicamentoDaBusca from '@/components/catalogo/MedicamentoDaBusca.vue'
+import { useBuscaDeMedicamentos } from '@/composables/useBuscaDeMedicamentos'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import { motivoDaRecusa, useSeloDeAssinatura } from '@/composables/useSeloDeAssinatura'
 import { ApiError } from '@/service/api'
 import { criarChaveadorDeIdempotencia } from '@/service/idempotencia'
 import {
-  buscarMedicamentos,
-  ESPECIES_DO_CATALOGO,
-  type EspecieDoCatalogo,
-  type Medicamento,
-} from '@/service/parceiro/catalogos-service'
+  CHAVE_DO_MOTIVO_DA_FAIXA,
+  especieDoCatalogo,
+  motivoDaFaixa,
+} from '@/service/parceiro/busca-de-medicamentos'
+import type { Medicamento } from '@/service/parceiro/catalogos-service'
 import { instanteComOffset } from '@/service/parceiro/internacao-service'
 import {
   DESCRICAO_MAX,
@@ -73,7 +81,7 @@ const ATE = 'ATE'
 
 const kind = ref<KindDoItem>('MEDICAMENTO')
 const medicamento = ref<Medicamento | null>(null)
-const sugestoes = ref<Medicamento[]>([])
+const { sugestoes, buscando, atraso, abrir: abrirBusca, buscar } = useBuscaDeMedicamentos()
 const descricao = ref('')
 const via = ref<ViaNaInternacao | null>(null)
 const mgPorKg = ref<number | null>(null)
@@ -114,6 +122,8 @@ watch(aberta, (agora) => {
   tentou.value = false
   erro.value = ''
   chaveador.concluir()
+  /* A troca da dose de um medicamento fica nele: o catálogo só vem para escolher um. */
+  if (!(antiga?.medicamentoId && antiga.kind === 'MEDICAMENTO')) void abrirBusca()
 })
 
 /* A troca de dose de um medicamento fica no mesmo medicamento: o catálogo vem da antiga. */
@@ -123,24 +133,8 @@ const trocaDoMesmo = computed(
 const ehMedicamento = computed(() => kind.value === 'MEDICAMENTO')
 const ehFluido = computed(() => kind.value === 'FLUIDO')
 
-const especieDoCatalogo = computed<EspecieDoCatalogo | null>(
-  () => ESPECIES_DO_CATALOGO.find((item) => item === props.especie) ?? null,
-)
-
-async function buscar(evento: { query: string }) {
-  if (evento.query.trim().length < 2) {
-    sugestoes.value = []
-    return
-  }
-  try {
-    sugestoes.value = await buscarMedicamentos(
-      { q: evento.query, especie: especieDoCatalogo.value, limite: 8 },
-      parceiroQuery(),
-    )
-  } catch {
-    sugestoes.value = []
-  }
-}
+/** A espécie só marca a opção e a faixa; a busca vai sem ela. */
+const especie = computed(() => especieDoCatalogo(props.especie))
 
 function escolher(item: Medicamento) {
   medicamento.value = item
@@ -222,7 +216,6 @@ function numero(valor: unknown) {
 
 function textoDoAviso(aviso: string, detalhes: Record<string, unknown>) {
   const dose = (detalhes.dose ?? {}) as Record<string, unknown>
-  const faixa = (detalhes.faixa ?? {}) as Record<string, unknown>
   const peso = (detalhes.peso ?? {}) as Record<string, unknown>
   switch (aviso) {
     case 'ALERGIA':
@@ -234,13 +227,11 @@ function textoDoAviso(aviso: string, detalhes: Record<string, unknown>) {
         real: numero(dose.mgReal),
         calculado: numero(dose.mgCalculado),
       })
-    case 'FORA_DA_FAIXA':
-      return t(
-        faixa.origem === 'ESPECIE'
-          ? 'atendimento.receita.aviso.FORA_DA_FAIXA_ESPECIE'
-          : 'atendimento.receita.aviso.FORA_DA_FAIXA',
-        { min: numero(faixa.mgKgMin), max: numero(faixa.mgKgMax) },
-      )
+    case 'FORA_DA_FAIXA': {
+      /* A mesma confirmação cobre a dose acima da faixa e o remédio sem dose da espécie. */
+      const { motivo, min, max } = motivoDaFaixa(detalhes)
+      return t(CHAVE_DO_MOTIVO_DA_FAIXA[motivo], { min: numero(min), max: numero(max) })
+    }
     case 'PESO_IMPLAUSIVEL':
       return t('atendimento.receita.aviso.PESO_IMPLAUSIVEL', {
         kg: numero(peso.kg),
@@ -390,20 +381,32 @@ async function prescrever() {
             :placeholder="t('internacao.prescricao.buscarMedicamento')"
             :invalid="tentou && !medicamento"
             :disabled="salvando"
+            :loading="buscando"
+            :delay="atraso"
+            :min-length="1"
+            :empty-search-message="t('catalogo.busca.nenhum')"
+            complete-on-focus
+            dropdown
+            dropdown-icon="ph ph-caret-down"
             force-selection
             @complete="buscar"
             @update:model-value="
               (valor: unknown) =>
-                typeof valor === 'object' ? escolher(valor as Medicamento) : (medicamento = null)
+                valor && typeof valor === 'object'
+                  ? escolher(valor as Medicamento)
+                  : (medicamento = null)
             "
           >
             <template #option="{ option }">
-              <span class="pi__opcao">
-                <strong>{{ (option as Medicamento).nome }}</strong>
-                <small>{{ (option as Medicamento).principioAtivo }}</small>
-              </span>
+              <MedicamentoDaBusca :medicamento="option as Medicamento" :especie="especie" />
             </template>
           </AutoComplete>
+          <DoseNaEspecie
+            v-if="medicamento"
+            :medicamento="medicamento"
+            :especie="especie"
+            pede-confirmacao
+          />
         </section>
 
         <div class="eg__linha">
@@ -599,15 +602,6 @@ async function prescrever() {
 </template>
 
 <style scoped>
-.pi__opcao {
-  display: grid;
-  gap: 2px;
-}
-
-.pi__opcao small {
-  color: var(--tinta-2);
-}
-
 .pi__pendencias {
   padding: 12px 14px;
   border: 1px solid var(--linha);

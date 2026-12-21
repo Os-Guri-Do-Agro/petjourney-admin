@@ -7,6 +7,11 @@
  *
  * A hora é a de agora; "foi mais cedo" troca a hora (nunca no futuro). Vacina não é ato: tem o
  * registro dela.
+ *
+ * A busca do medicamento vai sem a espécie (pedido de 20/12): aqui ela só escondia o remédio sem
+ * dose cadastrada para a espécie (o ato não tem conta de dose; a dose é o texto de quem aplicou).
+ * Agora o catálogo pequeno vem inteiro e se filtra por qualquer parte do nome
+ * (`useBuscaDeMedicamentos`), e o sem dose para a espécie aparece marcado.
  */
 import AutoComplete from 'primevue/autocomplete'
 import Button from 'primevue/button'
@@ -20,15 +25,14 @@ import { useI18n } from 'vue-i18n'
 
 import CadastroGaveta from '@/components/cadastro/CadastroGaveta.vue'
 import { lerErroDoCadastro } from '@/components/cadastro/erros-do-cadastro'
+import DoseNaEspecie from '@/components/catalogo/DoseNaEspecie.vue'
+import MedicamentoDaBusca from '@/components/catalogo/MedicamentoDaBusca.vue'
+import { useBuscaDeMedicamentos } from '@/composables/useBuscaDeMedicamentos'
 import { useParceiroPortal } from '@/composables/useParceiroPortal'
 import { criarChaveadorDeIdempotencia } from '@/service/idempotencia'
 import { registrarAto, type Ato, type NovoAto } from '@/service/parceiro/atendimentos-service'
-import {
-  buscarMedicamentos,
-  ESPECIES_DO_CATALOGO,
-  type EspecieDoCatalogo,
-  type Medicamento,
-} from '@/service/parceiro/catalogos-service'
+import { especieDoCatalogo } from '@/service/parceiro/busca-de-medicamentos'
+import type { Medicamento } from '@/service/parceiro/catalogos-service'
 
 const props = defineProps<{ atendimentoId: string; especie: string }>()
 const aberta = defineModel<boolean>('visible', { default: false })
@@ -60,7 +64,7 @@ const medicamento = ref<Medicamento | string | null>(null)
 const escolhido = computed<Medicamento | null>(() =>
   typeof medicamento.value === 'object' ? medicamento.value : null,
 )
-const sugestoes = ref<Medicamento[]>([])
+const { sugestoes, buscando, atraso, abrir: abrirBusca, buscar } = useBuscaDeMedicamentos()
 const descricao = ref('')
 const via = ref<NovoAto['via'] | null>(null)
 const doseTexto = ref('')
@@ -83,6 +87,7 @@ watch(aberta, (agora) => {
   hora.value = new Date()
   tentou.value = false
   erro.value = ''
+  void abrirBusca()
 })
 
 const opcoesDeKind = computed(() => [
@@ -97,24 +102,8 @@ const opcoesDeVia = computed(() =>
   })),
 )
 
-const especieDoCatalogo = computed<EspecieDoCatalogo | null>(
-  () => ESPECIES_DO_CATALOGO.find((item) => item === props.especie) ?? null,
-)
-
-async function buscar(evento: { query: string }) {
-  if (evento.query.trim().length < 2) {
-    sugestoes.value = []
-    return
-  }
-  try {
-    sugestoes.value = await buscarMedicamentos(
-      { q: evento.query, especie: especieDoCatalogo.value, limite: 8 },
-      parceiroQuery(),
-    )
-  } catch {
-    sugestoes.value = []
-  }
-}
+/** A espécie só marca a opção e a faixa; a busca vai sem ela. */
+const especie = computed(() => especieDoCatalogo(props.especie))
 
 function escolher(item: Medicamento) {
   medicamento.value = item
@@ -223,16 +212,21 @@ async function registrar() {
           force-selection
           :placeholder="t('atendimento.atos.buscarMedicamento')"
           :disabled="salvando"
+          :loading="buscando"
+          :delay="atraso"
+          :min-length="1"
+          :empty-search-message="t('catalogo.busca.nenhum')"
+          complete-on-focus
+          dropdown
+          dropdown-icon="ph ph-caret-down"
           @complete="buscar"
           @option-select="escolher($event.value)"
         >
           <template #option="{ option }">
-            <span class="ag__opcao">
-              <span>{{ option.nome }}</span>
-              <small>{{ option.principioAtivo }} · {{ option.apresentacao }}</small>
-            </span>
+            <MedicamentoDaBusca :medicamento="option as Medicamento" :especie="especie" />
           </template>
         </AutoComplete>
+        <DoseNaEspecie v-if="escolhido" :medicamento="escolhido" :especie="especie" />
       </section>
 
       <section class="eg__secao">
@@ -334,15 +328,3 @@ async function registrar() {
     </template>
   </CadastroGaveta>
 </template>
-
-<style scoped>
-.ag__opcao {
-  display: grid;
-  gap: 2px;
-}
-
-.ag__opcao small {
-  color: var(--tinta-2);
-  font-size: 12px;
-}
-</style>

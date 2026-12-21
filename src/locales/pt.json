@@ -12468,6 +12468,15 @@
         "NEUROLOGICO": "Neurológico",
         "LINFONODOS": "Linfonodos"
       }
+    },
+    "busca": {
+      "nenhum": "Nenhum medicamento do catálogo com esse nome.",
+      "semDose": "Sem dose para esta espécie",
+      "semDoseComGeral": "O bulário não traz dose para esta espécie: a referência é a faixa usual geral, de {min} a {max} mg/kg.",
+      "semDoseSemGeral": "O bulário não traz dose para esta espécie nem uma faixa usual geral.",
+      "proibido": "Contraindicado nesta espécie.",
+      "proibidoNota": "Contraindicado nesta espécie: {nota}.",
+      "pedeConfirmacao": "Ao gravar, o sistema pede a sua confirmação."
     }
   },
   "vacinas": {
@@ -13319,7 +13328,10 @@
         "FORA_DA_FAIXA_ESPECIE": "A dose passa da faixa usual da espécie ({min} a {max} mg/kg).",
         "porQuantidade": "Esta quantidade dá {mgKg} mg/kg.",
         "PESO_IMPLAUSIVEL": "{kg} kg passa do esperado para a espécie (até {limite} kg). Confira o peso.",
-        "outro": "O servidor pediu uma confirmação."
+        "outro": "O servidor pediu uma confirmação.",
+        "SEM_DOSE": "O bulário não traz dose para esta espécie: a referência é a faixa usual geral ({min} a {max} mg/kg).",
+        "SEM_DOSE_ACIMA": "O bulário não traz dose para esta espécie, e a dose passa da faixa usual geral ({min} a {max} mg/kg).",
+        "SEM_DOSE_SEM_FAIXA": "O bulário não traz dose para esta espécie nem uma faixa usual geral para comparar."
       },
       "prescrever": {
         "titulo": "Prescrever",
