@@ -22419,7 +22419,6 @@
       "cancelada": "Surgery cancelled: there is nothing to release.",
       "liberarEtapa": "Release",
       "tentarDeNovo": "Try again",
-      "liberar": {},
       "oQue": {
         "EM_RECUPERACAO": "The owner sees that the pet is in recovery, with the time.",
         "ALTA": "The owner sees the discharge, with the instructions and care."
