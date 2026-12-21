@@ -13008,7 +13008,8 @@
       "notaDe": "O que está alterado: {sistema}",
       "notaDica": "O que está alterado",
       "observacao": "Observação do exame",
-      "pesoDaFicha": "Na ficha: {peso}, {deCasa}. Não entra nos vitais nem na dose."
+      "pesoDaFicha": "Na ficha: {peso}, {deCasa}. Não entra nos vitais nem na dose.",
+      "foraDoAceito": "Valor fora do permitido: aceita de {min} a {max} {unidade}. Não foi salvo."
     },
     "diagnostico": {
       "descricao": "O diferencial fica só na clínica; o resto vai ao app quando o resumo for liberado.",
@@ -13118,7 +13119,8 @@
       "salvoAs": "Salvo às {hora}",
       "falhou": "{secao} não salvou",
       "falhouGeral": "Não salvou",
-      "tentarDeNovo": "Tentar de novo"
+      "tentarDeNovo": "Tentar de novo",
+      "lendo": "Carregando"
     },
     "faixa": {
       "anulado": "Anulado em {dia}",
@@ -23693,9 +23695,9 @@
     }
   },
   "modelosNoAtendimento": {
-    "botao": "Aplicar modelo",
-    "aplicado": "Modelo aplicado: {nome}.",
-    "textoEntrou": "O texto entrou depois do que já estava escrito.",
+    "botao": "Inserir modelo pronto",
+    "aplicado": "Modelo inserido: {nome}.",
+    "textoEntrou": "O texto entrou depois do que já estava escrito. Nada foi apagado.",
     "regra": {
       "aceita": {
         "entre": "aceita de {min} a {max}",
@@ -23710,39 +23712,49 @@
     },
     "gaveta": {
       "titulo": {
-        "ANAMNESE": "Modelo na anamnese",
-        "EXAME_FISICO": "Modelo no exame físico",
-        "EVOLUCAO": "Modelo na evolução"
+        "ANAMNESE": "Inserir modelo pronto na anamnese",
+        "EXAME_FISICO": "Inserir modelo pronto no exame físico",
+        "EVOLUCAO": "Inserir modelo pronto na evolução"
       },
-      "dica": "Os modelos que valem para {especie}, na ordem de cada lista.",
-      "noLimite": "Esta parte já tem {n} modelos: remova um para aplicar outro.",
+      "dica": "Os modelos prontos que valem para {especie}, na ordem de cada lista.",
+      "noLimite": "Esta parte já tem {n} modelos: remova um para inserir outro.",
       "erroDaLista": "Não foi possível carregar os modelos.",
       "vazio": "Nenhum modelo para esta espécie nesta parte do atendimento.",
       "daClinica": "Da clínica",
       "meus": "Meus modelos",
-      "aplicado": "Aplicado",
+      "aplicado": "Inserido",
       "trocar": "Outro modelo",
       "erroDaPrevia": "Não foi possível abrir o modelo.",
       "semTexto": "Sem texto pronto: o modelo traz só as perguntas.",
       "jaAplicado": "Este modelo já está no atendimento.",
       "fechar": "Fechar",
-      "aplicar": "Aplicar",
+      "aplicar": "Inserir",
       "pendente": "O que foi escrito ainda não foi salvo. Confira a conexão e tente de novo.",
-      "erroAoAplicar": "Não foi possível aplicar o modelo.",
-      "mudou": "O modelo mudou enquanto você olhava: confira a versão nova e aplique de novo.",
+      "erroAoAplicar": "Não foi possível inserir o modelo.",
+      "mudou": "O modelo mudou enquanto você olhava: confira a versão nova e insira de novo.",
       "encurte": {
-        "ANAMNESE": "Encurte a história e aplique de novo.",
-        "EXAME_FISICO": "Encurte a observação do exame e aplique de novo.",
-        "EVOLUCAO": "Encurte a nota de evolução e aplique de novo."
+        "ANAMNESE": "Encurte a história e insira de novo.",
+        "EXAME_FISICO": "Encurte a observação do exame e insira de novo.",
+        "EVOLUCAO": "Encurte a nota de evolução e insira de novo."
       },
-      "criarMeus": "Criar os meus modelos"
+      "criarMeus": "Criar os meus modelos",
+      "comoEntra": {
+        "ANAMNESE": "O texto do modelo entra na história, depois do que já está escrito, e as perguntas vão para um bloco no fim da anamnese. Nada é apagado.",
+        "EXAME_FISICO": "O texto do modelo entra na observação do exame, depois do que já está escrito, e as perguntas vão para um bloco no fim do exame físico. Nada é apagado.",
+        "EVOLUCAO": "O texto do modelo entra na nota de evolução, depois do que já está escrito, e as perguntas vão para um bloco no fim da evolução. Nada é apagado."
+      },
+      "textoEntra": {
+        "ANAMNESE": "Entra na história, depois do que já está escrito. Nada é apagado.",
+        "EXAME_FISICO": "Entra na observação do exame, depois do que já está escrito. Nada é apagado.",
+        "EVOLUCAO": "Entra na nota de evolução, depois do que já está escrito. Nada é apagado."
+      }
     },
     "bloco": {
       "escopo": {
         "CLINICA": "Modelo da clínica",
         "PESSOAL": "Modelo pessoal"
       },
-      "aplicadoPor": "Aplicado por {nome} às {hora}",
+      "aplicadoPor": "Inserido por {nome} às {hora}",
       "remover": "Remover",
       "removerDe": "Remover o bloco {nome}",
       "manter": "Manter",
@@ -23780,7 +23792,7 @@
       }
     },
     "falta": {
-      "geral": "As perguntas obrigatórias dos modelos aplicados.",
+      "geral": "As perguntas obrigatórias dos modelos inseridos.",
       "quais": "A pergunta obrigatória do modelo: {perguntas}. | As perguntas obrigatórias dos modelos: {perguntas}."
     },
     "evolucao": {
@@ -23789,7 +23801,8 @@
       "notaDica": "O que mudou, o que se manteve e o que vem a seguir.",
       "rotulo": "Texto da evolução",
       "contador": "{usados} de {limite} caracteres",
-      "naoLeu": "A evolução não abriu, por isso a caixa está travada."
+      "naoLeu": "A evolução não abriu, por isso a caixa está travada.",
+      "lendo": "Carregando a evolução"
     }
   },
   "importacaoHistorico": {

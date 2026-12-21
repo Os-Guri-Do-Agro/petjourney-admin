@@ -13008,7 +13008,8 @@
       "notaDe": "What is abnormal: {sistema}",
       "notaDica": "What is abnormal",
       "observacao": "Exam notes",
-      "pesoDaFicha": "On the record: {peso}, {deCasa}. Not used for vitals or doses."
+      "pesoDaFicha": "On the record: {peso}, {deCasa}. Not used for vitals or doses.",
+      "foraDoAceito": "Value out of range: accepts {min} to {max} {unidade}. It was not saved."
     },
     "diagnostico": {
       "descricao": "The differential stays in the clinic; the rest goes to the app when the summary is released.",
@@ -13118,7 +13119,8 @@
       "salvoAs": "Saved at {hora}",
       "falhou": "{secao} did not save",
       "falhouGeral": "Did not save",
-      "tentarDeNovo": "Try again"
+      "tentarDeNovo": "Try again",
+      "lendo": "Loading"
     },
     "faixa": {
       "anulado": "Voided on {dia}",
@@ -23693,9 +23695,9 @@
     }
   },
   "modelosNoAtendimento": {
-    "botao": "Apply template",
-    "aplicado": "Template applied: {nome}.",
-    "textoEntrou": "The text went in after what was already written.",
+    "botao": "Insert ready-made template",
+    "aplicado": "Template inserted: {nome}.",
+    "textoEntrou": "The text went in after what was already written. Nothing was erased.",
     "regra": {
       "aceita": {
         "entre": "accepts {min} to {max}",
@@ -23710,39 +23712,49 @@
     },
     "gaveta": {
       "titulo": {
-        "ANAMNESE": "Template in the history",
-        "EXAME_FISICO": "Template in the physical exam",
-        "EVOLUCAO": "Template in the progress note"
+        "ANAMNESE": "Insert a ready-made template into the history",
+        "EXAME_FISICO": "Insert a ready-made template into the physical exam",
+        "EVOLUCAO": "Insert a ready-made template into the progress note"
       },
-      "dica": "The templates that apply to {especie}, in the order of each list.",
-      "noLimite": "This part already has {n} templates: remove one to apply another.",
+      "dica": "The ready-made templates that apply to {especie}, in the order of each list.",
+      "noLimite": "This part already has {n} templates: remove one to insert another.",
       "erroDaLista": "Could not load the templates.",
       "vazio": "No template for this species in this part of the visit.",
       "daClinica": "Clinic",
       "meus": "My templates",
-      "aplicado": "Applied",
+      "aplicado": "Inserted",
       "trocar": "Another template",
       "erroDaPrevia": "Could not open the template.",
       "semTexto": "No ready text: the template brings only the questions.",
       "jaAplicado": "This template is already in the visit.",
       "fechar": "Close",
-      "aplicar": "Apply",
+      "aplicar": "Insert",
       "pendente": "What was written has not been saved yet. Check the connection and try again.",
-      "erroAoAplicar": "Could not apply the template.",
-      "mudou": "The template changed while you were looking: check the new version and apply again.",
+      "erroAoAplicar": "Could not insert the template.",
+      "mudou": "The template changed while you were looking: check the new version and insert it again.",
       "encurte": {
-        "ANAMNESE": "Shorten the history and apply again.",
-        "EXAME_FISICO": "Shorten the exam notes and apply again.",
-        "EVOLUCAO": "Shorten the progress note and apply again."
+        "ANAMNESE": "Shorten the history and insert again.",
+        "EXAME_FISICO": "Shorten the exam notes and insert again.",
+        "EVOLUCAO": "Shorten the progress note and insert again."
       },
-      "criarMeus": "Create my templates"
+      "criarMeus": "Create my templates",
+      "comoEntra": {
+        "ANAMNESE": "The template's text goes into the history, after what is already written, and the questions go into a block at the end of the history. Nothing is erased.",
+        "EXAME_FISICO": "The template's text goes into the exam notes, after what is already written, and the questions go into a block at the end of the physical exam. Nothing is erased.",
+        "EVOLUCAO": "The template's text goes into the progress note, after what is already written, and the questions go into a block at the end of the progress note. Nothing is erased."
+      },
+      "textoEntra": {
+        "ANAMNESE": "Goes into the history, after what is already written. Nothing is erased.",
+        "EXAME_FISICO": "Goes into the exam notes, after what is already written. Nothing is erased.",
+        "EVOLUCAO": "Goes into the progress note, after what is already written. Nothing is erased."
+      }
     },
     "bloco": {
       "escopo": {
         "CLINICA": "Clinic template",
         "PESSOAL": "Personal template"
       },
-      "aplicadoPor": "Applied by {nome} at {hora}",
+      "aplicadoPor": "Inserted by {nome} at {hora}",
       "remover": "Remove",
       "removerDe": "Remove the {nome} block",
       "manter": "Keep",
@@ -23780,7 +23792,7 @@
       }
     },
     "falta": {
-      "geral": "The required questions of the applied templates.",
+      "geral": "The required questions of the inserted templates.",
       "quais": "The required template question: {perguntas}. | The required template questions: {perguntas}."
     },
     "evolucao": {
@@ -23789,7 +23801,8 @@
       "notaDica": "What changed, what stayed the same and what comes next.",
       "rotulo": "Progress text",
       "contador": "{usados} of {limite} characters",
-      "naoLeu": "The progress note did not load, so the box is locked."
+      "naoLeu": "The progress note did not load, so the box is locked.",
+      "lendo": "Loading the progress note"
     }
   },
   "importacaoHistorico": {

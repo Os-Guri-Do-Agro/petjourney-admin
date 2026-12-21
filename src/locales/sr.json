@@ -13008,7 +13008,8 @@
       "notaDe": "Šta je izmenjeno: {sistema}",
       "notaDica": "Šta je izmenjeno",
       "observacao": "Napomena o pregledu",
-      "pesoDaFicha": "U kartonu: {peso}, {deCasa}. Ne ulazi u vitalne znake ni u dozu."
+      "pesoDaFicha": "U kartonu: {peso}, {deCasa}. Ne ulazi u vitalne znake ni u dozu.",
+      "foraDoAceito": "Vrednost van dozvoljenog: prihvata od {min} do {max} {unidade}. Nije sačuvano."
     },
     "diagnostico": {
       "descricao": "Diferencijalna dijagnoza ostaje samo u klinici; ostalo ide u aplikaciju kada se rezime objavi.",
@@ -13118,7 +13119,8 @@
       "salvoAs": "Sačuvano u {hora}",
       "falhou": "{secao}: nije sačuvano",
       "falhouGeral": "Nije sačuvano",
-      "tentarDeNovo": "Pokušaj ponovo"
+      "tentarDeNovo": "Pokušaj ponovo",
+      "lendo": "Učitava se"
     },
     "faixa": {
       "anulado": "Poništen {dia}",
@@ -23693,9 +23695,9 @@
     }
   },
   "modelosNoAtendimento": {
-    "botao": "Primeni šablon",
-    "aplicado": "Šablon primenjen: {nome}.",
-    "textoEntrou": "Tekst je dodat posle već napisanog.",
+    "botao": "Ubaci gotov šablon",
+    "aplicado": "Šablon ubačen: {nome}.",
+    "textoEntrou": "Tekst je dodat posle već napisanog. Ništa nije obrisano.",
     "regra": {
       "aceita": {
         "entre": "prihvata od {min} do {max}",
@@ -23710,39 +23712,49 @@
     },
     "gaveta": {
       "titulo": {
-        "ANAMNESE": "Šablon u anamnezi",
-        "EXAME_FISICO": "Šablon u fizičkom pregledu",
-        "EVOLUCAO": "Šablon u toku bolesti"
+        "ANAMNESE": "Ubaci gotov šablon u anamnezu",
+        "EXAME_FISICO": "Ubaci gotov šablon u fizički pregled",
+        "EVOLUCAO": "Ubaci gotov šablon u tok bolesti"
       },
-      "dica": "Šabloni koji važe za {especie}, redom svake liste.",
-      "noLimite": "Ovaj deo već ima {n} šablona: uklonite jedan da biste primenili drugi.",
+      "dica": "Gotovi šabloni koji važe za {especie}, redom svake liste.",
+      "noLimite": "Ovaj deo već ima {n} šablona: uklonite jedan da biste ubacili drugi.",
       "erroDaLista": "Šabloni nisu mogli da se učitaju.",
       "vazio": "Nema šablona za ovu vrstu u ovom delu pregleda.",
       "daClinica": "Od klinike",
       "meus": "Moji šabloni",
-      "aplicado": "Primenjen",
+      "aplicado": "Ubačen",
       "trocar": "Drugi šablon",
       "erroDaPrevia": "Šablon nije mogao da se otvori.",
       "semTexto": "Bez gotovog teksta: šablon donosi samo pitanja.",
       "jaAplicado": "Ovaj šablon je već u pregledu.",
       "fechar": "Zatvori",
-      "aplicar": "Primeni",
+      "aplicar": "Ubaci",
       "pendente": "Napisano još nije sačuvano. Proverite vezu i pokušajte ponovo.",
-      "erroAoAplicar": "Šablon nije mogao da se primeni.",
-      "mudou": "Šablon se promenio dok ste ga gledali: pogledajte novu verziju i primenite ponovo.",
+      "erroAoAplicar": "Šablon nije mogao da se ubaci.",
+      "mudou": "Šablon se promenio dok ste ga gledali: pogledajte novu verziju i ubacite ga ponovo.",
       "encurte": {
-        "ANAMNESE": "Skratite istoriju bolesti i primenite ponovo.",
-        "EXAME_FISICO": "Skratite napomenu pregleda i primenite ponovo.",
-        "EVOLUCAO": "Skratite belešku o toku bolesti i primenite ponovo."
+        "ANAMNESE": "Skratite istoriju bolesti i ubacite ponovo.",
+        "EXAME_FISICO": "Skratite napomenu pregleda i ubacite ponovo.",
+        "EVOLUCAO": "Skratite belešku o toku bolesti i ubacite ponovo."
       },
-      "criarMeus": "Napravi svoje šablone"
+      "criarMeus": "Napravi svoje šablone",
+      "comoEntra": {
+        "ANAMNESE": "Tekst šablona ide u istoriju bolesti, posle već napisanog, a pitanja u blok na kraju anamneze. Ništa se ne briše.",
+        "EXAME_FISICO": "Tekst šablona ide u napomenu pregleda, posle već napisanog, a pitanja u blok na kraju fizičkog pregleda. Ništa se ne briše.",
+        "EVOLUCAO": "Tekst šablona ide u belešku o toku bolesti, posle već napisanog, a pitanja u blok na kraju toka bolesti. Ništa se ne briše."
+      },
+      "textoEntra": {
+        "ANAMNESE": "Ide u istoriju bolesti, posle već napisanog. Ništa se ne briše.",
+        "EXAME_FISICO": "Ide u napomenu pregleda, posle već napisanog. Ništa se ne briše.",
+        "EVOLUCAO": "Ide u belešku o toku bolesti, posle već napisanog. Ništa se ne briše."
+      }
     },
     "bloco": {
       "escopo": {
         "CLINICA": "Šablon klinike",
         "PESSOAL": "Lični šablon"
       },
-      "aplicadoPor": "Primenio {nome} u {hora}",
+      "aplicadoPor": "Ubacio {nome} u {hora}",
       "remover": "Ukloni",
       "removerDe": "Ukloni blok {nome}",
       "manter": "Zadrži",
@@ -23780,7 +23792,7 @@
       }
     },
     "falta": {
-      "geral": "Obavezna pitanja primenjenih šablona.",
+      "geral": "Obavezna pitanja ubačenih šablona.",
       "quais": "Obavezno pitanje šablona: {perguntas}. | Obavezna pitanja šablona: {perguntas}. | Obavezna pitanja šablona: {perguntas}."
     },
     "evolucao": {
@@ -23789,7 +23801,8 @@
       "notaDica": "Šta se promenilo, šta je ostalo isto i šta sledi.",
       "rotulo": "Tekst beleške",
       "contador": "{usados} od {limite} znakova",
-      "naoLeu": "Evolucija se nije učitala, pa je polje zaključano."
+      "naoLeu": "Evolucija se nije učitala, pa je polje zaključano.",
+      "lendo": "Učitava se tok bolesti"
     }
   },
   "importacaoHistorico": {

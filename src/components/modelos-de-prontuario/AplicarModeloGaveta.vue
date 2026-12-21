@@ -11,6 +11,11 @@
  *   escrito, sem confirmar; o bloco de perguntas aparece na parte. Os erros dizem o que fazer: o
  *   modelo mudou (relê a prévia), foi arquivado ou já está aplicado (relê a lista), o texto não cabe
  *   no campo, a parte chegou ao limite.
+ *
+ * Na tela, "Inserir modelo pronto" (21/12/2026): "Aplicar modelo" com o lápis no papel, ao lado do
+ * título da parte, era lido como "concluir esta parte". O verbo diz o que acontece (o texto entra,
+ * nada sai), e o mesmo vocabulário vai no botão da parte, no título e na ação da gaveta, no aviso de
+ * sucesso e no bloco ("Inserido por").
  */
 import Button from 'primevue/button'
 import Skeleton from 'primevue/skeleton'
@@ -217,7 +222,7 @@ const titulo = computed(() =>
   <CadastroGaveta
     v-model:visible="aberta"
     :titulo="titulo"
-    icone="ph ph-note-pencil"
+    icone="ph ph-stack-plus"
     largura="36rem"
   >
     <p
@@ -233,9 +238,15 @@ const titulo = computed(() =>
 
     <!-- A escolha do modelo. -->
     <section v-if="!escolhido" class="am" aria-labelledby="am-escolher">
-      <p id="am-escolher" class="eg__dica">
-        {{ t('modelosNoAtendimento.gaveta.dica', { especie: rotulos.especie(especie) }) }}
-      </p>
+      <div id="am-escolher" class="am__sobre">
+        <!-- O que inserir faz, antes da escolha: o texto vai depois do escrito e nada sai. -->
+        <p class="am__como" data-como-entra>
+          {{ t(`modelosNoAtendimento.gaveta.comoEntra.${secao}`) }}
+        </p>
+        <p class="eg__dica">
+          {{ t('modelosNoAtendimento.gaveta.dica', { especie: rotulos.especie(especie) }) }}
+        </p>
+      </div>
       <p v-if="noLimite" class="eg__aviso" data-no-limite>
         <i class="ph ph-info" aria-hidden="true" />
         <span>{{ t('modelosNoAtendimento.gaveta.noLimite', { n: APLICADOS_POR_SECAO }) }}</span>
@@ -323,7 +334,9 @@ const titulo = computed(() =>
           <span id="am-texto" class="eg__rotulo">{{ t('modelosProntuario.gaveta.texto') }}</span>
           <template v-if="previa.texto">
             <p class="am__texto" data-texto-da-previa>{{ previa.texto }}</p>
-            <small class="eg__dica">{{ t(`modelosProntuario.gaveta.textoDica.${secao}`) }}</small>
+            <small class="eg__dica" data-texto-entra>{{
+              t(`modelosNoAtendimento.gaveta.textoEntra.${secao}`)
+            }}</small>
           </template>
           <p v-else class="eg__dica">{{ t('modelosNoAtendimento.gaveta.semTexto') }}</p>
         </section>
@@ -364,7 +377,7 @@ const titulo = computed(() =>
       <Button
         v-if="escolhido"
         type="button"
-        icon="ph ph-check"
+        icon="ph ph-stack-plus"
         :label="t('modelosNoAtendimento.gaveta.aplicar')"
         :loading="aplicando"
         :disabled="!previa || jaAplicado || noLimite || lendoPrevia"
@@ -384,6 +397,21 @@ const titulo = computed(() =>
 .am__lendo {
   display: grid;
   gap: 8px;
+}
+
+.am__sobre {
+  display: grid;
+  gap: 4px;
+}
+
+.am__sobre p {
+  margin: 0;
+}
+
+.am__como {
+  color: var(--tinta);
+  font-size: 14px;
+  line-height: 1.45;
 }
 
 .am__vazio {

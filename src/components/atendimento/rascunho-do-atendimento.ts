@@ -33,7 +33,10 @@ export const CHAVES_DOS_VITAIS: readonly ChaveDoVital[] = [
   'pressaoSistolica',
 ]
 
-/** Casas decimais e faixa aceitas de cada vital (o 400 do servidor, adiantado no campo). */
+/**
+ * Casas decimais e faixa aceitas de cada vital: a plausibilidade da API (`VITAIS` em
+ * `regras/vitais.ts`, o 400 do `@MedidaPlausivel`, só contra digitação absurda; o limite vale).
+ */
 export const LIMITES_DOS_VITAIS: Record<
   ChaveDoVital,
   { casas: number; min: number; max: number; unidade: string }
@@ -45,6 +48,16 @@ export const LIMITES_DOS_VITAIS: Record<
   tempoPreenchimentoCapilar: { casas: 1, min: 0, max: 30, unidade: 's' },
   escoreCorporal: { casas: 1, min: 1, max: 9, unidade: '/9' },
   pressaoSistolica: { casas: 0, min: 20, max: 400, unidade: 'mmHg' },
+}
+
+/**
+ * O valor do vital fora do que a API aceita (21/12/2026). Antes o campo prendia o número no limite
+ * sem avisar (395 virava 50 °C e gravava); agora o campo diz que não salvou e o vital fica fora do
+ * PATCH, e o servidor guarda o que tinha ("só os vitais enviados mudam").
+ */
+export function vitalForaDoAceito(chave: ChaveDoVital, medida: { valor: number | null }) {
+  const limite = LIMITES_DOS_VITAIS[chave]
+  return medida.valor !== null && (medida.valor < limite.min || medida.valor > limite.max)
 }
 
 export const SISTEMAS: readonly Sistema[] = [
@@ -205,7 +218,9 @@ export function dadosDaSecao(
       const e = rascunho.exame
       return {
         vitais: Object.fromEntries(
-          CHAVES_DOS_VITAIS.map((chave) => {
+          CHAVES_DOS_VITAIS.filter(
+            (chave) => e.vitais[chave].naoAferido || !vitalForaDoAceito(chave, e.vitais[chave]),
+          ).map((chave) => {
             const medida = e.vitais[chave]
             return [
               chave,

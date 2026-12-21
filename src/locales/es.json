@@ -13008,7 +13008,8 @@
       "notaDe": "Qué está alterado: {sistema}",
       "notaDica": "Qué está alterado",
       "observacao": "Observación del examen",
-      "pesoDaFicha": "En la ficha: {peso}, {deCasa}. No entra en los signos vitales ni en la dosis."
+      "pesoDaFicha": "En la ficha: {peso}, {deCasa}. No entra en los signos vitales ni en la dosis.",
+      "foraDoAceito": "Valor fuera de lo permitido: acepta de {min} a {max} {unidade}. No se guardó."
     },
     "diagnostico": {
       "descricao": "El diferencial queda solo en la clínica; el resto va a la app cuando se libere el resumen.",
@@ -13118,7 +13119,8 @@
       "salvoAs": "Guardado a las {hora}",
       "falhou": "{secao} no se guardó",
       "falhouGeral": "No se guardó",
-      "tentarDeNovo": "Intentar de nuevo"
+      "tentarDeNovo": "Intentar de nuevo",
+      "lendo": "Cargando"
     },
     "faixa": {
       "anulado": "Anulada el {dia}",
@@ -23693,9 +23695,9 @@
     }
   },
   "modelosNoAtendimento": {
-    "botao": "Aplicar plantilla",
-    "aplicado": "Plantilla aplicada: {nome}.",
-    "textoEntrou": "El texto entró después de lo que ya estaba escrito.",
+    "botao": "Insertar plantilla lista",
+    "aplicado": "Plantilla insertada: {nome}.",
+    "textoEntrou": "El texto entró después de lo que ya estaba escrito. No se borró nada.",
     "regra": {
       "aceita": {
         "entre": "acepta de {min} a {max}",
@@ -23710,39 +23712,49 @@
     },
     "gaveta": {
       "titulo": {
-        "ANAMNESE": "Plantilla en la anamnesis",
-        "EXAME_FISICO": "Plantilla en el examen físico",
-        "EVOLUCAO": "Plantilla en la evolución"
+        "ANAMNESE": "Insertar plantilla lista en la anamnesis",
+        "EXAME_FISICO": "Insertar plantilla lista en el examen físico",
+        "EVOLUCAO": "Insertar plantilla lista en la evolución"
       },
-      "dica": "Las plantillas que valen para {especie}, en el orden de cada lista.",
-      "noLimite": "Esta parte ya tiene {n} plantillas: quite una para aplicar otra.",
+      "dica": "Las plantillas listas que valen para {especie}, en el orden de cada lista.",
+      "noLimite": "Esta parte ya tiene {n} plantillas: quite una para insertar otra.",
       "erroDaLista": "No se pudieron cargar las plantillas.",
       "vazio": "Ninguna plantilla para esta especie en esta parte de la atención.",
       "daClinica": "De la clínica",
       "meus": "Mis plantillas",
-      "aplicado": "Aplicada",
+      "aplicado": "Insertada",
       "trocar": "Otra plantilla",
       "erroDaPrevia": "No se pudo abrir la plantilla.",
       "semTexto": "Sin texto listo: la plantilla trae solo las preguntas.",
       "jaAplicado": "Esta plantilla ya está en la atención.",
       "fechar": "Cerrar",
-      "aplicar": "Aplicar",
+      "aplicar": "Insertar",
       "pendente": "Lo escrito aún no se guardó. Revise la conexión e intente de nuevo.",
-      "erroAoAplicar": "No se pudo aplicar la plantilla.",
-      "mudou": "La plantilla cambió mientras la miraba: revise la versión nueva y aplique de nuevo.",
+      "erroAoAplicar": "No se pudo insertar la plantilla.",
+      "mudou": "La plantilla cambió mientras la miraba: revise la versión nueva e insértela de nuevo.",
       "encurte": {
-        "ANAMNESE": "Acorte la historia y aplique de nuevo.",
-        "EXAME_FISICO": "Acorte la observación del examen y aplique de nuevo.",
-        "EVOLUCAO": "Acorte la nota de evolución y aplique de nuevo."
+        "ANAMNESE": "Acorte la historia e inserte de nuevo.",
+        "EXAME_FISICO": "Acorte la observación del examen e inserte de nuevo.",
+        "EVOLUCAO": "Acorte la nota de evolución e inserte de nuevo."
       },
-      "criarMeus": "Crear mis plantillas"
+      "criarMeus": "Crear mis plantillas",
+      "comoEntra": {
+        "ANAMNESE": "El texto de la plantilla entra en la historia, después de lo ya escrito, y las preguntas van a un bloque al final de la anamnesis. No se borra nada.",
+        "EXAME_FISICO": "El texto de la plantilla entra en la observación del examen, después de lo ya escrito, y las preguntas van a un bloque al final del examen físico. No se borra nada.",
+        "EVOLUCAO": "El texto de la plantilla entra en la nota de evolución, después de lo ya escrito, y las preguntas van a un bloque al final de la evolución. No se borra nada."
+      },
+      "textoEntra": {
+        "ANAMNESE": "Entra en la historia, después de lo ya escrito. No se borra nada.",
+        "EXAME_FISICO": "Entra en la observación del examen, después de lo ya escrito. No se borra nada.",
+        "EVOLUCAO": "Entra en la nota de evolución, después de lo ya escrito. No se borra nada."
+      }
     },
     "bloco": {
       "escopo": {
         "CLINICA": "Plantilla de la clínica",
         "PESSOAL": "Plantilla personal"
       },
-      "aplicadoPor": "Aplicada por {nome} a las {hora}",
+      "aplicadoPor": "Insertada por {nome} a las {hora}",
       "remover": "Quitar",
       "removerDe": "Quitar el bloque {nome}",
       "manter": "Mantener",
@@ -23780,7 +23792,7 @@
       }
     },
     "falta": {
-      "geral": "Las preguntas obligatorias de las plantillas aplicadas.",
+      "geral": "Las preguntas obligatorias de las plantillas insertadas.",
       "quais": "La pregunta obligatoria de la plantilla: {perguntas}. | Las preguntas obligatorias de las plantillas: {perguntas}."
     },
     "evolucao": {
@@ -23789,7 +23801,8 @@
       "notaDica": "Qué cambió, qué se mantuvo y qué sigue.",
       "rotulo": "Texto de la evolución",
       "contador": "{usados} de {limite} caracteres",
-      "naoLeu": "La evolución no se abrió, por eso el cuadro está bloqueado."
+      "naoLeu": "La evolución no se abrió, por eso el cuadro está bloqueado.",
+      "lendo": "Cargando la evolución"
     }
   },
   "importacaoHistorico": {

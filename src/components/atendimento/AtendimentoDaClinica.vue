@@ -181,7 +181,22 @@ const resumo = computed(() => {
     .join(' · ')
 })
 
+/*
+ * A evolução e os blocos dos modelos ainda não chegaram: "Tudo salvo" mentiria sobre uma caixa
+ * vazia (PJ-XE1763, 21/12/2026). Lendo, a barra diz "Carregando"; com algo por gravar, a gravação
+ * tem a vez. Se a leitura falhar, a caixa da evolução diz e oferece "Tentar de novo".
+ */
+const lendoPartes = computed(() => !modelos.lido.value && !modelos.erroDaLeitura.value)
+
+const iconeDaGravacao = computed(() => {
+  if (gravacao.situacao === 'salvando') return 'ph ph-circle-notch ph-spin'
+  if (gravacao.situacao === 'falhou') return 'ph ph-cloud-slash'
+  if (gravacao.situacao === 'salvo' && lendoPartes.value) return 'ph ph-circle-notch ph-spin'
+  return 'ph ph-cloud-check'
+})
+
 const fraseDaGravacao = computed(() => {
+  if (gravacao.situacao === 'salvo' && lendoPartes.value) return t('atendimento.gravacao.lendo')
   switch (gravacao.situacao) {
     case 'salvando':
       return t('atendimento.gravacao.salvando')
@@ -610,13 +625,24 @@ async function desfazer() {
 
 /* --------------------------------------------------------------------------- ciclo */
 
+/*
+ * A evolução e os blocos dos modelos vêm de outra leitura (`GET .../modelos`): ela sai junto com a
+ * do atendimento, e não depois dela e do lock. Em fila, a caixa da evolução ficava em branco uns
+ * segundos ao recarregar, com "Tudo salvo" no alto (PJ-XE1763, 21/12/2026).
+ */
 onMounted(async () => {
+  void modelos.carregar()
   await edicao.carregar()
-  if (atendimento.value) void modelos.carregar()
   if (podeEscrever.value) {
     tipos.value = await listarTipos({ ...parceiroQuery(), ativos: true }).catch(() => [])
   }
 })
+
+/* "Tentar de novo" da tela: a leitura dos modelos, que saiu junto, vai de novo se não chegou. */
+function lerDeNovo() {
+  if (!modelos.lido.value) void modelos.carregar()
+  void edicao.carregar()
+}
 
 /* Sair com algo por gravar: grava antes (até 4 s), sem prender a pessoa na tela. */
 onBeforeRouteLeave(async () => {
@@ -647,7 +673,7 @@ const aguardaSelo = computed(
     :carregando="edicao.carregando.value && !atendimento"
     :erro="atendimento ? '' : erroDaLeitura"
     bloquear-se-suspenso
-    @tentar-de-novo="edicao.carregar"
+    @tentar-de-novo="lerDeNovo"
   >
     <template #voltar>
       <RouterLink :to="voltar.to" class="ad__voltar">
@@ -781,16 +807,7 @@ const aguardaSelo = computed(
           :class="{ 'ad__gravacao--falhou': gravacao.situacao === 'falhou' }"
           aria-live="polite"
         >
-          <i
-            :class="
-              gravacao.situacao === 'salvando'
-                ? 'ph ph-circle-notch ph-spin'
-                : gravacao.situacao === 'falhou'
-                  ? 'ph ph-cloud-slash'
-                  : 'ph ph-cloud-check'
-            "
-            aria-hidden="true"
-          />
+          <i :class="iconeDaGravacao" aria-hidden="true" />
           <span :title="erroDaGravacao || undefined">{{ fraseDaGravacao }}</span>
           <Button
             v-if="gravacao.situacao === 'falhou' && edicao.editando.value"
@@ -850,7 +867,7 @@ const aguardaSelo = computed(
               size="small"
               severity="secondary"
               outlined
-              icon="ph ph-note-pencil"
+              icon="ph ph-stack-plus"
               :label="t('modelosNoAtendimento.botao')"
               data-abrir-modelos
               @click="abrirModelos('ANAMNESE')"
@@ -884,7 +901,7 @@ const aguardaSelo = computed(
             size="small"
             severity="secondary"
             outlined
-            icon="ph ph-note-pencil"
+            icon="ph ph-stack-plus"
             :label="t('modelosNoAtendimento.botao')"
             data-abrir-modelos
             @click="abrirModelos('EXAME_FISICO')"
@@ -925,7 +942,7 @@ const aguardaSelo = computed(
             size="small"
             severity="secondary"
             outlined
-            icon="ph ph-note-pencil"
+            icon="ph ph-stack-plus"
             :label="t('modelosNoAtendimento.botao')"
             data-abrir-modelos
             @click="abrirModelos('EVOLUCAO')"

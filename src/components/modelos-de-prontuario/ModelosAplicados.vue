@@ -154,8 +154,12 @@ function responderVarias(campo: CampoAplicado, marcadas: unknown) {
   )
 }
 
-/** "Acima" ou "Abaixo" da referência; dentro dela, nada. */
+/**
+ * "Acima" ou "Abaixo" da referência; dentro dela, nada. O valor recusado não ganha selo: ele não
+ * foi salvo, e o selo ao lado da recusa parecia dizer que valia (PJ-22G29Q, 21/12/2026).
+ */
 function foraDaReferencia(campo: CampoAplicado) {
+  if (props.recusas[campo.id]) return null
   const referencia = referenciaDe(campo, props.valorDe(campo))
   return referencia === 'ACIMA' || referencia === 'ABAIXO' ? referencia : null
 }
@@ -228,7 +232,8 @@ const textoDaConfirmacao = computed(() =>
   >
     <div class="sa__sobre">
       <h3 :id="`mb-${aplicacao.id}`" class="sa__titulo mb__titulo">
-        <i class="ph ph-note-pencil" aria-hidden="true" />
+        <!-- O ícone do "Inserir modelo pronto" que trouxe o bloco (21/12/2026). -->
+        <i class="ph ph-stack-plus" aria-hidden="true" />
         {{ aplicacao.modeloNome }}
       </h3>
       <p class="sa__descricao">{{ meta(aplicacao) }}</p>

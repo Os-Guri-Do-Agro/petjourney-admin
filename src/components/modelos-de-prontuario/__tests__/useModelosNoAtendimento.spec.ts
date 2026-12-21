@@ -21,6 +21,7 @@ import type { ComplementoDaGravacao } from '@/components/atendimento/useEdicaoDo
 import {
   juntarTexto,
   PendenteSemGravar,
+  recusaNaTela,
   referenciaDe,
   temResposta,
   useModelosNoAtendimento,
@@ -346,12 +347,40 @@ describe('useModelosNoAtendimento: responder', () => {
     expect(complemento!.pendente('EXAME_FISICO')).toBeNull()
   })
 
+  it('o número fora dos limites é recusado na tela, na hora, e nem vai ao servidor', async () => {
+    const { modelos, edicao } = montar()
+    await modelos.carregar()
+    const [complemento] = edicao.complementos
+    modelos.responder('c-muc', true)
+
+    modelos.responder('c-temp', 50)
+
+    expect(modelos.recusas['c-temp']?.motivo).toBe('FORA_DOS_LIMITES')
+    expect(modelos.respostas['c-temp']).toBe(50)
+    expect(complemento!.pendente('EXAME_FISICO')).toEqual({
+      modelos: { respostas: [{ campoId: 'c-muc', valor: true }] },
+    })
+
+    /* Dentro dos limites: a recusa sai e a resposta vai. O limite vale (45 é aceito). */
+    modelos.responder('c-temp', 45)
+    expect(modelos.recusas['c-temp']).toBeUndefined()
+    expect(complemento!.pendente('EXAME_FISICO')).toEqual({
+      modelos: {
+        respostas: [
+          { campoId: 'c-temp', valor: 45 },
+          { campoId: 'c-muc', valor: true },
+        ],
+      },
+    })
+  })
+
   it('a resposta recusada fica na tela com o motivo e não vai de novo até mudar', async () => {
     const { modelos, edicao } = montar()
     await modelos.carregar()
     const [complemento] = edicao.complementos
     modelos.responder('c-muc', true)
-    modelos.responder('c-temp', 50)
+    /* Dentro dos limites da tela; o servidor recusa mesmo assim (a regra dele manda). */
+    modelos.responder('c-temp', 40)
     const mandado = complemento!.pendente('EXAME_FISICO')!
 
     const resolvido = await complemento!.recusado!(
@@ -369,12 +398,12 @@ describe('useModelosNoAtendimento: responder', () => {
       modelos: { respostas: [{ campoId: 'c-muc', valor: true }] },
     })
 
-    modelos.responder('c-temp', 40)
+    modelos.responder('c-temp', 39)
     expect(modelos.recusas['c-temp']).toBeUndefined()
     expect(complemento!.pendente('EXAME_FISICO')).toEqual({
       modelos: {
         respostas: [
-          { campoId: 'c-temp', valor: 40 },
+          { campoId: 'c-temp', valor: 39 },
           { campoId: 'c-muc', valor: true },
         ],
       },
@@ -429,6 +458,17 @@ describe('useModelosNoAtendimento: responder', () => {
     expect(
       referenciaDe({ ...TEMPERATURA, referenciaMinima: null, referenciaMaxima: null } as never, 50),
     ).toBeNull()
+  })
+
+  it('fora dos limites, pela regra do servidor (o limite é aceito); sem limite ou sem número, nada', () => {
+    expect(recusaNaTela(TEMPERATURA as never, 50)).toBe('FORA_DOS_LIMITES')
+    expect(recusaNaTela(TEMPERATURA as never, 29.9)).toBe('FORA_DOS_LIMITES')
+    expect(recusaNaTela(TEMPERATURA as never, 45)).toBeNull()
+    expect(recusaNaTela(TEMPERATURA as never, 30)).toBeNull()
+    expect(recusaNaTela(TEMPERATURA as never, null)).toBeNull()
+    expect(recusaNaTela({ ...TEMPERATURA, minimo: null, maximo: null } as never, 500)).toBeNull()
+    expect(recusaNaTela(MUCOSAS as never, true)).toBeNull()
+    expect(recusaNaTela(undefined, 50)).toBeNull()
   })
 })
 

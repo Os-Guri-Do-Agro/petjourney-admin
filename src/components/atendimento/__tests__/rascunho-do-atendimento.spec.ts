@@ -8,6 +8,7 @@ import {
   dadosDaSecao,
   rascunhoDe,
   rotuloDoDispositivo,
+  vitalForaDoAceito,
 } from '../rascunho-do-atendimento'
 
 function vital(valor: number | null = null, naoAferido = false) {
@@ -96,6 +97,33 @@ describe('rascunho do atendimento', () => {
     r.exame.vitais.peso = { valor: 12.4, naoAferido: true }
     const dados = dadosDaSecao(r, 'EXAME_FISICO') as { vitais: Record<string, unknown> }
     expect(dados.vitais.peso).toEqual({ valor: null, naoAferido: true })
+  })
+
+  it('vital fora do que a API aceita fica fora do PATCH (o servidor guarda o que tinha); o limite vale', () => {
+    const r = rascunhoDe(atendimento())
+    const vitais = () =>
+      (dadosDaSecao(r, 'EXAME_FISICO') as { vitais: Record<string, unknown> }).vitais
+
+    r.exame.vitais.temperatura = { valor: 55, naoAferido: false }
+    expect(vitalForaDoAceito('temperatura', r.exame.vitais.temperatura)).toBe(true)
+    expect(vitais()).not.toHaveProperty('temperatura')
+    expect(vitais().peso).toEqual({ valor: 12.4, naoAferido: false })
+
+    r.exame.vitais.temperatura = { valor: 19.9, naoAferido: false }
+    expect(vitais()).not.toHaveProperty('temperatura')
+
+    /* 20 e 50 são aceitos (a plausibilidade da API inclui o limite). */
+    r.exame.vitais.temperatura = { valor: 50, naoAferido: false }
+    expect(vitalForaDoAceito('temperatura', r.exame.vitais.temperatura)).toBe(false)
+    expect(vitais().temperatura).toEqual({ valor: 50, naoAferido: false })
+    r.exame.vitais.temperatura = { valor: 20, naoAferido: false }
+    expect(vitais().temperatura).toEqual({ valor: 20, naoAferido: false })
+
+    /* Vazio e não aferido vão como sempre. */
+    r.exame.vitais.temperatura = { valor: null, naoAferido: false }
+    expect(vitais().temperatura).toEqual({ valor: null, naoAferido: false })
+    r.exame.vitais.temperatura = { valor: null, naoAferido: true }
+    expect(vitais().temperatura).toEqual({ valor: null, naoAferido: true })
   })
 
   it('a nota do sistema só vai quando ele está alterado', () => {

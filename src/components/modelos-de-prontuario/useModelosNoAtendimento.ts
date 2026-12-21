@@ -13,8 +13,8 @@
  * As respostas vão no autosave de sempre, como complemento da seção (`dados.modelos.respostas`),
  * só as que mudaram. A tela mostra o valor digitado na hora: o que o servidor recusa (fora dos
  * limites, casas demais) fica no campo com o motivo e não volta a ir até mudar; o resto da seção
- * grava. A faixa de referência e os obrigatórios vazios se calculam na tela, pela mesma regra do
- * servidor, sem esperar a leitura.
+ * grava. Os limites, a faixa de referência e os obrigatórios vazios se calculam na tela, pela
+ * mesma regra do servidor, sem esperar a gravação nem a leitura (o número fora dos limites nem vai).
  *
  * A evolução (PJ-XE1763) não vem no `GET` do atendimento: o texto se lê aqui (`evolucao.texto`) e
  * grava pelo mesmo complemento, na seção `EVOLUCAO` (`dados.texto`).
@@ -93,6 +93,22 @@ export function referenciaDe(
 
 /** A resposta que o servidor recusou (400 `ATENDIMENTO_INVALIDO`): o valor, o motivo e a frase. */
 export type Recusa = { valor: string; motivo: string; mensagem: string }
+
+/**
+ * O número fora dos limites que o campo aceita, pela regra do servidor (`respostaParaColunas`: o
+ * limite é inclusive). A tela recusa na hora, sem mandar: antes, o aviso de "não foi salva" só
+ * chegava depois do 400, e o selo da referência aparecia junto como se valesse (PJ-22G29Q,
+ * 21/12/2026). O resto (texto longo demais, opção que sumiu) continua com a recusa do servidor.
+ */
+export function recusaNaTela(
+  campo: Pick<CampoAplicado, 'tipo' | 'minimo' | 'maximo'> | undefined,
+  valor: ValorDoCampo,
+): 'FORA_DOS_LIMITES' | null {
+  if (!campo || campo.tipo !== 'NUMERO' || typeof valor !== 'number') return null
+  if (campo.minimo !== null && valor < campo.minimo) return 'FORA_DOS_LIMITES'
+  if (campo.maximo !== null && valor > campo.maximo) return 'FORA_DOS_LIMITES'
+  return null
+}
 
 /** A nota de evolução como o servidor guarda: sem espaço nas pontas; vazia é `null`. */
 export function textoDaEvolucao(texto: string | null | undefined) {
@@ -218,6 +234,8 @@ export function useModelosNoAtendimento(
   /** O que o servidor tem de cada campo (a última leitura ou a última gravação aceita). */
   const enviadas: Record<string, string> = {}
   const secaoDoCampo: Record<string, SecaoComModelo> = {}
+  /** A definição de cada campo (os limites), para recusar na tela o que o servidor recusaria. */
+  const definicaoDoCampo: Record<string, CampoAplicado> = {}
   /** As respostas recusadas: ficam na tela com o motivo e não vão de novo até mudar. */
   const recusas = reactive<Record<string, Recusa>>({})
   /** A versão da última gravação de respostas aceita: leitura mais velha não vale. */
@@ -233,6 +251,7 @@ export function useModelosNoAtendimento(
       for (const campo of aplicacao.campos) {
         vistos.add(campo.id)
         secaoDoCampo[campo.id] = aplicacao.secao
+        definicaoDoCampo[campo.id] = campo
         const emDia =
           !(campo.id in respostas) || assinar(respostas[campo.id]) === enviadas[campo.id]
         enviadas[campo.id] = assinar(campo.valor)
@@ -244,6 +263,7 @@ export function useModelosNoAtendimento(
       delete respostas[campoId]
       delete enviadas[campoId]
       delete secaoDoCampo[campoId]
+      delete definicaoDoCampo[campoId]
       delete recusas[campoId]
     }
   }
@@ -292,8 +312,14 @@ export function useModelosNoAtendimento(
     const secao = secaoDoCampo[campoId]
     if (!secao) return
     respostas[campoId] = normalizar(valor)
-    const recusa = recusas[campoId]
-    if (recusa && recusa.valor !== assinar(valor)) delete recusas[campoId]
+    const motivo = recusaNaTela(definicaoDoCampo[campoId], respostas[campoId] ?? null)
+    if (motivo) {
+      /* Fora dos limites: fica na tela com o motivo e não vai (o `pendentes` pula a recusa). */
+      recusas[campoId] = { valor: assinar(valor), motivo, mensagem: '' }
+    } else {
+      const recusa = recusas[campoId]
+      if (recusa && recusa.valor !== assinar(valor)) delete recusas[campoId]
+    }
     edicao.pedirGravacao(secao)
   }
 

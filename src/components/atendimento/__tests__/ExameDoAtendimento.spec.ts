@@ -3,6 +3,9 @@
  * como "de casa, 25/11" ao lado do campo de peso, e o campo do exame continua vazio. Sem o peso de
  * casa, nada aparece. A data, que a API manda em UTC, sai no fuso da clínica, e a frase pontua uma
  * vez só nos 6 idiomas (a data sérvia termina em ponto).
+ *
+ * O selo de cada vital sai da faixa que o servidor mandou, na hora; o valor fora do que a API
+ * aceita diz que não salvou (PJ-22G29Q, 21/12/2026).
  */
 import { mount, type VueWrapper } from '@vue/test-utils'
 import PrimeVue from 'primevue/config'
@@ -132,5 +135,83 @@ describe('ExameDoAtendimento: o peso de casa da ficha', () => {
       '19,2 kg, de casa.',
     )
     expect(montar(null).find('[data-peso="da-ficha"]').exists()).toBe(false)
+  })
+})
+
+/* -------------------------------------------- o selo do vital e o valor fora do aceito */
+
+/** A faixa da temperatura do cão, como o `GET` do atendimento traz (mesmo sem valor). */
+const FAIXA_DA_TEMPERATURA = { min: 37.5, max: 39.2, unidade: '°C', fonte: null }
+
+function servidorCom(peso: number | null = 18) {
+  return {
+    ...SERVIDOR,
+    vitais: {
+      ...SERVIDOR.vitais,
+      peso: {
+        vital: 'PESO',
+        valor: peso,
+        naoAferido: false,
+        status: 'SEM_REFERENCIA',
+        faixa: null,
+      },
+      temperatura: {
+        vital: 'TEMPERATURA',
+        valor: null,
+        naoAferido: false,
+        status: 'NAO_AFERIDO',
+        faixa: FAIXA_DA_TEMPERATURA,
+      },
+    },
+  } as unknown as Atendimento['exameFisico']
+}
+
+function montarVitais(temperatura: number | null, { pesoNaTela = 18 as number | null } = {}) {
+  const modelo = exame()
+  modelo.vitais.peso = { valor: pesoNaTela, naoAferido: false }
+  modelo.vitais.temperatura = { valor: temperatura, naoAferido: false }
+  const wrapper = mount(ExameDoAtendimento, {
+    props: { somenteLeitura: false, servidor: servidorCom(), pesoDeCasa: null, modelValue: modelo },
+    global: { plugins: [i18n, PrimeVue] },
+  })
+  montados.push(wrapper)
+  return wrapper
+}
+
+/** O selo e a faixa embaixo do campo da temperatura (`null` sem selo). */
+function statusDaTemperatura(wrapper: VueWrapper) {
+  const status = wrapper
+    .get('#ex-temperatura')
+    .element.closest('.eg__secao')!
+    .querySelector('.ex__status')
+  return status ? [...status.children].map((filho) => filho.textContent!.trim()).join(' ') : null
+}
+
+describe('ExameDoAtendimento: o selo do vital sai na hora (PJ-22G29Q)', () => {
+  it('pela faixa que o servidor mandou, sem esperar gravar e reler', () => {
+    expect(statusDaTemperatura(montarVitais(50))).toBe('Acima ref. 37,5 a 39,2 °C')
+    expect(statusDaTemperatura(montarVitais(36))).toBe('Abaixo ref. 37,5 a 39,2 °C')
+    /* O valor igual ao limite é "dentro", como no servidor. */
+    expect(statusDaTemperatura(montarVitais(39.2))).toBe('Dentro ref. 37,5 a 39,2 °C')
+  })
+
+  it('com o peso da tela diferente do servidor, a faixa pode mudar: o selo espera a releitura', () => {
+    expect(statusDaTemperatura(montarVitais(50, { pesoNaTela: 40 }))).toBeNull()
+  })
+
+  it('fora do que a API aceita: diz que não salvou, sem selo e sem prender o número no limite', () => {
+    const wrapper = montarVitais(55)
+
+    expect(wrapper.get('[data-fora-do-aceito]').text()).toBe(
+      'Valor fora do permitido: aceita de 20,0 a 50,0 °C. Não foi salvo.',
+    )
+    expect(statusDaTemperatura(wrapper)).toBeNull()
+    expect(wrapper.props('modelValue').vitais.temperatura.valor).toBe(55)
+  })
+
+  it('50 °C é aceito pela API: selo de acima, sem aviso de não salvo', () => {
+    const wrapper = montarVitais(50)
+    expect(wrapper.find('[data-fora-do-aceito]').exists()).toBe(false)
+    expect(statusDaTemperatura(wrapper)).toBe('Acima ref. 37,5 a 39,2 °C')
   })
 })

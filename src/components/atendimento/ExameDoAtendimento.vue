@@ -3,10 +3,16 @@
  * O exame físico do atendimento (E4-01): os sinais vitais, as mucosas e a hidratação, os sistemas
  * e a observação.
  *
- * O status de cada vital (abaixo, dentro, acima, sem referência) **vem do servidor**, pela faixa
- * do catálogo para a espécie, o porte e a idade na data do atendimento (guia e4 5.3): a tela não
- * calcula. Ele aparece quando o valor da tela é o que o servidor tem; enquanto a pessoa digita,
- * some. "Não aferido" é decisão do profissional: vira `NAO_AFERIDO`, nunca "dentro".
+ * O status de cada vital (abaixo, dentro, acima, sem referência) sai da faixa **que o servidor
+ * escolheu** no catálogo para a espécie, o porte e a idade na data do atendimento (guia e4 5.3).
+ * A faixa vem mesmo sem valor; a tela só compara o número com ela, pela regra do servidor, e o selo
+ * aparece assim que o valor sai do campo (21/12/2026: esperar gravar e reler levava uns 15 s na API
+ * de dev). O porte sai do peso aferido: com o peso da tela diferente do servidor, a faixa pode ser
+ * outra, e o selo espera a releitura como antes. "Não aferido" é decisão do profissional: vira
+ * `NAO_AFERIDO`, nunca "dentro".
+ *
+ * Valor fora do que a API aceita (a plausibilidade, `LIMITES_DOS_VITAIS`) não é preso no limite:
+ * o campo diz que não salvou, e o vital fica fora da gravação até ser corrigido.
  *
  * O peso de casa da pré-consulta fica ao lado do peso, só para leitura: nunca vira peso aferido.
  * O mesmo vale para o peso de casa da ficha, que veio do app do responsável (PJ-6FF6S8,
@@ -36,6 +42,7 @@ import {
   type ExameNaTela,
   type Sistema,
   type StatusDoSistema,
+  vitalForaDoAceito,
 } from './rascunho-do-atendimento'
 
 const props = defineProps<{
@@ -102,19 +109,60 @@ function numero(valor: number, casas: number) {
   }).format(valor)
 }
 
+/** O valor da tela fora do que a API aceita: não foi salvo. */
+const foraDoAceito = (chave: ChaveDoVital) =>
+  !model.value.vitais[chave].naoAferido && vitalForaDoAceito(chave, model.value.vitais[chave])
+
+function fraseForaDoAceito(chave: ChaveDoVital) {
+  const limite = LIMITES_DOS_VITAIS[chave]
+  return t('atendimento.exame.foraDoAceito', {
+    min: numero(limite.min, limite.casas),
+    max: numero(limite.max, limite.casas),
+    unidade: limite.unidade,
+  })
+}
+
+/**
+ * A faixa do servidor ainda vale para a tela: o peso (que dá o porte) é o mesmo dos dois lados. O
+ * próprio peso não tem faixa (cada paciente é o próprio normal).
+ */
+function faixaEmDia(chave: ChaveDoVital) {
+  if (chave === 'peso') return true
+  const lido = props.servidor.vitais.peso
+  const local = model.value.vitais.peso
+  return lido.naoAferido === local.naoAferido && lido.valor === local.valor
+}
+
+/** O status do valor da tela pela faixa do servidor (o limite é "dentro", como no `statusDaMedicao`). */
+function statusNaTela(chave: ChaveDoVital, valor: number) {
+  if (!faixaEmDia(chave)) return null
+  const faixa = props.servidor.vitais[chave].faixa
+  if (!faixa) return 'SEM_REFERENCIA'
+  if (valor < faixa.min) return 'ABAIXO'
+  if (valor > faixa.max) return 'ACIMA'
+  return 'DENTRO'
+}
+
 /** O status do servidor, só quando a tela mostra o mesmo valor que ele tem. */
-function statusDo(chave: ChaveDoVital) {
+function statusDoServidor(chave: ChaveDoVital) {
   const lido = props.servidor.vitais[chave]
   const local = model.value.vitais[chave]
   if (lido.naoAferido !== local.naoAferido) return null
   if (!local.naoAferido && lido.valor !== local.valor) return null
-  if (lido.status === 'NAO_AFERIDO' || (lido.valor === null && !lido.naoAferido)) return null
+  return lido.status
+}
+
+function statusDo(chave: ChaveDoVital) {
+  const local = model.value.vitais[chave]
+  if (local.naoAferido || local.valor === null || foraDoAceito(chave)) return null
+  const status = statusNaTela(chave, local.valor) ?? statusDoServidor(chave)
+  if (!status || status === 'NAO_AFERIDO') return null
   /* A faixa é `{ min, max, unidade, fonte }` (N32, `FaixaDoVitalNoAtendimentoDto`), sem casas: as do vital. */
-  const faixa = lido.faixa
+  const faixa = props.servidor.vitais[chave].faixa
   const casas = LIMITES_DOS_VITAIS[chave].casas
   return {
-    texto: t(`atendimento.exame.status.${lido.status}`),
-    tom: TOM[lido.status] ?? '',
+    texto: t(`atendimento.exame.status.${status}`),
+    tom: TOM[status] ?? '',
     faixa: faixa
       ? t('atendimento.exame.faixa', {
           min: numero(faixa.min, casas),
@@ -183,12 +231,11 @@ const alterados = computed(
               :input-id="`ex-${chave}`"
               :min-fraction-digits="0"
               :max-fraction-digits="LIMITES_DOS_VITAIS[chave].casas"
-              :min="LIMITES_DOS_VITAIS[chave].min"
-              :max="LIMITES_DOS_VITAIS[chave].max"
               :suffix="` ${LIMITES_DOS_VITAIS[chave].unidade}`"
               :locale="intl"
               :readonly="somenteLeitura"
               :disabled="model.vitais[chave].naoAferido"
+              :invalid="foraDoAceito(chave)"
             />
             <label class="ex__nao" :for="`ex-${chave}-nao`">
               <Checkbox
@@ -208,6 +255,13 @@ const alterados = computed(
               >
               <small v-if="statusDo(chave)?.faixa">{{ statusDo(chave)?.faixa }}</small>
             </p>
+            <small
+              v-if="foraDoAceito(chave)"
+              class="eg__invalido"
+              role="alert"
+              data-fora-do-aceito
+              >{{ fraseForaDoAceito(chave) }}</small
+            >
             <p v-if="chave === 'peso' && pesoDeCasa" class="sa__sugestao ex__de-casa">
               <i class="ph ph-house" aria-hidden="true" />
               <span>{{

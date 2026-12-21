@@ -4,8 +4,12 @@
  * até 4000 caracteres, muito usado no retorno. Grava no autosave de sempre como a seção `EVOLUCAO`
  * (`dados.texto`), mas não vem no `GET` do atendimento: a tela lê em `GET .../modelos`
  * (`evolucao.texto`). Os modelos de evolução aplicados entram no fim da caixa (o slot).
+ *
+ * Enquanto essa leitura não chega, a caixa é um esqueleto do mesmo tamanho (21/12/2026): a caixa
+ * travada e vazia parecia uma evolução em branco, e o texto só "aparecia" segundos depois.
  */
 import Button from 'primevue/button'
+import Skeleton from 'primevue/skeleton'
 import Textarea from 'primevue/textarea'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -58,7 +62,18 @@ const perto = computed(() => tamanho.value >= LIMITE * 0.9)
               {{ t('modelosNoAtendimento.evolucao.rotulo') }}
               <span class="eg__opcional">{{ t('cadastro.opcional') }}</span>
             </label>
+            <div
+              v-if="semLeitura && !erroDaLeitura"
+              class="ev__lendo"
+              :class="{ 'ev__lendo--curta': somenteLeitura }"
+              aria-busy="true"
+              data-evolucao-lendo
+            >
+              <Skeleton height="100%" border-radius="inherit" />
+              <span class="sr-only">{{ t('modelosNoAtendimento.evolucao.lendo') }}</span>
+            </div>
             <Textarea
+              v-else
               id="ev-texto"
               :model-value="texto"
               :rows="somenteLeitura ? 3 : 6"
@@ -66,7 +81,6 @@ const perto = computed(() => tamanho.value >= LIMITE * 0.9)
               :maxlength="LIMITE"
               :readonly="somenteLeitura"
               :disabled="semLeitura"
-              :aria-busy="semLeitura && !erroDaLeitura"
               data-evolucao
               @update:model-value="emit('update:texto', $event ?? '')"
             />
@@ -98,6 +112,17 @@ const perto = computed(() => tamanho.value >= LIMITE * 0.9)
 </template>
 
 <style scoped>
+/* O esqueleto no lugar da caixa, com a altura e o canto dela: nada pula quando o texto chega. */
+.ev__lendo {
+  height: 10rem;
+  border-radius: var(--p-textarea-border-radius, 12px);
+  overflow: hidden;
+}
+
+.ev__lendo--curta {
+  height: 5.5rem;
+}
+
 .ev__erro {
   display: flex;
   flex-wrap: wrap;
