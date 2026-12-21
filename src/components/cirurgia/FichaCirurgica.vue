@@ -1004,6 +1004,7 @@ onMounted(() => {
           :confirm-label="confirmando ? t(`cirurgia.acao.${confirmando}`) : ''"
           :cancel-label="t('cirurgia.cancelar')"
           severity="success"
+          :icone="confirmando === 'terminar' ? 'ph ph-flag-checkered' : 'ph ph-play'"
           @update:visible="
             (v: boolean) => {
               if (!v) confirmando = null
