@@ -8,6 +8,8 @@
  * - O balão fica ao lado do elemento do passo, com um anel em volta dele, sem cobrir a tela: a pessoa
  *   pode seguir trabalhando, e sair da tela no meio grava VISTO.
  * - "Pular" (ou Esc) grava PULADO; o último passo, CONCLUIDO. Entre um tour e outro, a pergunta.
+ * - A página que recarregou no meio de um tour (21/12/2026) volta ao passo em que estava, no lugar
+ *   do tour que começaria sozinho.
  */
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
@@ -32,6 +34,7 @@ import {
   proximo,
   pular,
   responderPergunta,
+  retomarDepoisDeRecarregar,
   useTourDoPortal,
 } from './tour-do-portal'
 
@@ -64,6 +67,12 @@ watch(
     lidaPara = agora
     if (!agora) return
     await carregarTours(store.parceiroId ?? null)
+    if (lidaPara !== agora) return
+    /* A página recarregou no meio de um tour: ele segue do passo, e nenhum outro começa sozinho. */
+    if (retomarDepoisDeRecarregar()) {
+      decididaPara = agora
+      return
+    }
     agendarSozinho()
   },
   { immediate: true },

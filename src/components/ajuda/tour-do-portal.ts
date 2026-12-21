@@ -6,7 +6,9 @@
  * - Ao abrir o portal, depois do `eu`, os tours dos papéis da pessoa nesta clínica
  *   (`GET /ajuda/tours`). O primeiro com `mostrarAgora` roda sozinho, uma vez por visita.
  * - Cada passo vai até a tela dele (a chave da tabela 1.6), espera a âncora `data-tour` aparecer por
- *   até 3 s e mostra o balão; sem a âncora, o passo é pulado.
+ *   até 3 s e mostra o balão; sem a âncora, o passo é pulado. Os 3 s contam com a tela pronta: enquanto
+ *   ela carrega, a espera não corre (até 15 s).
+ * - A página que recarrega no meio do tour volta ao passo em que estava (até 1 min depois).
  * - O fim é gravado (`PUT /ajuda/tours/:chave`): CONCLUIDO no último passo, PULADO no "Pular", VISTO
  *   quando a pessoa sai no meio (vai para outra tela ou fecha a aba).
  * - Depois de gravar, se houver outro tour com `mostrarAgora`, a pessoa é perguntada antes. Nunca
@@ -26,16 +28,65 @@ import {
   type TourDoPortal,
 } from '@/service/parceiro/ajuda-service'
 
-import { ancoraNaBarraFechada, elementoDaAncora, estaNaBarra } from './ancoras-do-tour'
+import {
+  ancoraNaBarraFechada,
+  elementoDaAncora,
+  estaNaBarra,
+  telaCarregando,
+} from './ancoras-do-tour'
 import { caminhoDaTela, chaveDaTela } from './telas-da-ajuda'
 
 /** Quanto o passo espera a âncora aparecer na tela antes de ser pulado (guia: até 3 s). */
 export const ESPERA_DA_ANCORA_MS = 3000
+/**
+ * O teto da espera, contando o tempo da tela carregando (21/12/2026). Os 3 s do guia são para a
+ * âncora que não vem (o papel sem a tela); na API de dev cada pedido leva ~1 s, e a internação e o
+ * painel do hotel só montam a âncora depois dos dados, com os 3 s já passados: o passo era pulado e
+ * o tour "não levava às telas". Enquanto a tela mostra que carrega, os 3 s não correm, até este teto.
+ */
+export const TETO_DA_ESPERA_MS = 15000
 const INTERVALO_MS = 100
 
 export type ModoDoTour = 'auto' | 'rever'
 
 type Execucao = { tour: TourDoPortal; indice: number; modo: ModoDoTour }
+
+/**
+ * O tour no meio, guardado na aba (21/12/2026). A página que recarregava no meio do tour perdia o
+ * tour e gravava VISTO ("Visto em parte"). Acontece sem a pessoa pedir: depois de uma publicação, a
+ * tela que ela ainda não abriu sumiu do servidor e o portal recarrega na tela pedida
+ * (`router/pagina-velha.ts`), e o tour é justamente quem abre telas novas. Voltando em até 1 min,
+ * na mesma aba, o tour segue do passo em que estava; o VISTO gravado ao sair é trocado pelo fim.
+ */
+const CHAVE_DO_TOUR_EM_CURSO = 'pj.tour-do-portal.em-curso'
+export const JANELA_DA_RETOMADA_MS = 60_000
+
+type TourEmCurso = {
+  chave: string
+  indice: number
+  modo: ModoDoTour
+  parceiroId: string | null
+  /** Quando a página saiu (o `pagehide`); sem ele, a página não saiu e não há o que retomar. */
+  saiuEm?: number
+}
+
+function guardarEmCurso(valor: TourEmCurso | null) {
+  try {
+    if (valor) sessionStorage.setItem(CHAVE_DO_TOUR_EM_CURSO, JSON.stringify(valor))
+    else sessionStorage.removeItem(CHAVE_DO_TOUR_EM_CURSO)
+  } catch {
+    /* Sem armazenamento: o tour só não volta depois de recarregar. */
+  }
+}
+
+function lerEmCurso(): TourEmCurso | null {
+  try {
+    const texto = sessionStorage.getItem(CHAVE_DO_TOUR_EM_CURSO)
+    return texto ? (JSON.parse(texto) as TourEmCurso) : null
+  } catch {
+    return null
+  }
+}
 
 const tours = ref<TourDoPortal[] | null>(null)
 const execucao = ref<Execucao | null>(null)
@@ -87,6 +138,7 @@ export async function carregarTours(doParceiro: string | null) {
 /** Esquece os tours (saiu da clínica, trocou de conta). Um tour no meio para sem gravar. */
 export function esquecerTours() {
   geracao += 1
+  guardarEmCurso(null)
   execucao.value = null
   alvo.value = null
   naGaveta.value = false
@@ -124,6 +176,7 @@ async function irParaOPasso(indice: number) {
 
   execucao.value = { ...atual, indice }
   alvo.value = null
+  guardarEmCurso({ chave: atual.tour.chave, indice, modo: atual.modo, parceiroId })
 
   const rota = roteador?.currentRoute.value
   const caminho = caminhoDaTela(doPasso.tela)
@@ -164,14 +217,21 @@ async function irParaOPasso(indice: number) {
   void irParaOPasso(indice + 1)
 }
 
+/**
+ * Procura a âncora a cada 100 ms. `limite` é o tempo de tela pronta que o passo espera (0: olha uma
+ * vez só); o tempo da tela carregando não conta, até o teto.
+ */
 async function procurarAncora(ancora: string, minha: number, limite: number) {
-  for (let espera = 0; espera <= limite; espera += INTERVALO_MS) {
+  let contada = 0
+
+  for (let passou = 0; ; passou += INTERVALO_MS) {
     if (minha !== geracao) return null
     const elemento = elementoDaAncora(ancora)
     if (elemento) return elemento
-    if (espera + INTERVALO_MS > limite) break
+    if (contada >= limite || passou >= TETO_DA_ESPERA_MS) break
     /* Só na gaveta fechada do tablet: a moldura abre a gaveta e a âncora aparece na volta seguinte. */
     if (ancoraNaBarraFechada(ancora)) naGaveta.value = true
+    if (!telaCarregando()) contada += INTERVALO_MS
     await esperar(INTERVALO_MS)
   }
 
@@ -199,10 +259,20 @@ export function aoMudarDeTela(caminho: string) {
   void terminar('VISTO')
 }
 
-/** A aba vai fechar ou recarregar no meio do tour: o VISTO sai com `keepalive`. */
+/**
+ * A aba vai fechar ou recarregar no meio do tour: o VISTO sai com `keepalive`, e o passo fica
+ * guardado na aba com a hora da saída, para a recarga voltar a ele (`retomarDepoisDeRecarregar`).
+ */
 export function aoSairDaPagina() {
   const atual = execucao.value
   if (!atual) return
+  guardarEmCurso({
+    chave: atual.tour.chave,
+    indice: atual.indice,
+    modo: atual.modo,
+    parceiroId,
+    saiuEm: Date.now(),
+  })
   geracao += 1
   execucao.value = null
   alvo.value = null
@@ -216,10 +286,29 @@ export function aoSairDaPagina() {
   ).catch(() => {})
 }
 
+/**
+ * Depois de ler os tours: a página recarregou no meio de um tour, nesta aba e nesta clínica, há
+ * menos de 1 min? Segue do passo em que estava e devolve `true` (a moldura não começa outro).
+ */
+export function retomarDepoisDeRecarregar(agora = Date.now()) {
+  const salvo = lerEmCurso()
+  guardarEmCurso(null)
+  if (!salvo?.saiuEm || agora - salvo.saiuEm > JANELA_DA_RETOMADA_MS) return false
+  if (execucao.value || pergunta.value || salvo.parceiroId !== parceiroId) return false
+
+  const tour = tours.value?.find((item) => item.chave === salvo.chave)
+  if (!tour?.passos[salvo.indice]) return false
+
+  execucao.value = { tour, indice: salvo.indice, modo: salvo.modo }
+  void irParaOPasso(salvo.indice)
+  return true
+}
+
 async function terminar(estado: EstadoDoTourDoPortal) {
   const atual = execucao.value
   if (!atual) return
   geracao += 1
+  guardarEmCurso(null)
   execucao.value = null
   alvo.value = null
   naGaveta.value = false

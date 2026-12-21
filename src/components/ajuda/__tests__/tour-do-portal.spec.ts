@@ -14,6 +14,7 @@ import {
   ANCORAS_DO_TOUR,
   ancoraDoCaminho,
   elementoDaAncora as elementoDeVerdade,
+  telaCarregando as telaCarregandoDeVerdade,
 } from '../ancoras-do-tour'
 import {
   aoMudarDeTela,
@@ -21,11 +22,14 @@ import {
   carregarTours,
   esquecerTours,
   iniciarSozinho,
+  JANELA_DA_RETOMADA_MS,
   ligarTourAoRoteador,
   proximo,
   pular,
   responderPergunta,
+  retomarDepoisDeRecarregar,
   rodar,
+  TETO_DA_ESPERA_MS,
   useTourDoPortal,
 } from '../tour-do-portal'
 
@@ -33,6 +37,8 @@ const listar = vi.hoisted(() => vi.fn<(...args: unknown[]) => Promise<unknown>>(
 const gravar = vi.hoisted(() => vi.fn<(...args: unknown[]) => Promise<unknown>>())
 /** As âncoras "na tela" do teste; a procura de verdade (com caixa e `inert`) tem o próprio teste. */
 const naTela = vi.hoisted(() => new Set<string>())
+/** A tela "carregando" do teste (o esqueleto de verdade tem o próprio teste). */
+const carregandoNaTela = vi.hoisted(() => ({ agora: false }))
 
 vi.mock('@/service/parceiro/ajuda-service', async (original) => ({
   ...(await original<typeof import('@/service/parceiro/ajuda-service')>()),
@@ -50,6 +56,8 @@ vi.mock('../ancoras-do-tour', async (original) => {
         : naTela.has(ancora)
           ? (document.querySelector<HTMLElement>(`[data-tour="${ancora}"]`) ?? document.body)
           : null,
+    telaCarregando: (raiz?: ParentNode) =>
+      raiz ? modulo.telaCarregando(raiz) : carregandoNaTela.agora,
   }
 })
 
@@ -107,6 +115,8 @@ function estados() {
 
 beforeEach(async () => {
   esquecerTours()
+  sessionStorage.clear()
+  carregandoNaTela.agora = false
   listar.mockReset()
   gravar.mockReset().mockResolvedValue({ tour: 'x', estado: 'CONCLUIDO', versaoVista: 1 })
   naTela.clear()
@@ -279,6 +289,50 @@ describe('o passo sem âncora', () => {
     expect(estados()).toEqual(['clinica-recepcao=CONCLUIDO'])
   })
 
+  /*
+   * 21/12/2026: na API de dev, a internação e o painel do hotel montavam a âncora depois dos dados,
+   * passados os 3 s, e o passo era pulado (medido: a internação levou 19 s numa carga inteira).
+   */
+  it('a tela carregando não gasta os 3 s: a âncora que chega depois dos dados é mostrada', async () => {
+    vi.useFakeTimers()
+    naTela.add('agenda-novo-horario')
+    await abrirPortal([RECEPCAO])
+    rodar(RECEPCAO)
+    await vi.advanceTimersByTimeAsync(10)
+    const { passo: atual, alvo, execucao } = useTourDoPortal()
+
+    carregandoNaTela.agora = true
+    proximo()
+    await vi.advanceTimersByTimeAsync(6000)
+    expect(atual.value?.chave).toBe('pacientes')
+    expect(execucao.value).not.toBeNull()
+
+    /* Os dados chegaram: a tela deixa de carregar e a âncora aparece dentro dos 3 s de tela pronta. */
+    carregandoNaTela.agora = false
+    await vi.advanceTimersByTimeAsync(2000)
+    naTela.add('pacientes-busca')
+    await vi.advanceTimersByTimeAsync(200)
+    expect(alvo.value).not.toBeNull()
+    expect(gravar).not.toHaveBeenCalled()
+  })
+
+  it('a tela que não para de carregar: o passo é pulado no teto', async () => {
+    vi.useFakeTimers()
+    naTela.add('agenda-novo-horario')
+    await abrirPortal([RECEPCAO])
+    rodar(RECEPCAO)
+    await vi.advanceTimersByTimeAsync(10)
+    const { execucao } = useTourDoPortal()
+
+    carregandoNaTela.agora = true
+    proximo()
+    await vi.advanceTimersByTimeAsync(TETO_DA_ESPERA_MS - 500)
+    expect(execucao.value).not.toBeNull()
+    await vi.advanceTimersByTimeAsync(800)
+    expect(execucao.value).toBeNull()
+    expect(estados()).toEqual(['clinica-recepcao=CONCLUIDO'])
+  })
+
   it('tela com id (o atendimento) fora dela: o passo é pulado na hora', async () => {
     vi.useFakeTimers()
     await abrirPortal([VET])
@@ -305,6 +359,80 @@ describe('o passo sem âncora', () => {
     await vi.advanceTimersByTimeAsync(200)
     expect(router.currentRoute.value.path).toBe('/clinica/atendimento/at-1')
     expect(useTourDoPortal().alvo.value).not.toBeNull()
+  })
+})
+
+/*
+ * 21/12/2026: a página que recarregava no meio do tour (a tela nova que sumiu do servidor depois de
+ * uma publicação, `pagina-velha.ts`) perdia o tour e gravava VISTO: os dois tours da portal-demo
+ * seguiram "Visto em parte" no teste do Luís.
+ */
+describe('a página recarrega no meio do tour', () => {
+  /** A recarga: a aba sai (VISTO com keepalive) e o portal abre de novo, lendo os tours. */
+  async function recarregar(tours: TourDoPortal[]) {
+    aoSairDaPagina()
+    await abrirPortal(tours)
+  }
+
+  it('volta ao passo em que estava, e o fim troca o VISTO pelo CONCLUIDO', async () => {
+    await abrirPortal([PORTAL, DONO])
+    rodar(DONO)
+    await flushPromises()
+    proximo()
+    await flushPromises()
+    expect(useTourDoPortal().passo.value?.chave).toBe('estabelecimento')
+
+    await recarregar([PORTAL, DONO])
+    expect(estados()).toEqual(['dono=VISTO'])
+
+    expect(retomarDepoisDeRecarregar()).toBe(true)
+    await flushPromises()
+    const { passo: atual, execucao, pergunta } = useTourDoPortal()
+    expect(atual.value?.chave).toBe('estabelecimento')
+    expect(router.currentRoute.value.path).toBe('/parceiro/estabelecimento')
+
+    proximo()
+    await flushPromises()
+    expect(execucao.value).toBeNull()
+    expect(estados()).toEqual(['dono=VISTO', 'dono=CONCLUIDO'])
+    /* Era o "Rever": no fim, não pergunta pelo próximo. */
+    expect(pergunta.value).toBeNull()
+    /* E não volta de novo numa recarga seguinte. */
+    expect(retomarDepoisDeRecarregar()).toBe(false)
+  })
+
+  it('não volta depois de 1 min, nem em outra clínica, nem depois do fim', async () => {
+    await abrirPortal([PORTAL])
+    rodar(PORTAL)
+    await flushPromises()
+    await recarregar([PORTAL])
+    expect(retomarDepoisDeRecarregar(Date.now() + JANELA_DA_RETOMADA_MS + 1000)).toBe(false)
+
+    rodar(PORTAL)
+    await flushPromises()
+    aoSairDaPagina()
+    listar.mockResolvedValue({ parceiroId: 'p2', tours: [PORTAL] })
+    await carregarTours('p2')
+    expect(retomarDepoisDeRecarregar()).toBe(false)
+
+    await abrirPortal([PORTAL])
+    rodar(PORTAL)
+    await flushPromises()
+    await pular()
+    aoSairDaPagina()
+    expect(retomarDepoisDeRecarregar()).toBe(false)
+  })
+
+  it('ir para outra tela no meio continua sendo sair: não volta', async () => {
+    await abrirPortal([PORTAL])
+    iniciarSozinho()
+    await flushPromises()
+    await router.push('/clinica/agenda')
+    await flushPromises()
+    expect(estados()).toEqual(['portal=VISTO'])
+
+    aoSairDaPagina()
+    expect(retomarDepoisDeRecarregar()).toBe(false)
   })
 })
 
@@ -415,6 +543,33 @@ describe('as âncoras', () => {
     expect(elementoDeVerdade('sino', document)).toBeNull()
 
     espiaCaixa.mockRestore()
+    espiaRetangulos.mockRestore()
+    document.body.innerHTML = ''
+  })
+
+  it('a tela carregando: o "Carregando" da página, o esqueleto ou a lista ocupada, só no conteúdo', () => {
+    const espiaRetangulos = vi
+      .spyOn(HTMLElement.prototype, 'getClientRects')
+      .mockImplementation(function (this: HTMLElement) {
+        return (this.id === 'escondido' ? [] : [{}]) as unknown as DOMRectList
+      })
+
+    document.body.innerHTML = `
+      <aside id="barra-do-portal"><div class="p-skeleton"></div></aside>
+      <main id="conteudo"><ul class="ui-lista" aria-busy="false"></ul></main>`
+    expect(telaCarregandoDeVerdade(document)).toBe(false)
+
+    document.querySelector('#conteudo')!.innerHTML =
+      `<div class="p-skeleton" aria-hidden="true"></div>`
+    expect(telaCarregandoDeVerdade(document)).toBe(true)
+
+    document.querySelector('#conteudo')!.innerHTML = `<span class="pagina__girando"></span>`
+    expect(telaCarregandoDeVerdade(document)).toBe(true)
+
+    document.querySelector('#conteudo')!.innerHTML =
+      `<ul id="escondido" aria-busy="true"></ul><ul aria-busy="false"></ul>`
+    expect(telaCarregandoDeVerdade(document)).toBe(false)
+
     espiaRetangulos.mockRestore()
     document.body.innerHTML = ''
   })

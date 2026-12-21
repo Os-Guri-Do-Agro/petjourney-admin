@@ -70,6 +70,26 @@ export function estaVisivel(elemento: HTMLElement) {
   return getComputedStyle(elemento).visibility !== 'hidden'
 }
 
+/**
+ * O que diz que a tela ainda está chegando: o "Carregando" da página (`UiPagina`), o esqueleto e a
+ * lista ocupada (`aria-busy`). Só no conteúdo (`#conteudo`), fora da barra e dos painéis.
+ */
+const CARREGANDO = '.pagina__girando, .p-skeleton, [aria-busy="true"]'
+
+/**
+ * A tela aberta ainda está carregando os dados (21/12/2026): o tour não conta os 3 s da âncora
+ * enquanto isso. O esqueleto pode estar com `aria-hidden` (é enfeite para o leitor de tela), então
+ * aqui basta ter caixa.
+ */
+export function telaCarregando(raiz: ParentNode = document) {
+  const conteudo = raiz.querySelector('#conteudo') ?? raiz
+  for (const elemento of conteudo.querySelectorAll<HTMLElement>(CARREGANDO)) {
+    if (elemento.isConnected && elemento.getClientRects().length) return true
+  }
+
+  return false
+}
+
 /** A barra do lado do portal; no tablet, a gaveta do menu. */
 const BARRA = '#barra-do-portal'
 
